@@ -1,0 +1,376 @@
+"""Acceptance tests for task 3: the ``python -m pipeline`` step runner.
+
+Public interface assumed (from the task spec):
+
+    pipeline.cli.main(argv, *, env=None, client_factory=get_client) -> int
+
+``env`` is the environment mapping the runner reads (settings and
+``GITHUB_STEP_SUMMARY``); ``client_factory(settings)`` builds the Supabase client.
+Every test passes a fake factory returning the fake client from
+``tests/test_healthcheck.py``. No network, no real key.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.test_healthcheck import REAL_COUNTS, make_client
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SECRET = "super-secret"
+URL = "https://example.supabase.co"
+RAISING_STEP = "_test_raises_boom"
+LEAKING_STEP = "_test_raises_with_key"
+JSON_KEYS = {"step", "ok", "summary", "data", "duration_seconds"}
+
+
+@dataclass
+class FakeFactory:
+    """Records each call and returns a fake client with the given counts."""
+
+    counts: Mapping[str, int | None]
+    calls: list[Any] = field(default_factory=list)
+
+    def __call__(self, settings: Any) -> Any:
+        self.calls.append(settings)
+        return make_client(self.counts)
+
+
+def valid_env(**extra: str) -> dict[str, str]:
+    return {"SUPABASE_URL": URL, "SUPABASE_SERVICE_KEY": SECRET, **extra}
+
+
+@pytest.fixture(autouse=True)
+def _offline_and_clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No Supabase vars or step summary from the real environment, and no network."""
+    for name in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(name, raising=False)
+
+    def _blocked(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("network access attempted in a test")
+
+    monkeypatch.setattr(socket.socket, "connect", _blocked)
+    monkeypatch.setattr(socket, "create_connection", _blocked)
+
+
+@pytest.fixture
+def temp_steps() -> Iterator[None]:
+    """Register steps that raise, then restore the global registry exactly."""
+    from pipeline.steps import STEPS, StepResult, step
+
+    before = dict(STEPS)
+
+    @step(RAISING_STEP)
+    def _raises(ctx: Any) -> StepResult:
+        raise RuntimeError("boom")
+
+    @step(LEAKING_STEP)
+    def _leaks(ctx: Any) -> StepResult:
+        raise RuntimeError(f"boom with key {ctx.settings.supabase_service_key}")
+
+    try:
+        yield
+    finally:
+        STEPS.clear()
+        STEPS.update(before)
+
+
+def run_main(
+    argv: list[str],
+    capsys: pytest.CaptureFixture[str],
+    *,
+    env: dict[str, str],
+    factory: Callable[[Any], Any],
+) -> tuple[int, str, str]:
+    from pipeline.cli import main
+
+    code = main(argv, env=env, client_factory=factory)
+    out, err = capsys.readouterr()
+    return code, out, err
+
+
+def single_json_line(out: str) -> dict[str, Any]:
+    lines = out.splitlines()
+    assert len(lines) == 1, f"expected exactly one stdout line, got {lines!r}"
+    parsed = json.loads(lines[0])
+    assert isinstance(parsed, dict)
+    assert set(parsed) == JSON_KEYS, parsed
+    return parsed
+
+
+# Criterion 1: list returns 0, prints healthcheck, needs no environment.
+
+
+def test_criterion_1_list_prints_healthcheck_with_no_env(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    factory = FakeFactory(REAL_COUNTS)
+
+    code, out, _ = run_main(["list"], capsys, env={}, factory=factory)
+
+    assert code == 0
+    assert "healthcheck" in out.splitlines()
+    assert factory.calls == []
+
+
+def test_criterion_1_list_is_sorted_one_per_line(
+    capsys: pytest.CaptureFixture[str], temp_steps: None
+) -> None:
+    code, out, _ = run_main(["list"], capsys, env={}, factory=FakeFactory(REAL_COUNTS))
+
+    names = [line for line in out.splitlines() if line.strip()]
+    assert code == 0
+    assert names == sorted(names)
+    assert {"healthcheck", RAISING_STEP, LEAKING_STEP} <= set(names)
+
+
+def test_criterion_1_list_with_default_env_and_no_vars(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from pipeline.cli import main
+
+    assert "SUPABASE_URL" not in os.environ
+    assert main(["list"]) == 0
+    assert "healthcheck" in capsys.readouterr().out.splitlines()
+
+
+# Criterion 2: a healthy run returns 0 and prints exactly one JSON line.
+
+
+def test_criterion_2_run_healthcheck_healthy_prints_one_json_line(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    factory = FakeFactory(REAL_COUNTS)
+
+    code, out, _ = run_main(["run", "healthcheck"], capsys, env=valid_env(), factory=factory)
+
+    assert code == 0
+    payload = single_json_line(out)
+    assert payload["step"] == "healthcheck"
+    assert payload["ok"] is True
+    assert payload["data"]["counts"]["cafes"] == REAL_COUNTS["cafes"]
+    assert isinstance(payload["summary"], str)
+    assert isinstance(payload["duration_seconds"], int | float)
+    assert payload["duration_seconds"] >= 0
+
+
+def test_criterion_2_client_factory_gets_settings_from_env(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    factory = FakeFactory(REAL_COUNTS)
+
+    run_main(["run", "healthcheck"], capsys, env=valid_env(), factory=factory)
+
+    assert len(factory.calls) == 1
+    assert factory.calls[0].supabase_url == URL
+    assert factory.calls[0].supabase_service_key == SECRET
+
+
+# Criterion 3: 0 cafes returns 1 and ok is false.
+
+
+def test_criterion_3_zero_cafes_returns_1_and_ok_false(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    factory = FakeFactory({**REAL_COUNTS, "cafes": 0})
+
+    code, out, _ = run_main(["run", "healthcheck"], capsys, env=valid_env(), factory=factory)
+
+    assert code == 1
+    payload = single_json_line(out)
+    assert payload["step"] == "healthcheck"
+    assert payload["ok"] is False
+
+
+# Criterion 4: a step raising RuntimeError("boom") returns 1, reports on stderr
+# and still prints the JSON line.
+
+
+def test_criterion_4_raising_step_returns_1_and_reports(
+    capsys: pytest.CaptureFixture[str], temp_steps: None
+) -> None:
+    code, out, err = run_main(
+        ["run", RAISING_STEP], capsys, env=valid_env(), factory=FakeFactory(REAL_COUNTS)
+    )
+
+    assert code == 1
+    assert "RuntimeError" in err
+    assert "boom" in err
+    payload = single_json_line(out)
+    assert payload["step"] == RAISING_STEP
+    assert payload["ok"] is False
+    assert "RuntimeError" in payload["summary"]
+    assert "boom" in payload["summary"]
+
+
+def test_criterion_4_temp_steps_are_not_left_registered() -> None:
+    from pipeline.steps import STEPS
+
+    assert RAISING_STEP not in STEPS
+    assert LEAKING_STEP not in STEPS
+
+
+# Criterion 5: an unknown step returns 2 and stderr lists the valid steps.
+
+
+def test_criterion_5_unknown_step_returns_2_and_lists_steps(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    code, out, err = run_main(
+        ["run", "nope"], capsys, env=valid_env(), factory=FakeFactory(REAL_COUNTS)
+    )
+
+    assert code == 2
+    assert "healthcheck" in err
+
+
+@pytest.mark.parametrize("argv", [[], ["run"], ["frobnicate"]])
+def test_criterion_5_bad_usage_exits_2(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    from pipeline.cli import main
+
+    factory = FakeFactory(REAL_COUNTS)
+    try:
+        code: Any = main(argv, env=valid_env(), client_factory=factory)
+    except SystemExit as exc:  # argparse style; `sys.exit(main())` behaves the same
+        code = exc.code
+
+    assert code == 2
+    assert factory.calls == []
+
+
+# Criterion 6: empty env returns 3, names both variables, never builds a client.
+
+
+def test_criterion_6_missing_settings_returns_3_and_names_vars(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    factory = FakeFactory(REAL_COUNTS)
+
+    code, _, err = run_main(["run", "healthcheck"], capsys, env={}, factory=factory)
+
+    assert code == 3
+    assert "SUPABASE_URL" in err
+    assert "SUPABASE_SERVICE_KEY" in err
+    assert factory.calls == []
+
+
+def test_criterion_6_one_missing_variable_returns_3(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    factory = FakeFactory(REAL_COUNTS)
+
+    code, _, err = run_main(
+        ["run", "healthcheck"], capsys, env={"SUPABASE_URL": URL}, factory=factory
+    )
+
+    assert code == 3
+    assert "SUPABASE_SERVICE_KEY" in err
+    assert factory.calls == []
+
+
+# Criterion 7: GITHUB_STEP_SUMMARY gets a Markdown summary appended.
+
+
+def test_criterion_7_step_summary_is_appended(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    summary = tmp_path / "step_summary.md"
+    summary.write_text("previous content\n", encoding="utf-8")
+
+    code, _, _ = run_main(
+        ["run", "healthcheck"],
+        capsys,
+        env=valid_env(GITHUB_STEP_SUMMARY=str(summary)),
+        factory=FakeFactory(REAL_COUNTS),
+    )
+
+    text = summary.read_text(encoding="utf-8")
+    assert code == 0
+    assert text.startswith("previous content\n"), "summary must append, not overwrite"
+    added = text[len("previous content\n") :]
+    assert "healthcheck" in added
+    assert str(REAL_COUNTS["cafes"]) in added
+
+
+def test_criterion_7_no_summary_file_when_var_unset(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    code, _, _ = run_main(
+        ["run", "healthcheck"], capsys, env=valid_env(), factory=FakeFactory(REAL_COUNTS)
+    )
+
+    assert code == 0
+    assert list(tmp_path.iterdir()) == []
+
+
+# Criterion 9: the key never appears in stdout, stderr or the summary file.
+
+
+@pytest.mark.parametrize(
+    ("case", "argv", "counts", "expected_code"),
+    [
+        ("success", ["run", "healthcheck"], REAL_COUNTS, 0),
+        ("failure", ["run", "healthcheck"], {**REAL_COUNTS, "cafes": 0}, 1),
+        ("exception", ["run", RAISING_STEP], REAL_COUNTS, 1),
+        ("exception_leaking_key", ["run", LEAKING_STEP], REAL_COUNTS, 1),
+    ],
+)
+def test_criterion_9_key_never_printed_or_written(
+    case: str,
+    argv: list[str],
+    counts: Mapping[str, int | None],
+    expected_code: int,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    temp_steps: None,
+) -> None:
+    summary = tmp_path / "step_summary.md"
+    summary.touch()
+
+    code, out, err = run_main(
+        argv,
+        capsys,
+        env=valid_env(GITHUB_STEP_SUMMARY=str(summary)),
+        factory=FakeFactory(counts),
+    )
+
+    assert code == expected_code, case
+    assert SECRET not in out, case
+    assert SECRET not in err, case
+    assert SECRET not in summary.read_text(encoding="utf-8"), case
+    single_json_line(out)
+
+
+# Spec: `python -m pipeline list` works as a module from the repo root.
+
+
+def test_spec_python_m_pipeline_list_subprocess() -> None:
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"SUPABASE_URL", "SUPABASE_SERVICE_KEY", "GITHUB_STEP_SUMMARY"}
+    }
+    proc = subprocess.run(
+        [sys.executable, "-m", "pipeline", "list"],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+    assert proc.returncode == 0, proc.stderr
+    assert "healthcheck" in proc.stdout.splitlines()
