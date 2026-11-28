@@ -353,6 +353,7 @@ name = "nyc-cafe-finder-pipeline"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "postgrest" },
     { name = "supabase" },
 ]
 
@@ -366,7 +367,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "supabase", specifier = ">=2.34.1" }]
+requires-dist = [
+    { name = "postgrest", specifier = ">=2.34.1" },
+    { name = "supabase", specifier = ">=2.34.1" },
+]
 
 [package.metadata.requires-dev]
 dev = [
