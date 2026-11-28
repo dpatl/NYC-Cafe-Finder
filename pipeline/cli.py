@@ -1,0 +1,127 @@
+"""Command line entry point: ``python -m pipeline list`` and ``python -m pipeline run <step>``.
+
+Exit codes for ``run``: 0 step ok; 1 step returned ``ok=False`` or raised; 2 unknown
+step or bad usage; 3 missing settings. ``run`` prints exactly one JSON line on stdout.
+The service key never reaches stdout, stderr or the GitHub step summary: every
+string written is redacted first.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from collections.abc import Callable, Mapping
+
+import pipeline.steps.healthcheck  # noqa: F401 - registers the built-in step
+from pipeline.db import get_client
+from pipeline.settings import MissingSettingError, Settings, load_settings
+from pipeline.steps import STEPS, StepContext, StepResult
+from supabase import Client
+
+USAGE = "usage: python -m pipeline {list | run <step>}"
+REDACTED = "[REDACTED]"
+
+EXIT_OK = 0
+EXIT_STEP_FAILED = 1
+EXIT_USAGE = 2
+EXIT_MISSING_SETTINGS = 3
+
+
+def _redact(text: str, secret: str) -> str:
+    """Remove ``secret`` from ``text``, both raw and in its JSON-escaped form."""
+    if not secret:
+        return text
+    escaped = json.dumps(secret)[1:-1]
+    return text.replace(secret, REDACTED).replace(escaped, REDACTED)
+
+
+def _valid_steps() -> str:
+    return "valid steps: " + ", ".join(sorted(STEPS))
+
+
+def _write_step_summary(path: str, name: str, result: StepResult, secret: str) -> None:
+    lines = [
+        f"### Pipeline step `{name}`: {'passed' if result.ok else 'failed'}",
+        "",
+        result.summary,
+        "",
+    ]
+    counts = result.data.get("counts")
+    if isinstance(counts, Mapping) and counts:
+        lines += ["| table | rows |", "| --- | --- |"]
+        lines += [f"| {table} | {n} |" for table, n in counts.items()]
+        lines.append("")
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(_redact("\n".join(lines) + "\n", secret))
+
+
+def _run(
+    name: str,
+    env: Mapping[str, str],
+    client_factory: Callable[[Settings], Client],
+) -> int:
+    if name not in STEPS:
+        print(f"unknown step {name!r}; {_valid_steps()}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        settings = load_settings(env)
+    except MissingSettingError as exc:
+        print(str(exc), file=sys.stderr)
+        return EXIT_MISSING_SETTINGS
+    secret = settings.supabase_service_key
+
+    started = time.monotonic()
+    try:
+        client = client_factory(settings)
+        result = STEPS[name](StepContext(settings=settings, client=client))
+    except Exception as exc:  # report any failure as a failed step
+        message = _redact(f"{type(exc).__name__}: {exc}", secret)
+        print(f"step {name!r} raised {message}", file=sys.stderr)
+        result = StepResult(ok=False, summary=f"Step raised {message}", data={})
+    duration = round(time.monotonic() - started, 3)
+
+    line = json.dumps(
+        {
+            "step": name,
+            "ok": result.ok,
+            "summary": result.summary,
+            "data": result.data,
+            "duration_seconds": duration,
+        },
+        default=str,
+    )
+    print(_redact(line, secret))
+
+    summary_path = env.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        try:
+            _write_step_summary(summary_path, name, result, secret)
+        except OSError as exc:  # a summary is a nicety; never change the step's result
+            print(f"could not write GITHUB_STEP_SUMMARY ({type(exc).__name__})", file=sys.stderr)
+    return EXIT_OK if result.ok else EXIT_STEP_FAILED
+
+
+def main(
+    argv: list[str] | None = None,
+    *,
+    env: Mapping[str, str] | None = None,
+    client_factory: Callable[[Settings], Client] = get_client,
+) -> int:
+    """Run the CLI with ``argv`` (default ``sys.argv[1:]``) and return the exit code."""
+    args = sys.argv[1:] if argv is None else argv
+    source: Mapping[str, str] = os.environ if env is None else env
+
+    if args in (["-h"], ["--help"]):
+        print(USAGE)
+        return EXIT_OK
+    if args == ["list"]:
+        for name in sorted(STEPS):
+            print(name)
+        return EXIT_OK
+    if len(args) == 2 and args[0] == "run":
+        return _run(args[1], source, client_factory)
+
+    print(f"{USAGE}\n{_valid_steps()}", file=sys.stderr)
+    return EXIT_USAGE
