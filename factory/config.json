@@ -5,9 +5,9 @@
   "max_attempts_per_task": 2,
   "max_tasks_per_run": 3,
   "checks": {
-    "lint": null,
-    "typecheck": null,
-    "test": null
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "typecheck": "uv run mypy",
+    "test": "uv run pytest"
   },
   "cost": {
     "default_model": "claude-fable-5-2",
