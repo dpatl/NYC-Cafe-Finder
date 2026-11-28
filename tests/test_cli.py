@@ -374,3 +374,253 @@ def test_spec_python_m_pipeline_list_subprocess() -> None:
 
     assert proc.returncode == 0, proc.stderr
     assert "healthcheck" in proc.stdout.splitlines()
+
+
+# ---------------------------------------------------------------------------
+# Task 17: `run` always prints exactly one valid JSON line.
+#
+# Each test registers a temporary step through the `task17_steps` fixture, which
+# restores the global STEPS registry exactly afterwards.
+# ---------------------------------------------------------------------------
+
+NONE_STEP = "_test_returns_none"
+DICT_STEP = "_test_returns_dict"
+NAN_STEP = "_test_data_nan"
+NESTED_NAN_STEP = "_test_data_nested_nan"
+INF_STEP = "_test_data_inf"
+CIRCULAR_STEP = "_test_data_circular"
+ECHO_KEY_STEP = "_test_echoes_key"
+RAISE_KEY_STEP = "_test_raises_with_escaped_key"
+TASK17_STEPS = (
+    NONE_STEP,
+    DICT_STEP,
+    NAN_STEP,
+    NESTED_NAN_STEP,
+    INF_STEP,
+    CIRCULAR_STEP,
+    ECHO_KEY_STEP,
+    RAISE_KEY_STEP,
+)
+# A key whose JSON-escaped form differs from its raw form: `k"ey\with-quote`.
+ESCAPING_SECRET = 'k"ey\\with-quote'
+
+
+@pytest.fixture
+def task17_steps() -> Iterator[None]:
+    """Register misbehaving steps, then restore the global registry exactly."""
+    from pipeline.steps import STEPS, StepResult, step
+
+    before = dict(STEPS)
+
+    @step(NONE_STEP)
+    def _returns_none(ctx: Any) -> Any:
+        return None
+
+    @step(DICT_STEP)
+    def _returns_dict(ctx: Any) -> Any:
+        return {"ok": True, "summary": "not a StepResult", "data": {}}
+
+    @step(NAN_STEP)
+    def _nan(ctx: Any) -> StepResult:
+        return StepResult(ok=True, summary="has NaN", data={"value": float("nan")})
+
+    @step(NESTED_NAN_STEP)
+    def _nested_nan(ctx: Any) -> StepResult:
+        return StepResult(ok=True, summary="nested NaN", data={"rows": [{"score": float("nan")}]})
+
+    @step(INF_STEP)
+    def _inf(ctx: Any) -> StepResult:
+        return StepResult(ok=True, summary="has inf", data={"value": float("inf")})
+
+    @step(CIRCULAR_STEP)
+    def _circular(ctx: Any) -> StepResult:
+        data: dict[str, object] = {}
+        data["self"] = data
+        return StepResult(ok=True, summary="circular", data=data)
+
+    @step(ECHO_KEY_STEP)
+    def _echo_key(ctx: Any) -> StepResult:
+        key = ctx.settings.supabase_service_key
+        return StepResult(
+            ok=True,
+            summary=f"key is {key}",
+            data={"echo": key, "nested": [key], key: "as a dict key"},
+        )
+
+    @step(RAISE_KEY_STEP)
+    def _raise_key(ctx: Any) -> StepResult:
+        raise RuntimeError(f"boom with key {ctx.settings.supabase_service_key}")
+
+    try:
+        yield
+    finally:
+        STEPS.clear()
+        STEPS.update(before)
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"non-standard JSON constant {name!r} in output")
+
+
+def strict_single_json_line(out: str) -> dict[str, Any]:
+    """Exactly one stdout line, valid strict JSON (no NaN/Infinity), with the usual keys."""
+    lines = out.splitlines()
+    assert len(lines) == 1, f"expected exactly one stdout line, got {lines!r}"
+    parsed = json.loads(lines[0], parse_constant=_reject_constant)
+    assert isinstance(parsed, dict)
+    assert set(parsed) == JSON_KEYS, parsed
+    return parsed
+
+
+def run_main_no_raise(
+    argv: list[str], capsys: pytest.CaptureFixture[str], env: dict[str, str]
+) -> tuple[int, str, str]:
+    """Like ``run_main`` but fails the test (instead of erroring) if ``main`` raises."""
+    from pipeline.cli import main
+
+    try:
+        code = main(argv, env=env, client_factory=FakeFactory(REAL_COUNTS))
+    except Exception as exc:  # the CLI must never crash with a traceback
+        out, err = capsys.readouterr()
+        pytest.fail(f"main raised {type(exc).__name__}: {exc}\nstdout={out!r}")
+    out, err = capsys.readouterr()
+    return code, out, err
+
+
+# Task 17 criterion 1: a step returning None exits 1 and prints one JSON line, ok false.
+
+
+def test_task17_criterion_1_step_returning_none_exits_1_with_one_json_line(
+    capsys: pytest.CaptureFixture[str], task17_steps: None
+) -> None:
+    code, out, _ = run_main_no_raise(["run", NONE_STEP], capsys, valid_env())
+
+    assert code == 1
+    payload = strict_single_json_line(out)
+    assert payload["step"] == NONE_STEP
+    assert payload["ok"] is False
+    assert isinstance(payload["summary"], str)
+    assert payload["summary"]
+
+
+def test_task17_criterion_1_step_returning_non_stepresult_exits_1(
+    capsys: pytest.CaptureFixture[str], task17_steps: None
+) -> None:
+    code, out, _ = run_main_no_raise(["run", DICT_STEP], capsys, valid_env())
+
+    assert code == 1
+    payload = strict_single_json_line(out)
+    assert payload["step"] == DICT_STEP
+    assert payload["ok"] is False
+
+
+def test_task17_criterion_1_none_with_step_summary_still_one_json_line(
+    capsys: pytest.CaptureFixture[str], task17_steps: None, tmp_path: Path
+) -> None:
+    summary = tmp_path / "step_summary.md"
+    summary.touch()
+
+    code, out, _ = run_main_no_raise(
+        ["run", NONE_STEP], capsys, valid_env(GITHUB_STEP_SUMMARY=str(summary))
+    )
+
+    assert code == 1
+    assert strict_single_json_line(out)["ok"] is False
+
+
+# Task 17 criterion 2: NaN or a circular reference in data exits 1 and prints one
+# valid (strict) JSON line.
+
+
+@pytest.mark.parametrize("name", [NAN_STEP, NESTED_NAN_STEP, INF_STEP])
+def test_task17_criterion_2_nan_in_data_exits_1_with_strict_json_line(
+    name: str, capsys: pytest.CaptureFixture[str], task17_steps: None
+) -> None:
+    code, out, _ = run_main_no_raise(["run", name], capsys, valid_env())
+
+    assert code == 1
+    assert "NaN" not in out
+    assert "Infinity" not in out
+    payload = strict_single_json_line(out)
+    assert payload["step"] == name
+    assert payload["ok"] is False
+
+
+def test_task17_criterion_2_circular_data_exits_1_with_one_json_line(
+    capsys: pytest.CaptureFixture[str], task17_steps: None
+) -> None:
+    code, out, _ = run_main_no_raise(["run", CIRCULAR_STEP], capsys, valid_env())
+
+    assert code == 1
+    payload = strict_single_json_line(out)
+    assert payload["step"] == CIRCULAR_STEP
+    assert payload["ok"] is False
+
+
+def test_task17_criterion_2_circular_data_with_step_summary(
+    capsys: pytest.CaptureFixture[str], task17_steps: None, tmp_path: Path
+) -> None:
+    summary = tmp_path / "step_summary.md"
+    summary.touch()
+
+    code, out, _ = run_main_no_raise(
+        ["run", CIRCULAR_STEP], capsys, valid_env(GITHUB_STEP_SUMMARY=str(summary))
+    )
+
+    assert code == 1
+    assert strict_single_json_line(out)["ok"] is False
+
+
+# Task 17 criterion 3: redaction of a key containing `"` and `\` in the JSON line.
+
+
+def test_task17_criterion_3_redact_removes_raw_and_json_escaped_key() -> None:
+    from pipeline.cli import _redact
+
+    escaped = json.dumps(ESCAPING_SECRET)[1:-1]
+    assert escaped != ESCAPING_SECRET  # the escaped branch is really exercised
+    text = f"raw={ESCAPING_SECRET} escaped={escaped}"
+
+    redacted = _redact(text, ESCAPING_SECRET)
+
+    assert ESCAPING_SECRET not in redacted
+    assert escaped not in redacted
+    assert redacted.startswith("raw=")
+
+
+@pytest.mark.parametrize(("name", "expected_code"), [(ECHO_KEY_STEP, 0), (RAISE_KEY_STEP, 1)])
+def test_task17_criterion_3_escaping_key_absent_from_json_line(
+    name: str,
+    expected_code: int,
+    capsys: pytest.CaptureFixture[str],
+    task17_steps: None,
+    tmp_path: Path,
+) -> None:
+    summary = tmp_path / "step_summary.md"
+    summary.touch()
+    env = {
+        "SUPABASE_URL": URL,
+        "SUPABASE_SERVICE_KEY": ESCAPING_SECRET,
+        "GITHUB_STEP_SUMMARY": str(summary),
+    }
+    escaped = json.dumps(ESCAPING_SECRET)[1:-1]
+
+    code, out, err = run_main_no_raise(["run", name], capsys, env)
+
+    assert code == expected_code
+    assert ESCAPING_SECRET not in out
+    assert escaped not in out
+    assert ESCAPING_SECRET not in err
+    assert escaped not in err
+    written = summary.read_text(encoding="utf-8")
+    assert ESCAPING_SECRET not in written
+    assert escaped not in written
+    payload = strict_single_json_line(out)
+    assert payload["step"] == name
+
+
+def test_task17_temp_steps_are_not_left_registered() -> None:
+    from pipeline.steps import STEPS
+
+    for name in TASK17_STEPS:
+        assert name not in STEPS
