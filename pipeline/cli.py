@@ -14,11 +14,12 @@ import sys
 import time
 from collections.abc import Callable, Mapping
 
+from supabase import Client
+
 import pipeline.steps.healthcheck  # noqa: F401 - registers the built-in step
 from pipeline.db import get_client
 from pipeline.settings import MissingSettingError, Settings, load_settings
 from pipeline.steps import STEPS, StepContext, StepResult
-from supabase import Client
 
 USAGE = "usage: python -m pipeline {list | run <step>}"
 REDACTED = "[REDACTED]"
