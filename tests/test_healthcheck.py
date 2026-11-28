@@ -11,6 +11,7 @@ No network access happens in these tests and no real key is needed.
 from __future__ import annotations
 
 import socket
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -69,7 +70,7 @@ class FakeQuery:
 class FakeClient:
     """Minimal fake of ``supabase.Client`` for read-only exact counts."""
 
-    counts: dict[str, int]
+    counts: dict[str, int | None]
     errors: dict[str, Exception] = field(default_factory=dict)
     select_calls: list[SelectCall] = field(default_factory=list)
 
@@ -80,7 +81,9 @@ class FakeClient:
         return FakeQuery(self, name)
 
 
-def make_client(counts: dict[str, int], errors: dict[str, Exception] | None = None) -> Any:
+def make_client(
+    counts: Mapping[str, int | None], errors: dict[str, Exception] | None = None
+) -> Any:
     """Return the fake typed as Any so it can stand in for ``supabase.Client``."""
     return FakeClient(counts=dict(counts), errors=dict(errors or {}))
 
@@ -147,9 +150,8 @@ def test_spec_count_rows_propagates_errors() -> None:
 
 def test_spec_get_client_wraps_create_client(monkeypatch: pytest.MonkeyPatch) -> None:
     import pipeline.db as db
-    from pipeline.settings import Settings
-
     import supabase
+    from pipeline.settings import Settings
 
     sentinel = object()
     seen: list[tuple[str, str]] = []
@@ -265,3 +267,49 @@ def test_criterion_8_runs_without_credentials_or_network() -> None:
     assert "SUPABASE_SERVICE_KEY" not in os.environ
 
     assert run_healthcheck(make_client(REAL_COUNTS)).ok is True
+
+
+# Task 12: a missing count (None) is an error, not 0 rows.
+
+
+def test_task_12_criterion_1_count_rows_raises_when_count_is_none() -> None:
+    from pipeline.db import count_rows
+
+    client = make_client({"cafes": None})
+
+    with pytest.raises(Exception):  # noqa: B017 - the spec does not fix the type
+        count_rows(client, "cafes")
+
+
+def test_task_12_criterion_1_count_rows_still_returns_real_zero() -> None:
+    from pipeline.db import count_rows
+
+    assert count_rows(make_client({"cafes": 0}), "cafes") == 0
+
+
+def test_task_12_criterion_2_none_cafes_count_is_failed_count_not_wrong_key() -> None:
+    from pipeline.healthcheck import ZERO_CAFES_PROBLEM, run_healthcheck
+
+    counts: dict[str, int | None] = {**REAL_COUNTS, "cafes": None}
+    report = run_healthcheck(make_client(counts))
+
+    assert report.ok is False
+    assert "cafes" not in report.counts, report.counts
+    assert ZERO_CAFES_PROBLEM not in report.problems, report.problems
+    assert not any("key" in p.lower() for p in report.problems), report.problems
+    failed = [p for p in report.problems if p.startswith("cafes") and "count failed" in p]
+    assert len(failed) == 1, report.problems
+    for table in ("content_creators", "documents", "cafe_mentions"):
+        assert report.counts[table] == REAL_COUNTS[table]
+
+
+def test_task_12_criterion_2_none_count_on_other_table_is_failed_count() -> None:
+    from pipeline.healthcheck import run_healthcheck
+
+    counts: dict[str, int | None] = {**REAL_COUNTS, "documents": None}
+    report = run_healthcheck(make_client(counts))
+
+    assert report.ok is False
+    assert "documents" not in report.counts, report.counts
+    assert report.counts["cafes"] == REAL_COUNTS["cafes"]
+    assert any(p.startswith("documents") and "count failed" in p for p in report.problems)
