@@ -42,6 +42,21 @@ def _valid_steps() -> str:
     return "valid steps: " + ", ".join(sorted(STEPS))
 
 
+def _encode(name: str, result: StepResult, duration: float) -> str:
+    """The one JSON line for ``result``; strict JSON, so NaN/inf or cycles raise ValueError."""
+    return json.dumps(
+        {
+            "step": name,
+            "ok": result.ok,
+            "summary": result.summary,
+            "data": result.data,
+            "duration_seconds": duration,
+        },
+        default=str,
+        allow_nan=False,
+    )
+
+
 def _write_step_summary(path: str, name: str, result: StepResult, secret: str) -> None:
     lines = [
         f"### Pipeline step `{name}`: {'passed' if result.ok else 'failed'}",
@@ -81,25 +96,28 @@ def _run(
         message = _redact(f"{type(exc).__name__}: {exc}", secret)
         print(f"step {name!r} raised {message}", file=sys.stderr)
         result = StepResult(ok=False, summary=f"Step raised {message}", data={})
+    if not isinstance(result, StepResult):
+        returned = type(result).__name__
+        print(f"step {name!r} returned {returned}, not StepResult", file=sys.stderr)
+        result = StepResult(ok=False, summary=f"Step returned {returned}, not StepResult", data={})
     duration = round(time.monotonic() - started, 3)
 
-    line = json.dumps(
-        {
-            "step": name,
-            "ok": result.ok,
-            "summary": result.summary,
-            "data": result.data,
-            "duration_seconds": duration,
-        },
-        default=str,
-    )
+    try:
+        line = _encode(name, result, duration)
+    except (ValueError, TypeError) as exc:  # NaN/inf or circular data: report, don't crash
+        message = _redact(f"{type(exc).__name__}: {exc}", secret)
+        print(f"step {name!r} result is not valid JSON: {message}", file=sys.stderr)
+        result = StepResult(
+            ok=False, summary=f"Step result could not be encoded as JSON: {message}", data={}
+        )
+        line = _encode(name, result, duration)
     print(_redact(line, secret))
 
     summary_path = env.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         try:
             _write_step_summary(summary_path, name, result, secret)
-        except OSError as exc:  # a summary is a nicety; never change the step's result
+        except Exception as exc:  # a summary is a nicety; never change the step's result
             print(f"could not write GITHUB_STEP_SUMMARY ({type(exc).__name__})", file=sys.stderr)
     return EXIT_OK if result.ok else EXIT_STEP_FAILED
 
