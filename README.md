@@ -20,3 +20,25 @@ uv run ruff check . && uv run ruff format --check .   # lint and format
 uv run mypy                                           # type-check (strict)
 uv run pytest                                         # tests
 ```
+
+## Running a step
+
+Pipeline work is split into named steps that scheduled jobs run one at a time.
+
+```sh
+uv run python -m pipeline list               # registered steps, one per line
+uv run python -m pipeline run healthcheck    # run one step
+```
+
+`run` needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in the environment (in
+GitHub Actions, from a secret; never commit the key). It prints one JSON line,
+`{"step", "ok", "summary", "data", "duration_seconds"}`, and, when
+`GITHUB_STEP_SUMMARY` is set, appends a short Markdown summary to that file. The
+key is redacted from everything it prints or writes.
+
+Exit codes: `0` step ok, `1` step failed or raised, `2` unknown step or bad
+usage, `3` missing settings.
+
+To add a step, create a module in `pipeline/steps/` with a function decorated
+`@step("name")` that takes a `StepContext` and returns a `StepResult`, and import
+the module in `pipeline/cli.py` so it is registered.
