@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from pipeline.db import count_rows
 from supabase import Client
+
+from pipeline.db import count_rows
 
 PRODUCT_TABLES: tuple[str, ...] = ("cafes", "content_creators", "documents", "cafe_mentions")
 

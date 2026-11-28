@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from postgrest import CountMethod
+from supabase import Client, create_client
 
 from pipeline.settings import Settings
-from supabase import Client, create_client
 
 
 def get_client(settings: Settings) -> Client:

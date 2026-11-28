@@ -149,8 +149,9 @@ def test_spec_count_rows_propagates_errors() -> None:
 
 
 def test_spec_get_client_wraps_create_client(monkeypatch: pytest.MonkeyPatch) -> None:
-    import pipeline.db as db
     import supabase
+
+    import pipeline.db as db
     from pipeline.settings import Settings
 
     sentinel = object()

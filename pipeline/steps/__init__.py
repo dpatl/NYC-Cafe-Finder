@@ -8,8 +8,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from pipeline.settings import Settings
 from supabase import Client
+
+from pipeline.settings import Settings
 
 
 @dataclass(frozen=True)
