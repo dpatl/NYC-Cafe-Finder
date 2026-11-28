@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# Downloaded video and audio are temporary: never commit them
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.m4a
+*.mp3
+*.wav

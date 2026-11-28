@@ -36,5 +36,4 @@ Its agents and commands are installed in `.claude/`; settings are in
 
 ## Open decisions
 
-- Tech stack is not chosen yet. The planner proposes one in the task plan for
-  opportunity 1 and the owner approves it with the plan.
+- Approved pipeline stack (2026-11-28): Python 3.12 with `uv`, `ruff`, strict `mypy`, `pytest`, GitHub Actions cron, `supabase-py` with one secret; package in `pipeline/`, tests in `tests/`. Other stack choices stay open.

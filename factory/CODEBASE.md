@@ -15,15 +15,28 @@ developer; there is no team and no budget for paid APIs.
 
 ## 2. What is in the repo today
 
-Only factory files: `CLAUDE.md` (rules, read first), `factory/config.json`
-(settings, cost rates, tag vocabulary), `factory/TRACING.md` (how to log spans
-and events), this file, and `.claude/agents` plus `.claude/commands` (installed
-by the AI Factory; do not edit here).
+Factory files: `CLAUDE.md` (rules, read first), `factory/config.json`
+(settings, cost rates, tag vocabulary, checks), `factory/TRACING.md` (how to log
+spans and events), this file, and `.claude/agents` plus `.claude/commands`
+(installed by the AI Factory; do not edit here).
 
-There is no `package.json`, `pyproject.toml`, `supabase/` folder, `.github/`
-folder, test, or source file. There are no install, run, lint, type-check or
-test commands yet, so `checks` in `factory/config.json` stays `null` until the
-first task installs tooling and fills in `lint`, `typecheck` and `test`.
+Python scaffold (task 1): one `pyproject.toml` at the repo root (project
+`nyc-cafe-finder-pipeline`, Python `>=3.12,<3.13`, no runtime dependencies yet,
+dev group `ruff`, `mypy`, `pytest`, `pyyaml`, `types-PyYAML`), `uv.lock`,
+`.python-version` (`3.12`), the package `pipeline/` (`__version__ = "0.1.0"`,
+typed via `py.typed`), tests in `tests/`, an empty `supabase/migrations/`, a
+`.gitignore` that blocks `.env*`, caches and video/audio files, and `README.md`.
+There is no `.github/` folder, no `web/` folder, no Supabase code and no
+migration yet.
+
+Commands, all run from the repo root (also in `checks` in `factory/config.json`):
+
+- Install: `uv sync`
+- Lint and format: `uv run ruff check . && uv run ruff format --check .`
+  (target py312, line length 100, rules E, F, I, UP, B)
+- Type-check: `uv run mypy` (strict, on `pipeline` and `tests`)
+- Test: `uv run pytest` (`testpaths = ["tests"]`)
+- Lock is current: `uv lock --check`
 
 ## 3. What exists outside the repo: Supabase
 
@@ -146,32 +159,34 @@ profiles aggregate per cafe -> map reads; review queue writes back.
   say so. Schema changes go through `apply_migration`, with the SQL committed
   under `supabase/migrations/`.
 
-## 6. Proposed stack (PROPOSED, NOT YET APPROVED)
+## 6. Stack (partly approved)
 
-The owner approves the stack with the task plan for opportunity 1. Nothing here
-is installed. Do not treat any of it as decided.
+The owner approved the rows marked **APPROVED** on 2026-11-28 with the task plan
+for opportunity 1. Every other row is still only proposed and is decided in the
+opportunity that needs it (2 to 8). Do not treat a proposed row as decided.
 
-| Area | Proposed choice | Reason |
+| Area | Choice | Reason |
 | --- | --- | --- |
-| Pipeline language | Python 3.12, managed with `uv` | The open speech, OCR and download tools are all Python first. |
-| Scheduler | GitHub Actions cron workflows | Required by `CLAUDE.md`; free for this size of job. |
+| Pipeline language | Python 3.12, managed with `uv` (**APPROVED**) | The open speech, OCR and download tools are all Python first. |
+| Scheduler | GitHub Actions cron workflows (**APPROVED**) | Required by `CLAUDE.md`; free for this size of job. |
 | Video download | `yt-dlp` plus `ffmpeg` | Handles TikTok without an API key; file deleted after extraction. |
 | Speech to text | `faster-whisper` (small or base, int8, CPU) | Open model that runs on a hosted runner without a GPU. |
 | On-screen text | `RapidOCR` (ONNX) on sampled frames | Open OCR, CPU friendly, good with stylised caption text. |
 | Qualitative extraction | Small open instruct model via `llama-cpp-python` (GGUF, 4-bit), JSON-schema constrained output | No paid key; constrained output keeps `attributes` well formed. |
 | Cafe matching | `rapidfuzz` name score plus borough and location hint; `pg_trgm` for candidate lookup | Cheap, explainable score that maps directly to `match_score`. |
-| Database access | `supabase-py` with the key from an Actions secret | One client, one credential, same API the front end uses. |
+| Database access | `supabase-py` with the key from an Actions secret (**APPROVED**) | One client, one credential, same API the front end uses. |
 | Schema changes | SQL files in `supabase/migrations/`, applied with `apply_migration` | Required by `CLAUDE.md`. |
 | Front end | Vite, React, TypeScript, static build | No server to run or pay for; one page with a map and filters. |
 | Map | MapLibre GL JS with a keyless OpenStreetMap-based tile source | Open source and needs no paid map key. |
 | Front end data | `supabase-js` with the publishable key and read-only RLS policies | Browser reads directly; no backend to build. |
 | Hosting | GitHub Pages, deployed by an Actions workflow | Free and already inside the same platform. |
 | Review queue | A route in the same front end, behind Supabase Auth, with an owner-only write policy | Reuses the app; RLS limits writes to the owner. |
-| Python checks | `ruff check`, `mypy`, `pytest` | Fast, standard, one tool per check. |
+| Python checks | `ruff check`, `mypy`, `pytest` (**APPROVED**) | Fast, standard, one tool per check. |
 | Front end checks | `eslint`, `tsc --noEmit`, `vitest` | Standard for a Vite and TypeScript project. |
 
-Proposed layout once approved: `pipeline/` (Python package and tests), `web/`
-(front end), `supabase/migrations/`, `.github/workflows/`.
+Approved layout: one `pyproject.toml` at the repo root, package `pipeline/`, tests
+in `tests/`, SQL in `supabase/migrations/`. Still proposed: `web/` (front end)
+and `.github/workflows/` (added by the CI task).
 
 Unverified, for the planner to confirm: the models fit a hosted runner's memory
 and time limits; TikTok downloads work from Actions; the tile source's terms.
