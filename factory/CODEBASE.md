@@ -129,6 +129,40 @@ Not present: `web/`.
   `whole_run`), and `snapshot` / `compare` for run-order independent state
   checks.
 
+### Documents load: never downgrade (tasks 47 and 50)
+
+- `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
+  do-update `where` is `documents.content_hash is distinct from
+  excluded.content_hash and <DOWNGRADE_GUARD>`. The guard is always on: the update
+  is skipped when both rows have a numeric `raw_meta.comments_kept` and the new one
+  is lower, or when the stored `raw_meta.has_transcript` is `true` and the new one
+  is not. It is null-safe (no casts; missing keys mean "not a downgrade"), so older
+  rows without those keys update on the hash alone. Reddit rows set
+  `comments_kept`, TikTok and Instagram rows set `has_transcript` (true/false).
+  `should_replace(stored, new) -> bool` is the same rule in Python for a stored
+  export row, and also treats a `Transcript:` section in a stored body without
+  `has_transcript` as a transcript.
+- `python -m pipeline.harvest.prepare ... --stored <stored.json>` (optional, any
+  kind) drops rows `should_replace` refuses and counts them in `stats.json` as
+  `refused_downgrades` (0 without `--stored`; equal-hash rows are rendered and not
+  counted). Export the stored rows with:
+
+  ```sql
+  select json_agg(json_build_object('url', url, 'body', body,
+      'raw_meta', raw_meta, 'content_hash', content_hash))
+  from documents where source_name = 'reddit';
+  ```
+
+  (`null` means no rows.) Pass it so refusals show up in the stats; the SQL guard
+  skips them silently.
+- No "materially shorter body" rule, by decision: body length changes for real
+  reasons (edited captions, privacy scrubbing, better-scored comments replacing
+  others), so any threshold either refuses real updates or misses real downgrades.
+  The `raw_meta` signals name what was lost directly.
+- Stats rename: task 47 renamed `stats.json` key `empty_bodies` to `skipped_empty_bodies`;
+  the pilot manifest
+  (`supabase/loads/2026-11-29_pilot_harvest_manifest.json`) still uses the old name.
+
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables). The `overture_refresh` step writes
 `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`.
