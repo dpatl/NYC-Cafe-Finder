@@ -84,9 +84,19 @@ Rules:
 - Shared evidence (task 51): in a document whose mentions have more than one
   ``mention_key``, an attribute whose normalised evidence is also quoted by a
   mention with another key is ``shared_evidence`` (a hook like "cafes in nyc where
-  you can work all day" is not evidence for each pin), unless its scope is
-  ``"list"`` and the quote contains one of ``LIST_WORDS`` as a whole word, case
-  ignored. Two attributes of one mention may share a quote.
+  you can work all day" is not evidence for each pin). Only attributes that pass
+  the checks above count as quoting it. Two attributes of one mention may share a
+  quote. A sharer keeps the attribute when:
+
+  - the quote contains (in the body) its own name: the owner keeps it and only
+    the other sharers are rejected, so "Variety has great wifi" survives for
+    Variety even when Brew Memories also quotes it; when the quote contains every
+    sharer's name ("I've done work at Hide and Seek and Sweetleaf") all keep it;
+  - or its scope is ``"list"`` and the quote has a list word, case ignored:
+    ``these``, ``each``, ``every``, ``both`` or ``those`` as a whole word, or
+    ``all`` followed by ``of``, ``these``, ``those``, ``have``, ``are`` or ``do``
+    or ending a clause ("all have couches", "we love them all."), so "work all
+    day" is not a list claim.
 - Nearest name (task 51): in a document whose body names more than one of its
   mentions' cafes (distinct names after folding case, accents and punctuation,
   found on word boundaries), the venue name nearest to the evidence must be the
@@ -147,7 +157,15 @@ SCOPE_VENUE = "venue"
 SCOPE_LIST = "list"
 SCOPES: frozenset[str] = frozenset({SCOPE_VENUE, SCOPE_LIST})
 # A list-scoped quote shared by several mentions must quantify over the list.
-LIST_WORDS: frozenset[str] = frozenset({"these", "all", "each", "every", "both", "those"})
+LIST_WORDS: frozenset[str] = frozenset({"these", "each", "every", "both", "those"})
+# "all" quantifies over the list only before these words or at the end of a clause.
+LIST_ALL_FOLLOWERS: frozenset[str] = frozenset({"of", "these", "those", "have", "are", "do"})
+_LIST_WORD = re.compile(
+    r"(?<!\w)(?:" + "|".join(sorted(LIST_WORDS)) + r")(?!\w)"
+    r"|(?<!\w)all(?:\s+(?:" + "|".join(sorted(LIST_ALL_FOLLOWERS)) + r")(?!\w)"
+    r"|\s*(?:[.,;:!?)]|\s-|$))",
+    re.IGNORECASE,
+)
 
 Sentiment = Literal["positive", "mixed", "negative", "neutral"]
 
@@ -507,7 +525,15 @@ def _nearest_is_own(
 
 
 def _has_list_word(evidence: str) -> bool:
-    return any(w.casefold() in LIST_WORDS for w in _WORD.findall(normalize_for_evidence(evidence)))
+    """Whether the quote quantifies over the list; see ``LIST_WORDS`` and ``LIST_ALL_FOLLOWERS``."""
+    return _LIST_WORD.search(normalize_for_evidence(evidence)) is not None
+
+
+def _contains_name(body: str, evidence: str, spans: list[tuple[int, int]]) -> bool:
+    """Whether some occurrence of ``evidence`` in ``body`` contains one of the name ``spans``."""
+    return any(
+        start <= s and e <= end for start, end in evidence_spans(body, evidence) for s, e in spans
+    )
 
 
 @dataclass(frozen=True)
@@ -516,11 +542,15 @@ class _DocumentContext:
 
     # Folded mention name -> its spans in the body; empty when the body names <= 1 cafe.
     names: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
+    # The same for every mention name the body uses, however many.
+    all_names: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
     # Normalised evidence -> the mention keys quoting it.
     evidence_keys: dict[str, set[str]] = field(default_factory=dict)
 
 
-def _document_context(mentions: list[object], body: str) -> _DocumentContext:
+def _document_context(
+    mentions: list[object], body: str, version: str = VOCAB_VERSION
+) -> _DocumentContext:
     names: dict[str, list[tuple[int, int]]] = {}
     evidence_keys: dict[str, set[str]] = {}
     for mention in mentions:
@@ -535,11 +565,14 @@ def _document_context(mentions: list[object], body: str) -> _DocumentContext:
         if _mention_problem(mention) is not None:
             continue
         key = mention_key(name, mention.get("location_hint"))
-        for entry in mention["attributes"].values():
-            if isinstance(entry, Mapping) and isinstance(entry.get("evidence"), str):
+        for attribute, entry in mention["attributes"].items():
+            # Only quotes that pass on their own count; a rejected one shares nothing.
+            if _check_attribute(attribute, entry, body, version) is None:
                 quote = normalize_for_evidence(entry["evidence"])
                 evidence_keys.setdefault(quote, set()).add(key)
-    return _DocumentContext(names if len(names) > 1 else {}, evidence_keys)
+    return _DocumentContext(
+        names=names if len(names) > 1 else {}, all_names=names, evidence_keys=evidence_keys
+    )
 
 
 def _cross_mention_failure(
@@ -550,10 +583,14 @@ def _cross_mention_failure(
     assert isinstance(evidence, str)
     is_list = entry.get("scope") == SCOPE_LIST
     sharers = ctx.evidence_keys.get(normalize_for_evidence(evidence), set())
-    if sharers - {key} and not (is_list and _has_list_word(evidence)):
+    if (
+        sharers - {key}
+        and not _contains_name(body, evidence, ctx.all_names.get(_fold_name(cafe_name), []))
+        and not (is_list and _has_list_word(evidence))
+    ):
         return SHARED_EVIDENCE, (
-            f"quoted by {len(sharers)} mentions of this document; a shared quote needs"
-            f' scope "list" and one of {sorted(LIST_WORDS)}'
+            f"quoted by {len(sharers)} mentions of this document and does not name"
+            f' {cafe_name!r}; a shared list claim needs scope "list" and a list word'
         )
     if ctx.names and not is_list:
         if not _nearest_is_own(body, evidence, _fold_name(cafe_name), ctx.names):
@@ -684,7 +721,7 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
         if url not in normalized_bodies:
             normalized_bodies[url] = normalize_for_evidence(body)
         report.document_urls.append(url)
-        ctx = _document_context(mentions, normalized_bodies[url])
+        ctx = _document_context(mentions, normalized_bodies[url], version)
         for index, mention in enumerate(mentions):
             _validate_mention(url, index, mention, normalized_bodies[url], report, ctx, version)
     return report
