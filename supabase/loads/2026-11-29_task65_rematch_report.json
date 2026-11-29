@@ -1,37 +1,34 @@
 {
-  "considered": 513,
+  "considered": 511,
   "skipped_human_reviewed": 0,
-  "changed": 30,
+  "skipped_review_document": 3,
+  "changed": 27,
   "changed_by_field": {
-    "cafe_id": 23,
+    "cafe_id": 21,
     "match_score": 17,
-    "match_reasons": 20,
-    "match_candidates": 19,
-    "needs_review": 2
+    "match_reasons": 17,
+    "match_candidates": 16
   },
-  "cafe_id_changed": 23,
-  "rule_changed": 3,
+  "cafe_id_changed": 21,
+  "rule_changed": 0,
   "transitions": {
     "review_ambiguous -> review_ambiguous": 13,
     "review_chain -> review_chain": 5,
     "review_borough_only -> review_borough_only": 4,
     "review_no_hint -> review_no_hint": 3,
-    "review_other_branch -> review_other_branch": 2,
-    "review_document -> name_in_neighborhood": 1,
-    "review_document -> review_chain": 1,
-    "review_document -> review_no_hint": 1
+    "review_other_branch -> review_other_branch": 2
   },
   "before": {
-    "rows": 513,
+    "rows": 514,
     "linked": 235,
-    "needs_review": 391,
+    "needs_review": 392,
     "auto_matched": 122
   },
   "after": {
-    "rows": 513,
-    "linked": 250,
-    "needs_review": 393,
-    "auto_matched": 120
+    "rows": 514,
+    "linked": 252,
+    "needs_review": 392,
+    "auto_matched": 122
   },
   "changes": [
     {
@@ -1155,244 +1152,6 @@
             "old": 0.5,
             "new": 0.3
           }
-        }
-      }
-    },
-    {
-      "id": 697,
-      "old": {
-        "cafe_id": 417,
-        "rule": "review_document",
-        "needs_review": false
-      },
-      "new": {
-        "cafe_id": null,
-        "rule": "review_no_hint",
-        "needs_review": true
-      },
-      "fields": [
-        "cafe_id",
-        "match_reasons",
-        "match_candidates",
-        "needs_review"
-      ],
-      "values": {
-        "cafe_id": {
-          "old": 417,
-          "new": null
-        },
-        "match_reasons": {
-          "areas": {
-            "old": null,
-            "new": []
-          },
-          "chain": {
-            "old": null,
-            "new": true
-          },
-          "hint": {
-            "old": null,
-            "new": {
-              "location_hint": "Columbus Circle",
-              "borough": null,
-              "address_hint": null
-            }
-          },
-          "name_score": {
-            "old": null,
-            "new": 100.0
-          },
-          "rule": {
-            "old": "review_document",
-            "new": "review_no_hint"
-          }
-        },
-        "match_candidates": {
-          "old": [],
-          "new": [
-            {
-              "cafe_id": 415,
-              "name_score": 100.0
-            },
-            {
-              "cafe_id": 416,
-              "name_score": 100.0
-            },
-            {
-              "cafe_id": 417,
-              "name_score": 100.0
-            },
-            {
-              "cafe_id": 419,
-              "name_score": 100.0
-            },
-            {
-              "cafe_id": 4002,
-              "name_score": 87.5
-            }
-          ]
-        },
-        "needs_review": {
-          "old": false,
-          "new": true
-        }
-      }
-    },
-    {
-      "id": 698,
-      "old": {
-        "cafe_id": 608,
-        "rule": "review_document",
-        "needs_review": false
-      },
-      "new": {
-        "cafe_id": null,
-        "rule": "review_chain",
-        "needs_review": true
-      },
-      "fields": [
-        "cafe_id",
-        "match_reasons",
-        "match_candidates",
-        "needs_review"
-      ],
-      "values": {
-        "cafe_id": {
-          "old": 608,
-          "new": null
-        },
-        "match_reasons": {
-          "areas": {
-            "old": null,
-            "new": [
-              {
-                "kind": "neighborhood",
-                "name": "Flatiron",
-                "borough": "Manhattan"
-              }
-            ]
-          },
-          "chain": {
-            "old": null,
-            "new": true
-          },
-          "distance_m": {
-            "old": null,
-            "new": 226.6
-          },
-          "hint": {
-            "old": null,
-            "new": {
-              "location_hint": "Flatiron",
-              "borough": null,
-              "address_hint": null
-            }
-          },
-          "name_score": {
-            "old": null,
-            "new": 100.0
-          },
-          "resolved_area": {
-            "old": null,
-            "new": {
-              "kind": "neighborhood",
-              "name": "Flatiron",
-              "borough": "Manhattan"
-            }
-          },
-          "rule": {
-            "old": "review_document",
-            "new": "review_chain"
-          }
-        },
-        "match_candidates": {
-          "old": [],
-          "new": [
-            {
-              "cafe_id": 608,
-              "name_score": 100.0
-            },
-            {
-              "cafe_id": 613,
-              "name_score": 100.0
-            }
-          ]
-        },
-        "needs_review": {
-          "old": false,
-          "new": true
-        }
-      }
-    },
-    {
-      "id": 699,
-      "old": {
-        "cafe_id": 1201,
-        "rule": "review_document",
-        "needs_review": false
-      },
-      "new": {
-        "cafe_id": 1201,
-        "rule": "name_in_neighborhood",
-        "needs_review": false
-      },
-      "fields": [
-        "match_reasons",
-        "match_candidates"
-      ],
-      "values": {
-        "match_reasons": {
-          "areas": {
-            "old": null,
-            "new": [
-              {
-                "kind": "neighborhood",
-                "name": "Upper East Side",
-                "borough": "Manhattan"
-              }
-            ]
-          },
-          "chain": {
-            "old": null,
-            "new": false
-          },
-          "distance_m": {
-            "old": null,
-            "new": 1319.0
-          },
-          "hint": {
-            "old": null,
-            "new": {
-              "location_hint": "Upper East Side",
-              "borough": null,
-              "address_hint": null
-            }
-          },
-          "name_score": {
-            "old": null,
-            "new": 100.0
-          },
-          "resolved_area": {
-            "old": null,
-            "new": {
-              "kind": "neighborhood",
-              "name": "Upper East Side",
-              "borough": "Manhattan"
-            }
-          },
-          "rule": {
-            "old": "review_document",
-            "new": "name_in_neighborhood"
-          }
-        },
-        "match_candidates": {
-          "old": [],
-          "new": [
-            {
-              "cafe_id": 1201,
-              "name_score": 100.0
-            }
-          ]
         }
       }
     }
