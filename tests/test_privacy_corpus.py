@@ -908,7 +908,70 @@ def _tiktok_stopword_handle_display_name() -> DocumentRow:
     return from_tiktok(item, None, {})
 
 
+def _sc_reply(author: str, body: str, cid: str, parent: str, items: Any = None) -> Any:
+    """A comment in the scrapecreators shape: flat, replies as ``{"items": [...]}``."""
+    reply: dict[str, Any] = {
+        "id": cid,
+        "author": author,
+        "author_fullname": f"t2_{cid}secret",
+        "author_flair_text": "Astoria Regular",
+        "body": body,
+        "score": 3,
+        "parent_id": parent,
+        "permalink": f"/r/AskNYC/comments/p10/thanks_mossmocha/{cid}/",
+    }
+    if items is not None:
+        reply["replies"] = {"items": items, "more": None}
+    return reply
+
+
+def _reddit_items_replies() -> DocumentRow:
+    """Task 47: replies in the ``items`` shape, three levels deep."""
+    post = {
+        "id": "p10",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi and outlets?",
+        "selftext": "Need coffee and matcha too.",
+        "author": "asker_ten",
+        "score": 5,
+        "created_utc": 1764000000,
+    }
+    deepest = _sc_reply(
+        "mossmocha",
+        "rainproof corner seats; ask u/hiddenharriet or BrewBuddy_77 for the code",
+        "k13",
+        "t1_k12",
+        [],
+    )
+    gone = _sc_reply("[deleted]", "[removed]", "k12", "t1_k11", [deepest])
+    middle = _sc_reply("BrewBuddy_77", "the outlets are by the stairs", "k11", "t1_k10", [gone])
+    top = _sc_reply("tablehopper", "Devocion has wifi", "k10", "t3_p10", [middle])
+    # Names reply authors without u/: only scrubbed once replies are read.
+    other = _sc_reply(
+        "plainposter", "thanks brewbuddy_77 and MossMocha for the laptop tips", "k14", "t3_p10"
+    )
+    return from_reddit(post, [top, other])
+
+
 CASES = [
+    Case(
+        "task47 reddit items-shape nested replies",
+        _reddit_items_replies,
+        (
+            "mossmocha",
+            "MossMocha",
+            "BrewBuddy_77",
+            "brewbuddy_77",
+            "hiddenharriet",
+            "tablehopper",
+            "plainposter",
+            "asker_ten",
+            "t2_",
+            "Astoria Regular",
+            "k12/",
+        ),
+        (*EVIDENCE, "rainproof corner seats", "outlets are by the stairs"),
+    ),
     Case(
         "task45 tiktok edge-underscore nickname",
         _tiktok_edge_underscore_nickname,
