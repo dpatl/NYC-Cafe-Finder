@@ -203,9 +203,7 @@ def scrub_handles(text: str, keep: Iterable[str] = ()) -> str:
     """Every ``@handle``, ``@/handle`` and handle-like ``@ handle`` not in ``keep`` (any
     case) replaced with ``@[user]``."""
     kept = {k.lower().lstrip("@") for k in keep if k}
-    text = _SLASH_HANDLE.sub(
-        lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text
-    )
+    text = _SLASH_HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
     text = _SPACED_HANDLE.sub(lambda m: _spaced_mention(m, kept), text)
     return _HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
 
