@@ -225,15 +225,17 @@ What an agent run should know:
   the `firecrawl` `bash` capability and `jq` (pad output to ~64 kB inside jq so the
   client saves it to a file instead of the context). Each scrapecreators call was
   billed 1 credit, not the 2 the contracts quote.
-- `reddit/post-comments` nests replies as `{"items": [...], "more": ...}`, which
-  `pipeline.harvest.reddit` does not read: only top-level comments are kept.
+- `reddit/post-comments` nests replies as `{"items": [...], "more": ...}`; since
+  task 47 `pipeline.harvest.reddit` reads that shape (flat or t1-wrapped items),
+  the Listing shape and bare lists, depth-first, and never follows `more`. The real
+  nested item shape is still unconfirmed against a live thread with replies.
 - TikTok photo posts carry no alt or OCR text (`images[]` has only
   `ocr_language`); `image_post_info.title` sometimes holds the cover text.
   `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url.
 - The TikTok scrubber misses `@ name`, `@/name` and multi-word tagged names; check
   captions before loading.
-- `pipeline.extract.prepare` renders up to 200 rows in one statement; for
-  `execute_sql` the run used `ROWS_PER_STATEMENT = 8`.
+- `pipeline.extract.prepare` renders up to 200 rows in one statement; for agent
+  runs through `execute_sql` pass `--rows-per-statement 8` (task 47).
 
 ## 9. Known gaps and fragile points
 
