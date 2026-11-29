@@ -12,7 +12,8 @@ is cut at a "Written by" / "About the author" heading in its second half (the au
 bios and "keep reading" that follow it), photo credit lines ("Photo: ...", "photo
 credit: ...") and empty-text links are dropped, and names from author links become
 ``[name]``. Runs of blank lines collapse to one. Email
-addresses become ``[email]``, and social accounts named without their ``@`` ("x is a
+addresses become ``[email]``, ``@handles`` become ``@[user]`` (task 37: an author's
+"follow me on IG @handle"), and social accounts named without their ``@`` ("x is a
 great account") become ``@[user]``.
 """
 
@@ -23,7 +24,7 @@ from collections.abc import Iterable
 from urllib.parse import urlsplit
 
 from pipeline.harvest.document import DocumentRow, canonical_url, make_row
-from pipeline.harvest.privacy import scrub_account_names, scrub_emails
+from pipeline.harvest.privacy import scrub_account_names, scrub_emails, scrub_handles
 
 _LINK = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
@@ -119,7 +120,7 @@ def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
     text = "\n".join(out)
     if authors is not None:
         text = authors.sub("[name]", text)
-    return scrub_account_names(scrub_emails(text), keep_names=keep_names)
+    return scrub_account_names(scrub_handles(scrub_emails(text)), keep_names=keep_names)
 
 
 def from_blog(
