@@ -1101,5 +1101,32 @@
    "before": 2,
    "after": 0
   }
+ },
+ "review_round2": {
+  "factory_run_id": 379,
+  "base": "634f439 (task 67 merged)",
+  "rules": [
+   "a SHORT_WORDS word is skipped only when it is not the display name's first word and another word of the name is scrubbed; the same rule sets SocialScrubber's person words",
+   "the creator's own @handle is masked before name parts are scrubbed"
+  ],
+  "firecrawl_credits": 0,
+  "refetch": "none; the round-1 payloads were re-used",
+  "prepare": {
+   "documents": 108,
+   "changed": 0,
+   "unchanged": 108,
+   "refused_downgrades": 0,
+   "stored": "export of the 108 rows as loaded in round 1"
+  },
+  "loaded": 0,
+  "leak_check": {
+   "user_tags": 18,
+   "kept_tags": 0,
+   "unkept_tags": 18,
+   "hits": 0,
+   "method": "as round 1, with short words excluded only where the round-2 rule skips them"
+  },
+  "verbatim": "108 TikTok hashes match their bodies; the only non-verbatim active TikTok mention is still row 99 on unchanged doc 88",
+  "extraction": "no body changed, so nothing was re-extracted"
  }
 }

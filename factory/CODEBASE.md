@@ -395,7 +395,14 @@ policy of whole-tag-only for TikTok.
 - Words skipped: `STOPWORDS`, words under `MIN_PART_CHARS`, the placeholder words
   `user`/`name`/`email`, and `tiktok.SHORT_WORDS` (short function words such as "of",
   "at", "my"; name parts such as "An", "Do", "So" are left out of the list on purpose).
-  The list is TikTok only: Instagram and review name parts are unchanged.
+  Review round 2: a short word is skipped only when it is not the name's first word and
+  another word of the name is scrubbed (`privacy._skipped_short_words`), so "Per
+  Nilsson" and a one-word "@Is" scrub "per" and "is", while "Tess of Elmhurst" keeps
+  "a cup of tea". The same rule sets the person words, so "Via Carota" next to "@Via
+  Chen" becomes "[name] Carota". The list is TikTok only: Instagram and review name
+  parts are unchanged.
+- The creator's own `@handle` is masked before any name part is scrubbed, so "@ana"
+  survives a tag "@Ana Lee" in any case (the bare word "ana" is still scrubbed).
 - Generic food words that are not stopwords are scrubbed too (the conservative
   choice): "Croissant Carla" scrubs "croissant" everywhere.
 - Kept venue tags stay whole. A person word inside a kept multi-word name still
@@ -411,7 +418,8 @@ policy of whole-tag-only for TikTok.
   words. Most unkept tags were venues, so their words went too: "salt bread",
   "BBQ", "chicken", "restaurant", "Beli" became `[name]`. Re-extraction under guide
   v2 found no mention on the 10 documents and superseded 2 (Altbau, a bakery; Salt
-  Bread Ko, whose name is now scrubbed). See
+  Bread Ko, whose name is now scrubbed). Round 2 (run 379) re-prepared the same
+  payloads: 0 bodies changed, 0 leaks, 0 credits. See
   `supabase/loads/2026-11-29_tiktok_byparts_manifest.json` and
   `2026-11-29_tiktok_byparts_supersede.sql`.
 

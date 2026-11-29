@@ -827,7 +827,9 @@ class SocialScrubber:
     are dropped whole after ``@`` like the others and also scrubbed by their parts in
     any case (TikTok transcripts are machine text, mostly lower case), skipping
     stopwords and ``short_words`` (short function words such as "of", which survive in
-    prose). Their words are person words for the kept-identifier rules below.
+    prose, but only when no tagged name starts with one or is made of them alone). The
+    creator's own ``@handle`` is masked first, so no name part cuts into it. Their words
+    are person words for the kept-identifier rules below.
 
     ``kept_handles`` and ``kept_names`` (task 64) are the identifiers of tagged accounts
     that ``kept_identifiers`` keeps (a known cafe or a flagged business). A person's
@@ -867,7 +869,7 @@ class SocialScrubber:
         )
         handles = clean(other_handles)
         tag_people = clean(tag_person_names)
-        short = frozenset(w.lower() for w in short_words)
+        short = _skipped_short_words(tag_people, short_words)
         people = person_words([*displays, *tagged, *shown]) | (person_words(tag_people) - short)
         kept: list[str] = []
         for h in clean(kept_handles):
@@ -879,6 +881,10 @@ class SocialScrubber:
             words = {w.lower() for w in _name_words(_canonical(n))}
             (tagged if words and words <= people else kept).append(n)
         self._kept = _kept_pattern(kept)
+        # The creator's own "@handle", masked so no name part can cut into it.
+        self._own_at = (
+            re.compile(rf"(?<![\w.@])@{re.escape(own)}{HANDLE_END}", re.IGNORECASE) if own else None
+        )
         self._people = words_pattern(people, re.IGNORECASE)
         others = [h.lstrip("@") for h in handles if h.lower().lstrip("@") != own]
         self._own = own
@@ -896,16 +902,18 @@ class SocialScrubber:
         if self._full_tag is not None:
             text = self._full_tag.sub(HANDLE, text)
         masked: list[str] = []
+
+        def mask(m: re.Match[str]) -> str:
+            if len(masked) >= _MASK_LIMIT:
+                return m.group(0)
+            masked.append(m.group(0))
+            return chr(_MASK_BASE + len(masked) - 1)
+
+        if self._own_at is not None:
+            text = self._own_at.sub(mask, text)
         if self._kept is not None:
             text = self._tag_people.full_names(text)
             text = self._names.full_names(self._tagged.full_names(text))
-
-            def mask(m: re.Match[str]) -> str:
-                if len(masked) >= _MASK_LIMIT:
-                    return m.group(0)
-                masked.append(m.group(0))
-                return chr(_MASK_BASE + len(masked) - 1)
-
             text = self._kept.sub(mask, text)
         text = self._scrub_unmasked(text)
         if not masked:
@@ -925,6 +933,24 @@ class SocialScrubber:
         if self._after_tag is not None:
             text = self._after_tag.sub(HANDLE, text)
         return self._tag_people(self._tagged(self._names(self._handles(text))))
+
+
+def _skipped_short_words(names: Iterable[str], short_words: Iterable[str]) -> frozenset[str]:
+    """The ``short_words`` that no name in ``names`` scrubs (task 66 review round 2). In
+    one name a short word is skipped only when it is not the name's first word and
+    another word of the name is scrubbed (a stopword-free part of at least
+    ``MIN_PART_CHARS`` characters that is not itself skipped): "of" in "Tess of
+    Elmhurst" survives, "Per" in "Per Nilsson" and a one-word "Is" are name parts."""
+    short = frozenset(w.lower() for w in short_words)
+    scrubbed: set[str] = set()
+    for name in names:
+        words = [w.strip("'") for w in _name_words(_canonical(_clean_name(name)))]
+        words = [w for w in words if len(w) >= MIN_PART_CHARS and not is_stopword(w)]
+        long_parts = [w for w in words if w.lower() not in short]
+        for i, w in enumerate(words):
+            if w.lower() in short and (i == 0 or not long_parts):
+                scrubbed.add(w.lower())
+    return short - scrubbed
 
 
 def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
