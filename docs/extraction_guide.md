@@ -9,7 +9,11 @@ Every example below is invented.
 ## The file
 
 Write one JSON file per run with `"vocab_version": "v2"` and
-`"extractor_version": "agent-<model>-v1"`. The format and the allowed values are
+`"extractor_version": "agent-<model>-v1"`. The file always uses the `-v1` form.
+A re-extraction that must be told apart from earlier rows names its generation
+when it runs prepare: `--extractor-version agent-<model>-v<N>` sets the version
+stored on every row, including rows the upsert updates in place (task 59 used
+`agent-claude-opus-5-5-v2`). The format and the allowed values are
 in `pipeline/extract/mentions.py` and `pipeline/extract/vocab.py`. Vocabulary v2
 is v1 plus three values: `outlets` `"some"`, `wifi` `"weekdays_only"` and
 `seating_types` `"booths"`. Older v1 files stay valid against v1.
@@ -88,6 +92,39 @@ restaurants next to cafes.
   is a hook, not a list claim.
 - In a single-venue post, the headline is about that venue and counts as direct
   evidence.
+
+### Second sentences shaped like SEO lines
+
+Captions often follow the hook with a second sentence that sounds like the hook
+but quantifies over the pins: "these laptop spots in the lower east side, west
+village and greenpoint have back tables and crowds that are mostly on macbooks".
+It counts as a whole-list claim only when both are true:
+
+1. It is not the caption's hook line. The hook line is the caption's first
+   sentence (or its headline or cover text). A sentence after it is a candidate;
+   the first sentence never is, whatever list words it holds.
+2. It is unhedged under "Hedged and whole-list claims": no "most of them", "some
+   of these" or "a few" about the venues. A word that describes the crowd or the
+   room inside each venue ("crowds that are mostly on macbooks") is not a hedge
+   over the venues.
+
+When both hold, keep only the value the sentence states ("have back tables" and
+laptop crowds give `laptop_friendly = "yes"`), quote that sentence, and mark it
+`"scope": "list"`. Invented examples:
+
+- "quiet cafes in nyc for reading. these three in harlem and astoria have
+  couches and no music." The second sentence is not the hook and is unhedged:
+  `seating_types` `["couches"]` with `scope: "list"` for each of the three. It
+  does not give `noise`: "quiet" sits in the hook.
+- "cafes in nyc where you can work all day. these spots in soho have laptop
+  tables, though a few ban laptops on weekends." Hedged by "a few": store no
+  `laptop_friendly` and no `laptop_policy` from it.
+- "these laptop spots in brooklyn have big tables and fast wifi." as the first
+  sentence of the caption: it is the hook line, so it is evidence for no pin.
+
+This settles document 3 (contested in the task 53 review): its "these laptop
+spots in the lower east side, west village and greenpoint have back tables ..."
+is the second sentence and unhedged, so its `laptop_friendly` list claim stands.
 
 ## Hedged and whole-list claims
 
@@ -198,7 +235,8 @@ branches. Keep the neighbourhood in `location_hint`.
 ## One mention per venue in guide posts
 
 A guide post or list (numbered items, emoji-headed items, map pins, "1. Blue
-Kettle ... 2. Hollow Stool ...") gets one mention per venue or pin, even when the
+Kettle ... 2. Hollow Stool ...") gets one mention per venue or pin (a non-cafe
+venue only when it passes "Non-cafe venues"), even when the
 post says little about some of them. Read each item for what it states (a drink
 to order, the vibe, the price). Give each mention only the attributes stated
 next to its own name, or by a whole-list claim that meets the rule in "Hedged
@@ -213,6 +251,52 @@ one of its venues.
 
 If one venue appears twice in a document, write one mention for it with all its
 attributes.
+
+## Non-cafe venues
+
+Lists and threads name hotels, libraries, bars, bookstores, bakeries and donut
+shops next to cafes. The same rule applies in a guide post and in a thread: such
+a venue gets a mention only when the text presents **that venue** as a place to
+sit with coffee or tea, to work or to study. Otherwise skip it, with no mention
+at all, not even a venue-only one.
+
+- The presentation must be in the venue's own line, its own sentence or the
+  comment that names it. The hook of a guide post and the question at the top of
+  a thread never count: "work spots in nyc" over a list of pins, or "any good
+  laptop cafes?" above a bare "Glass Tumbler Bar", says nothing about that
+  venue, just as a hook is evidence for no venue's attributes.
+- Treat a venue as a cafe unless its name or the text shows it is one of these
+  kinds ("... Hotel", "... Public Library", "bookstore", "a cocktail bar", "a
+  bakery"). Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
+  inside a hotel or bookstore that the text presents for coffee or tea is a
+  cafe.
+- Once a non-cafe venue passes, treat it like any other venue: its own
+  attributes, or a venue-only mention with its own line.
+
+Invented examples:
+
+- "I study at the Ferngrove Public Library most mornings": counts (study).
+- "📍 Ferngrove Library" in a list whose hook says "places to work": skip.
+- "Larch Hotel's lobby has a coffee bar and nobody minds laptops": counts.
+- "📍 Larch Hotel" with "a hotel lounge in soho" in the hook: skip.
+- "Glass Tumbler Bar does espresso by day and I write there": counts. "Glass
+  Tumbler Bar" alone as a thread reply: skip.
+- "Paper Moon Books has a little cafe in the back where I read": counts.
+  "Paper Moon Books" alone: skip.
+- "Ring Theory Donuts, get the maple": skip (a donut to order, no coffee or
+  seat). "Ring Theory Donuts has a counter where I take my coffee and laptop":
+  counts.
+- "The Velvet Room Tea at the Larch Hotel, scones and clotted cream in the
+  garden room": a tea room, so a cafe.
+
+**11 Howard (document 1), revisited.** Task 53 kept 11 Howard as a venue-only pin
+of a guide post. Its only line is "📍 11 Howard"; the only text calling it a
+place to work is the caption's opening framing ("where to work in nyc after 10pm
+... to a hotel lounge in soho"), which does not name it. Under this rule it
+is skipped. Likewise doc 29's bar pins ("📍 funny bar", "📍 bar contra") rest only
+on the hook. In doc 18, by contrast, "I also really enjoy working at the
+Jefferson Market Public Library" presents the library as a work spot, so it
+counts. Those documents are fixed when they are next re-extracted.
 
 ## Venue-only mentions
 
@@ -303,6 +387,8 @@ Keep it that way:
 
 - `vocab_version` is `"v2"`.
 - No attribute rests on a hook, a hedge or an inference.
+- Hotels, libraries, bars, bookstores, bakeries and donut shops have a mention
+  only when their own text presents them for coffee, work or study.
 - Every venue in a guide post has a mention; one with nothing quotable is
   venue-only, with its own line as `evidence`. No document without a named venue
   has one.
