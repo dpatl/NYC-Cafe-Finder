@@ -248,8 +248,7 @@ def test_spec_from_overture_hierarchy_with_coffee_counts_for_policy() -> None:
     c = _from_overture(record)
     assert c is not None
     assert c.primary_category == "bakery"
-    assert "coffee_shop" in c.alternate_categories
-    assert "bakery" not in c.alternate_categories
+    assert c.category_hierarchy == ("food_and_drink", "coffee_shop", "bakery")
     assert _policy().qualifies_as_new_cafe(c) is True
 
 

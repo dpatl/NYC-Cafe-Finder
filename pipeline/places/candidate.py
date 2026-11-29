@@ -17,6 +17,11 @@ class CafeCandidate:
 
     ``source`` is ``"overture"`` or ``"osm"``; ``raw`` is the original record. ``raw`` is
     left out of equality and hashing, so candidates are hashable.
+
+    ``alternate_categories`` holds only the source's true alternates;
+    ``category_hierarchy`` holds the taxonomy path from root to leaf (for example
+    ``("food_and_drink", "beverage_shop", "coffee_shop")``). It is keyword-only with
+    default ``()`` so existing constructors keep working.
     """
 
     source: str
@@ -31,6 +36,7 @@ class CafeCandidate:
     longitude: float
     primary_category: str | None
     alternate_categories: tuple[str, ...]
+    category_hierarchy: tuple[str, ...] = field(default=(), kw_only=True)
     confidence: float | None
     operating_status: str | None
     brand: str | None
