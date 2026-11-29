@@ -308,11 +308,23 @@ def test_task64_criterion_2_instagram_bare_handle_in_transcript_scrubbed_whole()
     assert "pebblehaus" not in body.lower() and ".nyc" not in body
 
 
-def test_task64_criterion_2_instagram_cafe_handle_kept_whole() -> None:
-    tagged = {"username": "pebblehaus.nyc", "full_name": "Pebblehaus"}
+@pytest.mark.parametrize(
+    ("tagged", "expected"),
+    [
+        # No full name: the handle matches the joined cafe form and is kept whole.
+        ({"username": "pebblehaus.nyc", "full_name": ""}, "iced latte at @pebblehaus.nyc"),
+        # A business with a venue category: the whole account is kept (rule (b)).
+        ({"username": "pebblehaus.nyc", "full_name": "Pebblehaus", "is_business_account": True,
+          "category": "Coffee shop"}, "iced latte at @pebblehaus.nyc"),
+        # Round 2 (decisions 1 and 4, like p2 "malou"): the one-word full name does not
+        # match, so it is a person word and wins; the handle goes, whole.
+        ({"username": "pebblehaus.nyc", "full_name": "Pebblehaus"}, "iced latte at @[user]"),
+    ],
+)  # fmt: skip
+def test_task64_criterion_2_instagram_cafe_handle_kept_whole(tagged: User, expected: str) -> None:
     body = _ig("iced latte at @pebblehaus.nyc", [tagged], keep=["Pebble Haus"])
-    assert "iced latte at @pebblehaus.nyc" in body
-    assert "[user]" not in body and "[name]" not in body
+    assert not PARTIAL.search(body), body
+    assert body == expected, body
 
 
 # --- Criterion 1 and 2: TikTok ------------------------------------------------------------
