@@ -189,3 +189,84 @@ def test_task23_criterion_2_null_id_returns_none() -> None:
 
 def test_task23_criterion_2_empty_record_returns_none() -> None:
     assert _from_overture({}) is None
+
+
+# Review (task 23, attempt 2): basic_category/taxonomy records and coordinate ranges.
+
+
+def _taxonomy_record(**overrides: Any) -> dict[str, Any]:
+    """Overture parquet from Sept 2026: no ``categories``, only basic_category/taxonomy."""
+    record: dict[str, Any] = {
+        "id": "08f2e",
+        "names": {"primary": "Taxonomy Bakery"},
+        "basic_category": "bakery",
+        "taxonomy": {
+            "primary": "bakery",
+            "hierarchy": ["food_and_drink", "bakery"],
+            "alternates": ["coffee_shop"],
+        },
+        "confidence": 0.85,
+        "operating_status": "open",
+        "addresses": [{"freeform": "5 Court St", "postcode": "11201"}],
+        "phones": [],
+        "websites": [],
+        "latitude": 40.6900,
+        "longitude": -73.9920,
+    }
+    record.update(overrides)
+    return record
+
+
+def _policy() -> Any:
+    return importlib.import_module("pipeline.places.policy")
+
+
+def test_spec_from_overture_taxonomy_record() -> None:
+    c = _from_overture(_taxonomy_record())
+    assert c is not None
+    assert c.primary_category == "bakery"
+    assert "coffee_shop" in c.alternate_categories
+    assert c.borough == "Brooklyn"
+    assert _policy().qualifies_as_new_cafe(c) is True
+
+
+def test_spec_from_overture_basic_category_only() -> None:
+    record = _taxonomy_record()
+    del record["taxonomy"]
+    record["basic_category"] = "coffee_shop"
+    c = _from_overture(record)
+    assert c is not None
+    assert c.primary_category == "coffee_shop"
+    assert c.alternate_categories == ()
+    assert _policy().qualifies_as_new_cafe(c) is True
+
+
+def test_spec_from_overture_hierarchy_with_coffee_counts_for_policy() -> None:
+    record = _taxonomy_record(
+        taxonomy={"primary": "bakery", "hierarchy": ["food_and_drink", "coffee_shop", "bakery"]}
+    )
+    c = _from_overture(record)
+    assert c is not None
+    assert c.primary_category == "bakery"
+    assert "coffee_shop" in c.alternate_categories
+    assert "bakery" not in c.alternate_categories
+    assert _policy().qualifies_as_new_cafe(c) is True
+
+
+def test_spec_from_overture_alexandria_basic_category_fallback() -> None:
+    record = _abraco()
+    del record["category"]
+    c = _from_overture(record)
+    assert c is not None
+    assert c.primary_category == "coffee_shop"
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon"),
+    [(90.5, -73.9), (-91.0, -73.9), (40.7, 180.5), (40.7, -200.0)],
+)
+def test_spec_from_overture_out_of_range_coordinates_are_none(lat: float, lon: float) -> None:
+    record = _abraco()
+    record["latitude"] = lat
+    record["longitude"] = lon
+    assert _from_overture(record) is None

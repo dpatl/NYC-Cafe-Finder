@@ -1,25 +1,31 @@
 """Map one Overture place record to a ``CafeCandidate``.
 
-Two record shapes are accepted; where a field differs, the first listed wins.
+Three record shapes are accepted: Alexandria ``places_in_bbox``, the Overture
+parquet release before September 2026 (``names``/``categories``), and the parquet
+release from September 2026 (``categories`` replaced by ``basic_category`` and
+``taxonomy``). For each field the sources are tried in the order listed.
 
-| Candidate field | Alexandria ``places_in_bbox`` | Overture parquet (DuckDB row) |
-| --- | --- | --- |
-| ``source_id`` | ``id`` | ``id`` |
-| ``name`` | ``name`` | ``names.primary`` |
-| ``primary_category`` | ``category`` | ``categories.primary`` |
-| ``alternate_categories`` | ``alternate_categories`` if present | ``categories.alternate`` |
-| ``address`` | ``addresses[0].freeform`` | ``addresses[0].freeform`` |
-| ``zipcode`` | ``addresses[0].postcode`` | ``addresses[0].postcode`` |
-| ``phone`` / ``website`` | first of ``phones`` / ``websites``, normalised | same |
-| ``latitude`` / ``longitude`` | ``latitude`` / ``longitude`` | same, selected by the query |
-| ``confidence``, ``operating_status`` | same names | same names |
-| ``brand`` | ``brand.names.primary`` | ``brand.names.primary`` |
-| ``opening_hours`` | ``opening_hours`` if a string (Overture has none today) | same |
+| Candidate field | Sources, in order |
+| --- | --- |
+| ``source_id`` | ``id`` |
+| ``name`` | ``name``, ``names.primary`` |
+| ``primary_category`` | ``category``, ``categories.primary``, ``taxonomy.primary``, |
+| | ``basic_category`` |
+| ``alternate_categories`` | ``alternate_categories``, ``categories.alternate``, |
+| | ``taxonomy.alternates``, then the hierarchy (``category_hierarchy`` or |
+| | ``taxonomy.hierarchy``) without the primary category; else ``()`` |
+| ``address`` / ``zipcode`` | ``addresses[0].freeform`` / ``addresses[0].postcode`` |
+| ``phone`` / ``website`` | first of ``phones`` / ``websites``, normalised |
+| ``latitude`` / ``longitude`` | top-level ``latitude`` / ``longitude`` (parquet: as |
+| | selected by the DuckDB query); must be in -90..90 / -180..180 |
+| ``confidence``, ``operating_status`` | same names |
+| ``brand`` | ``brand.names.primary`` |
+| ``opening_hours`` | ``opening_hours`` if a string (Overture has none today) |
 
 ``borough`` comes from ``nyc.borough_for(zipcode, lat, lon)`` and ``raw`` is the
-input record. The Alexandria shape has no alternate categories (its
-``category_hierarchy`` lists ancestors, not alternates), so it is not used;
-with no alternates the field is ``()``.
+input record. The hierarchy fallback lets the policy see that a place sits under
+``coffee_shop``/``cafe`` when no explicit alternates exist; ``CafeCandidate`` has
+no hierarchy field, so the hierarchy is folded into ``alternate_categories``.
 """
 
 from __future__ import annotations
@@ -76,11 +82,25 @@ def from_overture(record: Mapping[str, object]) -> CafeCandidate | None:
     lon = _float(record.get("longitude"))
     if source_id is None or name is None or lat is None or lon is None:
         return None
+    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+        return None
 
     categories = _mapping(record.get("categories"))
-    primary_category = _str(record.get("category")) or _str(categories.get("primary"))
-    alternates = _str_tuple(record.get("alternate_categories")) or _str_tuple(
-        categories.get("alternate")
+    taxonomy = _mapping(record.get("taxonomy"))
+    primary_category = (
+        _str(record.get("category"))
+        or _str(categories.get("primary"))
+        or _str(taxonomy.get("primary"))
+        or _str(record.get("basic_category"))
+    )
+    hierarchy = _str_tuple(record.get("category_hierarchy")) or _str_tuple(
+        taxonomy.get("hierarchy")
+    )
+    alternates = (
+        _str_tuple(record.get("alternate_categories"))
+        or _str_tuple(categories.get("alternate"))
+        or _str_tuple(taxonomy.get("alternates"))
+        or tuple(c for c in hierarchy if c != primary_category)
     )
     address = _mapping(_first(record.get("addresses")))
     zipcode = _str(address.get("postcode"))
