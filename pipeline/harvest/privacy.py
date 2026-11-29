@@ -16,8 +16,15 @@ Policy (task 32, final privacy round):
   they look like handles (otherwise they are treated as name parts).
 - Full names whose every word is a stopword ("Matcha", "Coffee Lover", "Laptop Cafes
   NYC") are not scrubbed at all, so they cannot erase cafe evidence. Accent-stripped
-  forms (``Jose`` for ``José``) and spaced forms of handles (``Espresso Ed`` for
-  ``Espresso_Ed``) match too. Email addresses become ``[email]``.
+  forms (``Jose`` for ``José``) and the variants from ``username_variants`` match too:
+  spaced (``Espresso Ed`` for ``Espresso_Ed``), CamelCase-split (``Max Power`` for
+  ``MaxPower``) and separator-joined (``LatteLarry`` for ``latte-larry``), never a
+  form whose every word is a stopword. Email addresses become ``[email]``.
+- ``@/name`` is always a mention. ``@ name`` (a space after ``@``) is one when the
+  word looks like a handle: lowercase letters, digits, ``_`` or ``.`` (and not a
+  stopword, a common word or a time, so "seats @ the window" survives), or mixed
+  case (``@ BeanBaron``). Capitalised words ("meet @ Devocion") are kept.
+- Bare url-encoded ``to=%2Fu%2F<name>`` params become ``to=u/[user]``.
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
@@ -74,8 +81,26 @@ _MESSAGE_COMPOSE = re.compile(
     r"to=(?:(?:/|%2f)?u(?:/|%2f))?[\w-]+[^\s)\]]*",
     re.IGNORECASE,
 )
+_BARE_TO = re.compile(r"(?<![\w%])(to=)(?:%2f|/)(?:u|user)(?:%2f|/)[\w-]+", re.IGNORECASE)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 _HANDLE = re.compile(r"(?<![\w.@])@([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)")
+_HANDLE_WORD = r"[A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?"
+_SLASH_HANDLE = re.compile(rf"(?<![\w.@])@[ \t]*/[ \t]*({_HANDLE_WORD})")
+_SPACED_HANDLE = re.compile(rf"(?<![\w.@])@[ \t]+({_HANDLE_WORD})(?![\w@])")
+_TIME = re.compile(r"\d{1,2}(?::\d{2})?(?:am|pm)?|\d+(?:st|nd|rd|th)", re.IGNORECASE)
+# Words that follow "@ " in prose ("@ home", "@ my desk") and are not handles.
+_AT_WORDS = frozenset(
+    {
+        "a", "an", "my", "our", "your", "his", "her", "their", "this", "that", "these",
+        "those", "home", "noon", "midnight", "lunch", "brunch", "dinner", "breakfast",
+        "school", "uni", "college", "office", "all", "least", "most", "once", "first",
+        "last", "around", "about", "times", "corner", "counter",
+    }
+)  # fmt: skip
+_CAMEL = re.compile(
+    r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])"
+)
+_SEPARATORS = re.compile(r"[_.\-\s]+")
 _GREETING = r"(?:thanks|thank you|thx|hi|hey|hello|dear|cheers)"
 _PART_SPLIT = re.compile(r"[^\w']+")
 MIN_PART_CHARS = 2
@@ -152,6 +177,7 @@ def scrub_reddit_refs(text: str) -> str:
     """Reddit profile links and urls, ``r/u_<name>`` profile subreddits and ``u/<name>``
     mentions replaced with ``u/[user]``."""
     text = _MESSAGE_COMPOSE.sub(USER, text)
+    text = _BARE_TO.sub(lambda m: m.group(1) + USER, text)
     text = _REDDIT_PROFILE_LINK.sub(USER, text)
     text = _PROFILE_SUB_URL.sub(USER, text)
     text = _PROFILE_SUB.sub(USER, text)
@@ -160,18 +186,45 @@ def scrub_reddit_refs(text: str) -> str:
     return _REDDIT_MENTION.sub(lambda m: m.group(1) + USER, text)
 
 
+def _spaced_mention(match: re.Match[str], kept: set[str]) -> str:
+    """``@ word`` as ``@[user]`` when ``word`` looks like a handle, else unchanged."""
+    word = match.group(1)
+    lowered = word.lower()
+    if lowered in kept or _TIME.fullmatch(word):
+        return match.group(0)
+    if looks_like_handle(word):
+        return HANDLE
+    if word == lowered and lowered not in STOPWORDS and lowered not in _AT_WORDS:
+        return HANDLE
+    return match.group(0)
+
+
 def scrub_handles(text: str, keep: Iterable[str] = ()) -> str:
-    """Every ``@handle`` not in ``keep`` (any case) replaced with ``@[user]``."""
+    """Every ``@handle``, ``@/handle`` and handle-like ``@ handle`` not in ``keep`` (any
+    case) replaced with ``@[user]``."""
     kept = {k.lower().lstrip("@") for k in keep if k}
+    text = _SLASH_HANDLE.sub(
+        lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text
+    )
+    text = _SPACED_HANDLE.sub(lambda m: _spaced_mention(m, kept), text)
     return _HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
 
 
-def _spaced_variants(name: str) -> list[str]:
-    """``Espresso_Ed`` -> ``Espresso Ed``: a handle written as words, unless all stopwords."""
-    spaced = re.sub(r"[_.-]+", " ", name).strip()
-    if spaced == name or " " not in spaced or all_stopwords(spaced):
-        return []
-    return [spaced]
+def username_variants(name: str) -> set[str]:
+    """``name`` and the forms a username is also written in: separator-spaced
+    (``latte-larry`` -> ``latte larry``), CamelCase-split (``MaxPower99`` -> ``Max Power
+    99``) and separator-joined (``latte.larry`` -> ``lattelarry``). Forms whose every
+    word is a stopword (``Coffee Lover`` from ``CoffeeLover``) are left out, and so is
+    the name itself when it is a stopword. Matching is case-insensitive."""
+    name = name.strip()
+    spaced = _SEPARATORS.sub(" ", name).strip()
+    split = " ".join(_CAMEL.sub(" ", spaced).split())
+    joined = spaced.replace(" ", "")
+    return {
+        f
+        for f in (name, spaced, split, joined)
+        if f and not is_stopword(f) and not (" " in f and all_stopwords(f))
+    }
 
 
 class UsernameScrubber:
@@ -182,7 +235,7 @@ class UsernameScrubber:
             v
             for n in names
             if len(n) >= min_chars and not is_stopword(n)
-            for v in (n, *_spaced_variants(n))
+            for v in username_variants(n)
         )
         self._placeholder = placeholder
         self._words = words_pattern(usable, re.IGNORECASE, edge=r"[\w-]")
