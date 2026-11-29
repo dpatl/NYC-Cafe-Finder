@@ -237,16 +237,30 @@ The validator keeps the mention only when the line:
 
 - is copied exactly from the body (same case, whole words, at most 300
   characters);
-- contains the venue's own name as the body spells it;
+- contains the venue's own name, written with at least one capital letter:
+  "Kettle has outlets", "Partners coffee in williamsburg" and "📍KETTLE COFFEE"
+  name Kettle, Partners Coffee and Kettle Coffee, while "my kettle broke" does not
+  name Kettle (case, accents and punctuation fold, so "Abraco" in the body names
+  Abraço). When the line writes the name all lower case ("café mogador was
+  packed"), copy `cafe_name` in that casing ("café mogador"), or the line is
+  rejected;
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
 
-So a hook or headline is never a venue line, not even for the first pin, and
-another pin's line is not either. A venue whose line fails is dropped with the
+So a hook or headline is never a venue line unless it names the venue, not even
+for the first pin, and another pin's line is not either. A venue whose line fails is dropped with the
 reason in `errors.json`. The top-level `evidence` is only checked when no
 attribute is kept; a mention with a kept attribute stores its first attribute
 quote as before. Venue-only mentions are counted in `venue_only` in
 `stats.json` (and in `valid`), and are matched to cafes like any other mention.
+
+Prefer the venue's fullest line. A kept line still goes to review
+(`needs_review`) when it is little more than the name (fewer than three other
+words, such as "📍 Abraço (East Village)"), or when `sentiment` is `positive` but
+the line is negated ("Never going back to Abraço"): give the sentiment the line
+supports. Rejected venue lines are counted in `venue_line_errors` in `stats.json`
+and count toward the invalid share of the file, and a document whose attributes
+failed but whose venue lines passed is read again.
 
 ## Skip documents with no named venue
 
@@ -268,6 +282,9 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
+- Copy the name's casing from the line you quote. When that line writes it all
+  lower case ("787 coffee on houston", "café mogador was packed"), write
+  `cafe_name` in that same lower case; otherwise its venue line is rejected.
 
 ## Privacy
 
@@ -290,4 +307,6 @@ Keep it that way:
   venue-only, with its own line as `evidence`. No document without a named venue
   has one.
 - `closes` and `open_late` agree.
+- Every venue-only `cafe_name` is written in the casing its line uses (or fully
+  capitalised as in the line), so lower-case lines are not rejected.
 - Run the validator and read every rejection before you load anything.

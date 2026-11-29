@@ -78,9 +78,13 @@ Rules:
   substring of the body (else ``evidence_not_in_body``); when another mention key
   of the document quotes it too and it does not contain this mention's name, it is
   ``shared_evidence``; it must contain (in the body, matched like the nearest-name
-  rule) the mention's own name, else ``evidence_not_near_cafe``, so a hook or
-  headline is never a venue line, not even for the first pin; and it must pass
-  the nearest-name rule. A failing line is one error with ``attribute`` ``None``
+  rule, task 57: the occurrence must hold an upper-case letter, or be all lower
+  case only when ``cafe_name`` is too, so "📍KETTLE" and "Kettle's" are lines for
+  cafe "Kettle" and "my kettle broke" is not; accents and punctuation are still
+  folded) the mention's own name, else
+  ``evidence_not_near_cafe``, so a hook or headline is never a venue line unless it
+  names the venue, not even for the first pin; and it must pass the nearest-name
+  rule. A failing line is one error with ``attribute`` ``None``
   and the mention is dropped. Venue lines that pass the verbatim check count as
   quotes for the shared-evidence rule.
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
@@ -166,6 +170,10 @@ EVIDENCE_NOT_NEAR_CAFE = "evidence_not_near_cafe"
 DUPLICATE_DOCUMENT_URL = "duplicate_document_url"
 SHARED_EVIDENCE = "shared_evidence"
 INVALID_SCOPE = "invalid_scope"
+# Reasons a venue-only mention's top-level ``evidence`` can fail with (attribute None).
+VENUE_LINE_REASONS: frozenset[str] = frozenset(
+    {EVIDENCE_LENGTH, EVIDENCE_NOT_IN_BODY, SHARED_EVIDENCE, EVIDENCE_NOT_NEAR_CAFE}
+)
 
 # Per-attribute scope: a claim about this venue, or one claim about a whole list.
 SCOPE_VENUE = "venue"
@@ -229,6 +237,11 @@ class ValidationError:
     attribute: str | None
     reason: str
     detail: str = ""
+
+    @property
+    def is_venue_line_error(self) -> bool:
+        """True when the error is about a mention's top-level ``evidence`` (venue line)."""
+        return self.attribute is None and self.reason in VENUE_LINE_REASONS
 
 
 @dataclass(frozen=True)
@@ -512,6 +525,38 @@ def _name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
     ]
 
 
+def _has_upper(text: str) -> bool:
+    return any(c.isupper() for c in text)
+
+
+def venue_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+    """Folded occurrences of ``cafe_name`` in ``body`` that can name the venue (task 57).
+
+    An occurrence counts when it holds an upper-case letter ("Partners coffee",
+    "📍KETTLE COFFEE", "Kettle's"), or when it is all lower case and so is
+    ``cafe_name`` ("devoción" for cafe_name "devoción"). An all lower-case
+    occurrence of a capitalised name ("my kettle broke" for "Kettle") does not.
+    """
+    lower_name = not _has_upper(cafe_name)
+    return [(s, e) for s, e in _name_spans(body, cafe_name) if lower_name or _has_upper(body[s:e])]
+
+
+def strip_name(line: str, cafe_name: str) -> str:
+    """``line`` with every folded occurrence of the name replaced by a space."""
+    kept: list[str] = []
+    last = 0
+    for start, end in _name_spans(line, cafe_name):
+        kept.append(line[last:start])
+        last = end
+    kept.append(line[last:])
+    return " ".join(kept)
+
+
+def words_besides_name(line: str, cafe_name: str) -> int:
+    """Number of ``\\w+`` runs left in ``line`` once every occurrence of the name is removed."""
+    return len(re.findall(r"\w+", strip_name(line, cafe_name)))
+
+
 def evidence_spans(body: str, evidence: str) -> list[tuple[int, int]]:
     """``(start, end)`` of each word-bounded occurrence of ``evidence`` in a normalised body."""
     needle = normalize_for_evidence(evidence)
@@ -648,7 +693,7 @@ def _venue_line_failure(
     if problem is not None:
         return problem
     own = _fold_name(cafe_name)
-    names_itself = _contains_name(body, line, ctx.all_names.get(own, []))
+    names_itself = _contains_name(body, line, venue_name_spans(body, cafe_name))
     sharers = ctx.evidence_keys.get(normalize_for_evidence(line), set())
     if sharers - {key} and not names_itself:
         return SHARED_EVIDENCE, (

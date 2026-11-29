@@ -255,6 +255,17 @@ Product schema is committed under `supabase/migrations/`
 re-runnable (`if not exists`, `on conflict`) and never drop, truncate or delete;
 `tests/test_migrations.py` enforces this. `factory_*` tables are not in these files.
 
+Venue-only mentions (tasks 55 and 57): a `cafe_mentions` row with `attributes =
+'{}'` only records that a document covers the cafe; its `evidence` is the venue's
+own line, not a quote for any criterion. Any count of support per cafe (how many
+documents back wifi, outlets, laptop use and so on) must filter `attributes <>
+'{}'`, or venue-only rows inflate it. Venue lines must name the cafe with at
+least one capital letter, or all lower case only when `cafe_name` is too
+(`mentions.venue_name_spans`; `stats.json` counts rejected lines in
+`venue_line_errors`). A venue-only row whose line is little more than the name, or
+that is `positive` with a negation word outside the name, has `needs_review` and
+`match_reasons.weak_venue_line`.
+
 ## 8. Data sources (findings 2026-11-29, opportunities 13 and 14)
 
 Firecrawl has **no API key** in the repo or Actions (no-paid-keys rule). It is

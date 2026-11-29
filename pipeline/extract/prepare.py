@@ -21,12 +21,15 @@ earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
 ``errors.json`` (every validation error, in file order). ``stats.json`` holds
 ``valid`` and ``dropped`` (mentions kept and dropped), ``venue_only`` (kept
 mentions with no attribute, also counted in ``valid``), ``attributes_total``,
-``attributes_invalid``, ``errors_by_reason`` (reason code -> count; log these in
+``attributes_invalid``, ``venue_line_errors`` (rejected venue lines of
+venue-only mentions, task 57), ``errors_by_reason`` (reason code -> count; log these in
 ``factory_runs.metadata`` for the extraction run), ``auto_matched``, ``review``
 (needs review, with a suggested cafe), ``unmatched`` (no cafe), ``rows``,
 ``documents_processed`` (marked ``processed_at`` by the SQL),
-``documents_unprocessed`` (urls of documents that listed mentions but kept none:
-they stay unprocessed so they are read again after the extraction is fixed),
+``documents_unprocessed`` (urls of documents that listed mentions but kept none,
+or whose kept mentions are all venue-only while some attribute failed (task 57):
+they stay unprocessed so they are read again after the extraction is fixed; the
+venue-only rows are still written),
 ``unresolved_hints`` (``location_hint`` text of kept mentions that names no known
 neighbourhood or borough -> count; candidates for new aliases) and ``statements``.
 One JSON summary line goes to stdout.
@@ -35,9 +38,11 @@ Exit codes:
 
 - 0: SQL written.
 - 1: the mentions file was rejected (``invalid_file``, ``wrong_vocab_version``,
-  ``duplicate_document_url``) or more than ``MAX_INVALID_SHARE`` of its attributes
-  are invalid. ``stats.json`` and ``errors.json`` are written but no SQL: fix the
-  extraction and run again.
+  ``duplicate_document_url``) or more than ``MAX_INVALID_SHARE`` of what it
+  checked is invalid: ``(attributes_invalid + venue-line errors) /
+  (attributes_total + venue lines checked)``, where venue lines checked are the
+  venue-line errors plus the kept venue-only mentions (task 57). ``stats.json``
+  and ``errors.json`` are written but no SQL: fix the extraction and run again.
 - 2: an input is missing or is not the JSON described here; nothing is written.
 
 ``--documents`` is the output of this query (the documents the agent read), saved
@@ -222,7 +227,11 @@ def _write_json(path: Path, value: object) -> None:
 
 
 def _unprocessed(file: object, report: ValidationReport) -> list[str]:
-    """Urls of accepted documents that listed mentions but kept none, in file order."""
+    """Urls of accepted documents to read again, in file order.
+
+    A document is read again when it listed mentions but kept none, or when every
+    kept mention is venue-only while some attribute of it failed.
+    """
     listed: set[str] = set()
     documents = file.get("documents") if isinstance(file, Mapping) else None
     for document in documents if isinstance(documents, list) else []:
@@ -231,7 +240,13 @@ def _unprocessed(file: object, report: ValidationReport) -> list[str]:
             if isinstance(url, str) and isinstance(mentions, list) and mentions:
                 listed.add(url)
     kept = {m.document_url for m in report.valid_mentions}
-    return [u for u in report.document_urls if u in listed and u not in kept]
+    attributed = {m.document_url for m in report.valid_mentions if not m.venue_only}
+    attribute_errors = {e.document_url for e in report.errors if e.attribute is not None}
+    return [
+        u
+        for u in report.document_urls
+        if u in listed and (u not in kept or (u in attribute_errors and u not in attributed))
+    ]
 
 
 def _unresolved_hints(report: ValidationReport) -> dict[str, int]:
@@ -241,6 +256,18 @@ def _unresolved_hints(report: ValidationReport) -> dict[str, int]:
         if m.location_hint is not None and resolve_hint(m.location_hint) is None
     )
     return dict(sorted(hints.items()))
+
+
+def _invalid_share(stats: Mapping[str, object]) -> float:
+    """Invalid share of attributes and venue lines together (task 57)."""
+    attributes_total = stats["attributes_total"]
+    attributes_invalid = stats["attributes_invalid"]
+    venue_only = stats["venue_only"]
+    venue_errors = stats["venue_line_errors"]
+    assert isinstance(attributes_total, int) and isinstance(attributes_invalid, int)
+    assert isinstance(venue_only, int) and isinstance(venue_errors, int)
+    checked = attributes_total + venue_errors + venue_only
+    return (attributes_invalid + venue_errors) / checked if checked else 0.0
 
 
 def _stats(
@@ -255,6 +282,7 @@ def _stats(
         "venue_only": sum(1 for m in report.valid_mentions if m.venue_only),
         "attributes_total": attributes,
         "attributes_invalid": max(0, attributes - kept),
+        "venue_line_errors": sum(1 for e in report.errors if e.is_venue_line_error),
         "errors_by_reason": dict(sorted(by_reason.items())),
         "auto_matched": sum(1 for r in rows if not r.needs_review),
         "review": sum(1 for r in rows if r.needs_review and r.cafe_id is not None),
@@ -293,17 +321,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     processed = [
         documents[u][0] for u in report.document_urls if u in documents and u not in unprocessed
     ]
+    unprocessed_ids = [documents[u][0] for u in unprocessed if u in documents]
     stats = _stats(file, report, rows, 0)
-    attributes_total = stats["attributes_total"]
-    attributes_invalid = stats["attributes_invalid"]
-    assert isinstance(attributes_total, int) and isinstance(attributes_invalid, int)
     rejected = any(e.reason in FILE_REJECTION_REASONS for e in report.errors)
-    too_many_invalid = attributes_invalid > MAX_INVALID_SHARE * attributes_total
+    too_many_invalid = _invalid_share(stats) > MAX_INVALID_SHARE
     ok = not rejected and not too_many_invalid
     statements: list[str] = []
     if ok:
         try:
-            statements = render_mentions_sql(rows, processed, args.rows_per_statement)
+            statements = render_mentions_sql(
+                rows, processed, args.rows_per_statement, unprocessed_ids
+            )
         except ValueError as exc:
             return _fail(EXIT_USAGE, str(exc))
         stats["statements"] = len(statements)
@@ -319,7 +347,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if rejected:
         summary["problem"] = "mentions file rejected; see errors.json"
     elif too_many_invalid:
-        summary["problem"] = f"more than {MAX_INVALID_SHARE:.0%} of attributes are invalid"
+        summary["problem"] = (
+            f"more than {MAX_INVALID_SHARE:.0%} of attributes and venue lines are invalid"
+        )
     print(json.dumps(summary, sort_keys=True))
     return EXIT_OK if ok else EXIT_REJECTED
 
