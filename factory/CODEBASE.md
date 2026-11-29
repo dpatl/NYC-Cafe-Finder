@@ -564,6 +564,11 @@ a file under the session's `tool-results/` folder instead of the context. Add a
 then parse the JSON out of that file locally and check the md5 there (task 60). This
 avoids retyping hundreds of rows.
 
+The subset is lossy for fuzzy and generic-name candidates (task 63: against the whole
+table it gave other candidates, rules or suggestions for 16 of 510 rows, such as
+LA BOMBONIERA for "La Bombiniera", "T Shop", "Cafe 57" for "Pier 57"). The whole
+`cafes` table (0.5 MB) also fits one padded `execute_sql` result; prefer it.
+
 Pass `--extractor-version agent-<model>-v<N>` so the generation is visible on every
 row the load touches; the file itself keeps `agent-<model>-v1`. The upsert keys on
 `(document_id, mention_key)` and does not rewrite `raw_name` or `location_hint`; rows
@@ -573,6 +578,22 @@ Because `location_hint` is never rewritten, re-keying a mention to another
 neighbourhood (task 60: Frame Cafe Soho -> Nolita, docs 9 and 14) goes through the
 same path: the new key is inserted by the load and the old row is superseded by it.
 Task 60's file only supersedes such a row once its replacement exists.
+
+### Re-matching stored mentions (task 63)
+
+`python -m pipeline.extract.rematch --mentions <active.json> --cafes <cafes.json> --sql
+<file> --report <file>` re-runs `match_mention` over every active mention as the loader
+would today: input `raw_name`, `location_hint` and `match_reasons.hint` (borough,
+address_hint); keeps stored `negation_nearby` / `weak_venue_line` (they force
+`needs_review`) and `legacy_link` candidates first. Skips `rule = 'human'` rows. Writes
+`update ... from (values ...)` statements guarded by `superseded_at is null`, the human
+guard and `is distinct from` on the five match columns, so a re-run updates 0 rows. The
+module docstring has both export queries (`--cafes` takes the objects or the md5 query's
+arrays). Run 2026-11-29: `supabase/loads/2026-11-29_rematch_mentions.sql` (85 of 510 rows)
+and `2026-11-29_rematch_report.json` (counts, transitions, 11 examples, per-row ids);
+linked 216 -> 232 ("linked" includes needs_review suggestions: filter `needs_review = false`
+for confirmed matches), needs_review 394 -> 391. Run it on the export taken before the
+update so the report keeps the old values. Re-run it after any matcher change.
 
 ## 9. Known gaps and fragile points
 
