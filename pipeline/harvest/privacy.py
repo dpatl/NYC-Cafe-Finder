@@ -337,12 +337,31 @@ def _spaced_and_joined(words: Sequence[str]) -> set[str]:
 
 
 _PRIVATE_USE = re.compile("[\ue000-\uf8ff\U000f0000-\U000ffffd\U00100000-\U0010fffd]")
+_ZWJ = "\u200d"
+
+
+def _emoji_side(char: str) -> bool:
+    """A character an emoji ZWJ sequence joins: a symbol, a skin tone or VS16."""
+    return unicodedata.category(char) in ("So", "Sk") or char == "\ufe0f"
 
 
 def strip_private_use(text: str) -> str:
-    """``text`` without private-use characters (BMP and planes 15 and 16), so a hidden
-    character inside a name ("jane\\ue000roe") cannot split it (task 64)."""
-    return _PRIVATE_USE.sub("", text)
+    """``text`` without hidden characters (task 64): private-use characters (BMP and
+    planes 15 and 16) and format characters (category Cf: zero-width space, soft hyphen,
+    word joiner, BOM, bidi controls ...), so a hidden character inside a name
+    ("Ja\\u200bne", "jane\\ue000roe") cannot split it. A zero-width joiner between two
+    emoji ("👩\\u200d💻") is kept so emoji sequences stay readable."""
+    text = _PRIVATE_USE.sub("", text)
+    if not any(unicodedata.category(c) == "Cf" for c in text):
+        return text
+    out: list[str] = []
+    for i, char in enumerate(text):
+        if unicodedata.category(char) != "Cf":
+            out.append(char)
+        elif char == _ZWJ and out and i + 1 < len(text):
+            if _emoji_side(out[-1]) and _emoji_side(text[i + 1]):
+                out.append(char)
+    return "".join(out)
 
 
 def name_is_cafe(name: str, keep_names: Iterable[str]) -> bool:
