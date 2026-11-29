@@ -123,14 +123,20 @@ def key(row: Any) -> tuple[str, str]:
 # --- SQL text helpers -----------------------------------------------------------------
 
 
-def sql_literals(sql: str) -> list[str]:
-    """Decode every single-quoted literal in ``sql``; fail on an unterminated one.
+def sql_literal_tokens(
+    sql: str, *, standard_conforming_strings: bool = True
+) -> list[tuple[bool, str]]:
+    """Decode every single-quoted literal in ``sql`` as ``(is_e_string, value)``.
 
     Standard literals double a quote (``''``) and keep backslashes as-is; ``E'...'``
-    literals also honour backslash escapes. ``--`` comments outside literals are
-    skipped. Dollar quoting is not expected and is not handled.
+    literals also honour backslash escapes (``\\`` is one backslash, ``\'`` a quote).
+    With ``standard_conforming_strings=False`` every literal honours backslash escapes,
+    as Postgres does with that setting off, so comparing both modes shows whether the
+    SQL depends on the setting. Fails on an unterminated literal. ``--`` comments
+    outside literals are skipped. Dollar quoting and octal/hex/unicode escapes are not
+    expected and are not handled.
     """
-    out: list[str] = []
+    out: list[tuple[bool, str]] = []
     i, n = 0, len(sql)
     simple = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f"}
     while i < n:
@@ -142,11 +148,12 @@ def sql_literals(sql: str) -> list[str]:
         if ch != "'":
             i += 1
             continue
-        escaped = (
+        e_prefix = (
             i > 0
             and sql[i - 1] in "eE"
             and (i < 2 or not (sql[i - 2].isalnum() or sql[i - 2] == "_"))
         )
+        escaped = e_prefix or not standard_conforming_strings
         i += 1
         buf: list[str] = []
         while True:
@@ -167,8 +174,18 @@ def sql_literals(sql: str) -> list[str]:
                 break
             buf.append(c)
             i += 1
-        out.append("".join(buf))
+        out.append((e_prefix, "".join(buf)))
     return out
+
+
+def sql_literals(sql: str, *, standard_conforming_strings: bool = True) -> list[str]:
+    """The decoded values of :func:`sql_literal_tokens`."""
+    return [
+        value
+        for _, value in sql_literal_tokens(
+            sql, standard_conforming_strings=standard_conforming_strings
+        )
+    ]
 
 
 def all_literals(statements: Iterable[str]) -> list[str]:
