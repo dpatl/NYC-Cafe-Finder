@@ -273,7 +273,8 @@ def _insert_reviews(client: Any, writer: _Writer, reviews: Sequence[Review]) -> 
 def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> dict[str, int]:
     """Write ``plan`` through ``client``; return counts of rows sent in successful batches.
 
-    Keys: ``source_rows``, ``new_cafes``, ``cafe_fills``, ``reviews``,
+    Keys: ``source_rows``, ``new_cafes``, ``cafe_fills``, ``relinked`` (existing
+    unlinked ``plan.relink`` rows linked to their new cafe), ``reviews``,
     ``reviews_skipped_source_failed``, ``failed_batches``. A review whose
     ``cafe_sources`` row failed to write is not sent (the foreign key would sink its
     whole batch); it is counted in ``reviews_skipped_source_failed``. Failures are
@@ -286,7 +287,7 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
     )
     created, links = _insert_new_cafes(client, writer, plan.new_cafes, now)
     link_rows, _ = _upsert_sources(client, writer, links, ignore_duplicates=True)
-    _relink(client, writer, plan, links, now)
+    relinked = _relink(client, writer, plan, links, now)
     fills = _fill_cafes(client, writer, plan, now)
     sendable = [r for r in plan.reviews if (r.source, r.source_id) not in failed_keys]
     reviews = _insert_reviews(client, writer, sendable)
@@ -294,6 +295,7 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
         "source_rows": sources + link_rows,
         "new_cafes": created,
         "cafe_fills": fills,
+        "relinked": relinked,
         "reviews": len(reviews),
         "reviews_skipped_source_failed": len(plan.reviews) - len(sendable),
         "failed_batches": writer.failed,
