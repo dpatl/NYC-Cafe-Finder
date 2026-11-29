@@ -29,8 +29,10 @@ FIXTURE = "tiktok_misaligned_offsets.json"
 WINDOW = 2
 
 
-def from_tiktok(item: Any, transcript: str | None = None) -> Any:
-    return module("pipeline.harvest.tiktok").from_tiktok(item, transcript, {"wheretoworknyc": 11})
+def from_tiktok(item: Any, transcript: str | None = None, keep_names: tuple[str, ...] = ()) -> Any:
+    return module("pipeline.harvest.tiktok").from_tiktok(
+        item, transcript, {"wheretoworknyc": 11}, keep_names=keep_names
+    )
 
 
 def _item(aweme_id: str) -> Any:
@@ -150,10 +152,21 @@ def test_criterion_2_business_name_off_by_minus_two_is_dropped_whole() -> None:
 
 
 def test_criterion_2_tag_on_its_own_line_off_by_minus_one_is_dropped_whole() -> None:
+    # Task 66: a tag that is not a known cafe is a person's, scrubbed by its parts.
     row = from_tiktok(_item("7700000000000056003"))
     assert "@[user] Pup" not in row.body
     assert "\n\n@[user] \n\n" in row.body
-    # The venue is not scrubbed by its parts elsewhere.
+    for word in ("Masala", "Pup"):
+        assert not _has_word(_text(row), word), f"{word!r} leaked: {row.body!r}"
+    assert "and the smash bun are halal" in row.body
+
+
+def test_criterion_2_tag_on_its_own_line_off_by_minus_one_known_cafe_kept_whole() -> None:
+    # The nearby-text match finds the whole display name, so a known cafe (task 64
+    # rule (a)) is kept whole and the venue is not scrubbed by its parts elsewhere.
+    row = from_tiktok(_item("7700000000000056003"), keep_names=("MASALA PUP",))
+    assert "\n\n@Masala Pup \n\n" in row.body
+    assert "[user]" not in row.body and "[name]" not in row.body
     assert "📍MASALA PUP" in row.body
     assert "only the MASALA Pup and the smash bun are halal" in row.body
 

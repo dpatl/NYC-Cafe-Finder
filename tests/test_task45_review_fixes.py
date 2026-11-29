@@ -3,6 +3,8 @@
 1. TikTok ``text_extra`` display names are only dropped whole after ``@``; their words
    survive on 📍 lines and in transcripts. Instagram tagged names are scrubbed by
    their parts as on main; a tagged venue survives only as a known cafe name.
+   Task 66 supersedes the TikTok half: a tag kept by task 64 rule (a) survives
+   whole, and every other tag's display name is scrubbed by its parts too.
 2. "Ralph's page on instagram" gives ``@[user]'s page``, never ``'@[user]``.
 3. Known cafe names (``keep_names``, ``prepare --cafes``) are never taken for usernames.
 
@@ -12,6 +14,7 @@ All handles, names and venues are invented.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -42,24 +45,40 @@ def _tiktok(
 # --- 1. Tagged venues versus tagged people ----------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("desc", "tag", "pin"),
-    [
-        ("📍 Crumbly Crust Ko\nsalt bread spot\n@Crumbly Crust NYC", "@Crumbly Crust NYC",
-         "📍 Crumbly Crust Ko"),
-        ("📍GLEE JOY (halal-friendly)\n@GLEE JOY 喜聚\nhot pot", "@GLEE JOY 喜聚", "📍GLEE JOY"),
-        ("📍 Masala Mutt\n@Masala Mutt\nthe Masala Mutt is great", "@Masala Mutt",
-         "the Masala Mutt is great"),
-        ("📍 Pane Cafe Soho\nlaptop friendly, tagged @Pane Cafe", "@Pane Cafe",
-         "📍 Pane Cafe Soho"),
-    ],
-)  # fmt: skip
+# Task 66: a tag is kept as a venue only under task 64 rule (a), its display name
+# being a known cafe (``keep_names``) of two or more words; any other tag is a person
+# and its display name is scrubbed by its parts, even on a 📍 line.
+VENUE_TAGS = [
+    ("📍 Crumbly Crust Ko\nsalt bread spot\n@Crumbly Crust NYC", "@Crumbly Crust NYC",
+     "📍 Crumbly Crust Ko"),
+    ("📍GLEE JOY (halal-friendly)\n@GLEE JOY 喜聚\nhot pot", "@GLEE JOY 喜聚", "📍GLEE JOY"),
+    ("📍 Masala Mutt\n@Masala Mutt\nthe Masala Mutt is great", "@Masala Mutt",
+     "the Masala Mutt is great"),
+    ("📍 Pane Cafe Soho\nlaptop friendly, tagged @Pane Cafe", "@Pane Cafe",
+     "📍 Pane Cafe Soho"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("desc", "tag", "pin"), VENUE_TAGS)
 def test_task45_review_tiktok_tagged_venue_words_survive(desc: str, tag: str, pin: str) -> None:
-    row = from_tiktok(_tiktok(desc, tag, "venueacct"), "we went to " + pin.lstrip("📍 "), {})
+    keep = [tag.lstrip("@")]
+    row = from_tiktok(
+        _tiktok(desc, tag, "venueacct"), "we went to " + pin.lstrip("📍 "), {}, keep_names=keep
+    )
     assert pin in row.body
-    assert tag not in row.body and "@[user]" in row.body
+    assert tag in row.body and "[user]" not in row.body
     assert "[name]" not in row.body
     assert "Transcript:\nwe went to " + pin.lstrip("📍 ") in row.body
+
+
+@pytest.mark.parametrize(("desc", "tag", "pin"), VENUE_TAGS)
+def test_task66_tiktok_unknown_venue_tag_scrubbed_by_parts(desc: str, tag: str, pin: str) -> None:
+    row = from_tiktok(_tiktok(desc, tag, "venueacct"), "we went to " + pin.lstrip("📍 "), {})
+    assert tag not in row.body and "@[user]" in row.body
+    for word in tag.lstrip("@").split():
+        if not privacy.is_stopword(word):
+            assert not re.search(rf"(?<!\w){re.escape(word)}(?!\w)", row.body, re.I), row.body
+    assert "Transcript:\nwe went to " in row.body
 
 
 def test_task45_review_tiktok_tagged_person_whole_tag_dropped() -> None:
@@ -68,20 +87,28 @@ def test_task45_review_tiktok_tagged_person_whole_tag_dropped() -> None:
     assert "Rivera" not in row.body and "rivera" not in row.body and "Sam" not in row.body
 
 
-def test_task45_review_tiktok_offset_names_are_whole_tag_only() -> None:
-    # Round 4: as on main, text_extra display names are not scrubbed by their parts;
-    # the whole tag and the name words right after it are dropped.
+def test_task45_review_tiktok_offset_names_dropped_whole_and_by_parts() -> None:
+    # Round 4 dropped the whole tag and the name words right after it. Task 66: the
+    # display name of a tag that is not kept is also scrubbed by its parts.
     desc = "laptop wifi with @Sam Rivera. Sam loved it"
     row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "@Sam rivera says hi", {})
-    assert "with @[user]. Sam loved it" in row.body
+    assert "with @[user]. [name] loved it" in row.body
     assert "Transcript:\n@[user] says hi" in row.body
-    assert "[name]" not in row.body
+    assert "Sam" not in row.body and "Rivera" not in row.body
 
 
 def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> None:
     desc = "📍 Masala Mutt\nwifi, thanks @Masala Mutt"
-    row = from_tiktok(_tiktok(desc, "@Masala Mutt", "masalamutt"), "Masala Mutt rocks", {})
+    item = _tiktok(desc, "@Masala Mutt", "masalamutt")
+    # Task 66: the pinned venue survives only as a known cafe (task 64 rule (a)).
+    row = from_tiktok(item, "Masala Mutt rocks", {}, keep_names=["Masala Mutt"])
     assert "📍 Masala Mutt" in row.body and "Masala Mutt rocks" in row.body
+    assert "thanks @Masala Mutt" in row.body and "[name]" not in row.body
+    # Without it the tag is a person's: dropped whole after "@" and by its parts.
+    unknown = from_tiktok(item, "Masala Mutt rocks", {})
+    assert "thanks @[user]" in unknown.body and "@Masala" not in unknown.body
+    assert "Masala" not in unknown.body and "Mutt" not in unknown.body
+    assert "rocks" in unknown.body
     desc = "wifi, thanks @Maison Pebble"
     item = _tiktok(desc, "@Maison Pebble", "maisonpebble")
     # Task 64 supersedes this half: a tag whose display name is a known cafe of two or
@@ -91,8 +118,10 @@ def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> Non
     assert "Maison Pebble rocks" in kept.body and "thanks @Maison Pebble" in kept.body
     assert "[user]" not in kept.body
     plain = from_tiktok(item, "Maison Pebble rocks", {})
-    assert "Maison Pebble rocks" in plain.body and "thanks @[user]" in plain.body
+    assert "thanks @[user]" in plain.body and "rocks" in plain.body
     assert "@Maison" not in plain.body
+    # Task 66: without the cafe in keep_names the tag's words are scrubbed by parts.
+    assert "Maison" not in plain.body and "Pebble" not in plain.body
 
 
 def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
