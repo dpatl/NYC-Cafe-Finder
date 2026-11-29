@@ -11,6 +11,13 @@ attribute; the ``evidence`` column holds the first attribute's quote. A venue-on
 mention (task 55) gets ``attributes = {}`` and its own venue line as ``evidence``
 (when its key also has attributed mentions, the first attribute's quote wins).
 
+Review documents (task 38): a ``documents`` row with ``source_type = 'review'`` is
+about one known cafe, its ``raw_meta.cafe_id``. ``build_mention_rows`` takes those as
+``document_cafes`` (document id -> cafe id) and skips the matcher for their mentions:
+each row gets that cafe_id, ``match_score`` 100, no candidates, ``needs_review``
+false and ``match_reasons = {"rule": "review_document"}``. The negation and weak
+venue line guards below still apply, since they judge the text, not the match.
+
 Negation guard: when ``no``, ``not``, ``never``, ``without``, ``zero`` or any word
 ending in ``n't`` is among the ``NEGATION_WINDOW_WORDS`` words before an attribute's
 evidence in the body, the mention is kept but ``needs_review`` is set and
@@ -74,6 +81,7 @@ NEGATION_WORDS: frozenset[str] = frozenset(
 NEGATION_REASON = "negation_nearby"
 VENUE_LINE_MIN_WORDS = 3
 WEAK_VENUE_LINE_REASON = "weak_venue_line"
+REVIEW_DOCUMENT_RULE = "review_document"
 ROWS_PER_STATEMENT = 200
 
 COLUMNS: tuple[str, ...] = (
@@ -160,12 +168,15 @@ def build_mention_rows(
     report: ValidationReport,
     documents: Mapping[str, tuple[int, str]],
     cafes: Iterable[ExistingCafe],
+    document_cafes: Mapping[int, int] | None = None,
 ) -> list[MentionRow]:
     """One row per ``(document_id, mention_key)`` for the report's valid mentions.
 
     ``documents`` maps ``document_url`` to ``(document id, body)``; a valid mention
-    whose url is missing there raises ``ValueError``.
+    whose url is missing there raises ``ValueError``. ``document_cafes`` maps the id
+    of a review document to its cafe; its mentions bypass the matcher.
     """
+    known = document_cafes or {}
     index = build_index(cafes)
     grouped: dict[tuple[int, str], tuple[ValidMention, dict[str, AttributeEntry], str]] = {}
     venue_lines: dict[tuple[int, str], str] = {}
@@ -182,10 +193,18 @@ def build_mention_rows(
             attributes.setdefault(name, entry.copy())
     rows: list[MentionRow] = []
     for (document_id, key), (mention, attributes, body) in grouped.items():
-        result = match_mention(mention, index)
-        reasons = dict(result.reasons)
+        cafe_id: int | None
+        candidates: list[dict[str, object]]
+        if document_id in known:
+            cafe_id, score, needs_review = known[document_id], 100.0, False
+            reasons: dict[str, object] = {"rule": REVIEW_DOCUMENT_RULE}
+            candidates = []
+        else:
+            result = match_mention(mention, index)
+            cafe_id, score, needs_review = result.cafe_id, float(result.score), result.needs_review
+            reasons = dict(result.reasons)
+            candidates = list(result.candidates)
         negations = [name for name, entry in attributes.items() if negated(body, entry["evidence"])]
-        needs_review = result.needs_review
         if negations:
             reasons[NEGATION_REASON] = negations
             needs_review = True
@@ -199,7 +218,7 @@ def build_mention_rows(
         rows.append(
             MentionRow(
                 document_id=document_id,
-                cafe_id=result.cafe_id,
+                cafe_id=cafe_id,
                 raw_name=mention.cafe_name,
                 location_hint=mention.location_hint,
                 attributes=attributes,
@@ -207,9 +226,9 @@ def build_mention_rows(
                 evidence=venue_line if first is None else first["evidence"],
                 extractor_version=report.extractor_version,
                 mention_key=key,
-                match_score=float(result.score),
+                match_score=score,
                 match_reasons=reasons,
-                match_candidates=list(result.candidates),
+                match_candidates=candidates,
                 needs_review=needs_review,
             )
         )

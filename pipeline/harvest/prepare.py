@@ -29,7 +29,9 @@ raw response for ``--kind``:
   ``metadata.url``, ``metadata.title``, ``metadata.publishedTime``).
 - ``reviews``: ``{"cafe_id": <cafes.id>, "place": <one firecrawl-maps
   businesses/search result>, "reviews": <the businesses/reviews response>}``; the
-  response's ``observed_at_ms`` names the fetch month. One document per file.
+  response's ``observed_at_ms`` names the fetch month. One document per file. An
+  optional ``"scrub_names"`` list of strings names further people to scrub (staff
+  named in the review text), as the reviewer names are; anything else there exits 1.
 
 ``--creators`` (needed for ``tiktok`` and ``instagram``, optional otherwise) is the
 output of this query, saved as JSON (``null`` means no rows)::
@@ -365,8 +367,11 @@ def _reviews(page: Mapping[str, object], _: Creators, __: Names) -> list[Documen
     if not isinstance(response, list):
         raise InputError("reviews: needs a reviews list")
     fetched = observed if isinstance(observed, int) and not isinstance(observed, bool) else None
+    extra = page.get("scrub_names", [])
+    if not isinstance(extra, list) or not all(isinstance(n, str) for n in extra):
+        raise InputError("reviews: scrub_names must be a list of strings")
     reviews = [_obj(r, "review") for r in response]
-    return [from_reviews(place, reviews, cafe_id, fetched_at_ms=fetched)]
+    return [from_reviews(place, reviews, cafe_id, fetched_at_ms=fetched, extra_names=extra)]
 
 
 CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators, Names], list[DocumentRow]]] = {
