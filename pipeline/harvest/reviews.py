@@ -10,6 +10,10 @@ become ``@[user]`` and Google Maps contributor links become ``[profile]``. Words
 the place's own name are never scrubbed (a reviewer "Joe" cannot erase "Joe
 Coffee"), and anonymous placeholders ("A Google User") are not treated as names.
 
+Review text also names staff ("Staffa poured my latte"), whom the reviewer names do
+not cover. ``extra_names`` (the raw file's ``scrub_names``, filled by the agent after
+reading the batch) are scrubbed the same way as reviewer names (task 38).
+
 ``raw_meta.review_ids`` holds the sha256 hex digest of each Google review id, never
 the raw id (stable, so a later fetch can still tell reviews apart). ``review_url`` is
 never stored, and a ``#review-<id>`` fragment written in review text is cut to
@@ -78,15 +82,20 @@ def from_reviews(
     reviews: Sequence[Mapping[str, object]],
     cafe_id: int,
     fetched_at_ms: int | None = None,
+    extra_names: Sequence[str] = (),
 ) -> DocumentRow:
-    """One ``documents`` row holding every review with text for ``cafe_id``."""
+    """One ``documents`` row holding every review with text for ``cafe_id``.
+
+    ``extra_names`` are further person names to scrub, such as staff named in reviews.
+    """
     maps_url = _str(place.get("maps_url")).split("#", 1)[0]
     if not maps_url:
         raise ValueError("place without maps_url")
     entries: list[str] = []
     review_ids: list[str] = []
     dates: list[datetime] = []
-    scrub = _Scrubber([_str(r.get("author_name")) for r in reviews], _str(place.get("name")))
+    names = [_str(r.get("author_name")) for r in reviews] + [_str(n) for n in extra_names]
+    scrub = _Scrubber(names, _str(place.get("name")))
     for review in reviews:
         text = scrub(_str(review.get("text")))
         if not text:
