@@ -1,0 +1,1105 @@
+{
+ "task_id": 66,
+ "factory_run_id": 372,
+ "date": "2026-11-29",
+ "purpose": "Re-prepare the 108 stored TikTok documents under the task 66 rule (a tag that task 64 does not keep is a person, its display name scrubbed by its parts in any case), load the changed bodies and re-extract them.",
+ "code_commit": "d641909",
+ "scan": {
+  "documents": 108,
+  "with_scrubbed_tag": 21,
+  "with_transcript": 0,
+  "suspect_ids": [
+   36,
+   38,
+   39,
+   52,
+   54,
+   77,
+   83,
+   84,
+   89,
+   106,
+   107,
+   108,
+   111,
+   112,
+   147,
+   149,
+   150,
+   151,
+   152,
+   153,
+   160
+  ],
+  "note": "read-only; tags are not stored, so a body carrying @[user] was flagged as a suspect"
+ },
+ "firecrawl": {
+  "credits_used": 12,
+  "credits_worst_case": 32,
+  "credit_cap": 150,
+  "by_capability": {
+   "scrapecreators tiktok/user-videos": {
+    "calls_billed": 12,
+    "credits": 12,
+    "note": "first page for each of the 10 creators plus a second page for wheretoworknyc; all 108 aweme_ids found; one rabiassweetlife call with trim=true was unusable (trimmed items carry no text_extra) and was repeated"
+   }
+  },
+  "uncertain": {
+   "request_id": "1839b833-583e-4a4b-bcb7-ed170fdfafb8",
+   "calls": 10,
+   "note": "a 10-creator batch returned 'outcome uncertain' three times with the same request id; if it ran, up to 20 more credits (1 to 2 per call)"
+  },
+  "cheaper_option": "tiktok/user-videos (about 10 posts per credit) over tiktok/video (1 call per post, 108 calls)"
+ },
+ "prepare": {
+  "command": "python -m pipeline.harvest.prepare --kind tiktok --cafes <all 4648 cafes names, md5 of names joined by | 7c64bb1f3bd28ce9e77e4186bf9e3ad6> --stored <all 108 stored tiktok rows>",
+  "documents": 108,
+  "changed": 10,
+  "unchanged": 98,
+  "refused_downgrades": 0,
+  "allow_downgrade_urls": [],
+  "loaded": "10 changed rows only (prepare re-run on the changed posts), through the content-hash upsert; content_hash = sha256(body) checked in the database for all 108 TikTok rows",
+  "changed_are_suspects": true
+ },
+ "leak_check": {
+  "user_tags": 18,
+  "kept_tags": 0,
+  "unkept_tags": 18,
+  "tags_without_resolved_name": 0,
+  "tags_with_unique_id": 0,
+  "hits": 0,
+  "method": "for every unkept text_extra user tag of the 108 posts, its display-name words (stopwords, SHORT_WORDS and words under 2 characters excluded) and any unique_id, grepped as whole words in any case in the new bodies"
+ },
+ "documents": [
+  {
+   "id": 1,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7712591503838776589",
+   "old_hash": "a2c5b65df17abece4f3a62415489d6e40085ec8a3c4c4336aad2220fe0c048ec",
+   "new_hash": "a2c5b65df17abece4f3a62415489d6e40085ec8a3c4c4336aad2220fe0c048ec",
+   "changed": false,
+   "old_len": 428,
+   "new_len": 428
+  },
+  {
+   "id": 2,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711886795927047438",
+   "old_hash": "3c924e2058f548eb8f6d70af740ccb6b44c7a1986cad9d74ebf8ef1855cf4dac",
+   "new_hash": "3c924e2058f548eb8f6d70af740ccb6b44c7a1986cad9d74ebf8ef1855cf4dac",
+   "changed": false,
+   "old_len": 334,
+   "new_len": 334
+  },
+  {
+   "id": 3,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711802804376997134",
+   "old_hash": "ac6555bde05f512d058577fddffcbfa7a17e171068bbbebeaf0998761f03e6f9",
+   "new_hash": "ac6555bde05f512d058577fddffcbfa7a17e171068bbbebeaf0998761f03e6f9",
+   "changed": false,
+   "old_len": 358,
+   "new_len": 358
+  },
+  {
+   "id": 4,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711531104364236045",
+   "old_hash": "5187be84ea703edc6ad0aefe8c3bf5d16cda345b854690bdbf297d8302c68cb8",
+   "new_hash": "5187be84ea703edc6ad0aefe8c3bf5d16cda345b854690bdbf297d8302c68cb8",
+   "changed": false,
+   "old_len": 245,
+   "new_len": 245
+  },
+  {
+   "id": 5,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711461637621959949",
+   "old_hash": "ce7d6817dfe7b73917d098dcb4d500bbdb16b53571620fb4dbdaf56681853b89",
+   "new_hash": "ce7d6817dfe7b73917d098dcb4d500bbdb16b53571620fb4dbdaf56681853b89",
+   "changed": false,
+   "old_len": 270,
+   "new_len": 270
+  },
+  {
+   "id": 6,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710766111305780494",
+   "old_hash": "c2429d8927f8408e7e37ff082b98bf6ab191e87fc7b46b4af19997d5ad3e54ef",
+   "new_hash": "c2429d8927f8408e7e37ff082b98bf6ab191e87fc7b46b4af19997d5ad3e54ef",
+   "changed": false,
+   "old_len": 217,
+   "new_len": 217
+  },
+  {
+   "id": 7,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710718668749016333",
+   "old_hash": "b3a4bad22d9995e7175a30901385e141f82d1e689f4e5b83716dd97bbda9cfec",
+   "new_hash": "b3a4bad22d9995e7175a30901385e141f82d1e689f4e5b83716dd97bbda9cfec",
+   "changed": false,
+   "old_len": 215,
+   "new_len": 215
+  },
+  {
+   "id": 8,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710346407667911950",
+   "old_hash": "0a4a1d6ee9fb07ff225152cd7767e4ccbc45a006b61579d86144c9a8f77c6098",
+   "new_hash": "0a4a1d6ee9fb07ff225152cd7767e4ccbc45a006b61579d86144c9a8f77c6098",
+   "changed": false,
+   "old_len": 241,
+   "new_len": 241
+  },
+  {
+   "id": 9,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710000365902515469",
+   "old_hash": "879f88a1d7987b2806b815226c0fa7a9ae6ac7e0f9c8b428be5796cd06329656",
+   "new_hash": "879f88a1d7987b2806b815226c0fa7a9ae6ac7e0f9c8b428be5796cd06329656",
+   "changed": false,
+   "old_len": 283,
+   "new_len": 283
+  },
+  {
+   "id": 10,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709653377285639438",
+   "old_hash": "de6590f6a2e388fb18fa91a59cff9485feead13df86e50d16d20842410bec7d6",
+   "new_hash": "de6590f6a2e388fb18fa91a59cff9485feead13df86e50d16d20842410bec7d6",
+   "changed": false,
+   "old_len": 293,
+   "new_len": 293
+  },
+  {
+   "id": 11,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709599443225480461",
+   "old_hash": "5122286db3d2eeaf80710586688d1d0d4fc320fbe0362aeeec2e145beeff2b75",
+   "new_hash": "5122286db3d2eeaf80710586688d1d0d4fc320fbe0362aeeec2e145beeff2b75",
+   "changed": false,
+   "old_len": 246,
+   "new_len": 246
+  },
+  {
+   "id": 12,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709276400682945806",
+   "old_hash": "4c363a31fb17181f14672cc5bcbdd3e30f9134cef7c828c34f2d1108343b6a8e",
+   "new_hash": "4c363a31fb17181f14672cc5bcbdd3e30f9134cef7c828c34f2d1108343b6a8e",
+   "changed": false,
+   "old_len": 280,
+   "new_len": 280
+  },
+  {
+   "id": 13,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709222174371941646",
+   "old_hash": "e0637a45638d14229b0a8f360d5dd8f4c372377138d67ca52e11233b845ac468",
+   "new_hash": "e0637a45638d14229b0a8f360d5dd8f4c372377138d67ca52e11233b845ac468",
+   "changed": false,
+   "old_len": 289,
+   "new_len": 289
+  },
+  {
+   "id": 14,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7708906413216599310",
+   "old_hash": "bcf73c1e334b13bde234a6271f8c4a9a8469afdfef8e5dd66e2a0f12d8441127",
+   "new_hash": "bcf73c1e334b13bde234a6271f8c4a9a8469afdfef8e5dd66e2a0f12d8441127",
+   "changed": false,
+   "old_len": 287,
+   "new_len": 287
+  },
+  {
+   "id": 26,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713373989761993998",
+   "old_hash": "17214fe8df46a621b6e8cc25e0141991c2ad6fcead6620175216f4a79120659d",
+   "new_hash": "17214fe8df46a621b6e8cc25e0141991c2ad6fcead6620175216f4a79120659d",
+   "changed": false,
+   "old_len": 345,
+   "new_len": 345
+  },
+  {
+   "id": 27,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713296228619980046",
+   "old_hash": "e199eeb8a029f215e24d83c9e8d739786b24a82e1df4e608cee8ad1b66b28142",
+   "new_hash": "e199eeb8a029f215e24d83c9e8d739786b24a82e1df4e608cee8ad1b66b28142",
+   "changed": false,
+   "old_len": 380,
+   "new_len": 380
+  },
+  {
+   "id": 28,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713016148765281566",
+   "old_hash": "c14ca7bfb5159bd03996df0232e3b4d30e61ad620df1eb1071544b9bd0c9cdcc",
+   "new_hash": "c14ca7bfb5159bd03996df0232e3b4d30e61ad620df1eb1071544b9bd0c9cdcc",
+   "changed": false,
+   "old_len": 395,
+   "new_len": 395
+  },
+  {
+   "id": 29,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7712933413308730637",
+   "old_hash": "5c0d964a066b32a137697ddf2665fdb53f8fbd9614741ba3f071d7e3fd7138e9",
+   "new_hash": "5c0d964a066b32a137697ddf2665fdb53f8fbd9614741ba3f071d7e3fd7138e9",
+   "changed": false,
+   "old_len": 408,
+   "new_len": 408
+  },
+  {
+   "id": 30,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7711842107731774734",
+   "old_hash": "1eefe6bbdb97fc8e558218f1ca1635e9791ee1a6cd3cc0a82eddba7a5e2d6a07",
+   "new_hash": "1eefe6bbdb97fc8e558218f1ca1635e9791ee1a6cd3cc0a82eddba7a5e2d6a07",
+   "changed": false,
+   "old_len": 360,
+   "new_len": 360
+  },
+  {
+   "id": 31,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7711473975607561503",
+   "old_hash": "c035780a240115f282d182b65cc049060be66521dec7a16f42bf325b119c3e8d",
+   "new_hash": "c035780a240115f282d182b65cc049060be66521dec7a16f42bf325b119c3e8d",
+   "changed": false,
+   "old_len": 448,
+   "new_len": 448
+  },
+  {
+   "id": 32,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7710000274097704205",
+   "old_hash": "bc101c05bb40bb760b42270d47ee34a9e2edbe01bdb3409c431ab2966d3fddc9",
+   "new_hash": "bc101c05bb40bb760b42270d47ee34a9e2edbe01bdb3409c431ab2966d3fddc9",
+   "changed": false,
+   "old_len": 312,
+   "new_len": 312
+  },
+  {
+   "id": 33,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7709611153109814541",
+   "old_hash": "4139618f073d3c2d41b260d1ab6ee0b2406e60508fcef990f8015d747bb1231c",
+   "new_hash": "4139618f073d3c2d41b260d1ab6ee0b2406e60508fcef990f8015d747bb1231c",
+   "changed": false,
+   "old_len": 248,
+   "new_len": 248
+  },
+  {
+   "id": 34,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7708862408814497038",
+   "old_hash": "d322294d5251508da01868ef5106e44c46d9abd620e3134cd5289dd97835854b",
+   "new_hash": "d322294d5251508da01868ef5106e44c46d9abd620e3134cd5289dd97835854b",
+   "changed": false,
+   "old_len": 386,
+   "new_len": 386
+  },
+  {
+   "id": 35,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7707367324419919117",
+   "old_hash": "4c719146465f638380ad3b1ca39137e3d17a088b3a7641daeef6e1f5c17d8475",
+   "new_hash": "4c719146465f638380ad3b1ca39137e3d17a088b3a7641daeef6e1f5c17d8475",
+   "changed": false,
+   "old_len": 227,
+   "new_len": 227
+  },
+  {
+   "id": 36,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7707033947464781070",
+   "old_hash": "fa7406f30ddca0dc27d1ba53329e2bccd2b7364fa38c6de0f300b6e7cbd639c0",
+   "new_hash": "35e5358da838896c200ed8e5f8fd84a9b4a01eccfb9407aed331846d25d26599",
+   "changed": true,
+   "old_len": 253,
+   "new_len": 249
+  },
+  {
+   "id": 37,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7706658506807545101",
+   "old_hash": "4f5d567f1c5c6ca992afa9403c8882e606e1d8b71244f84b5dc8f00e4096b39f",
+   "new_hash": "4f5d567f1c5c6ca992afa9403c8882e606e1d8b71244f84b5dc8f00e4096b39f",
+   "changed": false,
+   "old_len": 344,
+   "new_len": 344
+  },
+  {
+   "id": 38,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7705114402877361422",
+   "old_hash": "8fbd0d5df7102207862c9df9c77fcba7e3862f6cb4d7269f03ea855045224edf",
+   "new_hash": "72bde772a5424516884ff21db648558c5b0eddcae509b0143931c8c5c2373361",
+   "changed": true,
+   "old_len": 303,
+   "new_len": 305
+  },
+  {
+   "id": 39,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7704451464885783822",
+   "old_hash": "05aff86a21e83ab535056c7a7f2fd6ed111b1b07dfd6d87c8b43d5e695bca9b2",
+   "new_hash": "86c8027bb0f98ef2e107d4fa393c69bea69865c6611014b97a49da9272e1d6e3",
+   "changed": true,
+   "old_len": 314,
+   "new_len": 316
+  },
+  {
+   "id": 40,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7665504260318072077",
+   "old_hash": "8b51749beb57164c0993386c3e09a02a035da20b8cc1f0efb256d59b1099c84e",
+   "new_hash": "8b51749beb57164c0993386c3e09a02a035da20b8cc1f0efb256d59b1099c84e",
+   "changed": false,
+   "old_len": 54,
+   "new_len": 54
+  },
+  {
+   "id": 41,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7671653325124685070",
+   "old_hash": "af2a4b820275c537716635c23d0401801b9ddd41b18e83e230d9d999fd58e1a1",
+   "new_hash": "af2a4b820275c537716635c23d0401801b9ddd41b18e83e230d9d999fd58e1a1",
+   "changed": false,
+   "old_len": 50,
+   "new_len": 50
+  },
+  {
+   "id": 42,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7713010960419556621",
+   "old_hash": "7b75c2cde4536036dea5fc10327152f94666c31886d521ebbe367ffa043d4e99",
+   "new_hash": "7b75c2cde4536036dea5fc10327152f94666c31886d521ebbe367ffa043d4e99",
+   "changed": false,
+   "old_len": 9,
+   "new_len": 9
+  },
+  {
+   "id": 43,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7710782105583619342",
+   "old_hash": "817ede026d2d28b7d5b22ed0e58fdf939e09411060c72074476db47b3fe5e494",
+   "new_hash": "817ede026d2d28b7d5b22ed0e58fdf939e09411060c72074476db47b3fe5e494",
+   "changed": false,
+   "old_len": 60,
+   "new_len": 60
+  },
+  {
+   "id": 44,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7706350390685535501",
+   "old_hash": "4418bc2f830f8f2368e9a60c49f49c12645f9520cfb3aac7570407673a25a46b",
+   "new_hash": "4418bc2f830f8f2368e9a60c49f49c12645f9520cfb3aac7570407673a25a46b",
+   "changed": false,
+   "old_len": 87,
+   "new_len": 87
+  },
+  {
+   "id": 45,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7705268330529131789",
+   "old_hash": "5df0fb19e814accea7b8f4a1de10bb5c68d49eda4d1e8a4ca8a6ddf841efca52",
+   "new_hash": "5df0fb19e814accea7b8f4a1de10bb5c68d49eda4d1e8a4ca8a6ddf841efca52",
+   "changed": false,
+   "old_len": 44,
+   "new_len": 44
+  },
+  {
+   "id": 46,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7704885665485425934",
+   "old_hash": "88ea54d07e8f37d09eba2b608cfc431828741ddc51fd505a9074815e151a2fed",
+   "new_hash": "88ea54d07e8f37d09eba2b608cfc431828741ddc51fd505a9074815e151a2fed",
+   "changed": false,
+   "old_len": 57,
+   "new_len": 57
+  },
+  {
+   "id": 47,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7703771952757984525",
+   "old_hash": "ac067210f685fcaba0d172e23e56c348a4ac970ed4a166eab463bb480275cf90",
+   "new_hash": "ac067210f685fcaba0d172e23e56c348a4ac970ed4a166eab463bb480275cf90",
+   "changed": false,
+   "old_len": 52,
+   "new_len": 52
+  },
+  {
+   "id": 48,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7699698834892475661",
+   "old_hash": "07c40ab1a0b88d95f5067216c13f547c1824b94e8dce74099486a658b75ee5a2",
+   "new_hash": "07c40ab1a0b88d95f5067216c13f547c1824b94e8dce74099486a658b75ee5a2",
+   "changed": false,
+   "old_len": 66,
+   "new_len": 66
+  },
+  {
+   "id": 49,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7697368475181829389",
+   "old_hash": "234f31a730f6a45502d9ea12a751b92f9db37feef79ec15d37a388c6417dc1c5",
+   "new_hash": "234f31a730f6a45502d9ea12a751b92f9db37feef79ec15d37a388c6417dc1c5",
+   "changed": false,
+   "old_len": 80,
+   "new_len": 80
+  },
+  {
+   "id": 50,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7681774736434531615",
+   "old_hash": "a273b838d9fdb345c80796842a4a9f5b47862ee67c22ce44b65a55b41f69a328",
+   "new_hash": "a273b838d9fdb345c80796842a4a9f5b47862ee67c22ce44b65a55b41f69a328",
+   "changed": false,
+   "old_len": 863,
+   "new_len": 863
+  },
+  {
+   "id": 51,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7670666711007366430",
+   "old_hash": "e71fcafa6b2833149f2a52c4624fc1f5bd001e3a1d248643e5cc7439da76b667",
+   "new_hash": "e71fcafa6b2833149f2a52c4624fc1f5bd001e3a1d248643e5cc7439da76b667",
+   "changed": false,
+   "old_len": 835,
+   "new_len": 835
+  },
+  {
+   "id": 52,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7614368180701564190",
+   "old_hash": "bdd458da9fd3e41eb8b12f1836c3f367885887f75c985349b6cb20bbef652c4c",
+   "new_hash": "92db7346b2171ee867472ccbd59383aeca82325f77b2cd097f7d91ee5c0a8ede",
+   "changed": true,
+   "old_len": 772,
+   "new_len": 763
+  },
+  {
+   "id": 53,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7713365798865177887",
+   "old_hash": "9cbe096625174b6d7fe4d2b2f6a25993b3dcf03938811bb960815f08e6380b85",
+   "new_hash": "9cbe096625174b6d7fe4d2b2f6a25993b3dcf03938811bb960815f08e6380b85",
+   "changed": false,
+   "old_len": 332,
+   "new_len": 332
+  },
+  {
+   "id": 54,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7711244472528522526",
+   "old_hash": "f4ec1058362c87d56ee569760b28bf221473af2bf00b1db427679ae240424a5e",
+   "new_hash": "8b6ba757cda683ce53f373497c0c135d2b3d4be0053fa65bc82369c42a7a7a1e",
+   "changed": true,
+   "old_len": 464,
+   "new_len": 445
+  },
+  {
+   "id": 55,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7709268617581333791",
+   "old_hash": "55534119cf606b5c342839dc430630a8c20da6dccfe7dbf2beafb2ef0b0d74db",
+   "new_hash": "55534119cf606b5c342839dc430630a8c20da6dccfe7dbf2beafb2ef0b0d74db",
+   "changed": false,
+   "old_len": 197,
+   "new_len": 197
+  },
+  {
+   "id": 56,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7707544333049793822",
+   "old_hash": "94146d81a66794dcf95d6d067f414c295ddb193dab92bdc119295dd89315a7bb",
+   "new_hash": "94146d81a66794dcf95d6d067f414c295ddb193dab92bdc119295dd89315a7bb",
+   "changed": false,
+   "old_len": 369,
+   "new_len": 369
+  },
+  {
+   "id": 57,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7702572397622332702",
+   "old_hash": "7bdf3be33f17bbfa0e627fa28587a5f47644f1dabfc8496871b2a1681d105609",
+   "new_hash": "7bdf3be33f17bbfa0e627fa28587a5f47644f1dabfc8496871b2a1681d105609",
+   "changed": false,
+   "old_len": 1142,
+   "new_len": 1142
+  },
+  {
+   "id": 58,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7701517743215987999",
+   "old_hash": "78c3be35e8c1a5f336f848059a3ba512afc72177f1ff9a5dc6de98ebfc2905bb",
+   "new_hash": "78c3be35e8c1a5f336f848059a3ba512afc72177f1ff9a5dc6de98ebfc2905bb",
+   "changed": false,
+   "old_len": 77,
+   "new_len": 77
+  },
+  {
+   "id": 59,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7699722458315738398",
+   "old_hash": "53255b1a6361762255e740a918261b1c629e3de4f0acfcdba5ad80e08e615c02",
+   "new_hash": "53255b1a6361762255e740a918261b1c629e3de4f0acfcdba5ad80e08e615c02",
+   "changed": false,
+   "old_len": 694,
+   "new_len": 694
+  },
+  {
+   "id": 60,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7568345630121135391",
+   "old_hash": "0228de55fbcbe2e1f11359f706250b225babb067cb1e4a0f3d1d66697983fd4a",
+   "new_hash": "0228de55fbcbe2e1f11359f706250b225babb067cb1e4a0f3d1d66697983fd4a",
+   "changed": false,
+   "old_len": 199,
+   "new_len": 199
+  },
+  {
+   "id": 61,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7544581694079143199",
+   "old_hash": "8098889622a36905c7471bec9da9e23c03d8b3a0b0bee06948f14550cf9bd2b0",
+   "new_hash": "8098889622a36905c7471bec9da9e23c03d8b3a0b0bee06948f14550cf9bd2b0",
+   "changed": false,
+   "old_len": 189,
+   "new_len": 189
+  },
+  {
+   "id": 62,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7545324123602357535",
+   "old_hash": "7cd4d9fc1f5f5b4747ad0ec92eb0e725e8c632023360b82da33a1a5d9211374a",
+   "new_hash": "7cd4d9fc1f5f5b4747ad0ec92eb0e725e8c632023360b82da33a1a5d9211374a",
+   "changed": false,
+   "old_len": 193,
+   "new_len": 193
+  },
+  {
+   "id": 63,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7702309387662216479",
+   "old_hash": "f0d9b087e0a66a140a2e94ab7cfd928061f57b33e5c661b9baeb66c1b5310650",
+   "new_hash": "f0d9b087e0a66a140a2e94ab7cfd928061f57b33e5c661b9baeb66c1b5310650",
+   "changed": false,
+   "old_len": 129,
+   "new_len": 129
+  },
+  {
+   "id": 64,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7701546952822934814",
+   "old_hash": "9c83233e80f4033729651dac092502597d62811578a76199307f92fe0ec1e5a4",
+   "new_hash": "9c83233e80f4033729651dac092502597d62811578a76199307f92fe0ec1e5a4",
+   "changed": false,
+   "old_len": 85,
+   "new_len": 85
+  },
+  {
+   "id": 65,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7697472075304340767",
+   "old_hash": "ee1dd2fde1ce6a37262e5ae66a7791593bb472d7d6c7347f01728ec6bb9b2f44",
+   "new_hash": "ee1dd2fde1ce6a37262e5ae66a7791593bb472d7d6c7347f01728ec6bb9b2f44",
+   "changed": false,
+   "old_len": 157,
+   "new_len": 157
+  },
+  {
+   "id": 66,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7696719290598313246",
+   "old_hash": "9676ce7388d3c641951f5273f4eca3f90e353ead1c4d734c4edaa01dcf5833d3",
+   "new_hash": "9676ce7388d3c641951f5273f4eca3f90e353ead1c4d734c4edaa01dcf5833d3",
+   "changed": false,
+   "old_len": 198,
+   "new_len": 198
+  },
+  {
+   "id": 67,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7695947323125386527",
+   "old_hash": "a6bb04d281863d5ae2072413fcb58be46878ff4da3de5086e97c237bc4e4a9d6",
+   "new_hash": "a6bb04d281863d5ae2072413fcb58be46878ff4da3de5086e97c237bc4e4a9d6",
+   "changed": false,
+   "old_len": 155,
+   "new_len": 155
+  },
+  {
+   "id": 68,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7693377759271308575",
+   "old_hash": "04bea44e048493b4f9f7b6c20a882013006964f641b4ae3887b429123fbec894",
+   "new_hash": "04bea44e048493b4f9f7b6c20a882013006964f641b4ae3887b429123fbec894",
+   "changed": false,
+   "old_len": 219,
+   "new_len": 219
+  },
+  {
+   "id": 69,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7693029004265196831",
+   "old_hash": "fc4dabada80e769a75724b840e8beaab8fa5f8e09a416b279f54610718137370",
+   "new_hash": "fc4dabada80e769a75724b840e8beaab8fa5f8e09a416b279f54610718137370",
+   "changed": false,
+   "old_len": 220,
+   "new_len": 220
+  },
+  {
+   "id": 70,
+   "url": "https://www.tiktok.com/@lilbabychlo/photo/7712845256626326797",
+   "old_hash": "e2e1f3f7b95c6466ae811690f559d901d90573be340af221641e630df9da4c79",
+   "new_hash": "e2e1f3f7b95c6466ae811690f559d901d90573be340af221641e630df9da4c79",
+   "changed": false,
+   "old_len": 547,
+   "new_len": 547
+  },
+  {
+   "id": 71,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7712594018697366798",
+   "old_hash": "a14b13e74d5868008d9766f1d1b5337087294c3535db791b09b8b8b65b6ee2df",
+   "new_hash": "a14b13e74d5868008d9766f1d1b5337087294c3535db791b09b8b8b65b6ee2df",
+   "changed": false,
+   "old_len": 616,
+   "new_len": 616
+  },
+  {
+   "id": 72,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7712118796768562445",
+   "old_hash": "66d96b1803605d3e4fc6df291dc781cfd7963455ea5f0c56e4a7ce8cf4596c74",
+   "new_hash": "66d96b1803605d3e4fc6df291dc781cfd7963455ea5f0c56e4a7ce8cf4596c74",
+   "changed": false,
+   "old_len": 155,
+   "new_len": 155
+  },
+  {
+   "id": 73,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7711759405716491533",
+   "old_hash": "1c15e5c29ec8f95e8f1891aa5b80e0a101e7552c1e6137d1fbd59b67274d9f5b",
+   "new_hash": "1c15e5c29ec8f95e8f1891aa5b80e0a101e7552c1e6137d1fbd59b67274d9f5b",
+   "changed": false,
+   "old_len": 108,
+   "new_len": 108
+  },
+  {
+   "id": 74,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7711478198311144717",
+   "old_hash": "ca7b309502fd81b40ec5adc7f50c0a34a614af01281e955b2c58ebc904694a01",
+   "new_hash": "ca7b309502fd81b40ec5adc7f50c0a34a614af01281e955b2c58ebc904694a01",
+   "changed": false,
+   "old_len": 126,
+   "new_len": 126
+  },
+  {
+   "id": 75,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7710096689729719566",
+   "old_hash": "a1a37f568c38cdb8ba5b3721ea094f5f99bdf2acc5428043b8e8ac1695378b40",
+   "new_hash": "a1a37f568c38cdb8ba5b3721ea094f5f99bdf2acc5428043b8e8ac1695378b40",
+   "changed": false,
+   "old_len": 348,
+   "new_len": 348
+  },
+  {
+   "id": 76,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7709725731948989709",
+   "old_hash": "2fb17d783e7d8cc70d5520fd5ac5d62ef6ba2771a0431c6909c8209de251df14",
+   "new_hash": "2fb17d783e7d8cc70d5520fd5ac5d62ef6ba2771a0431c6909c8209de251df14",
+   "changed": false,
+   "old_len": 101,
+   "new_len": 101
+  },
+  {
+   "id": 77,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7708946646935047437",
+   "old_hash": "0bdba84d550e4072f23c9360d245aca7c72d9c00306f9f3af5e1c21e62261965",
+   "new_hash": "0bdba84d550e4072f23c9360d245aca7c72d9c00306f9f3af5e1c21e62261965",
+   "changed": false,
+   "old_len": 227,
+   "new_len": 227
+  },
+  {
+   "id": 78,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7708083712482741518",
+   "old_hash": "07decc819e786ee6a294f843ba64d2ee6b32a3e673aa432c8fb4907b6c1ec39f",
+   "new_hash": "07decc819e786ee6a294f843ba64d2ee6b32a3e673aa432c8fb4907b6c1ec39f",
+   "changed": false,
+   "old_len": 426,
+   "new_len": 426
+  },
+  {
+   "id": 79,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7707690001605201165",
+   "old_hash": "7ad3931a67195b746c81ddd14832f4e7963bf2a12e5fb4a618759342b39d7871",
+   "new_hash": "7ad3931a67195b746c81ddd14832f4e7963bf2a12e5fb4a618759342b39d7871",
+   "changed": false,
+   "old_len": 367,
+   "new_len": 367
+  },
+  {
+   "id": 80,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7419396024202054942",
+   "old_hash": "8d8824db773b3efecf8cb89feb9a51fd135294fdd30aebe0587c462363427aec",
+   "new_hash": "8d8824db773b3efecf8cb89feb9a51fd135294fdd30aebe0587c462363427aec",
+   "changed": false,
+   "old_len": 156,
+   "new_len": 156
+  },
+  {
+   "id": 81,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7384194475356179754",
+   "old_hash": "ea72a509088a6db51a5f728b92686132f46877da2d5dd96e391024295e51d1e9",
+   "new_hash": "ea72a509088a6db51a5f728b92686132f46877da2d5dd96e391024295e51d1e9",
+   "changed": false,
+   "old_len": 86,
+   "new_len": 86
+  },
+  {
+   "id": 82,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7366615742176824618",
+   "old_hash": "6fb9c6c99fb3cbc03277cf12ad3e96f52841af33821259521d880a372bd05620",
+   "new_hash": "6fb9c6c99fb3cbc03277cf12ad3e96f52841af33821259521d880a372bd05620",
+   "changed": false,
+   "old_len": 79,
+   "new_len": 79
+  },
+  {
+   "id": 83,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7713085638802672909",
+   "old_hash": "fbf50eaebcd0f21282087f66983c646292e221fd697c55cf3ed2c6776593d3d6",
+   "new_hash": "d8c98efa9afcc7120ef7795b5e2af4c5d98da04b16b52a1a98d6e51f550d88ca",
+   "changed": true,
+   "old_len": 426,
+   "new_len": 420
+  },
+  {
+   "id": 84,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7711587246352223501",
+   "old_hash": "9f12ae11c1841cee7ff1d71f49ba0d02d47f42bfc1bc3f33b7db2e1d5fcc544a",
+   "new_hash": "96b12e7eaea22e235d9f3b5982f0bca15875ebcfa9333fedaae197e9a29573d7",
+   "changed": true,
+   "old_len": 514,
+   "new_len": 520
+  },
+  {
+   "id": 85,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7710803694480002317",
+   "old_hash": "ee7ba2202ed9e145bedcad27a38e73a01ad2808ef5d9ed6fa150100821103f90",
+   "new_hash": "ee7ba2202ed9e145bedcad27a38e73a01ad2808ef5d9ed6fa150100821103f90",
+   "changed": false,
+   "old_len": 325,
+   "new_len": 325
+  },
+  {
+   "id": 86,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7710489022975528222",
+   "old_hash": "669007b305e0962333044173038b69b30bbc6515bf68fbc5f5e35f32dec4b48d",
+   "new_hash": "669007b305e0962333044173038b69b30bbc6515bf68fbc5f5e35f32dec4b48d",
+   "changed": false,
+   "old_len": 460,
+   "new_len": 460
+  },
+  {
+   "id": 87,
+   "url": "https://www.tiktok.com/@sweeterfoods/photo/7708855541019331854",
+   "old_hash": "ed1225efcd94f6c954c133fb900f317e31223a099be7dd7c90f5b47bfe7345fe",
+   "new_hash": "ed1225efcd94f6c954c133fb900f317e31223a099be7dd7c90f5b47bfe7345fe",
+   "changed": false,
+   "old_len": 87,
+   "new_len": 87
+  },
+  {
+   "id": 88,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7708561694238313741",
+   "old_hash": "ee1ec1a0d047b23a735ee8a7aa049e022cc16e70d3a239b5c36425670ea8c342",
+   "new_hash": "ee1ec1a0d047b23a735ee8a7aa049e022cc16e70d3a239b5c36425670ea8c342",
+   "changed": false,
+   "old_len": 459,
+   "new_len": 459
+  },
+  {
+   "id": 89,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7707112958609952030",
+   "old_hash": "97c39c71e494eadfd30e06be15a53d643f6ed82c212e73e3f67d212e991a0047",
+   "new_hash": "4d31dc473e7b4635362d5c65639ff7c5ed81b58f3287006f49587be657e2bf41",
+   "changed": true,
+   "old_len": 477,
+   "new_len": 487
+  },
+  {
+   "id": 90,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7641055682787052814",
+   "old_hash": "c7732e3975a781e85920be145146a0bac3e2fd6cafaab85ddfb957ef653f5a1b",
+   "new_hash": "c7732e3975a781e85920be145146a0bac3e2fd6cafaab85ddfb957ef653f5a1b",
+   "changed": false,
+   "old_len": 108,
+   "new_len": 108
+  },
+  {
+   "id": 91,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7584997586671619341",
+   "old_hash": "706994ec53426d3f98e3eedeb237f560503436e3e8aca38d43cca0ece1aec641",
+   "new_hash": "706994ec53426d3f98e3eedeb237f560503436e3e8aca38d43cca0ece1aec641",
+   "changed": false,
+   "old_len": 168,
+   "new_len": 168
+  },
+  {
+   "id": 92,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7547789757074525454",
+   "old_hash": "53646bbeaf205903f0b7567f4d7a6daaab6c8f96235e288572ec26ef0b4aa1bf",
+   "new_hash": "53646bbeaf205903f0b7567f4d7a6daaab6c8f96235e288572ec26ef0b4aa1bf",
+   "changed": false,
+   "old_len": 70,
+   "new_len": 70
+  },
+  {
+   "id": 93,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7713304090654133517",
+   "old_hash": "7fa74cd53faa4c7a5790ace8bc8f51c9fdf1302c7e11a07d7028922a0fa5fb8f",
+   "new_hash": "7fa74cd53faa4c7a5790ace8bc8f51c9fdf1302c7e11a07d7028922a0fa5fb8f",
+   "changed": false,
+   "old_len": 97,
+   "new_len": 97
+  },
+  {
+   "id": 94,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7711906074609061133",
+   "old_hash": "a729a1a07dee13bf8d0439670e8e9fbefa9a460506a93ee05f6edca848fba557",
+   "new_hash": "a729a1a07dee13bf8d0439670e8e9fbefa9a460506a93ee05f6edca848fba557",
+   "changed": false,
+   "old_len": 100,
+   "new_len": 100
+  },
+  {
+   "id": 95,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7711752888111893774",
+   "old_hash": "ebdf816c6697f740e4837c3ddf3ce5368f8538e27292c35edf08240944a578a6",
+   "new_hash": "ebdf816c6697f740e4837c3ddf3ce5368f8538e27292c35edf08240944a578a6",
+   "changed": false,
+   "old_len": 106,
+   "new_len": 106
+  },
+  {
+   "id": 96,
+   "url": "https://www.tiktok.com/@nicolekotlo/video/7711745271322955022",
+   "old_hash": "12dbfb21b8b97e42f8fd8a3aeb72e280cd31811f49578bab45a44f9e3bb749cb",
+   "new_hash": "12dbfb21b8b97e42f8fd8a3aeb72e280cd31811f49578bab45a44f9e3bb749cb",
+   "changed": false,
+   "old_len": 81,
+   "new_len": 81
+  },
+  {
+   "id": 97,
+   "url": "https://www.tiktok.com/@nicolekotlo/video/7709631447161670926",
+   "old_hash": "7166f01dab808994106841c54c97899f7c07386bb373c2f49ee10c6e9eb2444a",
+   "new_hash": "7166f01dab808994106841c54c97899f7c07386bb373c2f49ee10c6e9eb2444a",
+   "changed": false,
+   "old_len": 78,
+   "new_len": 78
+  },
+  {
+   "id": 98,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7709288515221081375",
+   "old_hash": "72b2983ff587504f766470379f63042caab1702046e11f2c34072f17b74b5dd9",
+   "new_hash": "72b2983ff587504f766470379f63042caab1702046e11f2c34072f17b74b5dd9",
+   "changed": false,
+   "old_len": 82,
+   "new_len": 82
+  },
+  {
+   "id": 99,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7707402545832021261",
+   "old_hash": "af941b78396bac86b1628ff8e012cc86c73b8af7254cfc40982a9efe2ae8c94b",
+   "new_hash": "af941b78396bac86b1628ff8e012cc86c73b8af7254cfc40982a9efe2ae8c94b",
+   "changed": false,
+   "old_len": 105,
+   "new_len": 105
+  },
+  {
+   "id": 100,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7583407294742793502",
+   "old_hash": "35f3ed249614167ac558a55cf9dfbe6b3df01578801cba8b3e70889fc893f281",
+   "new_hash": "35f3ed249614167ac558a55cf9dfbe6b3df01578801cba8b3e70889fc893f281",
+   "changed": false,
+   "old_len": 100,
+   "new_len": 100
+  },
+  {
+   "id": 101,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7713328816797551902",
+   "old_hash": "70cede67d2a338d4446a14eef139c3ddb8d5c67503f761cc38abb757121fb93d",
+   "new_hash": "70cede67d2a338d4446a14eef139c3ddb8d5c67503f761cc38abb757121fb93d",
+   "changed": false,
+   "old_len": 189,
+   "new_len": 189
+  },
+  {
+   "id": 102,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712565115287096606",
+   "old_hash": "bfcbf8e5b1553f5c2c339700daef5a5d955fbc89c9d595e35a2097c45f9c5e23",
+   "new_hash": "bfcbf8e5b1553f5c2c339700daef5a5d955fbc89c9d595e35a2097c45f9c5e23",
+   "changed": false,
+   "old_len": 153,
+   "new_len": 153
+  },
+  {
+   "id": 103,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7711897904226635039",
+   "old_hash": "7709e088d664d07775693f5a3a3726847edd53120ddcaed22f6924ae259f1e06",
+   "new_hash": "7709e088d664d07775693f5a3a3726847edd53120ddcaed22f6924ae259f1e06",
+   "changed": false,
+   "old_len": 149,
+   "new_len": 149
+  },
+  {
+   "id": 104,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7665500623080541453",
+   "old_hash": "480cb60e25446e3dafd5cab7cab60bf2fc703e74329b76a45b2e0cb0739c17ea",
+   "new_hash": "480cb60e25446e3dafd5cab7cab60bf2fc703e74329b76a45b2e0cb0739c17ea",
+   "changed": false,
+   "old_len": 200,
+   "new_len": 200
+  },
+  {
+   "id": 105,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7649874386442308877",
+   "old_hash": "666191bade59230bf68c402ad677977439b4f2fd3613b1159b8796935a7f5ecc",
+   "new_hash": "666191bade59230bf68c402ad677977439b4f2fd3613b1159b8796935a7f5ecc",
+   "changed": false,
+   "old_len": 359,
+   "new_len": 359
+  },
+  {
+   "id": 106,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7597502505446116622",
+   "old_hash": "ab7cad9ebed88a5d2ca89d162771ef2885e042d17268096cf7a9d3a4a85884bc",
+   "new_hash": "ab7cad9ebed88a5d2ca89d162771ef2885e042d17268096cf7a9d3a4a85884bc",
+   "changed": false,
+   "old_len": 133,
+   "new_len": 133
+  },
+  {
+   "id": 107,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7713367934948658446",
+   "old_hash": "39a9d502a0c74f1023d1de6c04aa8bf0df1f8c2a907a042257ef6e190b173821",
+   "new_hash": "39a9d502a0c74f1023d1de6c04aa8bf0df1f8c2a907a042257ef6e190b173821",
+   "changed": false,
+   "old_len": 172,
+   "new_len": 172
+  },
+  {
+   "id": 108,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7713027043725724942",
+   "old_hash": "8e74b8036a9ad3cdce6880c607c7f9616a069b26a324a5f8ebe7d3d19114e01e",
+   "new_hash": "8e74b8036a9ad3cdce6880c607c7f9616a069b26a324a5f8ebe7d3d19114e01e",
+   "changed": false,
+   "old_len": 143,
+   "new_len": 143
+  },
+  {
+   "id": 109,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710775303403998477",
+   "old_hash": "fe483b90482f0e32565a6ef5edcff9062d7b917a37d21ea3ee3ca2e07bd64f02",
+   "new_hash": "fe483b90482f0e32565a6ef5edcff9062d7b917a37d21ea3ee3ca2e07bd64f02",
+   "changed": false,
+   "old_len": 145,
+   "new_len": 145
+  },
+  {
+   "id": 110,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710754671194803486",
+   "old_hash": "4d485d211f5b99ad8b8897788aca28b5a09534e6ecab3ac5f954515967f126d7",
+   "new_hash": "4d485d211f5b99ad8b8897788aca28b5a09534e6ecab3ac5f954515967f126d7",
+   "changed": false,
+   "old_len": 150,
+   "new_len": 150
+  },
+  {
+   "id": 111,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710337544075939086",
+   "old_hash": "6f3b9e9f2b5e156728063ff53931fc3dde59809624705ce79ab51ec387baf80a",
+   "new_hash": "6b8b5aed17a13aaf5f570da2fd618607f4745595addc892bbbd0697eed2bebee",
+   "changed": true,
+   "old_len": 209,
+   "new_len": 200
+  },
+  {
+   "id": 112,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7708894923830955278",
+   "old_hash": "68c394f8218469bfe87adcccf1abd27e9424f84f1cd9b041cdc60212369e2153",
+   "new_hash": "b1414dd817dc853c0349a047ae6449534537b4385069abbb22d84cb94fc86f1c",
+   "changed": true,
+   "old_len": 114,
+   "new_len": 107
+  },
+  {
+   "id": 147,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7712289250519059725",
+   "old_hash": "ca19b25dc926998f20397cafcaefc0d5f4d97f417562732da26f929422a53544",
+   "new_hash": "ca19b25dc926998f20397cafcaefc0d5f4d97f417562732da26f929422a53544",
+   "changed": false,
+   "old_len": 187,
+   "new_len": 187
+  },
+  {
+   "id": 149,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7689473593058626847",
+   "old_hash": "a40e4837be4389232b2e30c6101b16e2b2921f3fcaac591785cb144642af4601",
+   "new_hash": "a40e4837be4389232b2e30c6101b16e2b2921f3fcaac591785cb144642af4601",
+   "changed": false,
+   "old_len": 146,
+   "new_len": 146
+  },
+  {
+   "id": 150,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712929664309726494",
+   "old_hash": "aed5553adce4d749414d85778775572bf7eeb0198b2b699fa3382b90fd93f903",
+   "new_hash": "aed5553adce4d749414d85778775572bf7eeb0198b2b699fa3382b90fd93f903",
+   "changed": false,
+   "old_len": 177,
+   "new_len": 177
+  },
+  {
+   "id": 151,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712272764396129549",
+   "old_hash": "947929a90fc89ff2d6a1cc60dfc01cc48c4bafb782dc5a79041ec5253fe28471",
+   "new_hash": "947929a90fc89ff2d6a1cc60dfc01cc48c4bafb782dc5a79041ec5253fe28471",
+   "changed": false,
+   "old_len": 154,
+   "new_len": 154
+  },
+  {
+   "id": 152,
+   "url": "https://www.tiktok.com/@allegrasbeli/photo/7711461899971333407",
+   "old_hash": "bc1496319f08160a39b21c9eb58aeaddf9df1d1206af440d06ef0e7e6c5008f5",
+   "new_hash": "bc1496319f08160a39b21c9eb58aeaddf9df1d1206af440d06ef0e7e6c5008f5",
+   "changed": false,
+   "old_len": 145,
+   "new_len": 145
+  },
+  {
+   "id": 153,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7711208657769303309",
+   "old_hash": "44f734df587110aab675bebee80aa7a6439a5b430ed041e7fbe8f38aedc63fba",
+   "new_hash": "44f734df587110aab675bebee80aa7a6439a5b430ed041e7fbe8f38aedc63fba",
+   "changed": false,
+   "old_len": 127,
+   "new_len": 127
+  },
+  {
+   "id": 160,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7686864075124526367",
+   "old_hash": "8252fe408b1b061ffb579359b3cfd6241b0874b82dfa37b802256b19d82f8cf6",
+   "new_hash": "8252fe408b1b061ffb579359b3cfd6241b0874b82dfa37b802256b19d82f8cf6",
+   "changed": false,
+   "old_len": 146,
+   "new_len": 146
+  }
+ ],
+ "extraction": {
+  "guide": "docs/extraction_guide.md (v2 vocabulary)",
+  "extractor_version": "agent-claude-opus-5-5-v2",
+  "rows_per_statement": 8,
+  "cafes": "whole table, 4648 rows, md5 1a5b0a2e8fb6f99af0f963935d5b047c (id|name|address|borough)",
+  "documents_read": [
+   36,
+   38,
+   39,
+   52,
+   54,
+   83,
+   84,
+   89,
+   111,
+   112
+  ],
+  "stats": {
+   "valid": 0,
+   "dropped": 0,
+   "auto_matched": 0,
+   "review": 0,
+   "unmatched": 0,
+   "rows": 0,
+   "documents_processed": 10,
+   "errors_by_reason": {}
+  },
+  "no_mention_docs": {
+   "36,39": "restaurants presented for dinner (Kiko, a Mexican steakhouse), not for coffee, work or study; unchanged from v1",
+   "38": "Altbau: the text shows a bakery and nothing presents it for coffee, work or study (guide v2 non-cafe rule)",
+   "52,54,83,84,89,111": "the venue is named only by its unkept tag, now scrubbed as a person's ([name] or @[user])",
+   "112": "no named venue"
+  },
+  "superseded": [
+   {
+    "id": 95,
+    "document_id": 38,
+    "mention_key_kind": "altbau",
+    "reason": "guide v2 non-cafe rule (bakery)"
+   },
+   {
+    "id": 100,
+    "document_id": 89,
+    "mention_key_kind": "salt bread ko",
+    "reason": "venue name scrubbed as a tagged person's words"
+   }
+  ],
+  "supersede_file": "supabase/loads/2026-11-29_tiktok_byparts_supersede.sql",
+  "integrity": {
+   "verbatim": "no active mention remains on the 10 changed documents; across all active TikTok mentions the only non-verbatim row is 99 on unchanged doc 88, known since task 37",
+   "vocabulary": "all active TikTok attribute keys are in vocab v2",
+   "idempotency": "re-running prepare gives byte-identical SQL; re-running the supersede file matches 0 rows; re-running the documents upsert is a no-op under the content-hash guard"
+  },
+  "active_mentions_on_changed_docs": {
+   "before": 2,
+   "after": 0
+  }
+ }
+}
