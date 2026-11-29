@@ -62,7 +62,9 @@ candidates recorded, and a mention never creates a cafe.
    - ``review_other_branch``: another branch (a strong name match, or the same fuzzy
      name group) is in the same borough or one that is unknown, or anywhere when the
      neighbourhood's name exists in several boroughs (Chinatown, Little Italy). It
-     never carries a suggestion (``cafe_id`` None).
+     carries a suggestion only when that cafe is the one branch inside the
+     neighbourhood (every other branch has coordinates outside it) and the
+     neighbourhood's name is not one of several boroughs' (task 65, rule d).
    A name made only of stop tokens ("Coffee", "The Cafe") is ``review_generic_name``
    and never suggested, unless exactly one cafe in the hinted boroughs has that same
    normalised name at the hinted address (``address_match``). A one-word name from
@@ -78,7 +80,24 @@ candidates recorded, and a mention never creates a cafe.
    branches outside the area (in the hinted boroughs) are listed as candidates too,
    but never suggested; a candidate on the hinted street ranks first among equal names
    and is clear of same-name branches off it ("Broadway" picks the Broadway branch).
-   No resolvable hint at all always means review.
+   No resolvable hint at all always means review. Task 65 adds, for suggestions only
+   (auto-match is unchanged):
+   - (a) with a street or address hint and no inside candidate of the exact name, the
+     one local candidate on that street whose name holds every distinctive token of
+     the mention is suggested over higher fuzzy scores ("Mud" -> MUD SPOT, E 9th St).
+     That candidate may be a chain branch or a strict subset of the mention's name:
+     it is only ever a suggestion, never an auto-match;
+   - (b) below ``TOKEN_GATE_SCORE`` a distinctive token of the mention must be an exact
+     token of the cafe name, and a name of ``SHORT_NAME_CHARS`` or fewer always needs an
+     exact token ("Mud" is not "Maud", "Moka" not "MOA"); joined spellings ("Bcup" /
+     "B-CUP") and a possessive or plural "s" ("Joe's" / JOE) count as exact;
+   - (c) a soft subset, where the cafe name only adds ``GENERIC_SUFFIX_WORDS`` ("& goods",
+     "bar") or the hinted neighbourhood's name ("CAFE GRUMPY CHELSEA") to a mention name
+     with a distinctive token, scores ``SOFT_SUBSET_SCORE`` and may be suggested, except
+     for a chain name; it stays a subset for every auto-match rule;
+   - names that differ only in a plural "s" ("The Cloisters" / "The Cloister Cafe") are
+     not suggested on a borough-only hint with no street or address: nothing local
+     corroborates them.
 4. ``candidates`` holds the best ``MAX_CANDIDATES``; ``reasons`` always has
    ``name_score``, ``hint``, ``resolved_area``, ``areas`` (every area named),
    ``distance_m``, ``chain`` and ``rule`` (plus ``name_hint``, ``street`` and
@@ -89,7 +108,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 
 from rapidfuzz import fuzz, process
@@ -158,6 +177,21 @@ DESCRIPTIVE_WORDS: frozenset[str] = frozenset(
 # "PLOWSHARES COFFEE"): dropped from the matcher's comparison form, never from
 # ``normalize_name``, and never enough on their own for an auto-match.
 NAME_SUFFIXES: frozenset[str] = frozenset({"roasters", "roaster", "roastery", "roasting"})
+# Words a branch name may add to the shared name without naming another place ("ANEW
+# CAFE & GOODS" for "Anew Cafe"; "cafe" and "coffee" are already stop tokens). A strict
+# subset whose extra tokens are all such words (or the hinted neighbourhood's name,
+# "CAFE GRUMPY CHELSEA") is a soft subset: suggested at ``SOFT_SUBSET_SCORE``, never
+# auto-matched.
+GENERIC_SUFFIX_WORDS: frozenset[str] = frozenset(
+    {"and", "goods", "bakery", "bakeshop", "bar", "espresso", "kitchen", "eatery"}
+)
+SOFT_SUBSET_SCORE = AUTO_MATCH_NAME_SCORE - 1.0
+# Below this fuzzy score a suggestion needs a distinctive token of the mention as an
+# exact token of the cafe name; names of ``SHORT_NAME_CHARS`` or fewer always do.
+TOKEN_GATE_SCORE = 90
+SHORT_NAME_CHARS = 4
+# Tokens that say nothing about which cafe is meant.
+_PLAIN_TOKENS: frozenset[str] = DESCRIPTIVE_WORDS | GENERIC_SUFFIX_WORDS
 # Manhattan grid: street number = a + b * east_m + c * north_m from (40.74, -73.99),
 # fitted on snapshot cafes with numbered-street addresses (within a street or so
 # between 1st and 158th St).
@@ -300,6 +334,9 @@ class _Candidate:
     on_street: bool = False
     # Inside the hinted area (or at the hinted address): only such a cafe is suggested.
     inside: bool = True
+    # A subset whose extra tokens are only generic suffixes or the hinted neighbourhood:
+    # may be suggested (scored ``SOFT_SUBSET_SCORE``), never auto-matched.
+    soft: bool = False
 
     def as_json(self) -> dict[str, object]:
         return {
@@ -363,19 +400,70 @@ def _street_contradicts(street: str | None, cafe_street: str | None) -> bool:
     return (numbered_street(street) is None) == (numbered_street(cafe_street) is None)
 
 
-def _scores(name: str, cafe_name: str) -> tuple[float, float, bool]:
-    """``(name score, token_sort_ratio, subset)`` of two comparison forms.
+def _scores(
+    name: str, cafe_name: str, area_tokens: frozenset[str] = frozenset()
+) -> tuple[float, float, bool, bool]:
+    """``(name score, token_sort_ratio, subset, soft)`` of two comparison forms.
 
     The name score is ``token_set_ratio``, except that a strict token subset scores at
-    most ``token_sort_ratio`` and below ``AUTO_MATCH_NAME_SCORE``.
+    most ``token_sort_ratio`` and below ``AUTO_MATCH_NAME_SCORE``. A soft subset (the
+    cafe name adds only ``GENERIC_SUFFIX_WORDS`` or ``area_tokens`` to a mention name
+    with a distinctive token) scores ``SOFT_SUBSET_SCORE`` for both. A mention that adds
+    words to the cafe name ("City Coffee Bar" / "City Cafe") is never soft.
     """
     score = float(fuzz.token_set_ratio(name, cafe_name))
     sort_score = float(fuzz.token_sort_ratio(name, cafe_name))
     a, b = set(name.split()), set(cafe_name.split())
     subset = a != b and (a < b or b < a)
+    soft = False
     if subset:
-        score = min(score, sort_score, AUTO_MATCH_NAME_SCORE - 1.0)
-    return score, sort_score, subset
+        soft = a < b and bool(a - _PLAIN_TOKENS) and b - a <= GENERIC_SUFFIX_WORDS | area_tokens
+        if soft:
+            score = sort_score = SOFT_SUBSET_SCORE
+        else:
+            score = min(score, sort_score, AUTO_MATCH_NAME_SCORE - 1.0)
+    return score, sort_score, subset, soft
+
+
+def _distinctive(form: str) -> frozenset[str]:
+    """Tokens of a comparison form that are not ``_PLAIN_TOKENS``."""
+    return frozenset(form.split()) - _PLAIN_TOKENS
+
+
+def _token_hits(form: str, cafe_form: str) -> frozenset[str]:
+    """Tokens of ``form`` that are exact tokens of ``cafe_form``, also when one side
+    joins what the other spells apart ("bcup" / "b cup", "sou sou" / "sousou") or the
+    mention adds a possessive or plural "s" ("joes" / "joe")."""
+    ours, theirs = form.split(), cafe_form.split()
+    hits = {t for t in ours if t in theirs or (t.endswith("s") and t[:-1] in theirs)}
+    for x, y, into in ((ours, theirs, False), (theirs, ours, True)):
+        whole = set(x)
+        for n in (2, 3):
+            for i in range(len(y) - n + 1):
+                if "".join(y[i : i + n]) in whole:
+                    if into:
+                        hits.update(y[i : i + n])
+                    else:
+                        hits.add("".join(y[i : i + n]))
+    return frozenset(hits)
+
+
+def _token_gate(form: str, cafe_form: str, score: float) -> bool:
+    """Rule (b): below ``TOKEN_GATE_SCORE`` a distinctive token of the mention must be an
+    exact token of the cafe name; a mention name of ``SHORT_NAME_CHARS`` or fewer needs
+    an exact token match ("The Bean" / "THE BEAN", not "Moka" / "MOA COFFEE")."""
+    hits = _token_hits(form, cafe_form)
+    if len(form.replace(" ", "")) <= SHORT_NAME_CHARS and not hits:
+        return False
+    return score >= TOKEN_GATE_SCORE or bool(_distinctive(form) & hits)
+
+
+def _plural_only(form: str, cafe_form: str) -> bool:
+    """The names differ only in a plural "s" ("cloisters" / "cloister")."""
+    a, b = form.split(), cafe_form.split()
+    if a == b or len(a) != len(b):
+        return False
+    return [t.removesuffix("s") for t in a] == [t.removesuffix("s") for t in b]
 
 
 _HOUSE_SUFFIX = re.compile(r"^(\d+(?:-\d+)?)[a-z] ")
@@ -460,6 +548,12 @@ def match_mention(
     # street_key has no borough: "774 Broadway" exists in Manhattan and Brooklyn, so a
     # hit only counts when the cafe's borough is one the hint names.
     hint_boroughs = {area_borough(a) for a in areas}
+    # A branch suffix naming the hinted neighbourhood is generic ("CAFE GRUMPY CHELSEA").
+    area_tokens = (
+        frozenset(normalize_name(area.name).split())
+        if isinstance(area, Neighborhood)
+        else frozenset()
+    )
 
     hint_key = street_key(mention.address_hint)
     candidates: list[_Candidate] = []
@@ -472,7 +566,7 @@ def match_mention(
         set_score = float(fuzz.token_set_ratio(form, index.forms[cafe.id]))
         if set_score < CANDIDATE_NAME_SCORE:
             continue
-        score, sort_score, subset = _scores(form, index.forms[cafe.id])
+        score, sort_score, subset, soft = _scores(form, index.forms[cafe.id], area_tokens)
         if search:
             inside, distance = _in_any(cafe, search, index)
         else:
@@ -504,6 +598,7 @@ def match_mention(
             set_score,
             on_street,
             inside,
+            soft,
         )
         if min(score, sort_score) >= AUTO_MATCH_NAME_SCORE:
             branches.append(candidate)
@@ -544,6 +639,9 @@ def match_mention(
         c for c in strong if not c.on_street and not c.subset and isinstance(area, Neighborhood)
     ]
     chosen: _Candidate | None = None
+    # Rule (d): a review_other_branch cafe is still suggested when it is the only branch
+    # inside the neighbourhood.
+    lone_branch = False
     if area is None:
         rule = RULE_NO_HINT
     elif generic or descriptive:
@@ -581,6 +679,7 @@ def match_mention(
         rule = RULE_BOROUGH_MISMATCH
     elif _other_branch(index, strong[0].cafe.id, branches, area):
         rule = RULE_OTHER_BRANCH
+        lone_branch = _lone_branch(index, strong[0].cafe.id, branches, area)
     else:
         rule, chosen = RULE_NAME_IN_NEIGHBORHOOD, strong[0]
 
@@ -589,14 +688,37 @@ def match_mention(
         # Every same-name branch is listed when a street hint may point outside the area.
         candidates = sorted([*candidates, *extra], key=_rank)
         best = candidates[0]
-    if chosen is None and best is not None and not generic and rule != RULE_OTHER_BRANCH:
-        if (
+    if (
+        chosen is None
+        and best is not None
+        and not generic
+        and (rule != RULE_OTHER_BRANCH or lone_branch)
+    ):
+
+        def local(c: _Candidate) -> bool:
+            return (
+                c.inside
+                and not _address_differs(hint_key, c.cafe)
+                and (not hint_boroughs or index.boroughs[c.cafe.id] in hint_boroughs)
+            )
+
+        street_pick = _street_pick(
+            index, form, name, street or street_name(mention.address_hint), candidates, local
+        )
+        if street_pick is not None:
+            chosen = street_pick
+        elif (
             min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE
-            and not best.subset
-            and best.inside
+            and (not best.subset or (best.soft and not chain))
+            and local(best)
             and _clear(best, candidates[1:])
-            and not _address_differs(hint_key, best.cafe)
-            and (not hint_boroughs or index.boroughs[best.cafe.id] in hint_boroughs)
+            and _token_gate(form, index.forms[best.cafe.id], best.name_score)
+            and not (
+                isinstance(area, Borough)
+                and street is None
+                and hint_key is None
+                and _plural_only(form, index.forms[best.cafe.id])
+            )
         ):
             chosen = best
     top = chosen if chosen is not None else best
@@ -627,6 +749,50 @@ def match_mention(
         reasons=reasons,
         candidates=[c.as_json() for c in candidates[:MAX_CANDIDATES]],
     )
+
+
+def _street_pick(
+    index: MentionIndex,
+    form: str,
+    name: str,
+    street: str | None,
+    candidates: Sequence[_Candidate],
+    local: Callable[[_Candidate], bool],
+) -> _Candidate | None:
+    """Rule (a): with a street (or address) hint and no inside candidate of the exact
+    name, the one local candidate on that street whose name holds every distinctive
+    token of the mention ("Mud" / "MUD SPOT" on E 9th St) beats higher fuzzy scores."""
+    wanted = _distinctive(form)
+    if street is None or not wanted:
+        return None
+    if any(c.inside and index.forms[c.cafe.id] == form for c in candidates):
+        return None
+    picks = [
+        c
+        for c in candidates
+        if index.streets[c.cafe.id] == street
+        and local(c)
+        and not numbers_differ(name, index.names[c.cafe.id])
+        and wanted <= _token_hits(form, index.forms[c.cafe.id])
+    ]
+    return picks[0] if len(picks) == 1 else None
+
+
+def _lone_branch(
+    index: MentionIndex, cafe_id: int, branches: Sequence[_Candidate], area: Neighborhood
+) -> bool:
+    """No other branch of ``cafe_id`` is (or may be, with no coordinates) inside ``area``,
+    and ``area`` names one place (not Chinatown or Little Italy)."""
+    if area.name in MULTI_BOROUGH_NAMES:
+        return False
+    others = {b.cafe.id for b in branches} | set(index.branches_of(cafe_id))
+    others.discard(cafe_id)
+    by_id = {c.id: c for c in index.cafes if c.id in others}
+    for other in by_id.values():
+        inside, _d = _in_area(other, area, index)
+        if inside or other.latitude is None or other.longitude is None:
+            return False
+    return True
 
 
 def _clear(best: _Candidate, others: Sequence[_Candidate]) -> bool:

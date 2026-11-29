@@ -1,0 +1,1159 @@
+{
+  "considered": 511,
+  "skipped_human_reviewed": 0,
+  "skipped_review_document": 3,
+  "changed": 27,
+  "changed_by_field": {
+    "cafe_id": 21,
+    "match_score": 17,
+    "match_reasons": 17,
+    "match_candidates": 16
+  },
+  "cafe_id_changed": 21,
+  "rule_changed": 0,
+  "transitions": {
+    "review_ambiguous -> review_ambiguous": 13,
+    "review_chain -> review_chain": 5,
+    "review_borough_only -> review_borough_only": 4,
+    "review_no_hint -> review_no_hint": 3,
+    "review_other_branch -> review_other_branch": 2
+  },
+  "before": {
+    "rows": 514,
+    "linked": 235,
+    "needs_review": 392,
+    "auto_matched": 122
+  },
+  "after": {
+    "rows": 514,
+    "linked": 252,
+    "needs_review": 392,
+    "auto_matched": 122
+  },
+  "changes": [
+    {
+      "id": 39,
+      "old": {
+        "cafe_id": 380,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 74,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": 380,
+          "new": 74
+        },
+        "match_score": {
+          "old": 85.71,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": 544.5,
+            "new": 297.3
+          },
+          "name_score": {
+            "old": 85.71,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 380,
+              "name_score": 85.71
+            },
+            {
+              "cafe_id": 74,
+              "name_score": 44.44
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 74,
+              "name_score": 91.0
+            },
+            {
+              "cafe_id": 380,
+              "name_score": 85.71
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 107,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ],
+      "values": {
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1477,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1478,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1479,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1480,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1476,
+              "name_score": 87.5
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1477,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1478,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1479,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1480,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1481,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 109,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2113,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2113
+        }
+      }
+    },
+    {
+      "id": 167,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2855,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2855
+        }
+      }
+    },
+    {
+      "id": 179,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1087,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1087
+        }
+      }
+    },
+    {
+      "id": 187,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_score": {
+          "old": 48.48,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 48.48,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 4061,
+              "name_score": 48.48
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 4061,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 189,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ],
+      "values": {
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1477,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1478,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1479,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1480,
+              "name_score": 100
+            },
+            {
+              "cafe_id": 1476,
+              "name_score": 87.5
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1477,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1478,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1479,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1480,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1481,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 200,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 279,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 279
+        },
+        "match_score": {
+          "old": 81.82,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 81.82,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 279,
+              "name_score": 81.82
+            },
+            {
+              "cafe_id": 2006,
+              "name_score": 61.54
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 279,
+              "name_score": 91.0
+            },
+            {
+              "cafe_id": 2006,
+              "name_score": 61.54
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 210,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 279,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 279
+        },
+        "match_score": {
+          "old": 81.82,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 81.82,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 279,
+              "name_score": 81.82
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 279,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 228,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1921,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1921
+        },
+        "match_score": {
+          "old": 82.76,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 82.76,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1921,
+              "name_score": 82.76
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1921,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 232,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1921,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1921
+        },
+        "match_score": {
+          "old": 82.76,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 82.76,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1921,
+              "name_score": 82.76
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1921,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 397,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_score": {
+          "old": 81.82,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 81.82,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1481,
+              "name_score": 81.82
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1481,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 412,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3257,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 3257
+        },
+        "match_score": {
+          "old": 55.56,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 55.56,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 3257,
+              "name_score": 55.56
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 3257,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 418,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_score": {
+          "old": 85.71,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": 538,
+            "new": 729.0
+          },
+          "name_score": {
+            "old": 85.71,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1288,
+              "name_score": 85.71
+            },
+            {
+              "cafe_id": 1287,
+              "name_score": 85.71
+            },
+            {
+              "cafe_id": 3528,
+              "name_score": 66.67
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 3528,
+              "name_score": 91.0
+            },
+            {
+              "cafe_id": 1288,
+              "name_score": 85.71
+            },
+            {
+              "cafe_id": 1287,
+              "name_score": 85.71
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 421,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2869,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2869
+        },
+        "match_score": {
+          "old": 55.56,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 55.56,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 2869,
+              "name_score": 55.56
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 2869,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 484,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1458,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1458
+        }
+      }
+    },
+    {
+      "id": 487,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 517,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 517
+        },
+        "match_score": {
+          "old": 60.87,
+          "new": 45.16
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": 943.6,
+            "new": 628.2
+          },
+          "name_score": {
+            "old": 60.87,
+            "new": 45.16
+          }
+        }
+      }
+    },
+    {
+      "id": 501,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3194,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 3194
+        }
+      }
+    },
+    {
+      "id": 518,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 279,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 279
+        },
+        "match_score": {
+          "old": 81.82,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 81.82,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 279,
+              "name_score": 81.82
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 279,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 540,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1119,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1119
+        }
+      }
+    },
+    {
+      "id": 551,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_score": {
+          "old": 62.5,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 62.5,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 3716,
+              "name_score": 62.5
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 3716,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 579,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 313,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 313
+        },
+        "match_score": {
+          "old": 82.76,
+          "new": 31.58
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": 228.8,
+            "new": 480.9
+          },
+          "name_score": {
+            "old": 82.76,
+            "new": 31.58
+          }
+        }
+      }
+    },
+    {
+      "id": 583,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1921,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1921
+        },
+        "match_score": {
+          "old": 82.76,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 82.76,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1921,
+              "name_score": 82.76
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1921,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 591,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3482,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 3482
+        },
+        "match_score": {
+          "old": 56.0,
+          "new": 91.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 56,
+            "new": 91.0
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 3482,
+              "name_score": 56
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 3482,
+              "name_score": 91.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 624,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 189,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 189
+        }
+      }
+    },
+    {
+      "id": 653,
+      "old": {
+        "cafe_id": 3947,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": 3947,
+          "new": null
+        }
+      }
+    },
+    {
+      "id": 671,
+      "old": {
+        "cafe_id": 3695,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4298,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": 3695,
+          "new": 4298
+        },
+        "match_score": {
+          "old": 85.71,
+          "new": 54.55
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 85.71,
+            "new": 54.55
+          },
+          "street_gap": {
+            "old": 0.5,
+            "new": 0.3
+          }
+        }
+      }
+    }
+  ]
+}

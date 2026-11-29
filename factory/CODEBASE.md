@@ -390,6 +390,41 @@ everything else is scrubbed as before.
   `tests/fixtures/cafes_snapshot_task44.json`; `leave_one_out_approved.json` stays
   empty.
 
+### Suggestion quality (task 65)
+
+Suggestions only (`needs_review` rows); no auto-match rule changed. In
+`mention_match.py`:
+
+- (a) `_street_pick`: with a street or address hint and no inside candidate of the
+  exact name, the one local candidate on that street whose name holds every
+  distinctive token of the mention is suggested over higher fuzzy scores ("Mud" ->
+  MUD SPOT on E 9th St, "Butler Bakeshop & Espresso Bar" -> BUTLER at its address).
+  It may suggest a chain branch or a strict subset, never as an auto-match.
+- (b) `_token_gate`: below `TOKEN_GATE_SCORE` (90) a distinctive token (not
+  `DESCRIPTIVE_WORDS` or `GENERIC_SUFFIX_WORDS`) must be an exact cafe token; a name
+  of 4 characters or fewer always needs an exact token. `_token_hits` also counts
+  joined spellings ("bcup" / "b cup", "sou sou" / "sousou") and a trailing
+  possessive or plural "s" ("joes" / "joe").
+- (c) soft subset: the cafe name only adds `GENERIC_SUFFIX_WORDS` (and, goods, bakery,
+  bakeshop, bar, espresso, kitchen, eatery) or the hinted neighbourhood's tokens
+  ("STONE STREET COFFEE SOHO") to a mention name with a distinctive token. It scores
+  exactly `SOFT_SUBSET_SCORE` (91, pinned, not a floor) and may be suggested, never
+  for a chain name; `subset` stays true, so every auto-match rule still refuses it. One-directional: "City
+  Coffee Bar" is not softened to "City Cafe".
+- (d) `_lone_branch`: `review_other_branch` keeps the suggestion when every other
+  branch has coordinates outside the neighbourhood and the name is not in
+  `MULTI_BOROUGH_NAMES`.
+- `_plural_only`: names that differ only in a plural "s" ("The Cloisters" / "The
+  Cloister Cafe") are not suggested on a borough-only hint with no street or address.
+- Regression: `tests/test_task65_suggestion_quality.py` over
+  `tests/fixtures/suggestion_labels_task65.json`: precision 124/124 (baseline
+  104/107 on main 336038e), 124 correct suggestions (minimum 104).
+- Rematch dry run 2026-11-29 (not applied):
+  `supabase/loads/2026-11-29_task65_rematch_mentions.sql` and `_report.json`, 27 of
+  514 active rows (21 cafe_id changes, no rule changes; linked 235 -> 252,
+  needs_review and auto-matched unchanged). The 3 `review_document` rows (task 38
+  `PROTECTED_RULES`) are skipped.
+
 ## 5. How to add a step
 
 1. Create `pipeline/steps/<name>.py` with
