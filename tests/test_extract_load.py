@@ -244,7 +244,7 @@ def test_note_multi_cafe_mention_whose_name_is_absent_is_dropped() -> None:
     mentions = doc["mentions"]
     assert isinstance(mentions, list)
     mentions.append(
-        mention_entry("Ghost Roasters", {"seating": attr("ample", "ample seating and great wifi")})
+        mention_entry("Ghost Roasters", {"seating": attr("ample", "Huge skylight, ample seating")})
     )
     report = validate(mentions_file(doc))
     ghost = [e for e in report.errors if e.mention_index == 2]

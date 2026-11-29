@@ -22,7 +22,8 @@ MentionsFile format::
               "address_hint": "81 E 7th St" | null,
               "sentiment": "positive" | "mixed" | "negative" | "neutral",
               "attributes": {
-                "<attribute name>": {"value": <value>, "evidence": "<quote>"}
+                "<attribute name>": {"value": <value>, "evidence": "<quote>",
+                                     "scope": "venue" | "list"}
               }
             }
           ]
@@ -76,12 +77,40 @@ Rules:
 - ``what_to_order`` items must be distinct ignoring case and spacing.
 - A file that lists the same ``document_url`` twice is rejected: nothing is kept and
   each repeated url gets one ``duplicate_document_url`` error.
-- In a document whose body names more than one of its mentions' cafes (distinct
-  names after folding case, accents and punctuation, found on word boundaries),
-  each attribute's evidence must lie within ``NEAR_CAFE_CHARS`` characters of an
-  occurrence of its mention's ``cafe_name`` (folded the same way) in the body, else
-  ``evidence_not_near_cafe``; a mention whose name the body never uses fails it for
-  every attribute. Documents that name at most one cafe skip this check.
+- ``scope`` is optional: ``"venue"`` (the default: the quote is about this cafe)
+  or ``"list"`` (one claim about every venue of a list, e.g. "these five have a
+  laptop room"). Any other value is ``invalid_scope``. A kept ``"list"`` scope is
+  carried in ``ValidMention.attributes``; ``"venue"`` is not stored.
+- Shared evidence (task 51): in a document whose mentions have more than one
+  ``mention_key``, an attribute whose normalised evidence is also quoted by a
+  mention with another key is ``shared_evidence`` (a hook like "cafes in nyc where
+  you can work all day" is not evidence for each pin). Only attributes that pass
+  the checks above count as quoting it. Two attributes of one mention may share a
+  quote. A sharer keeps the attribute when:
+
+  - the quote contains (in the body) its own name: the owner keeps it and only
+    the other sharers are rejected, so "Variety has great wifi" survives for
+    Variety even when Brew Memories also quotes it; when the quote contains every
+    sharer's name ("I've done work at Hide and Seek and Sweetleaf") all keep it;
+  - or its scope is ``"list"`` and the quote has a list word, case ignored:
+    ``these``, ``each``, ``every``, ``both`` or ``those`` as a whole word, or
+    ``all`` followed by ``of``, ``these``, ``those``, ``have``, ``are`` or ``do``
+    or ending a clause ("all have couches", "we love them all."), so "work all
+    day" is not a list claim.
+- Nearest name (task 51): in a document whose body names more than one of its
+  mentions' cafes (distinct names after folding case, accents and punctuation,
+  found on word boundaries), the venue name nearest to the evidence must be the
+  mention's own, else ``evidence_not_near_cafe``. Only the document's mention
+  names count. For each occurrence of the quote, the owner is a name the quote
+  overlaps, else the closest name before the quote, else the closest name after
+  it (text before the first name, such as a headline, belongs to the first name).
+  A pin line "📍 A (soho) quiet after 2pm 📍 B" thus gives "quiet after 2pm" to A
+  even though B is fewer characters away. The quote passes when any occurrence
+  is owned by its mention's name; a mention whose name the body never uses fails
+  for every attribute. Skipped for ``scope: "list"`` (a list claim is nearest only
+  one of its pins) and for documents that name at most one cafe.
+- Each attribute gets at most one error; ``shared_evidence`` is reported before
+  ``evidence_not_near_cafe``.
 - The report carries the file's ``extractor_version`` and ``document_urls``: every
   document whose url has a string body, in file order, so a loader can mark one
   that named no cafe as processed.
@@ -94,7 +123,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from pipeline.extract.vocab import VOCAB_VERSION, VOCABULARIES, AttributeSpec, Kind
 
@@ -120,18 +149,33 @@ VALUE_NOT_IN_EVIDENCE = "value_not_in_evidence"
 INCONSISTENT = "inconsistent"
 EVIDENCE_NOT_NEAR_CAFE = "evidence_not_near_cafe"
 DUPLICATE_DOCUMENT_URL = "duplicate_document_url"
+SHARED_EVIDENCE = "shared_evidence"
+INVALID_SCOPE = "invalid_scope"
 
-# Multi-cafe documents: evidence must be this close to its cafe's name.
-NEAR_CAFE_CHARS = 400
+# Per-attribute scope: a claim about this venue, or one claim about a whole list.
+SCOPE_VENUE = "venue"
+SCOPE_LIST = "list"
+SCOPES: frozenset[str] = frozenset({SCOPE_VENUE, SCOPE_LIST})
+# A list-scoped quote shared by several mentions must quantify over the list.
+LIST_WORDS: frozenset[str] = frozenset({"these", "each", "every", "both", "those"})
+# "all" quantifies over the list only before these words or at the end of a clause.
+LIST_ALL_FOLLOWERS: frozenset[str] = frozenset({"of", "these", "those", "have", "are", "do"})
+_LIST_WORD = re.compile(
+    r"(?<!\w)(?:" + "|".join(sorted(LIST_WORDS)) + r")(?!\w)"
+    r"|(?<!\w)all(?:\s+(?:" + "|".join(sorted(LIST_ALL_FOLLOWERS)) + r")(?!\w)"
+    r"|\s*(?:[.,;:!?)]|\s-|$))",
+    re.IGNORECASE,
+)
 
 Sentiment = Literal["positive", "mixed", "negative", "neutral"]
 
 
 class AttributeEntry(TypedDict):
-    """One extracted attribute: its value and the quote that supports it."""
+    """One extracted attribute: its value, the supporting quote and, for a list claim, scope."""
 
     value: object
     evidence: str
+    scope: NotRequired[str]
 
 
 class MentionEntry(TypedDict):
@@ -358,6 +402,10 @@ def _check_attribute(
         return UNKNOWN_ATTRIBUTE, f"not in vocabulary {version}"
     if not isinstance(entry, Mapping) or "value" not in entry:
         return MALFORMED_ATTRIBUTE, 'expected {"value": ..., "evidence": str}'
+    scope = entry.get("scope", SCOPE_VENUE)
+    # isinstance before set membership: a list or dict is unhashable and would raise.
+    if not isinstance(scope, str) or scope not in SCOPES:
+        return INVALID_SCOPE, f"scope must be one of {sorted(SCOPES)} or absent"
     value = entry["value"]
     problem = _value_problem(vocabulary[name], value)
     if problem is not None:
@@ -446,12 +494,110 @@ def evidence_spans(body: str, evidence: str) -> list[tuple[int, int]]:
     return [(m.start(), m.end()) for m in re.finditer(pattern, body)]
 
 
-def _near(spans: list[tuple[int, int]], others: list[tuple[int, int]]) -> bool:
+def _owner(span: tuple[int, int], names: Mapping[str, list[tuple[int, int]]]) -> set[str]:
+    """Folded names owning the quote at ``span``: overlapping, else closest before, else after."""
+    start, end = span
+    overlapping = {n for n, spans in names.items() if any(s < end and start < e for s, e in spans)}
+    if overlapping:
+        return overlapping
+    before = {
+        n: max(e for s, e in spans if e <= start)
+        for n, spans in names.items()
+        if any(e <= start for _s, e in spans)
+    }
+    if before:
+        closest = max(before.values())
+        return {n for n, e in before.items() if e == closest}
+    after = {
+        n: min(s for s, e in spans if s >= end)
+        for n, spans in names.items()
+        if any(s >= end for s, _e in spans)
+    }
+    closest = min(after.values(), default=-1)
+    return {n for n, s in after.items() if s == closest}
+
+
+def _nearest_is_own(
+    body: str, evidence: str, own: str, names: Mapping[str, list[tuple[int, int]]]
+) -> bool:
+    """Whether some occurrence of ``evidence`` is owned by the folded name ``own``."""
+    return any(own in _owner(span, names) for span in evidence_spans(body, evidence))
+
+
+def _has_list_word(evidence: str) -> bool:
+    """Whether the quote quantifies over the list; see ``LIST_WORDS`` and ``LIST_ALL_FOLLOWERS``."""
+    return _LIST_WORD.search(normalize_for_evidence(evidence)) is not None
+
+
+def _contains_name(body: str, evidence: str, spans: list[tuple[int, int]]) -> bool:
+    """Whether some occurrence of ``evidence`` in ``body`` contains one of the name ``spans``."""
     return any(
-        max(0, a_start - b_end, b_start - a_end) <= NEAR_CAFE_CHARS
-        for a_start, a_end in spans
-        for b_start, b_end in others
+        start <= s and e <= end for start, end in evidence_spans(body, evidence) for s, e in spans
     )
+
+
+@dataclass(frozen=True)
+class _DocumentContext:
+    """Per-document facts the cross-mention checks need."""
+
+    # Folded mention name -> its spans in the body; empty when the body names <= 1 cafe.
+    names: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
+    # The same for every mention name the body uses, however many.
+    all_names: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
+    # Normalised evidence -> the mention keys quoting it.
+    evidence_keys: dict[str, set[str]] = field(default_factory=dict)
+
+
+def _document_context(
+    mentions: list[object], body: str, version: str = VOCAB_VERSION
+) -> _DocumentContext:
+    names: dict[str, list[tuple[int, int]]] = {}
+    evidence_keys: dict[str, set[str]] = {}
+    for mention in mentions:
+        if not isinstance(mention, Mapping) or not isinstance(mention.get("cafe_name"), str):
+            continue
+        name = mention["cafe_name"]
+        folded = _fold_name(name)
+        if folded and folded not in names:
+            spans = _name_spans(body, name)
+            if spans:
+                names[folded] = spans
+        if _mention_problem(mention) is not None:
+            continue
+        key = mention_key(name, mention.get("location_hint"))
+        for attribute, entry in mention["attributes"].items():
+            # Only quotes that pass on their own count; a rejected one shares nothing.
+            if _check_attribute(attribute, entry, body, version) is None:
+                quote = normalize_for_evidence(entry["evidence"])
+                evidence_keys.setdefault(quote, set()).add(key)
+    return _DocumentContext(
+        names=names if len(names) > 1 else {}, all_names=names, evidence_keys=evidence_keys
+    )
+
+
+def _cross_mention_failure(
+    entry: Mapping[str, object], cafe_name: str, key: str, body: str, ctx: _DocumentContext
+) -> tuple[str, str] | None:
+    """``shared_evidence`` or ``evidence_not_near_cafe`` for an otherwise valid attribute."""
+    evidence = entry["evidence"]
+    assert isinstance(evidence, str)
+    is_list = entry.get("scope") == SCOPE_LIST
+    sharers = ctx.evidence_keys.get(normalize_for_evidence(evidence), set())
+    if (
+        sharers - {key}
+        and not _contains_name(body, evidence, ctx.all_names.get(_fold_name(cafe_name), []))
+        and not (is_list and _has_list_word(evidence))
+    ):
+        return SHARED_EVIDENCE, (
+            f"quoted by {len(sharers)} mentions of this document and does not name"
+            f' {cafe_name!r}; a shared list claim needs scope "list" and a list word'
+        )
+    if ctx.names and not is_list:
+        if not _nearest_is_own(body, evidence, _fold_name(cafe_name), ctx.names):
+            return EVIDENCE_NOT_NEAR_CAFE, (
+                f"the venue name nearest the evidence is not {cafe_name!r}"
+            )
+    return None
 
 
 def _validate_mention(
@@ -460,7 +606,7 @@ def _validate_mention(
     mention: object,
     body: str,
     report: ValidationReport,
-    multi_cafe: bool = False,
+    ctx: _DocumentContext,
     version: str = VOCAB_VERSION,
 ) -> None:
     problem = _mention_problem(mention)
@@ -471,20 +617,17 @@ def _validate_mention(
     attributes = mention["attributes"]
     assert isinstance(attributes, Mapping)
     kept: dict[str, AttributeEntry] = {}
-    name_spans = _name_spans(body, mention["cafe_name"]) if multi_cafe else []
+    key = mention_key(mention["cafe_name"], mention.get("location_hint"))
     for name, entry in attributes.items():
         failure = _check_attribute(name, entry, body, version)
-        if failure is None and multi_cafe:
-            if not _near(evidence_spans(body, entry["evidence"]), name_spans):
-                failure = (
-                    EVIDENCE_NOT_NEAR_CAFE,
-                    f"evidence is over {NEAR_CAFE_CHARS} characters from every"
-                    f" occurrence of {mention['cafe_name']!r}",
-                )
+        if failure is None:
+            failure = _cross_mention_failure(entry, mention["cafe_name"], key, body, ctx)
         if failure is not None:
             report.errors.append(ValidationError(url, index, str(name), *failure))
             continue
         kept[name] = {"value": entry["value"], "evidence": entry["evidence"]}
+        if entry.get("scope") == SCOPE_LIST:
+            kept[name]["scope"] = SCOPE_LIST
     for name, detail in _inconsistencies(kept):
         report.errors.append(ValidationError(url, index, name, INCONSISTENT, detail))
         del kept[name]
@@ -500,17 +643,6 @@ def _validate_mention(
                 attributes=kept,
             )
         )
-
-
-def _cafe_names_in_body(mentions: list[object], body: str) -> set[str]:
-    """Distinct folded ``cafe_name`` values of the mentions that the body names."""
-    names: set[str] = set()
-    for mention in mentions:
-        if isinstance(mention, Mapping) and isinstance(mention.get("cafe_name"), str):
-            folded = _fold_name(mention["cafe_name"])
-            if folded and folded not in names and _name_spans(body, mention["cafe_name"]):
-                names.add(folded)
-    return names
 
 
 def _file_error(detail: str, url: str | None = None) -> ValidationError:
@@ -589,9 +721,7 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
         if url not in normalized_bodies:
             normalized_bodies[url] = normalize_for_evidence(body)
         report.document_urls.append(url)
-        multi_cafe = len(_cafe_names_in_body(mentions, normalized_bodies[url])) > 1
+        ctx = _document_context(mentions, normalized_bodies[url], version)
         for index, mention in enumerate(mentions):
-            _validate_mention(
-                url, index, mention, normalized_bodies[url], report, multi_cafe, version
-            )
+            _validate_mention(url, index, mention, normalized_bodies[url], report, ctx, version)
     return report

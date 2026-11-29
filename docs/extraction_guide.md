@@ -118,10 +118,26 @@ of those attributes (see the example under "The file"). The front end ranks
 list-scoped values below venue-specific statements.
 
 What the validator checks (task 51): in a document with several mentions, a
-quote used by two or more mentions is rejected as `shared_evidence` unless the
-attribute has `"scope": "list"` and the quote contains a list word (these, all,
-each, every, both, those). It cannot tell a hook or a hedge from a real list
-claim, so those rules are yours:
+quote used by two or more mentions is rejected as `shared_evidence` for each of
+them, with two exceptions:
+
+- **The quote names the venue.** A venue whose own name is inside the quote keeps
+  it; only the other venues sharing it are rejected. "Larkspur Lane has fast
+  wifi" stays with Larkspur Lane even if you also gave it to another pin by
+  mistake. A quote that names every venue sharing it, such as "I've done work at
+  Hide and Seek and Sweetleaf", is kept for all of them, with or without
+  `scope`.
+- **A marked list claim.** The attribute has `"scope": "list"` and the quote
+  contains a list word: "these", "each", "every", "both" or "those" as a whole
+  word, or "all" used as a quantifier. "All" counts only when the next word is
+  "of", "these", "those", "have", "are" or "do" ("all of these", "all have
+  couches", "All those are"), or when it ends the clause ("I love them all.").
+  "work all day" and "All laptop friendly" do not count. For those, quote a
+  sentence that quantifies, or leave the attribute out.
+
+Only quotes that pass their own checks count as shared: an attribute rejected for
+its value or quote does not make a sibling's quote shared. The validator cannot
+tell a hook or a hedge from a real list claim, so those rules are yours:
 
 - Never mark a hook as a list claim, whatever words it contains.
 - Hedged claims never count, with or without `scope`.
