@@ -84,7 +84,11 @@ Rules:
   folded) the mention's own name, else
   ``evidence_not_near_cafe``, so a hook or headline is never a venue line unless it
   names the venue, not even for the first pin; and it must pass the nearest-name
-  rule. A failing line is one error with ``attribute`` ``None``
+  rule. A kept ``@handle`` or ``#hashtag`` that normalises to the whole of a
+  ``cafe_name`` of two or more words counts as an occurrence of the name here and in
+  the nearest-name and shared-evidence rules (task 67, ``handle_name_spans``), so
+  "@partnerscoffee" names "Partners Coffee"; a one-word cafe is never named by a
+  handle. A failing line is one error with ``attribute`` ``None``
   and the mention is dropped. Venue lines that pass the verbatim check count as
   quotes for the shared-evidence rule.
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
@@ -145,6 +149,7 @@ from dataclasses import dataclass, field
 from typing import Literal, NotRequired, TypedDict
 
 from pipeline.extract.vocab import VOCAB_VERSION, VOCABULARIES, AttributeSpec, Kind
+from pipeline.harvest.privacy import handle_is_cafe
 
 BOROUGHS: frozenset[str] = frozenset({"Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"})
 SENTIMENTS: frozenset[str] = frozenset({"positive", "mixed", "negative", "neutral"})
@@ -525,6 +530,10 @@ def _name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
     ]
 
 
+# An ``@handle`` or ``#hashtag`` as task 64 keeps it: not glued to a word, ends on no dot.
+_HANDLE_TOKEN = re.compile(r"(?<![\w.@#])[@#][A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?")
+
+
 def _has_upper(text: str) -> bool:
     return any(c.isupper() for c in text)
 
@@ -536,16 +545,69 @@ def venue_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
     "📍KETTLE COFFEE", "Kettle's"), or when it is all lower case and so is
     ``cafe_name`` ("devoción" for cafe_name "devoción"). An all lower-case
     occurrence of a capitalised name ("my kettle broke" for "Kettle") does not.
+    Nor does one inside an ``@handle`` or ``#hashtag`` (task 67): a handle names the
+    venue only under ``handle_name_spans``, so "@simpl" never names cafe "simpl".
     """
     lower_name = not _has_upper(cafe_name)
-    return [(s, e) for s, e in _name_spans(body, cafe_name) if lower_name or _has_upper(body[s:e])]
+    handles = [(m.start(), m.end()) for m in _HANDLE_TOKEN.finditer(body)]
+    return [
+        (s, e)
+        for s, e in _name_spans(body, cafe_name)
+        if (lower_name or _has_upper(body[s:e]))
+        and not any(hs <= s and e <= he for hs, he in handles)
+    ]
+
+
+def handle_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+    """``(start, end)`` of every ``@handle`` or ``#hashtag`` in ``body`` that names the cafe.
+
+    Task 67: the handle names ``cafe_name`` when it normalises, under
+    ``pipeline.harvest.privacy.handle_is_cafe``, to the whole of it, and ``cafe_name``
+    has two or more words ("@partnerscoffee", "#conwellcoffeehall", "@rhythmzeronyc").
+    A one-word cafe is never named by a handle ("@simpl" for "SIMPL" or "simpl").
+    """
+    return [
+        (m.start(), m.end())
+        for m in _HANDLE_TOKEN.finditer(body)
+        if handle_is_cafe(m[0], [cafe_name])
+    ]
+
+
+def _merged(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    out: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if out and start <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], end))
+        else:
+            out.append((start, end))
+    return out
+
+
+def _all_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+    """Folded occurrences of the name and the handles naming it, merged and sorted."""
+    return _merged(_name_spans(body, cafe_name) + handle_name_spans(body, cafe_name))
+
+
+def name_from_handle(line: str, cafe_name: str) -> str | None:
+    """The handle, as written, when ``line`` names ``cafe_name`` only by a handle (task 67).
+
+    None when the line has no handle naming the cafe, or also names it in words.
+    """
+    handles = handle_name_spans(line, cafe_name)
+    if not handles:
+        return None
+    if venue_name_spans(line, cafe_name):
+        return None
+    start, end = handles[0]
+    return line[start:end]
 
 
 def strip_name(line: str, cafe_name: str) -> str:
-    """``line`` with every folded occurrence of the name replaced by a space."""
+    """``line`` with every folded occurrence of the name, and every handle naming it
+    (task 67), replaced by a space."""
     kept: list[str] = []
     last = 0
-    for start, end in _name_spans(line, cafe_name):
+    for start, end in _all_name_spans(line, cafe_name):
         kept.append(line[last:start])
         last = end
     kept.append(line[last:])
@@ -631,7 +693,7 @@ def _document_context(
         name = mention["cafe_name"]
         folded = _fold_name(name)
         if folded and folded not in names:
-            spans = _name_spans(body, name)
+            spans = _all_name_spans(body, name)
             if spans:
                 names[folded] = spans
         if _mention_problem(mention) is not None:
@@ -693,7 +755,8 @@ def _venue_line_failure(
     if problem is not None:
         return problem
     own = _fold_name(cafe_name)
-    names_itself = _contains_name(body, line, venue_name_spans(body, cafe_name))
+    spans = venue_name_spans(body, cafe_name) + handle_name_spans(body, cafe_name)
+    names_itself = _contains_name(body, line, spans)
     sharers = ctx.evidence_keys.get(normalize_for_evidence(line), set())
     if sharers - {key} and not names_itself:
         return SHARED_EVIDENCE, (

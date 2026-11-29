@@ -32,6 +32,12 @@ Weak venue lines (task 57): a venue-only row (``attributes == {}``) gets
 name, since the sentiment then rests on no quote. ``match_reasons["weak_venue_line"]``
 lists ``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
 
+Handle-named venues (task 67): when a venue-only row's line names the cafe only by a
+kept ``@handle`` or ``#hashtag`` (``pipeline.extract.mentions.name_from_handle``),
+``match_reasons["name_from_handle"]`` holds the handle exactly as the line writes it
+("@partnerscoffee"). ``raw_name``, ``mention_key`` and the match still come from
+``cafe_name``, and the handle counts as the name for the weak venue line check.
+
 ``render_mentions_sql`` returns statements to run in order, each safe to re-run:
 
 1. ``insert into cafe_mentions (...) values ... on conflict (document_id,
@@ -62,6 +68,7 @@ from pipeline.extract.mentions import (
     ValidMention,
     evidence_spans,
     mention_key,
+    name_from_handle,
     normalize_for_evidence,
     strip_name,
     words_besides_name,
@@ -83,6 +90,7 @@ NEGATION_WORDS: frozenset[str] = frozenset(
 NEGATION_REASON = "negation_nearby"
 VENUE_LINE_MIN_WORDS = 3
 WEAK_VENUE_LINE_REASON = "weak_venue_line"
+NAME_FROM_HANDLE_REASON = "name_from_handle"
 REVIEW_DOCUMENT_RULE = "review_document"
 HUMAN_RULE = "human"
 # Rules whose match no automatic re-match may change: a human decision, or the cafe a
@@ -219,6 +227,9 @@ def build_mention_rows(
         first = next(iter(attributes.values()), None)
         venue_line = venue_lines.get((document_id, key))
         if first is None and venue_line is not None:
+            handle = name_from_handle(venue_line, mention.cafe_name)
+            if handle is not None:
+                reasons[NAME_FROM_HANDLE_REASON] = handle
             weak = weak_venue_line(venue_line, mention.cafe_name, mention.sentiment)
             if weak:
                 reasons[WEAK_VENUE_LINE_REASON] = weak

@@ -396,6 +396,29 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
   "Cafe", "coffee shop in Soho".
 - Never use a creator handle, account name or hashtag as a name ("@[user]",
   "#nyccafes"), even when the caption reads as if the account were the venue.
+  The one exception is a kept cafe handle, below; even then `cafe_name` is the
+  cafe's real name, never the handle.
+
+### A kept cafe handle may name the venue (task 67)
+
+Instagram captions often name the venue only by its own account or hashtag, which
+scrubbing keeps because it is the cafe's ("Grabbed a cortado at @partnerscoffee
+before work"). Such a line may be that venue's line when the handle, with `@` or
+`#`, dots and underscores dropped, camelCase split and a trailing `nyc` allowed,
+spells the whole of a cafe name of two or more words:
+
+- Write the cafe's real name as `cafe_name` ("Partners Coffee"), not the handle,
+  and quote the line with the handle verbatim as `evidence`.
+- `@partnerscoffee`, `@partners.coffee`, `@PartnersCoffee` and
+  `#conwellcoffeehall` qualify; `@rhythmzeronyc` names "Rhythm Zero".
+- A part of the name (`@partners`), a handle with other words in it
+  (`@ilovepartnerscoffeeyay`), a scrubbed `@[user]`, the joined name without `@`
+  or `#`, and any one-word cafe (`@simpl` for "SIMPL") do not qualify: the
+  prohibition above still applies.
+- The loader stores the handle as written in `match_reasons.name_from_handle`;
+  `raw_name` and the match come from `cafe_name`. A line that is little more than
+  the handle ("@partnerscoffee in Williamsburg") is flagged for review like any
+  name-only line.
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
