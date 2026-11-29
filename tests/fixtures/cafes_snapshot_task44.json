@@ -1,0 +1,1913 @@
+{
+ "description": "Anonymised snapshot of cafes rows for the task 44 leave-one-out regression. Public business name, street address, borough and coordinates rounded to 4 decimals only; ids are renumbered (not production ids); no phone, website or source data. 'place' groups rows that are the same physical cafe (duplicate records), so matching a duplicate is not a wrong match. Selected 2026-11-29 from cafes: 45 multi-branch name groups, a sample of single-branch cafes, and the cafes named in the task 33/34/36/59 reviews.",
+ "cafes": [
+  {
+   "id": 1,
+   "name": "3 COFFEE",
+   "address": "30-27 STEINWAY STREET",
+   "borough": "Queens",
+   "latitude": 40.763,
+   "longitude": -73.9157,
+   "place": 1
+  },
+  {
+   "id": 2,
+   "name": "3Coffee",
+   "address": "30-27 Steinway St Ste 3",
+   "borough": "Queens",
+   "latitude": 40.7632,
+   "longitude": -73.9155,
+   "place": 1
+  },
+  {
+   "id": 3,
+   "name": "57th Street Pancake House",
+   "address": "122 E 57th St",
+   "borough": "Manhattan",
+   "latitude": 40.761,
+   "longitude": -73.9698,
+   "place": 3
+  },
+  {
+   "id": 4,
+   "name": "7 GRAMS CAFFE",
+   "address": "275 7 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7457,
+   "longitude": -73.9944,
+   "place": 4
+  },
+  {
+   "id": 5,
+   "name": "7 GRAMS CAFFE",
+   "address": "76 MADISON AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7439,
+   "longitude": -73.9858,
+   "place": 5
+  },
+  {
+   "id": 6,
+   "name": ":3 COFFEE",
+   "address": "29 WEST 21 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7407,
+   "longitude": -73.9916,
+   "place": 6
+  },
+  {
+   "id": 7,
+   "name": ":3COFFEE",
+   "address": "359 WEST 54 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7655,
+   "longitude": -73.9859,
+   "place": 7
+  },
+  {
+   "id": 8,
+   "name": "A-FRAME CAFE (ARC'TERYX)",
+   "address": "580 BROADWAY",
+   "borough": "Manhattan",
+   "latitude": 40.7247,
+   "longitude": -73.9974,
+   "place": 8
+  },
+  {
+   "id": 9,
+   "name": "ABSOLUTE COFFEE",
+   "address": "259 BLEECKER STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7312,
+   "longitude": -74.003,
+   "place": 9
+  },
+  {
+   "id": 10,
+   "name": "ABSOLUTE COFFEE",
+   "address": "327 ATLANTIC AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6881,
+   "longitude": -73.9878,
+   "place": 10
+  },
+  {
+   "id": 11,
+   "name": "Academy at Coffee Project NY",
+   "address": "21-10 51st Ave",
+   "borough": "Queens",
+   "latitude": 40.741,
+   "longitude": -73.9492,
+   "place": 11
+  },
+  {
+   "id": 12,
+   "name": "ACP Coffee",
+   "address": "2286 A C Powell Blvd",
+   "borough": "Manhattan",
+   "latitude": 40.815,
+   "longitude": -73.9444,
+   "place": 12
+  },
+  {
+   "id": 13,
+   "name": "Austin's Cafe",
+   "address": "10 Park Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7472,
+   "longitude": -73.9815,
+   "place": 13
+  },
+  {
+   "id": 14,
+   "name": "Austin's Cafe",
+   "address": "291 7th Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7465,
+   "longitude": -73.9938,
+   "place": 14
+  },
+  {
+   "id": 15,
+   "name": "Baby Skips",
+   "address": "1158 Myrtle Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.697,
+   "longitude": -73.9337,
+   "place": 15
+  },
+  {
+   "id": 16,
+   "name": "Best Coffee Shop",
+   "address": "117 Water St",
+   "borough": "Staten Island",
+   "latitude": 40.6271,
+   "longitude": -74.078,
+   "place": 16
+  },
+  {
+   "id": 17,
+   "name": "BING LING TEA",
+   "address": "553 86 STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.6208,
+   "longitude": -74.025,
+   "place": 17
+  },
+  {
+   "id": 18,
+   "name": "Bing Ling Tea",
+   "address": "6118 190th St  Unit 24c",
+   "borough": "Queens",
+   "latitude": 40.7405,
+   "longitude": -73.7846,
+   "place": 18
+  },
+  {
+   "id": 19,
+   "name": "Bistro Market Place",
+   "address": "312 W 34th St",
+   "borough": "Manhattan",
+   "latitude": 40.7523,
+   "longitude": -73.9946,
+   "place": 19
+  },
+  {
+   "id": 20,
+   "name": "BOBA FRIES",
+   "address": "61-05 39 AVENUE",
+   "borough": "Queens",
+   "latitude": 40.7471,
+   "longitude": -73.9025,
+   "place": 20
+  },
+  {
+   "id": 21,
+   "name": "BOBA FRIES",
+   "address": "81-21 BROADWAY",
+   "borough": "Queens",
+   "latitude": 40.7431,
+   "longitude": -73.8833,
+   "place": 21
+  },
+  {
+   "id": 22,
+   "name": "BOBA TEA TIME",
+   "address": "436 EAST 149 STREET",
+   "borough": "Bronx",
+   "latitude": 40.8155,
+   "longitude": -73.9162,
+   "place": 22
+  },
+  {
+   "id": 23,
+   "name": "BONJOUR BROOKLYN BAKERY",
+   "address": "1154 BROADWAY",
+   "borough": "Brooklyn",
+   "latitude": 40.6931,
+   "longitude": -73.9284,
+   "place": 23
+  },
+  {
+   "id": 24,
+   "name": "Brooklyn Kolache",
+   "address": "185 Bleecker St",
+   "borough": "Manhattan",
+   "latitude": 40.7292,
+   "longitude": -74.0009,
+   "place": 24
+  },
+  {
+   "id": 25,
+   "name": "BROOKLYN KOLACHE",
+   "address": "520 DEKALB AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6909,
+   "longitude": -73.9558,
+   "place": 25
+  },
+  {
+   "id": 26,
+   "name": "Brownsville Roaster",
+   "address": "87 E 42nd St",
+   "borough": "Manhattan",
+   "latitude": 40.7524,
+   "longitude": -73.9775,
+   "place": 26
+  },
+  {
+   "id": 27,
+   "name": "Bushwick Grind",
+   "address": "63 Whipple St",
+   "borough": "Brooklyn",
+   "latitude": 40.7016,
+   "longitude": -73.9445,
+   "place": 27
+  },
+  {
+   "id": 28,
+   "name": "BUTLER",
+   "address": "101 NORTH 8 STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.7197,
+   "longitude": -73.9592,
+   "place": 28
+  },
+  {
+   "id": 29,
+   "name": "BUTLER",
+   "address": "177 LAFAYETTE STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7205,
+   "longitude": -73.9987,
+   "place": 29
+  },
+  {
+   "id": 30,
+   "name": "BUTLER",
+   "address": "40 WATER STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.7033,
+   "longitude": -73.9922,
+   "place": 30
+  },
+  {
+   "id": 31,
+   "name": "CAESAR BAKERY CAFE",
+   "address": "90-18 CORONA AVENUE",
+   "borough": "Queens",
+   "latitude": 40.7418,
+   "longitude": -73.8745,
+   "place": 31
+  },
+  {
+   "id": 32,
+   "name": "Cafe 1 of a Kind",
+   "address": "255-13 Northern Blvd",
+   "borough": "Queens",
+   "latitude": 40.7723,
+   "longitude": -73.7342,
+   "place": 32
+  },
+  {
+   "id": 33,
+   "name": "Cafe Habana",
+   "address": "17 Prince St",
+   "borough": "Manhattan",
+   "latitude": 40.7229,
+   "longitude": -73.9941,
+   "place": 33
+  },
+  {
+   "id": 34,
+   "name": "CAFE LA FE",
+   "address": "70 EAST 1 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7234,
+   "longitude": -73.9888,
+   "place": 34
+  },
+  {
+   "id": 35,
+   "name": "Cafe One",
+   "address": "1619 Amsterdam Ave",
+   "borough": "Manhattan",
+   "latitude": 40.8221,
+   "longitude": -73.9496,
+   "place": 35
+  },
+  {
+   "id": 36,
+   "name": "Carve Cafe & Pizza",
+   "address": "717 8th Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7593,
+   "longitude": -73.9885,
+   "place": 36
+  },
+  {
+   "id": 37,
+   "name": "CASITA OF BROOKLYN",
+   "address": "1456 RICHMOND ROAD",
+   "borough": "Staten Island",
+   "latitude": 40.594,
+   "longitude": -74.0995,
+   "place": 37
+  },
+  {
+   "id": 38,
+   "name": "CASITA OF BROOKLYN",
+   "address": "300 EAST 86 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7776,
+   "longitude": -73.9517,
+   "place": 38
+  },
+  {
+   "id": 39,
+   "name": "CHA CHA MATCHA (LOCATED INSIDE MOYNIHAN TRAIN HALL)",
+   "address": "421 8 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7506,
+   "longitude": -73.9946,
+   "place": 39
+  },
+  {
+   "id": 40,
+   "name": "CHAHALO",
+   "address": "23 SAINT MARKS PLACE",
+   "borough": "Manhattan",
+   "latitude": 40.729,
+   "longitude": -73.9886,
+   "place": 40
+  },
+  {
+   "id": 41,
+   "name": "CHAHALO",
+   "address": "37-06 PRINCE STREET",
+   "borough": "Queens",
+   "latitude": 40.7607,
+   "longitude": -73.8329,
+   "place": 41
+  },
+  {
+   "id": 42,
+   "name": "CHAHALO",
+   "address": "79 MOTT STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7164,
+   "longitude": -73.998,
+   "place": 42
+  },
+  {
+   "id": 43,
+   "name": "CHARLOTTE CAFE",
+   "address": "1158 2 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7618,
+   "longitude": -73.9635,
+   "place": 43
+  },
+  {
+   "id": 44,
+   "name": "Charlotte Cafe",
+   "address": "2541 Broadway",
+   "borough": "Manhattan",
+   "latitude": 40.7942,
+   "longitude": -73.9725,
+   "place": 44
+  },
+  {
+   "id": 45,
+   "name": "Charlotte Cafe",
+   "address": "605 2nd Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7443,
+   "longitude": -73.9764,
+   "place": 45
+  },
+  {
+   "id": 46,
+   "name": "CHASHNI BUBBLE TEA",
+   "address": "1061 CONEY ISLAND AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6314,
+   "longitude": -73.9665,
+   "place": 46
+  },
+  {
+   "id": 47,
+   "name": "CHASHNI BUBBLE TEA",
+   "address": "5814 AVENUE N",
+   "borough": "Brooklyn",
+   "latitude": 40.6194,
+   "longitude": -73.919,
+   "place": 47
+  },
+  {
+   "id": 48,
+   "name": "CLOUD TEA",
+   "address": "787 SENECA AVENUE",
+   "borough": "Queens",
+   "latitude": 40.7017,
+   "longitude": -73.9058,
+   "place": 48
+  },
+  {
+   "id": 49,
+   "name": "COFFEE BAR",
+   "address": "225 LIBERTY STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7115,
+   "longitude": -74.0157,
+   "place": 49
+  },
+  {
+   "id": 50,
+   "name": "COFFEE BAR",
+   "address": "270 PARK AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7556,
+   "longitude": -73.9751,
+   "place": 50
+  },
+  {
+   "id": 51,
+   "name": "COFFEE CLOUD",
+   "address": "138-28 QUEENS BOULEVARD",
+   "borough": "Queens",
+   "latitude": 40.7082,
+   "longitude": -73.8181,
+   "place": 51
+  },
+  {
+   "id": 52,
+   "name": "Coffee Cloud",
+   "address": "21-34 Broadway",
+   "borough": "Queens",
+   "latitude": 40.7645,
+   "longitude": -73.9306,
+   "place": 52
+  },
+  {
+   "id": 53,
+   "name": "COFFEE PRINCESS",
+   "address": "150-13 NORTHERN BOULEVARD",
+   "borough": "Queens",
+   "latitude": 40.7652,
+   "longitude": -73.8146,
+   "place": 53
+  },
+  {
+   "id": 54,
+   "name": "Come Buy",
+   "address": "108 W 14th St",
+   "borough": "Manhattan",
+   "latitude": 40.7376,
+   "longitude": -73.9974,
+   "place": 54
+  },
+  {
+   "id": 55,
+   "name": "CONNECTICUT MUFFIN",
+   "address": "1106 CORTELYOU ROAD",
+   "borough": "Brooklyn",
+   "latitude": 40.6397,
+   "longitude": -73.9677,
+   "place": 55
+  },
+  {
+   "id": 56,
+   "name": "Connecticut Muffin",
+   "address": "59 Lafayette Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6871,
+   "longitude": -73.9761,
+   "place": 56
+  },
+  {
+   "id": 57,
+   "name": "Corner Cafe",
+   "address": "2 Ditmas Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6356,
+   "longitude": -73.9788,
+   "place": 57
+  },
+  {
+   "id": 58,
+   "name": "CORVO COFFEE",
+   "address": "270 WEST 39 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7549,
+   "longitude": -73.9902,
+   "place": 58
+  },
+  {
+   "id": 59,
+   "name": "CUSP",
+   "address": "321 7 AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6671,
+   "longitude": -73.9814,
+   "place": 59
+  },
+  {
+   "id": 60,
+   "name": "D'AMICO COFFEE",
+   "address": "309 COURT STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.6835,
+   "longitude": -73.9953,
+   "place": 60
+  },
+  {
+   "id": 61,
+   "name": "Daily Provisions",
+   "address": "103 E 19th St",
+   "borough": "Manhattan",
+   "latitude": 40.7376,
+   "longitude": -73.9877,
+   "place": 61
+  },
+  {
+   "id": 62,
+   "name": "DAILY PROVISIONS",
+   "address": "225 LIBERTY STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7115,
+   "longitude": -74.0157,
+   "place": 62
+  },
+  {
+   "id": 63,
+   "name": "Daily Provisions",
+   "address": "29 Bedford St",
+   "borough": "Manhattan",
+   "latitude": 40.7293,
+   "longitude": -74.0038,
+   "place": 63
+  },
+  {
+   "id": 64,
+   "name": "Daily Provisions",
+   "address": "375 Amsterdam Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7823,
+   "longitude": -73.9787,
+   "place": 64
+  },
+  {
+   "id": 65,
+   "name": "DANIEL'S COFFEE AND MORE",
+   "address": "1050 3 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7635,
+   "longitude": -73.9652,
+   "place": 65
+  },
+  {
+   "id": 66,
+   "name": "David's Cafe",
+   "address": "110 Saint Marks Pl",
+   "borough": "Manhattan",
+   "latitude": 40.727,
+   "longitude": -73.9843,
+   "place": 66
+  },
+  {
+   "id": 67,
+   "name": "Delectica",
+   "address": "564 3rd Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7481,
+   "longitude": -73.9764,
+   "place": 67
+  },
+  {
+   "id": 68,
+   "name": "Double Drinks",
+   "address": "167 Forbell St",
+   "borough": "Brooklyn",
+   "latitude": 40.6793,
+   "longitude": -73.864,
+   "place": 68
+  },
+  {
+   "id": 69,
+   "name": "DRIP",
+   "address": "75 VARICK STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7232,
+   "longitude": -74.0062,
+   "place": 69
+  },
+  {
+   "id": 70,
+   "name": "Drip Coffee Makers",
+   "address": "100 Henry St",
+   "borough": "Brooklyn",
+   "latitude": 40.6976,
+   "longitude": -73.9931,
+   "place": 70
+  },
+  {
+   "id": 71,
+   "name": "Drip Coffee Makers",
+   "address": "315 Maujer St",
+   "borough": "Brooklyn",
+   "latitude": 40.7124,
+   "longitude": -73.937,
+   "place": 71
+  },
+  {
+   "id": 72,
+   "name": "E&A'S BAKE N BREW",
+   "address": "3030 47TH AVE",
+   "borough": "Queens",
+   "latitude": 40.7432,
+   "longitude": -73.9366,
+   "place": 72
+  },
+  {
+   "id": 73,
+   "name": "E&A’S BAKE N BREW",
+   "address": "54 NOLL STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.7005,
+   "longitude": -73.9342,
+   "place": 73
+  },
+  {
+   "id": 74,
+   "name": "ELSEWHERE ESPRESSO",
+   "address": "335 EAST 6 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.727,
+   "longitude": -73.9876,
+   "place": 74
+  },
+  {
+   "id": 75,
+   "name": "F1RST NYC",
+   "address": "355 Franklin Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6873,
+   "longitude": -73.9568,
+   "place": 75
+  },
+  {
+   "id": 76,
+   "name": "Fellini Coffee - Upper West",
+   "address": "523 Amsterdam Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7871,
+   "longitude": -73.9751,
+   "place": 76
+  },
+  {
+   "id": 77,
+   "name": "Five Flies",
+   "address": "554 W 158th St",
+   "borough": "Manhattan",
+   "latitude": 40.8343,
+   "longitude": -73.9439,
+   "place": 77
+  },
+  {
+   "id": 78,
+   "name": "FRAME",
+   "address": "1413 2 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7699,
+   "longitude": -73.9576,
+   "place": 78
+  },
+  {
+   "id": 79,
+   "name": "FRAME COFFEE",
+   "address": "305 AMSTERDAM AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7801,
+   "longitude": -73.9805,
+   "place": 79
+  },
+  {
+   "id": 80,
+   "name": "Fruit Vanity",
+   "address": "271 Grand St",
+   "borough": "Manhattan",
+   "latitude": 40.7177,
+   "longitude": -73.993,
+   "place": 80
+  },
+  {
+   "id": 81,
+   "name": "FUMO CAFFE E VINO",
+   "address": "1608 AMSTERDAM AVE",
+   "borough": "Manhattan",
+   "latitude": 40.8216,
+   "longitude": -73.9502,
+   "place": 81
+  },
+  {
+   "id": 82,
+   "name": "GOLD COFFEE",
+   "address": "491 3 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7452,
+   "longitude": -73.9785,
+   "place": 82
+  },
+  {
+   "id": 83,
+   "name": "Gracie's Corner BX",
+   "address": "1028 Castle Hill Ave",
+   "borough": "Bronx",
+   "latitude": 40.8285,
+   "longitude": -73.85,
+   "place": 83
+  },
+  {
+   "id": 84,
+   "name": "Greenhouse Cafe RBNY",
+   "address": "108-10 Rockaway Beach Dr",
+   "borough": "Queens",
+   "latitude": 40.5815,
+   "longitude": -73.8301,
+   "place": 84
+  },
+  {
+   "id": 85,
+   "name": "Greta Coffee and Kitchen",
+   "address": "204 Nassau Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.7255,
+   "longitude": -73.9448,
+   "place": 85
+  },
+  {
+   "id": 86,
+   "name": "GRIND NYC COFFEE SHOP",
+   "address": "602 9 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7592,
+   "longitude": -73.9921,
+   "place": 86
+  },
+  {
+   "id": 87,
+   "name": "Grizzly Coffee",
+   "address": "992 Coney Island Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6333,
+   "longitude": -73.9673,
+   "place": 87
+  },
+  {
+   "id": 88,
+   "name": "GRIZZLY GROUNDS",
+   "address": "2300 SOUTHERN BOULEVARD",
+   "borough": "Bronx",
+   "latitude": 40.8505,
+   "longitude": -73.8825,
+   "place": 88
+  },
+  {
+   "id": 89,
+   "name": "Harlem bike shop cafe",
+   "address": "242 Lenox Ave",
+   "borough": "Manhattan",
+   "latitude": 40.8059,
+   "longitude": -73.9465,
+   "place": 89
+  },
+  {
+   "id": 90,
+   "name": "Hex & Company",
+   "address": "1462 1st Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7704,
+   "longitude": -73.9539,
+   "place": 90
+  },
+  {
+   "id": 91,
+   "name": "In Common NYC Cafe",
+   "address": "441 9th Ave Ste 101",
+   "borough": "Manhattan",
+   "latitude": 40.7337,
+   "longitude": -73.9938,
+   "place": 91
+  },
+  {
+   "id": 92,
+   "name": "In Common NYC Cafe",
+   "address": "441 9th Avenue",
+   "borough": "Manhattan",
+   "latitude": 40.7538,
+   "longitude": -73.9962,
+   "place": 91
+  },
+  {
+   "id": 93,
+   "name": "Irving Farm Coffee Roasters",
+   "address": "71 Irving Pl",
+   "borough": "Manhattan",
+   "latitude": 40.7367,
+   "longitude": -73.9868,
+   "place": 93
+  },
+  {
+   "id": 94,
+   "name": "Irving Farm Coffee Roasters",
+   "address": "LaGuardia Rd",
+   "borough": "Queens",
+   "latitude": 40.7741,
+   "longitude": -73.8692,
+   "place": 94
+  },
+  {
+   "id": 95,
+   "name": "KAFFE ARE",
+   "address": "275 GREENWICH STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7152,
+   "longitude": -74.0112,
+   "place": 95
+  },
+  {
+   "id": 96,
+   "name": "Kijitora",
+   "address": "151 N 7th St",
+   "borough": "Brooklyn",
+   "latitude": 40.7181,
+   "longitude": -73.9579,
+   "place": 96
+  },
+  {
+   "id": 97,
+   "name": "KIJITORA",
+   "address": "279 SAINT NICHOLAS AVENUE",
+   "borough": "Queens",
+   "latitude": 40.702,
+   "longitude": -73.9123,
+   "place": 97
+  },
+  {
+   "id": 98,
+   "name": "KIJITORA",
+   "address": "309 GRAHAM AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.7134,
+   "longitude": -73.9442,
+   "place": 98
+  },
+  {
+   "id": 99,
+   "name": "KONA COFFEE ROASTERS",
+   "address": "100 PARK AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.751,
+   "longitude": -73.9785,
+   "place": 99
+  },
+  {
+   "id": 100,
+   "name": "KONA COFFEE ROASTERS",
+   "address": "201 WEST 21 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7429,
+   "longitude": -73.9969,
+   "place": 100
+  },
+  {
+   "id": 101,
+   "name": "KONA COFFEE ROASTERS",
+   "address": "57 2 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7258,
+   "longitude": -73.9897,
+   "place": 101
+  },
+  {
+   "id": 102,
+   "name": "Konditori",
+   "address": "167 N 7th St",
+   "borough": "Brooklyn",
+   "latitude": 40.7177,
+   "longitude": -73.9573,
+   "place": 102
+  },
+  {
+   "id": 103,
+   "name": "KONDITORI",
+   "address": "187 5 AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6769,
+   "longitude": -73.9801,
+   "place": 103
+  },
+  {
+   "id": 104,
+   "name": "KONDITORI",
+   "address": "201 COURT STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.6873,
+   "longitude": -73.9935,
+   "place": 104
+  },
+  {
+   "id": 105,
+   "name": "Konditori",
+   "address": "696 Washington Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6772,
+   "longitude": -73.9637,
+   "place": 105
+  },
+  {
+   "id": 106,
+   "name": "L.M CAFE",
+   "address": "30-03 38 AVENUE",
+   "borough": "Queens",
+   "latitude": 40.7541,
+   "longitude": -73.9327,
+   "place": 106
+  },
+  {
+   "id": 107,
+   "name": "Lin Mini Cafe",
+   "address": "4824 8th Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6419,
+   "longitude": -74.0033,
+   "place": 107
+  },
+  {
+   "id": 108,
+   "name": "LM Cafe",
+   "address": "11-11 44th Rd",
+   "borough": "Queens",
+   "latitude": 40.7493,
+   "longitude": -73.9488,
+   "place": 108
+  },
+  {
+   "id": 109,
+   "name": "MACCHIATO ESPRESSO BAR",
+   "address": "565 FIFTH AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7559,
+   "longitude": -73.9785,
+   "place": 109
+  },
+  {
+   "id": 110,
+   "name": "MADAME BONTE",
+   "address": "1834 2 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7834,
+   "longitude": -73.9477,
+   "place": 110
+  },
+  {
+   "id": 111,
+   "name": "MAGGUY CAFE & BAKERY",
+   "address": "222-03 LINDEN BOULEVARD",
+   "borough": "Queens",
+   "latitude": 40.6945,
+   "longitude": -73.7383,
+   "place": 111
+  },
+  {
+   "id": 112,
+   "name": "MANHATTANVILLE COFFEE",
+   "address": "142 EDGECOMBE AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.8213,
+   "longitude": -73.9447,
+   "place": 112
+  },
+  {
+   "id": 113,
+   "name": "MANHATTANVILLE COFFEE",
+   "address": "1850 AMSTERDAM AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.8294,
+   "longitude": -73.9446,
+   "place": 113
+  },
+  {
+   "id": 114,
+   "name": "MARINE PARK COFFEE",
+   "address": "3411 AVENUE S",
+   "borough": "Brooklyn",
+   "latitude": 40.6089,
+   "longitude": -73.9327,
+   "place": 114
+  },
+  {
+   "id": 115,
+   "name": "Marine Park Coffee",
+   "address": "3602 Quentin Rd",
+   "borough": "Brooklyn",
+   "latitude": 40.6146,
+   "longitude": -73.9365,
+   "place": 115
+  },
+  {
+   "id": 116,
+   "name": "Market Cafe",
+   "address": "496 9th Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7556,
+   "longitude": -73.9944,
+   "place": 116
+  },
+  {
+   "id": 117,
+   "name": "Matisa",
+   "address": "3917 4th Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6522,
+   "longitude": -74.0061,
+   "place": 117
+  },
+  {
+   "id": 118,
+   "name": "Metro Star Café",
+   "address": "369 Jay St",
+   "borough": "Brooklyn",
+   "latitude": 40.6926,
+   "longitude": -73.9869,
+   "place": 118
+  },
+  {
+   "id": 119,
+   "name": "Miro Cafe",
+   "address": "594 Broadway  Frnt 2",
+   "borough": "Manhattan",
+   "latitude": 40.7251,
+   "longitude": -73.9969,
+   "place": 119
+  },
+  {
+   "id": 120,
+   "name": "MISS DU'S TEA SHOP",
+   "address": "33 PELL STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7149,
+   "longitude": -73.9983,
+   "place": 120
+  },
+  {
+   "id": 121,
+   "name": "MODERN TEA & SALAD",
+   "address": "302 WEST 39 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7555,
+   "longitude": -73.9917,
+   "place": 121
+  },
+  {
+   "id": 122,
+   "name": "MOGE TEE",
+   "address": "42-35 MAIN STREET",
+   "borough": "Queens",
+   "latitude": 40.7544,
+   "longitude": -73.8279,
+   "place": 122
+  },
+  {
+   "id": 123,
+   "name": "MOGE TEE",
+   "address": "70-15 AUSTIN STREET",
+   "borough": "Queens",
+   "latitude": 40.7208,
+   "longitude": -73.8465,
+   "place": 123
+  },
+  {
+   "id": 124,
+   "name": "MOGE TEE",
+   "address": "76 NORTH 4 STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.7177,
+   "longitude": -73.962,
+   "place": 124
+  },
+  {
+   "id": 125,
+   "name": "MR. WISH",
+   "address": "6324 11 AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6296,
+   "longitude": -74.0049,
+   "place": 125
+  },
+  {
+   "id": 126,
+   "name": "MR. WISH",
+   "address": "66-27 FRESH POND ROAD",
+   "borough": "Queens",
+   "latitude": 40.7082,
+   "longitude": -73.8978,
+   "place": 126
+  },
+  {
+   "id": 127,
+   "name": "MR. WISH",
+   "address": "80-62 LEFFERTS BOULEVARD",
+   "borough": "Queens",
+   "latitude": 40.7093,
+   "longitude": -73.8298,
+   "place": 127
+  },
+  {
+   "id": 128,
+   "name": "NEFER BOOK CAFE",
+   "address": "694 EAST 241 STREET",
+   "borough": "Bronx",
+   "latitude": 40.9036,
+   "longitude": -73.8506,
+   "place": 128
+  },
+  {
+   "id": 129,
+   "name": "OCAFE",
+   "address": "482 AVENUE OF THE AMERICAS",
+   "borough": "Manhattan",
+   "latitude": 40.7359,
+   "longitude": -73.9979,
+   "place": 129
+  },
+  {
+   "id": 130,
+   "name": "One Girl Cookies",
+   "address": "254 36th St Ste 106",
+   "borough": "Brooklyn",
+   "latitude": 40.6562,
+   "longitude": -74.0077,
+   "place": 130
+  },
+  {
+   "id": 131,
+   "name": "ONLY ONE",
+   "address": "4705 8 AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6427,
+   "longitude": -74.0021,
+   "place": 131
+  },
+  {
+   "id": 132,
+   "name": "Oren's Daily Roast",
+   "address": "1574 1st Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7743,
+   "longitude": -73.9514,
+   "place": 132
+  },
+  {
+   "id": 133,
+   "name": "OREN'S DAILY ROAST",
+   "address": "2882 BROADWAY",
+   "borough": "Manhattan",
+   "latitude": 40.8055,
+   "longitude": -73.9657,
+   "place": 133
+  },
+  {
+   "id": 134,
+   "name": "Oren's Daily Roast",
+   "address": "434 3rd Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7433,
+   "longitude": -73.9799,
+   "place": 134
+  },
+  {
+   "id": 135,
+   "name": "Ottomanelli Cafe",
+   "address": "1626 York Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7756,
+   "longitude": -73.9471,
+   "place": 135
+  },
+  {
+   "id": 136,
+   "name": "PADOCA BAKERY",
+   "address": "210 EAST 67 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7663,
+   "longitude": -73.9624,
+   "place": 136
+  },
+  {
+   "id": 137,
+   "name": "Panther Coffee",
+   "address": "100 W 12th St",
+   "borough": "Manhattan",
+   "latitude": 40.736,
+   "longitude": -73.9981,
+   "place": 137
+  },
+  {
+   "id": 138,
+   "name": "PEP BAKE HOUSE & COFFEE SHOP",
+   "address": "3100 OCEAN AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.5856,
+   "longitude": -73.9488,
+   "place": 138
+  },
+  {
+   "id": 139,
+   "name": "PEP BAKE HOUSE & COFFEE SHOP",
+   "address": "532 NEPTUNE AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.5799,
+   "longitude": -73.973,
+   "place": 139
+  },
+  {
+   "id": 140,
+   "name": "PEP BAKEHOUSE & COFFEE SHOP",
+   "address": "225 SEA BREEZE AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.5759,
+   "longitude": -73.9714,
+   "place": 140
+  },
+  {
+   "id": 141,
+   "name": "PETITE MAMAN",
+   "address": "210 MURRAY STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7153,
+   "longitude": -74.0146,
+   "place": 141
+  },
+  {
+   "id": 142,
+   "name": "PETITE MAMAN",
+   "address": "545 MADISON AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7608,
+   "longitude": -73.9731,
+   "place": 142
+  },
+  {
+   "id": 143,
+   "name": "PLANTSHED",
+   "address": "31 JANE STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7381,
+   "longitude": -74.0036,
+   "place": 143
+  },
+  {
+   "id": 144,
+   "name": "PLANTSHED",
+   "address": "644 BROADWAY",
+   "borough": "Manhattan",
+   "latitude": 40.7266,
+   "longitude": -73.9957,
+   "place": 144
+  },
+  {
+   "id": 145,
+   "name": "PLOWSHARES COFFEE",
+   "address": "2730 BROADWAY",
+   "borough": "Manhattan",
+   "latitude": 40.8002,
+   "longitude": -73.9681,
+   "place": 145
+  },
+  {
+   "id": 146,
+   "name": "PLOWSHARES COFFEE ROASTERS",
+   "address": "1351 AMSTERDAM AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.8139,
+   "longitude": -73.9559,
+   "place": 146
+  },
+  {
+   "id": 147,
+   "name": "PRINCE COFFEE HOUSE",
+   "address": "2306 ARTHUR AVENUE",
+   "borough": "Bronx",
+   "latitude": 40.8536,
+   "longitude": -73.8892,
+   "place": 147
+  },
+  {
+   "id": 148,
+   "name": "Prince Tea House",
+   "address": "134 Bowery",
+   "borough": "Manhattan",
+   "latitude": 40.719,
+   "longitude": -73.9948,
+   "place": 148
+  },
+  {
+   "id": 149,
+   "name": "PRINCE TEA HOUSE",
+   "address": "204 EAST 10 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7294,
+   "longitude": -73.9861,
+   "place": 149
+  },
+  {
+   "id": 150,
+   "name": "PRINCE TEA HOUSE",
+   "address": "324 5 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7474,
+   "longitude": -73.9854,
+   "place": 150
+  },
+  {
+   "id": 151,
+   "name": "PROOF Coffee Roasters",
+   "address": "119 E 23rd St",
+   "borough": "Manhattan",
+   "latitude": 40.74,
+   "longitude": -73.9853,
+   "place": 151
+  },
+  {
+   "id": 152,
+   "name": "PROOF COFFEE ROASTERS",
+   "address": "2286 7 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.8149,
+   "longitude": -73.944,
+   "place": 152
+  },
+  {
+   "id": 153,
+   "name": "PUEBLO QUERIDO COFFEE ROASTERS",
+   "address": "1 BELL SLIP",
+   "borough": "Brooklyn",
+   "latitude": 40.7367,
+   "longitude": -73.9586,
+   "place": 153
+  },
+  {
+   "id": 154,
+   "name": "PUEBLO QUERIDO COFFEE ROASTERS",
+   "address": "195 GREENPOINT AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.7304,
+   "longitude": -73.9517,
+   "place": 154
+  },
+  {
+   "id": 155,
+   "name": "PUEBLO QUERIDO COFFEE ROASTERS",
+   "address": "698 MANHATTAN AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.7252,
+   "longitude": -73.9516,
+   "place": 155
+  },
+  {
+   "id": 156,
+   "name": "PULLEY COFFEE BAR",
+   "address": "75 9 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7419,
+   "longitude": -74.0047,
+   "place": 156
+  },
+  {
+   "id": 157,
+   "name": "ROAST",
+   "address": "250 EAST 40 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7487,
+   "longitude": -73.9735,
+   "place": 157
+  },
+  {
+   "id": 158,
+   "name": "Seattle's Best Coffee",
+   "address": "Penn Station",
+   "borough": "Manhattan",
+   "latitude": 40.75,
+   "longitude": -73.9921,
+   "place": 158
+  },
+  {
+   "id": 159,
+   "name": "SOJOURNER COFFEE",
+   "address": "137 WEST 116 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.8025,
+   "longitude": -73.9508,
+   "place": 159
+  },
+  {
+   "id": 160,
+   "name": "Stanley Coffee Shop",
+   "address": "675 Stanley Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6595,
+   "longitude": -73.8839,
+   "place": 160
+  },
+  {
+   "id": 161,
+   "name": "STARBUCKS (7427)",
+   "address": "424 PARK AVENUE SOUTH",
+   "borough": "Manhattan",
+   "latitude": 40.744,
+   "longitude": -73.9836,
+   "place": 161
+  },
+  {
+   "id": 162,
+   "name": "STARBUCKS COFFEE #70726",
+   "address": "1 PENN PLAZA",
+   "borough": "Manhattan",
+   "latitude": 40.7511,
+   "longitude": -73.9929,
+   "place": 162
+  },
+  {
+   "id": 163,
+   "name": "STARBUCKS CORPORATION",
+   "address": "230 PARK AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7545,
+   "longitude": -73.976,
+   "place": 163
+  },
+  {
+   "id": 164,
+   "name": "STARBUCKS CORPORATION",
+   "address": "3155 AMBOY ROAD",
+   "borough": "Staten Island",
+   "latitude": 40.5644,
+   "longitude": -74.1319,
+   "place": 164
+  },
+  {
+   "id": 165,
+   "name": "STUDIO CAFE",
+   "address": "144 WEST 125 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.8085,
+   "longitude": -73.9473,
+   "place": 165
+  },
+  {
+   "id": 166,
+   "name": "Studio Cafe",
+   "address": "99 Gansevoort St",
+   "borough": "Manhattan",
+   "latitude": 40.7395,
+   "longitude": -74.0087,
+   "place": 166
+  },
+  {
+   "id": 167,
+   "name": "Sumner Cafe & Wine Bar",
+   "address": "144 Decatur St Sumner Cafe",
+   "borough": "Brooklyn",
+   "latitude": 40.6807,
+   "longitude": -73.9374,
+   "place": 167
+  },
+  {
+   "id": 168,
+   "name": "SUNFLOWER ESPRESSO BAR",
+   "address": "1196 6 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7579,
+   "longitude": -73.9819,
+   "place": 168
+  },
+  {
+   "id": 169,
+   "name": "Sunflower Espresso Bar",
+   "address": "344 W 38th St",
+   "borough": "Manhattan",
+   "latitude": 40.7554,
+   "longitude": -73.9939,
+   "place": 169
+  },
+  {
+   "id": 170,
+   "name": "Swallow Cafe",
+   "address": "156 Atlantic Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.69,
+   "longitude": -73.9946,
+   "place": 170
+  },
+  {
+   "id": 171,
+   "name": "SWALLOW CAFE",
+   "address": "205 NORTH 9 STREET",
+   "borough": "Brooklyn",
+   "latitude": 40.7179,
+   "longitude": -73.9549,
+   "place": 171
+  },
+  {
+   "id": 172,
+   "name": "TE COMPANY",
+   "address": "163 WEST 10 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7344,
+   "longitude": -74.0019,
+   "place": 172
+  },
+  {
+   "id": 173,
+   "name": "TE COMPANY",
+   "address": "314 EAST 9 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7289,
+   "longitude": -73.9867,
+   "place": 173
+  },
+  {
+   "id": 174,
+   "name": "Tea and Milk",
+   "address": "32-02 34th Ave",
+   "borough": "Queens",
+   "latitude": 40.7592,
+   "longitude": -73.9263,
+   "place": 174
+  },
+  {
+   "id": 175,
+   "name": "Tea and Milk",
+   "address": "6756 4th Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6356,
+   "longitude": -74.0234,
+   "place": 175
+  },
+  {
+   "id": 176,
+   "name": "Tea and Milk",
+   "address": "Lower Level, 75 9th Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7423,
+   "longitude": -74.0057,
+   "place": 176
+  },
+  {
+   "id": 177,
+   "name": "TEAPULSE",
+   "address": "167 CANAL STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7166,
+   "longitude": -73.9971,
+   "place": 177
+  },
+  {
+   "id": 178,
+   "name": "TEAPULSE",
+   "address": "18 DOYERS STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7146,
+   "longitude": -73.9981,
+   "place": 178
+  },
+  {
+   "id": 179,
+   "name": "TEAPULSE",
+   "address": "61-18 190 STREET",
+   "borough": "Queens",
+   "latitude": 40.7409,
+   "longitude": -73.7846,
+   "place": 179
+  },
+  {
+   "id": 180,
+   "name": "Teleon Cafe",
+   "address": "162 W 56th St",
+   "borough": "Manhattan",
+   "latitude": 40.7646,
+   "longitude": -73.9804,
+   "place": 180
+  },
+  {
+   "id": 181,
+   "name": "Teleon Cafe",
+   "address": "264 W 40th St",
+   "borough": "Manhattan",
+   "latitude": 40.7559,
+   "longitude": -73.9903,
+   "place": 181
+  },
+  {
+   "id": 182,
+   "name": "TEN THOUSAND COFFEE",
+   "address": "14 WALL STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7073,
+   "longitude": -74.011,
+   "place": 182
+  },
+  {
+   "id": 183,
+   "name": "TEN THOUSAND COFFEE",
+   "address": "750 3 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7537,
+   "longitude": -73.9723,
+   "place": 183
+  },
+  {
+   "id": 184,
+   "name": "Tenz Espresso Bar",
+   "address": "1071A 1st Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7594,
+   "longitude": -73.9625,
+   "place": 184
+  },
+  {
+   "id": 185,
+   "name": "THE APARTMENT / HOX COFFEE SHOP",
+   "address": "97 WYTHE AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.721,
+   "longitude": -73.9588,
+   "place": 185
+  },
+  {
+   "id": 186,
+   "name": "THE ATTIC",
+   "address": "6754 4 AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6358,
+   "longitude": -74.023,
+   "place": 186
+  },
+  {
+   "id": 187,
+   "name": "The Bean",
+   "address": "101 Bedford Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.7201,
+   "longitude": -73.9552,
+   "place": 187
+  },
+  {
+   "id": 188,
+   "name": "The Bean",
+   "address": "31 3rd Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7297,
+   "longitude": -73.9895,
+   "place": 188
+  },
+  {
+   "id": 189,
+   "name": "THE BEAN",
+   "address": "54 2 AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7257,
+   "longitude": -73.9898,
+   "place": 189
+  },
+  {
+   "id": 190,
+   "name": "The Bean",
+   "address": "771 Broadway",
+   "borough": "Manhattan",
+   "latitude": 40.7316,
+   "longitude": -73.9918,
+   "place": 190
+  },
+  {
+   "id": 191,
+   "name": "THE CORNER",
+   "address": "270 PARK AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.7556,
+   "longitude": -73.9751,
+   "place": 191
+  },
+  {
+   "id": 192,
+   "name": "The Corner Cafe",
+   "address": "729 6th Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7436,
+   "longitude": -73.9923,
+   "place": 192
+  },
+  {
+   "id": 193,
+   "name": "THE GRIND COFFE BAR",
+   "address": "7427 AMBOY ROAD",
+   "borough": "Staten Island",
+   "latitude": 40.5099,
+   "longitude": -74.2441,
+   "place": 193
+  },
+  {
+   "id": 194,
+   "name": "THE GRIND COFFEE BAR",
+   "address": "7427 AMBOY ROAD",
+   "borough": "Staten Island",
+   "latitude": 40.5099,
+   "longitude": -74.2441,
+   "place": 193
+  },
+  {
+   "id": 195,
+   "name": "THE WEST",
+   "address": "379 UNION AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.7119,
+   "longitude": -73.9513,
+   "place": 195
+  },
+  {
+   "id": 196,
+   "name": "The Whale Tea Manhattan",
+   "address": "214 1st Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7305,
+   "longitude": -73.983,
+   "place": 196
+  },
+  {
+   "id": 197,
+   "name": "Time Life Building Cafeteria",
+   "address": "1271 Avenue of the Americas",
+   "borough": "Manhattan",
+   "latitude": 40.7608,
+   "longitude": -73.9812,
+   "place": 197
+  },
+  {
+   "id": 198,
+   "name": "TURBINE CAFE",
+   "address": "322 3 AVENUE",
+   "borough": "Brooklyn",
+   "latitude": 40.6762,
+   "longitude": -73.9871,
+   "place": 198
+  },
+  {
+   "id": 199,
+   "name": "Two Hands",
+   "address": "262 Kent Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.7161,
+   "longitude": -73.9664,
+   "place": 199
+  },
+  {
+   "id": 200,
+   "name": "Two Hands",
+   "address": "74 Bleecker St",
+   "borough": "Manhattan",
+   "latitude": 40.7263,
+   "longitude": -73.9958,
+   "place": 200
+  },
+  {
+   "id": 201,
+   "name": "U-Crew Thai Creamery and Tea",
+   "address": "103-22 Roosevelt Ave",
+   "borough": "Queens",
+   "latitude": 40.7498,
+   "longitude": -73.8621,
+   "place": 201
+  },
+  {
+   "id": 202,
+   "name": "UNDER PRESSURE",
+   "address": "14-31 150 STREET",
+   "borough": "Queens",
+   "latitude": 40.7881,
+   "longitude": -73.8135,
+   "place": 202
+  },
+  {
+   "id": 203,
+   "name": "UNDER PRESSURE",
+   "address": "30-19 31 AVENUE",
+   "borough": "Queens",
+   "latitude": 40.7646,
+   "longitude": -73.924,
+   "place": 203
+  },
+  {
+   "id": 204,
+   "name": "Viand Coffee Shop",
+   "address": "1011 Madison Ave",
+   "borough": "Manhattan",
+   "latitude": 40.7758,
+   "longitude": -73.9629,
+   "place": 204
+  },
+  {
+   "id": 205,
+   "name": "VILLAGE CREPERIE",
+   "address": "445 EAST 9 STREET",
+   "borough": "Manhattan",
+   "latitude": 40.7274,
+   "longitude": -73.983,
+   "place": 205
+  },
+  {
+   "id": 206,
+   "name": "VILLAGE CREPERIE",
+   "address": "933 AMSTERDAM AVENUE",
+   "borough": "Manhattan",
+   "latitude": 40.8002,
+   "longitude": -73.9659,
+   "place": 206
+  },
+  {
+   "id": 207,
+   "name": "Wai Cafe",
+   "address": "583 Avenue of the Americas",
+   "borough": "Manhattan",
+   "latitude": 40.7291,
+   "longitude": -73.9811,
+   "place": 207
+  },
+  {
+   "id": 208,
+   "name": "Willett's NYC",
+   "address": "23 Fulton St",
+   "borough": "Manhattan",
+   "latitude": 40.7072,
+   "longitude": -74.0037,
+   "place": 208
+  },
+  {
+   "id": 209,
+   "name": "Y J COFFEE SHOP",
+   "address": "38-01 ASTORIA BOULEVARD",
+   "borough": "Queens",
+   "latitude": 40.7696,
+   "longitude": -73.9112,
+   "place": 209
+  },
+  {
+   "id": 210,
+   "name": "YAAAS TEA",
+   "address": "118-15 QUEENS BOULEVARD",
+   "borough": "Queens",
+   "latitude": 40.715,
+   "longitude": -73.832,
+   "place": 210
+  },
+  {
+   "id": 211,
+   "name": "YAAAS TEA",
+   "address": "271-11 UNION TURNPIKE",
+   "borough": "Queens",
+   "latitude": 40.7519,
+   "longitude": -73.7028,
+   "place": 211
+  },
+  {
+   "id": 212,
+   "name": "Your House Cafe",
+   "address": "6916 4th Ave",
+   "borough": "Brooklyn",
+   "latitude": 40.6343,
+   "longitude": -74.0238,
+   "place": 212
+  }
+ ]
+}
