@@ -165,3 +165,39 @@ def test_task37_spec_news_bylines_captions_and_comments_are_dropped() -> None:
 def test_task37_spec_comments_heading_on_the_first_line_does_not_empty_the_page() -> None:
     body = clean_markdown("Comments\n\nOdd Fox is pleasant for a fake commute.")
     assert "Odd Fox is pleasant for a fake commute." in body
+
+
+STUDENT_PAPER = "\n".join(
+    [
+        "# 5 Manhattan cafes where you can actually study",
+        "",
+        "Jane Roe, Staff Writer",
+        "",
+        "(Bo Li for WSN)",
+        "",
+        "Kona Coffee Roasters is a peaceful paradise to sip coffee.",
+        "",
+        "_Contact Jane Roe at jroe@paper.example._",
+    ]
+)
+
+
+def test_task37_spec_staff_bylines_staff_credits_and_contact_lines_are_dropped() -> None:
+    body = clean_markdown(STUDENT_PAPER)
+    for text in ("Jane Roe", "Bo Li", "WSN", "Contact", "[email]"):
+        assert text not in body, text
+    assert "Kona Coffee Roasters is a peaceful paradise to sip coffee." in body
+
+
+def test_task37_spec_page_is_cut_at_an_about_this_author_link_after_the_first_third() -> None:
+    lines = [
+        "# Picks",
+        "",
+        "Stone Street Café has a garden.",
+        "",
+        "Butler bans laptops on weekends.",
+    ]
+    tail = ["[Know more about this author](https://site.example/#)", "## Jane", "Jane edits."]
+    body = clean_markdown("\n".join(lines + tail + ["related"] * 3))
+    assert "Butler bans laptops on weekends." in body
+    assert "Jane" not in body

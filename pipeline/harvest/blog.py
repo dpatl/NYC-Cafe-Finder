@@ -7,13 +7,15 @@ article (a list of ``- [Cafe](url)`` picks) are kept. Inside the kept article, i
 (``![alt](url)``) are dropped and links inside prose (``[text](url)`` in a sentence)
 become their text (task 37: real guide pages are mostly image and affiliate URLs,
 which no evidence quote can cross, and image URLs and alt text carry photographer
-credits). Lines left empty are dropped. Author names are not article text: the page
-is cut at a "Written by" / "About the author" heading in its second half (the author
-bios and "keep reading" that follow it) and at a comments heading ("Leave a
-comment", "105 Comments") anywhere after its first line, photo credit lines ("Photo:
-...", "photo credit: ..."), bylines ("By Jane Roe"), short captions naming a
-photographer ("Photo by Jane Roe") and empty-text links are dropped, and names from
-author links become ``[name]``. Runs of blank lines collapse to one. Email
+credits). Lines left empty are dropped. Author and reader names are not article text:
+the page is cut at a comments heading ("Leave a comment", "105 Comments") anywhere
+after its first line, and at a "Written by" / "About the author" heading or an "About
+this author" link after its first third (the author bios and "keep reading" that follow).
+Photo credit lines ("Photo: ...", "photo credit: ..."), bylines ("By Jane Roe", "Jane
+Roe, Staff Writer"), staff credits ("(Jane Roe for WSN)", "Courtesy of Jane Roe"),
+contact lines ("Contact Jane Roe at ..."), short captions naming a photographer ("Photo
+by Jane Roe") and empty-text links are dropped, and names from author links become
+``[name]``. Runs of blank lines collapse to one. Email
 addresses become ``[email]``, ``@handles`` become ``@[user]`` (task 37: an author's
 "follow me on IG @handle"), and social accounts named without their ``@`` ("x is a
 great account") become ``@[user]``.
@@ -40,7 +42,8 @@ _BANNER = re.compile(
 )
 BANNER_MAX_CHARS = 300
 _AUTHOR_HEADING = re.compile(
-    r"^\s*(?:#{1,6}\s*)?(?:written by|about the authors?|meet the authors?)\s*:?\s*$",
+    r"^\s*(?:#{1,6}\s*)?(?:written by|about the (?:authors?|contributors?)|meet the authors?)"
+    r"\s*:?\s*$",
     re.IGNORECASE,
 )
 _COMMENTS_HEADING = re.compile(
@@ -48,9 +51,16 @@ _COMMENTS_HEADING = re.compile(
     r"|responses?)[\s*_:]*$",
     re.IGNORECASE,
 )
+_NAME = r"[A-Z][\w'’.-]*(?:\s+(?:and\s+|&\s+)?[A-Z][\w'’.-]*){0,5}"
 _BYLINE = re.compile(
-    r"^[\s*_]*[Bb]y\s+[A-Z][\w'’.-]*(?:\s+(?:and\s+|&\s+)?[A-Z][\w'’.-]*){0,5}[\s*_]*$"
+    rf"^[\s*_]*(?:[Bb]y\s+{_NAME}|{_NAME},\s+(?:[A-Z][a-z]+\s+)?(?:[Ww]riter|[Ee]ditor"
+    rf"|[Rr]eporter|[Cc]ontributor|[Cc]olumnist|[Cc]orrespondent)s?)[\s*_]*$"
 )
+_STAFF_CREDIT = re.compile(
+    rf"^[\s*_]*(?:\(\s*{_NAME}\s+for\s+[A-Z][\w&.]*\s*\)"
+    rf"|(?:[Cc]ourtesy\s+of|[Cc]ontact)\s+{_NAME}(?:\s+at\s+\S+@\S+?)?\.?)[\s*_]*$"
+)
+_AUTHOR_CUE = re.compile(r"\babout\s+(?:this|the)\s+authors?\b", re.IGNORECASE)
 _PHOTO_BY = re.compile(
     r"\b(?:[Pp]hotos?|[Pp]hotographs?|[Ii]mages?)\s+(?:by|courtesy(?:\s+of)?)\s+[A-Z]"
 )
@@ -59,21 +69,21 @@ _PHOTO_CREDIT = re.compile(
     r"^\s*(?:(?:photos?|images?)(?:\s+credits?)?|credits?)(?:\s+by)?\s*:\s*\S.{0,100}$", re.I
 )
 _AUTHOR_URL = re.compile(
-    r"\]\((?:[^)\s]*)/(?:contributors?|authors?|writers?|staff)/([a-z0-9]+(?:-[a-z0-9]+)+)/?\)",
+    r"\]\((?:[^)\s]*)/(?:contributors?|authors?|writers?|staff(?:_name)?)/([a-z0-9]+(?:-[a-z0-9]+)+)/?\)",
     re.IGNORECASE,
 )
 _EMPTY_LINK = re.compile(r"(?<!!)\[\]\([^)]*\)")
 
 
 def _cut_author_section(lines: list[str]) -> list[str]:
-    """``lines`` up to an author heading in their second half, or a comments heading
+    """``lines`` up to an author heading or link after their first third, or a comments heading
     ("Leave a comment", "105 Comments") anywhere after the first line."""
     for i in range(1, len(lines)):
         if _COMMENTS_HEADING.match(lines[i]):
             lines = lines[:i]
             break
-    for i in range(len(lines) // 2, len(lines)):
-        if _AUTHOR_HEADING.match(lines[i]):
+    for i in range(len(lines) // 3, len(lines)):
+        if _AUTHOR_HEADING.match(lines[i]) or _AUTHOR_CUE.search(lines[i]):
             return lines[:i]
     return lines
 
@@ -84,6 +94,7 @@ def _is_credit(line: str) -> bool:
     return (
         bool(_PHOTO_CREDIT.match(line))
         or bool(_BYLINE.match(line))
+        or bool(_STAFF_CREDIT.match(line))
         or (len(line.strip()) <= PHOTO_CAPTION_MAX_CHARS and bool(_PHOTO_BY.search(line)))
     )
 
