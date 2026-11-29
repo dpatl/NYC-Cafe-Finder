@@ -1,7 +1,8 @@
 """Build ``pipeline/places/data/nyc_boroughs.geojson`` from the NYC Open Data export.
 
 Source: NYC Open Data, "Borough Boundaries (water areas included)", dataset
-``wh2p-dxnf`` (public domain), GeoJSON export from
+``wh2p-dxnf`` (NYC Open Data Terms of Use; attribution: NYC Department of City
+Planning), GeoJSON export from
 https://data.cityofnewyork.us/api/geospatial/wh2p-dxnf?method=export&format=GeoJSON
 
 Usage::
@@ -68,9 +69,9 @@ def build(raw: dict[str, Any]) -> dict[str, Any]:
     return {
         "type": "FeatureCollection",
         "source": (
-            "NYC Open Data, Borough Boundaries (water areas included), dataset wh2p-dxnf, "
-            "public domain; downloaded 2026-11-29; coordinates rounded to 5 decimals, "
-            "no simplification"
+            "NYC Open Data, Borough Boundaries (water areas included), dataset wh2p-dxnf; "
+            "NYC Open Data Terms of Use; attribution: NYC Department of City Planning; "
+            "downloaded 2026-11-29; coordinates rounded to 5 decimals, no simplification"
         ),
         "features": features,
     }

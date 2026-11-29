@@ -2,16 +2,21 @@
 
 Data: ``pipeline/places/data/nyc_boroughs.geojson``, built from NYC Open Data
 "Borough Boundaries (water areas included)", dataset ``wh2p-dxnf``
-(https://data.cityofnewyork.us/d/wh2p-dxnf, public domain), GeoJSON export
-downloaded 2026-11-29 from
+(https://data.cityofnewyork.us/d/wh2p-dxnf; NYC Open Data Terms of Use; attribution:
+NYC Department of City Planning), GeoJSON export downloaded 2026-11-29 from
 https://data.cityofnewyork.us/api/geospatial/wh2p-dxnf?method=export&format=GeoJSON
 by ``scripts/build_nyc_boroughs.py``: properties cut to ``boroname`` and ``borocode``,
 coordinates rounded to 5 decimals, no simplification (tolerance 0; the export is
 already about 140 KB). Five features, WGS84 ``[lon, lat]``, borough names spelled
 as ``cafes.borough``.
 
-The water-included boundaries put the New York half of the Hudson (the piers) in
-Manhattan, while the New Jersey shore (Hoboken, Fort Lee) stays outside every borough.
+The water-included boundaries extend each borough over part of its surrounding water,
+so piers and waterfront points along the Manhattan side of the Hudson (Pier 57,
+40.75,-74.01) come back as Manhattan, while the New Jersey shore (Hoboken, Fort Lee)
+stays outside every borough. They do not follow the mid-Hudson state line everywhere,
+so a point in the river is not reliably assigned to New York or New Jersey; and open
+ocean or Jamaica Bay points south of Brooklyn and Queens can come back as Queens. That is
+why an out-of-state ZIP decides before the polygons (``nyc.borough_for``).
 
 Pure Python (ray casting), standard library only. The file is read once and each
 feature carries a bounding box, so a lookup only tests the polygons whose box holds
