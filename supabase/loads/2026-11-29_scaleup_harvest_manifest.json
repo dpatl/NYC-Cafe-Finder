@@ -6,8 +6,8 @@
   "vocab_version": "v2",
   "firecrawl": {
     "credit_cap": 300,
-    "credits_used": 93,
-    "billed_calls": 77,
+    "credits_used": 95,
+    "billed_calls": 79,
     "by_capability": {
       "scrapecreators reddit/search-posts": {
         "calls": 6,
@@ -15,9 +15,9 @@
         "note": "3 in batch 1, 3 in batch 3"
       },
       "scrapecreators reddit/post-comments": {
-        "calls": 23,
-        "credits": 23,
-        "note": "batch 1: 12 threads, one fetch repeated, thread 1f7hbwp empty; batch 3: 10 threads"
+        "calls": 25,
+        "credits": 25,
+        "note": "batch 1: 12 threads, one fetch repeated, thread 1f7hbwp empty; batch 3: 10 threads; re-review: 2 re-fetches (1o9zpqe, 1vhm333)"
       },
       "scrapecreators instagram/user-reels": {
         "calls": 9,
@@ -456,5 +456,26 @@
     "stored_blog_bodies_rechecked": 10,
     "unchanged": 10,
     "method": "re-scraped the 10 stored articles; the old and the fixed converter give the same body and both match the stored content_hash"
+  },
+  "criterion_2_wording": "Criterion 2 says 'non-superseded v1 mentions increase'; the spec and docs/extraction_guide.md require vocabulary v2, so all added rows are v2 (extractor_version agent-claude-opus-5-5-v2) and no v1 rows were added. Non-superseded mentions rose from 151 to 510.",
+  "social_url_scrub": {
+    "reddit_bodies_checked": 30,
+    "changed": [
+      {
+        "id": 194,
+        "post_id": "1o9zpqe",
+        "old_content_hash": "23117704c708a6d2d7f2285ceda56f1cf2145e07e19ed816b060abdeb9561b76",
+        "new_content_hash": "695697bef34f22745f0f22d54432780760275acc0241e4eb1932bb7182fc5f0a"
+      },
+      {
+        "id": 217,
+        "post_id": "1vhm333",
+        "old_content_hash": "49bb6a888f21f6fe4d6a0741b4059aaac15d7168f5bc1a7674d043be2b38fa4d",
+        "new_content_hash": "7dec14c7b0fe959bf29ff279540f4e5b633adaa41320823c8fb6e3765fe4fe22"
+      }
+    ],
+    "mention_rows_on_changed_lines": 0,
+    "author_names_checked": 28,
+    "violations": 0
   }
 }

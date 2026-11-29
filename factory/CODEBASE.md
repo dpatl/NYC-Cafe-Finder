@@ -457,7 +457,7 @@ What an agent run should know:
 
 Added 20 Reddit threads (10 to 30), 17 Instagram reels (4 creators) and 10 blog
 articles (documents 172-204, 206-210 and 211-219), 359 `agent-claude-opus-5-5-v2`
-mentions, 93 Firecrawl credits. Criterion 1 asks for Reddit to grow by 20; the first
+mentions, 95 Firecrawl credits. Criterion 1 asks for Reddit to grow by 20; the first
 hand-back grew it by 11 and was sent back, and a third batch added the other 9. The manifest is
 `supabase/loads/2026-11-29_scaleup_harvest_manifest.json` and the batch-1 gate is
 `docs/quality/2026-11-29_scaleup_batch1.md`. What an agent run should know:
@@ -465,6 +465,8 @@ hand-back grew it by 11 and was sent back, and a third batch added the other 9. 
 - `instagram/user-reels` wraps each live item as `{"media": {...}}`; the converter
   unwraps it. `instagram/post` returns a GraphQL shape with no transcript, so
   selected posts are loaded from the user-reels items.
+- Reddit text goes through `scrub_social_urls`: TikTok, Instagram, X/Twitter, YouTube,
+  Linktree, Facebook, Threads and `<name>.substack.com` urls become the bare domain.
 - Guide pages carry bylines, staff and photo credits, author bios and reader
   comments. `pipeline.harvest.blog` drops the common forms (see its docstring), but
   still check each body for names before loading; skip pages whose byline is a

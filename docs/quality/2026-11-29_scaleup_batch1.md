@@ -12,6 +12,12 @@ and wrongly reported every count as met, having read the criterion as a total of
 Review sent it back; batch 3 (section 8) added 9 more threads, so Reddit grew by 20
 (10 to 30). Instagram grew by 17 and blogs by 10.
 
+**Criterion 2 wording.** Criterion 2 says "non-superseded v1 mentions increase". The
+task spec and `docs/extraction_guide.md` require vocabulary v2, so every row this task
+added is a v2 row (`extractor_version` `agent-claude-opus-5-5-v2`, `vocab_version`
+`v2`); no v1 rows were added. The criterion is read as "non-superseded mentions
+increase", which they do (151 to 510), with 0 vocabulary and 0 verbatim violations.
+
 **Headline:** attribute precision 38/40 = 95.0%. Auto-match precision 63/63 =
 100%. Venue-only rows 65/66 pass the own-line check, and all 14 non-cafe venues
 pass the non-cafe policy. 0 vocabulary violations and 0 non-verbatim quotes.
@@ -149,3 +155,24 @@ link line. Captions keep their cafe facts when a "Photo by" credit is cut, one-w
 name a known cafe are not scrubbed (commit `e23ead7`, with tests). The 10 stored
 blog articles were re-scraped: the old and the fixed converter give the same body
 for each, and all 10 match the stored `content_hash`, so no stored body changes.
+
+## 10. Social URL scrub (re-review)
+
+Re-review found a TikTok video url (`tiktok.com/@[user]/video/<id>`) left in a comment
+in document 217. `pipeline.harvest.privacy.scrub_social_urls`, now run on all Reddit
+text, cuts TikTok, Instagram, X/Twitter, YouTube, Linktree, Facebook and Threads urls
+with a path, and any `<name>.substack.com` url, to the bare domain; other sites, Google
+Maps and reddit.com links are kept. Applied to the 30 stored Reddit bodies, it changes
+only two:
+
+| Document | Thread | Line | Old content_hash | New content_hash |
+|---|---|---|---|---|
+| 194 | 1o9zpqe | an `instagram.com/<profile>` url | `23117704c708a6d2d7f2285ceda56f1cf2145e07e19ed816b060abdeb9561b76` | `695697bef34f22745f0f22d54432780760275acc0241e4eb1932bb7182fc5f0a` |
+| 217 | 1vhm333 | the TikTok video url after "Great views, too:" | `49bb6a888f21f6fe4d6a0741b4059aaac15d7168f5bc1a7674d043be2b38fa4d` | `7dec14c7b0fe959bf29ff279540f4e5b633adaa41320823c8fb6e3765fe4fe22` |
+
+Both threads were re-fetched and re-prepared with `pipeline.harvest.prepare`, and the
+upsert replaced the bodies through the content-hash path (`comments_kept` unchanged,
+24 and 14). The new bodies differ from the old ones only in that one line. No mention
+row on either document quotes the changed line; all 12 + 3 mention rows stay verbatim,
+so `processed_at` was set again without re-extraction. 28 author names from the
+re-fetched threads were checked against the new bodies: 0 appear.
