@@ -8,7 +8,7 @@ passes and reports everything else.
 MentionsFile format::
 
     {
-      "vocab_version": "v1",
+      "vocab_version": "v2",
       "extractor_version": "agent-<model>-v1",
       "documents": [
         {
@@ -34,15 +34,16 @@ MentionsFile format::
 Rules:
 
 - The file is checked first and, if any of these fail, nothing in it is kept:
-  it must be an object (else ``invalid_file``); ``vocab_version`` must equal
-  ``VOCAB_VERSION`` (else one ``wrong_vocab_version`` error and an early return,
-  since attributes from another vocabulary cannot be checked against this one);
+  it must be an object (else ``invalid_file``); ``vocab_version`` must be a key of
+  ``VOCABULARIES`` (else one ``wrong_vocab_version`` error and an early return,
+  since attributes from an unknown vocabulary cannot be checked); new files
+  declare ``VOCAB_VERSION``, and older files keep validating against theirs;
   ``extractor_version`` must match ``agent-<model>-v1`` with ``<model>`` made of
   ASCII letters, digits, ``.``, ``_`` and ``-`` (else ``invalid_file``); and
   ``documents`` must be a list (else ``invalid_file``).
 - ``document_url`` must be a key of ``bodies``; otherwise every mention of that
   document gets one ``unknown_document_url`` error and is dropped.
-- Each attribute name must be in ``ATTRIBUTES`` and its value must match the
+- Each attribute name must be in the declared version's vocabulary and its value must match the
   attribute's kind and constraints.
 - ``evidence`` must be 12 to 300 characters and at least 2 word tokens (after
   ``normalize_for_evidence``), else ``evidence_length``, so a bare keyword cannot
@@ -114,7 +115,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal, NotRequired, TypedDict
 
-from pipeline.extract.vocab import ATTRIBUTES, VOCAB_VERSION, AttributeSpec, Kind
+from pipeline.extract.vocab import VOCAB_VERSION, VOCABULARIES, AttributeSpec, Kind
 
 BOROUGHS: frozenset[str] = frozenset({"Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"})
 SENTIMENTS: frozenset[str] = frozenset({"positive", "mixed", "negative", "neutral"})
@@ -374,10 +375,13 @@ def _contains_words(haystack: str, needle: str) -> bool:
     return re.search(pattern, haystack) is not None
 
 
-def _check_attribute(name: object, entry: object, body: str) -> tuple[str, str] | None:
+def _check_attribute(
+    name: object, entry: object, body: str, version: str = VOCAB_VERSION
+) -> tuple[str, str] | None:
     """Return ``(reason, detail)`` when the attribute fails, None when it passes."""
-    if not isinstance(name, str) or name not in ATTRIBUTES:
-        return UNKNOWN_ATTRIBUTE, f"not in vocabulary {VOCAB_VERSION}"
+    vocabulary = VOCABULARIES[version]
+    if not isinstance(name, str) or name not in vocabulary:
+        return UNKNOWN_ATTRIBUTE, f"not in vocabulary {version}"
     if not isinstance(entry, Mapping) or "value" not in entry:
         return MALFORMED_ATTRIBUTE, 'expected {"value": ..., "evidence": str}'
     scope = entry.get("scope", SCOPE_VENUE)
@@ -385,7 +389,7 @@ def _check_attribute(name: object, entry: object, body: str) -> tuple[str, str] 
     if not isinstance(scope, str) or scope not in SCOPES:
         return INVALID_SCOPE, f"scope must be one of {sorted(SCOPES)} or absent"
     value = entry["value"]
-    problem = _value_problem(ATTRIBUTES[name], value)
+    problem = _value_problem(vocabulary[name], value)
     if problem is not None:
         return INVALID_VALUE, problem
     evidence = entry.get("evidence")
@@ -402,7 +406,7 @@ def _check_attribute(name: object, entry: object, body: str) -> tuple[str, str] 
         )
     if not _contains_words(body, normalized):
         return EVIDENCE_NOT_IN_BODY, "quote the document text, whole words, same case"
-    if ATTRIBUTES[name].kind is Kind.TEXT_LIST:
+    if vocabulary[name].kind is Kind.TEXT_LIST:
         assert isinstance(value, list)
         folded = normalized.casefold()
         missing = [
@@ -566,6 +570,7 @@ def _validate_mention(
     body: str,
     report: ValidationReport,
     ctx: _DocumentContext,
+    version: str = VOCAB_VERSION,
 ) -> None:
     problem = _mention_problem(mention)
     if problem is not None:
@@ -577,7 +582,7 @@ def _validate_mention(
     kept: dict[str, AttributeEntry] = {}
     key = mention_key(mention["cafe_name"], mention.get("location_hint"))
     for name, entry in attributes.items():
-        failure = _check_attribute(name, entry, body)
+        failure = _check_attribute(name, entry, body, version)
         if failure is None:
             failure = _cross_mention_failure(entry, mention["cafe_name"], key, body, ctx)
         if failure is not None:
@@ -620,9 +625,12 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
     if not isinstance(bodies, Mapping):
         report.errors.append(_file_error("bodies must map document_url to text"))
         return report
-    if file.get("vocab_version") != VOCAB_VERSION:
+    version = file.get("vocab_version")
+    if not isinstance(version, str) or version not in VOCABULARIES:
         report.errors.append(
-            ValidationError(None, None, None, WRONG_VOCAB_VERSION, f"expected {VOCAB_VERSION}")
+            ValidationError(
+                None, None, None, WRONG_VOCAB_VERSION, f"expected one of {sorted(VOCABULARIES)}"
+            )
         )
         return report
     extractor_version = file.get("extractor_version")
@@ -678,5 +686,5 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
         report.document_urls.append(url)
         ctx = _document_context(mentions, normalized_bodies[url])
         for index, mention in enumerate(mentions):
-            _validate_mention(url, index, mention, normalized_bodies[url], report, ctx)
+            _validate_mention(url, index, mention, normalized_bodies[url], report, ctx, version)
     return report
