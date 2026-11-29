@@ -117,3 +117,17 @@ def test_spec_is_cafe_like_secondary_and_other() -> None:
     assert policy.is_cafe_like(_candidate(primary="bakery", alternates=("cafe",))) is True
     assert policy.is_cafe_like(_candidate(primary="restaurant")) is False
     assert policy.is_cafe_like(_candidate(primary=None)) is False
+
+
+# Review (task 23, attempt 2): is_cafe_like uses the primary category only.
+
+
+@pytest.mark.parametrize("primary", ["bakery", "donut_shop", "juice_bar", "dessert_shop"])
+def test_spec_is_cafe_like_secondary_without_alternates(primary: str) -> None:
+    assert _policy().is_cafe_like(_candidate(primary=primary, alternates=())) is True
+
+
+def test_spec_bakery_without_alternates_is_cafe_like_but_not_new_cafe() -> None:
+    c = _candidate(primary="bakery", alternates=(), confidence=0.95)
+    assert _policy().is_cafe_like(c) is True
+    assert _policy().qualifies_as_new_cafe(c) is False
