@@ -1,8 +1,8 @@
 """Read Overture places from the public GeoParquet release with DuckDB.
 
 The release is a step setting, not discovered by scraping: the environment variable
-``OVERTURE_RELEASE`` names it (for example ``2026-11-19.0``) and, when it is unset or
-blank, the pinned ``DEFAULT_RELEASE`` = ``2026-11-19.0`` is used. Bump the pin when a
+``OVERTURE_RELEASE`` names it (for example ``2026-11-18.0``) and, when it is unset or
+blank, the pinned ``DEFAULT_RELEASE`` = ``2026-11-18.0`` is used. Bump the pin when a
 newer release has been checked; Overture keeps only recent releases in the bucket.
 
 ``release_url`` gives the anonymous S3 glob of a release's places files.
@@ -31,7 +31,7 @@ import duckdb
 from pipeline.places.nyc import BBox
 from pipeline.places.policy import CAFE_CATEGORIES, COFFEE_ALTERNATES, SECONDARY_CATEGORIES
 
-DEFAULT_RELEASE = "2026-11-19.0"
+DEFAULT_RELEASE = "2026-11-18.0"
 RELEASE_VAR = "OVERTURE_RELEASE"
 S3_BUCKET = "overturemaps-us-west-2"
 S3_REGION = "us-west-2"
@@ -65,10 +65,19 @@ def release_url(release: str) -> str:
 
 
 def enable_s3(con: duckdb.DuckDBPyConnection) -> None:
-    """Prepare ``con`` for anonymous reads of the public Overture bucket (downloads httpfs)."""
+    """Prepare ``con`` for anonymous reads of the public Overture bucket (downloads httpfs).
+
+    The bucket is public, so requests go unsigned: an explicit secret with empty keys,
+    scoped to the bucket, overrides any ``AWS_*`` credentials in the environment
+    (DuckDB would otherwise sign with them, and S3 refuses unknown keys with 403).
+    """
     con.execute("INSTALL httpfs")
     con.execute("LOAD httpfs")
     con.execute(f"SET s3_region = '{S3_REGION}'")
+    con.execute(
+        "CREATE OR REPLACE SECRET overture_public (TYPE s3, PROVIDER config,"
+        f" KEY_ID '', SECRET '', REGION '{S3_REGION}', SCOPE 's3://{S3_BUCKET}')"
+    )
 
 
 def _quote(value: str) -> str:
