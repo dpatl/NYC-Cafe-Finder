@@ -1,0 +1,145 @@
+{
+  "_note": "Invented TikTok posts for task 56. text_extra start/end are misaligned: they land on '@' under neither a UTF-16 nor a code-point reading. In 056001-056005 (start off by +1, -2, -1, -1, +1) an '@' sits within 2 UTF-16 units of start and the text after it is the tagged account's display name (056005 also has end three units too long; its name equals the unique_id ignoring case and spaces). 056006 and 056007 have no matching '@' nearby and must be skipped.",
+  "aweme_list": [
+    {
+      "aweme_id": "7700000000000056001",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "Proof that last minute laptop plans still pay off 👀\n\n📍 Kestrel Roasters, Hudson Square\n9.5 on my @Loafly App | Cafe Lists ✨\n\nWhich NYC cafe should I feature next?",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "loaflyapp",
+          "start": 100,
+          "end": 111
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000056002",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "Quiet corner, fast wifi ☕️\n\n📍 Ombra Cafe\n8.8 on my @Loafly App | Cafe Lists ✨",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "loaflyapp",
+          "start": 50,
+          "end": 61
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000056003",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "📍MASALA PUP \n\nWhere? Canal Food Hall\n\nThe food was great! My dad and I enjoyed everything 🔥\n\n@Masala Pup \n\nNote: only the MASALA Pup and the smash bun are halal.",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "masalapup",
+          "start": 94,
+          "end": 105
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000056004",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "Day to night, laptop to latte ✨🫶🏽\n\nAll from @Outlet Row Commons for your next work session! #sponsored",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "outletrowcommons",
+          "start": 45,
+          "end": 64
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000056005",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "🥐🥐 salt bread and outlets 🔌\n\n8.1 on my @Loafly App | Cafe Lists",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "loaflyapp",
+          "start": 43,
+          "end": 57
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000056006",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "🍵🍵 matcha with @bo croissants and outlets everywhere",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "samriv_nyc",
+          "start": 18,
+          "end": 29
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000056007",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "📍🥐 laptop coffee wifi and outlets near the window with friends",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "tessq_nyc",
+          "start": 29,
+          "end": 41
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    }
+  ]
+}
