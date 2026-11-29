@@ -95,10 +95,11 @@ def _utf16_after(desc: str, end: int) -> str:
 def _tag_spans(desc: str, start: int, end: int) -> list[str]:
     """The texts a ``text_extra`` tag may point at: TikTok sends UTF-16 code unit
     offsets, and some posts carry code points. A reading counts when it starts with
-    ``@``; a UTF-16 reading that is the only hit is taken as is, every other reading
-    must also pass ``_bounded`` (so a code-point reading that lands on a later ``@``
-    cannot swallow the words after it). When both count and differ, both names are
-    used."""
+    ``@``; a UTF-16 reading that is the only one starting with ``@`` is taken as is.
+    Otherwise each reading must also pass ``_bounded`` (so a code-point reading that
+    lands on a later ``@`` cannot swallow the words after it), and when both count and
+    differ, both names are used. A UTF-16 reading that ends in whitespace next to a
+    failing code-point reading is left to ``_tag_names``' last resort."""
     utf16 = _utf16_span(desc, start, end)
     if utf16 is None or not utf16.startswith(_AT):
         utf16 = None
@@ -138,6 +139,16 @@ def _blank_line_span(desc: str, start: int, end: int) -> str | None:
     if span is None or not span.startswith(_AT):
         return None
     return span if _bounded(span, _utf16_after(desc, original[end])) else None
+
+
+def _trailing_space_name(desc: str, start: int, end: int) -> list[str]:
+    """Last resort for a tag no other reading found: the UTF-16 reading trimmed, when
+    it starts with ``@`` and ends in whitespace ("@Bo Li " next to a code-point reading
+    "@Kiko C"). A reading that cuts inside a word is never taken."""
+    span = _utf16_span(desc, start, end)
+    if not span or not span.startswith(_AT) or not span[-1].isspace():
+        return []
+    return [span[1:].strip()]
 
 
 def _squash(text: str) -> str:
@@ -207,6 +218,8 @@ def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
             ids = [_squash(_str(_map(tag).get(key))) for key in _TAG_KEYS]
             nearby = _nearby_name(desc, start, end, [i for i in ids if i])
             found = [nearby] if nearby else []
+        if not found:
+            found = _trailing_space_name(desc, start, end)
         names.extend(n for n in found if n and normalize_handle(n) != own)
     return names
 
