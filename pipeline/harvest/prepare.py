@@ -69,9 +69,15 @@ though it carries less than is stored: a Reddit thread whose comments were delet
 by their authors or removed by mods, or a post whose stored transcript was wrong.
 Those urls are never refused by ``--stored`` and are rendered, in statements of their
 own, with an update that keeps the content-hash guard but not the downgrade guard.
-``stats.json`` counts them as ``allowed_downgrades`` (listed urls present in the
-rendered input; 0 without the flag). Every other url keeps both guards. Remove a url
-from the file once its load has run.
+Lines are matched by ``pipeline.harvest.document.canonical_url`` as well as exactly,
+so any spelling of a row's url works (no trailing slash, a Reddit url with its slug or
+on ``old.reddit.com``, a mixed-case TikTok handle, an Instagram ``/reels/`` url). The
+exact line is kept too, because the canonical form drops fragments and reviews urls
+carry ``#reviews-YYYY-MM``. ``stats.json`` (and the summary line) count the rendered
+rows matched as ``allowed_downgrades`` and the listed urls that matched no input row
+as ``allowed_unmatched`` (several spellings of one url count once; check it is 0
+before loading, or a listed url was misspelled); both are 0 without the flag. Every
+other url keeps both guards. Remove a url from the file once its load has run.
 
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
 them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
@@ -103,9 +109,10 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from pipeline.harvest.blog import from_blog
-from pipeline.harvest.document import DocumentRow
+from pipeline.harvest.document import DocumentRow, canonical_url
 from pipeline.harvest.instagram import from_instagram
 from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit_response
 from pipeline.harvest.reviews import from_reviews
@@ -235,9 +242,31 @@ def read_stored(data: object) -> Stored:
     return out
 
 
-def read_allowed_urls(text: str) -> frozenset[str]:
-    """Urls from the ``--allow-downgrade-urls`` file: one per line, blanks ignored."""
-    return frozenset(line.strip() for line in text.splitlines() if line.strip())
+def _allow_key(line: str) -> str:
+    """One key per listed url: its canonical form, plus the fragment if it has one."""
+    fragment = urlsplit(line).fragment
+    canonical = canonical_url(line)
+    return f"{canonical}#{fragment}" if fragment else canonical
+
+
+def read_allowed_urls(text: str) -> dict[str, frozenset[str]]:
+    """``{listed url: the spellings that match it}`` from an ``--allow-downgrade-urls``
+    file (one url per line, blanks and surrounding whitespace ignored).
+
+    Each line matches as written and as ``canonical_url(line)``; lines that are
+    spellings of the same url share one entry.
+    """
+    forms: dict[str, set[str]] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line:
+            forms.setdefault(_allow_key(line), set()).update({line, canonical_url(line)})
+    return {key: frozenset(v) for key, v in forms.items()}
+
+
+def count_unmatched(allowed: Mapping[str, frozenset[str]], urls: frozenset[str]) -> int:
+    """Listed urls none of whose spellings is among ``urls``."""
+    return sum(1 for forms in allowed.values() if forms.isdisjoint(urls))
 
 
 def split_downgrades(
@@ -427,7 +456,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         cafes = read_cafe_names(_load_json(args.cafes) if args.cafes else None)
         result = read_rows(args.kind, args.raw, creators, cafes)
         stored = read_stored(_load_json(args.stored) if args.stored else None)
-        allowed = read_allowed_urls(_read_text(allow_path)) if allow_path else frozenset()
+        listed = read_allowed_urls(_read_text(allow_path)) if allow_path else {}
+        allowed = frozenset().union(*listed.values())
+        allowed_unmatched = count_unmatched(listed, frozenset(r.url for r in result.rows))
         rows, skipped_empty_bodies = split_empty_bodies(result.rows)
         rows, refused_downgrades = split_downgrades(rows, stored, allowed)
         guarded = [r for r in rows if r.url not in allowed]
@@ -441,6 +472,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     stats: dict[str, int] = {
         "allowed_downgrades": len(unguarded),
+        "allowed_unmatched": allowed_unmatched,
         "body_chars": sum(len(r.body) for r in rows),
         "documents": len(rows),
         "duplicate_urls": result.duplicates,

@@ -160,8 +160,13 @@ Not present: `web/`.
   ignored, missing file exits 2): listed urls skip `--stored` refusal and are rendered
   by `render_documents_sql(rows, guard_downgrades=False)`, which keeps the
   content-hash guard but drops `DOWNGRADE_GUARD`, in statements of their own (after
-  the guarded ones). `stats.json` counts them as `allowed_downgrades` (listed urls in
-  the rendered input). Use it for a correct refetch with fewer comments (deleted or
+  the guarded ones). Each line matches as written and as `canonical_url(line)`
+  (review round 2: slug, slashless, `old.reddit.com`, mixed-case TikTok handle and
+  Instagram `/reels/` spellings; the raw form keeps reviews urls with their
+  `#reviews-YYYY-MM` fragment, which the canonical form drops). `stats.json` and the
+  summary line count rendered matched rows as `allowed_downgrades` and listed urls
+  matching no input row as `allowed_unmatched` (spellings of one url count once;
+  it should be 0 before a load). Use it for a correct refetch with fewer comments (deleted or
   mod-removed) or to remove a wrong transcript. `should_replace` and the SQL guard
   were left unchanged: they agree on the task 54 truth table (`comments_seen` is not
   compared; the guard still refuses fewer kept comments with the same seen count).
