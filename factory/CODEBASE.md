@@ -362,9 +362,15 @@ everything else is scrubbed as before.
   handle counts as the name for the venue-line, nearest-name, shared-evidence and
   weak-line (`name_only`) rules. A name inside a handle no longer counts as a word
   occurrence (`venue_name_spans`), so `@simpl` never names cafe "simpl".
+- Review round 2: `validate(file, bodies, cafe_names)` gates a handle on the cafes
+  list too (`prepare` passes every `cafes` name; the default None is no gate), since
+  hashtags are never scrubbed. `_HANDLE_TOKEN` skips handles inside a URL or glued
+  to more word characters. In the weak-line check other `#hashtags` are not words.
 - `load.build_mention_rows` stores the handle as written in
-  `match_reasons.name_from_handle` on a venue-only row whose line names the cafe only
-  by it; `rematch` keeps the entry (`PRESERVED_REASONS`) without forcing review.
+  `match_reasons.name_from_handle` when the row's stored evidence (a venue-only
+  line, or an attributed row's first quote) names the cafe only by it, gated on the
+  `cafes` names; `rematch` keeps the entry (`PRESERVED_REASONS`) without forcing
+  review.
 - Partial-placeholder check. `privacy.PARTIAL_PLACEHOLDER` finds a placeholder glued
   to the rest of a handle (`@[user].nyc`, `@cafe.[name]`, `joe_[name]`) but not a
   whole placeholder after a sentence stop (`lounge.[name] is a sweetheart`, doc

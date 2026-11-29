@@ -3,7 +3,14 @@
   "factory_run_id": 371,
   "date": "2026-11-29",
   "purpose": "Re-extract Instagram documents whose venue is named only by a kept cafe handle or hashtag, under the task 67 guide exception.",
-  "documents": [176, 177, 183, 185, 187, 188],
+  "documents": [
+    176,
+    177,
+    183,
+    185,
+    187,
+    188
+  ],
   "prepare": {
     "command": "python -m pipeline.extract.prepare --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v2",
     "cafes_rows": 4648,
@@ -21,8 +28,15 @@
     "documents_processed": 6
   },
   "load": {
-    "mention_ids": [705, 706, 707, 708, 709, 710],
-    "rows_with_name_from_handle": 5,
+    "mention_ids": [
+      705,
+      706,
+      707,
+      708,
+      709,
+      710
+    ],
+    "rows_with_name_from_handle": 6,
     "needs_review": 5,
     "confirmed_matches": 1,
     "superseded": 0,
@@ -42,5 +56,17 @@
     "vocab_attributes_checked": 895,
     "partial_placeholder_documents": 0,
     "idempotent_rerun": "same 6 rows and fingerprint after a second run"
+  },
+  "review_round_2": {
+    "factory_run_id": 375,
+    "backfill": "supabase/loads/2026-11-29_handle_venue_backfill.sql",
+    "backfilled_ids": [
+      706,
+      707
+    ],
+    "rerun_updated": 0,
+    "reprepare_valid": 6,
+    "reprepare_venue_line_errors": 0,
+    "rows_identical_to_reprepare": 6
   }
 }

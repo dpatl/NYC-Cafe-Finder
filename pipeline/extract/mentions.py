@@ -88,7 +88,10 @@ Rules:
   ``cafe_name`` of two or more words counts as an occurrence of the name here and in
   the nearest-name and shared-evidence rules (task 67, ``handle_name_spans``), so
   "@partnerscoffee" names "Partners Coffee"; a one-word cafe is never named by a
-  handle. A failing line is one error with ``attribute`` ``None``
+  handle, nor is a handle inside a URL or glued to more word characters. When
+  ``validate`` gets ``cafe_names`` (prepare passes the cafes list), the handle must
+  also pass ``handle_is_cafe`` against them, so "#janedoe" never names "Jane Doe".
+  A failing line is one error with ``attribute`` ``None``
   and the mention is dropped. Venue lines that pass the verbatim check count as
   quotes for the shared-evidence rule.
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
@@ -144,7 +147,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal, NotRequired, TypedDict
 
@@ -530,8 +533,16 @@ def _name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
     ]
 
 
-# An ``@handle`` or ``#hashtag`` as task 64 keeps it: not glued to a word, ends on no dot.
-_HANDLE_TOKEN = re.compile(r"(?<![\w.@#])[@#][A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?")
+# An ``@handle`` or ``#hashtag`` as task 64 keeps it: not glued to a word or a URL path
+# before it ("instagram.com/@x"), and not followed by more word characters or by a dot
+# and a word character ("@partnerscoffeeé", "@partnerscoffee.x"); it ends on no dot.
+_HANDLE_TOKEN = re.compile(
+    r"(?<![\w.@#/])[@#][A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?(?!\w|\.\w)"
+)
+# Any ``@``/``#`` run, however glued: a name inside one is never a word occurrence.
+_TAG_RUN = re.compile(r"[@#][\w.]*\w")
+# A URL, with or without scheme: a handle inside one never names the venue.
+_URL = re.compile(r"(?:https?://|www\.)\S+|[\w-]+(?:\.[\w-]+)+/\S*", re.IGNORECASE)
 
 
 def _has_upper(text: str) -> bool:
@@ -549,7 +560,7 @@ def venue_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
     venue only under ``handle_name_spans``, so "@simpl" never names cafe "simpl".
     """
     lower_name = not _has_upper(cafe_name)
-    handles = [(m.start(), m.end()) for m in _HANDLE_TOKEN.finditer(body)]
+    handles = [(m.start(), m.end()) for m in _TAG_RUN.finditer(body)]
     return [
         (s, e)
         for s, e in _name_spans(body, cafe_name)
@@ -558,18 +569,34 @@ def venue_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
     ]
 
 
-def handle_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+def handle_tokens(body: str) -> list[re.Match[str]]:
+    """Every ``@handle`` and ``#hashtag`` in ``body`` (``_HANDLE_TOKEN``) outside a URL."""
+    urls = [(m.start(), m.end()) for m in _URL.finditer(body)]
+    return [
+        m for m in _HANDLE_TOKEN.finditer(body) if not any(us <= m.start() < ue for us, ue in urls)
+    ]
+
+
+def handle_name_spans(
+    body: str, cafe_name: str, cafe_names: Iterable[str] | None = None
+) -> list[tuple[int, int]]:
     """``(start, end)`` of every ``@handle`` or ``#hashtag`` in ``body`` that names the cafe.
 
     Task 67: the handle names ``cafe_name`` when it normalises, under
     ``pipeline.harvest.privacy.handle_is_cafe``, to the whole of it, and ``cafe_name``
     has two or more words ("@partnerscoffee", "#conwellcoffeehall", "@rhythmzeronyc").
     A one-word cafe is never named by a handle ("@simpl" for "SIMPL" or "simpl").
+
+    ``cafe_names`` (review round 2) gates the handle on the cafes list as well: it
+    must also pass ``handle_is_cafe`` against those names, since hashtags are never
+    scrubbed and "#janedoe" would otherwise name a venue "Jane Doe". None: no gate.
+    Pass a ``frozenset`` so ``handle_is_cafe``'s cache is reused.
     """
+    known = None if cafe_names is None else frozenset(cafe_names)
     return [
         (m.start(), m.end())
-        for m in _HANDLE_TOKEN.finditer(body)
-        if handle_is_cafe(m[0], [cafe_name])
+        for m in handle_tokens(body)
+        if handle_is_cafe(m[0], [cafe_name]) and (known is None or handle_is_cafe(m[0], known))
     ]
 
 
@@ -583,17 +610,22 @@ def _merged(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return out
 
 
-def _all_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+def _all_name_spans(
+    body: str, cafe_name: str, cafe_names: Iterable[str] | None = None
+) -> list[tuple[int, int]]:
     """Folded occurrences of the name and the handles naming it, merged and sorted."""
-    return _merged(_name_spans(body, cafe_name) + handle_name_spans(body, cafe_name))
+    return _merged(_name_spans(body, cafe_name) + handle_name_spans(body, cafe_name, cafe_names))
 
 
-def name_from_handle(line: str, cafe_name: str) -> str | None:
+def name_from_handle(
+    line: str, cafe_name: str, cafe_names: Iterable[str] | None = None
+) -> str | None:
     """The handle, as written, when ``line`` names ``cafe_name`` only by a handle (task 67).
 
-    None when the line has no handle naming the cafe, or also names it in words.
+    None when the line has no handle naming the cafe (gated on ``cafe_names`` as in
+    ``handle_name_spans``), or also names it in words.
     """
-    handles = handle_name_spans(line, cafe_name)
+    handles = handle_name_spans(line, cafe_name, cafe_names)
     if not handles:
         return None
     if venue_name_spans(line, cafe_name):
@@ -680,10 +712,15 @@ class _DocumentContext:
     all_names: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
     # Normalised evidence -> the mention keys quoting it.
     evidence_keys: dict[str, set[str]] = field(default_factory=dict)
+    # Names of the cafes list that gates handles (review round 2); None: no gate.
+    cafe_names: frozenset[str] | None = None
 
 
 def _document_context(
-    mentions: list[object], body: str, version: str = VOCAB_VERSION
+    mentions: list[object],
+    body: str,
+    version: str = VOCAB_VERSION,
+    cafe_names: frozenset[str] | None = None,
 ) -> _DocumentContext:
     names: dict[str, list[tuple[int, int]]] = {}
     evidence_keys: dict[str, set[str]] = {}
@@ -693,7 +730,7 @@ def _document_context(
         name = mention["cafe_name"]
         folded = _fold_name(name)
         if folded and folded not in names:
-            spans = _all_name_spans(body, name)
+            spans = _all_name_spans(body, name, cafe_names)
             if spans:
                 names[folded] = spans
         if _mention_problem(mention) is not None:
@@ -708,7 +745,10 @@ def _document_context(
         if isinstance(line, str) and _venue_line_problem(line, body) is None:
             evidence_keys.setdefault(normalize_for_evidence(line), set()).add(key)
     return _DocumentContext(
-        names=names if len(names) > 1 else {}, all_names=names, evidence_keys=evidence_keys
+        names=names if len(names) > 1 else {},
+        all_names=names,
+        evidence_keys=evidence_keys,
+        cafe_names=cafe_names,
     )
 
 
@@ -755,7 +795,7 @@ def _venue_line_failure(
     if problem is not None:
         return problem
     own = _fold_name(cafe_name)
-    spans = venue_name_spans(body, cafe_name) + handle_name_spans(body, cafe_name)
+    spans = venue_name_spans(body, cafe_name) + handle_name_spans(body, cafe_name, ctx.cafe_names)
     names_itself = _contains_name(body, line, spans)
     sharers = ctx.evidence_keys.get(normalize_for_evidence(line), set())
     if sharers - {key} and not names_itself:
@@ -828,13 +868,20 @@ def _file_error(detail: str, url: str | None = None) -> ValidationError:
     return ValidationError(url, None, None, INVALID_FILE, detail)
 
 
-def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
+def validate(
+    file: object, bodies: Mapping[str, object], cafe_names: Iterable[str] | None = None
+) -> ValidationReport:
     """Check a parsed ``MentionsFile`` against the vocabulary and the document bodies.
+
+    ``cafe_names`` (the names of the cafes list prepare reads) gates a handle-named
+    venue line: the handle must also pass ``handle_is_cafe`` against them. None (the
+    default) applies no gate.
 
     Never raises on malformed input: a non-object file, a bad document entry or a
     non-string body becomes an ``invalid_file`` error.
     """
     report = ValidationReport()
+    known = None if cafe_names is None else frozenset(cafe_names)
     if not isinstance(file, Mapping):
         report.errors.append(_file_error("file must be a JSON object"))
         return report
@@ -900,7 +947,7 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
         if url not in normalized_bodies:
             normalized_bodies[url] = normalize_for_evidence(body)
         report.document_urls.append(url)
-        ctx = _document_context(mentions, normalized_bodies[url], version)
+        ctx = _document_context(mentions, normalized_bodies[url], version, known)
         for index, mention in enumerate(mentions):
             _validate_mention(url, index, mention, normalized_bodies[url], report, ctx, version)
     return report
