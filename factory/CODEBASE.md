@@ -29,7 +29,8 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 - Run: `uv run python -m pipeline list` and `uv run python -m pipeline run <step>`
   (`run` needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`)
 - Workflows (`.github/workflows/`):
-  - `ci.yml`: the three checks on every pull request and push to `main`.
+  - `ci.yml`: the three checks on every pull request and push to `main`; job
+    `checks` has a `postgres:16` service so the `postgres` tests run (task 54).
   - `pipeline.yml`: daily 09:17 UTC cron plus `workflow_dispatch` (input `step`,
     default `healthcheck`); runs `uv run --no-dev python -m pipeline run "$STEP"`
     with `SUPABASE_URL` fixed and `SUPABASE_SERVICE_KEY` from the one Actions
@@ -129,7 +130,7 @@ Not present: `web/`.
   `whole_run`), and `snapshot` / `compare` for run-order independent state
   checks.
 
-### Documents load: never downgrade (tasks 47 and 50)
+### Documents load: never downgrade (tasks 47, 50 and 54)
 
 - `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
   do-update `where` is `documents.content_hash is distinct from
@@ -155,6 +156,31 @@ Not present: `web/`.
 
   (`null` means no rows.) Pass it so refusals show up in the stats; the SQL guard
   skips them silently.
+- `--allow-downgrade-urls <file>` (task 54; one url per line, blanks and whitespace
+  ignored, missing file exits 2): listed urls skip `--stored` refusal and are rendered
+  by `render_documents_sql(rows, guard_downgrades=False)`, which keeps the
+  content-hash guard but drops `DOWNGRADE_GUARD`, in statements of their own (after
+  the guarded ones). Each line matches as written and as `canonical_url(line)`
+  (review round 2: slug, slashless, `old.reddit.com`, mixed-case TikTok handle and
+  Instagram `/reels/` spellings; the raw form keeps reviews urls with their
+  `#reviews-YYYY-MM` fragment, which the canonical form drops). `stats.json` and the
+  summary line count rendered matched rows as `allowed_downgrades` and listed urls
+  matching no input row as `allowed_unmatched` (spellings of one url count once;
+  it should be 0 before a load). Use it for a correct refetch with fewer comments (deleted or
+  mod-removed) or to remove a wrong transcript. `should_replace` and the SQL guard
+  were left unchanged: they agree on the task 54 truth table (`comments_seen` is not
+  compared; the guard still refuses fewer kept comments with the same seen count).
+- Postgres tests (task 54): `tests/test_task54_postgres.py` is marked `postgres` and
+  skips unless `TEST_DATABASE_URL` is set. It builds a fresh `t54_<random>` schema
+  from the committed migrations and runs the documents guard truth table, the
+  unguarded variant and `pipeline.extract.load.render_mentions_sql` (legacy_link
+  merge, human guard, idempotence). CI's `checks` job runs a `postgres:16` service
+  (throwaway password in the workflow, `pg_isready` health check) and sets
+  `TEST_DATABASE_URL` on the `uv run pytest` step. Driver: `psycopg[binary]` 3, dev
+  group only. Locally, with PG 16 installed: `initdb -U ci --auth=trust` in a temp dir
+  owned by `postgres`, `pg_ctl ... -o '-p 55432'`, then
+  `TEST_DATABASE_URL=postgresql://ci@localhost:55432/postgres uv run pytest`; stop and
+  delete it afterwards. Never point it at Supabase (the fixture refuses such a url).
 - No "materially shorter body" rule, by decision: body length changes for real
   reasons (edited captions, privacy scrubbing, better-scored comments replacing
   others), so any threshold either refuses real updates or misses real downgrades.

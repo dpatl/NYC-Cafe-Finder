@@ -18,6 +18,7 @@ dev = [
     "pytest",
     "pyyaml",
     "types-PyYAML",
+    "psycopg[binary]>=3.2,<4",
 ]
 
 [tool.uv]
@@ -40,3 +41,6 @@ files = ["pipeline", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "postgres: runs SQL on a real Postgres; skipped unless TEST_DATABASE_URL is set",
+]
