@@ -1,0 +1,70 @@
+{
+  "task_id": 34,
+  "factory_run_id": 208,
+  "date": "2026-11-29",
+  "extractor_version": "agent-claude-opus-5-5-v1",
+  "vocab_version": "v1",
+  "firecrawl": {
+    "credit_cap": 150,
+    "credits_used": 27,
+    "billed_calls": 27,
+    "by_capability": {
+      "scrapecreators reddit/search-posts": {"calls": 3, "credits": 3},
+      "scrapecreators reddit/post-comments": {"calls": 11, "credits": 11, "note": "one thread fetched twice; the repeat was not a cache hit"},
+      "scrapecreators tiktok/user-videos": {"calls": 10, "credits": 10},
+      "scrapecreators tiktok/video": {"calls": 3, "credits": 3}
+    }
+  },
+  "reddit": {
+    "threads": [
+      {"subreddit": "Brooklyn", "post_id": "1l36cvt"},
+      {"subreddit": "AskNYC", "post_id": "1vxmri6"},
+      {"subreddit": "NYCbitcheswithtaste", "post_id": "1paqfwp"},
+      {"subreddit": "AskNYC", "post_id": "1gwlvb0"},
+      {"subreddit": "NYCbitcheswithtaste", "post_id": "1enfpi7"},
+      {"subreddit": "AskNYC", "post_id": "1t467il"},
+      {"subreddit": "FoodNYC", "post_id": "1vycyb8"},
+      {"subreddit": "AskNYC", "post_id": "1w6bhoy"},
+      {"subreddit": "AskNYC", "post_id": "1rijyqu"},
+      {"subreddit": "NYCbitcheswithtaste", "post_id": "1hh1wo9"}
+    ],
+    "comment_pages": "first page of each thread only",
+    "prepare_stats": {"body_chars": 37615, "documents": 10, "duplicate_urls": 0, "empty_bodies": 0, "raw_files": 10, "skipped_profile_posts": 0, "statements": 5, "with_creator": 0},
+    "privacy_check": {"author_names_checked": 162, "violations": 0}
+  },
+  "tiktok": {
+    "creator_handles": [
+      "wheretoworknyc", "stamped.by.ana", "lickthatplateclean", "liveyoungy", "miriyumnyc",
+      "lilbabychlo", "sweeterfoods", "nicolekotlo", "allegrasbeli", "rabiassweetlife"
+    ],
+    "posts_fetched": 100,
+    "posts_loaded": 87,
+    "held_back": {
+      "legacy_urls": {
+        "count": 6,
+        "reason": "already stored (documents 1-14); fresh body differs from the stored one only in whitespace, so the hash differs and a load would reset processed_at; left for task 35",
+        "aweme_ids": ["7712591503838776589", "7711886795927047438", "7711802804376997134", "7711531104364236045", "7711461637621959949", "7710766111305780494"]
+      },
+      "unscrubbed_usernames": {
+        "count": 7,
+        "reason": "captions name third-party accounts in forms the scrubber misses ('@ name', '@/name', multi-word tagged names)",
+        "aweme_ids": ["7689473593058626847", "7686864075124526367", "7712929664309726494", "7712272764396129549", "7711461899971333407", "7711208657769303309", "7712289250519059725"]
+      }
+    },
+    "video_detail_calls": 3,
+    "transcripts": 0,
+    "prepare_stats": {"body_chars": 22213, "documents": 87, "duplicate_urls": 0, "empty_bodies": 0, "raw_files": 10, "skipped_profile_posts": 0, "statements": 18, "with_creator": 87}
+  },
+  "documents": {"new_ids": "16-112", "new": 97, "total_after": 111, "processed": 97},
+  "extraction": {
+    "documents_with_mentions": 18,
+    "prepare_stats": {"attributes_invalid": 0, "attributes_total": 98, "auto_matched": 14, "documents_processed": 97, "dropped": 0, "errors_by_reason": {}, "review": 11, "rows": 73, "unmatched": 48, "unresolved_hints": {"Coney Island Ave": 1, "Parkside": 1}, "valid": 73},
+    "statements": 11,
+    "rows_per_statement": 8,
+    "linked_to_cafe": 25,
+    "linked_share": 0.342
+  },
+  "cafes": {"before": 4648, "after": 4648},
+  "cafe_mentions": {"before": 23, "after": 96},
+  "idempotency_rerun": {"prepare_outputs_byte_identical": true, "documents_after": 111, "cafe_mentions_after": 96, "step6_statements": 0}
+}
