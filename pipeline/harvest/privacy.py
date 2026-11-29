@@ -512,8 +512,9 @@ class SocialScrubber:
     only its first word after ``@``, so every word of a tagged name that directly
     follows ``@[user]`` is dropped too, in any case ("@[user] rivera" -> "@[user]").
 
-    Creators tag the venue's own account, so a tagged name is scrubbed by its parts
-    and elsewhere in the text only when it looks like a person (``looks_like_person``:
+    Creators tag the venue's own account, so a tagged name (``tagged_names`` or a
+    ``tag_display_names`` entry) is scrubbed by its parts and elsewhere in the text
+    only when it looks like a person (``looks_like_person``:
     2-3 Title-case alphabetic words, no stopword or venue word, none on a 📍 line of
     ``context``, not a known cafe name). Every tagged name, and the
     ``tag_display_names`` that TikTok ``text_extra`` offsets point at, is still dropped
@@ -541,9 +542,10 @@ class SocialScrubber:
         tagged = [n for n in tagged_names if n]
         pinned = pinned_words(context)
         forms = keep_name_forms(self._keep)
-        persons = [n for n in tagged if looks_like_person(n, pinned, forms)]
+        shown = [n for n in tag_display_names if n]
+        persons = [n for n in (*tagged, *shown) if looks_like_person(n, pinned, forms)]
         self._tagged = PersonNameScrubber(persons, parts=True)
-        every_tag = [*tagged, *(n for n in tag_display_names if n)]
+        every_tag = [*tagged, *shown]
         self._after_tag = _after_tag_pattern(every_tag)
         self._full_tag = _full_tag_pattern(every_tag)
 

@@ -68,6 +68,23 @@ def test_task45_review_tiktok_tagged_person_whole_tag_dropped() -> None:
     assert "Rivera" not in row.body and "rivera" not in row.body and "Sam" not in row.body
 
 
+def test_task45_review_tiktok_tagged_person_parts_scrubbed() -> None:
+    desc = "laptop wifi with @Sam Rivera. Sam loved it"
+    row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "Sam says hi", {})
+    assert "Sam" not in row.body and "Rivera" not in row.body
+    assert "[name] loved it" in row.body and "[name] says hi" in row.body
+
+
+def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> None:
+    desc = "📍 Masala Mutt\nwifi, thanks @Masala Mutt"
+    row = from_tiktok(_tiktok(desc, "@Masala Mutt", "masalamutt"), "Masala Mutt rocks", {})
+    assert "📍 Masala Mutt" in row.body and "Masala Mutt rocks" in row.body
+    desc = "wifi, thanks @Maison Pebble"
+    item = _tiktok(desc, "@Maison Pebble", "maisonpebble")
+    kept = from_tiktok(item, "Maison Pebble rocks", {}, keep_names=["Maison Pebble"])
+    assert "Maison Pebble rocks" in kept.body and "thanks @[user]" in kept.body
+
+
 def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
     item = {
         "code": "DInvented45",

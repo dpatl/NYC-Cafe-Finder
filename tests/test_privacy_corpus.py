@@ -604,6 +604,31 @@ def _tiktok_tagged_venue() -> DocumentRow:
     return from_tiktok(item, "we went to Crumbly Crust Ko for the salt bread", {})
 
 
+_PERSON_CAPTION = (
+    "📍 Maison Pebble\nlaptop coffee wifi outlets matcha with @Sam Rivera. Sam loved it, "
+    "RIVERA approved"
+)
+
+
+def _tiktok_tagged_person() -> DocumentRow:
+    start = _PERSON_CAPTION.index("@Sam")
+    item = {
+        "aweme_id": "7700000000000000011",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": _PERSON_CAPTION,
+        "text_extra": [
+            {
+                "type": 0,
+                "user_unique_id": "samriv_nyc",
+                "start": start,
+                "end": start + len("@Sam Rivera"),
+            }
+        ],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, "Sam says Maison Pebble has fast wifi", {})
+
+
 def _instagram_tagged_person_and_venue() -> DocumentRow:
     item = {
         "code": "DInvented06",
@@ -644,6 +669,12 @@ CASES = [
         _tiktok_tagged_venue,
         ("@Crumbly", "Crust NYC", "[name]"),
         (*EVIDENCE, "📍 Crumbly Crust Ko", "went to Crumbly Crust Ko"),
+    ),
+    Case(
+        "task45 tiktok tagged person scrubbed by parts",
+        _tiktok_tagged_person,
+        ("Sam", "Rivera", "RIVERA", "samriv"),
+        (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble has fast wifi"),
     ),
     Case(
         "task45 instagram tagged person scrubbed, tagged venue kept",
