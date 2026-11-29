@@ -1,13 +1,17 @@
-"""NYC bounding box, query tiles and ZIP-based borough lookup.
+"""NYC bounding box, query tiles and the borough lookup.
 
-The borough comes from the ZIP code; coordinates are only a guard (a point
-outside ``NYC_BBOX`` is never in NYC). There are no borough polygons here, so a
-place without a ZIP gets no borough.
+``borough_for`` takes the borough from the ZIP code when the ZIP names one;
+otherwise from the coordinates (``boroughs.borough_at``, the NYC Open Data borough
+polygons). A point outside ``NYC_BBOX`` is never in NYC. ``borough_for_zip`` is
+the ZIP-only lookup, for callers with no real coordinates.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+
+from pipeline.places.boroughs import borough_at
 
 
 @dataclass(frozen=True)
@@ -71,22 +75,32 @@ _ZIP_BOROUGH = {
 }
 
 
+_ZIP5 = re.compile(r"(?<!\d)\d{5}(?!\d)")
+
+
 def _zip5(zipcode: str | None) -> str | None:
-    """The first five characters of ``zipcode`` if they are digits (``10003-1234`` -> ``10003``)."""
+    """The first five-digit group of ``zipcode`` (``NY 10009`` and ``10009-1234`` -> ``10009``)."""
     if zipcode is None:
         return None
-    z = zipcode.strip()[:5]
-    return z if len(z) == 5 and z.isdigit() else None
+    m = _ZIP5.search(zipcode)
+    return m.group(0) if m else None
+
+
+def borough_for_zip(zipcode: str | None) -> str | None:
+    """Borough named by an NYC ZIP code alone, or None (no ZIP, or not an NYC ZIP)."""
+    z = _zip5(zipcode)
+    if z is None:
+        return None
+    return _ZIP_BOROUGH.get(z) or _PREFIX_BOROUGH.get(z[:3])
 
 
 def borough_for(zipcode: str | None, lat: float, lon: float) -> str | None:
     """Borough name for a place, or None when it is not (provably) in NYC.
 
-    Spelling matches ``cafes.borough``: Manhattan, Brooklyn, Queens, Bronx, Staten Island.
+    An NYC ZIP decides; without one (missing, unparseable or not NYC) the point's
+    borough polygon does. Spelling matches ``cafes.borough``: Manhattan, Brooklyn,
+    Queens, Bronx, Staten Island.
     """
     if not NYC_BBOX.contains(lat, lon):
         return None
-    z = _zip5(zipcode)
-    if z is None:
-        return None
-    return _ZIP_BOROUGH.get(z) or _PREFIX_BOROUGH.get(z[:3])
+    return borough_for_zip(zipcode) or borough_at(lat, lon)

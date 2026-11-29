@@ -34,7 +34,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from pipeline.matching.geo import haversine_m
-from pipeline.places.nyc import borough_for
+from pipeline.places.nyc import borough_for_zip
 
 MANHATTAN = "Manhattan"
 BROOKLYN = "Brooklyn"
@@ -205,8 +205,6 @@ STREET_BOROUGHS: dict[str, str] = {
     "Coney Island Avenue": BROOKLYN,
 }
 
-# A point inside ``NYC_BBOX``: ``borough_for`` only needs coordinates as a guard.
-_NYC_POINT = (40.7128, -74.0060)
 _APOSTROPHES = re.compile(r"['’`]")
 _NON_ALNUM = re.compile(r"[^0-9a-z]+")
 _ZIP = re.compile(r"(?<!\d)(\d{5})(?!\d)")
@@ -347,7 +345,7 @@ def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
     if found is not None:
         return found
     for zipcode in _ZIP.findall(text):
-        name = borough_for(zipcode, *_NYC_POINT)
+        name = borough_for_zip(zipcode)
         if name is not None:
             return Borough(name)
     return None
@@ -381,7 +379,7 @@ def resolve_all(text: str | None) -> list[Neighborhood | Borough]:
         if area not in areas:
             areas.append(area)
     for zipcode in _ZIP.findall(text):
-        name = borough_for(zipcode, *_NYC_POINT)
+        name = borough_for_zip(zipcode)
         if name is not None and Borough(name) not in areas:
             areas.append(Borough(name))
     primary = resolve_hint(text)
