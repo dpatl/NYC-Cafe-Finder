@@ -87,7 +87,7 @@ def _kept(valid: list[Any]) -> set[str]:
 def test_criterion_2_wifi_and_outlets_validate_with_no_errors() -> None:
     valid, errors = _run(
         {
-            "wifi": _attr("good", "Great wifi"),
+            "wifi": _attr("good", "Great wifi and tons of outlets"),
             "outlets": _attr("many", "tons of outlets"),
         }
     )
@@ -99,7 +99,7 @@ def test_criterion_2_wifi_and_outlets_validate_with_no_errors() -> None:
     assert _get(valid[0], "document_url") == URL
 
 
-# Criterion 3: evidence must appear verbatim in the body and be 3-300 chars.
+# Criterion 3: evidence must appear verbatim in the body and be 12-300 chars, 2+ words.
 
 
 def _single_error(errors: list[Any]) -> Any:
@@ -108,7 +108,7 @@ def _single_error(errors: list[Any]) -> Any:
 
 
 def test_criterion_3_case_changed_evidence_is_evidence_not_in_body() -> None:
-    _, errors = _run({"wifi": _attr("good", "great wifi")})
+    _, errors = _run({"wifi": _attr("good", "great wifi and tons of outlets")})
     err = _single_error(errors)
     assert _get(err, "reason") == "evidence_not_in_body"
     assert _get(err, "attribute") == "wifi"
@@ -130,7 +130,7 @@ def test_criterion_3_301_char_evidence_is_evidence_length() -> None:
 
 
 def test_spec_300_char_evidence_is_accepted() -> None:
-    evidence = "x" * 300
+    evidence = "x" * 149 + " " + "x" * 150
     valid, errors = _run({"wifi": _attr("good", evidence)}, body=BODY + " " + evidence)
     assert errors == []
     assert _kept(valid) == {"wifi"}
@@ -153,7 +153,7 @@ def test_criterion_4_curly_apostrophe_evidence_matches_straight_apostrophe_body(
 
 def test_criterion_4_straight_apostrophe_evidence_matches_curly_apostrophe_body() -> None:
     body = "It’s quiet in the mornings."
-    valid, errors = _run({"noise": _attr("quiet", "It's quiet")}, body=body)
+    valid, errors = _run({"noise": _attr("quiet", "It's quiet in the mornings")}, body=body)
     assert errors == []
     assert _kept(valid) == {"noise"}
 
@@ -190,7 +190,7 @@ def test_spec_normalize_for_evidence_applies_nfkc() -> None:
 
 # Criterion 5: each invalid input yields exactly one specific error; siblings are kept.
 
-SIBLING = {"wifi": _attr("good", "Great wifi")}
+SIBLING = {"wifi": _attr("good", "Great wifi and tons of outlets")}
 
 INVALID_CASES: dict[str, tuple[str, Any, str]] = {
     "noise_silent": ("noise", "silent", "packed after 11am"),
@@ -272,7 +272,6 @@ def test_criterion_5_each_error_reports_its_own_mention_index() -> None:
         ("vibe", ["cozy", "minimal", "bright", "dim"]),
         ("seating_types", ["bar", "communal_table", "small_tables", "couches", "outdoor"]),
         ("best_times", "weekday mornings"),
-        ("what_to_order", ["cortado", "almond croissant"]),
         ("price", "$$"),
     ],
 )
