@@ -7,6 +7,10 @@ Body: the title, the selftext, then every kept comment depth-first as
 within ``MAX_BODY_CHARS``: the lowest-scored comments are cut first, so what remains
 is always a top-k by score.
 
+Replies are read from scrapecreators' ``{"items": [...], "more": ...}`` shape and
+from Reddit's ``Listing`` shape (see ``_children``), and go through the same
+scrubbing, permalinks and gone-marker rules as top-level comments.
+
 A reply names the comment it answers right after its score, as ``↳<parent id>``,
 when that parent is kept too.
 
@@ -113,10 +117,19 @@ def _int(value: object) -> int:
 
 
 def _children(replies: object) -> list[object]:
-    """Reply comments from Reddit's ``Listing`` shape, a bare list, or ``""``."""
+    """Reply comments from any shape a comment's ``replies`` takes.
+
+    scrapecreators nests them as ``{"items": [...], "more": ...}`` (flat comments, or
+    ``{"kind": "t1", "data": ...}`` wrapped ones); Reddit's own API as a ``Listing``
+    (``{"kind": "Listing", "data": {"children": [...]}}``); a bare list; or ``""``
+    when there are none. ``more`` is a pagination stub and is not followed.
+    """
     if isinstance(replies, list):
         return replies
     if isinstance(replies, Mapping):
+        items = replies.get("items")
+        if isinstance(items, list):
+            return items
         data = replies.get("data")
         if isinstance(data, Mapping):
             children = data.get("children")
