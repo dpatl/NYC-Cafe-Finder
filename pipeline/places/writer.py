@@ -2,22 +2,31 @@
 
 ``apply_plan`` mirrors ``pipeline.places.sql.render_sql``, in foreign-key order:
 
-1. ``cafe_sources`` upserts for ``plan.source_rows``
-   (``on_conflict="source,source_id"``; refreshes name, confidence, raw, link,
-   ``updated_at``). The link values come from the snapshot the plan was built from.
+1. ``cafe_sources`` upserts for ``plan.source_rows`` (``on_conflict="source,source_id"``;
+   refreshes name, confidence, raw, ``updated_at``). Linked rows and unlinked rows go
+   in separate batches. An unlinked batch is two calls: an ``ignore_duplicates``
+   upsert with ``cafe_id: null`` that only creates missing rows, then a refresh upsert
+   with no ``cafe_id`` key at all. PostgREST updates exactly the columns sent, so an
+   unlinked row never nulls an existing link (the SQL path's ``coalesce``).
 2. New cafes: ``cafes`` inserts (never sending ``id``; ``phone`` here is the
-   Overture phone of a cafe that did not exist), then ``cafe_sources`` upserts
-   linking every source key of each new cafe to the id the insert returned.
+   Overture phone of a cafe that did not exist). Each returned row is checked against
+   what was sent (name, latitude, longitude); on any mismatch the batch is recorded as
+   ``cafes: UnexpectedInsertResponse`` and not linked. Then ``cafe_sources`` upserts
+   with ``ignore_duplicates`` link every source key of each new cafe to the returned
+   id, so a key that already exists is never moved (the SQL path's ``do nothing``).
 3. Fills of ``website``/``opening_hours`` on existing cafes, one update per column
    filtered on the column being null, so a non-null value is never overwritten.
    ``phone`` is never written to an existing cafe (it belongs to DOHMH).
 4. Pending reviews, last: upsert with ``ignore_duplicates`` on
    ``source,source_id,candidate_cafe_id`` (a nulls-not-distinct unique key).
 
-A failed batch never raises: it is recorded as ``"<table>: <ExceptionType>"`` (never
-the response text) in ``errors`` when a list is passed, counted in
-``failed_batches``, and the remaining batches still run. The returned counts are the
-rows sent in batches that succeeded.
+``queue_missing_reviews`` writes a null-candidate pending review for keys that are
+unlinked and have none (the step uses it to heal a review batch that failed earlier).
+
+Upserts use ``returning=minimal``. A failed batch never raises: it is recorded as
+``"<table>: <ExceptionType>"`` (never the response text) in ``errors`` when a list
+is passed, counted in ``failed_batches``, and the remaining batches still run. The
+returned counts are the rows sent in batches that succeeded.
 """
 
 from __future__ import annotations
@@ -26,12 +35,16 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
+from postgrest.types import ReturnMethod
+
 from pipeline.places.plan import LoadPlan, NewCafe, Review, SourceRow
 
 BATCH_SIZE = 500
 SOURCES_CONFLICT = "source,source_id"
 REVIEWS_CONFLICT = "source,source_id,candidate_cafe_id"
 FILL_COLUMNS = ("website", "opening_hours")
+COORD_TOLERANCE = 1e-6
+HEAL_RULE = "review_missing_healed"
 
 
 def _now() -> str:
@@ -39,15 +52,18 @@ def _now() -> str:
 
 
 def _source_payload(row: SourceRow, cafe_id: int | None, now: str) -> dict[str, Any]:
-    return {
+    """The upsert body for ``row``; without a ``cafe_id`` key when ``cafe_id`` is None."""
+    payload: dict[str, Any] = {
         "source": row.source,
         "source_id": row.source_id,
-        "cafe_id": cafe_id,
         "name": row.name,
         "confidence": row.confidence,
         "raw": dict(row.raw),
         "updated_at": now,
     }
+    if cafe_id is not None:
+        payload["cafe_id"] = cafe_id
+    return payload
 
 
 def _cafe_payload(cafe: NewCafe) -> dict[str, Any]:
@@ -98,17 +114,54 @@ class _Writer:
             return None
 
 
-def _upsert_sources(client: Any, writer: _Writer, payload: Sequence[Mapping[str, Any]]) -> int:
+def _upsert_sources(
+    client: Any,
+    writer: _Writer,
+    payload: Sequence[Mapping[str, Any]],
+    ignore_duplicates: bool = False,
+) -> int:
+    """Upsert ``payload``; rows with and without ``cafe_id`` never share a batch."""
     written = 0
-    for batch in _batches(payload):
-        rows = [dict(r) for r in batch]
-        result = writer.run(
-            "cafe_sources",
-            client.table("cafe_sources").upsert(rows, on_conflict=SOURCES_CONFLICT),
-        )
-        if result is not None:
+    linked = [dict(r) for r in payload if "cafe_id" in r]
+    unlinked = [dict(r) for r in payload if "cafe_id" not in r]
+    for batch in _batches(linked):
+        if _upsert(client, writer, list(batch), ignore_duplicates):
+            written += len(batch)
+    for batch in _batches(unlinked):
+        rows = list(batch)
+        # Create missing keys unlinked (existing rows untouched), then refresh without
+        # sending cafe_id, so an existing link is never cleared.
+        created = _upsert(client, writer, [{**r, "cafe_id": None} for r in rows], True)
+        if created and (ignore_duplicates or _upsert(client, writer, rows, False)):
             written += len(rows)
     return written
+
+
+def _upsert(client: Any, writer: _Writer, rows: list[dict[str, Any]], ignore: bool) -> bool:
+    result = writer.run(
+        "cafe_sources",
+        client.table("cafe_sources").upsert(
+            rows,
+            on_conflict=SOURCES_CONFLICT,
+            ignore_duplicates=ignore,
+            returning=ReturnMethod.minimal,
+        ),
+    )
+    return result is not None
+
+
+def _same_cafe(sent: Mapping[str, Any], got: object) -> bool:
+    """True when the returned row ``got`` is the row ``sent`` (name and coordinates)."""
+    if not isinstance(got, Mapping) or got.get("name") != sent["name"]:
+        return False
+    for key in ("latitude", "longitude"):
+        value = got.get(key)
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            return False
+        if abs(float(value) - float(sent[key])) > COORD_TOLERANCE:
+            return False
+    cafe_id = got.get("id")
+    return isinstance(cafe_id, int) and not isinstance(cafe_id, bool)
 
 
 def _insert_new_cafes(
@@ -123,18 +176,17 @@ def _insert_new_cafes(
         if result is None:
             continue
         returned = list(getattr(result, "data", None) or [])
-        if len(returned) != len(batch):
+        if len(returned) != len(batch) or not all(
+            _same_cafe(sent, got) for sent, got in zip(rows, returned, strict=True)
+        ):
+            # Inserted, but the ids cannot be trusted: leave them unlinked; the next
+            # run matches the new cafes as existing ones and links them.
             writer.failed += 1
             writer.errors.append("cafes: UnexpectedInsertResponse")
             continue
         for cafe, row in zip(batch, returned, strict=True):
-            cafe_id = row.get("id") if isinstance(row, Mapping) else None
-            if isinstance(cafe_id, bool) or not isinstance(cafe_id, int):
-                writer.failed += 1
-                writer.errors.append("cafes: UnexpectedInsertResponse")
-                continue
             created += 1
-            links.extend(_source_payload(s, cafe_id, now) for s in cafe.sources)
+            links.extend(_source_payload(s, int(row["id"]), now) for s in cafe.sources)
     return created, links
 
 
@@ -164,7 +216,10 @@ def _insert_reviews(client: Any, writer: _Writer, reviews: Sequence[Review]) -> 
         result = writer.run(
             "cafe_match_reviews",
             client.table("cafe_match_reviews").upsert(
-                rows, on_conflict=REVIEWS_CONFLICT, ignore_duplicates=True
+                rows,
+                on_conflict=REVIEWS_CONFLICT,
+                ignore_duplicates=True,
+                returning=ReturnMethod.minimal,
             ),
         )
         if result is not None:
@@ -184,7 +239,7 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
         client, writer, [_source_payload(r, r.cafe_id, now) for r in plan.source_rows]
     )
     created, links = _insert_new_cafes(client, writer, plan.new_cafes, now)
-    sources += _upsert_sources(client, writer, links)
+    sources += _upsert_sources(client, writer, links, ignore_duplicates=True)
     fills = _fill_cafes(client, writer, plan, now)
     reviews = _insert_reviews(client, writer, plan.reviews)
     return {
@@ -196,4 +251,16 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
     }
 
 
-__all__ = ["BATCH_SIZE", "apply_plan"]
+def queue_missing_reviews(
+    client: Any, keys: Sequence[tuple[str, str]], errors: list[str] | None = None
+) -> int:
+    """Write a pending null-candidate review per ``(source, source_id)``; return how many
+    were sent in batches that succeeded (existing reviews are left alone)."""
+    reviews = [
+        Review(source, source_id, None, 0.0, {"rule": HEAL_RULE})
+        for source, source_id in sorted(set(keys))
+    ]
+    return _insert_reviews(client, _Writer(errors), reviews)
+
+
+__all__ = ["BATCH_SIZE", "HEAL_RULE", "apply_plan", "queue_missing_reviews"]
