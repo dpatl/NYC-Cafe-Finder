@@ -31,6 +31,11 @@ layers stop it from replacing the richer row:
   ``raw_meta``; ``should_replace`` also counts a ``Transcript:`` section in a stored
   body that has no ``has_transcript`` key.
 
+Allowed downgrades (task 54). A refetch can be right to carry less: comments their
+authors deleted or mods removed, or a wrong transcript. ``render_documents_sql(rows,
+guard_downgrades=False)`` renders those rows with the content-hash guard only; prepare
+uses it for the urls named in ``--allow-downgrade-urls``, in statements of their own.
+
 No "materially shorter body" rule: body length moves for legitimate reasons (an
 edited caption, privacy scrubbing, a thread whose kept comments were replaced by
 better-scored ones), so any threshold would either refuse real updates or let real
@@ -85,6 +90,9 @@ DOWNGRADE_GUARD = (
     "(documents.raw_meta->'has_transcript') is not distinct from 'true'::jsonb"
     " and (excluded.raw_meta->'has_transcript') is distinct from 'true'::jsonb)"
 )
+# Task 54: the unguarded variant keeps the content-hash guard only, for urls an
+# operator explicitly allows to downgrade (``prepare --allow-downgrade-urls``).
+_UNGUARDED_TAIL = _TAIL + ";\n"
 _TAIL += f"\n  and {DOWNGRADE_GUARD};\n"
 _OVERHEAD = len(_HEAD.encode("utf-8")) + len(_TAIL.encode("utf-8"))
 
@@ -102,8 +110,8 @@ def _values(row: DocumentRow) -> str:
     )
 
 
-def _statement(parts: Sequence[str]) -> str:
-    return _HEAD + ",\n".join(parts) + _TAIL
+def _statement(parts: Sequence[str], tail: str = _TAIL) -> str:
+    return _HEAD + ",\n".join(parts) + tail
 
 
 _TRANSCRIPT_SECTION = re.compile(r"(?:^|\n)Transcript:\n")
@@ -152,8 +160,16 @@ def split_empty_bodies(rows: Sequence[DocumentRow]) -> tuple[list[DocumentRow], 
     return kept, len(rows) - len(kept)
 
 
-def render_documents_sql(rows: Sequence[DocumentRow], batch_size: int = 50) -> list[str]:
-    """``rows`` as upsert statements, in input order (see the module docstring)."""
+def render_documents_sql(
+    rows: Sequence[DocumentRow], batch_size: int = 50, *, guard_downgrades: bool = True
+) -> list[str]:
+    """``rows`` as upsert statements, in input order (see the module docstring).
+
+    ``guard_downgrades=False`` renders the unguarded variant: the update keeps the
+    content-hash guard but not ``DOWNGRADE_GUARD``. Only for urls an operator has
+    listed in ``prepare --allow-downgrade-urls``; never mix them with other urls.
+    """
+    tail = _TAIL if guard_downgrades else _UNGUARDED_TAIL
     if batch_size < 1:
         raise ValueError("batch_size must be at least 1")
     seen: set[str] = set()
@@ -172,10 +188,10 @@ def render_documents_sql(rows: Sequence[DocumentRow], batch_size: int = 50) -> l
         if n + _OVERHEAD >= MAX_STATEMENT_BYTES:
             raise ValueError(f"document too large for one statement: {row.url}")
         if batch and (len(batch) >= batch_size or size + n + _OVERHEAD >= MAX_STATEMENT_BYTES):
-            statements.append(_statement(batch))
+            statements.append(_statement(batch, tail))
             batch, size = [], 0
         batch.append(part)
         size += n
     if batch:
-        statements.append(_statement(batch))
+        statements.append(_statement(batch, tail))
     return statements
