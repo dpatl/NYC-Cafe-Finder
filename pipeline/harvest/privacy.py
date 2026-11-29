@@ -12,7 +12,8 @@ Policy (task 32, final privacy round):
 - Known names are replaced as whole words. Bare words that are also criteria or
   common words (``STOPWORDS``: coffee, wifi, may, great, ...) are skipped, unless the
   name is clearly a handle (contains a digit, an underscore or an internal capital).
-  Full multi-word names are always replaced.
+  Multi-word full names are always replaced in any case; one-word names only when
+  they look like handles (otherwise they are treated as name parts).
 - Full names whose every word is a stopword ("Matcha", "Coffee Lover", "Laptop Cafes
   NYC") are not scrubbed at all, so they cannot erase cafe evidence. Accent-stripped
   forms (``Jose`` for ``José``) and spaced forms of handles (``Espresso Ed`` for
@@ -68,6 +69,11 @@ _PROFILE_SUB_URL = re.compile(
     r"(?:https?://)?(?:[\w-]+\.)*reddit\.com/r/u_[\w-]+(?:/[^\s)\]]*)?", re.IGNORECASE
 )
 _PROFILE_SUB = re.compile(r"(?<![\w/])/?r/u_[\w-]+(?:/[^\s)\]]*)?", re.IGNORECASE)
+_MESSAGE_COMPOSE = re.compile(
+    r"(?:(?:https?://)?(?:[\w-]+\.)*reddit\.com)?/message/compose/?\?(?:[^\s)\]]*&)?"
+    r"to=(?:/?u(?:/|%2f))?[\w-]+[^\s)\]]*",
+    re.IGNORECASE,
+)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 _HANDLE = re.compile(r"(?<![\w.@])@([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)")
 _GREETING = r"(?:thanks|thank you|thx|hi|hey|hello|dear|cheers)"
@@ -145,6 +151,7 @@ def all_stopwords(name: str) -> bool:
 def scrub_reddit_refs(text: str) -> str:
     """Reddit profile links and urls, ``r/u_<name>`` profile subreddits and ``u/<name>``
     mentions replaced with ``u/[user]``."""
+    text = _MESSAGE_COMPOSE.sub(USER, text)
     text = _REDDIT_PROFILE_LINK.sub(USER, text)
     text = _PROFILE_SUB_URL.sub(USER, text)
     text = _PROFILE_SUB.sub(USER, text)
@@ -184,52 +191,83 @@ class UsernameScrubber:
         return text if self._words is None else self._words.sub(self._placeholder, text)
 
 
+ANONYMOUS_NAMES = frozenset(
+    {
+        "a google user", "google user", "anonymous", "anonymous user", "anon",
+        "a tripadvisor user", "deleted user", "unknown", "unknown user", "guest",
+    }
+)  # fmt: skip
+
+
 def _clean_name(name: str) -> str:
-    # "Hannah B · Local Guide": the badge after the dot is not part of the name.
-    return normalize(name.split("·", 1)[0]).strip()
+    """NFKC, apostrophes folded, the "· Local Guide" badge dropped; ``""`` if anonymous."""
+    cleaned = normalize(name.split("\u00b7", 1)[0], "NFKC").strip()
+    return "" if cleaned.lower() in ANONYMOUS_NAMES else cleaned
+
+
+def _name_words(name: str) -> list[str]:
+    return [w for w in _PART_SPLIT.split(name) if w.strip("'")]
+
+
+def _protected(words: Iterable[str]) -> set[str]:
+    """Lowercased words (and accent-stripped forms) that must never be scrubbed."""
+    out: set[str] = set()
+    for phrase in words:
+        for w in _name_words(normalize(phrase, "NFKC")):
+            out |= {v.lower() for v in with_accent_variants([w.strip("'")])}
+    return out
 
 
 class PersonNameScrubber:
     """Real names (reviewers, display names) replaced with ``[name]``.
 
-    Full names match in any case. With ``parts``, each name part of at least
-    ``MIN_PART_CHARS`` characters that is not a stopword also matches as written in
-    Title case and UPPER case, and in any case right after a greeting.
+    Multi-word full names, and one-word names that look like handles, match in any
+    case. A one-word ordinary name ("Sunny", "Will") is treated like a name part, so
+    "sunny window" and "will come back" survive. With ``parts``, each name part of at
+    least ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when
+    that carries case), in Title case and UPPER case, and in any case right after a
+    greeting. Without ``parts``, one-word ordinary names match as written and in UPPER
+    case only. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
+    and anonymous placeholders ("A Google User") are not names.
     """
 
-    def __init__(self, names: Sequence[str], parts: bool = True) -> None:
-        full = [
-            n
-            for n in (_clean_name(x) for x in names)
-            if len(n) >= MIN_PART_CHARS and not all_stopwords(n)
-        ]
+    def __init__(
+        self, names: Sequence[str], parts: bool = True, protect: Iterable[str] = ()
+    ) -> None:
+        keep = _protected(protect)
+        cleaned = [n for n in (_clean_name(x) for x in names) if len(n) >= MIN_PART_CHARS]
+        cleaned = [n for n in cleaned if not all_stopwords(n)]
+        full = [n for n in cleaned if len(_name_words(n)) > 1 or looks_like_handle(n)]
+        single = [n for n in cleaned if n not in full and n.strip("'").lower() not in keep]
         self._full = words_pattern(with_accent_variants(full), re.IGNORECASE)
         self._parts: re.Pattern[str] | None = None
         self._greeted: re.Pattern[str] | None = None
-        if parts:
-            pieces: set[str] = set()
-            for n in full:
-                for raw in _PART_SPLIT.split(n):
-                    for p in {raw, *raw.split("'")}:
-                        p = p.strip("'")
-                        if len(p) >= MIN_PART_CHARS and not is_stopword(p):
-                            pieces.add(p)
-            pieces = with_accent_variants(pieces)
-            forms = {
-                f
-                for p in pieces
-                for f in (p[:1].upper() + p[1:], p[:1].upper() + p[1:].lower(), p.upper())
-            }
-            # As written, when that carries case information (deShawn, McDonald).
-            forms |= {p for p in pieces if not p.islower()}
-            self._parts = words_pattern(forms)
-            if pieces:
-                alternation = "|".join(
-                    re.escape(p) for p in sorted(pieces, key=lambda w: (-len(w), w))
-                )
-                self._greeted = re.compile(
-                    rf"(?<!\w)({_GREETING},?\s+)(?:{alternation})(?!\w)", re.IGNORECASE
-                )
+        if not parts:
+            self._parts = words_pattern(
+                {f for n in with_accent_variants(single) for f in (n, n.upper())}
+            )
+            return
+        pieces: set[str] = set()
+        for n in cleaned:
+            for raw in _name_words(n):
+                for p in {raw, *raw.split("'")}:
+                    p = p.strip("'")
+                    if len(p) >= MIN_PART_CHARS and not is_stopword(p):
+                        pieces.add(p)
+        pieces = {p for p in with_accent_variants(pieces) if p.lower() not in keep}
+        forms = {
+            f
+            for p in pieces
+            for f in (p[:1].upper() + p[1:], p[:1].upper() + p[1:].lower(), p.upper())
+        }
+        # As written, when that carries case information (deShawn, McDonald).
+        forms |= {p for p in pieces if not p.islower()}
+        self._parts = words_pattern(forms)
+        if pieces:
+            alternation = "|".join(re.escape(p) for p in sorted(pieces, key=lambda w: (-len(w), w)))
+            self._greeted = re.compile(
+                rf"(?<!\w)({_GREETING},?\s+)(?:{alternation})(?!\w)", re.IGNORECASE
+            )
 
     def __call__(self, text: str) -> str:
         text = normalize(text)
@@ -248,8 +286,8 @@ class SocialScrubber:
     Text is NFKC-normalised first (a fullwidth ``＠handle`` is a handle). The creator's
     own ``@handle`` is kept; every other ``@handle`` becomes
     ``@[user]``, other known handles (tagged users) written bare become ``[user]``,
-    and known display names (the creator's and tagged users') become ``[name]`` as
-    full names in any case.
+    and known display names (the creator's and tagged users') become ``[name]``:
+    multi-word names in any case, one-word names as written and in UPPER case.
     """
 
     def __init__(

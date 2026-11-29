@@ -278,7 +278,74 @@ def _tiktok_fullwidth() -> DocumentRow:
     return from_tiktok(item, "taggedone and taggedtwo came along", {})
 
 
+def _reviews_one_word_names() -> DocumentRow:
+    batch = [
+        _rv("Sunny", "Sunny window seat, quiet, will come back; sunny corner, wifi and outlets."),
+        _rv(
+            "Will",
+            "art on the walls, laptop friendly, coffee and matcha",
+            "Thanks Will! WILL rocks",
+        ),
+        _rv("Art", "art lovers welcome, quiet", "hi art, see you"),
+        _rv("Joe", "Joe Coffee is my laptop spot", "Thanks!"),
+        _rv("A Google User", "a google user would say: user friendly wifi"),
+        _rv("SunnyD_88", "sunnyd_88 says hi"),
+    ]
+    place = {**_PLACE, "name": "Joe Coffee"}
+    return from_reviews(place, batch, 1236, fetched_at_ms=1764000000000)
+
+
+def _tiktok_one_word_nickname() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000004",
+        "author": {"unique_id": "sunnyspots", "nickname": "Sunny"},
+        "desc": "sunny corner with outlets, wifi, laptop, coffee, matcha. Sunny here! SUNNY out",
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
+def _reddit_message_compose() -> DocumentRow:
+    post = {
+        "id": "p4",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "DM me: https://www.reddit.com/message/compose/?to=dmmefan or "
+        "[here](https://old.reddit.com/message/compose?to=/u/othermsgfan&subject=hi)",
+        "author": "asker_two",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [])
+
+
 CASES = [
+    Case(
+        "reviews one-word names, place name, anonymous",
+        _reviews_one_word_names,
+        ("Thanks Will", "WILL rocks", "hi art", "Sunny window", "SunnyD_88", "sunnyd_88"),
+        (
+            *EVIDENCE,
+            "will come back",
+            "sunny corner",
+            "art on the walls",
+            "art lovers",
+            "Joe Coffee is my laptop spot",
+            "a google user would say",
+            "user friendly",
+        ),
+    ),
+    Case(
+        "tiktok one-word nickname",
+        _tiktok_one_word_nickname,
+        ("Sunny here", "SUNNY out"),
+        (*EVIDENCE, "sunny corner with outlets"),
+    ),
+    Case(
+        "reddit message compose links",
+        _reddit_message_compose,
+        ("dmmefan", "othermsgfan", "compose"),
+    ),
     Case("reddit thread", _reddit_thread, REDDIT_SECRETS),
     Case(
         "reddit profile subreddits and removed comments",

@@ -6,7 +6,9 @@ photos and profile urls are never stored. Every review and response text is scru
 with ``pipeline.harvest.privacy.PersonNameScrubber`` built from every reviewer name in
 the batch (full names in any case; name parts as written in Title and UPPER case,
 and after a greeting; stoplisted words such as Coffee or May skipped), ``@handles``
-become ``@[user]`` and Google Maps contributor links become ``[profile]``.
+become ``@[user]`` and Google Maps contributor links become ``[profile]``. Words of
+the place's own name are never scrubbed (a reviewer "Joe" cannot erase "Joe
+Coffee"), and anonymous placeholders ("A Google User") are not treated as names.
 
 The url is ``<maps_url>#reviews-<YYYY-MM>``: one document per cafe per fetch month,
 taken from ``fetched_at_ms`` when given (the response's ``observed_at_ms``), else
@@ -43,8 +45,8 @@ def _date(ms: object) -> datetime | None:
 class _Scrubber:
     """Scrubs every review and response text of one batch."""
 
-    def __init__(self, names: Sequence[str]) -> None:
-        self._names = PersonNameScrubber(names)
+    def __init__(self, names: Sequence[str], place_name: str) -> None:
+        self._names = PersonNameScrubber(names, protect=[place_name])
 
     def __call__(self, text: str) -> str:
         text = _PROFILE.sub("[profile]", scrub_emails(normalize(text)))
@@ -71,7 +73,7 @@ def from_reviews(
     entries: list[str] = []
     review_ids: list[str] = []
     dates: list[datetime] = []
-    scrub = _Scrubber([_str(r.get("author_name")) for r in reviews])
+    scrub = _Scrubber([_str(r.get("author_name")) for r in reviews], _str(place.get("name")))
     for review in reviews:
         text = scrub(_str(review.get("text")))
         if not text:
