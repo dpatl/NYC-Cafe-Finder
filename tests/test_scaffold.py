@@ -158,11 +158,12 @@ def test_criteria_1_pyproject_metadata() -> None:
     project = _load_pyproject()["project"]
     assert project["name"] == "nyc-cafe-finder-pipeline"
     assert project["requires-python"] == ">=3.12,<3.13"
-    # Task 2 adds `supabase`; task 13 declares `postgrest`; task 25 adds `rapidfuzz`.
+    # Task 2 adds `supabase`; task 13 declares `postgrest`; task 25 adds `rapidfuzz`;
+    # task 28 adds `duckdb`.
     # No others are expected yet.
     deps = project.get("dependencies", [])
     names = {re.split(r"[\s<>=!~;\[]", str(req), maxsplit=1)[0].lower() for req in deps}
-    allowed = {"supabase", "postgrest", "rapidfuzz"}
+    allowed = {"supabase", "postgrest", "rapidfuzz", "duckdb"}
     assert names <= allowed, f"unexpected runtime dependencies: {sorted(names)}"
 
 
