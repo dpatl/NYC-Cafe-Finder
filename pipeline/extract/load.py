@@ -16,6 +16,13 @@ ending in ``n't`` is among the ``NEGATION_WINDOW_WORDS`` words before an attribu
 evidence in the body, the mention is kept but ``needs_review`` is set and
 ``match_reasons["negation_nearby"]`` lists the attributes.
 
+Weak venue lines (task 57): a venue-only row (``attributes == {}``) gets
+``needs_review`` when its line is little more than the name (fewer than
+``VENUE_LINE_MIN_WORDS`` word tokens left once the name is removed) or when its
+``sentiment`` is ``"positive"`` while the line holds a negation word, since the
+sentiment then rests on no quote. ``match_reasons["weak_venue_line"]`` lists
+``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
+
 ``render_mentions_sql`` returns statements to run in order, each safe to re-run:
 
 1. ``insert into cafe_mentions (...) values ... on conflict (document_id,
@@ -28,7 +35,7 @@ evidence in the body, the mention is kept but ``needs_review`` is set and
    ``legacy_link`` (task 35) first, then the fresh candidates, leaving out a fresh
    entry for a cafe_id a kept ``legacy_link`` entry already names.
 2. ``update documents set processed_at = now() where id in (...)`` (``documents`` has
-   no ``updated_at`` column).
+   no ``updated_at`` column), leaving out ``unprocessed_document_ids``.
 
 Literals come from ``pipeline.places.sql``; rows are ordered by
 ``(document_id, mention_key)`` so the output is byte-identical for the same input.
@@ -47,6 +54,7 @@ from pipeline.extract.mentions import (
     evidence_spans,
     mention_key,
     normalize_for_evidence,
+    words_besides_name,
 )
 from pipeline.matching.cafe_match import ExistingCafe
 from pipeline.matching.mention_match import build_index, match_mention
@@ -63,6 +71,8 @@ NEGATION_WORDS: frozenset[str] = frozenset(
     {"no", "not", "never", "without", "zero", "isn't", "doesn't", "don't", "can't", "won't"}
 )
 NEGATION_REASON = "negation_nearby"
+VENUE_LINE_MIN_WORDS = 3
+WEAK_VENUE_LINE_REASON = "weak_venue_line"
 ROWS_PER_STATEMENT = 200
 
 COLUMNS: tuple[str, ...] = (
@@ -133,6 +143,17 @@ def negated(body: str, evidence: str) -> bool:
     return False
 
 
+def weak_venue_line(line: str, cafe_name: str, sentiment: str) -> list[str]:
+    """Why a venue-only ``line`` needs review: ``name_only``, ``negated_positive``, or none."""
+    weak: list[str] = []
+    if words_besides_name(line, cafe_name) < VENUE_LINE_MIN_WORDS:
+        weak.append("name_only")
+    words = _WORDS.findall(normalize_for_evidence(line).casefold())
+    if sentiment == "positive" and any(_is_negation(w) for w in words):
+        weak.append("negated_positive")
+    return weak
+
+
 def build_mention_rows(
     report: ValidationReport,
     documents: Mapping[str, tuple[int, str]],
@@ -167,6 +188,12 @@ def build_mention_rows(
             reasons[NEGATION_REASON] = negations
             needs_review = True
         first = next(iter(attributes.values()), None)
+        venue_line = venue_lines.get((document_id, key))
+        if first is None and venue_line is not None:
+            weak = weak_venue_line(venue_line, mention.cafe_name, mention.sentiment)
+            if weak:
+                reasons[WEAK_VENUE_LINE_REASON] = weak
+                needs_review = True
         rows.append(
             MentionRow(
                 document_id=document_id,
@@ -175,9 +202,7 @@ def build_mention_rows(
                 location_hint=mention.location_hint,
                 attributes=attributes,
                 sentiment=mention.sentiment,
-                evidence=(
-                    venue_lines.get((document_id, key)) if first is None else first["evidence"]
-                ),
+                evidence=venue_line if first is None else first["evidence"],
                 extractor_version=report.extractor_version,
                 mention_key=key,
                 match_score=float(result.score),
@@ -247,6 +272,7 @@ def render_mentions_sql(
     rows: Sequence[MentionRow],
     processed_document_ids: Iterable[int] = (),
     rows_per_statement: int = ROWS_PER_STATEMENT,
+    unprocessed_document_ids: Iterable[int] = (),
 ) -> list[str]:
     """Statements upserting ``rows`` and marking their documents processed.
 
@@ -256,10 +282,16 @@ def render_mentions_sql(
     ``processed_document_ids`` adds documents that have no row, such as one that
     named no cafe, to the ``processed_at`` update. Do not pass a document whose
     mentions were all dropped: it should be read again once the extraction is fixed.
+    ``unprocessed_document_ids`` are left out of the update even when they have rows,
+    such as a document whose attributes all failed but whose venue lines passed
+    (task 57): its rows are upserted and it is read again.
     """
     ordered = sorted(rows, key=lambda r: (r.document_id, r.mention_key))
     statements = _pack([_values(r) for r in ordered], rows_per_statement)
-    ids = sorted({r.document_id for r in rows} | set(processed_document_ids))
+    ids = sorted(
+        ({r.document_id for r in rows} | set(processed_document_ids))
+        - set(unprocessed_document_ids)
+    )
     if ids:
         id_list = ", ".join(int_literal(i) for i in ids)
         statements.append(f"update documents set processed_at = now() where id in ({id_list});")

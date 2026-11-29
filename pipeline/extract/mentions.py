@@ -78,9 +78,11 @@ Rules:
   substring of the body (else ``evidence_not_in_body``); when another mention key
   of the document quotes it too and it does not contain this mention's name, it is
   ``shared_evidence``; it must contain (in the body, matched like the nearest-name
-  rule) the mention's own name, else ``evidence_not_near_cafe``, so a hook or
-  headline is never a venue line, not even for the first pin; and it must pass
-  the nearest-name rule. A failing line is one error with ``attribute`` ``None``
+  rule but case-sensitively, task 57: "my kettle broke" is not a line for cafe
+  "Kettle"; accents and punctuation are still folded) the mention's own name, else
+  ``evidence_not_near_cafe``, so a hook or headline is never a venue line unless it
+  names the venue, not even for the first pin; and it must pass the nearest-name
+  rule. A failing line is one error with ``attribute`` ``None``
   and the mention is dropped. Venue lines that pass the verbatim check count as
   quotes for the shared-evidence rule.
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
@@ -166,6 +168,10 @@ EVIDENCE_NOT_NEAR_CAFE = "evidence_not_near_cafe"
 DUPLICATE_DOCUMENT_URL = "duplicate_document_url"
 SHARED_EVIDENCE = "shared_evidence"
 INVALID_SCOPE = "invalid_scope"
+# Reasons a venue-only mention's top-level ``evidence`` can fail with (attribute None).
+VENUE_LINE_REASONS: frozenset[str] = frozenset(
+    {EVIDENCE_LENGTH, EVIDENCE_NOT_IN_BODY, SHARED_EVIDENCE, EVIDENCE_NOT_NEAR_CAFE}
+)
 
 # Per-attribute scope: a claim about this venue, or one claim about a whole list.
 SCOPE_VENUE = "venue"
@@ -229,6 +235,11 @@ class ValidationError:
     attribute: str | None
     reason: str
     detail: str = ""
+
+    @property
+    def is_venue_line_error(self) -> bool:
+        """True when the error is about a mention's top-level ``evidence`` (venue line)."""
+        return self.attribute is None and self.reason in VENUE_LINE_REASONS
 
 
 @dataclass(frozen=True)
@@ -486,12 +497,15 @@ def _inconsistencies(kept: Mapping[str, AttributeEntry]) -> list[tuple[str, str]
     return found
 
 
-def _fold_with_positions(text: str) -> tuple[str, list[int]]:
-    """``text`` folded like ``_fold_name`` but not collapsed, with each char's source index."""
+def _fold_with_positions(text: str, keep_case: bool = False) -> tuple[str, list[int]]:
+    """``text`` folded like ``_fold_name`` but not collapsed, with each char's source index.
+
+    With ``keep_case`` letters keep their case (accents and punctuation still fold).
+    """
     chars: list[str] = []
     positions: list[int] = []
     for i, ch in enumerate(text):
-        decomposed = unicodedata.normalize("NFKD", ch.casefold())
+        decomposed = unicodedata.normalize("NFKD", ch if keep_case else ch.casefold())
         for c in decomposed:
             if unicodedata.combining(c):
                 continue
@@ -500,16 +514,30 @@ def _fold_with_positions(text: str) -> tuple[str, list[int]]:
     return "".join(chars), positions
 
 
-def _name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
-    """``(start, end)`` in ``body`` of every word-bounded occurrence of the folded name."""
-    tokens = _fold_name(cafe_name).split()
+def _name_spans(body: str, cafe_name: str, keep_case: bool = False) -> list[tuple[int, int]]:
+    """``(start, end)`` in ``body`` of every word-bounded occurrence of the folded name.
+
+    With ``keep_case`` the name must appear with its own letter case (task 57).
+    """
+    tokens = _fold_with_positions(cafe_name, keep_case)[0].split()
     if not tokens:
         return []
-    folded, positions = _fold_with_positions(body)
+    folded, positions = _fold_with_positions(body, keep_case)
     pattern = r"(?<!\w)" + r"\s+".join(re.escape(t) for t in tokens) + r"(?!\w)"
     return [
         (positions[m.start()], positions[m.end() - 1] + 1) for m in re.finditer(pattern, folded)
     ]
+
+
+def words_besides_name(line: str, cafe_name: str) -> int:
+    """Number of ``\\w+`` runs left in ``line`` once every occurrence of the name is removed."""
+    kept: list[str] = []
+    last = 0
+    for start, end in _name_spans(line, cafe_name):
+        kept.append(line[last:start])
+        last = end
+    kept.append(line[last:])
+    return len(re.findall(r"\w+", " ".join(kept)))
 
 
 def evidence_spans(body: str, evidence: str) -> list[tuple[int, int]]:
@@ -648,7 +676,8 @@ def _venue_line_failure(
     if problem is not None:
         return problem
     own = _fold_name(cafe_name)
-    names_itself = _contains_name(body, line, ctx.all_names.get(own, []))
+    # Case-sensitive (task 57): a lower-case common word is not the venue's name.
+    names_itself = _contains_name(body, line, _name_spans(body, cafe_name, keep_case=True))
     sharers = ctx.evidence_keys.get(normalize_for_evidence(line), set())
     if sharers - {key} and not names_itself:
         return SHARED_EVIDENCE, (
