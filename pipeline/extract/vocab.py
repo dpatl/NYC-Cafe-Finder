@@ -1,18 +1,25 @@
-"""The fixed cafe attribute vocabulary (``VOCAB_VERSION`` ``v1``).
+"""The versioned cafe attribute vocabulary.
 
-Every attribute the agent may extract from a document is listed in
-``ATTRIBUTES``. Anything not listed here is rejected by
-``pipeline.extract.mentions.validate``. Changing a name, kind or allowed value
-means bumping ``VOCAB_VERSION``.
+``VOCABULARIES`` maps each version to its attributes. ``VOCAB_VERSION`` is the
+version new mentions files declare, and ``ATTRIBUTES`` is its vocabulary.
+``pipeline.extract.mentions.validate`` checks each file against the version it
+declares and rejects any attribute not listed there.
+
+Published versions are frozen: changing a name, kind or allowed value means
+adding a new version. ``v1`` is task 31's vocabulary. ``v2`` (task 52) is a
+superset of ``v1``: it adds ``outlets = "some"``, ``wifi = "weekdays_only"`` and
+``"booths"`` in ``seating_types``, so every stored ``v1`` attribute is also a
+valid ``v2`` attribute.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
-VOCAB_VERSION = "v1"
+VOCAB_VERSION = "v2"
+"""The version new mentions files declare."""
 
 
 class Kind(StrEnum):
@@ -54,7 +61,7 @@ def _enum(name: str, values: tuple[str, ...], description: str) -> AttributeSpec
     return AttributeSpec(name, Kind.ENUM, description, values=values)
 
 
-_SPECS: tuple[AttributeSpec, ...] = (
+_V1_SPECS: tuple[AttributeSpec, ...] = (
     _enum("laptop_friendly", ("yes", "limited", "no"), "Whether working on a laptop is welcome."),
     _enum(
         "laptop_policy",
@@ -130,5 +137,35 @@ _SPECS: tuple[AttributeSpec, ...] = (
     _enum("bathroom", ("yes", "no", "customers_only"), "Whether there is a bathroom to use."),
 )
 
-ATTRIBUTES: Mapping[str, AttributeSpec] = {spec.name: spec for spec in _SPECS}
-"""Every attribute in the vocabulary, by name."""
+_V1: Mapping[str, AttributeSpec] = {spec.name: spec for spec in _V1_SPECS}
+
+
+def _extend(base: AttributeSpec, values: tuple[str, ...], description: str) -> AttributeSpec:
+    return replace(base, values=base.values + values, description=description)
+
+
+_V2: Mapping[str, AttributeSpec] = {
+    **_V1,
+    "outlets": _extend(
+        _V1["outlets"],
+        ("some",),
+        'How many power outlets customers can use; "some" when outlets are'
+        " mentioned but not how many.",
+    ),
+    "wifi": _extend(
+        _V1["wifi"],
+        ("weekdays_only",),
+        'Wifi availability and quality; "weekdays_only" when it is offered on'
+        " weekdays but not weekends.",
+    ),
+    "seating_types": replace(
+        _extend(_V1["seating_types"], ("booths",), "Kinds of seating available."),
+        max_items=6,
+    ),
+}
+
+VOCABULARIES: Mapping[str, Mapping[str, AttributeSpec]] = {"v1": _V1, "v2": _V2}
+"""Every published vocabulary, by version."""
+
+ATTRIBUTES: Mapping[str, AttributeSpec] = VOCABULARIES[VOCAB_VERSION]
+"""Every attribute in the current vocabulary, by name."""
