@@ -259,8 +259,10 @@ def listicle_doc() -> dict[str, object]:
                 "Abraco",
                 {
                     "outlets": attr("few", "a few outlets along the wall"),
-                    # Quoted from the Devoción paragraph, far from any "Abraço".
-                    "wifi": attr("good", "great wifi throughout the space"),
+                    # Quoted from the Devoción paragraph, far from any "Abraço". Not the
+                    # exact quote Devoción uses, so the task 51 shared-evidence rule
+                    # leaves Devoción's wifi alone and this stays a proximity case.
+                    "wifi": attr("good", "and great wifi throughout the space"),
                 },
             ),
             mention_entry(
