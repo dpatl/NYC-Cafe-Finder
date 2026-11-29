@@ -84,8 +84,15 @@ def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> Non
     assert "📍 Masala Mutt" in row.body and "Masala Mutt rocks" in row.body
     desc = "wifi, thanks @Maison Pebble"
     item = _tiktok(desc, "@Maison Pebble", "maisonpebble")
+    # Task 64 supersedes this half: a tag whose display name is a known cafe of two or
+    # more words is kept whole (tests/test_task64_business_handles.py); without the
+    # cafe in keep_names it is still dropped whole after "@".
     kept = from_tiktok(item, "Maison Pebble rocks", {}, keep_names=["Maison Pebble"])
-    assert "Maison Pebble rocks" in kept.body and "thanks @[user]" in kept.body
+    assert "Maison Pebble rocks" in kept.body and "thanks @Maison Pebble" in kept.body
+    assert "[user]" not in kept.body
+    plain = from_tiktok(item, "Maison Pebble rocks", {})
+    assert "Maison Pebble rocks" in plain.body and "thanks @[user]" in plain.body
+    assert "@Maison" not in plain.body
 
 
 def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
@@ -113,10 +120,12 @@ def test_task45_review_instagram_tagged_venue_scrubbed_like_a_person() -> None:
         "usertags": {"in": [{"user": {"username": "masalamutt", "full_name": "Masala Mutt"}}]},
         "taken_at": 1764000000,
     }
-    # Round 6: tagged names are scrubbed as on main, even when they are known cafes.
+    # Task 64 supersedes round 6: a tagged account whose full name is a known cafe of
+    # two or more words is kept (tests/test_task64_business_handles.py). Without the
+    # cafe in keep_names it is still scrubbed like a person.
     row = from_instagram(item, {}, transcript="Masala Mutt has outlets", keep_names=["Masala Mutt"])
-    assert "Masala" not in row.body and "Mutt" not in row.body
-    assert "thanks @[user]" in row.body
+    assert "📍 Masala Mutt" in row.body and "Masala Mutt has outlets" in row.body
+    assert "[name]" not in row.body
     plain = from_instagram(item, {}, transcript="Masala Mutt has outlets")
     assert "Masala" not in plain.body and "Mutt" not in plain.body
 
@@ -164,8 +173,12 @@ def test_task45_review_keep_names_never_exempt_tagged_names() -> None:
         keep_names=["Joe Coffee"],
     )  # fmt: skip
     assert "Rivera" not in body and "Joe" not in body
+    # Task 64 supersedes round 6 here: a tagged account whose whole full name is a
+    # known two-word cafe is a business and is kept; without the cafe it is scrubbed.
     body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets",
                       keep_names=["Ralph's Coffee"])  # fmt: skip
+    assert "📍 Ralph's Coffee" in body and "[name]" not in body
+    body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets")
     assert "Ralph" not in body
 
 
