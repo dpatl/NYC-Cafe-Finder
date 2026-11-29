@@ -9,11 +9,15 @@ user ids or (expiring, signed) CDN urls. Caption, transcript and photo text go
 through ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle``
 is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
 (``text_extra``) written bare become ``[user]`` and the nickname becomes ``[name]``.
+A ``text_extra`` mention with ``start``/``end`` caption offsets names the text the
+tag was rendered as; when that is a display name ("@Sam Rivera") it is scrubbed as a
+tagged name, in the caption and everywhere else.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import TypeGuard
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
 from pipeline.harvest.privacy import SocialScrubber
@@ -36,6 +40,25 @@ def _map(value: object) -> Mapping[str, object]:
 def normalize_handle(handle: str) -> str:
     """Lowercase, without a leading ``@``."""
     return handle.strip().lstrip("@").lower()
+
+
+def _offset(value: object) -> TypeGuard[int]:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
+    """Display names that ``text_extra`` offsets point at (``@Sam Rivera`` -> ``Sam
+    Rivera``), skipping misaligned offsets and the creator's own handle."""
+    names: list[str] = []
+    for tag in tags:
+        start, end = _map(tag).get("start"), _map(tag).get("end")
+        if not (_offset(start) and _offset(end)) or not 0 <= start < end <= len(desc):
+            continue
+        span = desc[start:end]
+        name = span[1:].strip()
+        if span.startswith(("@", "\uff20")) and name and normalize_handle(name) != own:
+            names.append(name)
+    return names
 
 
 def _photo_text(info: Mapping[str, object]) -> list[str]:
@@ -68,17 +91,16 @@ def from_tiktok(
     is_photo = isinstance(info, Mapping) or item.get("aweme_type") == PHOTO_AWEME_TYPE
     kind = "photo" if is_photo else "video"
     author = _map(item.get("author"))
-    tagged = item.get("text_extra")
+    extra_tags = item.get("text_extra")
+    tags: list[object] = extra_tags if isinstance(extra_tags, list) else []
+    desc = item.get("desc")
     scrub = SocialScrubber(
         handle,
         [_str(author.get("nickname"))],
-        [
-            _str(_map(t).get(key))
-            for t in (tagged if isinstance(tagged, list) else [])
-            for key in _TAG_KEYS
-        ],
+        [_str(_map(t).get(key)) for t in tags for key in _TAG_KEYS],
+        tagged_names=_tag_names(desc if isinstance(desc, str) else "", tags, handle),
     )
-    caption = scrub(_str(item.get("desc")))
+    caption = scrub(_str(desc))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []
     transcript = scrub(transcript) if transcript else transcript
     stats = _map(item.get("statistics"))

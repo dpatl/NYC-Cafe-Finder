@@ -494,7 +494,42 @@ def _reddit_bare_encoded_to() -> DocumentRow:
     return from_reddit(post, [])
 
 
+def _tiktok_spaced_mention_of_a_place() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000008",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": "laptop coffee wifi outlets matcha: meet @ Devocion with @ lattelucy_9",
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
+def _instagram_tagged_name_after_tag() -> DocumentRow:
+    item = {
+        "code": "DInvented05",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        # The tag is rendered as the display name; the surname is lowercase.
+        "caption": {"text": "matcha, coffee, wifi, outlets, laptop with @Tess quillon"},
+        "usertags": {"in": [{"user": {"username": "tessq_nyc", "full_name": "Tess Quillon"}}]},
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9})
+
+
 CASES = [
+    Case(
+        "task45 tiktok spaced mention of a place",
+        _tiktok_spaced_mention_of_a_place,
+        ("lattelucy_9",),
+        (*EVIDENCE, "meet @ Devocion"),
+    ),
+    Case(
+        "task45 instagram tagged name surname after the tag",
+        _instagram_tagged_name_after_tag,
+        ("Tess", "quillon", "Quillon", "tessq"),
+    ),
     Case(
         "task45 reddit camelcase and joined username variants",
         _reddit_username_variants,

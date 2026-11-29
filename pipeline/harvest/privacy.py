@@ -364,7 +364,9 @@ class SocialScrubber:
     multi-word names in any case and one-word names as written and in UPPER case;
     tagged users' ``tagged_names`` also by their parts in Title and UPPER case, like
     reviewers ("Sarah Lee" scrubs "Sarah's fave"). Decorated names ("Jess 🌸") match
-    by their words.
+    by their words. A tag rendered as a multi-word display name ("@Sam Rivera") keeps
+    only its first word after ``@``, so every word of a tagged name that directly
+    follows ``@[user]`` is dropped too, in any case ("@[user] rivera" -> "@[user]").
     """
 
     def __init__(
@@ -379,8 +381,29 @@ class SocialScrubber:
         self._own = own
         self._handles = UsernameScrubber(others, placeholder="[user]")
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
-        self._tagged = PersonNameScrubber([n for n in tagged_names if n], parts=True)
+        tagged = [n for n in tagged_names if n]
+        self._tagged = PersonNameScrubber(tagged, parts=True)
+        self._after_tag = _after_tag_pattern(tagged)
 
     def __call__(self, text: str) -> str:
         text = scrub_handles(scrub_emails(normalize(text, "NFKC")), keep=[self._own])
+        if self._after_tag is not None:
+            text = self._after_tag.sub(HANDLE, text)
         return self._tagged(self._names(self._handles(text)))
+
+
+def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
+    """``@[user]`` followed by one or more words of ``names`` (any case), or ``None``."""
+    words = {
+        v
+        for n in names
+        for w in _name_words(_canonical(_clean_name(n)))
+        for v in with_accent_variants([w, w.strip("'")])
+        if len(v) >= MIN_PART_CHARS
+    }
+    if not words:
+        return None
+    alternation = "|".join(re.escape(w) for w in sorted(words, key=lambda w: (-len(w), w)))
+    return re.compile(
+        rf"{re.escape(HANDLE)}(?:[ \t]+(?:{alternation})(?:'s)?(?!\w))+", re.IGNORECASE
+    )
