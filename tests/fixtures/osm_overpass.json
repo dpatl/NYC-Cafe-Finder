@@ -1,0 +1,87 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API (hand-written test fixture; every name, number and url is invented)",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-28T00:00:00Z",
+    "copyright": "Invented fixture for tests. Not downloaded OpenStreetMap data."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 123,
+      "lat": 40.7265,
+      "lon": -73.983,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Tompkins Corner Coffee",
+        "addr:housenumber": "10",
+        "addr:street": "Avenue A",
+        "addr:postcode": "10009",
+        "addr:city": "New York",
+        "phone": "+1 212-555-0123",
+        "website": "https://www.TompkinsCorner.example/",
+        "opening_hours": "Mo-Fr 07:00-19:00; Sa,Su 08:00-18:00",
+        "internet_access": "wlan",
+        "outdoor_seating": "yes",
+        "cuisine": "coffee_shop"
+      }
+    },
+    {
+      "type": "way",
+      "id": 456,
+      "center": {
+        "lat": 40.6452,
+        "lon": -74.0118
+      },
+      "tags": {
+        "shop": "coffee",
+        "name": "Fifth Avenue Beans",
+        "addr:postcode": "11220",
+        "contact:phone": "(718) 555-0142",
+        "contact:website": "http://fifthavenuebeans.example/",
+        "opening_hours": "Mo-Su 07:00-18:00",
+        "outdoor_seating": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 789,
+      "lat": 40.73,
+      "lon": -73.995,
+      "tags": {
+        "amenity": "cafe",
+        "addr:postcode": "10003",
+        "internet_access": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 999,
+      "lat": 40.744,
+      "lon": -74.03,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Hudson Riverside Cafe",
+        "addr:housenumber": "100",
+        "addr:street": "Washington Street",
+        "addr:postcode": "07030",
+        "addr:city": "Hoboken",
+        "website": "https://hudsonriverside.example/"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 321,
+      "center": {
+        "lat": 40.661,
+        "lon": -73.969
+      },
+      "tags": {
+        "type": "multipolygon",
+        "amenity": "cafe",
+        "name": "Prospect Kiosk Cafe",
+        "addr:postcode": "11225"
+      }
+    }
+  ]
+}
