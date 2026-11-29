@@ -13,7 +13,8 @@ candidates recorded, and a mention never creates a cafe.
    least ``CANDIDATE_NAME_SCORE``. A strict token subset ("Prince Tea House" /
    "PRINCE COFFEE HOUSE", "frame" / "A-FRAME") scores at most its ``token_sort_ratio``
    and below ``AUTO_MATCH_NAME_SCORE``, and is never auto-matched or suggested. Names
-   whose digit tokens differ (``numbers_differ``: "Twelve Chairs" / "Two Chairs")
+   that both carry digit tokens and differ in them (``numbers_differ``: "Twelve
+   Chairs" / "Two Chairs")
    have every score capped below ``SUGGEST_NAME_SCORE``: listed, never strong,
    address or street hits, or suggested.
    Candidates are filtered by the hint: within
@@ -53,8 +54,9 @@ candidates recorded, and a mention never creates a cafe.
      of those areas;
    - ``review_address_conflict``: ``address_hint`` has a street key and the
      candidate's differs;
-   - ``review_street_conflict``: a bare street hint names another street than the
-     candidate's (a numbered cross street is no conflict for an avenue cafe);
+   - ``review_street_conflict``: a bare street hint names another street of the same
+     kind as the candidate's (two numbered streets, or two avenues); a numbered street
+     against an avenue may be a cross street, so it is no conflict either way;
    - ``review_borough_mismatch``: the candidate's own borough is not the
      neighbourhood's (a Ridgewood, Queens cafe inside the Bushwick circle);
    - ``review_other_branch``: another branch (a strong name match, or the same fuzzy
@@ -352,11 +354,13 @@ def _rank(c: _Candidate) -> tuple[float, float, float, float, int]:
 
 
 def _street_contradicts(street: str | None, cafe_street: str | None) -> bool:
-    """A bare street hint names another street than the cafe's. A numbered cross street
-    ("125 st") is no contradiction for a cafe on an avenue or other named street."""
+    """A bare street hint names another street of the same kind as the cafe's: two
+    numbered streets, or two avenues or other named streets. A numbered street and an
+    avenue may be cross streets ("125th St" for a cafe on Amsterdam Ave, "8th Ave" for
+    one on W 47th St), so that is no contradiction."""
     if street is None or cafe_street is None or street == cafe_street:
         return False
-    return not (numbered_street(street) is not None and numbered_street(cafe_street) is None)
+    return (numbered_street(street) is None) == (numbered_street(cafe_street) is None)
 
 
 def _scores(name: str, cafe_name: str) -> tuple[float, float, bool]:
