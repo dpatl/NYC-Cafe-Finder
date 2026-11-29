@@ -14,7 +14,7 @@ lists every cafe whose ``token_set_ratio`` reaches ``CANDIDATE_NAME_SCORE``, and
 or generic-name candidates share no token with the mention ("La Bombiniera" /
 "LA BOMBONIERA", "Pause Cafe" / "PULSE COFFEE", "T Shop", "Cafe 57"), so a subset gave
 other candidates, rules or suggestions for 16 of 510 rows in task 63. Each mention that is not
-human-reviewed is matched again with ``pipeline.matching.mention_match.match_mention``,
+protected is matched again with ``pipeline.matching.mention_match.match_mention``,
 exactly as ``pipeline.extract.load.build_mention_rows`` would match it today:
 
 - the matcher input is the stored ``raw_name`` (the mention's ``cafe_name``) and
@@ -26,16 +26,20 @@ exactly as ``pipeline.extract.load.build_mention_rows`` would match it today:
 - ``match_candidates`` keeps the stored ``legacy_link`` entries (task 35) first, then
   the fresh candidates for other cafes, as the loader's upsert does.
 
-A row is human-reviewed when ``match_reasons->>'rule' = 'human'``, the loader's guard;
-such rows are never in the SQL, and the SQL repeats the guard.
+A row is protected when its ``match_reasons->>'rule'`` is in
+``pipeline.extract.load.PROTECTED_RULES``: ``human`` (a human decision, the loader's
+guard) or ``review_document`` (a mention of a review document, whose cafe is the
+document's own, task 38). Protected rows are never in the SQL, and the SQL repeats the
+guard with one ``is distinct from`` line per protected rule.
 
 ``--sql`` receives one ``update`` per ``--rows-per-statement`` changed rows (default
 ``ROWS_PER_STATEMENT``), separated by blank lines. Each sets ``cafe_id``,
 ``match_score``, ``match_reasons``, ``match_candidates``, ``needs_review`` and
-``updated_at`` only where the row is still active, not human-reviewed and some value
+``updated_at`` only where the row is still active, not protected and some value
 differs, so a second run updates 0 rows. Nothing is deleted or inserted.
 
-``--report`` receives counts (considered, skipped as human-reviewed, changed, by field,
+``--report`` receives counts (considered, skipped as human-reviewed, skipped as review
+documents, changed, by field,
 by rule transition ``old -> new``, before/after linked and needs_review) and one entry
 per changed row: id, old and new ``cafe_id``, rule and ``needs_review``, the fields
 that changed, and ``values``: the old (stored, before the update) and new value of each
@@ -75,7 +79,14 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from pipeline.extract.load import LEGACY_LINK_REASON, NEGATION_REASON, WEAK_VENUE_LINE_REASON
+from pipeline.extract.load import (
+    HUMAN_RULE,
+    LEGACY_LINK_REASON,
+    NEGATION_REASON,
+    PROTECTED_RULES,
+    REVIEW_DOCUMENT_RULE,
+    WEAK_VENUE_LINE_REASON,
+)
 from pipeline.extract.mentions import ValidMention
 from pipeline.extract.prepare import InputError, read_cafes
 from pipeline.matching.cafe_match import ExistingCafe
@@ -85,7 +96,6 @@ from pipeline.places.sql import float_literal, int_literal, jsonb_literal
 EXIT_OK = 0
 EXIT_USAGE = 2
 ROWS_PER_STATEMENT = 50
-HUMAN_RULE = "human"
 # Reasons the loader adds from the document body; a re-match keeps them as stored.
 PRESERVED_REASONS: tuple[str, ...] = (NEGATION_REASON, WEAK_VENUE_LINE_REASON)
 FIELDS: tuple[str, ...] = (
@@ -128,6 +138,11 @@ class StoredMention:
     def human_reviewed(self) -> bool:
         return self.stored.rule == HUMAN_RULE
 
+    @property
+    def protected(self) -> bool:
+        """Whether a re-match must leave this row alone (``PROTECTED_RULES``)."""
+        return self.stored.rule in PROTECTED_RULES
+
 
 @dataclass(frozen=True)
 class Change:
@@ -152,6 +167,7 @@ class RematchPlan:
     changes: list[Change]
     before: dict[str, int]
     after: dict[str, int]
+    skipped_review_document: int = 0
 
 
 def _str(row: Mapping[str, object], key: str) -> str | None:
@@ -282,14 +298,14 @@ def _counts(fields: Iterable[MatchFields]) -> dict[str, int]:
 
 
 def plan_rematch(mentions: Sequence[StoredMention], cafes: Iterable[ExistingCafe]) -> RematchPlan:
-    """Re-match every mention that is not human-reviewed; list the ones that change."""
+    """Re-match every mention that is not protected; list the ones that change."""
     index = build_index(cafes)
     changes: list[Change] = []
     after: list[MatchFields] = []
-    skipped = 0
+    skipped: Counter[str] = Counter()
     for mention in sorted(mentions, key=lambda m: m.id):
-        if mention.human_reviewed:
-            skipped += 1
+        if mention.protected:
+            skipped[mention.stored.rule or ""] += 1
             after.append(mention.stored)
             continue
         new = rematch(mention, index)
@@ -298,8 +314,9 @@ def plan_rematch(mentions: Sequence[StoredMention], cafes: Iterable[ExistingCafe
         if diff:
             changes.append(Change(mention.id, mention.stored, new, diff))
     return RematchPlan(
-        considered=len(mentions) - skipped,
-        skipped_human=skipped,
+        considered=len(mentions) - sum(skipped.values()),
+        skipped_human=skipped[HUMAN_RULE],
+        skipped_review_document=skipped[REVIEW_DOCUMENT_RULE],
         changes=changes,
         before=_counts(m.stored for m in mentions),
         after=_counts(after),
@@ -328,8 +345,11 @@ def _update_statement(values: Sequence[str]) -> str:
         "from v\n"
         "where m.id = v.id\n"
         "  and m.superseded_at is null\n"
-        f"  and m.match_reasons->>'rule' is distinct from '{HUMAN_RULE}'\n"
-        "  and (m.cafe_id, m.match_score, m.match_reasons, m.match_candidates, m.needs_review)\n"
+        + "".join(
+            f"  and m.match_reasons->>'rule' is distinct from '{rule}'\n"
+            for rule in sorted(PROTECTED_RULES)
+        )
+        + "  and (m.cafe_id, m.match_score, m.match_reasons, m.match_candidates, m.needs_review)\n"
         "      is distinct from\n"
         "      (v.cafe_id, v.match_score, v.match_reasons, v.match_candidates, v.needs_review);"
     )
@@ -400,6 +420,7 @@ def build_report(plan: RematchPlan) -> dict[str, object]:
     return {
         "considered": plan.considered,
         "skipped_human_reviewed": plan.skipped_human,
+        "skipped_review_document": plan.skipped_review_document,
         "changed": len(plan.changes),
         "changed_by_field": {f: by_field[f] for f in FIELDS if by_field[f]},
         "cafe_id_changed": sum(1 for c in plan.changes if c.old.cafe_id != c.new.cafe_id),

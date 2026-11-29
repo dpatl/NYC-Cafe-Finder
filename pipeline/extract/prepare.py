@@ -55,10 +55,19 @@ Exit codes:
 ``--documents`` is the output of this query (the documents the agent read), saved
 as JSON::
 
-    select coalesce(json_agg(json_build_object('id', id, 'url', url, 'body', body)
+    select coalesce(json_agg(json_build_object('id', id, 'url', url, 'body', body,
+        'source_type', source_type, 'raw_meta', raw_meta)
         order by id), '[]'::json)
     from documents
     where processed_at is null;
+
+``source_type`` and ``raw_meta`` are optional. A row with ``source_type = 'review'``
+and an integer ``raw_meta.cafe_id`` is a review document (task 38): its mentions are
+not matched but take that cafe (``pipeline.extract.load``, rule
+``review_document``). A review row without an integer ``cafe_id`` exits 2, and so does a
+row whose url holds ``#reviews-`` (the reviews converter's url) but that has no
+``source_type``: an export without the column must not send review mentions through the
+matcher.
 
 ``--cafes`` is the output of this query, saved as JSON::
 
@@ -105,6 +114,7 @@ EXIT_REJECTED = 1
 EXIT_USAGE = 2
 MAX_INVALID_SHARE = 0.20
 STORED_EXTRACTOR_VERSION = re.compile(r"agent-[A-Za-z0-9][A-Za-z0-9._-]*-v[1-9][0-9]*")
+REVIEWS_URL_MARK = "#reviews-"
 FILE_REJECTION_REASONS: frozenset[str] = frozenset(
     {INVALID_FILE, WRONG_VOCAB_VERSION, DUPLICATE_DOCUMENT_URL}
 )
@@ -203,6 +213,22 @@ def read_documents(data: object) -> tuple[dict[str, object], dict[str, tuple[int
         if isinstance(body, str):
             documents[url] = (doc_id, body)
     return bodies, documents
+
+
+def read_review_cafes(data: object) -> dict[int, int]:
+    """Document id -> ``raw_meta.cafe_id`` for the export's review documents."""
+    out: dict[int, int] = {}
+    for row in _rows(data, "documents"):
+        source_type = row.get("source_type")
+        url = row.get("url")
+        if source_type is None and isinstance(url, str) and REVIEWS_URL_MARK in url:
+            raise InputError("documents: reviews url without source_type; export source_type")
+        if source_type != "review":
+            continue
+        meta = row.get("raw_meta")
+        cafe_id = meta.get("cafe_id") if isinstance(meta, Mapping) else None
+        out[_int(row.get("id"), "documents")] = _int(cafe_id, "documents: review cafe_id")
+    return out
 
 
 def read_cafes(data: object) -> list[ExistingCafe]:
@@ -333,7 +359,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         file = _load_json(args.mentions)
-        bodies, documents = read_documents(_load_json(args.documents))
+        documents_data = _load_json(args.documents)
+        bodies, documents = read_documents(documents_data)
+        review_cafes = read_review_cafes(documents_data)
         cafes = read_cafes(_load_json(args.cafes))
     except InputError as exc:
         return _fail(EXIT_USAGE, str(exc))
@@ -341,7 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = validate(file, bodies)
     if args.extractor_version is not None and report.extractor_version is not None:
         report = dataclasses.replace(report, extractor_version=args.extractor_version)
-    rows = build_mention_rows(report, documents, cafes)
+    rows = build_mention_rows(report, documents, cafes, review_cafes)
     unprocessed = set(_unprocessed(file, report))
     processed = [
         documents[u][0] for u in report.document_urls if u in documents and u not in unprocessed
