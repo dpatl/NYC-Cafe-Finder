@@ -18,7 +18,12 @@ earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
 ``attributes_invalid``, ``errors_by_reason`` (reason code -> count; log these in
 ``factory_runs.metadata`` for the extraction run), ``auto_matched``, ``review``
 (needs review, with a suggested cafe), ``unmatched`` (no cafe), ``rows``,
-``documents_processed`` and ``statements``. One JSON summary line goes to stdout.
+``documents_processed`` (marked ``processed_at`` by the SQL),
+``documents_unprocessed`` (urls of documents that listed mentions but kept none:
+they stay unprocessed so they are read again after the extraction is fixed),
+``unresolved_hints`` (``location_hint`` text of kept mentions that names no known
+neighbourhood or borough -> count; candidates for new aliases) and ``statements``.
+One JSON summary line goes to stdout.
 
 Exit codes:
 
@@ -68,6 +73,7 @@ from pipeline.extract.mentions import (
     validate,
 )
 from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.neighborhoods import resolve_hint
 
 EXIT_OK = 0
 EXIT_REJECTED = 1
@@ -187,6 +193,28 @@ def _write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def _unprocessed(file: object, report: ValidationReport) -> list[str]:
+    """Urls of accepted documents that listed mentions but kept none, in file order."""
+    listed: set[str] = set()
+    documents = file.get("documents") if isinstance(file, Mapping) else None
+    for document in documents if isinstance(documents, list) else []:
+        if isinstance(document, Mapping):
+            url, mentions = document.get("document_url"), document.get("mentions")
+            if isinstance(url, str) and isinstance(mentions, list) and mentions:
+                listed.add(url)
+    kept = {m.document_url for m in report.valid_mentions}
+    return [u for u in report.document_urls if u in listed and u not in kept]
+
+
+def _unresolved_hints(report: ValidationReport) -> dict[str, int]:
+    hints = Counter(
+        m.location_hint
+        for m in report.valid_mentions
+        if m.location_hint is not None and resolve_hint(m.location_hint) is None
+    )
+    return dict(sorted(hints.items()))
+
+
 def _stats(
     file: object, report: ValidationReport, rows: Sequence[MentionRow], statements: int
 ) -> dict[str, object]:
@@ -203,7 +231,9 @@ def _stats(
         "review": sum(1 for r in rows if r.needs_review and r.cafe_id is not None),
         "unmatched": sum(1 for r in rows if r.cafe_id is None),
         "rows": len(rows),
-        "documents_processed": len(report.document_urls),
+        "documents_processed": len(report.document_urls) - len(_unprocessed(file, report)),
+        "documents_unprocessed": _unprocessed(file, report),
+        "unresolved_hints": _unresolved_hints(report),
         "statements": statements,
     }
 
@@ -230,7 +260,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     report = validate(file, bodies)
     rows = build_mention_rows(report, documents, cafes)
-    processed = [documents[u][0] for u in report.document_urls if u in documents]
+    unprocessed = set(_unprocessed(file, report))
+    processed = [
+        documents[u][0] for u in report.document_urls if u in documents and u not in unprocessed
+    ]
     stats = _stats(file, report, rows, 0)
     attributes_total = stats["attributes_total"]
     attributes_invalid = stats["attributes_invalid"]

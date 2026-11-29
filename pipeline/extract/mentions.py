@@ -82,8 +82,8 @@ Rules:
   ``evidence_not_near_cafe``; a mention whose name the body never uses fails it for
   every attribute. Documents that name at most one cafe skip this check.
 - The report carries the file's ``extractor_version`` and ``document_urls``: every
-  document whose url has a string body, in file order, so a loader can mark it
-  processed even when none of its mentions survived.
+  document whose url has a string body, in file order, so a loader can mark one
+  that named no cafe as processed.
 """
 
 from __future__ import annotations

@@ -220,8 +220,9 @@ def render_mentions_sql(
 ) -> list[str]:
     """Statements upserting ``rows`` and marking their documents processed.
 
-    ``processed_document_ids`` adds documents that have no row (every mention was
-    dropped, or the document named no cafe) to the ``processed_at`` update.
+    ``processed_document_ids`` adds documents that have no row, such as one that
+    named no cafe, to the ``processed_at`` update. Do not pass a document whose
+    mentions were all dropped: it should be read again once the extraction is fixed.
     """
     ordered = sorted(rows, key=lambda r: (r.document_id, r.mention_key))
     statements = _pack([_values(r) for r in ordered])
