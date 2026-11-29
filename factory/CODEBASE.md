@@ -116,7 +116,8 @@ Not present: `web/`.
   planning, the `overture` rows of `cafe_match_reviews`. An unlinked key with no
   review at all is dropped from the linked keys and passed as `relink_keys`, so
   it is matched again. After `apply_plan` it heals keys still unlinked with no
-  review. `data` holds `release`, `stats`, `written` (the `apply_plan` dict as
+  review, except keys of the plan's new cafes, which are never healed and count in
+  `unreviewed_remaining` while unlinked. `data` holds `release`, `stats`, `written` (the `apply_plan` dict as
   is, so `relinked` included), `unreviewed_healed`, `unreviewed_remaining`,
   `errors`. Re-running against the written state adds no cafes and no reviews.
 - `tests/refresh_harness.py` (not a test module): recorded East Village input
@@ -129,7 +130,8 @@ Not present: `web/`.
   checks.
 
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
-(`healthcheck` counts the four product tables). No code writes to Supabase yet.
+(`healthcheck` counts the four product tables). The `overture_refresh` step writes
+`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`.
 
 ## 5. How to add a step
 
