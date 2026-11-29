@@ -5,7 +5,7 @@ Village, Manhattan (about lat 40.7200 to 40.7320, lon -73.9950 to -73.9801).
 
 | File | Contents | Source | Licence |
 | --- | --- | --- | --- |
-| `places.json` | 346 Overture place records in the shape `pipeline.places.overture_parquet.query_places` yields (id, names, confidence, operating status, categories/taxonomy, addresses, phones, websites, brand, coordinates) | Overture Maps Foundation, Places theme, 2026-11 release, read with DuckDB over the area above | [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/); attribution: Overture Maps Foundation |
+| `places.json` | 346 Overture place records in the shape `pipeline.places.overture_parquet.query_places` yields (id, names, confidence, operating status, categories/taxonomy, addresses, phones, websites, brand, coordinates) | Overture Maps Foundation, Places theme, release 2026-11-18.0, read with DuckDB over the area above | [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/); attribution: Overture Maps Foundation |
 | `existing_cafes.json` | 38 rows `[id, name, address, phone, latitude, longitude]` of the `cafes` table in the same area | NYC Department of Health and Mental Hygiene (DOHMH) restaurant inspection results (Coffee/Tea), [NYC Open Data](https://opendata.cityofnewyork.us/) | NYC Open Data [Terms of Use](https://opendata.cityofnewyork.us/overview/#termsofuse) |
 
 The records hold only business data: names, street addresses, business phone
