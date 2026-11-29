@@ -5,10 +5,10 @@ legacy TikTok posts) good enough to scale up? This note measures attribute
 precision, match precision and extraction recall. It also settles the
 whole-list-claim question.
 
-**Headline:** attribute precision 48/60 = 80.0% (Reddit 29/30 = 96.7%, TikTok
-19/30 = 63.3%). Auto-match precision 19/19 = 100%. Review-match precision 13/15
-= 86.7% (1 wrong, 1 unsure). Recall 36/45 = 80.0% on the 14 legacy posts and
-14/20 = 70.0% on 5 random pilot documents, 50/65 = 76.9% combined.
+**Headline:** attribute precision 45/60 = 75.0% (Reddit 29/30 = 96.7%, TikTok
+16/30 = 53.3%). Auto-match precision 19/19 = 100%. Review-match precision 13/15
+= 86.7% (1 wrong, 1 unsure). Recall 35/45 = 77.8% on the 14 legacy posts and
+14/20 = 70.0% on 5 random pilot documents, 49/65 = 75.4% combined.
 **No-go** (details at the end).
 
 ## 1. Method
@@ -26,7 +26,8 @@ true`). The 23 legacy mentions are superseded and excluded.
   asks for at least 20 each).
 - **Match sample.** The pool has fewer linked mentions than the spec's 40 (34),
   and fewer auto-matches than 25 (19). So **every** linked mention was judged:
-  all 19 auto and all 15 review. There was no sampling.
+  all 19 auto and all 15 review. There was no sampling. The report has 34 match
+  judgements, not 40, because the pool holds only 34 linked mentions.
 - **Attribute judgement.** Each evidence quote was read in the full document
   body. Verdicts: `correct`, `wrong value`, `wrong cafe` (the quote is about
   another venue), `unsupported` (the quote does not support the value). Quotes
@@ -113,9 +114,9 @@ Recall documents: legacy 1 to 14; pilot 18, 48, 49, 57, 63.
 | 77 | 25 | reddit | vibe = [bright] | correct | "amazing light" |
 | 79 | 26 | tiktok | laptop_friendly = yes | unsupported_hook | "nyc spots to work from that feel like a christmas movie" |
 | 80 | 26 | tiktok | laptop_friendly = yes | unsupported_hook | same hook |
-| 82 | 27 | tiktok | laptop_friendly = yes | list_explicit | "these five have a dedicated laptop room or tables built for it" |
-| 83 | 27 | tiktok | laptop_friendly = yes | list_explicit | same |
-| 85 | 27 | tiktok | laptop_friendly = yes | list_explicit | same |
+| 82 | 27 | tiktok | laptop_friendly = yes | unsupported_hook | "these five have a dedicated laptop room or tables built for it": part of the opening hook, and hedged by "most of them are laptop friendly monday through friday" |
+| 83 | 27 | tiktok | laptop_friendly = yes | unsupported_hook | same |
+| 85 | 27 | tiktok | laptop_friendly = yes | unsupported_hook | same |
 | 89 | 28 | tiktok | laptop_friendly = yes | unsupported_hook | "work cafes in nyc for a full day at your laptop" |
 | 91 | 29 | tiktok | wifi = available | unsupported_hook | "remote work spots in nyc where you can post up with wifi and outlets"; the list also pins cocktail bars |
 | 94 | 30 | tiktok | what_to_order = [cookie] | correct | |
@@ -142,16 +143,16 @@ Recall documents: legacy 1 to 14; pilot 18, 48, 49, 57, 63.
 | 123 | 13 | tiktok | noise = quiet | correct | |
 | 124 | 14 | tiktok | laptop_friendly = yes | correct | |
 
-Verdict counts: 42 correct, 6 list_explicit, 11 unsupported_hook, 1 unsupported.
+Verdict counts: 42 correct, 3 list_explicit, 14 unsupported_hook, 1 unsupported.
 0 wrong value, 0 wrong cafe.
 
 ### Precision
 
 | Scope | Under the list rule (section 4) | Strict (no list claims) | Lenient (every list claim) |
 | --- | --- | --- | --- |
-| Overall | **48/60 = 80.0%** | 42/60 = 70.0% | 59/60 = 98.3% |
+| Overall | **45/60 = 75.0%** | 42/60 = 70.0% | 59/60 = 98.3% |
 | Reddit | **29/30 = 96.7%** | 26/30 = 86.7% | 29/30 = 96.7% |
-| TikTok | **19/30 = 63.3%** | 16/30 = 53.3% | 30/30 = 100% |
+| TikTok | **16/30 = 53.3%** | 16/30 = 53.3% | 30/30 = 100% |
 
 The headline is the first column. The lenient column shows that the outcome
 depends entirely on the list rule. Every TikTok failure is a list headline used
@@ -161,7 +162,7 @@ Per attribute, under the list rule:
 
 | Attribute | Correct / judged |
 | --- | --- |
-| laptop_friendly | 12/20 = 60% |
+| laptop_friendly | 9/20 = 45% |
 | wifi | 4/6 = 67% |
 | open_late | 5/6 = 83% |
 | noise | 3/4 = 75% |
@@ -192,11 +193,16 @@ about each pin. Document 29's hook "where you can post up with wifi and outlets"
 pins cocktail bars next to cafes. For a single-venue post the headline is about
 that venue and counts as direct evidence.
 
-Document 27 is a borderline case. "these five have a dedicated laptop room or
-tables built for it" meets condition 1. The next sentence, "most of them are
-laptop friendly monday through friday", hedges the weekend case, not the claim.
-So it was judged list_explicit for laptop_friendly, but it would not support
-`laptop_policy`.
+Document 27 fails the rule. "these five have a dedicated laptop room or tables
+built for it" is part of the opening hook, and the next sentence, "most of them
+are laptop friendly monday through friday", hedges exactly the value stored
+(laptop_friendly = yes for every pin). It breaks condition 2, so mentions 82, 83
+and 85 were judged unsupported_hook.
+
+Document 3 is a quoting failure, not an extraction failure. Its laptop_friendly
+values are supported elsewhere in the post ("these laptop spots ... have back
+tables and crowds that are mostly on macbooks"), but the stored quote is the
+hook. The fix is to re-quote these four mentions, not to drop them.
 
 **How often it happens** (whole pool, evidence string shared by at least 2
 mentions of one document):
@@ -207,7 +213,7 @@ mentions of one document):
 | Reddit | 11/74 = 15% | 4 of 8 | 6/19 = 32% |
 | All | 49/156 = 31% | 11 of 32 | 31/54 = 57% |
 
-In the sample, 17 of 60 attributes were list-scoped: 6 met the rule and 11 were
+In the sample, 17 of 60 attributes were list-scoped: 3 met the rule and 14 were
 hooks. The validator cannot catch hooks today. `NEAR_CAFE_CHARS = 400` is longer
 than a whole TikTok caption, so a headline is "near" every pin.
 
@@ -278,7 +284,7 @@ missed or lossy):
 | 1 | 11 Howard | no mention extracted (a hotel lounge, so arguably out of scope; venue recall miss) |
 | 2 | 4 pins | none: the only claims are the hook and unassigned features ("swing chairs, a big communal table") |
 | 3 | 4 pins | none direct; list_explicit laptop_friendly for all 4 ("these laptop spots ... mostly on macbooks"), extracted 4/4 but quoting the hook |
-| 4 | Dayglow | closes 23:00 ✓, open_late ✓, what_to_order ✓ (missed "the totoro"), laptop_friendly ✓ |
+| 4 | Dayglow | closes 23:00 ✓, open_late ✓, what_to_order ✗ (has "chai lattes" but missed "the totoro"), laptop_friendly ✓ |
 | 5 | No More Cafe | open_late ✓, laptop_friendly ✓, closes 24:00 ✗ ("until midnight") |
 | 6 | The West Brooklyn | wifi ✓, closes 26:00 ✓, open_late ✓, laptop_friendly ✓, outlets ✗ ("plugs"), opens 07:00 ✗ ("from 7am") |
 | 7 | Rêve Coffee | opens ✓, wifi ✓, what_to_order ✓, laptop_friendly ✓, outlets ✗ |
@@ -290,12 +296,12 @@ missed or lossy):
 | 13 | Still Life | noise ✓ |
 | 14 | Frame Cafe Soho | wifi ✓, laptop_friendly ✓, outlets ✗ |
 
-Legacy recall: **36/45 = 80.0%**. Venue recall: 23/24 pins.
+Legacy recall: **35/45 = 77.8%**. Venue recall: 23/24 pins.
 
 | Attribute | Recall |
 | --- | --- |
 | laptop_friendly | 10/10 |
-| what_to_order | 5/5 |
+| what_to_order | 4/5 |
 | seating | 3/3 |
 | noise | 1/1 |
 | wifi | 6/7 |
@@ -325,14 +331,14 @@ on the doc 1 pins.
 | 57 | tea-room guide, 5 venues | 7 (what_to_order for 4 venues, Prince vibe bright, Soft Hours vibe minimal, Majorelle price $$$) | 2 (both vibes); 3 of 5 venues got no mention |
 | 18 | Reddit thread | 13 direct (anew: wifi, outlets, bathroom, seating, seating_types; Boyfriend Co-Op: vibe, food; Lulla's: vibe, best_times; paper coffee vibe; devocion best_times; Hide and Seek and Sweetleaf laptop_friendly) | 12 (anew outlets missed); list_explicit "quieter vibes" 3/4 |
 
-Pilot recall: **14/20 = 70.0%**. Combined: **50/65 = 76.9%**. Three of the five
+Pilot recall: **14/20 = 70.0%**. Combined: **49/65 = 75.4%**. Three of the five
 random pilot documents have no extractable venue: a third of the TikTok harvest
 is noise for this product.
 
 ## 7. Top failure patterns
 
-1. **List hooks used as per-venue evidence (TikTok).** This causes 11 of the 12
-   precision failures, and laptop_friendly takes 8 of them. Examples: "cafes in
+1. **List hooks used as per-venue evidence (TikTok).** This causes 14 of the 15
+   precision failures, and laptop_friendly takes 11 of them. Examples: "cafes in
    nyc where you can work all day" is stored as laptop_friendly = yes for every
    pin. "quiet cafes with plants in nyc" is stored as noise = quiet for four
    venues.
@@ -357,7 +363,7 @@ is noise for this product.
 
 Gate: attribute precision >= 90% and auto-match precision >= 95%.
 
-- Attribute precision 48/60 = 80.0%: **fails** (Reddit alone passes at 29/30).
+- Attribute precision 45/60 = 75.0%: **fails** (Reddit alone passes at 29/30).
 - Auto-match precision 19/19 = 100%: passes.
 
 Concrete changes, in priority order:
@@ -367,8 +373,13 @@ Concrete changes, in priority order:
    mentions (reason `shared_evidence`), unless the attribute carries `scope:
    "list"` and the quote contains a list quantifier (`these`, `all`, `each`,
    `every`, `both`, `those`). Also require that the cafe name nearest to the
-   evidence is the mention's own name. Expected effect on the sample: TikTok rises
-   to 19/19 kept, at the cost of the 11 hook attributes.
+   evidence is the mention's own name; skip this nearest-name check when `scope`
+   is `"list"`, since a list claim is by design nearest to only one of its pins.
+   Expected effect on the sample: the 14 hook attributes are rejected and the 16
+   remaining TikTok attributes are all correct. The validator cannot detect a
+   hedge such as doc 27's "most of them" (that quote contains "these" and would
+   pass with `scope: "list"`), so the extraction guide must handle hedges: a
+   hedged list claim is not evidence for any single venue.
 2. **Vocabulary v2** (bump `VOCAB_VERSION`):
    - add `outlets = "some"` (present, amount unknown);
    - add `wifi = "weekdays_only"`, or a general `wifi_schedule` text field;
@@ -395,4 +406,4 @@ Concrete changes, in priority order:
 5. **Re-run extraction for the 7 TikTok list documents** (1, 2, 3, 26, 27, 28,
    29) after changes 1 to 3. Re-measure this gate before task 37.
 
-No-go: attribute precision 80.0% (48/60) is below the 90% gate; auto-match precision 100% (19/19) passes.
+No-go: attribute precision 75.0% (45/60) is below the 90% gate; auto-match precision 100% (19/19) passes.
