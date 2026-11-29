@@ -44,6 +44,8 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `pipeline/` | The Python package (`__version__ = "0.1.0"`, typed via `py.typed`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
 | `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
+| `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
+| `scripts/` | One-off reproducible build scripts (`build_nyc_boroughs.py`), stdlib only |
 | `supabase/migrations/` | Committed migration SQL; only `.gitkeep` so far |
 | `factory/` | `config.json`, `TRACING.md`, this file |
 | `.claude/` | Installed AI Factory agents and commands; never edit here |
@@ -132,7 +134,8 @@ Not present: `web/`.
 
 ### OSM Overpass source (task 29)
 
-- `pipeline/places/osm.py`: `OVERPASS_QUERY` (`[out:json]`, `nwr["amenity"="cafe"]` and
+- `pipeline/places/osm.py`: `OVERPASS_QUERY` (`[out:json][timeout:55]`, within the
+  60 s client timeout, task 62; `nwr["amenity"="cafe"]` and
   `nwr["shop"="coffee"]` over `NYC_BBOX` as south,west,north,east, `out center tags;`).
   `from_osm(element) -> CafeCandidate | None`: source `osm`, source_id `<type>/<id>`;
   node `lat`/`lon`, else `center`; address `"<addr:housenumber> <addr:street>"` (only when
@@ -143,23 +146,65 @@ Not present: `web/`.
   coordinates or malformed input; never raises.
 - `pipeline/places/policy.py`: `OSM_CATEGORIES`, `NYC_BOROUGHS`. `qualifies_as_new_cafe`
   sends `source == "osm"` to `qualifies_as_new_osm_cafe` (coffee role, name, NYC borough,
-  address or website, not closed); the Overture rule is unchanged. Failing OSM places
+  address or website, not closed, and `opening_hours` not exactly `closed`/`off` after
+  strip and lower, `policy.hours_mean_closed`, task 62); the Overture rule is unchanged
+  (Overture `opening_hours` is never read by it). `from_osm` sets `operating_status =
+  "closed"` for those hours, so the plan's closed-place handling applies: deferred, linked
+  only on an accept, never donating fields, otherwise `skipped_closed` with no review. Failing OSM places
   take the `review_low_confidence` path (unlinked row plus pending review).
 - `pipeline/places/overpass.py`: `fetch(query, *, http_post=default_http_post) -> dict`.
   `http_post(url, body: bytes, headers, timeout) -> (status, body)`; the default uses
   `urllib.request.urlopen(Request(..., method="POST"), timeout=60)` and turns `HTTPError`
   into its status. Posts `data=<query>` to `OVERPASS_URL` (overpass-api.de) with
   User-Agent `nyc-cafe-finder`. One retry on 429/504 after `time.sleep(30)`; otherwise
-  `OverpassError` naming the status, never the body.
+  `OverpassError` naming the status, never the body. A 200 whose `remark` starts with
+  `runtime error` (server timeout, out of memory) raises `OverpassError` without the
+  remark text and without a retry, so `osm_refresh` is `ok=False` and writes nothing
+  (task 62).
+- `pipeline/steps/_places_refresh.py` (task 62): helpers shared by both refresh steps,
+  `PAGE_SIZE`, `CAFE_COLUMNS`, `SOURCE_COLUMNS`, `REVIEW_COLUMNS`, `fetch_all`,
+  `existing`, `linked`, `keys`, `heal_unreviewed(client, plan_reviews, errors, skip,
+  source)`. `overture_refresh._heal_unreviewed` stays as a thin wrapper (source
+  defaults to `overture`); `osm_refresh` imports no private name from `overture_refresh`.
 - `pipeline/steps/osm_refresh.py`: step `osm_refresh`, the `overture_refresh` flow for
-  source `osm` (reuses its `_fetch_all`, `_existing`, `_linked`, `_keys` and
-  `_heal_unreviewed`, which now takes `source`). `data`: `stats` (plus `skipped_invalid`),
+  source `osm` (helpers from `_places_refresh`). `data`: `stats` (plus `skipped_invalid`),
   `written`, `unreviewed_healed`, `unreviewed_remaining`, `errors`. A failed fetch is
   `ok=False` and writes nothing. Not scheduled in `pipeline.yml` yet (run by
   `workflow_dispatch` with `step=osm_refresh`). Overpass from Actions is still unverified.
 - Tests: `tests/test_places_osm.py`, `tests/test_places_overpass.py`,
   `tests/test_osm_refresh_step.py`, helpers `tests/osm_support.py` (socket blocking,
   `FakePost`, `FakeUrlopen`), invented fixture `tests/fixtures/osm_overpass.json`.
+
+### Borough from coordinates (task 62)
+
+- `pipeline/places/boroughs.py`: `point_in_geometry(geometry, lat, lon)` (GeoJSON
+  Polygon/MultiPolygon, `[lon, lat]`, first ring outer, later rings holes; even-odd ray
+  casting, stdlib only); `borough_at(lat, lon) -> str | None` reads the data file once
+  (`functools.cache`) and checks each feature's bbox first (2000 lookups well under 1 s).
+- `pipeline/places/data/nyc_boroughs.geojson`: NYC Open Data "Borough Boundaries (water
+  areas included)", dataset `wh2p-dxnf` (https://data.cityofnewyork.us/d/wh2p-dxnf,
+  NYC Open Data Terms of Use; attribution: NYC Department of City Planning), GeoJSON export
+  `https://data.cityofnewyork.us/api/geospatial/wh2p-dxnf?method=export&format=GeoJSON`
+  downloaded 2026-11-29 (142,831 bytes raw). Built by `scripts/build_nyc_boroughs.py
+  <raw> <out>`: properties cut to `boroname`/`borocode`, coordinates rounded to 5
+  decimals, no simplification (tolerance 0); 76,019 bytes, 5 MultiPolygon features; its
+  top-level `source` field carries the attribution. Rebuilding is byte-reproducible.
+  Water areas are included, so Manhattan-side Hudson piers (Pier 57) are Manhattan and
+  the New Jersey shore (Hoboken, Fort Lee) is outside every borough, but the water areas
+  do not follow the mid-Hudson state line everywhere, and ocean or Jamaica Bay points can
+  come back as Queens.
+- `pipeline/places/nyc.py`: `_zip5` takes the first ZIP: a run of exactly 5 digits, or a
+  ZIP+4 (9 digits, or `5-4`), as its first five (`NY 10009`, `100091234`, `10009-1234`);
+  6 to 8 or 10+ digit runs are not ZIPs. `borough_for_zip(zipcode)` is the ZIP-only
+  lookup. `borough_for(zipcode, lat, lon)` is None outside `NYC_BBOX`; None for a ZIP
+  starting with 0 (out of state, before the polygons); else the NYC ZIP's borough; else
+  `borough_at` (also for a non-NYC New York ZIP such as Floral Park 11001). `pipeline/matching/neighborhoods.py` uses `borough_for_zip` for ZIPs
+  in text hints, so a non-NYC ZIP never becomes a borough.
+- `pipeline/places/plan.py`: a candidate with no borough counts as `skipped_outside_nyc`
+  when `borough_at` is None for its point, else `skipped_no_borough`; both are always in
+  `stats` and never overlap.
+- Tests: `tests/test_task62_boroughs.py`, `tests/test_task62_osm_fixes.py`,
+  `tests/test_task62_review_round2.py`.
 
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 

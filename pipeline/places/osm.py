@@ -13,6 +13,7 @@ way and relation in ``NYC_BBOX``, with tags and (for ways and relations) a ``cen
 | ``phone`` | ``phone``, else ``contact:phone``, normalised as for Overture |
 | ``website`` | ``website``, else ``contact:website``, normalised as for Overture |
 | ``opening_hours`` | ``opening_hours`` copied as is |
+| ``operating_status`` | ``closed`` when ``opening_hours`` is ``closed``/``off``, else None |
 | ``primary_category`` | ``policy.OSM_CATEGORIES`` (``cafe`` or ``coffee_shop``) |
 | ``confidence`` | None (OSM has no confidence score) |
 | ``raw`` | the element: ``type``, ``id``, coordinates and every tag under ``tags`` |
@@ -28,12 +29,12 @@ from collections.abc import Mapping
 
 from pipeline.places.candidate import CafeCandidate, normalize_phone, normalize_website
 from pipeline.places.nyc import NYC_BBOX, borough_for
-from pipeline.places.policy import OSM_CATEGORIES
+from pipeline.places.policy import OSM_CATEGORIES, hours_mean_closed
 
 _BBOX = f"{NYC_BBOX.min_lat},{NYC_BBOX.min_lon},{NYC_BBOX.max_lat},{NYC_BBOX.max_lon}"
 
 OVERPASS_QUERY = (
-    "[out:json][timeout:180];\n"
+    "[out:json][timeout:55];\n"
     "(\n"
     f'  nwr["amenity"="cafe"]({_BBOX});\n'
     f'  nwr["shop"="coffee"]({_BBOX});\n'
@@ -106,6 +107,7 @@ def from_osm(element: object) -> CafeCandidate | None:
     zipcode = _str(tags.get("addr:postcode"))
     phone = _str(tags.get("phone")) or _str(tags.get("contact:phone"))
     website = _str(tags.get("website")) or _str(tags.get("contact:website"))
+    opening_hours = _str(tags.get("opening_hours"))
     raw: dict[str, object] = {"type": kind, "id": osm_id, "tags": dict(tags)}
     for key in ("lat", "lon", "center"):
         if key in element:
@@ -125,8 +127,8 @@ def from_osm(element: object) -> CafeCandidate | None:
         primary_category=_category(tags),
         alternate_categories=(),
         confidence=None,
-        operating_status=None,
+        operating_status="closed" if hours_mean_closed(opening_hours) else None,
         brand=_str(tags.get("brand")),
-        opening_hours=_str(tags.get("opening_hours")),
+        opening_hours=opening_hours,
         raw=raw,
     )

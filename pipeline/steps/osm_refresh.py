@@ -4,7 +4,8 @@ Fetches ``OVERPASS_QUERY`` with ``pipeline.places.overpass.fetch`` (one retry on
 or 504), maps elements with ``from_osm``, reads the existing ``cafes`` and the ``osm``
 rows of ``cafe_sources`` and ``cafe_match_reviews``, builds the plan with
 ``build_plan`` and writes it with ``apply_plan``, then heals unlinked ``osm`` keys
-with no review, exactly as ``overture_refresh`` does for ``overture``.
+with no review, exactly as ``overture_refresh`` does for ``overture``. The shared
+helpers live in ``pipeline.steps._places_refresh``.
 
 ``data`` holds ``stats`` (the plan's, plus ``skipped_invalid``), ``written`` (the
 writer's counts), ``unreviewed_healed``, ``unreviewed_remaining`` and ``errors``
@@ -25,15 +26,15 @@ from pipeline.places.plan import build_plan
 from pipeline.places.prepare import check_candidate
 from pipeline.places.writer import apply_plan
 from pipeline.steps import StepContext, StepResult, step
-from pipeline.steps.overture_refresh import (
+from pipeline.steps._places_refresh import (
     CAFE_COLUMNS,
     REVIEW_COLUMNS,
     SOURCE_COLUMNS,
-    _existing,
-    _fetch_all,
-    _heal_unreviewed,
-    _keys,
-    _linked,
+    existing,
+    fetch_all,
+    heal_unreviewed,
+    keys,
+    linked,
 )
 
 SOURCE = "osm"
@@ -78,22 +79,22 @@ def osm_refresh(ctx: StepContext) -> StepResult:
     except Exception as exc:  # reported without the response body
         return _failed("overpass fetch", exc)
     try:
-        existing = _existing(_fetch_all(ctx.client, "cafes", CAFE_COLUMNS))
-        linked = _linked(_fetch_all(ctx.client, "cafe_sources", SOURCE_COLUMNS, {"source": SOURCE}))
-        reviewed = _keys(
-            _fetch_all(ctx.client, "cafe_match_reviews", REVIEW_COLUMNS, {"source": SOURCE})
+        cafes = existing(fetch_all(ctx.client, "cafes", CAFE_COLUMNS))
+        known = linked(fetch_all(ctx.client, "cafe_sources", SOURCE_COLUMNS, {"source": SOURCE}))
+        reviewed = keys(
+            fetch_all(ctx.client, "cafe_match_reviews", REVIEW_COLUMNS, {"source": SOURCE})
         )
     except Exception as exc:  # reported by type only
         return _failed("database read", exc)
 
-    unreviewed = {k for k, cafe_id in linked.items() if cafe_id is None and k not in reviewed}
-    linked = {k: v for k, v in linked.items() if k not in unreviewed}
-    plan = build_plan(candidates, existing, linked, unreviewed)
+    unreviewed = {k for k, cafe_id in known.items() if cafe_id is None and k not in reviewed}
+    known = {k: v for k, v in known.items() if k not in unreviewed}
+    plan = build_plan(candidates, cafes, known, unreviewed)
     stats = {**plan.stats, "skipped_invalid": invalid}
     errors: list[str] = []
     written = apply_plan(ctx.client, plan, errors)
     to_link = {k for n in plan.new_cafes for k in n.source_keys}
-    healed, remaining = _heal_unreviewed(ctx.client, plan.reviews, errors, to_link, SOURCE)
+    healed, remaining = heal_unreviewed(ctx.client, plan.reviews, errors, to_link, SOURCE)
     ok = not errors and remaining == 0
     summary = (
         f"OSM: {len(candidates)} candidates, {written['new_cafes']} new cafes, "

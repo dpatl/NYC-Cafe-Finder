@@ -6,7 +6,9 @@ transport; the default uses ``urllib.request.urlopen`` with a ``TIMEOUT_SECONDS`
 timeout and turns an ``HTTPError`` into its status. A 429 or 504 is retried once
 after ``RETRY_WAIT_SECONDS`` (through ``time.sleep``). Any other failure raises
 ``OverpassError``, which names the status but never includes the response body (it
-can echo client addresses or quota details).
+can echo client addresses or quota details). A 200 whose ``remark`` starts with
+``runtime error`` (a server-side timeout or out-of-memory, which comes with partial or
+no elements) also raises, without the remark text and without a retry.
 
 The User-Agent is the generic project name only: no email, url, user or host name.
 """
@@ -68,4 +70,7 @@ def fetch(query: str, *, http_post: HttpPost = default_http_post) -> dict[str, A
         raise OverpassError("Overpass returned a response that is not valid JSON") from None
     if not isinstance(data, dict):
         raise OverpassError("Overpass returned JSON that is not an object")
+    remark = data.get("remark")
+    if isinstance(remark, str) and remark.strip().lower().startswith("runtime error"):
+        raise OverpassError("Overpass reported a runtime error (results incomplete)")
     return data
