@@ -6,7 +6,10 @@ coffee category among its alternates or taxonomy hierarchy; confidence of at lea
 ``MIN_CONFIDENCE``; and an operating status that is not closed. A missing
 confidence never qualifies; a missing status does not block. ``is_cafe_like``
 (used for linking to existing cafes) is looser: any CAFE or SECONDARY primary
-category.
+category. ``links_by_coffee_role`` admits a place with any other primary category (a
+bar, say) whose alternates or hierarchy contain ``coffee_shop`` or ``cafe``, but only
+for linking to an existing cafe at accept level: such a place never creates a cafe or
+a review row.
 """
 
 from __future__ import annotations
@@ -29,13 +32,24 @@ def is_cafe_like(c: CafeCandidate) -> bool:
     return c.primary_category in CAFE_CATEGORIES | SECONDARY_CATEGORIES
 
 
+def _has_coffee_alternate(c: CafeCandidate) -> bool:
+    return any(cat in COFFEE_ALTERNATES for cat in (*c.alternate_categories, *c.category_hierarchy))
+
+
+def links_by_coffee_role(c: CafeCandidate) -> bool:
+    """True when ``c`` is not cafe-like but its alternates or hierarchy hold a coffee role.
+
+    Such a place (the Book Club Bar case) may only be linked to an existing cafe it
+    matches at accept level.
+    """
+    return not is_cafe_like(c) and _has_coffee_alternate(c)
+
+
 def _has_coffee_role(c: CafeCandidate) -> bool:
     """CAFE primary, or SECONDARY primary with a coffee alternate or hierarchy entry."""
     if c.primary_category in CAFE_CATEGORIES:
         return True
-    return c.primary_category in SECONDARY_CATEGORIES and any(
-        cat in COFFEE_ALTERNATES for cat in (*c.alternate_categories, *c.category_hierarchy)
-    )
+    return c.primary_category in SECONDARY_CATEGORIES and _has_coffee_alternate(c)
 
 
 def qualifies_as_new_cafe(c: CafeCandidate) -> bool:

@@ -13,6 +13,22 @@ of records is accepted too). Pages are read in file-name order. ``--out`` receiv
 summary line goes to stdout. Exit codes: 0 ok, 1 invalid input content, 2 usage
 error or missing input (nothing is written).
 
+A record that cannot become valid SQL (NUL characters, NaN or infinity, lone
+surrogates, anywhere in it including ``raw``) or lacks an id, name or coordinates is
+skipped, not fatal: ``stats.json`` counts it in ``skipped_invalid`` and lists its
+``source_id`` (when it has one) in ``skipped_invalid_ids``, sorted.
+
+Loading procedure (the plan is only correct against the database it was prepared
+from):
+
+1. Export both snapshots (``--existing`` and ``--linked``, queries below) fresh,
+   after the SQL from the previous run has been applied in full.
+2. Pass all pages in one run: every page for the load goes in ``--places`` together,
+   so duplicates and twins across pages are planned as one batch.
+3. Apply the numbered files in order. Never prepare batches ahead of loading: a
+   batch prepared before the previous one is applied works from a stale snapshot
+   and can create duplicate cafes.
+
 Keep raw pages and output in a scratch directory outside the repo (``scratch/``
 and ``*.overture.json`` are git-ignored).
 
@@ -56,7 +72,7 @@ from pipeline.matching.cafe_match import ExistingCafe
 from pipeline.places.candidate import CafeCandidate
 from pipeline.places.overture import from_overture
 from pipeline.places.plan import SourceKey, build_plan
-from pipeline.places.sql import render_sql
+from pipeline.places.sql import float_literal, jsonb_literal, render_sql, text_literal
 
 EXIT_OK = 0
 EXIT_BAD_INPUT = 1
@@ -102,19 +118,58 @@ def _records(page: object, name: str) -> list[object]:
     return page
 
 
-def read_candidates(places_dir: Path) -> tuple[list[CafeCandidate], int, int]:
-    """Candidates from every page; also the page count and the invalid record count."""
+def check_candidate(c: CafeCandidate) -> None:
+    """Raise ValueError if any value of ``c`` (``raw`` included) cannot be rendered as SQL."""
+    for text in (
+        c.source,
+        c.source_id,
+        c.name,
+        c.address,
+        c.zipcode,
+        c.borough,
+        c.phone,
+        c.website,
+        c.primary_category,
+        c.operating_status,
+        c.brand,
+        c.opening_hours,
+        *c.alternate_categories,
+        *c.category_hierarchy,
+    ):
+        text_literal(text)
+    for number in (c.latitude, c.longitude, c.confidence):
+        float_literal(number)
+    jsonb_literal(c.raw)
+
+
+def _record_id(record: object) -> str | None:
+    value = record.get("id") if isinstance(record, Mapping) else None
+    return value if isinstance(value, str) and value else None
+
+
+def read_candidates(places_dir: Path) -> tuple[list[CafeCandidate], int, int, list[str]]:
+    """Candidates from every page; also the page count, the invalid record count and the
+    sorted ``source_id`` of every invalid record that has one."""
     candidates: list[CafeCandidate] = []
     pages = sorted(p for p in places_dir.iterdir() if p.suffix == ".json" and p.is_file())
     invalid = 0
+    invalid_ids: list[str] = []
     for page in pages:
         for record in _records(_load_json(page), page.name):
             c = from_overture(record) if isinstance(record, Mapping) else None
+            if c is not None:
+                try:
+                    check_candidate(c)
+                except ValueError:
+                    c = None
             if c is None:
                 invalid += 1
+                rid = _record_id(record)
+                if rid is not None:
+                    invalid_ids.append(rid)
             else:
                 candidates.append(c)
-    return candidates, len(pages), invalid
+    return candidates, len(pages), invalid, sorted(invalid_ids)
 
 
 def _rows(data: object, name: str) -> list[Mapping[str, object]]:
@@ -195,7 +250,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _fail(EXIT_USAGE, "--batch-size must be at least 1")
 
     try:
-        candidates, pages, invalid = read_candidates(args.places)
+        candidates, pages, invalid, invalid_ids = read_candidates(args.places)
         existing = read_existing(_load_json(args.existing))
         linked = read_linked(_load_json(args.linked))
         plan = build_plan(candidates, existing, linked)
@@ -203,10 +258,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))
 
-    stats: dict[str, int] = {
+    stats: dict[str, object] = {
         **plan.stats,
         "pages": pages,
         "skipped_invalid": invalid,
+        "skipped_invalid_ids": invalid_ids,
         "statements": len(statements),
     }
     stats = dict(sorted(stats.items()))

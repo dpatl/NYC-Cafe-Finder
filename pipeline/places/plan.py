@@ -5,7 +5,8 @@
 ``LoadPlan`` that ``pipeline.places.sql.render_sql`` turns into SQL.
 
 Per candidate, after deduplication by ``(source, source_id)`` (highest confidence
-wins) and dropping places outside NYC or not cafe-like:
+wins) and dropping places outside NYC or not cafe-like (a place whose alternates or
+hierarchy hold ``coffee_shop``/``cafe`` is kept, see ``links_by_coffee_role``):
 
 - key already in ``cafe_sources``: refresh that row only (name, confidence, raw);
 - ``accept``: a ``cafe_sources`` row linked to the cafe, plus a fill of
@@ -13,6 +14,9 @@ wins) and dropping places outside NYC or not cafe-like:
   written: it belongs to DOHMH;
 - ``review``: an unlinked ``cafe_sources`` row and one pending review per candidate
   cafe id;
+- a ``links_by_coffee_role`` place that is not ``accept``: skipped
+  (``skipped_coffee_role_unmatched``); it never creates a cafe or a review;
+- ``new`` and closed (``CLOSED_STATUSES``): skipped (``skipped_closed``);
 - ``new``: a new cafe if ``qualifies_as_new_cafe``, otherwise an unlinked row and a
   pending review with a null candidate cafe. New cafes in one plan are matched
   against each other (best confidence first), so two records for one place make one
@@ -31,7 +35,12 @@ from dataclasses import dataclass
 from pipeline.matching.cafe_match import ExistingCafe, MatchDecision, match
 from pipeline.matching.geo import GridIndex
 from pipeline.places.candidate import CafeCandidate
-from pipeline.places.policy import is_cafe_like, qualifies_as_new_cafe
+from pipeline.places.policy import (
+    CLOSED_STATUSES,
+    is_cafe_like,
+    links_by_coffee_role,
+    qualifies_as_new_cafe,
+)
 
 SourceKey = tuple[str, str]
 
@@ -248,6 +257,8 @@ def build_plan(
             "duplicates",
             "skipped_outside_nyc",
             "skipped_not_cafe_like",
+            "skipped_closed",
+            "skipped_coffee_role_unmatched",
             "linked_refresh",
             "accept",
             "review",
@@ -276,7 +287,8 @@ def build_plan(
         if c.borough is None:
             stats["skipped_outside_nyc"] += 1
             continue
-        if not is_cafe_like(c):
+        link_only = links_by_coffee_role(c)
+        if not is_cafe_like(c) and not link_only:
             stats["skipped_not_cafe_like"] += 1
             continue
         bkey = _borough_key(c.borough)
@@ -287,6 +299,12 @@ def build_plan(
             source_rows.append(_source_row(c, already_linked[k]))
             continue
         decision = match(c, index)
+        if link_only and decision.kind != "accept":
+            stats["skipped_coffee_role_unmatched"] += 1
+            continue
+        if decision.kind == "new" and c.operating_status in CLOSED_STATUSES:
+            stats["skipped_closed"] += 1
+            continue
         if decision.kind == "accept":
             assert decision.cafe_id is not None
             stats["accept"] += 1

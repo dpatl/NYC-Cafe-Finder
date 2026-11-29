@@ -16,10 +16,12 @@ the foreign keys need:
 4. Pending reviews: ``on conflict (source, source_id, candidate_cafe_id) do nothing``
    (the unique is nulls-not-distinct), after the ``cafe_sources`` rows they reference.
 
-Values are rendered as literals: text in standard single quotes with quotes doubled
-(needs ``standard_conforming_strings``, the Postgres default), jsonb as
-``'...'::jsonb``. NaN, infinity and NUL characters raise ``ValueError``. A statement
-holds at most ``batch_size`` rows and stays under ``MAX_STATEMENT_BYTES``.
+Values are rendered as literals: text in standard single quotes with quotes doubled,
+or, when it contains a backslash, as an ``E'...'`` string with backslashes and quotes
+doubled, so the SQL means the same whatever ``standard_conforming_strings`` is set to;
+jsonb as ``'...'::jsonb`` (or ``E'...'::jsonb``). NaN, infinity, NUL characters and
+lone surrogates raise ``ValueError``. A statement holds at most ``batch_size`` rows
+and stays under ``MAX_STATEMENT_BYTES``.
 """
 
 from __future__ import annotations
@@ -34,13 +36,28 @@ from pipeline.places.plan import CafeUpdate, LoadPlan, NewCafe, Review, SourceRo
 MAX_STATEMENT_BYTES = 1_000_000
 
 
+def _check_text(value: str, what: str) -> None:
+    """Reject what Postgres text cannot hold: NUL characters and lone surrogates."""
+    if "\x00" in value:
+        raise ValueError(f"NUL character in {what}")
+    if any("\ud800" <= ch <= "\udfff" for ch in value):
+        raise ValueError(f"lone surrogate in {what}")
+
+
 def text_literal(value: str | None) -> str:
-    """``value`` as a standard SQL string literal, or ``null``."""
+    """``value`` as an SQL string literal, or ``null``.
+
+    A value with a backslash becomes ``E'...'`` with backslashes and quotes doubled;
+    any other value is a standard literal with quotes doubled. Both decode the same
+    with ``standard_conforming_strings`` on or off.
+    """
     if value is None:
         return "null"
-    if "\x00" in value:
-        raise ValueError("NUL character in text value")
-    return "'" + value.replace("'", "''") + "'"
+    _check_text(value, "text value")
+    quoted = value.replace("'", "''")
+    if "\\" in value:
+        return "E'" + quoted.replace("\\", "\\\\") + "'"
+    return "'" + quoted + "'"
 
 
 def float_literal(value: float | None) -> str:
@@ -62,10 +79,9 @@ def int_literal(value: int | None) -> str:
 
 
 def _check_json(value: object) -> None:
-    """Reject what jsonb cannot hold: NUL characters, non-finite numbers, odd types."""
+    """Reject what jsonb cannot hold: NUL, lone surrogates, non-finite numbers, odd types."""
     if isinstance(value, str):
-        if "\x00" in value:
-            raise ValueError("NUL character in json value")
+        _check_text(value, "json value")
     elif isinstance(value, float):
         if not math.isfinite(value):
             raise ValueError("non-finite number in json value")
