@@ -231,8 +231,9 @@ Venue-only mentions (tasks 55 and 57): a `cafe_mentions` row with `attributes =
 '{}'` only records that a document covers the cafe; its `evidence` is the venue's
 own line, not a quote for any criterion. Any count of support per cafe (how many
 documents back wifi, outlets, laptop use and so on) must filter `attributes <>
-'{}'`, or venue-only rows inflate it. Venue lines must name the cafe in the body's
-casing; a venue-only row whose line is little more than the name, or that is
+'{}'`, or venue-only rows inflate it. Venue lines must name the cafe in the casing
+of `cafe_name` or fully upper-case (`stats.json` counts rejected ones in
+`venue_line_errors`); a venue-only row whose line is little more than the name, or that is
 `positive` on a negated line, has `needs_review` and `match_reasons.weak_venue_line`.
 
 ## 8. Data sources (findings 2026-11-29, opportunities 13 and 14)

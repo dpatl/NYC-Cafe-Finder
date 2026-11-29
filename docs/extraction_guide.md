@@ -237,8 +237,9 @@ The validator keeps the mention only when the line:
 
 - is copied exactly from the body (same case, whole words, at most 300
   characters);
-- contains the venue's own name as the body spells it, in the same case: "Kettle
-  has outlets" is a line for Kettle, "my kettle broke" is not (accents and
+- contains the venue's own name as the body spells it, in the case of
+  `cafe_name` or fully upper-case: "Kettle has outlets" and "📍KETTLE COFFEE" are
+  lines for Kettle and Kettle Coffee, "my kettle broke" is not (accents and
   punctuation still fold, so "Abraco" in the body names Abraço);
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
@@ -254,8 +255,9 @@ Prefer the venue's fullest line. A kept line still goes to review
 (`needs_review`) when it is little more than the name (fewer than three other
 words, such as "📍 Abraço (East Village)"), or when `sentiment` is `positive` but
 the line is negated ("Never going back to Abraço"): give the sentiment the line
-supports. Rejected venue lines count toward the invalid share of the file, and a
-document whose attributes failed but whose venue lines passed is read again.
+supports. Rejected venue lines are counted in `venue_line_errors` in `stats.json`
+and count toward the invalid share of the file, and a document whose attributes
+failed but whose venue lines passed is read again.
 
 ## Skip documents with no named venue
 

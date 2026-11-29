@@ -21,7 +21,8 @@ earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
 ``errors.json`` (every validation error, in file order). ``stats.json`` holds
 ``valid`` and ``dropped`` (mentions kept and dropped), ``venue_only`` (kept
 mentions with no attribute, also counted in ``valid``), ``attributes_total``,
-``attributes_invalid``, ``errors_by_reason`` (reason code -> count; log these in
+``attributes_invalid``, ``venue_line_errors`` (rejected venue lines of
+venue-only mentions, task 57), ``errors_by_reason`` (reason code -> count; log these in
 ``factory_runs.metadata`` for the extraction run), ``auto_matched``, ``review``
 (needs review, with a suggested cafe), ``unmatched`` (no cafe), ``rows``,
 ``documents_processed`` (marked ``processed_at`` by the SQL),
@@ -262,9 +263,9 @@ def _invalid_share(stats: Mapping[str, object], report: ValidationReport) -> flo
     attributes_total = stats["attributes_total"]
     attributes_invalid = stats["attributes_invalid"]
     venue_only = stats["venue_only"]
+    venue_errors = stats["venue_line_errors"]
     assert isinstance(attributes_total, int) and isinstance(attributes_invalid, int)
-    assert isinstance(venue_only, int)
-    venue_errors = sum(1 for e in report.errors if e.is_venue_line_error)
+    assert isinstance(venue_only, int) and isinstance(venue_errors, int)
     checked = attributes_total + venue_errors + venue_only
     return (attributes_invalid + venue_errors) / checked if checked else 0.0
 
@@ -281,6 +282,7 @@ def _stats(
         "venue_only": sum(1 for m in report.valid_mentions if m.venue_only),
         "attributes_total": attributes,
         "attributes_invalid": max(0, attributes - kept),
+        "venue_line_errors": sum(1 for e in report.errors if e.is_venue_line_error),
         "errors_by_reason": dict(sorted(by_reason.items())),
         "auto_matched": sum(1 for r in rows if not r.needs_review),
         "review": sum(1 for r in rows if r.needs_review and r.cafe_id is not None),
