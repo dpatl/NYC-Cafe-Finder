@@ -2,7 +2,8 @@
 
 Body: the caption, then a ``Transcript:`` section when a transcript is given, then
 photo-post text (``image_post_info`` title and any per-image alt or OCR text). Posts
-with ``image_post_info`` are ``photo``, the rest ``video``. ``raw_meta`` keeps the
+with ``image_post_info`` (or, when that is missing, ``aweme_type`` 150) are
+``photo``, the rest ``video``. ``raw_meta`` keeps the
 post id, handle, post time, engagement counts and image count; never the nickname,
 user ids or (expiring, signed) CDN urls.
 """
@@ -16,6 +17,7 @@ from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch
 _ALT_KEYS = ("alt_text", "accessibility_caption", "ocr_text")
 _STATS = ("digg_count", "comment_count", "share_count", "play_count", "collect_count")
 TITLE_CHARS = 200
+PHOTO_AWEME_TYPE = 150
 
 
 def _str(value: object) -> str:
@@ -58,7 +60,7 @@ def from_tiktok(
     if not post_id or not handle:
         raise ValueError("tiktok item without aweme_id or author.unique_id")
     info = item.get("image_post_info")
-    is_photo = isinstance(info, Mapping)
+    is_photo = isinstance(info, Mapping) or item.get("aweme_type") == PHOTO_AWEME_TYPE
     kind = "photo" if is_photo else "video"
     caption = _str(item.get("desc"))
     extra = _photo_text(info) if isinstance(info, Mapping) else []

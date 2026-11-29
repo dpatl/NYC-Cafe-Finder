@@ -1,8 +1,10 @@
 """A ``firecrawl_scrape`` markdown page as one ``documents`` row.
 
-Navigation and footer boilerplate is stripped line by line: lines made only of
-markdown links or images (after list markers), and short cookie or
-newsletter/subscribe banners. Runs of blank lines collapse to one.
+Navigation and footer boilerplate is stripped: short cookie or newsletter/subscribe
+banners anywhere, and lines made only of markdown links or images (after list
+markers) in the leading and trailing runs of the page. Link-only lines inside the
+article (a list of ``- [Cafe](url)`` picks) are kept. Runs of blank lines collapse
+to one.
 """
 
 from __future__ import annotations
@@ -23,26 +25,37 @@ _BANNER = re.compile(
 BANNER_MAX_CHARS = 300
 
 
-def _is_boilerplate(line: str) -> bool:
+def _is_link_only(line: str) -> bool:
     text = _LIST_MARKER.sub("", line).strip()
-    if not text:
-        return False
-    if _LINK.search(text) and _LEFTOVER.fullmatch(_LINK.sub("", text)):
-        return True
-    return len(text) <= BANNER_MAX_CHARS and bool(_BANNER.search(text))
+    return (
+        bool(text) and bool(_LINK.search(text)) and bool(_LEFTOVER.fullmatch(_LINK.sub("", text)))
+    )
+
+
+def _is_banner(line: str) -> bool:
+    text = line.strip()
+    return bool(text) and len(text) <= BANNER_MAX_CHARS and bool(_BANNER.search(text))
+
+
+def _is_edge_junk(line: str) -> bool:
+    return not line.strip() or _is_link_only(line)
 
 
 def clean_markdown(markdown: str) -> str:
-    """``markdown`` without link-only lines and banners, blank runs collapsed."""
+    """``markdown`` without banners or edge link-only runs, blank runs collapsed."""
+    lines = [ln.rstrip() for ln in markdown.replace("\r\n", "\n").split("\n")]
+    lines = [ln for ln in lines if not _is_banner(ln)]
+    start, end = 0, len(lines)
+    while start < end and _is_edge_junk(lines[start]):
+        start += 1
+    while end > start and _is_edge_junk(lines[end - 1]):
+        end -= 1
     out: list[str] = []
-    for line in markdown.replace("\r\n", "\n").split("\n"):
-        if _is_boilerplate(line):
-            continue
-        line = line.rstrip()
+    for line in lines[start:end]:
         if not line and (not out or not out[-1]):
             continue
         out.append(line)
-    return "\n".join(out).strip()
+    return "\n".join(out)
 
 
 def from_blog(url: str, markdown: str, title: str | None, published_at: str | None) -> DocumentRow:

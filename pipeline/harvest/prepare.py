@@ -17,7 +17,8 @@ raw response for ``--kind``:
   ``"transcript"`` string is used too). One document per post.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
   [...]}``) or an ``instagram/post`` response (one item under ``"item"`` or
-  ``"data"``), with optional ``"transcripts"`` mapping the shortcode to text.
+  ``"data"``), with optional ``"transcripts"`` mapping the shortcode (``code`` or
+  ``shortcode``) to text.
 - ``blog``: ``{"url", "markdown", "title", "published_at"}`` saved by the agent, or a
   raw ``firecrawl_scrape`` result (``markdown`` plus ``metadata.sourceURL`` /
   ``metadata.url``, ``metadata.title``, ``metadata.publishedTime``).
@@ -38,6 +39,15 @@ them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql`
 files there are removed first. When two inputs give the same url, the later file
 wins. One JSON summary line goes to stdout. Exit codes: 0 ok, 1 invalid input
 content, 2 usage error or missing input (nothing is written).
+
+Legacy rows: ``documents`` rows loaded before task 32 may have a null
+``content_hash``. ``null is distinct from <hash>`` is true, so the first load that
+reaches such a url overwrites its content and sets ``processed_at = null`` (it is
+extracted again); after that, reloads of unchanged content are no-ops. Task 42
+backfills ``content_hash`` on those rows to avoid the one-off re-extraction.
+
+Text fields are cleaned of NUL characters and lone surrogates by the converters, so
+one bad character does not fail the run.
 
 Keep raw responses and output outside the repo (``scratch/`` and ``*.raw.json`` are
 git-ignored). Nothing here touches the network or the database.
@@ -169,8 +179,9 @@ def _instagram(page: Mapping[str, object], creators: Creators) -> list[DocumentR
     rows = []
     for item in _items(page, "items", ("item", "data")):
         item = _obj(item, "instagram item")
-        code = _str(item.get("code")) or ""
-        rows.append(from_instagram(item, creators["instagram"], transcripts.get(code)))
+        keys = (_str(item.get("code")), _str(item.get("shortcode")))
+        text = next((transcripts[k] for k in keys if k and k in transcripts), None)
+        rows.append(from_instagram(item, creators["instagram"], text))
     return rows
 
 

@@ -7,8 +7,11 @@
 - Instagram: ``https://www.instagram.com/(p|reel)/<shortcode>/`` (shortcode case kept,
   ``/reels/`` and ``/tv/`` folded into ``/reel/``).
 - Reddit: ``https://www.reddit.com/r/<sub>/comments/<id>/`` (slug dropped).
+- Short links (``vm.tiktok.com``, ``redd.it``, ...) cannot be resolved offline: they
+  fall through to the generic rule, so callers build TikTok urls from the post id
+  and handle (as ``from_tiktok`` does) rather than from a share link.
 - Anything else (blogs): lowercase scheme and host, no query string, no fragment, no
-  trailing slash; path case is kept.
+  trailing slash, no default port, no userinfo; path case is kept.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ from urllib.parse import urlsplit, urlunsplit
 _TIKTOK = re.compile(r"/@([^/]+)/(video|photo)/(\d+)")
 _INSTAGRAM = re.compile(r"/(p|reel|reels|tv)/([A-Za-z0-9_-]+)")
 _REDDIT = re.compile(r"/r/([A-Za-z0-9_]+)/comments/([A-Za-z0-9]+)")
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,25 @@ def content_hash(body: str) -> str:
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
+def clean_text(value: str) -> str:
+    """``value`` without NUL characters and lone surrogates (Postgres text refuses both)."""
+    return _UNSTORABLE.sub("", value)
+
+
+def _clean_json(value: object) -> object:
+    if isinstance(value, str):
+        return clean_text(value)
+    if isinstance(value, Mapping):
+        return {clean_text(str(k)): _clean_json(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_clean_json(v) for v in value]
+    return value
+
+
+def _opt_clean(value: str | None) -> str | None:
+    return None if value is None else clean_text(value)
+
+
 def make_row(
     *,
     source_type: str,
@@ -59,18 +82,24 @@ def make_row(
     media_kind: str | None,
     raw_meta: Mapping[str, object],
 ) -> DocumentRow:
-    """A ``DocumentRow`` with ``content_hash`` computed from ``body``."""
+    """A ``DocumentRow`` with ``content_hash`` computed from ``body``.
+
+    NUL characters and lone surrogates are stripped from every text field (and every
+    string in ``raw_meta``) first, so one odd character never fails a whole run.
+    """
+    clean_body = clean_text(body)
+    meta = _clean_json(raw_meta)
     return DocumentRow(
         source_type=source_type,
-        source_name=source_name,
-        url=url,
+        source_name=_opt_clean(source_name),
+        url=clean_text(url),
         creator_id=creator_id,
-        title=title,
-        body=body,
-        published_at=published_at,
+        title=_opt_clean(title),
+        body=clean_body,
+        published_at=_opt_clean(published_at),
         media_kind=media_kind,
-        raw_meta=raw_meta,
-        content_hash=content_hash(body),
+        raw_meta=meta if isinstance(meta, dict) else {},
+        content_hash=content_hash(clean_body),
     )
 
 
@@ -81,14 +110,18 @@ def iso_from_epoch(seconds: object) -> str | None:
     return datetime.fromtimestamp(seconds, tz=UTC).isoformat()
 
 
-def _host(netloc: str) -> str:
-    return netloc.rsplit("@", 1)[-1].lower()
+def _host(netloc: str, scheme: str) -> str:
+    host = netloc.rsplit("@", 1)[-1].lower()
+    default = {"https": ":443", "http": ":80"}.get(scheme)
+    if default and host.endswith(default):
+        host = host[: -len(default)]
+    return host
 
 
 def canonical_url(url: str) -> str:
     """The canonical form of ``url`` by host (see the module docstring)."""
     parts = urlsplit(url.strip())
-    host = _host(parts.netloc)
+    host = _host(parts.netloc, parts.scheme.lower())
     path = parts.path
     if host == "tiktok.com" or host.endswith(".tiktok.com"):
         m = _TIKTOK.search(path)
