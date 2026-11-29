@@ -72,6 +72,9 @@ NUMBER_WORDS: dict[str, str] = {
 }
 # Street types a bare street hint ends in ("Coney Island Ave", "125th St"), canonical.
 _STREET_ENDINGS = frozenset({"st", "ave", "rd", "blvd", "pl", "dr", "ln", "pkwy", "ter"})
+# Streets named by one word, with no street type. A direction before one is part of the
+# name: West Broadway and East Broadway are other streets than Broadway.
+ONE_WORD_STREETS: frozenset[str] = frozenset({"broadway", "bowery"})
 
 
 def _fold(s: str) -> str:
@@ -190,8 +193,10 @@ def street_name(text: str | None) -> str | None:
     ``"coney island ave"``; ``"125th St"``, ``"W 125th Street"`` and a bare ordinal
     (``"125th"``, as in "Plowshare (125th)") give ``"125 st"``. Direction words are
     dropped, so the hint and an address on either side of Fifth Avenue compare equal.
-    Only the part before the first comma or ``@`` is read. None when the text does not
-    end in a street type (``Avenue N`` and other unusual forms are not read).
+    One-word streets (``ONE_WORD_STREETS``: ``"Broadway"``, ``"Bowery"``) keep a
+    leading direction (``"w broadway"`` is West Broadway), and lettered avenues read as
+    ``"ave n"``. Only the part before the first comma or ``@`` is read. None when the
+    text names no street this way.
     """
     if text is None:
         return None
@@ -202,7 +207,12 @@ def street_name(text: str | None) -> str | None:
     if len(raw) == 1 and _ORDINAL.match(raw[0]):
         raw = [raw[0], "st"]
     street = _apply_aliases([_street_token(t) for t in raw])
-    street = [t for t in street if t not in _DIRECTIONS]
+    if len(street) == 2 and street[0] == "ave" and re.fullmatch(r"[a-z]", street[1]):
+        return " ".join(street)  # a lettered avenue: Avenue N is not Avenue M
+    named = [t for t in street if t not in _DIRECTIONS]
+    if len(named) == 1 and named[0] in ONE_WORD_STREETS:
+        return " ".join(street)
+    street = named
     if len(street) < 2 or street[-1] not in _STREET_ENDINGS:
         return None
     if street[0] in {"st", "saint"} and len(street) > 2:
@@ -218,3 +228,18 @@ def numbered_street(street: str | None) -> int | None:
     if len(parts) == 2 and parts[1] == "st" and parts[0].isdigit():
         return int(parts[0])
     return None
+
+
+def number_tokens(normalized: str) -> frozenset[str]:
+    """The all-digit tokens of a ``normalize_name`` result (``"12 chairs"`` -> {"12"})."""
+    return frozenset(t for t in normalized.split() if t.isdigit())
+
+
+def numbers_differ(a: str, b: str) -> bool:
+    """True when two ``normalize_name`` results carry different numbers.
+
+    Number words are digits after ``normalize_name``, so "Twelve Chairs" and "2 Chairs"
+    differ here although their fuzzy scores are high; "Two Chairs" and "2 Chairs" do
+    not. Callers cap such pairs below their accept thresholds.
+    """
+    return number_tokens(a) != number_tokens(b)
