@@ -17,6 +17,8 @@ about one known cafe, its ``raw_meta.cafe_id``. ``build_mention_rows`` takes tho
 each row gets that cafe_id, ``match_score`` 100, no candidates, ``needs_review``
 false and ``match_reasons = {"rule": "review_document"}``. The negation and weak
 venue line guards below still apply, since they judge the text, not the match.
+``review_document`` is in ``PROTECTED_RULES``, so ``pipeline.extract.rematch`` never
+re-matches those rows.
 
 Negation guard: when ``no``, ``not``, ``never``, ``without``, ``zero`` or any word
 ending in ``n't`` is among the ``NEGATION_WINDOW_WORDS`` words before an attribute's
@@ -82,6 +84,12 @@ NEGATION_REASON = "negation_nearby"
 VENUE_LINE_MIN_WORDS = 3
 WEAK_VENUE_LINE_REASON = "weak_venue_line"
 REVIEW_DOCUMENT_RULE = "review_document"
+HUMAN_RULE = "human"
+# Rules whose match no automatic re-match may change: a human decision, or the cafe a
+# review document is about (task 38). ``pipeline.extract.rematch`` skips them. The
+# upsert below guards only ``human``: a review document's own reload recomputes
+# ``review_document`` with the same cafe, and no other document shares its rows.
+PROTECTED_RULES: frozenset[str] = frozenset({HUMAN_RULE, REVIEW_DOCUMENT_RULE})
 ROWS_PER_STATEMENT = 200
 
 COLUMNS: tuple[str, ...] = (
@@ -101,7 +109,7 @@ COLUMNS: tuple[str, ...] = (
 )
 _ALWAYS_UPDATED = ("attributes", "sentiment", "evidence", "extractor_version")
 _MATCH_FIELDS = ("cafe_id", "match_score", "match_reasons", "match_candidates", "needs_review")
-_HUMAN_GUARD = "cafe_mentions.match_reasons->>'rule' = 'human'"
+_HUMAN_GUARD = f"cafe_mentions.match_reasons->>'rule' = '{HUMAN_RULE}'"
 LEGACY_LINK_REASON = "legacy_link"
 # Stored ``legacy_link`` candidates (task 35) first, then the fresh ones whose cafe_id
 # is not already among them. The where clauses hold no parentheses on purpose.

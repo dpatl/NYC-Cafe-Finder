@@ -496,8 +496,8 @@ agent run should know:
   `permanently_closed`, so it was skipped with that reason.
 - Each 60-review response is about 50 kB; the client saves it to `tool-results/`, so
   build the prepare input (`{"cafe_id", "place", "reviews"}`) from that file locally.
-- Reviewer names are scrubbed per batch, but review text also names staff ("X was so
-  friendly", owner replies "Thanks, X!"). Read every body and list those names in the
+- Reviewer names are scrubbed per batch, but review text also names staff (invented
+  example: "Staffa poured my latte", an owner reply "Thanks, Staffb!"). Read every body and list those names in the
   raw file's `scrub_names`; the reviews converter scrubs them like reviewer names.
   Check the render for full names, name parts (word-bounded, stopwords skipped),
   `author_url`, `author_photo`, `review_url` and raw `review_id` before loading.
@@ -505,7 +505,15 @@ agent run should know:
   with the documents for `pipeline.extract.prepare`, and mentions of a `review` row take
   its `raw_meta.cafe_id`, `needs_review` false, rule `review_document`. The negation and
   weak venue line guards still apply, so pick quotes without a negation in the four
-  words before them. Write one mention per document, named as the reviews spell it,
+  words before them. The export must carry `source_type`: a row whose url holds
+  `#reviews-` but has no `source_type` exits 2, so review mentions never reach the
+  matcher by accident.
+- `pipeline.extract.load.PROTECTED_RULES` (`human`, `review_document`) are the rules
+  no automatic re-match changes: `pipeline.extract.rematch` skips those rows (counted
+  as `skipped_human_reviewed` and `skipped_review_document`) and its SQL guards each
+  rule with `is distinct from`. The loader's upsert still guards only `human`: a
+  review document's reload recomputes the same `review_document` row, and the exact
+  human-only form is pinned by the task 33 and 49 tests. Write one mention per document, named as the reviews spell it,
   and quote only claims about that cafe.
 - Review sets disagree (busy vs not crowded); store a value only when a quote states
   it, and prefer the claim most reviews share.
@@ -573,9 +581,10 @@ Task 60's file only supersedes such a row once its replacement exists.
 <file> --report <file>` re-runs `match_mention` over every active mention as the loader
 would today: input `raw_name`, `location_hint` and `match_reasons.hint` (borough,
 address_hint); keeps stored `negation_nearby` / `weak_venue_line` (they force
-`needs_review`) and `legacy_link` candidates first. Skips `rule = 'human'` rows. Writes
-`update ... from (values ...)` statements guarded by `superseded_at is null`, the human
-guard and `is distinct from` on the five match columns, so a re-run updates 0 rows. The
+`needs_review`) and `legacy_link` candidates first. Skips rows whose rule is in
+`pipeline.extract.load.PROTECTED_RULES` (`human`, and `review_document` since task 38).
+Writes `update ... from (values ...)` statements guarded by `superseded_at is null`, one
+`is distinct from` line per protected rule and `is distinct from` on the five match columns, so a re-run updates 0 rows. The
 module docstring has both export queries (`--cafes` takes the objects or the md5 query's
 arrays). Run 2026-11-29: `supabase/loads/2026-11-29_rematch_mentions.sql` (85 of 510 rows)
 and `2026-11-29_rematch_report.json` (counts, transitions, 11 examples, per-row ids);

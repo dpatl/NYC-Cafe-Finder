@@ -12,8 +12,9 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from pipeline.extract.load import REVIEW_DOCUMENT_RULE, build_mention_rows
+from pipeline.extract.load import PROTECTED_RULES, REVIEW_DOCUMENT_RULE, build_mention_rows
 from pipeline.extract.prepare import EXIT_OK, EXIT_USAGE, main, read_review_cafes
+from pipeline.extract.rematch import build_report, plan_rematch, read_stored, render_rematch_sql
 from pipeline.harvest.prepare import main as harvest_main
 from pipeline.harvest.reviews import from_reviews
 from tests.mention_load_support import (
@@ -146,30 +147,31 @@ def test_task38_review_row_without_integer_cafe_id_is_a_usage_error(tmp_path: Pa
 
 
 PLACE = {
-    "name": "Madame Test Cafe",
+    "name": "Example Test Cafe",
     "maps_url": "https://maps.firecrawl.dev/place/0x1%3A0x2",
     "place_id": "p1",
     "feature_id": "0x1:0x2",
 }
+# Invented names and text: "Staffa" and "Staffb" stand for staff named in a review.
 REVIEWS = [
     {
-        "author_name": "Pat Reviewer",
+        "author_name": "Reviewerone Example",
         "rating": 5,
         "published_at_ms": 1795000000000,
         "review_id": "r-1",
-        "text": "Lucas was so friendly. LUCAS and ALI are great. Angel is a sweetheart.",
+        "text": "Staffa poured the flat white. STAFFA and STAFFB run the counter. Staffb waved.",
     }
 ]
-STAFF = ("Lucas", "Ali", "Angel")
+STAFF = ("Staffa", "Staffb")
 
 
 def test_task38_extra_names_are_scrubbed_from_review_text() -> None:
     row = from_reviews(PLACE, REVIEWS, 1, extra_names=STAFF)
-    for name in (*STAFF, "LUCAS", "ALI"):
+    for name in (*STAFF, "STAFFA", "STAFFB"):
         assert name not in row.body
     assert row.body.count("[name]") == 4
     # Without them only the reviewer's own names are scrubbed.
-    assert "Lucas" in from_reviews(PLACE, REVIEWS, 1).body
+    assert "Staffa" in from_reviews(PLACE, REVIEWS, 1).body
 
 
 def test_task38_prepare_reads_scrub_names(tmp_path: Path) -> None:
@@ -179,6 +181,52 @@ def test_task38_prepare_reads_scrub_names(tmp_path: Path) -> None:
     (raw / "a.json").write_text(json.dumps({**page, "scrub_names": list(STAFF)}), "utf-8")
     assert harvest_main(["--kind", "reviews", "--raw", str(raw), "--out", str(tmp_path / "o")]) == 0
     sql = (tmp_path / "o" / "0001.sql").read_text(encoding="utf-8")
-    assert "Lucas" not in sql and "ALI" not in sql
-    (raw / "a.json").write_text(json.dumps({**page, "scrub_names": "Lucas"}), "utf-8")
+    assert "Staffa" not in sql and "STAFFB" not in sql
+    (raw / "a.json").write_text(json.dumps({**page, "scrub_names": "Staffa"}), "utf-8")
     assert harvest_main(["--kind", "reviews", "--raw", str(raw), "--out", str(tmp_path / "p")]) == 1
+
+
+def test_task38_reviews_url_without_source_type_is_a_usage_error(tmp_path: Path) -> None:
+    documents = _documents()
+    del documents[0]["source_type"]
+    assert main(_paths(tmp_path, documents)) == EXIT_USAGE
+    # A url without the reviews fragment still needs no source_type.
+    plain = [{"id": 31, "url": OTHER_URL, "body": OTHER_BODY}]
+    assert read_review_cafes(plain) == {}
+
+
+def _stored_row(id_: int, name: str, cafe_id: int | None, rule: str) -> dict[str, object]:
+    return {
+        "id": id_,
+        "raw_name": name,
+        "location_hint": "East Village",
+        "cafe_id": cafe_id,
+        "needs_review": False,
+        "match_score": 100.0,
+        "match_reasons": {
+            "rule": rule,
+            "hint": {"location_hint": "East Village", "borough": None, "address_hint": None},
+        },
+        "match_candidates": [],
+    }
+
+
+def test_task38_rematch_leaves_review_document_and_human_rows_alone() -> None:
+    assert PROTECTED_RULES == frozenset({"human", "review_document"})
+    rows = [
+        # A review document's cafe the matcher could never find from this name.
+        _stored_row(71, "Some Branch Cafe", REVIEW_CAFE_ID, "review_document"),
+        _stored_row(72, "Some Branch Cafe", REVIEW_CAFE_ID, "human"),
+        # An ordinary stale row, which the re-match does change.
+        _stored_row(73, "Some Branch Cafe", REVIEW_CAFE_ID, "old_rule"),
+    ]
+    plan = plan_rematch(read_stored(rows), fixture_cafes())
+    assert [c.id for c in plan.changes] == [73]
+    assert plan.skipped_review_document == 1 and plan.skipped_human == 1
+    assert plan.considered == 1
+    report = build_report(plan)
+    assert report["skipped_review_document"] == 1 and report["skipped_human_reviewed"] == 1
+    (sql,) = render_rematch_sql(plan.changes)
+    assert "(73, " in sql and "(71, " not in sql and "(72, " not in sql
+    assert "m.match_reasons->>'rule' is distinct from 'human'" in sql
+    assert "m.match_reasons->>'rule' is distinct from 'review_document'" in sql

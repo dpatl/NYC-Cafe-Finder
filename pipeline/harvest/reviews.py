@@ -10,7 +10,7 @@ become ``@[user]`` and Google Maps contributor links become ``[profile]``. Words
 the place's own name are never scrubbed (a reviewer "Joe" cannot erase "Joe
 Coffee"), and anonymous placeholders ("A Google User") are not treated as names.
 
-Review text also names staff ("Lucas was so friendly"), whom the reviewer names do
+Review text also names staff ("Staffa poured my latte"), whom the reviewer names do
 not cover. ``extra_names`` (the raw file's ``scrub_names``, filled by the agent after
 reading the batch) are scrubbed the same way as reviewer names (task 38).
 
