@@ -300,7 +300,8 @@ mention was rendered as, so the scrubber can drop it whole after `@`. Readings o
 Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
 `unique_id` match does not fire on them today. `documents` stores only the scrubbed
 body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
-`text_extra`, so a different scrub needs a re-fetch.
+`text_extra`, so a different scrub needs a re-fetch. The names found are scrubbed as task 66 describes
+below.
 
 ### Kept business accounts (task 64)
 
@@ -380,6 +381,47 @@ everything else is scrubbed as before.
   select id, source_type from documents
   where body ~ '\[(?:user|name)\][._][A-Za-z0-9]|@[A-Za-z0-9_.]*[A-Za-z0-9][._]\[(?:user|name)\]|[A-Za-z0-9]_@?\[(?:user|name)\]';
   ```
+
+### Tagged TikTok display names by parts (task 66)
+
+A TikTok `text_extra` tag that `kept_identifiers` does not keep (no rule (a) match
+against `keep_names`, no business flag; live tags carry no flags) is a person's.
+`from_tiktok` passes every name of it to `SocialScrubber(tag_person_names=...)`: the
+whole name is still dropped after `@`, and each word of it is scrubbed as `[name]` in
+any case (TikTok transcripts are machine text, mostly lower case) in the caption,
+transcript and photo title/alt text, even on a 📍 line. This replaces the task 45
+policy of whole-tag-only for TikTok.
+
+- Words skipped: `STOPWORDS`, words under `MIN_PART_CHARS`, the placeholder words
+  `user`/`name`/`email`, and `tiktok.SHORT_WORDS` (short function words such as "of",
+  "at", "my"; name parts such as "An", "Do", "So" are left out of the list on purpose).
+  Review round 2: a short word is skipped only when it is not the name's first word and
+  another word of the name is scrubbed (`privacy._skipped_short_words`), so "Per
+  Nilsson" and a one-word "@Is" scrub "per" and "is", while "Tess of Elmhurst" keeps
+  "a cup of tea". The same rule sets the person words, so "Via Carota" next to "@Via
+  Chen" becomes "[name] Carota". The list is TikTok only: Instagram and review name
+  parts are unchanged.
+- The creator's own `@handle` is masked before any name part is scrubbed, so "@ana"
+  survives a tag "@Ana Lee" in any case (the bare word "ana" is still scrubbed).
+- Generic food words that are not stopwords are scrubbed too (the conservative
+  choice): "Croissant Carla" scrubs "croissant" everywhere.
+- Kept venue tags stay whole. A person word inside a kept multi-word name still
+  becomes `[name]` (task 64 decision 4). The creator is unchanged: own `@handle`
+  kept, nickname scrubbed whole, not by parts.
+- `PersonNameScrubber(any_case=True, skip_parts=...)` is the any-case variant;
+  `SocialScrubber` adds the words of `tag_person_names` (minus `short_words`) to the
+  person words.
+- Live data (2026-11-29, run 372). All 108 TikTok documents were re-fetched with 12
+  `tiktok/user-videos` calls (12 credits; `trim: true` drops `text_extra`, so never
+  trim) and re-prepared with all 4,648 cafe names. 10 bodies changed, all among the
+  21 that carry `@[user]`; only those were loaded. 18 user tags, none kept, 0 leaked
+  words. Most unkept tags were venues, so their words went too: "salt bread",
+  "BBQ", "chicken", "restaurant", "Beli" became `[name]`. Re-extraction under guide
+  v2 found no mention on the 10 documents and superseded 2 (Altbau, a bakery; Salt
+  Bread Ko, whose name is now scrubbed). Round 2 (run 379) re-prepared the same
+  payloads: 0 bodies changed, 0 leaks, 0 credits. See
+  `supabase/loads/2026-11-29_tiktok_byparts_manifest.json` and
+  `2026-11-29_tiktok_byparts_supersede.sql`.
 
 ### Mention matcher hardening (task 44)
 
@@ -565,7 +607,9 @@ What an agent run should know:
 - The TikTok scrubber misses `@ name`, `@/name` and multi-word tagged names; check
   captions before loading.
 - Since task 64 a tagged venue named like a two-word cafe, or flagged as a business,
-  is kept in the body; check the remaining tags are people before loading.
+  is kept in the body. Since task 66 every other TikTok tag is scrubbed as a person
+  by its parts, so an unknown venue tag takes its words (and generic food words in
+  them) out of the body.
 - `pipeline.extract.prepare` renders up to 200 rows in one statement; for agent
   runs through `execute_sql` pass `--rows-per-statement 8` (task 47).
 

@@ -22,8 +22,10 @@ punctuation) or else the display name (the span's length, starting on a word and
 cutting inside one); with
 no such text the tag is skipped. The name found is dropped whole after ``@`` ("@Sam
 Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text,
-together with any of its words right after an ``@[user]``. It is not scrubbed by its
-parts elsewhere, since creators often tag the venue they show.
+together with any of its words right after an ``@[user]``. Since task 66 a tag that
+``kept_identifiers`` does not keep is a person's: each word of its display name
+(stopwords and ``SHORT_WORDS`` excluded) is also scrubbed in any case everywhere,
+even on a 📍 line. A venue survives only as a kept tag.
 
 A one-word name found by the offsets that is the start of a longer handle at the tag's
 own position ("@pebblehaus" in "@pebblehaus.nyc", task 64) is widened to that whole
@@ -31,6 +33,7 @@ handle, crossing one ``.`` or ``_`` per segment, so the handle is kept or scrubb
 whole. ``kept_identifiers`` decides per tag: a ``unique_id`` or one-word name that is a
 ``keep_names`` cafe handle, or a multi-word name that is a cafe name, is kept on its
 own; the tag's other names are then scrubbed as a person's (by their parts too).
+Kept names stay whole, except that a person's word inside one becomes ``[name]``.
 Private-use characters are stripped after the names are read from the offsets.
 """
 
@@ -50,6 +53,16 @@ PHOTO_AWEME_TYPE = 150
 _TAG_KEYS = ("unique_id", "user_unique_id", "userUniqueId")
 _AT = ("@", "\uff20")
 TAG_WINDOW = 2
+# Short function words of a tagged display name that survive in prose ("Tess of
+# Elmhurst" leaves "a cup of tea" alone, task 66). Words that are also common name
+# parts ("An", "Do", "So") are left out, so they are still scrubbed. TikTok only:
+# Instagram and review name parts keep their own rules.
+SHORT_WORDS = frozenset(
+    {
+        "of", "at", "on", "in", "to", "by", "or", "as", "is", "it", "my", "our", "your",
+        "its", "not", "but", "are", "was", "from", "into", "via", "per",
+    }
+)  # fmt: skip
 
 
 def _str(value: object) -> str:
@@ -310,7 +323,6 @@ def from_tiktok(
     desc = item.get("desc")
     keep = frozenset(keep_names)
     handles: list[str] = []
-    shown: list[str] = []
     people: list[str] = []
     kept_handles: list[str] = []
     kept_names: list[str] = []
@@ -322,15 +334,14 @@ def from_tiktok(
         kept_handles.extend(kh)
         kept_names.extend(kn)
         handles.extend(i for i in ids if i and i not in kh)
-        rest = [n for n in names if n not in kh and n not in kn]
-        # A partly kept tag: its other names are a person's, scrubbed by their parts.
-        (people if kh or kn else shown).extend(rest)
+        # Task 66: every name not kept is a person's, scrubbed by its parts.
+        people.extend(n for n in names if n not in kh and n not in kn)
     scrub = SocialScrubber(
         handle,
         [_str(author.get("nickname"))],
         handles,
-        people,
-        tag_display_names=shown,
+        tag_person_names=people,
+        short_words=SHORT_WORDS,
         keep_names=keep,
         kept_handles=kept_handles,
         kept_names=kept_names,

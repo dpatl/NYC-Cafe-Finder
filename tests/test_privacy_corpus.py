@@ -585,7 +585,8 @@ def _tiktok_tagged_business_names() -> DocumentRow:
 _VENUE_CAPTION = "📍 Crumbly Crust Ko\n\nlaptop coffee wifi outlets matcha\n@Crumbly Crust NYC "
 
 
-def _tiktok_tagged_venue() -> DocumentRow:
+def _tiktok_tagged_venue(keep_names: tuple[str, ...] = ("Crumbly Crust NYC",)) -> DocumentRow:
+    """Task 66: the tag is kept only as a known cafe (task 64 rule (a))."""
     start = _VENUE_CAPTION.index("@Crumbly")
     item = {
         "aweme_id": "7700000000000000010",
@@ -601,7 +602,14 @@ def _tiktok_tagged_venue() -> DocumentRow:
         ],
         "create_time": 1764000000,
     }
-    return from_tiktok(item, "we went to Crumbly Crust Ko for the salt bread", {})
+    return from_tiktok(
+        item, "we went to Crumbly Crust Ko for the salt bread", {}, keep_names=keep_names
+    )
+
+
+def _tiktok_tagged_unknown_venue() -> DocumentRow:
+    """Task 66: a tag not kept under task 64 is a person, scrubbed by its parts."""
+    return _tiktok_tagged_venue(keep_names=())
 
 
 _PERSON_CAPTION = (
@@ -1035,10 +1043,18 @@ CASES = [
         (*EVIDENCE, *_ON_PLATFORM_PROSE),
     ),
     Case(
+        # Task 66: the venue is a known cafe, so its tag is kept whole (task 64).
         "task45 tiktok tagged venue keeps pin line and transcript",
         _tiktok_tagged_venue,
-        ("@Crumbly", "Crust NYC", "[name]"),
-        (*EVIDENCE, "📍 Crumbly Crust Ko", "went to Crumbly Crust Ko"),
+        ("@[user]", "[user] Crust", "[name]", "crumblycrustko"),
+        (*EVIDENCE, "📍 Crumbly Crust Ko", "went to Crumbly Crust Ko", "@Crumbly Crust NYC"),
+    ),
+    Case(
+        # Task 66: a tag that is not a known cafe is a person, scrubbed by its parts.
+        "task66 tiktok tagged unknown venue scrubbed by parts",
+        _tiktok_tagged_unknown_venue,
+        ("@Crumbly", "Crust NYC", "Crumbly", "Crust", "crumblycrustko"),
+        (*EVIDENCE, "@[user]", "salt bread"),
     ),
     Case(
         # Round 4: as on main, TikTok text_extra names are dropped whole after @ only.

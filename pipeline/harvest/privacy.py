@@ -705,6 +705,9 @@ def _protected(words: Iterable[str]) -> set[str]:
     return out
 
 
+_PLACEHOLDER_WORDS = frozenset({"user", "name", "email"})
+
+
 class PersonNameScrubber:
     """Real names (reviewers, display names) replaced with ``[name]``.
 
@@ -715,13 +718,22 @@ class PersonNameScrubber:
     that carries case), in Title case and UPPER case, and in any case right after a
     greeting. Without ``parts``, one-word ordinary names match as written and in UPPER
     case only. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
-    and anonymous placeholders ("A Google User") are not names.
+    and anonymous placeholders ("A Google User") are not names. With ``any_case``
+    (TikTok tag display names, task 66) each part matches in any case instead, and
+    parts in ``skip_parts`` (short function words such as "of") are never scrubbed.
     """
 
     def __init__(
-        self, names: Sequence[str], parts: bool = True, protect: Iterable[str] = ()
+        self,
+        names: Sequence[str],
+        parts: bool = True,
+        protect: Iterable[str] = (),
+        *,
+        any_case: bool = False,
+        skip_parts: Iterable[str] = (),
     ) -> None:
         keep = _protected(protect)
+        skip = frozenset(w.lower() for w in skip_parts)
         # Each name as written and as its words alone ("Sarah Lee 🍵" -> "Sarah Lee").
         named = [(_clean_name(x), _canonical(_clean_name(x))) for x in names]
         named = [
@@ -752,9 +764,14 @@ class PersonNameScrubber:
             for raw in _name_words(n):
                 for p in {raw, *raw.split("'")}:
                     p = p.strip("'")
-                    if len(p) >= MIN_PART_CHARS and not is_stopword(p):
+                    if len(p) >= MIN_PART_CHARS and not is_stopword(p) and p.lower() not in skip:
                         pieces.add(p)
         pieces = {p for p in with_accent_variants(pieces) if p.lower() not in keep}
+        if any_case:
+            # Never a placeholder's own word ("user" in "@[user]").
+            pieces = {p for p in pieces if p.lower() not in _PLACEHOLDER_WORDS}
+            self._parts = words_pattern(pieces, re.IGNORECASE)
+            return
         forms = {
             f
             for p in pieces
@@ -806,6 +823,14 @@ class SocialScrubber:
     cafe names (``keep_names``) only protect the "@ name" and account-name rules;
     tagged names and handles are always scrubbed.
 
+    ``tag_person_names`` (task 66: the display names of TikTok tags that are not kept)
+    are dropped whole after ``@`` like the others and also scrubbed by their parts in
+    any case (TikTok transcripts are machine text, mostly lower case), skipping
+    stopwords and ``short_words`` (short function words such as "of", which survive in
+    prose, but only when no tagged name starts with one or is made of them alone). The
+    creator's own ``@handle`` is masked first, so no name part cuts into it. Their words
+    are person words for the kept-identifier rules below.
+
     ``kept_handles`` and ``kept_names`` (task 64) are the identifiers of tagged accounts
     that ``kept_identifiers`` keeps (a known cafe or a flagged business). A person's
     name wins over them: a kept handle with a word of a tagged person's name or of the
@@ -827,6 +852,8 @@ class SocialScrubber:
         tagged_names: Iterable[str] = (),
         *,
         tag_display_names: Iterable[str] = (),
+        tag_person_names: Iterable[str] = (),
+        short_words: Iterable[str] = (),
         keep_names: Iterable[str] = (),
         kept_handles: Iterable[str] = (),
         kept_names: Iterable[str] = (),
@@ -841,7 +868,9 @@ class SocialScrubber:
             clean(tag_display_names),
         )
         handles = clean(other_handles)
-        people = person_words([*displays, *tagged, *shown])
+        tag_people = clean(tag_person_names)
+        short = _skipped_short_words(tag_people, short_words)
+        people = person_words([*displays, *tagged, *shown]) | (person_words(tag_people) - short)
         kept: list[str] = []
         for h in clean(kept_handles):
             words = {*_handle_words(h), h.lower().lstrip("@")}
@@ -852,6 +881,10 @@ class SocialScrubber:
             words = {w.lower() for w in _name_words(_canonical(n))}
             (tagged if words and words <= people else kept).append(n)
         self._kept = _kept_pattern(kept)
+        # The creator's own "@handle", masked so no name part can cut into it.
+        self._own_at = (
+            re.compile(rf"(?<![\w.@])@{re.escape(own)}{HANDLE_END}", re.IGNORECASE) if own else None
+        )
         self._people = words_pattern(people, re.IGNORECASE)
         others = [h.lstrip("@") for h in handles if h.lower().lstrip("@") != own]
         self._own = own
@@ -859,7 +892,8 @@ class SocialScrubber:
         self._handles = UsernameScrubber(others, placeholder="[user]")
         self._names = PersonNameScrubber(displays, parts=False)
         self._tagged = PersonNameScrubber(tagged, parts=True)
-        every_tag = [*tagged, *shown]
+        self._tag_people = PersonNameScrubber(tag_people, any_case=True, skip_parts=short)
+        every_tag = [*tagged, *shown, *tag_people]
         self._after_tag = _after_tag_pattern(every_tag)
         self._full_tag = _full_tag_pattern(every_tag)
 
@@ -868,15 +902,18 @@ class SocialScrubber:
         if self._full_tag is not None:
             text = self._full_tag.sub(HANDLE, text)
         masked: list[str] = []
+
+        def mask(m: re.Match[str]) -> str:
+            if len(masked) >= _MASK_LIMIT:
+                return m.group(0)
+            masked.append(m.group(0))
+            return chr(_MASK_BASE + len(masked) - 1)
+
+        if self._own_at is not None:
+            text = self._own_at.sub(mask, text)
         if self._kept is not None:
+            text = self._tag_people.full_names(text)
             text = self._names.full_names(self._tagged.full_names(text))
-
-            def mask(m: re.Match[str]) -> str:
-                if len(masked) >= _MASK_LIMIT:
-                    return m.group(0)
-                masked.append(m.group(0))
-                return chr(_MASK_BASE + len(masked) - 1)
-
             text = self._kept.sub(mask, text)
         text = self._scrub_unmasked(text)
         if not masked:
@@ -895,7 +932,25 @@ class SocialScrubber:
         text = scrub_account_names(text, keep=[self._own], keep_names=self._keep)
         if self._after_tag is not None:
             text = self._after_tag.sub(HANDLE, text)
-        return self._tagged(self._names(self._handles(text)))
+        return self._tag_people(self._tagged(self._names(self._handles(text))))
+
+
+def _skipped_short_words(names: Iterable[str], short_words: Iterable[str]) -> frozenset[str]:
+    """The ``short_words`` that no name in ``names`` scrubs (task 66 review round 2). In
+    one name a short word is skipped only when it is not the name's first word and
+    another word of the name is scrubbed (a stopword-free part of at least
+    ``MIN_PART_CHARS`` characters that is not itself skipped): "of" in "Tess of
+    Elmhurst" survives, "Per" in "Per Nilsson" and a one-word "Is" are name parts."""
+    short = frozenset(w.lower() for w in short_words)
+    scrubbed: set[str] = set()
+    for name in names:
+        words = [w.strip("'") for w in _name_words(_canonical(_clean_name(name)))]
+        words = [w for w in words if len(w) >= MIN_PART_CHARS and not is_stopword(w)]
+        long_parts = [w for w in words if w.lower() not in short]
+        for i, w in enumerate(words):
+            if w.lower() in short and (i == 0 or not long_parts):
+                scrubbed.add(w.lower())
+    return short - scrubbed
 
 
 def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:

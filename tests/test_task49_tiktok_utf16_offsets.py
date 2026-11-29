@@ -29,8 +29,10 @@ TRANSCRIPTS = {
 }
 
 
-def from_tiktok(item: Any, transcript: str | None) -> Any:
-    return module("pipeline.harvest.tiktok").from_tiktok(item, transcript, {"wheretoworknyc": 11})
+def from_tiktok(item: Any, transcript: str | None, keep_names: tuple[str, ...] = ()) -> Any:
+    return module("pipeline.harvest.tiktok").from_tiktok(
+        item, transcript, {"wheretoworknyc": 11}, keep_names=keep_names
+    )
 
 
 def _item(aweme_id: str) -> Any:
@@ -40,8 +42,8 @@ def _item(aweme_id: str) -> Any:
     raise KeyError(aweme_id)
 
 
-def _row(aweme_id: str) -> Any:
-    return from_tiktok(_item(aweme_id), TRANSCRIPTS.get(aweme_id))
+def _row(aweme_id: str, keep_names: tuple[str, ...] = ()) -> Any:
+    return from_tiktok(_item(aweme_id), TRANSCRIPTS.get(aweme_id), keep_names)
 
 
 def _text(row: Any) -> str:
@@ -89,12 +91,24 @@ def test_criterion_1_several_emoji_and_two_multi_word_tags_are_both_dropped() ->
 
 
 def test_criterion_1_emoji_before_multi_word_venue_tag_leaves_no_tag_words() -> None:
+    # Task 66: a tag that is not a known cafe is a person's, scrubbed by its parts.
     row = _row("7700000000000049003")
     caption = row.body.split("\n\nTranscript:")[0]
     assert "@Crumbly Crust NYC" not in row.body
     assert "@[user] Crust" not in caption and "Crust NYC" not in caption
     assert "@[user]" in caption
-    # The venue is not scrubbed by its parts elsewhere.
+    for word in ("Crumbly", "Crust"):
+        assert not _has_word(_text(row), word), f"{word!r} leaked: {row.body!r}"
+    assert "Transcript:\nwe went to " in row.body and "for the salt bread" in row.body
+
+
+def test_criterion_1_emoji_before_multi_word_known_cafe_tag_is_kept_whole() -> None:
+    # The UTF-16 reading finds the whole display name, so a known cafe (task 64 rule
+    # (a)) is kept whole and the venue is not scrubbed by its parts elsewhere.
+    row = _row("7700000000000049003", ("Crumbly Crust NYC",))
+    caption = row.body.split("\n\nTranscript:")[0]
+    assert "@Crumbly Crust NYC" in caption
+    assert "[user]" not in row.body and "[name]" not in row.body
     assert "📍 Crumbly Crust Ko" in row.body
     assert "Transcript:\nwe went to Crumbly Crust Ko for the salt bread" in row.body
 
