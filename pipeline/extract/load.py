@@ -6,8 +6,8 @@ Pure: no network and no Supabase client. Mentions never create cafes.
 ``pipeline.matching.mention_match`` and builds one ``MentionRow`` per
 ``(document_id, mention_key)`` (a second mention with the same key in one document
 adds only the attributes the first lacked). Attributes are stored as
-``{attr: {"value", "evidence"}}``; the ``evidence`` column holds the first
-attribute's quote.
+``{attr: {"value", "evidence"}}``, plus ``"scope": "list"`` on a list-scoped
+attribute; the ``evidence`` column holds the first attribute's quote.
 
 Negation guard: when ``no``, ``not``, ``never``, ``without``, ``zero`` or any word
 ending in ``n't`` is among the ``NEGATION_WINDOW_WORDS`` words before an attribute's
@@ -133,7 +133,8 @@ def build_mention_rows(
         key = mention_key(mention.cafe_name, mention.location_hint)
         _first, attributes, _body = grouped.setdefault((document_id, key), (mention, {}, body))
         for name, entry in mention.attributes.items():
-            attributes.setdefault(name, {"value": entry["value"], "evidence": entry["evidence"]})
+            # A copy keeps "scope" (task 51) along with value and evidence.
+            attributes.setdefault(name, entry.copy())
     rows: list[MentionRow] = []
     for (document_id, key), (mention, attributes, body) in grouped.items():
         result = match_mention(mention, index)
