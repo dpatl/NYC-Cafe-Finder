@@ -7,7 +7,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 _NON_DIGIT = re.compile(r"\D")
-_EXTENSION = re.compile(r"x|ext", re.IGNORECASE)
+_EXTENSION = re.compile(r"x|ext|#", re.IGNORECASE)
+_LABEL = re.compile(r"^\s*(?:fax|phone|tel)\b\s*[:.]?", re.IGNORECASE)
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 
 
@@ -47,11 +48,14 @@ class CafeCandidate:
 def normalize_phone(s: str | None) -> str | None:
     """Return the 10 US digits of ``s`` (a leading country code 1 is dropped), else None.
 
-    An extension (from the first ``x`` or ``ext``) is cut off before digits are counted.
+    A leading ``Fax``, ``Phone`` or ``Tel`` label is dropped first (so the x in ``Fax`` is
+    not read as an extension). An extension (from the first ``x``, ``ext`` or ``#``) is
+    cut off before digits are counted.
     """
     if s is None:
         return None
-    digits = _NON_DIGIT.sub("", _EXTENSION.split(s, maxsplit=1)[0])
+    number = _LABEL.sub("", s, count=1)
+    digits = _NON_DIGIT.sub("", _EXTENSION.split(number, maxsplit=1)[0])
     if len(digits) == 11 and digits.startswith("1"):
         digits = digits[1:]
     return digits if len(digits) == 10 else None
