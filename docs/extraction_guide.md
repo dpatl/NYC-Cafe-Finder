@@ -1,0 +1,205 @@
+# Extraction guide for agent runs
+
+How to read harvested documents and write a mentions file that
+`pipeline.extract.mentions.validate` accepts and a reviewer would agree with.
+The rules come from the task 36 pilot check
+(`docs/quality/2026-11-29_pilot_quality.md`, changes 2 and 3 and section 4).
+Every example below is invented.
+
+## The file
+
+Write one JSON file per run with `"vocab_version": "v2"` and
+`"extractor_version": "agent-<model>-v1"`. The format and the allowed values are
+in `pipeline/extract/mentions.py` and `pipeline/extract/vocab.py`. Vocabulary v2
+is v1 plus three values: `outlets` `"some"`, `wifi` `"weekdays_only"` and
+`seating_types` `"booths"`. Older v1 files stay valid against v1.
+
+```json
+{
+  "vocab_version": "v2",
+  "extractor_version": "agent-example-model-v1",
+  "documents": [
+    {
+      "document_url": "https://example.com/post/1",
+      "mentions": [
+        {
+          "cafe_name": "Blue Kettle",
+          "location_hint": "Harlem",
+          "borough": "Manhattan",
+          "address_hint": "125th St",
+          "sentiment": "positive",
+          "attributes": {
+            "outlets": {"value": "some", "evidence": "outlets under the window bar"},
+            "closes": {"value": "24:00", "evidence": "you can work until midnight"},
+            "open_late": {"value": true, "evidence": "you can work until midnight"}
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+Every attribute needs `evidence`: a quote copied exactly from the document body
+(same case, whole words, 12 to 300 characters, at least two words). The quote
+must state the value. If nothing in the text states it, leave the attribute out.
+Do not infer a value. "Most places make you bring a hotspot, but Blue Kettle is
+great" says nothing about Blue Kettle's wifi.
+
+## Hooks and headlines are not evidence
+
+A hook is the headline, opening line or SEO line of a list post, such as "cafes in
+nyc where you can work all day" or "quiet cafes with plants". It names the topic
+of the list. It does not make a claim about each pin. Lists often pin bars and
+restaurants next to cafes.
+
+- In a post about several venues, a hook is evidence for **no** venue. Do not
+  store `laptop_friendly = yes` for every pin because the headline says "work
+  spots".
+- Find the sentence about that venue instead ("Blue Kettle has a back room full
+  of laptops") and quote that. If there is none, leave the attribute out.
+- A hook quoted only for the first pin is still a hook. Its closeness to the
+  first name does not make it a claim about that venue, so in a multi-venue post
+  do not use it for any venue.
+- Never mark a hook as `scope: "list"`, even when it contains a list word
+  ("these", "all", "every"). "all the cafes in nyc where you can work all day"
+  is a hook, not a list claim.
+- In a single-venue post, the headline is about that venue and counts as direct
+  evidence.
+
+## Hedged and whole-list claims
+
+A claim about the whole list counts for each venue in it only when all three of
+these are true:
+
+1. It explicitly covers every listed venue: "these five", "all of these", "all
+   those are", "each of them", "both".
+2. The document does not hedge it. A hedge such as "most of them", "some of these"
+   or "a few" is evidence for **no single venue**, since you cannot tell which
+   venues it covers. Catching hedges is your job. The validator cannot see a
+   hedge: a quote containing "these" passes with `scope: "list"` even when the
+   next sentence says "most of them".
+3. The value is the claim itself, not something read into the list's theme.
+
+Examples:
+
+- "All five of these have big communal tables": `seating_types` includes
+  `communal_table` for each of the five.
+- "These five have laptop tables, and most of them are laptop friendly on
+  weekdays": hedged. Store no `laptop_friendly` from it.
+- A claim that is part of the opening hook is still a hook, even if it says
+  "these five".
+
+When you keep a whole-list claim, quote the list sentence itself, not the hook.
+Task 51 adds a per-attribute `scope` with the value `"list"` for these
+attributes, so the front end can rank them below venue-specific statements. Its
+rules for `scope` take over once it lands.
+
+## Opening and closing times
+
+Turn time phrases into `opens`, `closes` and `open_late`. Times are `"HH:MM"`,
+24-hour. `closes` runs from `"24:00"` to `"29:59"` for after-midnight closes.
+`open_late` is `true` when the place closes at or after 21:00, and it must agree
+with `closes`. The validator rejects both if they conflict.
+
+| Text | Store |
+| --- | --- |
+| "open until midnight" | `closes = "24:00"`, `open_late = true` |
+| "free wifi and plugs from 7am" | `opens = "07:00"` (plus `wifi` and `outlets`) |
+| "stays open til 2am" | `closes = "26:00"`, `open_late = true` |
+| "open til 11" in a late-night post | `closes = "23:00"`, `open_late = true` |
+| "closes at 6" | `closes = "18:00"`, `open_late = false` |
+| "open 24/7" | `open_late = true` only |
+
+A time for something you can only do while the venue is open ("work until
+midnight", "free wifi until 2am") also states the hours. "from 7am" gives only
+`opens`, so do not guess `closes`. Use the 12-hour reading the text makes clear.
+If am or pm is ambiguous, leave the time out.
+
+## Outlets and wifi: record presence
+
+If the text says outlets or wifi exist but not how many or how good, record their
+presence. Do not drop them and do not guess an amount.
+
+- `outlets`: "has outlets", "plugs by the window" → `"some"`. "a lot of plugs",
+  "outlets at every table" → `"many"`. "only two outlets" → `"few"`. "no outlets"
+  → `"none"`.
+- `wifi`: "free wifi", "it has wifi" → `"available"`. "fast wifi" → `"good"`.
+  "spotty wifi" → `"unreliable"`. "no wifi" → `"none"`. "wifi on weekdays only"
+  or "the wifi is off on weekends" → `"weekdays_only"`.
+- A list like "wifi, outlets, big windows" about one venue gives both
+  `wifi = "available"` and `outlets = "some"`. You can use the same quote for both.
+- "booth" or "booths" goes in `seating_types` as `"booths"`.
+
+## Street hints go in address_hint
+
+Put any street, cross-street or address the text gives for the venue in
+`address_hint`, even partial ones. The matcher uses it to choose between
+branches. Keep the neighbourhood in `location_hint`.
+
+- "Blue Kettle (125th)" → `address_hint: "125th St"`.
+- "Hollow Stool on Coney Island Ave" → `address_hint: "Coney Island Ave"`.
+- "the one on 84th" → `address_hint: "84th St"`.
+- A cross-street pair such as "on 3rd and 12th" → `address_hint: "3rd Ave & 12th St"`
+  when the text makes the avenue and street clear, otherwise copy it as written
+  ("3rd and 12th").
+- No street in the text → `address_hint: null`. Do not look up or invent an
+  address.
+
+## One mention per venue in guide posts
+
+A guide post or list (numbered items, emoji-headed items, map pins, "1. Blue
+Kettle ... 2. Hollow Stool ...") gets one mention per venue or pin, even when the
+post says little about some of them. Read each item for what it states (a drink
+to order, the vibe, the price) and give each mention only the attributes stated
+next to its own name. The validator keeps only mentions with at least one valid
+attribute, so a venue with nothing quotable is dropped. Write its mention anyway
+and do not pad it with guesses. In a document with several venues,
+the validator rejects a quote that is more than 400 characters from every
+occurrence of the venue's name.
+
+If one venue appears twice in a document, write one mention for it with all its
+attributes.
+
+## Skip documents with no named venue
+
+If a document has no named venue (a caption with only hashtags, a drink photo
+with no place, a question nobody answered with a name), write no mentions for it.
+Leave the document out of the file, or give it `"mentions": []`. Do not make up a
+venue from a neighbourhood or a drink.
+
+## Use the real cafe name
+
+`cafe_name` (stored as `raw_name`) is the venue's real name as the text spells
+it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
+`cafes`, so it must be a name a person could find on a map.
+
+- Never use a generic word or phrase as a name: "this cafe", "the matcha spot",
+  "Cafe", "coffee shop in Soho".
+- Never use a creator handle, account name or hashtag as a name ("@[user]",
+  "#nyccafes"), even when the caption reads as if the account were the venue.
+- Fix obvious typos only when the intended name is clear. Otherwise copy it as
+  written and let the matcher handle it.
+- A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
+
+## Privacy
+
+Bodies are scrubbed before you see them (`u/[user]`, `@[user]`, `[email]`).
+Keep it that way:
+
+- No usernames, handles or person names in `cafe_name` or in any `evidence`
+  quote. Choose a quote that avoids them. A quote that crosses a placeholder
+  such as `@[user]` is a poor quote.
+- A venue named after a person ("Rosa's Bakery") is still a venue name and is
+  fine. A commenter or creator named in the text ("my friend Rosa says...") is
+  not.
+- Never copy text from outside the document body into the file.
+
+## Before you hand in the file
+
+- `vocab_version` is `"v2"`.
+- No attribute rests on a hook, a hedge or an inference.
+- Every venue in a guide post has a mention. No document without a named venue
+  has one.
+- `closes` and `open_late` agree.
+- Run the validator and read every rejection before you load anything.
