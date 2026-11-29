@@ -20,8 +20,9 @@
 4. Pending reviews, last: upsert with ``ignore_duplicates`` on
    ``source,source_id,candidate_cafe_id`` (a nulls-not-distinct unique key).
 
-``queue_missing_reviews`` writes a null-candidate pending review for keys that are
-unlinked and have none (the step uses it to heal a review batch that failed earlier).
+``queue_missing_reviews`` heals unlinked keys that have no review: it re-sends the
+current plan's reviews for a key, and writes a null-candidate pending review only for
+a key the plan has none for (a review batch that failed in an earlier run).
 
 Upserts use ``returning=minimal``. A failed batch never raises: it is recorded as
 ``"<table>: <ExceptionType>"`` (never the response text) in ``errors`` when a list
@@ -31,13 +32,14 @@ returned counts are the rows sent in batches that succeeded.
 
 from __future__ import annotations
 
+import collections
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
 from postgrest.types import ReturnMethod
 
-from pipeline.places.plan import LoadPlan, NewCafe, Review, SourceRow
+from pipeline.places.plan import LoadPlan, NewCafe, Review, SourceKey, SourceRow
 
 BATCH_SIZE = 500
 SOURCES_CONFLICT = "source,source_id"
@@ -93,7 +95,9 @@ def _review_payload(review: Review) -> dict[str, Any]:
     }
 
 
-def _batches(rows: Sequence[Any], size: int = BATCH_SIZE) -> list[Sequence[Any]]:
+def _batches(rows: Sequence[Any]) -> list[Sequence[Any]]:
+    """``rows`` in slices of ``BATCH_SIZE`` (read at call time)."""
+    size = BATCH_SIZE
     return [rows[i : i + size] for i in range(0, len(rows), size)]
 
 
@@ -119,22 +123,35 @@ def _upsert_sources(
     writer: _Writer,
     payload: Sequence[Mapping[str, Any]],
     ignore_duplicates: bool = False,
-) -> int:
-    """Upsert ``payload``; rows with and without ``cafe_id`` never share a batch."""
+) -> tuple[int, set[SourceKey]]:
+    """Upsert ``payload``; rows with and without ``cafe_id`` never share a batch.
+
+    Returns the rows written and the keys whose row may not exist (a failed linked
+    batch, or a failed create of an unlinked batch).
+    """
     written = 0
+    failed: set[SourceKey] = set()
     linked = [dict(r) for r in payload if "cafe_id" in r]
     unlinked = [dict(r) for r in payload if "cafe_id" not in r]
     for batch in _batches(linked):
         if _upsert(client, writer, list(batch), ignore_duplicates):
             written += len(batch)
+        else:
+            failed.update(_key(r) for r in batch)
     for batch in _batches(unlinked):
         rows = list(batch)
         # Create missing keys unlinked (existing rows untouched), then refresh without
         # sending cafe_id, so an existing link is never cleared.
         created = _upsert(client, writer, [{**r, "cafe_id": None} for r in rows], True)
-        if created and (ignore_duplicates or _upsert(client, writer, rows, False)):
+        if not created:
+            failed.update(_key(r) for r in rows)
+        elif ignore_duplicates or _upsert(client, writer, rows, False):
             written += len(rows)
-    return written
+    return written, failed
+
+
+def _key(row: Mapping[str, Any]) -> SourceKey:
+    return (str(row["source"]), str(row["source_id"]))
 
 
 def _upsert(client: Any, writer: _Writer, rows: list[dict[str, Any]], ignore: bool) -> bool:
@@ -209,8 +226,9 @@ def _fill_cafes(client: Any, writer: _Writer, plan: LoadPlan, now: str) -> int:
     return filled
 
 
-def _insert_reviews(client: Any, writer: _Writer, reviews: Sequence[Review]) -> int:
-    written = 0
+def _insert_reviews(client: Any, writer: _Writer, reviews: Sequence[Review]) -> list[Review]:
+    """Upsert ``reviews``; return those in batches that succeeded."""
+    written: list[Review] = []
     for batch in _batches(reviews):
         rows = [_review_payload(r) for r in batch]
         result = writer.run(
@@ -223,7 +241,7 @@ def _insert_reviews(client: Any, writer: _Writer, reviews: Sequence[Review]) -> 
             ),
         )
         if result is not None:
-            written += len(rows)
+            written.extend(batch)
     return written
 
 
@@ -231,36 +249,59 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
     """Write ``plan`` through ``client``; return counts of rows sent in successful batches.
 
     Keys: ``source_rows``, ``new_cafes``, ``cafe_fills``, ``reviews``,
-    ``failed_batches``. Failures are appended to ``errors`` (if given) by type only.
+    ``reviews_skipped_source_failed``, ``failed_batches``. A review whose
+    ``cafe_sources`` row failed to write is not sent (the foreign key would sink its
+    whole batch); it is counted in ``reviews_skipped_source_failed``. Failures are
+    appended to ``errors`` (if given) by type only.
     """
     writer = _Writer(errors)
     now = _now()
-    sources = _upsert_sources(
+    sources, failed_keys = _upsert_sources(
         client, writer, [_source_payload(r, r.cafe_id, now) for r in plan.source_rows]
     )
     created, links = _insert_new_cafes(client, writer, plan.new_cafes, now)
-    sources += _upsert_sources(client, writer, links, ignore_duplicates=True)
+    link_rows, _ = _upsert_sources(client, writer, links, ignore_duplicates=True)
     fills = _fill_cafes(client, writer, plan, now)
-    reviews = _insert_reviews(client, writer, plan.reviews)
+    sendable = [r for r in plan.reviews if (r.source, r.source_id) not in failed_keys]
+    reviews = _insert_reviews(client, writer, sendable)
     return {
-        "source_rows": sources,
+        "source_rows": sources + link_rows,
         "new_cafes": created,
         "cafe_fills": fills,
-        "reviews": reviews,
+        "reviews": len(reviews),
+        "reviews_skipped_source_failed": len(plan.reviews) - len(sendable),
         "failed_batches": writer.failed,
     }
 
 
 def queue_missing_reviews(
-    client: Any, keys: Sequence[tuple[str, str]], errors: list[str] | None = None
+    client: Any,
+    keys: Sequence[SourceKey],
+    plan_reviews: Sequence[Review] = (),
+    errors: list[str] | None = None,
 ) -> int:
-    """Write a pending null-candidate review per ``(source, source_id)``; return how many
-    were sent in batches that succeeded (existing reviews are left alone)."""
-    reviews = [
-        Review(source, source_id, None, 0.0, {"rule": HEAL_RULE})
-        for source, source_id in sorted(set(keys))
-    ]
-    return _insert_reviews(client, _Writer(errors), reviews)
+    """Queue reviews for ``keys`` (unlinked rows with no review); return keys healed.
+
+    A key the current plan has reviews for gets exactly those (candidate, score and
+    reasons kept, e.g. after its review batch failed this run). Only a key the plan
+    has no review for gets a pending null-candidate review (``HEAL_RULE``). A key
+    counts as healed when every row sent for it landed; existing reviews are left
+    alone (``ignore_duplicates``).
+    """
+    by_key: dict[SourceKey, list[Review]] = {}
+    for review in plan_reviews:
+        by_key.setdefault((review.source, review.source_id), []).append(review)
+    wanted = sorted(set(keys))
+    rows: list[Review] = []
+    for source, source_id in wanted:
+        rows.extend(
+            by_key.get((source, source_id))
+            or [Review(source, source_id, None, 0.0, {"rule": HEAL_RULE})]
+        )
+    landed = _insert_reviews(client, _Writer(errors), rows)
+    sent = collections.Counter((r.source, r.source_id) for r in rows)
+    got = collections.Counter((r.source, r.source_id) for r in landed)
+    return sum(1 for k in wanted if got[k] == sent[k])
 
 
 __all__ = ["BATCH_SIZE", "HEAL_RULE", "apply_plan", "queue_missing_reviews"]

@@ -10,7 +10,8 @@ maps records with ``from_overture``, reads the existing ``cafes`` and the
 Then it heals: every unlinked ``overture`` row of ``cafe_sources`` must have a
 review. A key with no review row at all (a review batch failed after its source rows
 were written; the next plan treats the key as already linked and would never queue
-one) gets a pending null-candidate review. A key whose only reviews are resolved
+one) gets the current plan's reviews for it if there are any (candidate, score and
+reasons kept), else a pending null-candidate review. A key whose only reviews are resolved
 (for example rejected) is a decision and is left alone.
 
 ``data`` holds ``release``, ``stats`` (the plan's), ``written`` (the writer's
@@ -23,7 +24,7 @@ no reviews.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import duckdb
@@ -33,7 +34,7 @@ from pipeline.places.candidate import CafeCandidate
 from pipeline.places.nyc import NYC_BBOX
 from pipeline.places.overture import from_overture
 from pipeline.places.overture_parquet import enable_s3, query_places, release_from_env, release_url
-from pipeline.places.plan import SourceKey, build_plan
+from pipeline.places.plan import Review, SourceKey, build_plan
 from pipeline.places.prepare import check_candidate
 from pipeline.places.writer import apply_plan, queue_missing_reviews
 from pipeline.steps import StepContext, StepResult, step
@@ -163,7 +164,7 @@ def overture_refresh(ctx: StepContext) -> StepResult:
     stats = {**plan.stats, "skipped_invalid": invalid}
     errors: list[str] = []
     written = apply_plan(ctx.client, plan, errors)
-    healed, remaining = _heal_unreviewed(ctx.client, errors)
+    healed, remaining = _heal_unreviewed(ctx.client, plan.reviews, errors)
     ok = not errors and remaining == 0
     summary = (
         f"Overture {release}: {len(candidates)} candidates, {written['new_cafes']} new cafes, "
@@ -197,7 +198,9 @@ def _keys(rows: list[Mapping[str, Any]]) -> set[SourceKey]:
     return keys
 
 
-def _heal_unreviewed(client: Any, errors: list[str]) -> tuple[int, int]:
+def _heal_unreviewed(
+    client: Any, plan_reviews: Sequence[Review], errors: list[str]
+) -> tuple[int, int]:
     """Queue a review for unlinked keys that have none; return (healed, remaining).
 
     ``remaining`` is -1 when the check itself could not read the tables.
@@ -215,5 +218,5 @@ def _heal_unreviewed(client: Any, errors: list[str]) -> tuple[int, int]:
     missing = sorted(unlinked - reviewed)
     if not missing:
         return 0, 0
-    healed = queue_missing_reviews(client, missing, errors)
+    healed = queue_missing_reviews(client, missing, plan_reviews, errors)
     return healed, len(missing) - healed
