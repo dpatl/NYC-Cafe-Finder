@@ -202,7 +202,7 @@ def test_task63_criterion_3_report_counts_before_and_after_without_names() -> No
     assert report["before"] == {"rows": 1, "linked": 1, "needs_review": 1, "auto_matched": 0}
     assert report["after"] == {"rows": 1, "linked": 1, "needs_review": 0, "auto_matched": 1}
     assert report["transitions"] == {"old_rule -> name_in_neighborhood": 1}
-    assert report["changes"] == [
+    assert [{k: v for k, v in c.items() if k != "values"} for c in _changes(report)] == [
         {
             "id": 1,
             "old": {"cafe_id": 999, "rule": "old_rule", "needs_review": True},
@@ -217,6 +217,50 @@ def test_task63_criterion_3_report_counts_before_and_after_without_names() -> No
         }
     ]
     assert "Abra" not in json.dumps(report)
+
+
+def _changes(report: dict[str, object]) -> list[dict[str, Any]]:
+    changes = report["changes"]
+    assert isinstance(changes, list)
+    return changes
+
+
+def test_task63_report_holds_old_and_new_values_of_every_changed_field() -> None:
+    """A change outside cafe_id, rule and needs_review (score and candidates only) is
+    still visible in the report, with the values stored before the update."""
+    fresh = _loaded("Abraco", "East Village")
+    stale = replace(
+        fresh,
+        match_score=55.0,
+        match_reasons={**fresh.match_reasons, "name_score": 55.0},
+        match_candidates=[{"cafe_id": 555, "name": "Other", "name_score": 81.0}],
+    )
+    row = _export(7, "Abraco", "East Village", stale)
+    (entry,) = _changes(build_report(plan_rematch(_stored(row), fixture_cafes())))
+    assert entry["old"] == entry["new"]  # cafe_id, rule and needs_review did not move
+    assert entry["fields"] == ["match_score", "match_reasons", "match_candidates"]
+    values = entry["values"]
+    assert values["match_score"] == {"old": 55.0, "new": fresh.match_score}
+    assert values["match_reasons"] == {
+        "name_score": {"old": 55.0, "new": fresh.match_reasons["name_score"]}
+    }
+    assert values["match_candidates"]["old"] == [{"cafe_id": 555, "name_score": 81.0}]
+    assert [c["cafe_id"] for c in values["match_candidates"]["new"]] == [
+        c["cafe_id"] for c in fresh.match_candidates if isinstance(c, dict)
+    ]
+    assert "Other" not in json.dumps(values)
+
+
+def test_task63_report_values_cover_cafe_id_and_needs_review() -> None:
+    (entry,) = _changes(
+        build_report(plan_rematch(_stored(_stale("Abraco", "East Village")), fixture_cafes()))
+    )
+    assert entry["values"]["cafe_id"] == {"old": 999, "new": ABRACO_ID}
+    assert entry["values"]["needs_review"] == {"old": True, "new": False}
+    assert entry["values"]["match_reasons"]["rule"] == {
+        "old": "old_rule",
+        "new": "name_in_neighborhood",
+    }
 
 
 def test_task63_sql_guards_and_batches() -> None:

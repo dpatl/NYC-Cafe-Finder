@@ -37,8 +37,10 @@ differs, so a second run updates 0 rows. Nothing is deleted or inserted.
 
 ``--report`` receives counts (considered, skipped as human-reviewed, changed, by field,
 by rule transition ``old -> new``, before/after linked and needs_review) and one entry
-per changed row: id, old and new ``cafe_id``, rule and ``needs_review``, and the
-fields that changed. No evidence or names. One JSON summary line goes to stdout.
+per changed row: id, old and new ``cafe_id``, rule and ``needs_review``, the fields
+that changed, and ``values``: the old (stored, before the update) and new value of each
+changed field (``changed_values``). Run it on the export taken before applying the SQL,
+or the old values are gone. No evidence or names. One JSON summary line goes to stdout.
 
 Export the mentions with::
 
@@ -350,8 +352,49 @@ def _brief(fields: MatchFields) -> dict[str, object]:
     return {"cafe_id": fields.cafe_id, "rule": fields.rule, "needs_review": fields.needs_review}
 
 
+def _candidates_brief(candidates: Sequence[object]) -> list[dict[str, object]]:
+    """Each candidate's ``cafe_id`` with its ``name_score`` (or ``reason``), no names."""
+    out: list[dict[str, object]] = []
+    for c in candidates:
+        if isinstance(c, Mapping):
+            entry: dict[str, object] = {"cafe_id": c.get("cafe_id")}
+            for key in ("name_score", "reason"):
+                if key in c:
+                    entry[key] = c[key]
+            out.append(entry)
+    return out
+
+
+def changed_values(change: Change) -> dict[str, dict[str, object]]:
+    """Old (as stored before the update) and new value of every changed field.
+
+    ``match_candidates`` gives each candidate's ``cafe_id`` and ``name_score`` (or
+    ``reason``) without names; ``match_reasons`` gives only the keys whose values
+    differ. Matcher output only: no evidence text.
+    """
+    old, new = change.old, change.new
+    out: dict[str, dict[str, object]] = {}
+    for name in change.fields:
+        if name == "match_candidates":
+            out[name] = {
+                "old": _candidates_brief(old.match_candidates),
+                "new": _candidates_brief(new.match_candidates),
+            }
+        elif name == "match_reasons":
+            keys = sorted(set(old.match_reasons) | set(new.match_reasons))
+            out[name] = {
+                k: {"old": old.match_reasons.get(k), "new": new.match_reasons.get(k)}
+                for k in keys
+                if old.match_reasons.get(k) != new.match_reasons.get(k)
+            }
+        else:
+            out[name] = {"old": getattr(old, name), "new": getattr(new, name)}
+    return out
+
+
 def build_report(plan: RematchPlan) -> dict[str, object]:
-    """Counts and per-row changes (ids, cafe ids and rule names only)."""
+    """Counts and per-row changes: ids, cafe ids, rule names and the old and new value of
+    every changed field (``changed_values``)."""
     transitions = Counter(c.transition for c in plan.changes)
     by_field = Counter(f for c in plan.changes for f in c.fields)
     return {
@@ -365,7 +408,13 @@ def build_report(plan: RematchPlan) -> dict[str, object]:
         "before": plan.before,
         "after": plan.after,
         "changes": [
-            {"id": c.id, "old": _brief(c.old), "new": _brief(c.new), "fields": list(c.fields)}
+            {
+                "id": c.id,
+                "old": _brief(c.old),
+                "new": _brief(c.new),
+                "fields": list(c.fields),
+                "values": changed_values(c),
+            }
             for c in plan.changes
         ],
     }

@@ -548,7 +548,9 @@ guard and `is distinct from` on the five match columns, so a re-run updates 0 ro
 module docstring has both export queries (`--cafes` takes the objects or the md5 query's
 arrays). Run 2026-11-29: `supabase/loads/2026-11-29_rematch_mentions.sql` (85 of 510 rows)
 and `2026-11-29_rematch_report.json` (counts, transitions, 11 examples, per-row ids);
-linked 216 -> 232, needs_review 394 -> 391. Re-run it after any matcher change.
+linked 216 -> 232 ("linked" includes needs_review suggestions: filter `needs_review = false`
+for confirmed matches), needs_review 394 -> 391. Run it on the export taken before the
+update so the report keeps the old values. Re-run it after any matcher change.
 
 ## 9. Known gaps and fragile points
 
