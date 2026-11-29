@@ -9,9 +9,11 @@ become their text (task 37: real guide pages are mostly image and affiliate URLs
 which no evidence quote can cross, and image URLs and alt text carry photographer
 credits). Lines left empty are dropped. Author names are not article text: the page
 is cut at a "Written by" / "About the author" heading in its second half (the author
-bios and "keep reading" that follow it), photo credit lines ("Photo: ...", "photo
-credit: ...") and empty-text links are dropped, and names from author links become
-``[name]``. Runs of blank lines collapse to one. Email
+bios and "keep reading" that follow it) and at a comments heading ("Leave a
+comment", "105 Comments") anywhere after its first line, photo credit lines ("Photo:
+...", "photo credit: ..."), bylines ("By Jane Roe"), short captions naming a
+photographer ("Photo by Jane Roe") and empty-text links are dropped, and names from
+author links become ``[name]``. Runs of blank lines collapse to one. Email
 addresses become ``[email]``, ``@handles`` become ``@[user]`` (task 37: an author's
 "follow me on IG @handle"), and social accounts named without their ``@`` ("x is a
 great account") become ``@[user]``.
@@ -41,6 +43,18 @@ _AUTHOR_HEADING = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:written by|about the authors?|meet the authors?)\s*:?\s*$",
     re.IGNORECASE,
 )
+_COMMENTS_HEADING = re.compile(
+    r"^[\s#*_]*(?:leave a (?:comment|reply)|\d+\s+(?:comments?|responses?|replies)|comments?"
+    r"|responses?)[\s*_:]*$",
+    re.IGNORECASE,
+)
+_BYLINE = re.compile(
+    r"^[\s*_]*[Bb]y\s+[A-Z][\w'’.-]*(?:\s+(?:and\s+|&\s+)?[A-Z][\w'’.-]*){0,5}[\s*_]*$"
+)
+_PHOTO_BY = re.compile(
+    r"\b(?:[Pp]hotos?|[Pp]hotographs?|[Ii]mages?)\s+(?:by|courtesy(?:\s+of)?)\s+[A-Z]"
+)
+PHOTO_CAPTION_MAX_CHARS = 200
 _PHOTO_CREDIT = re.compile(
     r"^\s*(?:(?:photos?|images?)(?:\s+credits?)?|credits?)(?:\s+by)?\s*:\s*\S.{0,100}$", re.I
 )
@@ -52,11 +66,26 @@ _EMPTY_LINK = re.compile(r"(?<!!)\[\]\([^)]*\)")
 
 
 def _cut_author_section(lines: list[str]) -> list[str]:
-    """``lines`` up to an author heading in their second half."""
+    """``lines`` up to an author heading in their second half, or a comments heading
+    ("Leave a comment", "105 Comments") anywhere after the first line."""
+    for i in range(1, len(lines)):
+        if _COMMENTS_HEADING.match(lines[i]):
+            lines = lines[:i]
+            break
     for i in range(len(lines) // 2, len(lines)):
         if _AUTHOR_HEADING.match(lines[i]):
             return lines[:i]
     return lines
+
+
+def _is_credit(line: str) -> bool:
+    """A photo credit ("Photo: ..."), a byline ("**By Jane Roe**") or a short caption
+    naming a photographer ("_Frame. Photo by Jane Roe._")."""
+    return (
+        bool(_PHOTO_CREDIT.match(line))
+        or bool(_BYLINE.match(line))
+        or (len(line.strip()) <= PHOTO_CAPTION_MAX_CHARS and bool(_PHOTO_BY.search(line)))
+    )
 
 
 def _is_link_only(line: str) -> bool:
@@ -112,7 +141,7 @@ def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
         end -= 1
     out: list[str] = []
     for line in (_unlink(ln) for ln in lines[start:end]):
-        if _PHOTO_CREDIT.match(line):
+        if _is_credit(line):
             continue
         if not line and (not out or not out[-1]):
             continue

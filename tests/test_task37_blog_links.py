@@ -129,3 +129,39 @@ def test_task37_spec_blog_at_handles_are_scrubbed() -> None:
     assert "janeroeeats" not in body
     assert "on IG @[user] to see more." in body
     assert "[email]" in body
+
+
+NEWS_PAGE = "\n".join(
+    [
+        "# Perk Up! Coffee Spots",
+        "",
+        "![](https://img.example/moon.jpg) _Silver Moon Bakery. Photo by Jane Roe._",
+        "",
+        "**By Jane Roe**",
+        "",
+        "Frame has free WiFi and plenty of outlets. Photo by request only, says the owner.",
+        "",
+        "Please add your favorite spots and feedback in the comments.",
+        "",
+        "##### **Leave a comment**",
+        "",
+        "105 Comments",
+        "",
+        "[Bo Li](https://news.example/post#comment-1)",
+        "",
+        "Bo Li loved Frame too.",
+    ]
+)
+
+
+def test_task37_spec_news_bylines_captions_and_comments_are_dropped() -> None:
+    body = clean_markdown(NEWS_PAGE)
+    for text in ("Jane Roe", "Bo Li", "Leave a comment", "105 Comments", "Silver Moon Bakery."):
+        assert text not in body, text
+    assert "Frame has free WiFi and plenty of outlets." in body
+    assert "feedback in the comments." in body
+
+
+def test_task37_spec_comments_heading_on_the_first_line_does_not_empty_the_page() -> None:
+    body = clean_markdown("Comments\n\nOdd Fox is pleasant for a fake commute.")
+    assert "Odd Fox is pleasant for a fake commute." in body
