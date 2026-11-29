@@ -6,17 +6,18 @@
   "vocab_version": "v2",
   "firecrawl": {
     "credit_cap": 300,
-    "credits_used": 70,
-    "billed_calls": 54,
+    "credits_used": 93,
+    "billed_calls": 77,
     "by_capability": {
       "scrapecreators reddit/search-posts": {
-        "calls": 3,
-        "credits": 3
+        "calls": 6,
+        "credits": 6,
+        "note": "3 in batch 1, 3 in batch 3"
       },
       "scrapecreators reddit/post-comments": {
-        "calls": 13,
-        "credits": 13,
-        "note": "12 threads; one fetch repeated; thread 1f7hbwp came back empty"
+        "calls": 23,
+        "credits": 23,
+        "note": "batch 1: 12 threads, one fetch repeated, thread 1f7hbwp empty; batch 3: 10 threads"
       },
       "scrapecreators instagram/user-reels": {
         "calls": 9,
@@ -33,13 +34,37 @@
         "credits": 22
       },
       "firecrawl_scrape": {
-        "calls": 22,
-        "credits": 22
+        "calls": 32,
+        "credits": 32,
+        "note": "22 harvest scrapes plus 10 re-scrapes of the stored blogs to check the converter fix"
       }
     }
   },
   "reddit": {
-    "threads": [
+    "skipped": [
+      {
+        "subreddit": "williamsburg",
+        "post_id": "1f7hbwp",
+        "reason": "empty thread"
+      },
+      {
+        "subreddit": "uppereastside",
+        "post_id": "173wbrz",
+        "reason": "a comment self-promotes a newsletter with its Instagram and Substack account handle"
+      }
+    ],
+    "comment_pages": "first page of each thread only",
+    "privacy_check": {
+      "batch1": {
+        "author_names_checked": 212,
+        "violations": 0
+      },
+      "batch3": {
+        "author_fields_checked": 181,
+        "violations": 0
+      }
+    },
+    "threads_batch1": [
       {
         "subreddit": "Greenpoint",
         "post_id": "175fct6"
@@ -85,29 +110,65 @@
         "post_id": "4s0hll"
       }
     ],
-    "skipped": [
+    "threads_batch3": [
+      {
+        "subreddit": "Brooklyn",
+        "post_id": "10obpc0"
+      },
       {
         "subreddit": "williamsburg",
-        "post_id": "1f7hbwp",
-        "reason": "empty thread"
+        "post_id": "1bnvtpa"
+      },
+      {
+        "subreddit": "Brooklyn",
+        "post_id": "1cwth13"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "1kudim8"
+      },
+      {
+        "subreddit": "jacksonheights",
+        "post_id": "1qimfeo"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "1s81col"
+      },
+      {
+        "subreddit": "FoodNYC",
+        "post_id": "1vhm333"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "8xupd5"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "o6ox37"
       }
     ],
-    "comment_pages": "first page of each thread only",
     "prepare_stats": {
-      "body_chars": 56360,
-      "documents": 11,
-      "duplicate_urls": 0,
-      "raw_files": 12,
-      "refused_downgrades": 0,
-      "skipped_empty_bodies": 0,
-      "skipped_empty_threads": 1,
-      "skipped_profile_posts": 0,
-      "statements": 3,
-      "with_creator": 0
-    },
-    "privacy_check": {
-      "author_names_checked": 212,
-      "violations": 0
+      "batch1": {
+        "body_chars": 56360,
+        "documents": 11,
+        "duplicate_urls": 0,
+        "raw_files": 12,
+        "refused_downgrades": 0,
+        "skipped_empty_bodies": 0,
+        "skipped_empty_threads": 1,
+        "skipped_profile_posts": 0,
+        "statements": 3,
+        "with_creator": 0
+      },
+      "batch3": {
+        "body_chars": 53803,
+        "documents": 10,
+        "duplicate_urls": 0,
+        "raw_files": 10,
+        "statements": 10,
+        "note": "10 prepared, 9 loaded (173wbrz held back)"
+      }
     }
   },
   "instagram": {
@@ -298,8 +359,8 @@
     }
   },
   "documents": {
-    "new_ids": "172-204, 206-210",
-    "new": 38,
+    "new_ids": "172-204, 206-210, 211-219",
+    "new": 47,
     "by_source_before": {
       "reddit": 10,
       "tiktok": 108,
@@ -307,14 +368,15 @@
       "blog": 0
     },
     "by_source_after": {
-      "reddit": 21,
+      "reddit": 30,
       "tiktok": 108,
       "instagram": 17,
       "blog": 10
     },
-    "total_after": 156,
-    "processed": 38,
-    "content_hash_checked": 38
+    "total_after": 165,
+    "processed": 47,
+    "content_hash_checked": 47,
+    "reddit_delta": 20
   },
   "extraction": {
     "batch1": {
@@ -341,17 +403,31 @@
       "cafe_subset_rows": 920,
       "cafe_subset_md5": "c0fb0af5f73aedb1368e48e3f97bba95"
     },
-    "mentions_added": 287,
+    "mentions_added": 359,
     "mentions_total_before": 199,
-    "mentions_total_after": 486,
+    "mentions_total_after": 558,
     "active_before": 151,
-    "active_after": 438,
+    "active_after": 510,
     "db_fingerprint": {
       "batch1": "2076c6bbd4e0cf032a2d27502cb4f447",
-      "batch2": "98648f5f5796e506995a30c21a25c43f"
+      "batch2": "98648f5f5796e506995a30c21a25c43f",
+      "batch3": "17b68dca6841f2225168b459f9c7362b"
     },
     "vocab_violations": 0,
-    "verbatim_violations": 0
+    "verbatim_violations": 0,
+    "batch3": {
+      "source": "reddit",
+      "rows": 72,
+      "venue_only": 22,
+      "attributes": 93,
+      "attributes_invalid": 0,
+      "auto_matched": 11,
+      "review": 24,
+      "unmatched": 37,
+      "documents_processed": 9,
+      "cafe_subset_rows": 1974,
+      "cafe_subset_md5": "5124c872955e0a3752ed8c0343159be2"
+    }
   },
   "gate": {
     "report": "docs/quality/2026-11-29_scaleup_batch1.md",
@@ -360,7 +436,8 @@
     "venue_only_own_line": "65/66",
     "non_cafe_policy": "14/14",
     "passed": true,
-    "batch2_auto_match_precision": "19/19"
+    "batch2_auto_match_precision": "19/19",
+    "batch3_auto_match_precision": "11/11"
   },
   "idempotency": {
     "prepare_output_byte_identical": true,
@@ -369,5 +446,15 @@
   "cafes_rows": {
     "before": 4648,
     "after": 4648
+  },
+  "shortfall_history": [
+    "Criterion 1 asks for Reddit documents to grow by at least 20. The first hand-back (head ad67cf9) had grown Reddit by only 11 (10 to 21) and wrongly reported every acceptance count as met: it read the criterion as a total of 20.",
+    "Review sent the task back. Batch 3 added 9 more Reddit threads (documents 211-219), so Reddit grew by 20 in all (10 to 30). Instagram grew by 17 and blogs by 10."
+  ],
+  "blog_converter_fix": {
+    "commit": "e23ead7",
+    "stored_blog_bodies_rechecked": 10,
+    "unchanged": 10,
+    "method": "re-scraped the 10 stored articles; the old and the fixed converter give the same body and both match the stored content_hash"
   }
 }

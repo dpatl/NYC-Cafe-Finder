@@ -377,8 +377,8 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | --- | --- | --- | --- |
 | `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (272 true, rest null), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null) |
 | `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles |
-| `documents` | 156 | read (count) | 108 TikTok, 17 Instagram, 21 Reddit, 10 blog (task 37); `url` unique, all `processed_at` set; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body) |
-| `cafe_mentions` | 486 | read (count) | 438 not superseded, 181 of those linked to a cafe (task 37); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews` |
+| `documents` | 165 | read (count) | 108 TikTok, 17 Instagram, 30 Reddit, 10 blog (task 37); `url` unique, all `processed_at` set; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body) |
+| `cafe_mentions` | 558 | read (count) | 510 not superseded, 216 of those linked to a cafe (task 37); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews` |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
 | `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
@@ -455,9 +455,10 @@ What an agent run should know:
 
 ### Scale-up harvest (task 37, 2026-11-29)
 
-Added 11 Reddit threads, 17 Instagram reels (4 creators) and 10 blog articles
-(documents 172-204 and 206-210), 287 `agent-claude-opus-5-5-v2` mentions, 70
-Firecrawl credits. The manifest is
+Added 20 Reddit threads (10 to 30), 17 Instagram reels (4 creators) and 10 blog
+articles (documents 172-204, 206-210 and 211-219), 359 `agent-claude-opus-5-5-v2`
+mentions, 93 Firecrawl credits. Criterion 1 asks for Reddit to grow by 20; the first
+hand-back grew it by 11 and was sent back, and a third batch added the other 9. The manifest is
 `supabase/loads/2026-11-29_scaleup_harvest_manifest.json` and the batch-1 gate is
 `docs/quality/2026-11-29_scaleup_batch1.md`. What an agent run should know:
 

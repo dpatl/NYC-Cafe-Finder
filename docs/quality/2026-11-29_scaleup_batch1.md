@@ -6,6 +6,12 @@ articles (document ids 172 to 204). The mentions were extracted by hand under
 `pipeline.extract.prepare --rows-per-statement 8 --extractor-version
 agent-claude-opus-5-5-v2` and loaded.
 
+**Shortfall history.** Acceptance criterion 1 asks for Reddit documents to grow by
+at least 20. The first hand-back (head `ad67cf9`) grew Reddit by only 11 (10 to 21)
+and wrongly reported every count as met, having read the criterion as a total of 20.
+Review sent it back; batch 3 (section 8) added 9 more threads, so Reddit grew by 20
+(10 to 30). Instagram grew by 17 and blogs by 10.
+
 **Headline:** attribute precision 38/40 = 95.0%. Auto-match precision 63/63 =
 100%. Venue-only rows 65/66 pass the own-line check, and all 14 non-cafe venues
 pass the non-cafe policy. 0 vocabulary violations and 0 non-verbatim quotes.
@@ -109,3 +115,37 @@ attributes in all) and 0 non-verbatim quotes. All 19 auto-matches were checked
 against the matched cafe: 15 by an exact address, 1 by street (Molasses Books, Hart
 Street) and 3 by name in the stated neighborhood (Amano Cafe, Telegraphe Cafe, Black
 Cat LES), 19/19 correct.
+
+## 8. Batch 3 (Reddit, after review)
+
+Batch 3 added 9 Reddit threads (documents 211 to 219) from 3 more
+`reddit/search-posts` queries and 10 `reddit/post-comments` fetches. A tenth thread
+(173wbrz) was held back because a comment self-promotes a newsletter with its
+Instagram and Substack account handle. 181 author fields from the raw threads were
+checked against the bodies: 0 appear. 72 mentions were loaded (50 with attributes,
+22 venue-only, 93 attributes, 0 invalid). Database and local fingerprints agree
+(`17b68dca6841f2225168b459f9c7362b`, 72 rows), with 0 vocabulary violations (875
+non-superseded v2 attributes in all), 0 non-verbatim quotes, no duplicate URLs or
+post ids, and every document processed and hash-checked. Re-running prepare gave
+byte-identical documents and mentions SQL, and re-running a mentions statement left
+the counts at 165 documents and 558 mentions.
+
+All 11 auto-matches were checked: Black Brick, SEY, Here BK, Red Rover, Elm Roastery,
+Vineapple, DTUT and Stella & Fly by name in the stated neighborhood, and Brooklyn
+Perk (Parkside Ave), Sit and Wonder (Washington Ave) and Ringolevio (Humboldt St) by
+street, 11/11 correct. Non-cafe venues were kept only where their own comment
+presents them for work or coffee (for example Gold Star Beer Counter "Lots of people
+with laptops inside until 6pm", Lions Head Tavern "i regularly sit with my computer
+and a beer"); bare bar names (Sycamore, Crystal Lake, Hide and seek, horus) were
+skipped.
+
+## 9. Blog converter fix (review)
+
+Review found two rules in `pipeline/harvest/blog.py` that could cut whole articles:
+a bare "Comments" line anywhere after line 1, and "about the author" in prose. A bare
+"Comments" line now cuts only as a heading, and the author cue needs a heading or
+link line. Captions keep their cafe facts when a "Photo by" credit is cut, one-word
+"X, Editor" lines and "Contact <cafe>." are kept, and author slugs or bylines that
+name a known cafe are not scrubbed (commit `e23ead7`, with tests). The 10 stored
+blog articles were re-scraped: the old and the fixed converter give the same body
+for each, and all 10 match the stored `content_hash`, so no stored body changes.
