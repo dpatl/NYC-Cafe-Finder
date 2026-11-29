@@ -63,6 +63,8 @@ class ExistingCafe:
     latitude: float | None
     longitude: float | None
     borough: str | None = None
+    # Not used for matching; lets a loader skip fills of a value already set.
+    opening_hours: str | None = None
 
 
 @dataclass(frozen=True)

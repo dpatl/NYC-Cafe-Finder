@@ -4,7 +4,8 @@
   ``cafe_sources.cafe_id`` (the SQL path's ``coalesce`` / ``do nothing``).
 - A returned insert row that does not match what was sent leaves the batch unlinked.
 - Upserts ask for ``returning=minimal``.
-- The step heals unlinked keys that have no review, reports ``unreviewed_healed``,
+- The step heals unlinked keys that have no review, reports ``unreviewed_healed``
+  (since task 43 such a key is first matched again and gets the plan's own review),
   leaves resolved decisions alone, and a failed link batch heals on the next run
   without extra cafes.
 - ``_fetch_all`` pages until an empty page, so a server cap below ``PAGE_SIZE``
@@ -175,7 +176,7 @@ def test_task28_mismatched_insert_response_is_recorded_and_not_linked() -> None:
 
 
 @pytest.mark.usefixtures("local_source")
-def test_task28_failed_review_batch_heals_on_the_next_run() -> None:
+def test_task43_failed_review_batch_is_rematched_on_the_next_run() -> None:
     db = FakeDB()
 
     def fail_reviews(call: Call) -> Exception | None:
@@ -189,16 +190,19 @@ def test_task28_failed_review_batch_heals_on_the_next_run() -> None:
     assert first.data["unreviewed_remaining"] == 1
     assert db.rows("cafe_match_reviews") == []
 
+    # Task 43: the unreviewed key is matched again and gets the plan's own review
+    # (real reasons), not a review_missing_healed placeholder.
     db.fail_rules.clear()
     second = _run(db)
     assert second.ok, second.summary
-    assert second.data["unreviewed_healed"] == 1
+    assert second.data["unreviewed_healed"] == 0
     assert second.data["unreviewed_remaining"] == 0
     reviews = db.rows("cafe_match_reviews")
     assert [(r["source_id"], r["candidate_cafe_id"], r["status"]) for r in reviews] == [
         (REVIEW_ID, None, "pending")
     ]
-    assert reviews[0]["reasons"] == {"rule": HEAL_RULE}
+    assert reviews[0]["reasons"].get("rule") == "review_low_confidence"
+    assert reviews[0]["reasons"].get("rule") != HEAL_RULE
 
     third = _run(db)
     assert third.ok and third.data["unreviewed_healed"] == 0

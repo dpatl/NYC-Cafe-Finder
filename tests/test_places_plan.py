@@ -228,11 +228,15 @@ def test_task26_criterion_2_already_linked_only_refreshes_source_row(
     assert row.confidence == pytest.approx(0.97)
 
 
-def test_task26_criterion_2_linked_accept_does_not_fill_cafe_fields() -> None:
+def test_task43_criterion_1_linked_refresh_fills_null_website_without_an_accept() -> None:
+    # Task 43 reverses task 26 here: a linked key refreshes its row and re-emits a
+    # null-only fill for its cafe, so a fill that failed in an earlier run is retried.
     existing = [cafe(7, "Abraco", north_m=0)]
     candidates = [cand("ovt-a", "Abraco", north_m=5, website="abraconyc.com")]
     plan = build_plan(candidates, existing, {("overture", "ovt-a"): 7})
-    assert list(plan.cafe_updates) == []
+    assert [(u.cafe_id, dict(u.values)) for u in plan.cafe_updates] == [
+        (7, {"website": "abraconyc.com"})
+    ]
     assert plan.stats.get("accept", 0) == 0
 
 
