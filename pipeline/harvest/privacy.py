@@ -165,6 +165,17 @@ MIN_PART_CHARS = 2
 USER = "u/[user]"
 HANDLE = "@[user]"
 NAME = "[name]"
+# A placeholder glued to the rest of a handle ("@[user].nyc", "@cafe.[name]",
+# "joe_[name]"): a sign that scrubbing replaced only part of an identifier. After a
+# "." a placeholder is partial only inside an ``@`` handle, since "lounge.[name] is a
+# sweetheart" is a whole placeholder after a sentence stop (doc 222); after "_" it
+# always is. Python ``re`` and Postgres ARE accept the same text; factory/CODEBASE.md
+# documents the SQL check with it.
+PARTIAL_PLACEHOLDER = (
+    r"\[(?:user|name)\][._][A-Za-z0-9]"
+    r"|@[A-Za-z0-9_.]*[A-Za-z0-9][._]\[(?:user|name)\]"
+    r"|[A-Za-z0-9]_@?\[(?:user|name)\]"
+)
 
 
 def normalize(text: str, form: str = "NFC") -> str:
@@ -380,15 +391,17 @@ def name_is_cafe(name: str, keep_names: Iterable[str]) -> bool:
 
 
 def _handle_words(handle: str) -> list[str]:
-    """A handle's words: ``@`` dropped, camelCase split, ``.``/``_``/``-`` as spaces."""
-    raw = normalize(strip_private_use(handle), "NFKC").strip().lstrip("@")
+    """A handle's words: ``@`` (or a hashtag's ``#``, task 67) dropped, camelCase split,
+    ``.``/``_``/``-`` as spaces."""
+    raw = normalize(strip_private_use(handle), "NFKC").strip().lstrip("@#")
     return _SEPARATORS.sub(" ", _CAMEL.sub(" ", raw)).lower().split()
 
 
 def handle_is_cafe(handle: str, keep_names: Iterable[str]) -> bool:
-    """The whole handle, normalised (``@``, dots and underscores dropped, camelCase split,
-    a trailing ``nyc`` allowed), equals a known cafe name of two or more words. A
-    separator-free handle may equal a joined form ("caffeparadiso")."""
+    """The whole handle or hashtag, normalised (``@`` or ``#``, dots and underscores
+    dropped, camelCase split, a trailing ``nyc`` allowed), equals a known cafe name of
+    two or more words. A separator-free handle may equal a joined form
+    ("caffeparadiso")."""
     forms = _cafe_account_forms(frozenset(keep_names))
     words = _handle_words(handle)
     candidates = _spaced_and_joined(words)

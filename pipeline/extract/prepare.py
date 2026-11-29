@@ -366,7 +366,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except InputError as exc:
         return _fail(EXIT_USAGE, str(exc))
 
-    report = validate(file, bodies)
+    # Task 67 round 2: a handle names a venue only when it is a cafe of this list.
+    report = validate(file, bodies, [c.name for c in cafes])
     if args.extractor_version is not None and report.extractor_version is not None:
         report = dataclasses.replace(report, extractor_version=args.extractor_version)
     rows = build_mention_rows(report, documents, cafes, review_cafes)

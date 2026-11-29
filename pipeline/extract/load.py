@@ -32,6 +32,15 @@ Weak venue lines (task 57): a venue-only row (``attributes == {}``) gets
 name, since the sentiment then rests on no quote. ``match_reasons["weak_venue_line"]``
 lists ``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
 
+Handle-named venues (task 67): when a row's stored ``evidence`` (a venue-only row's
+line, or an attributed row's first quote) names the cafe only by a kept ``@handle`` or
+``#hashtag`` that also passes ``handle_is_cafe`` against the names of ``cafes``
+(``pipeline.extract.mentions.name_from_handle``),
+``match_reasons["name_from_handle"]`` holds the handle exactly as the line writes it
+("@partnerscoffee"). ``raw_name``, ``mention_key`` and the match still come from
+``cafe_name``, and the handle counts as the name for the weak venue line check, where
+other ``#hashtags`` are not words.
+
 ``render_mentions_sql`` returns statements to run in order, each safe to re-run:
 
 1. ``insert into cafe_mentions (...) values ... on conflict (document_id,
@@ -62,6 +71,7 @@ from pipeline.extract.mentions import (
     ValidMention,
     evidence_spans,
     mention_key,
+    name_from_handle,
     normalize_for_evidence,
     strip_name,
     words_besides_name,
@@ -83,6 +93,7 @@ NEGATION_WORDS: frozenset[str] = frozenset(
 NEGATION_REASON = "negation_nearby"
 VENUE_LINE_MIN_WORDS = 3
 WEAK_VENUE_LINE_REASON = "weak_venue_line"
+NAME_FROM_HANDLE_REASON = "name_from_handle"
 REVIEW_DOCUMENT_RULE = "review_document"
 HUMAN_RULE = "human"
 # Rules whose match no automatic re-match may change: a human decision, or the cafe a
@@ -125,6 +136,7 @@ _LEGACY_FIRST_CANDIDATES = (
 )
 _FRESH: dict[str, str] = {"match_candidates": _LEGACY_FIRST_CANDIDATES}
 _WORDS = re.compile(r"\w+(?:'\w+)*")
+_HASHTAG = re.compile(r"#\w+")
 
 
 @dataclass(frozen=True)
@@ -160,10 +172,18 @@ def negated(body: str, evidence: str) -> bool:
     return False
 
 
+def _hashtag_words(line: str, cafe_name: str) -> int:
+    """``\\w+`` runs of the ``#hashtags`` left in ``line`` once the name is removed."""
+    return sum(
+        len(re.findall(r"\w+", tag)) for tag in _HASHTAG.findall(strip_name(line, cafe_name))
+    )
+
+
 def weak_venue_line(line: str, cafe_name: str, sentiment: str) -> list[str]:
     """Why a venue-only ``line`` needs review: ``name_only``, ``negated_positive``, or none."""
     weak: list[str] = []
-    if words_besides_name(line, cafe_name) < VENUE_LINE_MIN_WORDS:
+    # Other hashtags are not words: "#partnerscoffee #nyccoffee #coffeetime" is the name.
+    if words_besides_name(line, cafe_name) - _hashtag_words(line, cafe_name) < VENUE_LINE_MIN_WORDS:
         weak.append("name_only")
     # Negations inside the name ("Can't Stop Cafe") say nothing about the sentiment.
     words = _WORDS.findall(normalize_for_evidence(strip_name(line, cafe_name)).casefold())
@@ -185,7 +205,9 @@ def build_mention_rows(
     of a review document to its cafe; its mentions bypass the matcher.
     """
     known = document_cafes or {}
-    index = build_index(cafes)
+    cafe_list = list(cafes)
+    index = build_index(cafe_list)
+    cafe_names = frozenset(c.name for c in cafe_list)
     grouped: dict[tuple[int, str], tuple[ValidMention, dict[str, AttributeEntry], str]] = {}
     venue_lines: dict[tuple[int, str], str] = {}
     for mention in report.valid_mentions:
@@ -218,6 +240,10 @@ def build_mention_rows(
             needs_review = True
         first = next(iter(attributes.values()), None)
         venue_line = venue_lines.get((document_id, key))
+        quote = venue_line if first is None else first["evidence"]
+        handle = None if quote is None else name_from_handle(quote, mention.cafe_name, cafe_names)
+        if handle is not None:
+            reasons[NAME_FROM_HANDLE_REASON] = handle
         if first is None and venue_line is not None:
             weak = weak_venue_line(venue_line, mention.cafe_name, mention.sentiment)
             if weak:

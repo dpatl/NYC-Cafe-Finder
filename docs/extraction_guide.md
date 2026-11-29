@@ -360,7 +360,8 @@ The validator keeps the mention only when the line:
   name Kettle (case, accents and punctuation fold, so "Abraco" in the body names
   Abraço). When the line writes the name all lower case ("café mogador was
   packed"), copy `cafe_name` in that casing ("café mogador"), or the line is
-  rejected;
+  rejected. A kept cafe handle also names the venue (see "A kept cafe handle
+  may name the venue" below);
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
 
@@ -396,12 +397,43 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
   "Cafe", "coffee shop in Soho".
 - Never use a creator handle, account name or hashtag as a name ("@[user]",
   "#nyccafes"), even when the caption reads as if the account were the venue.
+  The one exception is a kept cafe handle, below; even then `cafe_name` is the
+  cafe's real name, never the handle.
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
 - Copy the name's casing from the line you quote. When that line writes it all
   lower case ("787 coffee on houston", "café mogador was packed"), write
   `cafe_name` in that same lower case; otherwise its venue line is rejected.
+  A line that names the venue only by a kept cafe handle (below) has no casing to
+  copy: write the cafe's real name ("Partners Coffee" for `@partnerscoffee`).
+
+### A kept cafe handle may name the venue (task 67)
+
+Instagram captions often name the venue only by its own account or hashtag, which
+scrubbing keeps because it is the cafe's ("Grabbed a cortado at @partnerscoffee
+before work"). Such a line may be that venue's line when the handle, with `@` or
+`#`, dots and underscores dropped, camelCase split and a trailing `nyc` allowed,
+spells the whole of a cafe name of two or more words:
+
+- Write the cafe's real name as `cafe_name` ("Partners Coffee"), not the handle,
+  and quote the line with the handle verbatim as `evidence`.
+- `@partnerscoffee`, `@partners.coffee`, `@PartnersCoffee` and
+  `#conwellcoffeehall` qualify; `@rhythmzeronyc` names "Rhythm Zero".
+- A part of the name (`@partners`), a handle with other words in it
+  (`@ilovepartnerscoffeeyay`), a scrubbed `@[user]`, the joined name without `@`
+  or `#`, and any one-word cafe (`@simpl` for "SIMPL") do not qualify: the
+  prohibition above still applies. Nor does a handle inside a URL
+  (`instagram.com/@partnerscoffee`) or glued to more letters.
+- The handle must also be a cafe of the `cafes` list prepare reads. Hashtags are
+  never scrubbed, so `#janedoe` is not a venue "Jane Doe" unless the list has that
+  cafe.
+- The loader stores the handle as written in `match_reasons.name_from_handle`, on
+  a venue-only row and on an attributed row whose first quote names the cafe only
+  by the handle; `raw_name` and the match come from `cafe_name`. A line that is
+  little more than the handle ("@partnerscoffee in Williamsburg", or a hashtag
+  cloud such as "#partnerscoffee #nyccoffee #coffeetime", where other hashtags are
+  not words) is flagged for review like any name-only line.
 
 ### Branch labels in the name
 
@@ -434,7 +466,11 @@ Keep it that way:
 
 - No usernames, handles or person names in `cafe_name` or in any `evidence`
   quote. Choose a quote that avoids them. A quote that crosses a placeholder
-  such as `@[user]` is a poor quote.
+  such as `@[user]` is a poor quote. The one exception is a kept cafe handle
+  (task 67): a venue's own `@handle` (kept by scrubbing) or
+  `#hashtag` (hashtags are not scrubbed) may stay in that venue's quote, and
+  only when it matches a cafe in the cafes list; `cafe_name` is still the real
+  name.
 - A venue named after a person ("Rosa's Bakery") is still a venue name and is
   fine. A commenter or creator named in the text ("my friend Rosa says...") is
   not.
@@ -451,5 +487,6 @@ Keep it that way:
   has one.
 - `closes` and `open_late` agree.
 - Every venue-only `cafe_name` is written in the casing its line uses (or fully
-  capitalised as in the line), so lower-case lines are not rejected.
+  capitalised as in the line), so lower-case lines are not rejected; a line that
+  names the venue only by a kept cafe handle gets the cafe's real name instead.
 - Run the validator and read every rejection before you load anything.

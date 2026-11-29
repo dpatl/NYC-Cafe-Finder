@@ -20,9 +20,9 @@ exactly as ``pipeline.extract.load.build_mention_rows`` would match it today:
 - the matcher input is the stored ``raw_name`` (the mention's ``cafe_name``) and
   ``location_hint``, plus ``borough`` and ``address_hint`` from
   ``match_reasons.hint`` (every row the loader wrote carries it);
-- ``match_reasons`` is the matcher's, plus the stored ``negation_nearby`` and
-  ``weak_venue_line`` entries (they come from the document body, not the match), and
-  either of them keeps ``needs_review`` true;
+- ``match_reasons`` is the matcher's, plus the stored ``negation_nearby``,
+  ``weak_venue_line`` and ``name_from_handle`` (task 67) entries (they come from the
+  document body, not the match); either of the first two keeps ``needs_review`` true;
 - ``match_candidates`` keeps the stored ``legacy_link`` entries (task 35) first, then
   the fresh candidates for other cafes, as the loader's upsert does.
 
@@ -82,6 +82,7 @@ from pathlib import Path
 from pipeline.extract.load import (
     HUMAN_RULE,
     LEGACY_LINK_REASON,
+    NAME_FROM_HANDLE_REASON,
     NEGATION_REASON,
     PROTECTED_RULES,
     REVIEW_DOCUMENT_RULE,
@@ -97,7 +98,13 @@ EXIT_OK = 0
 EXIT_USAGE = 2
 ROWS_PER_STATEMENT = 50
 # Reasons the loader adds from the document body; a re-match keeps them as stored.
-PRESERVED_REASONS: tuple[str, ...] = (NEGATION_REASON, WEAK_VENUE_LINE_REASON)
+PRESERVED_REASONS: tuple[str, ...] = (
+    NEGATION_REASON,
+    WEAK_VENUE_LINE_REASON,
+    NAME_FROM_HANDLE_REASON,
+)
+# Of those, the ones that keep ``needs_review`` true (``name_from_handle`` does not).
+REVIEW_REASONS: frozenset[str] = frozenset({NEGATION_REASON, WEAK_VENUE_LINE_REASON})
 FIELDS: tuple[str, ...] = (
     "cafe_id",
     "match_score",
@@ -259,7 +266,7 @@ def rematch(mention: StoredMention, index: MentionIndex) -> MatchFields:
         match_score=float(result.score),
         match_reasons=reasons,
         match_candidates=_legacy_first(mention.stored.match_candidates, result.candidates),
-        needs_review=result.needs_review or bool(kept),
+        needs_review=result.needs_review or bool(REVIEW_REASONS & kept.keys()),
     )
 
 
