@@ -11,6 +11,7 @@ to one. Email addresses become ``[email]``, and social accounts named without th
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from urllib.parse import urlsplit
 
 from pipeline.harvest.document import DocumentRow, canonical_url, make_row
@@ -43,8 +44,9 @@ def _is_edge_junk(line: str) -> bool:
     return not line.strip() or _is_link_only(line)
 
 
-def clean_markdown(markdown: str) -> str:
-    """``markdown`` without banners or edge link-only runs, blank runs collapsed."""
+def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
+    """``markdown`` without banners or edge link-only runs, blank runs collapsed; known
+    cafe names in ``keep_names`` are never taken for account names."""
     lines = [ln.rstrip() for ln in markdown.replace("\r\n", "\n").split("\n")]
     lines = [ln for ln in lines if not _is_banner(ln)]
     start, end = 0, len(lines)
@@ -57,10 +59,16 @@ def clean_markdown(markdown: str) -> str:
         if not line and (not out or not out[-1]):
             continue
         out.append(line)
-    return scrub_account_names(scrub_emails("\n".join(out)))
+    return scrub_account_names(scrub_emails("\n".join(out)), keep_names=keep_names)
 
 
-def from_blog(url: str, markdown: str, title: str | None, published_at: str | None) -> DocumentRow:
+def from_blog(
+    url: str,
+    markdown: str,
+    title: str | None,
+    published_at: str | None,
+    keep_names: Iterable[str] = (),
+) -> DocumentRow:
     """One ``documents`` row for a blog article."""
     canonical = canonical_url(url)
     host = urlsplit(canonical).netloc
@@ -72,7 +80,7 @@ def from_blog(url: str, markdown: str, title: str | None, published_at: str | No
         url=canonical,
         creator_id=None,
         title=title.strip() if title and title.strip() else None,
-        body=clean_markdown(markdown),
+        body=clean_markdown(markdown, keep_names),
         published_at=published_at,
         media_kind="text",
         raw_meta={"host": host},

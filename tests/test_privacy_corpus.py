@@ -582,7 +582,81 @@ def _tiktok_tagged_business_names() -> DocumentRow:
     return from_tiktok(item, "shoutout @Doughly Daze nyc and @Crumbo Marco po", {})
 
 
+_VENUE_CAPTION = "📍 Crumbly Crust Ko\n\nlaptop coffee wifi outlets matcha\n@Crumbly Crust NYC "
+
+
+def _tiktok_tagged_venue() -> DocumentRow:
+    start = _VENUE_CAPTION.index("@Crumbly")
+    item = {
+        "aweme_id": "7700000000000000010",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": _VENUE_CAPTION,
+        "text_extra": [
+            {
+                "type": 0,
+                "user_unique_id": "crumblycrustko",
+                "start": start,
+                "end": start + len("@Crumbly Crust NYC"),
+            }
+        ],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, "we went to Crumbly Crust Ko for the salt bread", {})
+
+
+def _instagram_tagged_person_and_venue() -> DocumentRow:
+    item = {
+        "code": "DInvented06",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {
+            "text": "📍 Maison Pebble\nmatcha, coffee, wifi, outlets, laptop with @Sam Rivera "
+            "and @Maison Pebble. Sam loved it, Rivera too"
+        },
+        "usertags": {
+            "in": [
+                {"user": {"username": "samriv_nyc", "full_name": "Sam Rivera"}},
+                {"user": {"username": "maisonpebble", "full_name": "Maison Pebble"}},
+            ]
+        },
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9}, transcript="Sam Rivera says Maison Pebble rocks")
+
+
+def _reddit_possessive_account() -> DocumentRow:
+    post = {
+        "id": "p9",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "Ralphie's page on instagram lists them; coffee's page on ig too.",
+        "author": "asker_six",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [])
+
+
 CASES = [
+    Case(
+        "task45 tiktok tagged venue keeps pin line and transcript",
+        _tiktok_tagged_venue,
+        ("@Crumbly", "Crust NYC", "[name]"),
+        (*EVIDENCE, "📍 Crumbly Crust Ko", "went to Crumbly Crust Ko"),
+    ),
+    Case(
+        "task45 instagram tagged person scrubbed, tagged venue kept",
+        _instagram_tagged_person_and_venue,
+        ("Sam", "Rivera", "samriv"),
+        (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble rocks"),
+    ),
+    Case(
+        "task45 reddit possessive account names",
+        _reddit_possessive_account,
+        ("Ralphie", "'@[user]"),
+        (*EVIDENCE, "@[user]'s page on instagram", "coffee's page on ig"),
+    ),
     Case(
         "task45 reddit account named without @",
         _reddit_account_named_without_at,

@@ -1,0 +1,258 @@
+"""Task 45 review fixes: tagged venues, apostrophes before "'s page", known cafe names.
+
+1. TikTok ``text_extra`` display names and Instagram tagged names that read as venues
+   are only dropped whole after ``@``; their words survive on 📍 lines and in
+   transcripts. Tagged people are still scrubbed everywhere.
+2. "Ralph's page on instagram" gives ``@[user]'s page``, never ``'@[user]``.
+3. Known cafe names (``keep_names``, ``prepare --cafes``) are never taken for usernames.
+
+All handles, names and venues are invented.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from pipeline.harvest import prepare, privacy
+from pipeline.harvest.blog import from_blog
+from pipeline.harvest.instagram import from_instagram
+from pipeline.harvest.reddit import from_reddit
+from pipeline.harvest.tiktok import from_tiktok
+
+
+def _tiktok(
+    desc: str, tag: str | None, uid: str, transcript: str | None = None
+) -> dict[str, object]:
+    extra: dict[str, object] = {"type": 0, "user_unique_id": uid}
+    if tag is not None:
+        start = desc.index(tag)
+        extra |= {"start": start, "end": start + len(tag)}
+    return {
+        "aweme_id": "7700000000000000045",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": desc,
+        "text_extra": [extra],
+        "create_time": 1764000000,
+    }
+
+
+# --- 1. Tagged venues versus tagged people ----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("desc", "tag", "pin"),
+    [
+        ("📍 Crumbly Crust Ko\nsalt bread spot\n@Crumbly Crust NYC", "@Crumbly Crust NYC",
+         "📍 Crumbly Crust Ko"),
+        ("📍GLEE JOY (halal-friendly)\n@GLEE JOY 喜聚\nhot pot", "@GLEE JOY 喜聚", "📍GLEE JOY"),
+        ("📍 Masala Mutt\n@Masala Mutt\nthe Masala Mutt is great", "@Masala Mutt",
+         "the Masala Mutt is great"),
+        ("📍 Pane Cafe Soho\nlaptop friendly, tagged @Pane Cafe", "@Pane Cafe",
+         "📍 Pane Cafe Soho"),
+    ],
+)  # fmt: skip
+def test_task45_review_tiktok_tagged_venue_words_survive(desc: str, tag: str, pin: str) -> None:
+    row = from_tiktok(_tiktok(desc, tag, "venueacct"), "we went to " + pin.lstrip("📍 "), {})
+    assert pin in row.body
+    assert tag not in row.body and "@[user]" in row.body
+    assert "[name]" not in row.body
+    assert "Transcript:\nwe went to " + pin.lstrip("📍 ") in row.body
+
+
+def test_task45_review_tiktok_tagged_person_whole_tag_dropped() -> None:
+    desc = "laptop coffee wifi with @Sam Rivera here"
+    row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "shoutout @Sam rivera", {})
+    assert "Rivera" not in row.body and "rivera" not in row.body and "Sam" not in row.body
+
+
+def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
+    item = {
+        "code": "DInvented45",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": "📍 Maison Pebble\nwifi with @Sam Rivera, Sam loved Maison Pebble"},
+        "usertags": {"in": [{"user": {"username": "samriv_nyc", "full_name": "Sam Rivera"}}]},
+        "taken_at": 1764000000,
+    }
+    row = from_instagram(item, {}, transcript="Sam Rivera says the wifi is fast")
+    assert "Sam" not in row.body and "Rivera" not in row.body
+    assert "📍 Maison Pebble" in row.body and "loved Maison Pebble" in row.body
+
+
+def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
+    item = {
+        "code": "DInvented46",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": "📍 Masala Mutt\nwifi and outlets, thanks @Masala Mutt"},
+        "usertags": {"in": [{"user": {"username": "masalamutt", "full_name": "Masala Mutt"}}]},
+        "taken_at": 1764000000,
+    }
+    row = from_instagram(item, {}, transcript="Masala Mutt has outlets")
+    assert "📍 Masala Mutt" in row.body and "Masala Mutt has outlets" in row.body
+    assert "thanks @[user]" in row.body
+
+
+@pytest.mark.parametrize(
+    ("name", "person"),
+    [
+        ("Sam Rivera", True),
+        ("Dana Kim", True),
+        ("Co Author", True),
+        ("Sarah Lee 🍵", True),
+        ("Salt Bread NYC", False),
+        ("Frame Cafe", False),
+        ("Crumbly Crust Co", False),
+        ("SEE JOY 喜聚", False),
+        ("Jess", False),
+        ("Ana Maria Lopez Diaz", False),
+        ("Stone Street Coffee", False),
+    ],
+)
+def test_task45_review_looks_like_person(name: str, person: bool) -> None:
+    assert privacy.looks_like_person(name) is person
+
+
+def test_task45_review_name_on_a_pin_line_is_not_a_person() -> None:
+    pinned = privacy.pinned_words("📍 Masala Mutt\nother text")
+    assert privacy.looks_like_person("Masala Mutt", pinned) is False
+    assert privacy.looks_like_person("Sam Rivera", pinned) is True
+
+
+def test_task45_review_known_cafe_name_is_not_a_person() -> None:
+    forms = privacy.keep_name_forms(["Masala Mutt"])
+    assert privacy.looks_like_person("Masala Mutt", (), forms) is False
+
+
+# --- 2. Apostrophes before the account token ----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Ralph's page on instagram", "@[user]'s page on instagram"),
+        ("Ralph’s page on instagram", "@[user]’s page on instagram"),
+        ("coffee's page on ig", "coffee's page on ig"),
+        ("Maman's account is cute", "@[user]'s account is cute"),
+    ],
+)
+def test_task45_review_possessive_account_tokens(text: str, expected: str) -> None:
+    assert privacy.scrub_account_names(text) == expected
+
+
+# --- 3. Known cafe names ------------------------------------------------------------------
+
+CAFES = ["Devocion", "Blank Street Coffee", "Bluestone Lane", "Café Grumpy"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["meet @ devocion", "coffee @ blankstreet", "@ bluestone lane", "work @ blank street",
+     "@ cafe grumpy"],
+)  # fmt: skip
+def test_task45_review_spaced_mention_of_known_cafe_survives(text: str) -> None:
+    assert privacy.scrub_handles(text, keep_names=CAFES) == text
+
+
+def test_task45_review_spaced_mention_without_keep_names_unchanged_behaviour() -> None:
+    assert privacy.scrub_handles("meet @ devocion") == "meet @[user]"
+    assert privacy.scrub_handles("meet @ devocion and @ latteluke", keep_names=CAFES) == (
+        "meet @ devocion and @[user]"
+    )
+
+
+def test_task45_review_account_names_keep_known_cafes() -> None:
+    assert privacy.scrub_account_names("devocion on ig", keep_names=CAFES) == "devocion on ig"
+    text = "bluestone lane on tiktok and latteluke on tiktok"
+    assert privacy.scrub_account_names(text, keep_names=CAFES) == (
+        "bluestone lane on tiktok and @[user] on tiktok"
+    )
+    assert privacy.scrub_account_names("devocion on ig") == "@[user] on ig"
+
+
+def test_task45_review_username_scrubber_keeps_known_cafe() -> None:
+    scrub = privacy.UsernameScrubber(["devocion", "latte_luke"], keep_names=CAFES)
+    assert scrub("Devocion with latte luke") == "Devocion with u/[user]"
+
+
+def test_task45_review_tiktok_tag_handle_that_is_a_cafe_survives() -> None:
+    item = _tiktok("📍 Devocion\nlaptop wifi, thanks @devocion", None, "devocion")
+    kept = from_tiktok(item, "Devocion has outlets", {}, keep_names=CAFES)
+    assert "📍 Devocion" in kept.body and "Devocion has outlets" in kept.body
+    plain = from_tiktok(item, "Devocion has outlets", {})
+    assert "📍 Devocion" not in plain.body
+
+
+def test_task45_review_reddit_and_blog_keep_known_cafes() -> None:
+    post = {
+        "id": "p45k",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes?",
+        "selftext": "meet @ devocion, devocion on ig, ask @ latteluke",
+        "author": "devocion",
+        "score": 1,
+        "created_utc": 1764000000,
+    }
+    body = from_reddit(post, [], keep_names=CAFES).body
+    assert "meet @ devocion, devocion on ig" in body and "latteluke" not in body
+    blog = from_blog("https://blog.example/x", "# Picks\n\ndevocion on ig is great", None, None,
+                     keep_names=CAFES)  # fmt: skip
+    assert "devocion on ig" in blog.body
+
+
+def test_task45_review_keep_name_forms() -> None:
+    forms = privacy.keep_name_forms(["The Blank Street Coffee", "Café Grumpy"])
+    assert {"blank street", "blankstreet", "the blank street coffee", "cafe grumpy"} <= forms
+
+
+# --- prepare --cafes ----------------------------------------------------------------------
+
+
+def _prepare(tmp_path: Path, cafes: object | None) -> tuple[int, str]:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    item = _tiktok("📍 Devocion\nlaptop wifi, meet @ devocion", None, "devocion")
+    (raw / "page1.json").write_text(json.dumps({"aweme_list": [item]}), encoding="utf-8")
+    creators = tmp_path / "creators.json"
+    creators.write_text("null", encoding="utf-8")
+    args = ["--kind", "tiktok", "--raw", str(raw), "--creators", str(creators)]
+    if cafes is not None:
+        path = tmp_path / "cafes.json"
+        path.write_text(json.dumps(cafes), encoding="utf-8")
+        args += ["--cafes", str(path)]
+    out = tmp_path / "out"
+    code = prepare.main([*args, "--out", str(out)])
+    sql = "".join(p.read_text(encoding="utf-8") for p in sorted(out.glob("*.sql")))
+    return code, sql
+
+
+def test_task45_review_prepare_cafes_option_keeps_known_names(tmp_path: Path) -> None:
+    code, sql = _prepare(tmp_path, ["Devocion", None, "Bluestone Lane"])
+    assert code == prepare.EXIT_OK
+    assert "📍 Devocion" in sql and "meet @ devocion" in sql
+
+
+def test_task45_review_prepare_without_cafes_keeps_current_behaviour(tmp_path: Path) -> None:
+    code, sql = _prepare(tmp_path, None)
+    assert code == prepare.EXIT_OK
+    assert "📍 Devocion" not in sql and "meet @ devocion" not in sql
+
+
+def test_task45_review_prepare_bad_cafes_file(tmp_path: Path) -> None:
+    code, _ = _prepare(tmp_path, {"name": "Devocion"})
+    assert code == prepare.EXIT_BAD_INPUT
+
+
+def test_task45_review_prepare_missing_cafes_file(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    code = prepare.main(
+        ["--kind", "blog", "--raw", str(raw), "--cafes", str(tmp_path / "nope.json"),
+         "--out", str(tmp_path / "out")]
+    )  # fmt: skip
+    assert code == prepare.EXIT_USAGE

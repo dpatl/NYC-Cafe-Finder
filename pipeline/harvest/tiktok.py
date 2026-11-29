@@ -10,13 +10,14 @@ through ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle
 is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
 (``text_extra``) written bare become ``[user]`` and the nickname becomes ``[name]``.
 A ``text_extra`` mention with ``start``/``end`` caption offsets names the text the
-tag was rendered as; when that is a display name ("@Sam Rivera") it is scrubbed as a
-tagged name, in the caption and everywhere else.
+tag was rendered as; that display name is dropped whole after ``@`` ("@Sam Rivera",
+"@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text, but its
+words are not scrubbed elsewhere, since creators often tag the venue they show.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import TypeGuard
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
@@ -80,9 +81,13 @@ def section_body(caption: str, transcript: str | None, extra: list[str]) -> str:
 
 
 def from_tiktok(
-    item: Mapping[str, object], transcript: str | None, creator_ids: Mapping[str, int]
+    item: Mapping[str, object],
+    transcript: str | None,
+    creator_ids: Mapping[str, int],
+    keep_names: Iterable[str] = (),
 ) -> DocumentRow:
-    """One ``documents`` row for a TikTok post; ``creator_ids`` maps lowercase handles."""
+    """One ``documents`` row for a TikTok post; ``creator_ids`` maps lowercase handles
+    and ``keep_names`` are known cafe names that are never scrubbed as usernames."""
     post_id = _str(item.get("aweme_id"))
     handle = normalize_handle(_str(_map(item.get("author")).get("unique_id")))
     if not post_id or not handle:
@@ -98,7 +103,8 @@ def from_tiktok(
         handle,
         [_str(author.get("nickname"))],
         [_str(_map(t).get(key)) for t in tags for key in _TAG_KEYS],
-        tagged_names=_tag_names(desc if isinstance(desc, str) else "", tags, handle),
+        tag_display_names=_tag_names(desc if isinstance(desc, str) else "", tags, handle),
+        keep_names=keep_names,
     )
     caption = scrub(_str(desc))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []

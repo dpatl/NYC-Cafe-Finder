@@ -67,14 +67,18 @@ class ProfilePostError(ValueError):
 class _Scrubber:
     """Reddit text scrubbing with the thread's author names compiled once."""
 
-    def __init__(self, names: Iterable[str]) -> None:
+    def __init__(self, names: Iterable[str], keep_names: Iterable[str] = ()) -> None:
+        self._keep = frozenset(keep_names)
         self._names = UsernameScrubber(
-            (n for n in names if n.lower() not in _NOT_PEOPLE), min_chars=MIN_NAME_CHARS
+            (n for n in names if n.lower() not in _NOT_PEOPLE),
+            min_chars=MIN_NAME_CHARS,
+            keep_names=self._keep,
         )
 
     def __call__(self, text: str) -> str:
         text = unescape_markdown(normalize(text, "NFKC"))
-        text = scrub_account_names(scrub_handles(scrub_emails(scrub_reddit_refs(text))))
+        text = scrub_handles(scrub_emails(scrub_reddit_refs(text)), keep_names=self._keep)
+        text = scrub_account_names(text, keep_names=self._keep)
         return self._names(text)
 
 
@@ -218,10 +222,13 @@ def _thread(post: Mapping[str, object]) -> tuple[str, str]:
     return sub, pid
 
 
-def from_reddit(post: Mapping[str, object], comments: Sequence[object]) -> DocumentRow:
-    """One ``documents`` row for a Reddit thread (see the module docstring)."""
+def from_reddit(
+    post: Mapping[str, object], comments: Sequence[object], keep_names: Iterable[str] = ()
+) -> DocumentRow:
+    """One ``documents`` row for a Reddit thread (see the module docstring); known cafe
+    names in ``keep_names`` are never scrubbed as usernames."""
     sub, post_id = _thread(post)
-    scrub = _Scrubber(_authors(post, comments))
+    scrub = _Scrubber(_authors(post, comments), keep_names)
     title = scrub(_str(post.get("title")).strip())
     selftext = scrub(_str(post.get("selftext")).strip())
     if is_gone(selftext):
