@@ -5,7 +5,10 @@ photo-post text (``image_post_info`` title and any per-image alt or OCR text). P
 with ``image_post_info`` (or, when that is missing, ``aweme_type`` 150) are
 ``photo``, the rest ``video``. ``raw_meta`` keeps the
 post id, handle, post time, engagement counts and image count; never the nickname,
-user ids or (expiring, signed) CDN urls.
+user ids or (expiring, signed) CDN urls. Caption, transcript and photo text go
+through ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle``
+is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
+(``text_extra``) written bare become ``[user]`` and the nickname becomes ``[name]``.
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
+from pipeline.harvest.privacy import SocialScrubber
 
 _ALT_KEYS = ("alt_text", "accessibility_caption", "ocr_text")
 _STATS = ("digg_count", "comment_count", "share_count", "play_count", "collect_count")
@@ -62,8 +66,16 @@ def from_tiktok(
     info = item.get("image_post_info")
     is_photo = isinstance(info, Mapping) or item.get("aweme_type") == PHOTO_AWEME_TYPE
     kind = "photo" if is_photo else "video"
-    caption = _str(item.get("desc"))
-    extra = _photo_text(info) if isinstance(info, Mapping) else []
+    author = _map(item.get("author"))
+    tagged = item.get("text_extra")
+    scrub = SocialScrubber(
+        handle,
+        [_str(author.get("nickname"))],
+        [_str(_map(t).get("unique_id")) for t in (tagged if isinstance(tagged, list) else [])],
+    )
+    caption = scrub(_str(item.get("desc")))
+    extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []
+    transcript = scrub(transcript) if transcript else transcript
     stats = _map(item.get("statistics"))
     raw_meta: dict[str, object] = {
         "platform": "tiktok",

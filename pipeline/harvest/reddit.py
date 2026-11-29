@@ -10,12 +10,14 @@ is always a top-k by score.
 A reply names the comment it answers right after its score, as ``↳<parent id>``,
 when that parent is kept too.
 
-Privacy: author names, user ids and flair are never stored. In the title, selftext
-and every comment, these all become ``u/[user]``: reddit profile urls
-(``reddit.com/user/<name>``, ``reddit.com/u/<name>``, any subdomain, with or without
-scheme), ``u/<name>`` and ``/u/<name>`` mentions in any letter case, and every
-author name seen in the thread (post and comments, including deleted ones) as a
-whole word in any letter case. Author names inside permalink slugs become ``user``.
+Privacy (rules in ``pipeline.harvest.privacy``): author names, user ids and flair
+are never stored. Text is NFKC-normalised and markdown escapes removed, then reddit
+profile urls and ``u/<name>`` mentions (any case) become ``u/[user]``, ``@handles``
+become ``@[user]``, and every author name seen in the thread (post and comments,
+including deleted ones) becomes ``u/[user]`` as a whole word in any case, except
+stoplisted ordinary words (an author called ``coffee``). Author names in permalink
+slugs become ``user``. Posts on user profiles (``r/u_<name>``) raise
+``ProfilePostError`` (a ``ValueError``): their url itself names the user.
 """
 
 from __future__ import annotations
@@ -24,54 +26,49 @@ import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
-from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
+from pipeline.harvest.document import DocumentRow, iso_from_epoch, make_row
+from pipeline.harvest.privacy import (
+    UsernameScrubber,
+    normalize,
+    scrub_handles,
+    scrub_reddit_refs,
+    unescape_markdown,
+)
 
 MAX_COMMENTS = 300
 MAX_BODY_CHARS = 120_000
 REDDIT = "https://www.reddit.com"
 _GONE = frozenset({"[deleted]", "[removed]"})
-_PROFILE = re.compile(r"(?:https?://)?(?:[\w-]+\.)*reddit\.com/(?:u|user)/[\w-]+/?", re.IGNORECASE)
-_MENTION = re.compile(r"(?<![\w/])(/?)u/[\w-]+", re.IGNORECASE)
+_THREAD = re.compile(r"/r/([A-Za-z0-9_]+)/comments/([A-Za-z0-9]+)/")
 _NOT_PEOPLE = frozenset({"[deleted]", "[removed]", "automoderator"})
 MIN_NAME_CHARS = 3  # reddit usernames are at least 3 characters
-PLACEHOLDER = "u/[user]"
 _SEP = "\n\n"
 
 
-def _names_pattern(names: Iterable[str], edge: str = r"[\w-]") -> re.Pattern[str] | None:
-    unique = sorted(
-        {n for n in names if len(n) >= MIN_NAME_CHARS and n.lower() not in _NOT_PEOPLE},
-        key=lambda n: (-len(n), n),
-    )
-    if not unique:
-        return None
-    alternation = "|".join(re.escape(n) for n in unique)
-    return re.compile(rf"(?<!{edge})(?:{alternation})(?!{edge})", re.IGNORECASE)
+class ProfilePostError(ValueError):
+    """The post lives on a user profile (``r/u_<name>``): its url names the user."""
 
 
 class _Scrubber:
-    """``scrub_users`` with the thread's author names compiled once."""
+    """Reddit text scrubbing with the thread's author names compiled once."""
 
     def __init__(self, names: Iterable[str]) -> None:
-        names = list(names)
-        self._pattern = _names_pattern(names)
-        # In permalink slugs words are joined by underscores.
-        self._slug = _names_pattern(names, edge="[A-Za-z0-9]")
+        self._names = UsernameScrubber(
+            (n for n in names if n.lower() not in _NOT_PEOPLE), min_chars=MIN_NAME_CHARS
+        )
+
+    def __call__(self, text: str) -> str:
+        text = unescape_markdown(normalize(text, "NFKC"))
+        text = scrub_handles(scrub_reddit_refs(text))
+        return self._names(text)
 
     def link(self, url: str) -> str:
         """``url`` with author names in its slug replaced by ``user``."""
-        return url if self._slug is None else self._slug.sub("user", url)
-
-    def __call__(self, text: str) -> str:
-        text = _PROFILE.sub(PLACEHOLDER, text)
-        text = _MENTION.sub(lambda m: m.group(1) + PLACEHOLDER, text)
-        if self._pattern is not None:
-            text = self._pattern.sub(PLACEHOLDER, text)
-        return text
+        return self._names.slug(url)
 
 
 def scrub_users(text: str, names: Iterable[str] = ()) -> str:
-    """Replace profile urls, ``u/<name>`` mentions and the given names with ``u/[user]``."""
+    """Profile urls, ``u/`` mentions, ``@handles`` and the given names scrubbed."""
     return _Scrubber(names)(text)
 
 
@@ -128,11 +125,17 @@ def _walk(comments: Sequence[object]) -> Iterator[Mapping[str, object]]:
         yield from _walk(_children(data.get("replies")))
 
 
-def _permalink(c: Mapping[str, object]) -> str:
+def _permalink(c: Mapping[str, object], sub: str, post_id: str) -> str:
+    """The comment's permalink; rebuilt from ids when it is not a thread url."""
     link = _str(c.get("permalink")) or _str(c.get("url"))
     if link.startswith("/"):
         link = REDDIT + link
-    return link.split("?", 1)[0].split("#", 1)[0]
+    link = link.split("?", 1)[0].split("#", 1)[0]
+    m = _THREAD.search(link)
+    if link.startswith(REDDIT + "/r/") and m and m.group(1) == sub and m.group(2) == post_id:
+        return link
+    cid = _str(c.get("id"))
+    return f"{REDDIT}/r/{sub}/comments/{post_id}/_/{cid}/" if cid else ""
 
 
 def _authors(post: Mapping[str, object], comments: Sequence[object]) -> list[str]:
@@ -145,13 +148,15 @@ def _bare_id(fullname: str) -> str:
     return fullname.split("_", 1)[1] if fullname.startswith("t1_") else ""
 
 
-def _collect(comments: Sequence[object], scrub: _Scrubber) -> tuple[list[_Comment], int]:
+def _collect(
+    comments: Sequence[object], scrub: _Scrubber, sub: str, post_id: str
+) -> tuple[list[_Comment], int]:
     kept: list[_Comment] = []
     seen = 0
     for c in _walk(comments):
         seen += 1
         text = _str(c.get("body")).strip()
-        link = scrub.link(_permalink(c))
+        link = scrub.link(_permalink(c, sub, post_id))
         if not text or text in _GONE or not link:
             continue
         kept.append(
@@ -181,35 +186,38 @@ def _select(comments: list[_Comment], budget: int) -> list[_Comment]:
     return sorted(chosen, key=lambda c: c.order)
 
 
-def _thread_url(post: Mapping[str, object]) -> str:
+def _thread(post: Mapping[str, object]) -> tuple[str, str]:
+    """``(subreddit, post id)``; a profile post raises ``ProfilePostError``."""
     sub, pid = _str(post.get("subreddit")), _str(post.get("id"))
-    if sub and pid:
-        return f"{REDDIT}/r/{sub}/comments/{pid}/"
-    link = _str(post.get("permalink")) or _str(post.get("url"))
-    if link.startswith("/"):
-        link = REDDIT + link
-    if not link:
-        raise ValueError("reddit post without subreddit/id or permalink")
-    return canonical_url(link)
+    if not (sub and pid):
+        link = _str(post.get("permalink")) or _str(post.get("url"))
+        m = _THREAD.search(link + "/")
+        if not m:
+            raise ValueError("reddit post without subreddit and id or a thread permalink")
+        sub, pid = m.group(1), m.group(2)
+    if sub.lower().startswith("u_"):
+        raise ProfilePostError("reddit post on a user profile; skipped")
+    return sub, pid
 
 
 def from_reddit(post: Mapping[str, object], comments: Sequence[object]) -> DocumentRow:
     """One ``documents`` row for a Reddit thread (see the module docstring)."""
+    sub, post_id = _thread(post)
     scrub = _Scrubber(_authors(post, comments))
     title = scrub(_str(post.get("title")).strip())
     selftext = scrub(_str(post.get("selftext")).strip())
     if selftext in _GONE:
         selftext = ""
     header = _SEP.join(part for part in (title, selftext) if part)[:MAX_BODY_CHARS]
-    all_comments, seen = _collect(comments, scrub)
+    all_comments, seen = _collect(comments, scrub, sub, post_id)
     chosen = _select(all_comments, MAX_BODY_CHARS - len(header))
     kept_ids = frozenset(c.comment_id for c in chosen if c.comment_id)
     entries = [c.entry(kept_ids) for c in chosen]
     body = _SEP.join(part for part in (header, *entries) if part)
     raw_meta: dict[str, object] = {
         "platform": "reddit",
-        "subreddit": _str(post.get("subreddit")),
-        "post_id": _str(post.get("id")),
+        "subreddit": sub,
+        "post_id": post_id,
         "score": _int(post.get("score")),
         "num_comments": _int(post.get("num_comments")),
         "comments_seen": seen,
@@ -219,7 +227,7 @@ def from_reddit(post: Mapping[str, object], comments: Sequence[object]) -> Docum
     return make_row(
         source_type="reddit",
         source_name="reddit",
-        url=_thread_url(post),
+        url=f"{REDDIT}/r/{sub}/comments/{post_id}/",
         creator_id=None,
         title=title or None,
         body=body,

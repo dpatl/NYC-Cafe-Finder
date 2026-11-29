@@ -9,7 +9,8 @@ Usage::
 raw response for ``--kind``:
 
 - ``reddit``: a scrapecreators ``reddit/post-comments`` response,
-  ``{"post": {...}, "comments": [...]}``. One document per file.
+  ``{"post": {...}, "comments": [...]}``. One document per file; posts on user
+  profiles (``r/u_<name>``) are skipped and counted as ``skipped_profile_posts``.
 - ``tiktok``: a scrapecreators ``tiktok/user-videos`` response
   (``{"aweme_list": [...]}``) or a ``tiktok/video`` response (``{"aweme_detail":
   {...}}``). Transcripts are optional, as a top-level ``"transcripts"`` object added
@@ -59,12 +60,13 @@ import argparse
 import json
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from pipeline.harvest.blog import from_blog
 from pipeline.harvest.document import DocumentRow
 from pipeline.harvest.instagram import from_instagram
-from pipeline.harvest.reddit import from_reddit
+from pipeline.harvest.reddit import ProfilePostError, from_reddit
 from pipeline.harvest.reviews import from_reviews
 from pipeline.harvest.sql import render_documents_sql
 from pipeline.harvest.tiktok import from_tiktok, normalize_handle
@@ -222,16 +224,32 @@ CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators], list[DocumentRo
 }
 
 
-def read_rows(kind: str, raw_dir: Path, creators: Creators) -> tuple[list[DocumentRow], int, int]:
-    """Rows from every file (later files win on a repeated url); files, duplicates."""
+@dataclass(frozen=True)
+class ReadResult:
+    """Rows from the raw directory, plus counts for ``stats.json``."""
+
+    rows: list[DocumentRow]
+    files: int
+    duplicates: int
+    skipped_profile_posts: int
+
+
+def read_rows(kind: str, raw_dir: Path, creators: Creators) -> ReadResult:
+    """Rows from every file (later files win on a repeated url).
+
+    Reddit posts on user profiles (``ProfilePostError``) are skipped and counted.
+    """
     convert = CONVERTERS[kind]
     files = sorted(p for p in raw_dir.iterdir() if p.suffix == ".json" and p.is_file())
     by_url: dict[str, DocumentRow] = {}
-    duplicates = 0
+    duplicates = skipped = 0
     for path in files:
         page = _obj(_load_json(path), path.name)
         try:
             rows = convert(page, creators)
+        except ProfilePostError:
+            skipped += 1
+            continue
         except (InputError, ValueError) as exc:
             raise InputError(f"{path.name}: {exc}") from exc
         for row in rows:
@@ -239,7 +257,7 @@ def read_rows(kind: str, raw_dir: Path, creators: Creators) -> tuple[list[Docume
                 duplicates += 1
                 del by_url[row.url]
             by_url[row.url] = row
-    return list(by_url.values()), len(files), duplicates
+    return ReadResult(list(by_url.values()), len(files), duplicates, skipped)
 
 
 def _fail(code: int, message: str) -> int:
@@ -263,7 +281,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         creators = read_creators(_load_json(args.creators) if args.creators else None)
-        rows, files_read, duplicates = read_rows(args.kind, args.raw, creators)
+        result = read_rows(args.kind, args.raw, creators)
+        rows = result.rows
         statements = render_documents_sql(rows, batch_size=args.batch_size)
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))
@@ -271,9 +290,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     stats: dict[str, int] = {
         "body_chars": sum(len(r.body) for r in rows),
         "documents": len(rows),
-        "duplicate_urls": duplicates,
+        "duplicate_urls": result.duplicates,
         "empty_bodies": sum(1 for r in rows if not r.body),
-        "raw_files": files_read,
+        "raw_files": result.files,
+        "skipped_profile_posts": result.skipped_profile_posts,
         "statements": len(statements),
         "with_creator": sum(1 for r in rows if r.creator_id is not None),
     }
