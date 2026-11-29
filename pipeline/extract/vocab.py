@@ -5,11 +5,18 @@ version new mentions files declare, and ``ATTRIBUTES`` is its vocabulary.
 ``pipeline.extract.mentions.validate`` checks each file against the version it
 declares and rejects any attribute not listed there.
 
-Published versions are frozen: changing a name, kind or allowed value means
-adding a new version. ``v1`` is task 31's vocabulary. ``v2`` (task 52) is a
+Published versions are frozen: changing an attribute's name, kind, allowed
+values or constraints (bounds, lengths, list sizes) means adding a new version,
+never editing an old one. ``v1`` is task 31's vocabulary. ``v2`` (task 52) is a
 superset of ``v1``: it adds ``outlets = "some"``, ``wifi = "weekdays_only"`` and
-``"booths"`` in ``seating_types``, so every stored ``v1`` attribute is also a
-valid ``v2`` attribute.
+``"booths"`` in ``seating_types``, and raises ``seating_types`` ``max_items``
+from 5 to 6 so every seating value fits. Every stored ``v1`` attribute is
+therefore also a valid ``v2`` attribute.
+
+The per-attribute ``scope`` field (task 51, ``"venue"`` or ``"list"``) says how
+an attribute's evidence applies, not what values it may take. It sits beside
+``value`` and ``evidence`` in a mentions file, outside this vocabulary, so adding
+it does not need a new version.
 """
 
 from __future__ import annotations

@@ -31,7 +31,26 @@ is v1 plus three values: `outlets` `"some"`, `wifi` `"weekdays_only"` and
           "attributes": {
             "outlets": {"value": "some", "evidence": "outlets under the window bar"},
             "closes": {"value": "24:00", "evidence": "you can work until midnight"},
-            "open_late": {"value": true, "evidence": "you can work until midnight"}
+            "open_late": {"value": true, "evidence": "you can work until midnight"},
+            "seating_types": {
+              "value": ["communal_table"],
+              "evidence": "Both of these have big communal tables",
+              "scope": "list"
+            }
+          }
+        },
+        {
+          "cafe_name": "Hollow Stool",
+          "location_hint": "Harlem",
+          "borough": "Manhattan",
+          "address_hint": null,
+          "sentiment": "positive",
+          "attributes": {
+            "seating_types": {
+              "value": ["communal_table"],
+              "evidence": "Both of these have big communal tables",
+              "scope": "list"
+            }
           }
         }
       ]
@@ -43,6 +62,9 @@ is v1 plus three values: `outlets` `"some"`, `wifi` `"weekdays_only"` and
 Every attribute needs `evidence`: a quote copied exactly from the document body
 (same case, whole words, 12 to 300 characters, at least two words). The quote
 must state the value. If nothing in the text states it, leave the attribute out.
+`"scope": "list"` marks an attribute that comes from a whole-list claim (see
+"Hedged and whole-list claims"). Leave `scope` out for venue-specific
+statements.
 Do not infer a value. "Most places make you bring a hotspot, but Blue Kettle is
 great" says nothing about Blue Kettle's wifi.
 
@@ -90,10 +112,19 @@ Examples:
 - A claim that is part of the opening hook is still a hook, even if it says
   "these five".
 
-When you keep a whole-list claim, quote the list sentence itself, not the hook.
-Task 51 adds a per-attribute `scope` with the value `"list"` for these
-attributes, so the front end can rank them below venue-specific statements. Its
-rules for `scope` take over once it lands.
+When you keep a whole-list claim, quote the list sentence itself, not the hook,
+give the same quote to every venue it covers, and write `"scope": "list"` on each
+of those attributes (see the example under "The file"). The front end ranks
+list-scoped values below venue-specific statements.
+
+What the validator checks (task 51): in a document with several mentions, a
+quote used by two or more mentions is rejected as `shared_evidence` unless the
+attribute has `"scope": "list"` and the quote contains a list word (these, all,
+each, every, both, those). It cannot tell a hook or a hedge from a real list
+claim, so those rules are yours:
+
+- Never mark a hook as a list claim, whatever words it contains.
+- Hedged claims never count, with or without `scope`.
 
 ## Opening and closing times
 
@@ -108,13 +139,15 @@ with `closes`. The validator rejects both if they conflict.
 | "free wifi and plugs from 7am" | `opens = "07:00"` (plus `wifi` and `outlets`) |
 | "stays open til 2am" | `closes = "26:00"`, `open_late = true` |
 | "open til 11" in a late-night post | `closes = "23:00"`, `open_late = true` |
-| "closes at 6" | `closes = "18:00"`, `open_late = false` |
+| "closes at 6" about a cafe | `closes = "18:00"`, `open_late = false` (a cafe does not close at 6am) |
 | "open 24/7" | `open_late = true` only |
 
 A time for something you can only do while the venue is open ("work until
 midnight", "free wifi until 2am") also states the hours. "from 7am" gives only
 `opens`, so do not guess `closes`. Use the 12-hour reading the text makes clear.
-If am or pm is ambiguous, leave the time out.
+If am or pm is ambiguous, leave the time out. "closes at 6" is unambiguous for a
+cafe, or when the post itself says evening. "open til 2" in a post about a bar
+that also serves brunch is not.
 
 ## Outlets and wifi: record presence
 
@@ -151,12 +184,16 @@ branches. Keep the neighbourhood in `location_hint`.
 A guide post or list (numbered items, emoji-headed items, map pins, "1. Blue
 Kettle ... 2. Hollow Stool ...") gets one mention per venue or pin, even when the
 post says little about some of them. Read each item for what it states (a drink
-to order, the vibe, the price) and give each mention only the attributes stated
-next to its own name. The validator keeps only mentions with at least one valid
-attribute, so a venue with nothing quotable is dropped. Write its mention anyway
-and do not pad it with guesses. In a document with several venues,
-the validator rejects a quote that is more than 400 characters from every
-occurrence of the venue's name.
+to order, the vibe, the price). Give each mention only the attributes stated
+next to its own name, or by a whole-list claim that meets the rule in "Hedged
+and whole-list claims". The validator keeps only mentions with at least one
+valid attribute, so a venue with nothing quotable is dropped. Write its mention
+anyway and do not pad it with guesses.
+
+In a document with several venues, the venue name nearest to a quote must be the
+mention's own name (task 51; it replaces the earlier 400-character window). That
+check is skipped for `"scope": "list"`, since a list claim sits nearest to only
+one of its venues.
 
 If one venue appears twice in a document, write one mention for it with all its
 attributes.
