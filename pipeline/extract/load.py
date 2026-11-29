@@ -1,0 +1,233 @@
+"""Turn a validated mentions file into ``cafe_mentions`` rows and idempotent SQL.
+
+Pure: no network and no Supabase client. Mentions never create cafes.
+
+``build_mention_rows`` matches every valid mention with
+``pipeline.matching.mention_match`` and builds one ``MentionRow`` per
+``(document_id, mention_key)`` (a second mention with the same key in one document
+adds only the attributes the first lacked). Attributes are stored as
+``{attr: {"value", "evidence"}}``; the ``evidence`` column holds the first
+attribute's quote.
+
+Negation guard: when ``no``, ``not``, ``never``, ``without``, ``zero`` or any word
+ending in ``n't`` is among the ``NEGATION_WINDOW_WORDS`` words before an attribute's
+evidence in the body, the mention is kept but ``needs_review`` is set and
+``match_reasons["negation_nearby"]`` lists the attributes.
+
+``render_mentions_sql`` returns statements to run in order, each safe to re-run:
+
+1. ``insert into cafe_mentions (...) values ... on conflict (document_id,
+   mention_key) where mention_key is not null do update`` (the unique index is
+   partial). The update refreshes attributes, sentiment, evidence,
+   extractor_version, the match fields and ``updated_at = now()``, except that
+   ``cafe_id``, ``needs_review`` and the match fields are left alone on rows whose
+   ``match_reasons->>'rule' = 'human'`` (set by a later review tool).
+2. ``update documents set processed_at = now() where id in (...)`` (``documents`` has
+   no ``updated_at`` column).
+
+Literals come from ``pipeline.places.sql``; rows are ordered by
+``(document_id, mention_key)`` so the output is byte-identical for the same input.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+
+from pipeline.extract.mentions import (
+    AttributeEntry,
+    ValidationReport,
+    ValidMention,
+    evidence_spans,
+    mention_key,
+    normalize_for_evidence,
+)
+from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.mention_match import build_index, match_mention
+from pipeline.places.sql import (
+    MAX_STATEMENT_BYTES,
+    float_literal,
+    int_literal,
+    jsonb_literal,
+    text_literal,
+)
+
+NEGATION_WINDOW_WORDS = 4
+NEGATION_WORDS: frozenset[str] = frozenset(
+    {"no", "not", "never", "without", "zero", "isn't", "doesn't", "don't", "can't", "won't"}
+)
+NEGATION_REASON = "negation_nearby"
+ROWS_PER_STATEMENT = 200
+
+COLUMNS: tuple[str, ...] = (
+    "document_id",
+    "cafe_id",
+    "raw_name",
+    "location_hint",
+    "attributes",
+    "sentiment",
+    "evidence",
+    "extractor_version",
+    "mention_key",
+    "match_score",
+    "match_reasons",
+    "match_candidates",
+    "needs_review",
+)
+_ALWAYS_UPDATED = ("attributes", "sentiment", "evidence", "extractor_version")
+_MATCH_FIELDS = ("cafe_id", "match_score", "match_reasons", "match_candidates", "needs_review")
+_HUMAN_GUARD = "cafe_mentions.match_reasons->>'rule' = 'human'"
+_WORDS = re.compile(r"\w+(?:'\w+)*")
+
+
+@dataclass(frozen=True)
+class MentionRow:
+    """One ``cafe_mentions`` row as it will be upserted."""
+
+    document_id: int
+    cafe_id: int | None
+    raw_name: str
+    location_hint: str | None
+    attributes: dict[str, AttributeEntry] = field(hash=False)
+    sentiment: str
+    evidence: str | None
+    extractor_version: str | None
+    mention_key: str
+    match_score: float
+    match_reasons: dict[str, object] = field(hash=False)
+    match_candidates: list[dict[str, object]] = field(hash=False)
+    needs_review: bool
+
+
+def _is_negation(word: str) -> bool:
+    return word in NEGATION_WORDS or word.endswith("n't")
+
+
+def negated(body: str, evidence: str) -> bool:
+    """Whether a negation word is among the few words before any occurrence of ``evidence``."""
+    text = normalize_for_evidence(body)
+    for start, _end in evidence_spans(text, evidence):
+        words = _WORDS.findall(text[:start].casefold())[-NEGATION_WINDOW_WORDS:]
+        if any(_is_negation(w) for w in words):
+            return True
+    return False
+
+
+def build_mention_rows(
+    report: ValidationReport,
+    documents: Mapping[str, tuple[int, str]],
+    cafes: Iterable[ExistingCafe],
+) -> list[MentionRow]:
+    """One row per ``(document_id, mention_key)`` for the report's valid mentions.
+
+    ``documents`` maps ``document_url`` to ``(document id, body)``; a valid mention
+    whose url is missing there raises ``ValueError``.
+    """
+    index = build_index(cafes)
+    grouped: dict[tuple[int, str], tuple[ValidMention, dict[str, AttributeEntry], str]] = {}
+    for mention in report.valid_mentions:
+        if mention.document_url not in documents:
+            raise ValueError(f"no document id for {mention.document_url}")
+        document_id, body = documents[mention.document_url]
+        key = mention_key(mention.cafe_name, mention.location_hint)
+        _first, attributes, _body = grouped.setdefault((document_id, key), (mention, {}, body))
+        for name, entry in mention.attributes.items():
+            attributes.setdefault(name, {"value": entry["value"], "evidence": entry["evidence"]})
+    rows: list[MentionRow] = []
+    for (document_id, key), (mention, attributes, body) in grouped.items():
+        result = match_mention(mention, index)
+        reasons = dict(result.reasons)
+        negations = [name for name, entry in attributes.items() if negated(body, entry["evidence"])]
+        needs_review = result.needs_review
+        if negations:
+            reasons[NEGATION_REASON] = negations
+            needs_review = True
+        first = next(iter(attributes.values()), None)
+        rows.append(
+            MentionRow(
+                document_id=document_id,
+                cafe_id=result.cafe_id,
+                raw_name=mention.cafe_name,
+                location_hint=mention.location_hint,
+                attributes=attributes,
+                sentiment=mention.sentiment,
+                evidence=None if first is None else first["evidence"],
+                extractor_version=report.extractor_version,
+                mention_key=key,
+                match_score=float(result.score),
+                match_reasons=reasons,
+                match_candidates=list(result.candidates),
+                needs_review=needs_review,
+            )
+        )
+    return rows
+
+
+def _values(row: MentionRow) -> str:
+    return (
+        f"({int_literal(row.document_id)}, {int_literal(row.cafe_id)}, "
+        f"{text_literal(row.raw_name)}, {text_literal(row.location_hint)}, "
+        f"{jsonb_literal(dict(row.attributes))}, {text_literal(row.sentiment)}, "
+        f"{text_literal(row.evidence)}, {text_literal(row.extractor_version)}, "
+        f"{text_literal(row.mention_key)}, {float_literal(row.match_score)}::real, "
+        f"{jsonb_literal(row.match_reasons)}, {jsonb_literal(row.match_candidates)}, "
+        f"{'true' if row.needs_review else 'false'})"
+    )
+
+
+def _set_clause() -> str:
+    parts = [f"{c} = excluded.{c}" for c in _ALWAYS_UPDATED]
+    parts += [
+        f"{c} = case when {_HUMAN_GUARD} then cafe_mentions.{c} else excluded.{c} end"
+        for c in _MATCH_FIELDS
+    ]
+    parts.append("updated_at = now()")
+    return ",\n  ".join(parts)
+
+
+def _insert_statement(values: Sequence[str]) -> str:
+    return (
+        f"insert into cafe_mentions ({', '.join(COLUMNS)})\nvalues\n"
+        + ",\n".join(values)
+        + "\non conflict (document_id, mention_key) where mention_key is not null"
+        + " do update set\n  "
+        + _set_clause()
+        + ";"
+    )
+
+
+def _pack(values: Sequence[str]) -> list[str]:
+    statements: list[str] = []
+    batch: list[str] = []
+    size = 0
+    for value in values:
+        n = len(value.encode("utf-8")) + 2
+        if n >= MAX_STATEMENT_BYTES // 2:
+            raise ValueError("one mention row is too large for a statement")
+        if batch and (len(batch) >= ROWS_PER_STATEMENT or size + n >= MAX_STATEMENT_BYTES // 2):
+            statements.append(_insert_statement(batch))
+            batch, size = [], 0
+        batch.append(value)
+        size += n
+    if batch:
+        statements.append(_insert_statement(batch))
+    return statements
+
+
+def render_mentions_sql(
+    rows: Sequence[MentionRow], processed_document_ids: Iterable[int] = ()
+) -> list[str]:
+    """Statements upserting ``rows`` and marking their documents processed.
+
+    ``processed_document_ids`` adds documents that have no row, such as one that
+    named no cafe, to the ``processed_at`` update. Do not pass a document whose
+    mentions were all dropped: it should be read again once the extraction is fixed.
+    """
+    ordered = sorted(rows, key=lambda r: (r.document_id, r.mention_key))
+    statements = _pack([_values(r) for r in ordered])
+    ids = sorted({r.document_id for r in rows} | set(processed_document_ids))
+    if ids:
+        id_list = ", ".join(int_literal(i) for i in ids)
+        statements.append(f"update documents set processed_at = now() where id in ({id_list});")
+    return statements

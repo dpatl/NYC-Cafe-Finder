@@ -103,6 +103,16 @@ def normalize_name(s: str) -> str:
     return " ".join(s.casefold().split())
 
 
+def is_generic_name(s: str) -> bool:
+    """True when every token of ``s`` is a stop token ("Coffee", "The Cafe", "Coffee #12").
+
+    Such a name says nothing about which cafe is meant; ``normalize_name`` falls back to
+    the bare words for it.
+    """
+    tokens = _tokens(_PARENTHESISED.sub(" ", _STORE_NUMBER.sub(" ", s)))
+    return not _drop_stop_words(tokens)
+
+
 def _street_token(token: str) -> str:
     ordinal = _ORDINAL.match(token)
     if ordinal:

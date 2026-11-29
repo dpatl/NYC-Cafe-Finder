@@ -1,0 +1,299 @@
+"""Turn the agent's mentions file plus database snapshots into ``cafe_mentions`` SQL.
+
+Usage::
+
+    python -m pipeline.extract.prepare --mentions <mentions.json> \\
+        --documents <documents.json> --cafes <cafes.json> --out <dir>
+
+``--mentions`` is a ``MentionsFile`` (see ``pipeline.extract.mentions``). It is
+validated against the document bodies, each valid mention is matched to ``cafes``
+(``pipeline.matching.mention_match``) and the rows are rendered by
+``pipeline.extract.load``. No network and no database access: apply the SQL with the
+Supabase MCP ``execute_sql``, files in order.
+
+``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each;
+earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
+``errors.json`` (every validation error, in file order). ``stats.json`` holds
+``valid`` and ``dropped`` (mentions kept and dropped), ``attributes_total``,
+``attributes_invalid``, ``errors_by_reason`` (reason code -> count; log these in
+``factory_runs.metadata`` for the extraction run), ``auto_matched``, ``review``
+(needs review, with a suggested cafe), ``unmatched`` (no cafe), ``rows``,
+``documents_processed`` (marked ``processed_at`` by the SQL),
+``documents_unprocessed`` (urls of documents that listed mentions but kept none:
+they stay unprocessed so they are read again after the extraction is fixed),
+``unresolved_hints`` (``location_hint`` text of kept mentions that names no known
+neighbourhood or borough -> count; candidates for new aliases) and ``statements``.
+One JSON summary line goes to stdout.
+
+Exit codes:
+
+- 0: SQL written.
+- 1: the mentions file was rejected (``invalid_file``, ``wrong_vocab_version``,
+  ``duplicate_document_url``) or more than ``MAX_INVALID_SHARE`` of its attributes
+  are invalid. ``stats.json`` and ``errors.json`` are written but no SQL: fix the
+  extraction and run again.
+- 2: an input is missing or is not the JSON described here; nothing is written.
+
+``--documents`` is the output of this query (the documents the agent read), saved
+as JSON::
+
+    select coalesce(json_agg(json_build_object('id', id, 'url', url, 'body', body)
+        order by id), '[]'::json)
+    from documents
+    where processed_at is null;
+
+``--cafes`` is the output of this query, saved as JSON::
+
+    select coalesce(json_agg(json_build_object(
+        'id', id, 'name', name, 'address', address, 'phone', phone,
+        'website', website, 'latitude', latitude, 'longitude', longitude,
+        'borough', borough)
+        order by id), '[]'::json)
+    from cafes;
+
+Keep inputs and output in a scratch directory outside the repo.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
+from pathlib import Path
+
+from pipeline.extract.load import MentionRow, build_mention_rows, render_mentions_sql
+from pipeline.extract.mentions import (
+    DUPLICATE_DOCUMENT_URL,
+    INVALID_FILE,
+    WRONG_VOCAB_VERSION,
+    ValidationReport,
+    validate,
+)
+from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.neighborhoods import resolve_hint
+
+EXIT_OK = 0
+EXIT_REJECTED = 1
+EXIT_USAGE = 2
+MAX_INVALID_SHARE = 0.20
+FILE_REJECTION_REASONS: frozenset[str] = frozenset(
+    {INVALID_FILE, WRONG_VOCAB_VERSION, DUPLICATE_DOCUMENT_URL}
+)
+
+
+class InputError(Exception):
+    """An input file is unreadable or not in the documented shape."""
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m pipeline.extract.prepare",
+        description="Validate agent mentions and render cafe_mentions upsert SQL.",
+    )
+    parser.add_argument("--mentions", type=Path, required=True)
+    parser.add_argument("--documents", type=Path, required=True)
+    parser.add_argument("--cafes", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    return parser
+
+
+def _load_json(path: Path) -> object:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise InputError(f"{path.name}: {type(exc).__name__}") from exc
+
+
+def _rows(data: object, name: str) -> list[Mapping[str, object]]:
+    if not isinstance(data, list) or not all(isinstance(r, Mapping) for r in data):
+        raise InputError(f"{name}: expected a JSON array of objects")
+    return list(data)
+
+
+def _int(value: object, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise InputError(f"{name}: expected an integer id")
+    return value
+
+
+def _opt_str(row: Mapping[str, object], key: str) -> str | None:
+    value = row.get(key)
+    return value if isinstance(value, str) else None
+
+
+def _opt_float(row: Mapping[str, object], key: str) -> float | None:
+    value = row.get(key)
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return float(value)
+
+
+def read_documents(data: object) -> tuple[dict[str, object], dict[str, tuple[int, str]]]:
+    """``(bodies for validate, url -> (id, body) for rows with a text body)``."""
+    bodies: dict[str, object] = {}
+    documents: dict[str, tuple[int, str]] = {}
+    for row in _rows(data, "documents"):
+        url = _opt_str(row, "url")
+        if url is None:
+            raise InputError("documents: row without a url")
+        if url in bodies:
+            raise InputError("documents: repeated url")
+        doc_id = _int(row.get("id"), "documents")
+        body = row.get("body")
+        bodies[url] = body
+        if isinstance(body, str):
+            documents[url] = (doc_id, body)
+    return bodies, documents
+
+
+def read_cafes(data: object) -> list[ExistingCafe]:
+    """``ExistingCafe`` rows (``borough`` optional) from the ``cafes`` export."""
+    out: list[ExistingCafe] = []
+    for row in _rows(data, "cafes"):
+        name = _opt_str(row, "name")
+        if name is None:
+            raise InputError("cafes: cafe without a name")
+        out.append(
+            ExistingCafe(
+                id=_int(row.get("id"), "cafes"),
+                name=name,
+                address=_opt_str(row, "address"),
+                phone=_opt_str(row, "phone"),
+                website=_opt_str(row, "website"),
+                latitude=_opt_float(row, "latitude"),
+                longitude=_opt_float(row, "longitude"),
+                borough=_opt_str(row, "borough"),
+            )
+        )
+    return out
+
+
+def _mention_counts(file: object) -> tuple[int, int]:
+    """``(mentions, attributes)`` listed in the file, however malformed."""
+    mentions = attributes = 0
+    documents = file.get("documents") if isinstance(file, Mapping) else None
+    for document in documents if isinstance(documents, list) else []:
+        entries = document.get("mentions") if isinstance(document, Mapping) else None
+        for mention in entries if isinstance(entries, list) else []:
+            mentions += 1
+            attrs = mention.get("attributes") if isinstance(mention, Mapping) else None
+            attributes += len(attrs) if isinstance(attrs, Mapping) else 0
+    return mentions, attributes
+
+
+def _fail(code: int, message: str) -> int:
+    print(f"error: {message}", file=sys.stderr)
+    return code
+
+
+def _write_json(path: Path, value: object) -> None:
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _unprocessed(file: object, report: ValidationReport) -> list[str]:
+    """Urls of accepted documents that listed mentions but kept none, in file order."""
+    listed: set[str] = set()
+    documents = file.get("documents") if isinstance(file, Mapping) else None
+    for document in documents if isinstance(documents, list) else []:
+        if isinstance(document, Mapping):
+            url, mentions = document.get("document_url"), document.get("mentions")
+            if isinstance(url, str) and isinstance(mentions, list) and mentions:
+                listed.add(url)
+    kept = {m.document_url for m in report.valid_mentions}
+    return [u for u in report.document_urls if u in listed and u not in kept]
+
+
+def _unresolved_hints(report: ValidationReport) -> dict[str, int]:
+    hints = Counter(
+        m.location_hint
+        for m in report.valid_mentions
+        if m.location_hint is not None and resolve_hint(m.location_hint) is None
+    )
+    return dict(sorted(hints.items()))
+
+
+def _stats(
+    file: object, report: ValidationReport, rows: Sequence[MentionRow], statements: int
+) -> dict[str, object]:
+    mentions, attributes = _mention_counts(file)
+    kept = sum(len(m.attributes) for m in report.valid_mentions)
+    by_reason = Counter(e.reason for e in report.errors)
+    return {
+        "valid": len(report.valid_mentions),
+        "dropped": max(0, mentions - len(report.valid_mentions)),
+        "attributes_total": attributes,
+        "attributes_invalid": max(0, attributes - kept),
+        "errors_by_reason": dict(sorted(by_reason.items())),
+        "auto_matched": sum(1 for r in rows if not r.needs_review),
+        "review": sum(1 for r in rows if r.needs_review and r.cafe_id is not None),
+        "unmatched": sum(1 for r in rows if r.cafe_id is None),
+        "rows": len(rows),
+        "documents_processed": len(report.document_urls) - len(_unprocessed(file, report)),
+        "documents_unprocessed": _unprocessed(file, report),
+        "unresolved_hints": _unresolved_hints(report),
+        "statements": statements,
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the tool; returns the exit code."""
+    args = _parser().parse_args(argv)
+    for flag, path in (
+        ("--mentions", args.mentions),
+        ("--documents", args.documents),
+        ("--cafes", args.cafes),
+    ):
+        if not path.is_file():
+            return _fail(EXIT_USAGE, f"{flag} is not a file")
+    if args.out.exists() and not args.out.is_dir():
+        return _fail(EXIT_USAGE, "--out is not a directory")
+
+    try:
+        file = _load_json(args.mentions)
+        bodies, documents = read_documents(_load_json(args.documents))
+        cafes = read_cafes(_load_json(args.cafes))
+    except InputError as exc:
+        return _fail(EXIT_USAGE, str(exc))
+
+    report = validate(file, bodies)
+    rows = build_mention_rows(report, documents, cafes)
+    unprocessed = set(_unprocessed(file, report))
+    processed = [
+        documents[u][0] for u in report.document_urls if u in documents and u not in unprocessed
+    ]
+    stats = _stats(file, report, rows, 0)
+    attributes_total = stats["attributes_total"]
+    attributes_invalid = stats["attributes_invalid"]
+    assert isinstance(attributes_total, int) and isinstance(attributes_invalid, int)
+    rejected = any(e.reason in FILE_REJECTION_REASONS for e in report.errors)
+    too_many_invalid = attributes_invalid > MAX_INVALID_SHARE * attributes_total
+    ok = not rejected and not too_many_invalid
+    statements: list[str] = []
+    if ok:
+        try:
+            statements = render_mentions_sql(rows, processed)
+        except ValueError as exc:
+            return _fail(EXIT_USAGE, str(exc))
+        stats["statements"] = len(statements)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    for old in args.out.glob("[0-9][0-9][0-9][0-9].sql"):
+        old.unlink()
+    for i, statement in enumerate(statements, start=1):
+        (args.out / f"{i:04d}.sql").write_text(statement + "\n", encoding="utf-8")
+    _write_json(args.out / "stats.json", stats)
+    _write_json(args.out / "errors.json", [asdict(e) for e in report.errors])
+    summary: dict[str, object] = {"ok": ok, "files": len(statements), "stats": stats}
+    if rejected:
+        summary["problem"] = "mentions file rejected; see errors.json"
+    elif too_many_invalid:
+        summary["problem"] = f"more than {MAX_INVALID_SHARE:.0%} of attributes are invalid"
+    print(json.dumps(summary, sort_keys=True))
+    return EXIT_OK if ok else EXIT_REJECTED
+
+
+if __name__ == "__main__":
+    sys.exit(main())
