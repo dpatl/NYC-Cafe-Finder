@@ -1,0 +1,481 @@
+{
+  "task_id": 37,
+  "factory_run_id": 336,
+  "date": "2026-11-29",
+  "extractor_version": "agent-claude-opus-5-5-v2",
+  "vocab_version": "v2",
+  "firecrawl": {
+    "credit_cap": 300,
+    "credits_used": 95,
+    "billed_calls": 79,
+    "by_capability": {
+      "scrapecreators reddit/search-posts": {
+        "calls": 6,
+        "credits": 6,
+        "note": "3 in batch 1, 3 in batch 3"
+      },
+      "scrapecreators reddit/post-comments": {
+        "calls": 25,
+        "credits": 25,
+        "note": "batch 1: 12 threads, one fetch repeated, thread 1f7hbwp empty; batch 3: 10 threads; re-review: 2 re-fetches (1o9zpqe, 1vhm333)"
+      },
+      "scrapecreators instagram/user-reels": {
+        "calls": 9,
+        "credits": 9,
+        "note": "first page per creator; nadia_selects not found"
+      },
+      "scrapecreators instagram/post": {
+        "calls": 1,
+        "credits": 1,
+        "note": "probe only: GraphQL shape, no transcript"
+      },
+      "firecrawl_search": {
+        "calls": 6,
+        "credits": 22
+      },
+      "firecrawl_scrape": {
+        "calls": 32,
+        "credits": 32,
+        "note": "22 harvest scrapes plus 10 re-scrapes of the stored blogs to check the converter fix"
+      }
+    }
+  },
+  "reddit": {
+    "skipped": [
+      {
+        "subreddit": "williamsburg",
+        "post_id": "1f7hbwp",
+        "reason": "empty thread"
+      },
+      {
+        "subreddit": "uppereastside",
+        "post_id": "173wbrz",
+        "reason": "a comment self-promotes a newsletter with its Instagram and Substack account handle"
+      }
+    ],
+    "comment_pages": "first page of each thread only",
+    "privacy_check": {
+      "batch1": {
+        "author_names_checked": 212,
+        "violations": 0
+      },
+      "batch3": {
+        "author_fields_checked": 181,
+        "violations": 0
+      }
+    },
+    "threads_batch1": [
+      {
+        "subreddit": "Greenpoint",
+        "post_id": "175fct6"
+      },
+      {
+        "subreddit": "Greenpoint",
+        "post_id": "18t3qyl"
+      },
+      {
+        "subreddit": "williamsburg",
+        "post_id": "1d7ytcw"
+      },
+      {
+        "subreddit": "williamsburg",
+        "post_id": "1i3hj43"
+      },
+      {
+        "subreddit": "Upperwestside",
+        "post_id": "1m0tdj9"
+      },
+      {
+        "subreddit": "williamsburg",
+        "post_id": "1o9zpqe"
+      },
+      {
+        "subreddit": "astoria",
+        "post_id": "1uumqux"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "1uzer3w"
+      },
+      {
+        "subreddit": "Greenpoint",
+        "post_id": "1x6q9rt"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "1y5jg21"
+      },
+      {
+        "subreddit": "Queens",
+        "post_id": "4s0hll"
+      }
+    ],
+    "threads_batch3": [
+      {
+        "subreddit": "Brooklyn",
+        "post_id": "10obpc0"
+      },
+      {
+        "subreddit": "williamsburg",
+        "post_id": "1bnvtpa"
+      },
+      {
+        "subreddit": "Brooklyn",
+        "post_id": "1cwth13"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "1kudim8"
+      },
+      {
+        "subreddit": "jacksonheights",
+        "post_id": "1qimfeo"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "1s81col"
+      },
+      {
+        "subreddit": "FoodNYC",
+        "post_id": "1vhm333"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "8xupd5"
+      },
+      {
+        "subreddit": "AskNYC",
+        "post_id": "o6ox37"
+      }
+    ],
+    "prepare_stats": {
+      "batch1": {
+        "body_chars": 56360,
+        "documents": 11,
+        "duplicate_urls": 0,
+        "raw_files": 12,
+        "refused_downgrades": 0,
+        "skipped_empty_bodies": 0,
+        "skipped_empty_threads": 1,
+        "skipped_profile_posts": 0,
+        "statements": 3,
+        "with_creator": 0
+      },
+      "batch3": {
+        "body_chars": 53803,
+        "documents": 10,
+        "duplicate_urls": 0,
+        "raw_files": 10,
+        "statements": 10,
+        "note": "10 prepared, 9 loaded (173wbrz held back)"
+      }
+    }
+  },
+  "instagram": {
+    "creator_handles_fetched": [
+      "alllynyc",
+      "brewishamericanprincess",
+      "lutinii",
+      "madeebylexi",
+      "manhattanmemos",
+      "mariaaamarzullo",
+      "newyorkcoffeeshops",
+      "newyorkespresso",
+      "via.ilyou"
+    ],
+    "not_found": [
+      "nadia_selects"
+    ],
+    "selected_posts_by_handle": {
+      "alllynyc": [
+        "DTEMT8IEhid"
+      ],
+      "brewishamericanprincess": [
+        "DYkPCd3Mmou",
+        "DX4yftQsxkJ",
+        "DXunmHKjMW6",
+        "DSC-q6aDugZ",
+        "DQxKI0fEvMq",
+        "C7rSbSusvkQ"
+      ],
+      "manhattanmemos": [
+        "Dbv5Oa3u1pG",
+        "DgN5N7nO9YE",
+        "DgG8KsAvlZr"
+      ],
+      "newyorkcoffeeshops": [
+        "DXo4csbkSrj",
+        "DAD84FzxCOs",
+        "C3qz4YJsIjl",
+        "CxQhaiSrJdj",
+        "CwxyfTXLSvi",
+        "CwiPIb7PgSR",
+        "Cwfdzk3u93T"
+      ]
+    },
+    "selection": "captions naming a cafe or mentioning work; loaded from the user-reels items because instagram/post has no transcript",
+    "transcripts": 0,
+    "prepare_stats": {
+      "body_chars": 4899,
+      "documents": 17,
+      "duplicate_urls": 0,
+      "raw_files": 1,
+      "refused_downgrades": 0,
+      "skipped_empty_bodies": 0,
+      "skipped_empty_threads": 0,
+      "skipped_profile_posts": 0,
+      "statements": 1,
+      "with_creator": 17
+    }
+  },
+  "blogs": {
+    "loaded": [
+      {
+        "id": 200,
+        "url": "https://brewatlas.co/blog/best-coffee-shops-to-work-from-new-york",
+        "batch": 1
+      },
+      {
+        "id": 201,
+        "url": "https://theworkingline.com/best-cafes-to-work-upper-east-side-nyc-wifi",
+        "batch": 1
+      },
+      {
+        "id": 202,
+        "url": "https://theworkingline.com/best-cafes-to-work-in-nyc-midtown-laptop-wifi",
+        "batch": 1
+      },
+      {
+        "id": 203,
+        "url": "https://theworkingline.com/best-cafes-to-work-in-manhattan-laptop-wifi",
+        "batch": 1
+      },
+      {
+        "id": 204,
+        "url": "https://www.theinfatuation.com/new-york/guides/coffee-shops-nyc-for-doing-work",
+        "batch": 1
+      },
+      {
+        "id": 206,
+        "url": "https://www.newyorkeatsguide.com/blog/best-coffee-shops-bushwick",
+        "batch": 2
+      },
+      {
+        "id": 207,
+        "url": "https://nyunews.com/culture/2025/03/06/manhattan-dining-study-cafes",
+        "batch": 2
+      },
+      {
+        "id": 208,
+        "url": "https://www.ienyc.edu/the-blueprint/best-cafes-soho-study-work",
+        "batch": 2
+      },
+      {
+        "id": 209,
+        "url": "https://www.westsiderag.com/2025/11/13/perk-up-the-buzz-on-upper-west-side-coffee-spots",
+        "batch": 2
+      },
+      {
+        "id": 210,
+        "url": "https://www.theglobalcircle.com/8-of-the-best-laptop-friendly-work-cafes-in-new-york-city-usa",
+        "batch": 2
+      }
+    ],
+    "skipped": [
+      {
+        "host": "www.halfhalftravel.com",
+        "reason": "author bio and affiliate disclosure"
+      },
+      {
+        "host": "secretnyc",
+        "reason": "redirected to an unrelated page"
+      },
+      {
+        "host": "caseylavie.com",
+        "reason": "author bio"
+      },
+      {
+        "host": "www.cobblehillcollective.com",
+        "reason": "paywalled"
+      },
+      {
+        "host": "itfeelsawesome.lol",
+        "reason": "no publication date"
+      },
+      {
+        "host": "brooklyncoffeeshops.com",
+        "reason": "host paused (402)"
+      },
+      {
+        "host": "pos.toasttab.com",
+        "reason": "author bio"
+      },
+      {
+        "host": "www.cbsnews.com",
+        "reason": "undated and older than 3 years"
+      },
+      {
+        "host": "thesciencesurvey.com",
+        "reason": "author link and a quoted student"
+      },
+      {
+        "host": "www.corner.inc",
+        "reason": "usernames in link urls"
+      },
+      {
+        "host": "ny.eater.com",
+        "reason": "published 2015"
+      },
+      {
+        "host": "cohabs.com",
+        "reason": "plain-line author byline"
+      }
+    ],
+    "prepare_stats": {
+      "batch1": {
+        "body_chars": 90917,
+        "documents": 5,
+        "duplicate_urls": 0,
+        "raw_files": 5,
+        "refused_downgrades": 0,
+        "skipped_empty_bodies": 0,
+        "skipped_empty_threads": 0,
+        "skipped_profile_posts": 0,
+        "statements": 5,
+        "with_creator": 0
+      },
+      "batch2": {
+        "body_chars": 65320,
+        "documents": 5,
+        "duplicate_urls": 0,
+        "raw_files": 5,
+        "refused_downgrades": 0,
+        "skipped_empty_bodies": 0,
+        "skipped_empty_threads": 0,
+        "skipped_profile_posts": 0,
+        "statements": 5,
+        "with_creator": 0
+      }
+    }
+  },
+  "documents": {
+    "new_ids": "172-204, 206-210, 211-219",
+    "new": 47,
+    "by_source_before": {
+      "reddit": 10,
+      "tiktok": 108,
+      "instagram": 0,
+      "blog": 0
+    },
+    "by_source_after": {
+      "reddit": 30,
+      "tiktok": 108,
+      "instagram": 17,
+      "blog": 10
+    },
+    "total_after": 165,
+    "processed": 47,
+    "content_hash_checked": 47,
+    "reddit_delta": 20
+  },
+  "extraction": {
+    "batch1": {
+      "rows": 230,
+      "venue_only": 66,
+      "attributes": 525,
+      "attributes_invalid": 0,
+      "auto_matched": 63,
+      "review": 38,
+      "unmatched": 129,
+      "documents_processed": 33,
+      "cafe_subset_rows": 1662,
+      "cafe_subset_md5": "9a3424c755360755f83176492d8aad32"
+    },
+    "batch2": {
+      "rows": 57,
+      "venue_only": 3,
+      "attributes": 165,
+      "attributes_invalid": 0,
+      "auto_matched": 19,
+      "review": 8,
+      "unmatched": 30,
+      "documents_processed": 5,
+      "cafe_subset_rows": 920,
+      "cafe_subset_md5": "c0fb0af5f73aedb1368e48e3f97bba95"
+    },
+    "mentions_added": 359,
+    "mentions_total_before": 199,
+    "mentions_total_after": 558,
+    "active_before": 151,
+    "active_after": 510,
+    "db_fingerprint": {
+      "batch1": "2076c6bbd4e0cf032a2d27502cb4f447",
+      "batch2": "98648f5f5796e506995a30c21a25c43f",
+      "batch3": "17b68dca6841f2225168b459f9c7362b"
+    },
+    "vocab_violations": 0,
+    "verbatim_violations": 0,
+    "batch3": {
+      "source": "reddit",
+      "rows": 72,
+      "venue_only": 22,
+      "attributes": 93,
+      "attributes_invalid": 0,
+      "auto_matched": 11,
+      "review": 24,
+      "unmatched": 37,
+      "documents_processed": 9,
+      "cafe_subset_rows": 1974,
+      "cafe_subset_md5": "5124c872955e0a3752ed8c0343159be2"
+    }
+  },
+  "gate": {
+    "report": "docs/quality/2026-11-29_scaleup_batch1.md",
+    "attribute_precision": "38/40",
+    "auto_match_precision": "63/63",
+    "venue_only_own_line": "65/66",
+    "non_cafe_policy": "14/14",
+    "passed": true,
+    "batch2_auto_match_precision": "19/19",
+    "batch3_auto_match_precision": "11/11"
+  },
+  "idempotency": {
+    "prepare_output_byte_identical": true,
+    "sql_rerun_counts_unchanged": true
+  },
+  "cafes_rows": {
+    "before": 4648,
+    "after": 4648
+  },
+  "shortfall_history": [
+    "Criterion 1 asks for Reddit documents to grow by at least 20. The first hand-back (head ad67cf9) had grown Reddit by only 11 (10 to 21) and wrongly reported every acceptance count as met: it read the criterion as a total of 20.",
+    "Review sent the task back. Batch 3 added 9 more Reddit threads (documents 211-219), so Reddit grew by 20 in all (10 to 30). Instagram grew by 17 and blogs by 10."
+  ],
+  "blog_converter_fix": {
+    "commit": "e23ead7",
+    "stored_blog_bodies_rechecked": 10,
+    "unchanged": 10,
+    "method": "re-scraped the 10 stored articles; the old and the fixed converter give the same body and both match the stored content_hash"
+  },
+  "criterion_2_wording": "Criterion 2 says 'non-superseded v1 mentions increase'; the spec and docs/extraction_guide.md require vocabulary v2, so all added rows are v2 (extractor_version agent-claude-opus-5-5-v2) and no v1 rows were added. Non-superseded mentions rose from 151 to 510.",
+  "social_url_scrub": {
+    "reddit_bodies_checked": 30,
+    "changed": [
+      {
+        "id": 194,
+        "post_id": "1o9zpqe",
+        "old_content_hash": "23117704c708a6d2d7f2285ceda56f1cf2145e07e19ed816b060abdeb9561b76",
+        "new_content_hash": "695697bef34f22745f0f22d54432780760275acc0241e4eb1932bb7182fc5f0a"
+      },
+      {
+        "id": 217,
+        "post_id": "1vhm333",
+        "old_content_hash": "49bb6a888f21f6fe4d6a0741b4059aaac15d7168f5bc1a7674d043be2b38fa4d",
+        "new_content_hash": "7dec14c7b0fe959bf29ff279540f4e5b633adaa41320823c8fb6e3765fe4fe22"
+      }
+    ],
+    "mention_rows_on_changed_lines": 0,
+    "author_names_checked": 28,
+    "violations": 0
+  }
+}

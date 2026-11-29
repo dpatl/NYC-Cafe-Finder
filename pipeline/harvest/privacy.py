@@ -27,6 +27,9 @@ Policy (task 32, final privacy round):
   case (``@ BeanBaron``). Capitalised words ("meet @ Devocion") are kept. Reddit,
   blog and review prose ("studying @ think coffee") is left alone.
 - Bare url-encoded ``to=%2Fu%2F<name>`` params become ``to=u/[user]``.
+- Social profile and post urls in Reddit text (``scrub_social_urls``: TikTok,
+  Instagram, X/Twitter, YouTube, Linktree, Facebook, Threads, ``<name>.substack.com``)
+  become their bare domain; other sites, Google Maps and reddit.com links are kept.
 - An account named without its ``@`` becomes ``@[user]`` (``scrub_account_names``):
   any word before "is a/an/my/the ... account/page" ("Paipaiwellness is a great
   account"), and a handle-shaped word (a digit, ``_``, ``.`` or an internal capital)
@@ -234,6 +237,40 @@ def scrub_reddit_refs(text: str) -> str:
     text = _REDDIT_PROFILE.sub(USER, text)
     text = _HOSTLESS_PROFILE.sub(USER, text)
     return _REDDIT_MENTION.sub(lambda m: m.group(1) + USER, text)
+
+
+_URL_PATH = r"/[^\s)>\"'<]*[^\s)>\"'<.,;:!?]"
+_URL_START = r"(?:https?://|(?<![\w.@/-]))"
+_SOCIAL_HOSTS: tuple[tuple[str, str, str], ...] = (
+    # (host pattern, path pattern, bare domain written instead)
+    (r"(?:www\.|m\.|vm\.|vt\.)?tiktok\.com", _URL_PATH, "tiktok.com"),
+    (r"(?:www\.|m\.)?instagram\.com", _URL_PATH, "instagram.com"),
+    (r"(?:www\.|mobile\.)?x\.com", _URL_PATH, "x.com"),
+    (r"(?:www\.|mobile\.)?twitter\.com", _URL_PATH, "twitter.com"),
+    (r"(?:www\.|m\.|music\.)?youtube\.com", _URL_PATH, "youtube.com"),
+    (r"youtu\.be", _URL_PATH, "youtu.be"),
+    (r"(?:www\.)?linktr\.ee", _URL_PATH, "linktr.ee"),
+    (r"(?:www\.|m\.|web\.)?(?:facebook|fb)\.com", _URL_PATH, "facebook.com"),
+    (r"(?:www\.)?threads\.(?:net|com)", _URL_PATH, "threads.net"),
+    (r"[\w-]+\.substack\.com", rf"(?:{_URL_PATH})?/?", "substack.com"),
+)
+_SOCIAL_URLS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(rf"{_URL_START}{host}{path}", re.IGNORECASE), bare)
+    for host, path, bare in _SOCIAL_HOSTS
+)
+
+
+def scrub_social_urls(text: str) -> str:
+    """Personal profile and post urls reduced to their bare domain (task 37).
+
+    TikTok, Instagram, X/Twitter, YouTube (``youtube.com/...`` and ``youtu.be/...``),
+    Linktree, Facebook and Threads urls with a path, and any ``<name>.substack.com``
+    url, become ``tiktok.com``, ``instagram.com`` ... so neither the account nor a post
+    id survives. Other sites (a cafe's own site, a publication, Google Maps) and
+    reddit.com links are kept; ``scrub_reddit_refs`` handles Reddit profiles."""
+    for pattern, bare in _SOCIAL_URLS:
+        text = pattern.sub(bare, text)
+    return text
 
 
 _KEEP_TRIM = frozenset({"the", "co", "nyc", "cafe", "café", "coffee", "roasters", "bakery", "tea"})

@@ -21,9 +21,9 @@ raw response for ``--kind``:
   by the agent that maps ``aweme_id`` to text (a ``tiktok/video`` response's
   ``"transcript"`` string is used too). One document per post.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
-  [...]}``) or an ``instagram/post`` response (one item under ``"item"`` or
-  ``"data"``), with optional ``"transcripts"`` mapping the shortcode (``code`` or
-  ``shortcode``) to text.
+  [...]}``; live responses wrap each item as ``{"media": {...}}``, which is unwrapped)
+  or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with
+  optional ``"transcripts"`` mapping the shortcode (``code`` or ``shortcode``) to text.
 - ``blog``: ``{"url", "markdown", "title", "published_at"}`` saved by the agent, or a
   raw ``firecrawl_scrape`` result (``markdown`` plus ``metadata.sourceURL`` /
   ``metadata.url``, ``metadata.title``, ``metadata.publishedTime``).
@@ -332,6 +332,9 @@ def _instagram(page: Mapping[str, object], creators: Creators, keep: Names) -> l
     rows = []
     for item in _items(page, "items", ("item", "data")):
         item = _obj(item, "instagram item")
+        media = item.get("media")
+        if isinstance(media, Mapping) and "code" not in item and "shortcode" not in item:
+            item = media
         keys = (_str(item.get("code")), _str(item.get("shortcode")))
         text = next((transcripts[k] for k in keys if k and k in transcripts), None)
         rows.append(from_instagram(item, creators["instagram"], text, keep))

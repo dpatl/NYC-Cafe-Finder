@@ -15,7 +15,9 @@ A reply names the comment it answers right after its score, as ``↳<parent id>`
 when that parent is kept too.
 
 Privacy (rules in ``pipeline.harvest.privacy``): author names, user ids and flair
-are never stored. Text is NFKC-normalised and markdown escapes removed, then reddit
+are never stored. Text is NFKC-normalised and markdown escapes removed, then social
+profile and post urls (TikTok, Instagram, X/Twitter, YouTube, Linktree, Facebook,
+Threads, ``<name>.substack.com``) are cut to their bare domain (task 37), reddit
 profile urls and ``u/<name>`` mentions (any case) become ``u/[user]``, ``@handles``
 become ``@[user]``, and every author name seen in the thread (post and comments,
 including deleted ones) becomes ``u/[user]`` as a whole word in any case, except
@@ -45,6 +47,7 @@ from pipeline.harvest.privacy import (
     scrub_emails,
     scrub_handles,
     scrub_reddit_refs,
+    scrub_social_urls,
     unescape_markdown,
 )
 
@@ -96,7 +99,7 @@ class _Scrubber:
 
     def __call__(self, text: str) -> str:
         text = unescape_markdown(normalize(text, "NFKC"))
-        text = scrub_handles(scrub_emails(scrub_reddit_refs(text)))
+        text = scrub_handles(scrub_emails(scrub_reddit_refs(scrub_social_urls(text))))
         text = scrub_account_names(text, keep_names=self._keep)
         return self._names(text)
 
