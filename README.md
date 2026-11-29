@@ -1,5 +1,7 @@
 # NYC Cafe Finder
 
+[![ci](https://github.com/dpatl/NYC-Cafe-Finder/actions/workflows/ci.yml/badge.svg)](https://github.com/dpatl/NYC-Cafe-Finder/actions/workflows/ci.yml)
+
 Find NYC cafes by the criteria people care about (laptop friendly, wifi,
 outlets, seating, noise, open late), built from creator videos, Reddit, blogs
 and reviews. The data pipeline is a Python package in `pipeline/`; data lives in
@@ -20,6 +22,8 @@ uv run ruff check . && uv run ruff format --check .   # lint and format
 uv run mypy                                           # type-check (strict)
 uv run pytest                                         # tests
 ```
+
+CI (`.github/workflows/ci.yml`) runs these same three checks on every pull request and on pushes to `main`.
 
 ## Running a step
 
