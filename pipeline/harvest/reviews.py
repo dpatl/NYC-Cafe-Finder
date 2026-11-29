@@ -2,8 +2,11 @@
 
 Body: one entry per review with text, ``[r<n>] (<rating>/5, <YYYY-MM-DD>) <text>``,
 followed by `` Owner response: <text>`` when the owner answered. Reviewer names,
-photos and profile urls are never stored; the reviewer's name (and each part of it)
-is replaced with ``[name]`` wherever it appears in review or response text.
+photos and profile urls are never stored. In every review and response text, every
+reviewer's full name in the batch (any letter case) becomes ``[name]``, and so does
+each capitalised part of a name as written (``Will`` but not ``will``, so "I will
+come back" survives a reviewer called Will Grace). Google Maps contributor profile
+links become ``[profile]``.
 
 The url is ``<maps_url>#reviews-<YYYY-MM>``: one document per cafe per fetch month,
 taken from ``fetched_at_ms`` when given (the response's ``observed_at_ms``), else
@@ -19,6 +22,8 @@ from datetime import UTC, datetime
 from pipeline.harvest.document import DocumentRow, make_row
 
 _NAME_SPLIT = re.compile(r"[\s\-.]+")
+_PROFILE = re.compile(r"\S*/maps/contrib/\S*|\S*google\.[a-z.]+/contrib/\S*", re.IGNORECASE)
+MIN_PART_CHARS = 2
 
 
 def _str(value: object) -> str:
@@ -36,13 +41,36 @@ def _date(ms: object) -> datetime | None:
     return None if n is None else datetime.fromtimestamp(n / 1000, tz=UTC)
 
 
-def _scrub_name(text: str, name: str) -> str:
-    if not name:
+class _NameScrubber:
+    """Replaces every reviewer name of a batch (see the module docstring)."""
+
+    def __init__(self, names: Sequence[str]) -> None:
+        full = sorted({n for n in names if n}, key=lambda n: (-len(n), n))
+        parts = sorted(
+            {
+                p
+                for n in full
+                for p in _NAME_SPLIT.split(n)
+                if len(p) >= MIN_PART_CHARS and p[:1].isupper()
+            },
+            key=lambda p: (-len(p), p),
+        )
+        self._full = self._compile(full, re.IGNORECASE)
+        self._parts = self._compile(parts, 0)
+
+    @staticmethod
+    def _compile(words: Sequence[str], flags: int) -> re.Pattern[str] | None:
+        if not words:
+            return None
+        alternation = "|".join(re.escape(w) for w in words)
+        return re.compile(rf"(?<!\w)(?:{alternation})(?!\w)", flags)
+
+    def __call__(self, text: str) -> str:
+        text = _PROFILE.sub("[profile]", text)
+        for pattern in (self._full, self._parts):
+            if pattern is not None:
+                text = pattern.sub("[name]", text)
         return text
-    parts = [name, *(p for p in _NAME_SPLIT.split(name) if len(p) >= 2)]
-    for part in sorted(set(parts), key=len, reverse=True):
-        text = re.sub(rf"(?<!\w){re.escape(part)}(?!\w)", "[name]", text, flags=re.IGNORECASE)
-    return text
 
 
 def _rating(value: object) -> str:
@@ -65,9 +93,9 @@ def from_reviews(
     entries: list[str] = []
     review_ids: list[str] = []
     dates: list[datetime] = []
+    scrub = _NameScrubber([_str(r.get("author_name")) for r in reviews])
     for review in reviews:
-        name = _str(review.get("author_name"))
-        text = _scrub_name(_str(review.get("text")), name)
+        text = scrub(_str(review.get("text")))
         if not text:
             continue
         when = _date(review.get("published_at_ms"))
@@ -78,7 +106,7 @@ def from_reviews(
         response = review.get("owner_response")
         reply = _str(response.get("text")) if isinstance(response, Mapping) else ""
         if reply:
-            entry += " Owner response: " + _scrub_name(reply, name)
+            entry += " Owner response: " + scrub(reply)
         entries.append(entry)
         rid = _str(review.get("review_id"))
         if rid:

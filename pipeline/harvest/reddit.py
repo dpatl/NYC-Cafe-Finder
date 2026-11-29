@@ -7,14 +7,21 @@ Body: the title, the selftext, then every kept comment depth-first as
 within ``MAX_BODY_CHARS``: the lowest-scored comments are cut first, so what remains
 is always a top-k by score.
 
-Privacy: author names, user ids and flair are never read into the row, and
-``u/<name>`` / ``/u/<name>`` mentions in any text become ``u/[user]``.
+A reply names the comment it answers right after its score, as ``↳<parent id>``,
+when that parent is kept too.
+
+Privacy: author names, user ids and flair are never stored. In the title, selftext
+and every comment, these all become ``u/[user]``: reddit profile urls
+(``reddit.com/user/<name>``, ``reddit.com/u/<name>``, any subdomain, with or without
+scheme), ``u/<name>`` and ``/u/<name>`` mentions in any letter case, and every
+author name seen in the thread (post and comments, including deleted ones) as a
+whole word in any letter case. Author names inside permalink slugs become ``user``.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
@@ -23,21 +30,68 @@ MAX_COMMENTS = 300
 MAX_BODY_CHARS = 120_000
 REDDIT = "https://www.reddit.com"
 _GONE = frozenset({"[deleted]", "[removed]"})
-_MENTION = re.compile(r"(?<![A-Za-z0-9_/])(/?)u/[A-Za-z0-9_-]+")
+_PROFILE = re.compile(r"(?:https?://)?(?:[\w-]+\.)*reddit\.com/(?:u|user)/[\w-]+/?", re.IGNORECASE)
+_MENTION = re.compile(r"(?<![\w/])(/?)u/[\w-]+", re.IGNORECASE)
+_NOT_PEOPLE = frozenset({"[deleted]", "[removed]", "automoderator"})
+MIN_NAME_CHARS = 3  # reddit usernames are at least 3 characters
+PLACEHOLDER = "u/[user]"
 _SEP = "\n\n"
 
 
-def scrub_users(text: str) -> str:
-    """Replace ``u/<name>`` and ``/u/<name>`` mentions with ``u/[user]``."""
-    return _MENTION.sub(r"\1u/[user]", text)
+def _names_pattern(names: Iterable[str], edge: str = r"[\w-]") -> re.Pattern[str] | None:
+    unique = sorted(
+        {n for n in names if len(n) >= MIN_NAME_CHARS and n.lower() not in _NOT_PEOPLE},
+        key=lambda n: (-len(n), n),
+    )
+    if not unique:
+        return None
+    alternation = "|".join(re.escape(n) for n in unique)
+    return re.compile(rf"(?<!{edge})(?:{alternation})(?!{edge})", re.IGNORECASE)
+
+
+class _Scrubber:
+    """``scrub_users`` with the thread's author names compiled once."""
+
+    def __init__(self, names: Iterable[str]) -> None:
+        names = list(names)
+        self._pattern = _names_pattern(names)
+        # In permalink slugs words are joined by underscores.
+        self._slug = _names_pattern(names, edge="[A-Za-z0-9]")
+
+    def link(self, url: str) -> str:
+        """``url`` with author names in its slug replaced by ``user``."""
+        return url if self._slug is None else self._slug.sub("user", url)
+
+    def __call__(self, text: str) -> str:
+        text = _PROFILE.sub(PLACEHOLDER, text)
+        text = _MENTION.sub(lambda m: m.group(1) + PLACEHOLDER, text)
+        if self._pattern is not None:
+            text = self._pattern.sub(PLACEHOLDER, text)
+        return text
+
+
+def scrub_users(text: str, names: Iterable[str] = ()) -> str:
+    """Replace profile urls, ``u/<name>`` mentions and the given names with ``u/[user]``."""
+    return _Scrubber(names)(text)
 
 
 @dataclass(frozen=True)
 class _Comment:
     order: int
+    comment_id: str
+    parent_id: str
     permalink: str
     score: int
-    entry: str
+    text: str
+
+    def entry(self, kept_ids: frozenset[str]) -> str:
+        reply = f"\u21b3{self.parent_id} " if self.parent_id in kept_ids else ""
+        return f"[c {self.permalink}] (+{self.score}) {reply}{self.text}"
+
+    @property
+    def max_len(self) -> int:
+        """Entry length with a parent marker, an upper bound for the budget."""
+        return len(self.entry(frozenset({self.parent_id})))
 
 
 def _str(value: object) -> str:
@@ -81,18 +135,35 @@ def _permalink(c: Mapping[str, object]) -> str:
     return link.split("?", 1)[0].split("#", 1)[0]
 
 
-def _collect(comments: Sequence[object]) -> tuple[list[_Comment], int]:
+def _authors(post: Mapping[str, object], comments: Sequence[object]) -> list[str]:
+    names = [_str(post.get("author"))]
+    names.extend(_str(c.get("author")) for c in _walk(comments))
+    return [n for n in names if n]
+
+
+def _bare_id(fullname: str) -> str:
+    return fullname.split("_", 1)[1] if fullname.startswith("t1_") else ""
+
+
+def _collect(comments: Sequence[object], scrub: _Scrubber) -> tuple[list[_Comment], int]:
     kept: list[_Comment] = []
     seen = 0
     for c in _walk(comments):
         seen += 1
         text = _str(c.get("body")).strip()
-        link = _permalink(c)
+        link = scrub.link(_permalink(c))
         if not text or text in _GONE or not link:
             continue
-        score = _int(c.get("score"))
-        entry = f"[c {link}] (+{score}) {scrub_users(text)}"
-        kept.append(_Comment(order=len(kept), permalink=link, score=score, entry=entry))
+        kept.append(
+            _Comment(
+                order=len(kept),
+                comment_id=_str(c.get("id")),
+                parent_id=_bare_id(_str(c.get("parent_id"))),
+                permalink=link,
+                score=_int(c.get("score")),
+                text=scrub(text),
+            )
+        )
     return kept, seen
 
 
@@ -102,7 +173,7 @@ def _select(comments: list[_Comment], budget: int) -> list[_Comment]:
     chosen: list[_Comment] = []
     used = 0
     for c in ranked:
-        cost = len(_SEP) + len(c.entry)
+        cost = len(_SEP) + c.max_len
         if used + cost > budget:
             break
         chosen.append(c)
@@ -124,14 +195,17 @@ def _thread_url(post: Mapping[str, object]) -> str:
 
 def from_reddit(post: Mapping[str, object], comments: Sequence[object]) -> DocumentRow:
     """One ``documents`` row for a Reddit thread (see the module docstring)."""
-    title = scrub_users(_str(post.get("title")).strip())
-    selftext = scrub_users(_str(post.get("selftext")).strip())
+    scrub = _Scrubber(_authors(post, comments))
+    title = scrub(_str(post.get("title")).strip())
+    selftext = scrub(_str(post.get("selftext")).strip())
     if selftext in _GONE:
         selftext = ""
     header = _SEP.join(part for part in (title, selftext) if part)[:MAX_BODY_CHARS]
-    all_comments, seen = _collect(comments)
+    all_comments, seen = _collect(comments, scrub)
     chosen = _select(all_comments, MAX_BODY_CHARS - len(header))
-    body = _SEP.join(part for part in (header, *(c.entry for c in chosen)) if part)
+    kept_ids = frozenset(c.comment_id for c in chosen if c.comment_id)
+    entries = [c.entry(kept_ids) for c in chosen]
+    body = _SEP.join(part for part in (header, *entries) if part)
     raw_meta: dict[str, object] = {
         "platform": "reddit",
         "subreddit": _str(post.get("subreddit")),
