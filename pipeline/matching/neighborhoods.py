@@ -16,9 +16,10 @@ code, which resolves to its borough via ``pipeline.places.nyc``.
 hint that points at two boroughs ("Williamsburg Bridge, NoHo", "Chinatown,
 Flushing", "Brooklyn Chinatown"). Matches may not overlap: the longest alias claims
 its words first, so "Downtown Brooklyn" is one neighbourhood, not also the borough.
-An alias followed by a street type, "bridge" or "river" (``STREET_TYPES``) names a
-street or landmark, not an area: "Flatbush Ave" and "Williamsburg Bridge" resolve to
-nothing, "Bedford Ave, Bed-Stuy" to Bedford-Stuyvesant.
+An alias followed by a street type or a landmark word such as "bridge", "river",
+"bay" or "terminal" (``STREET_TYPES``) names a street or landmark, not an area:
+"Flatbush Ave", "Williamsburg Bridge" and "Jamaica Bay" resolve to nothing,
+"Bedford Ave, Bed-Stuy" to Bedford-Stuyvesant. There is no bare "Concourse" alias.
 There is deliberately no bare "Clinton" alias (Clinton St is on the Lower East Side).
 """
 
@@ -158,7 +159,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     # Bronx
     _n("Mott Haven", BRONX, 40.8091, -73.9229, 1000, "South Bronx"),
     _n("Port Morris", BRONX, 40.8010, -73.9100, 600),
-    _n("Concourse", BRONX, 40.8300, -73.9220, 1000, "Grand Concourse"),
+    _n("Grand Concourse", BRONX, 40.8300, -73.9220, 1000),
     _n("Fordham", BRONX, 40.8615, -73.8904, 1000),
     _n("Belmont", BRONX, 40.8550, -73.8880, 600, "Arthur Avenue"),
     _n("Kingsbridge", BRONX, 40.8780, -73.9050, 900),
@@ -173,6 +174,10 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Tottenville", STATEN_ISLAND, 40.5083, -74.2357, 1500),
 )
 # fmt: on
+
+# Neighbourhood names that also exist in other boroughs (Flushing and Sunset Park have
+# a Chinatown, Arthur Avenue is the Bronx Little Italy, Flushing has a Koreatown).
+MULTI_BOROUGH_NAMES: frozenset[str] = frozenset({"Chinatown", "Little Italy", "Koreatown"})
 
 BOROUGHS: tuple[Borough, ...] = tuple(
     Borough(name) for name in (MANHATTAN, BROOKLYN, QUEENS, BRONX, STATEN_ISLAND)
@@ -217,9 +222,15 @@ STREET_TYPES: frozenset[str] = frozenset(
         "turnpike",
         "ln",
         "lane",
-        # Landmarks named after an area: Williamsburg Bridge, Harlem River.
+        # Landmarks named after an area: Williamsburg Bridge, Harlem River, Jamaica Bay,
+        # Fordham Lincoln Center (a Manhattan campus), St. George Ferry Terminal.
         "bridge",
         "river",
+        "bay",
+        "terminal",
+        "ferry",
+        "lincoln",
+        "university",
     }
 )
 
