@@ -24,15 +24,22 @@ no such text the tag is skipped. The name found is dropped whole after ``@`` ("@
 Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text,
 together with any of its words right after an ``@[user]``. It is not scrubbed by its
 parts elsewhere, since creators often tag the venue they show.
+
+A one-word name found by the offsets that is the start of a longer handle in the
+caption ("@pebblehaus" in "@pebblehaus.nyc", task 64) is widened to that whole handle,
+so the handle is kept or scrubbed whole. A tag whose name or ``unique_id`` passes
+``is_kept_account`` (a ``keep_names`` cafe of two or more words, or a flagged business)
+is kept, as handle and name, everywhere.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import TypeGuard
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
-from pipeline.harvest.privacy import SocialScrubber
+from pipeline.harvest.privacy import SocialScrubber, is_kept_account
 
 _ALT_KEYS = ("alt_text", "accessibility_caption", "ocr_text")
 _STATS = ("digg_count", "comment_count", "share_count", "play_count", "collect_count")
@@ -200,14 +207,34 @@ def _nearby_name(desc: str, start: int, end: int, unique_ids: list[str]) -> str 
     return None
 
 
+def _whole_handle(desc: str, name: str) -> str:
+    """``name`` widened to the whole handle it starts in the caption ("pebblehaus" ->
+    "pebblehaus.nyc" for "@pebblehaus.nyc"): only across ``.`` or ``_``, since offsets
+    that cut inside a word are rejected earlier. ``name`` itself when it is not one word
+    or no longer handle follows."""
+    if not name or any(c.isspace() for c in name):
+        return name
+    pattern = rf"(?<![\w.@])[@\uff20]{re.escape(name)}((?:[._]+[A-Za-z0-9]+)+)(?!\w)"
+    rest = re.search(pattern, desc, re.IGNORECASE)
+    return name if rest is None else name + rest.group(1)
+
+
 def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
     """Display names that ``text_extra`` offsets point at (``@Sam Rivera`` -> ``Sam
     Rivera``), matching misaligned offsets by nearby text, skipping the creator's own
     handle and tags with no matching text."""
-    names: list[str] = []
+    return [n for _, names in _tag_groups(desc, tags, own) for n in names]
+
+
+def _tag_groups(
+    desc: str, tags: list[object], own: str
+) -> list[tuple[Mapping[str, object], list[str]]]:
+    """Each ``text_extra`` tag with the names ``_tag_names`` finds for it."""
+    groups: list[tuple[Mapping[str, object], list[str]]] = []
     for tag in tags:
         start, end = _map(tag).get("start"), _map(tag).get("end")
         if not (_offset(start) and _offset(end)) or start >= end:
+            groups.append((_map(tag), []))
             continue
         spans = _tag_spans(desc, start, end)
         if not spans:
@@ -220,8 +247,9 @@ def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
             found = [nearby] if nearby else []
         if not found:
             found = _trailing_space_name(desc, start, end)
-        names.extend(n for n in found if n and normalize_handle(n) != own)
-    return names
+        found = [_whole_handle(desc, n) for n in found if n]
+        groups.append((_map(tag), [n for n in found if normalize_handle(n) != own]))
+    return groups
 
 
 def _photo_text(info: Mapping[str, object]) -> list[str]:
@@ -250,7 +278,8 @@ def from_tiktok(
 ) -> DocumentRow:
     """One ``documents`` row for a TikTok post; ``creator_ids`` maps lowercase handles
     and ``keep_names`` are known cafe names that the "@ name" and account-name rules
-    keep ("meet @ devocion"); tagged names and handles are scrubbed whatever they are."""
+    keep ("meet @ devocion") and that keep a tag named like one (task 64); other tagged
+    names and handles are scrubbed."""
     post_id = _str(item.get("aweme_id"))
     handle = normalize_handle(_str(_map(item.get("author")).get("unique_id")))
     if not post_id or not handle:
@@ -262,12 +291,24 @@ def from_tiktok(
     extra_tags = item.get("text_extra")
     tags: list[object] = extra_tags if isinstance(extra_tags, list) else []
     desc = item.get("desc")
+    keep = frozenset(keep_names)
+    handles: list[str] = []
+    shown: list[str] = []
+    kept: list[str] = []
+    for tag, names in _tag_groups(desc if isinstance(desc, str) else "", tags, handle):
+        ids = [_str(tag.get(key)) for key in _TAG_KEYS]
+        if is_kept_account([*ids, *names], names, keep, tag):
+            kept.extend(a for a in (*ids, *names) if a and normalize_handle(a) != handle)
+        else:
+            handles.extend(ids)
+            shown.extend(names)
     scrub = SocialScrubber(
         handle,
         [_str(author.get("nickname"))],
-        [_str(_map(t).get(key)) for t in tags for key in _TAG_KEYS],
-        tag_display_names=_tag_names(desc if isinstance(desc, str) else "", tags, handle),
-        keep_names=keep_names,
+        handles,
+        tag_display_names=shown,
+        keep_names=keep,
+        kept_accounts=kept,
     )
     caption = scrub(_str(desc))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []

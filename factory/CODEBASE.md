@@ -302,6 +302,32 @@ Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
 body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
 `text_extra`, so a different scrub needs a re-fetch.
 
+### Kept business accounts (task 64)
+
+`SocialScrubber` takes `kept_accounts`: handles and names of tagged accounts that
+`privacy.is_kept_account` keeps. Instagram (`usertags`, `coauthor_producers`) and
+TikTok (`text_extra`) tags are kept only when:
+
+- (a) the whole full name (`name_is_cafe`) or the whole handle (`handle_is_cafe`:
+  `@`, dots and underscores dropped, camelCase split, a trailing `nyc` allowed)
+  equals a `--cafes` name of two or more words, in a spaced, joined or
+  accent-stripped `keep_name_forms` form that itself has two or more words. A
+  one-word cafe ("Grace", "Devocion") or part of a name ("Paradiso") never counts.
+- (b) the payload flags a business (`is_business_account` / `is_business` true, a
+  `business_category_name`, or `is_verified` with a `category` / `category_name`)
+  whose category is not in `PERSON_CATEGORIES`. `is_verified` alone is not enough.
+  TikTok tags carry no such flags today, so only (a) applies there.
+
+Kept accounts are masked whole (one private-use character each, U+E000-U+E7FF,
+which are stripped from input first) after tagged people's multi-word names are
+scrubbed and before every other rule, then restored, so "Grace Kim" is scrubbed
+next to a kept "Grace Street". Handles are never scrubbed in part: the `@Full Name`
+pattern and the kept mask both refuse a prefix followed by `.word`, and a one-word
+TikTok offset name that starts a longer handle (`@pebblehaus` in `@pebblehaus.nyc`)
+is widened across `.`/`_` to the whole handle before the keep check. The creator's
+own handle and display name are unchanged. Live Instagram docs 172-188 were scrubbed
+before this (doc 181 `[name]`, doc 175 `@[user].nyc`); they need a re-prepare.
+
 ### Mention matcher hardening (task 44)
 
 `pipeline/matching/mention_match.py` (module docstring is the full rule list):
@@ -450,6 +476,8 @@ What an agent run should know:
   `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url.
 - The TikTok scrubber misses `@ name`, `@/name` and multi-word tagged names; check
   captions before loading.
+- Since task 64 a tagged venue named like a two-word cafe, or flagged as a business,
+  is kept in the body; check the remaining tags are people before loading.
 - `pipeline.extract.prepare` renders up to 200 rows in one statement; for agent
   runs through `execute_sql` pass `--rows-per-statement 8` (task 47).
 
