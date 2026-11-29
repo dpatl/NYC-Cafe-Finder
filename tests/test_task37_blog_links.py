@@ -201,3 +201,82 @@ def test_task37_spec_page_is_cut_at_an_about_this_author_link_after_the_first_th
     body = clean_markdown("\n".join(lines + tail + ["related"] * 3))
     assert "Butler bans laptops on weekends." in body
     assert "Jane" not in body
+
+
+# Review of task 37: the comment and author cuts must not truncate articles, and the
+# credit rules must not scrub cafe facts or cafe names.
+
+LONG_ARTICLE = "\n\n".join(f"Cafe {n} has wifi and outlets." for n in range(12))
+
+
+def test_task37_review_bare_comments_line_early_does_not_truncate() -> None:
+    body = clean_markdown("# Picks\n\nComments\n\nOdd Fox has wifi and plenty of outlets.")
+    assert "Odd Fox has wifi and plenty of outlets." in body
+    nav = clean_markdown("Home\n\nNews\n\nComments\n\n" + LONG_ARTICLE)
+    assert "Cafe 11 has wifi and outlets." in nav
+
+
+def test_task37_review_comment_headings_still_cut_anywhere() -> None:
+    for heading in (
+        "Leave a comment",
+        "### Leave a comment Cancel reply",
+        "12 Comments",
+        "## Comments",
+        "**Comments**",
+    ):
+        body = clean_markdown(f"# Picks\n\nOdd Fox has wifi.\n\n{heading}\n\nJane Roe: love it")
+        assert "Odd Fox has wifi." in body, heading
+        assert "Jane Roe" not in body, heading
+
+
+def test_task37_review_plain_comments_line_never_cuts() -> None:
+    body = clean_markdown(LONG_ARTICLE + "\n\nComments\n\nKinship has wifi.")
+    assert "Kinship has wifi." in body
+
+
+def test_task37_review_author_prose_does_not_cut() -> None:
+    text = (
+        LONG_ARTICLE + "\n\nI asked about the author of the mural at Odd Fox.\n\nKinship has wifi."
+    )
+    body = clean_markdown(text)
+    assert "I asked about the author of the mural at Odd Fox." in body
+    assert "Kinship has wifi." in body
+
+
+def test_task37_review_author_link_line_still_cuts() -> None:
+    text = (
+        LONG_ARTICLE + "\n\n[Know more about this author](https://site.example/a/)\n\nJane edits."
+    )
+    body = clean_markdown(text)
+    assert "Cafe 11 has wifi and outlets." in body
+    assert "Jane edits." not in body
+
+
+def test_task37_review_caption_with_cafe_facts_keeps_the_facts() -> None:
+    body = clean_markdown("# Picks\n\nSey Coffee has outlets everywhere. Photo by Jane Roe.")
+    assert "Sey Coffee has outlets everywhere." in body
+    assert "Jane Roe" not in body
+    short = clean_markdown("# Picks\n\n_Frame. Photo by Jane Roe._\n\nFrame has wifi.")
+    assert "Jane Roe" not in short
+    assert "Frame has wifi." in short
+
+
+def test_task37_review_single_word_cafe_editor_line_is_not_a_byline() -> None:
+    body = clean_markdown("# Picks\n\nDevocion, Editor\n\nDevocion has wifi.")
+    assert "Devocion, Editor" in body
+    kept = clean_markdown("# Picks\n\nBlue Bottle, Editor\n\nx", keep_names=["Blue Bottle"])
+    assert "Blue Bottle, Editor" in kept
+
+
+def test_task37_review_contact_a_cafe_is_kept() -> None:
+    body = clean_markdown("# Picks\n\nContact Cafe Grumpy.\n\nCafe Grumpy has wifi.")
+    assert "Contact Cafe Grumpy." in body
+
+
+def test_task37_review_author_slug_equal_to_a_cafe_name_is_not_scrubbed() -> None:
+    page = "# Picks\n\n[](https://site.example/author/joe-coffee)\n\nJoe Coffee has wifi."
+    body = clean_markdown(page, keep_names=["Joe Coffee"])
+    assert "Joe Coffee has wifi." in body
+    assert "[name]" not in body
+    scrubbed = clean_markdown("# Picks\n\n[](https://site.example/author/jane-roe)\n\nJane Roe")
+    assert "Jane Roe" not in scrubbed
