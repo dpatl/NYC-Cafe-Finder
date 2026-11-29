@@ -392,6 +392,7 @@ CIRCULAR_STEP = "_test_data_circular"
 ECHO_KEY_STEP = "_test_echoes_key"
 RAISE_KEY_STEP = "_test_raises_with_escaped_key"
 BAD_STR_STEP = "_test_data_raising_str"
+RAISE_BAD_STR_STEP = "_test_raises_exception_with_raising_str"
 TASK17_STEPS = (
     NONE_STEP,
     DICT_STEP,
@@ -402,6 +403,7 @@ TASK17_STEPS = (
     ECHO_KEY_STEP,
     RAISE_KEY_STEP,
     BAD_STR_STEP,
+    RAISE_BAD_STR_STEP,
 )
 
 
@@ -413,6 +415,13 @@ class _RaisingStr:
 
     def __repr__(self) -> str:
         raise RuntimeError("repr exploded")
+
+
+class _UnprintableError(RuntimeError):
+    """An exception whose ``__str__`` raises, so ``str(exc)`` cannot describe it."""
+
+    def __str__(self) -> str:
+        raise RuntimeError("exception str exploded")
 
 
 # A key whose JSON-escaped form differs from its raw form: `k"ey\with-quote`.
@@ -468,6 +477,10 @@ def task17_steps() -> Iterator[None]:
     @step(BAD_STR_STEP)
     def _bad_str(ctx: Any) -> StepResult:
         return StepResult(ok=True, summary="bad str", data={"thing": _RaisingStr()})
+
+    @step(RAISE_BAD_STR_STEP)
+    def _raise_bad_str(ctx: Any) -> StepResult:
+        raise _UnprintableError
 
     try:
         yield
@@ -670,3 +683,15 @@ def test_task21_criterion_1_raising_str_with_step_summary(
     payload = strict_single_json_line(out)
     assert payload["step"] == BAD_STR_STEP
     assert payload["ok"] is False
+
+
+def test_task21_step_raising_exception_with_raising_str_exits_1_with_one_json_line(
+    capsys: pytest.CaptureFixture[str], task17_steps: None
+) -> None:
+    code, out, err = run_main_no_raise(["run", RAISE_BAD_STR_STEP], capsys, valid_env())
+
+    assert code == 1
+    payload = strict_single_json_line(out)
+    assert payload["step"] == RAISE_BAD_STR_STEP
+    assert payload["ok"] is False
+    assert "_UnprintableError" in err

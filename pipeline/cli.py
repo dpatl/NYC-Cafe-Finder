@@ -102,7 +102,7 @@ def _run(
         client = client_factory(settings)
         result = STEPS[name](StepContext(settings=settings, client=client))
     except Exception as exc:  # report any failure as a failed step
-        message = _redact(f"{type(exc).__name__}: {exc}", secret)
+        message = _redact(_describe(exc), secret)
         print(f"step {name!r} raised {message}", file=sys.stderr)
         result = StepResult(ok=False, summary=f"Step raised {message}", data={})
     if not isinstance(result, StepResult):
