@@ -16,6 +16,8 @@ code, which resolves to its borough via ``pipeline.places.nyc``.
 hint that points at two boroughs ("Williamsburg Bridge, NoHo", "Chinatown,
 Flushing", "Brooklyn Chinatown"). Matches may not overlap: the longest alias claims
 its words first, so "Downtown Brooklyn" is one neighbourhood, not also the borough.
+An alias followed by a street type (``STREET_TYPES``) names a street, not an area:
+"Flatbush Ave" resolves to nothing, "Bedford Ave, Bed-Stuy" to Bedford-Stuyvesant.
 There is deliberately no bare "Clinton" alias (Clinton St is on the Lower East Side).
 """
 
@@ -129,6 +131,10 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Sunset Park", BROOKLYN, 40.6455, -74.0124, 1300),
     _n("Bay Ridge", BROOKLYN, 40.6264, -74.0299, 1400),
     _n("Coney Island", BROOKLYN, 40.5755, -73.9707, 1200),
+    _n("Midwood", BROOKLYN, 40.6204, -73.9600, 1200),
+    _n("Sheepshead Bay", BROOKLYN, 40.5865, -73.9440, 1200),
+    _n("Bensonhurst", BROOKLYN, 40.6045, -73.9965, 1300),
+    _n("Cypress Hills", BROOKLYN, 40.6830, -73.8770, 1000),
     # Queens
     _n("Astoria", QUEENS, 40.7644, -73.9235, 1500),
     _n("Long Island City", QUEENS, 40.7447, -73.9485, 1200, "LIC"),
@@ -143,6 +149,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Ridgewood", QUEENS, 40.7043, -73.9018, 1100),
     _n("Jamaica", QUEENS, 40.7027, -73.7890, 1500),
     _n("Bayside", QUEENS, 40.7686, -73.7771, 1500),
+    _n("Fresh Meadows", QUEENS, 40.7335, -73.7900, 1200),
     _n("Rockaway", QUEENS, 40.5860, -73.8150, 3000, "Rockaway Beach", "The Rockaways"),
     # Bronx
     _n("Mott Haven", BRONX, 40.8091, -73.9229, 1000, "South Bronx"),
@@ -153,6 +160,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Kingsbridge", BRONX, 40.8780, -73.9050, 900),
     _n("Riverdale", BRONX, 40.8900, -73.9120, 1500),
     _n("City Island", BRONX, 40.8468, -73.7867, 900),
+    _n("Morris Park", BRONX, 40.8525, -73.8500, 900),
     # Staten Island
     _n("St. George", STATEN_ISLAND, 40.6437, -74.0773, 700, "Saint George"),
     _n("Stapleton", STATEN_ISLAND, 40.6270, -74.0770, 700),
@@ -178,6 +186,35 @@ _NYC_POINT = (40.7128, -74.0060)
 _APOSTROPHES = re.compile(r"['’`]")
 _NON_ALNUM = re.compile(r"[^0-9a-z]+")
 _ZIP = re.compile(r"(?<!\d)(\d{5})(?!\d)")
+# A neighbourhood or borough name followed by one of these is a street: Flatbush Ave,
+# Bedford Ave, Queens Blvd, Rockaway Beach Blvd.
+STREET_TYPES: frozenset[str] = frozenset(
+    {
+        "ave",
+        "avenue",
+        "av",
+        "st",
+        "street",
+        "blvd",
+        "boulevard",
+        "rd",
+        "road",
+        "pkwy",
+        "parkway",
+        "pl",
+        "place",
+        "ext",
+        "extension",
+        "ter",
+        "terrace",
+        "dr",
+        "drive",
+        "tpke",
+        "turnpike",
+        "ln",
+        "lane",
+    }
+)
 
 
 def normalize_hint(text: str) -> str:
@@ -213,12 +250,38 @@ def _exact[T](text: str, table: list[tuple[str, T]]) -> T | None:
     return None
 
 
-def _contained[T](text: str, table: list[tuple[str, T]]) -> T | None:
-    padded = f" {text} "
+def _scan[T](tokens: list[str], table: list[tuple[tuple[str, ...], T]]) -> list[tuple[int, T]]:
+    """``(position, area)`` for every alias in ``tokens``, in table (priority) order.
+
+    Matches never overlap: an earlier (longer) alias claims its words first. An alias
+    followed by a street type is a street name ("Flatbush Ave"), not an area: it
+    claims its words but yields nothing, so a shorter alias inside it cannot match.
+    """
+    used = [False] * len(tokens)
+    found: list[tuple[int, T]] = []
     for alias, area in table:
-        if f" {alias} " in padded:
-            return area
-    return None
+        k = len(alias)
+        for i in range(len(tokens) - k + 1):
+            if tuple(tokens[i : i + k]) == alias and not any(used[i : i + k]):
+                used[i : i + k] = [True] * k
+                if i + k < len(tokens) and tokens[i + k] in STREET_TYPES:
+                    continue
+                found.append((i, area))
+    return found
+
+
+def _by_tokens[T](table: list[tuple[str, T]]) -> list[tuple[tuple[str, ...], T]]:
+    pairs = [(tuple(alias.split()), area) for alias, area in table]
+    return sorted(pairs, key=lambda pair: (-len(pair[0]), -len(" ".join(pair[0]))))
+
+
+def _contained[T](text: str, table: list[tuple[tuple[str, ...], T]]) -> T | None:
+    found = _scan(text.split(), table)
+    return found[0][1] if found else None
+
+
+_HOOD_TOKENS = _by_tokens(_HOOD_ALIASES)
+_BOROUGH_TOKENS = _by_tokens(_BOROUGH_ALIASES)
 
 
 def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
@@ -228,13 +291,14 @@ def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
     norm = normalize_hint(text)
     if not norm:
         return None
-    for finder in (_exact, _contained):
-        hood = finder(norm, _HOOD_ALIASES)
-        if hood is not None:
-            return hood
-        borough = finder(norm, _BOROUGH_ALIASES)
-        if borough is not None:
-            return borough
+    found = (
+        _exact(norm, _HOOD_ALIASES)
+        or _exact(norm, _BOROUGH_ALIASES)
+        or _contained(norm, _HOOD_TOKENS)
+        or _contained(norm, _BOROUGH_TOKENS)
+    )
+    if found is not None:
+        return found
     for zipcode in _ZIP.findall(text):
         name = borough_for(zipcode, *_NYC_POINT)
         if name is not None:
@@ -245,8 +309,7 @@ def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
 def _token_aliases() -> list[tuple[tuple[str, ...], Neighborhood | Borough]]:
     """Every alias as tokens, most tokens first, neighbourhoods before boroughs on ties."""
     table: list[tuple[str, Neighborhood | Borough]] = [*_HOOD_ALIASES, *_BOROUGH_ALIASES]
-    pairs = [(tuple(alias.split()), area) for alias, area in table]
-    return sorted(pairs, key=lambda pair: (-len(pair[0]), -len(" ".join(pair[0]))))
+    return _by_tokens(table)
 
 
 _TOKEN_ALIASES = _token_aliases()
@@ -265,15 +328,7 @@ def resolve_all(text: str | None) -> list[Neighborhood | Borough]:
     """
     if text is None:
         return []
-    tokens = normalize_hint(text).split()
-    used = [False] * len(tokens)
-    found: list[tuple[int, Neighborhood | Borough]] = []
-    for alias, area in _TOKEN_ALIASES:
-        k = len(alias)
-        for i in range(len(tokens) - k + 1):
-            if tuple(tokens[i : i + k]) == alias and not any(used[i : i + k]):
-                used[i : i + k] = [True] * k
-                found.append((i, area))
+    found = _scan(normalize_hint(text).split(), _TOKEN_ALIASES)
     areas: list[Neighborhood | Borough] = []
     for _pos, area in sorted(found, key=lambda pair: pair[0]):
         if area not in areas:
