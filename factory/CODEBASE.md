@@ -199,6 +199,30 @@ Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
 body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
 `text_extra`, so a different scrub needs a re-fetch.
 
+### Mention matcher hardening (task 44)
+
+`pipeline/matching/mention_match.py` (module docstring is the full rule list):
+
+- Names compare in a matcher form: `normalize_name` (now maps number words one to
+  twelve to digits: "Five Flies" = "5 Flies", "Cafe One" = "Cafe 1") minus trailing
+  `NAME_SUFFIXES` ("roasters"). A strict token subset ("Prince Tea House" vs "PRINCE
+  COFFEE HOUSE") scores below 92 and is never auto-matched or suggested; its uncapped
+  score still makes a name-only match ambiguous (keeps the twin count at 6).
+- One-word `DESCRIPTIVE_WORDS` names ("Roast", "Corner Cafe") auto-match only by
+  address (`review_descriptive_name`). `review_other_branch` has `cafe_id` None.
+- Street hints (`normalize.street_name`, no house number) from `address_hint`,
+  `location_hint` or a name parenthesis: `street_match` auto-matches the one exact
+  non-chain name on that street. A numbered street is a cross street: Manhattan
+  candidates rank by `_grid_street` distance (linear fit, within about a street)
+  and the nearest same-name branch is suggested when the next is 5+ streets farther;
+  outside-area branches are listed. Parentheses naming an area are the location hint.
+- `neighborhoods.py`: abbreviated aliases (Union Sq, Wall St, St Marks Pl, Arthur
+  Ave, Bedford L stop, Parkside, Morningside) and `STREET_BOROUGHS` (Coney Island
+  Ave is Brooklyn).
+- Regression: `tests/test_task44_matcher_hardening.py` leave-one-out sweep over
+  `tests/fixtures/cafes_snapshot_task44.json`; `leave_one_out_approved.json` stays
+  empty.
+
 ## 5. How to add a step
 
 1. Create `pipeline/steps/<name>.py` with
