@@ -351,8 +351,35 @@ everything else is scrubbed as before.
   `supabase/loads/2026-11-29_instagram_reprepare_manifest.json`.
 - Re-extraction finding. Most kept venues are named only by `@handle` or
   `#hashtag`, and the extraction guide forbids an account name or hashtag as
-  `cafe_name`, so those docs still give no mention. Owner decision needed: allow a
-  kept cafe handle as a name.
+  `cafe_name`, so those docs still give no mention. Task 67 allows a kept cafe
+  handle as a venue line (below).
+
+### Handle-named venues and the partial-placeholder check (task 67)
+
+- A venue line may name its cafe by a kept `@handle` or `#hashtag`
+  (`mentions.handle_name_spans`: `privacy.handle_is_cafe`, which now also drops a
+  leading `#`) when it spells the whole of a `cafe_name` of two or more words. The
+  handle counts as the name for the venue-line, nearest-name, shared-evidence and
+  weak-line (`name_only`) rules. A name inside a handle no longer counts as a word
+  occurrence (`venue_name_spans`), so `@simpl` never names cafe "simpl".
+- Review round 2: `validate(file, bodies, cafe_names)` gates a handle on the cafes
+  list too (`prepare` passes every `cafes` name; the default None is no gate), since
+  hashtags are never scrubbed. `_HANDLE_TOKEN` skips handles inside a URL or glued
+  to more word characters. In the weak-line check other `#hashtags` are not words.
+- `load.build_mention_rows` stores the handle as written in
+  `match_reasons.name_from_handle` when the row's stored evidence (a venue-only
+  line, or an attributed row's first quote) names the cafe only by it, gated on the
+  `cafes` names; `rematch` keeps the entry (`PRESERVED_REASONS`) without forcing
+  review.
+- Partial-placeholder check. `privacy.PARTIAL_PLACEHOLDER` finds a placeholder glued
+  to the rest of a handle (`@[user].nyc`, `@cafe.[name]`, `joe_[name]`) but not a
+  whole placeholder after a sentence stop (`lounge.[name] is a sweetheart`, doc
+  222). Run it against the database (Postgres ARE accepts the same text):
+
+  ```sql
+  select id, source_type from documents
+  where body ~ '\[(?:user|name)\][._][A-Za-z0-9]|@[A-Za-z0-9_.]*[A-Za-z0-9][._]\[(?:user|name)\]|[A-Za-z0-9]_@?\[(?:user|name)\]';
+  ```
 
 ### Mention matcher hardening (task 44)
 

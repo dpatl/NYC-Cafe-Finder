@@ -1,0 +1,72 @@
+{
+  "task_id": 67,
+  "factory_run_id": 371,
+  "date": "2026-11-29",
+  "purpose": "Re-extract Instagram documents whose venue is named only by a kept cafe handle or hashtag, under the task 67 guide exception.",
+  "documents": [
+    176,
+    177,
+    183,
+    185,
+    187,
+    188
+  ],
+  "prepare": {
+    "command": "python -m pipeline.extract.prepare --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v2",
+    "cafes_rows": 4648,
+    "valid": 6,
+    "dropped": 0,
+    "venue_only": 5,
+    "attributes_total": 1,
+    "attributes_invalid": 0,
+    "venue_line_errors": 0,
+    "auto_matched": 1,
+    "review": 1,
+    "unmatched": 4,
+    "rows": 6,
+    "statements": 2,
+    "documents_processed": 6
+  },
+  "load": {
+    "mention_ids": [
+      705,
+      706,
+      707,
+      708,
+      709,
+      710
+    ],
+    "rows_with_name_from_handle": 6,
+    "needs_review": 5,
+    "confirmed_matches": 1,
+    "superseded": 0,
+    "superseded_note": "none of the six documents had active mentions before the load",
+    "fingerprint_md5": "2531c8f1bee4981bb5fcdad94ba9ab48"
+  },
+  "counts": {
+    "active_instagram_before": 2,
+    "active_instagram_after": 8,
+    "active_total_after": 520,
+    "total_after": 568
+  },
+  "checks": {
+    "verbatim_violations": 0,
+    "verbatim_quotes_checked": 11,
+    "vocab_violations": 0,
+    "vocab_attributes_checked": 895,
+    "partial_placeholder_documents": 0,
+    "idempotent_rerun": "same 6 rows and fingerprint after a second run"
+  },
+  "review_round_2": {
+    "factory_run_id": 375,
+    "backfill": "supabase/loads/2026-11-29_handle_venue_backfill.sql",
+    "backfilled_ids": [
+      706,
+      707
+    ],
+    "rerun_updated": 0,
+    "reprepare_valid": 6,
+    "reprepare_venue_line_errors": 0,
+    "rows_identical_to_reprepare": 6
+  }
+}
