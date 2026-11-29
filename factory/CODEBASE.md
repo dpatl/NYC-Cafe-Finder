@@ -130,6 +130,37 @@ Not present: `web/`.
   `whole_run`), and `snapshot` / `compare` for run-order independent state
   checks.
 
+### OSM Overpass source (task 29)
+
+- `pipeline/places/osm.py`: `OVERPASS_QUERY` (`[out:json]`, `nwr["amenity"="cafe"]` and
+  `nwr["shop"="coffee"]` over `NYC_BBOX` as south,west,north,east, `out center tags;`).
+  `from_osm(element) -> CafeCandidate | None`: source `osm`, source_id `<type>/<id>`;
+  node `lat`/`lon`, else `center`; address `"<addr:housenumber> <addr:street>"` (only when
+  both), zipcode `addr:postcode`, borough via `borough_for`; phone `phone` then
+  `contact:phone`, website `website` then `contact:website` (normalised as Overture's);
+  `opening_hours` copied; confidence None; category from `policy.OSM_CATEGORIES`;
+  `raw = {type, id, lat/lon or center, tags}` (every tag). None on a blank name, no
+  coordinates or malformed input; never raises.
+- `pipeline/places/policy.py`: `OSM_CATEGORIES`, `NYC_BOROUGHS`. `qualifies_as_new_cafe`
+  sends `source == "osm"` to `qualifies_as_new_osm_cafe` (coffee role, name, NYC borough,
+  address or website, not closed); the Overture rule is unchanged. Failing OSM places
+  take the `review_low_confidence` path (unlinked row plus pending review).
+- `pipeline/places/overpass.py`: `fetch(query, *, http_post=default_http_post) -> dict`.
+  `http_post(url, body: bytes, headers, timeout) -> (status, body)`; the default uses
+  `urllib.request.urlopen(Request(..., method="POST"), timeout=60)` and turns `HTTPError`
+  into its status. Posts `data=<query>` to `OVERPASS_URL` (overpass-api.de) with
+  User-Agent `nyc-cafe-finder`. One retry on 429/504 after `time.sleep(30)`; otherwise
+  `OverpassError` naming the status, never the body.
+- `pipeline/steps/osm_refresh.py`: step `osm_refresh`, the `overture_refresh` flow for
+  source `osm` (reuses its `_fetch_all`, `_existing`, `_linked`, `_keys` and
+  `_heal_unreviewed`, which now takes `source`). `data`: `stats` (plus `skipped_invalid`),
+  `written`, `unreviewed_healed`, `unreviewed_remaining`, `errors`. A failed fetch is
+  `ok=False` and writes nothing. Not scheduled in `pipeline.yml` yet (run by
+  `workflow_dispatch` with `step=osm_refresh`). Overpass from Actions is still unverified.
+- Tests: `tests/test_places_osm.py`, `tests/test_places_overpass.py`,
+  `tests/test_osm_refresh_step.py`, helpers `tests/osm_support.py` (socket blocking,
+  `FakePost`, `FakeUrlopen`), invented fixture `tests/fixtures/osm_overpass.json`.
+
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
 - `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
@@ -191,7 +222,8 @@ Not present: `web/`.
 
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables). The `overture_refresh` step writes
-`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`.
+`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
+`osm_refresh` (task 29) for source `osm`.
 
 ### TikTok tag offsets (tasks 49, 56 and 58)
 
@@ -347,7 +379,7 @@ run in `factory/config.json` and log credits used in `factory_runs.metadata`.
 | Business search, reviews | Alexandria `firecrawl-maps` `businesses/search`, `businesses/reviews` | Agent session | 10 credits per 20 places / 60 reviews; use reviews selectively |
 | Places (coverage) | Alexandria `overturemaps-org` `places/places_in_bbox` | Agent session | `coffee_shop`, 5 credits per 500 |
 | Places (repeatable) | Overture open parquet release (S3/Azure) via DuckDB | GitHub Actions | Free, no key; preferred path |
-| Places + tags | OSM Overpass (`amenity=cafe`, wifi, outdoor seating, hours) | GitHub Actions | Blocked by the agent container proxy; should work from Actions, unverified |
+| Places + tags | OSM Overpass (`amenity=cafe`, wifi, outdoor seating, hours) | GitHub Actions | Step `osm_refresh` (task 29); blocked by the agent container proxy; should work from Actions, unverified |
 
 Extraction is done by the agent into a fixed attribute vocabulary with evidence
 quotes, validated by repo code; no paid model API. Matching places and mentions

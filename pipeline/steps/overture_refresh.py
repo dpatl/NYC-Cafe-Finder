@@ -215,20 +215,21 @@ def _heal_unreviewed(
     plan_reviews: Sequence[Review],
     errors: list[str],
     skip: Set[SourceKey] = frozenset(),
+    source: str = SOURCE,
 ) -> tuple[int, int]:
     """Queue a review for unlinked keys that have none; return (healed, remaining).
 
     Keys in ``skip`` (meant to be linked to a new cafe) are never healed; while
-    unlinked they count as remaining.
+    unlinked they count as remaining. ``source`` picks the ``cafe_sources`` rows checked.
 
     ``remaining`` is -1 when the check itself could not read the tables.
     """
     try:
         unlinked = _keys(
-            _fetch_all(client, "cafe_sources", SOURCE_COLUMNS, {"source": SOURCE}, null="cafe_id")
+            _fetch_all(client, "cafe_sources", SOURCE_COLUMNS, {"source": source}, null="cafe_id")
         )
         reviewed = _keys(
-            _fetch_all(client, "cafe_match_reviews", REVIEW_COLUMNS, {"source": SOURCE})
+            _fetch_all(client, "cafe_match_reviews", REVIEW_COLUMNS, {"source": source})
         )
     except Exception as exc:  # reported by type only
         errors.append(f"review check: {type(exc).__name__}")

@@ -10,6 +10,13 @@ category. ``links_by_coffee_role`` admits a place with any other primary categor
 bar, say) whose alternates or hierarchy contain ``coffee_shop`` or ``cafe``, but only
 for linking to an existing cafe at accept level: such a place never creates a cafe or
 a review row.
+
+OSM rule (task 29), applied only when ``source == "osm"``: OpenStreetMap has no
+confidence score, so an OSM place may create a new cafe when it has a coffee role
+(``OSM_CATEGORIES`` gives ``cafe`` or ``coffee_shop``), a name, an NYC borough (from
+its postcode, so it is provably in NYC), and either a street address or a website.
+Anything less goes through the usual ``review_low_confidence`` path: an unlinked
+source row and a pending review. The Overture rule above is unchanged.
 """
 
 from __future__ import annotations
@@ -21,6 +28,13 @@ SECONDARY_CATEGORIES = frozenset({"bakery", "donut_shop", "juice_bar", "dessert_
 COFFEE_ALTERNATES = frozenset({"coffee_shop", "cafe"})
 MIN_CONFIDENCE = 0.70
 CLOSED_STATUSES = frozenset({"closed", "permanently_closed"})
+# OSM tag (key, value) -> primary category, checked in order.
+OSM_CATEGORIES: dict[tuple[str, str], str] = {
+    ("amenity", "cafe"): "cafe",
+    ("shop", "coffee"): "coffee_shop",
+}
+OSM_SOURCE = "osm"
+NYC_BOROUGHS = frozenset({"Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"})
 
 
 def is_cafe_like(c: CafeCandidate) -> bool:
@@ -53,10 +67,26 @@ def _has_coffee_role(c: CafeCandidate) -> bool:
 
 
 def qualifies_as_new_cafe(c: CafeCandidate) -> bool:
-    """True when the candidate may create a new cafe without matching an existing one."""
+    """True when the candidate may create a new cafe without matching an existing one.
+
+    OSM places use ``qualifies_as_new_osm_cafe``; every other source the Overture rule.
+    """
+    if c.source == OSM_SOURCE:
+        return qualifies_as_new_osm_cafe(c)
     return (
         _has_coffee_role(c)
         and c.confidence is not None
         and c.confidence >= MIN_CONFIDENCE
+        and c.operating_status not in CLOSED_STATUSES
+    )
+
+
+def qualifies_as_new_osm_cafe(c: CafeCandidate) -> bool:
+    """The OSM rule: coffee role, a name, an NYC borough, and an address or a website."""
+    return (
+        _has_coffee_role(c)
+        and bool(c.name.strip())
+        and c.borough in NYC_BOROUGHS
+        and bool(c.address or c.website)
         and c.operating_status not in CLOSED_STATUSES
     )
