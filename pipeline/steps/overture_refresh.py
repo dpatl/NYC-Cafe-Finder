@@ -5,10 +5,19 @@ Reads the release named by ``OVERTURE_RELEASE`` (default
 maps records with ``from_overture``, reads the existing ``cafes`` and the
 ``overture`` rows of ``cafe_sources`` through the client (paging past PostgREST's
 1000-row response cap), builds the plan with ``build_plan`` and writes it with
-``apply_plan``. ``data`` holds ``release``, ``stats`` (the plan's) and ``written``
-(the writer's counts), plus ``errors`` (``"<table>: <ExceptionType>"``). Any failed
-read or batch makes ``ok`` false. Re-running against the written state adds no
-cafes and no reviews.
+``apply_plan``.
+
+Then it heals: every unlinked ``overture`` row of ``cafe_sources`` must have a
+review. A key with no review row at all (a review batch failed after its source rows
+were written; the next plan treats the key as already linked and would never queue
+one) gets a pending null-candidate review. A key whose only reviews are resolved
+(for example rejected) is a decision and is left alone.
+
+``data`` holds ``release``, ``stats`` (the plan's), ``written`` (the writer's
+counts), ``unreviewed_healed``, ``unreviewed_remaining`` and ``errors``
+(``"<table>: <ExceptionType>"``). Any failed read or batch, or a key still without a
+review, makes ``ok`` false. Re-running against the written state adds no cafes and
+no reviews.
 """
 
 from __future__ import annotations
@@ -26,28 +35,38 @@ from pipeline.places.overture import from_overture
 from pipeline.places.overture_parquet import enable_s3, query_places, release_from_env, release_url
 from pipeline.places.plan import SourceKey, build_plan
 from pipeline.places.prepare import check_candidate
-from pipeline.places.writer import apply_plan
+from pipeline.places.writer import apply_plan, queue_missing_reviews
 from pipeline.steps import StepContext, StepResult, step
 
 PAGE_SIZE = 1000
 CAFE_COLUMNS = "id,name,address,phone,website,latitude,longitude"
 SOURCE_COLUMNS = "source,source_id,cafe_id"
+REVIEW_COLUMNS = "source,source_id"
+SOURCE = "overture"
 
 
-def _fetch_all(client: Any, table: str, columns: str, **eq: str) -> list[Mapping[str, Any]]:
-    """Every row of ``table`` (filtered by ``eq``), one ``PAGE_SIZE`` range at a time."""
+def _fetch_all(
+    client: Any, table: str, columns: str, eq: Mapping[str, str] | None = None, null: str = ""
+) -> list[Mapping[str, Any]]:
+    """Every row of ``table`` matching ``eq`` (and ``null`` is null), ordered by id.
+
+    Reads ``PAGE_SIZE`` ranges until a page comes back empty, so a server cap below
+    ``PAGE_SIZE`` cannot end the read early.
+    """
     rows: list[Mapping[str, Any]] = []
     start = 0
     while True:
         query = client.table(table).select(columns)
-        for column, value in eq.items():
+        for column, value in (eq or {}).items():
             query = query.eq(column, value)
+        if null:
+            query = query.is_(null, "null")
         page = query.order("id").range(start, start + PAGE_SIZE - 1).execute()
-        data = [r for r in (page.data or []) if isinstance(r, Mapping)]
-        rows.extend(data)
-        if len(data) < PAGE_SIZE:
+        data = list(page.data or [])
+        if not data:
             return rows
-        start += PAGE_SIZE
+        rows.extend(r for r in data if isinstance(r, Mapping))
+        start += len(data)
 
 
 def _opt_str(row: Mapping[str, Any], key: str) -> str | None:
@@ -136,7 +155,7 @@ def overture_refresh(ctx: StepContext) -> StepResult:
         return _failed(release, "overture read", exc)
     try:
         existing = _existing(_fetch_all(ctx.client, "cafes", CAFE_COLUMNS))
-        linked = _linked(_fetch_all(ctx.client, "cafe_sources", SOURCE_COLUMNS, source="overture"))
+        linked = _linked(_fetch_all(ctx.client, "cafe_sources", SOURCE_COLUMNS, {"source": SOURCE}))
     except Exception as exc:  # reported by type only
         return _failed(release, "database read", exc)
 
@@ -144,15 +163,57 @@ def overture_refresh(ctx: StepContext) -> StepResult:
     stats = {**plan.stats, "skipped_invalid": invalid}
     errors: list[str] = []
     written = apply_plan(ctx.client, plan, errors)
-    ok = not errors
+    healed, remaining = _heal_unreviewed(ctx.client, errors)
+    ok = not errors and remaining == 0
     summary = (
         f"Overture {release}: {len(candidates)} candidates, {written['new_cafes']} new cafes, "
-        f"{written['source_rows']} source rows, {written['reviews']} reviews written."
+        f"{written['source_rows']} source rows, {written['reviews']} reviews written, "
+        f"{healed} missing reviews healed."
     )
+    if remaining:
+        summary += f" {remaining} unlinked source row(s) still without a review."
     if errors:
         summary += f" {len(errors)} failed batch(es): " + "; ".join(sorted(set(errors))) + "."
     return StepResult(
         ok=ok,
         summary=summary,
-        data={"release": release, "stats": stats, "written": written, "errors": errors},
+        data={
+            "release": release,
+            "stats": stats,
+            "written": written,
+            "unreviewed_healed": healed,
+            "unreviewed_remaining": remaining,
+            "errors": errors,
+        },
     )
+
+
+def _keys(rows: list[Mapping[str, Any]]) -> set[SourceKey]:
+    keys: set[SourceKey] = set()
+    for r in rows:
+        source, source_id = r.get("source"), r.get("source_id")
+        if isinstance(source, str) and isinstance(source_id, str):
+            keys.add((source, source_id))
+    return keys
+
+
+def _heal_unreviewed(client: Any, errors: list[str]) -> tuple[int, int]:
+    """Queue a review for unlinked keys that have none; return (healed, remaining).
+
+    ``remaining`` is -1 when the check itself could not read the tables.
+    """
+    try:
+        unlinked = _keys(
+            _fetch_all(client, "cafe_sources", SOURCE_COLUMNS, {"source": SOURCE}, null="cafe_id")
+        )
+        reviewed = _keys(
+            _fetch_all(client, "cafe_match_reviews", REVIEW_COLUMNS, {"source": SOURCE})
+        )
+    except Exception as exc:  # reported by type only
+        errors.append(f"review check: {type(exc).__name__}")
+        return 0, -1
+    missing = sorted(unlinked - reviewed)
+    if not missing:
+        return 0, 0
+    healed = queue_missing_reviews(client, missing, errors)
+    return healed, len(missing) - healed
