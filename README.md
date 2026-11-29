@@ -52,7 +52,9 @@ the module in `pipeline/cli.py` so it is registered.
 `.github/workflows/pipeline.yml` runs one pipeline step in GitHub Actions:
 
 - **When:** daily at 09:17 UTC (`17 9 * * *`), running the `healthcheck` step.
-  Runs never overlap: a new run waits for the previous one to finish.
+  Runs never overlap: a new run waits for the previous one to finish. GitHub
+  keeps at most one pending run per concurrency group, so if another run is
+  queued while one is already pending, the older pending run is dropped.
 - **By hand:** Actions tab, `pipeline`, "Run workflow", and enter a step name
   (default `healthcheck`). From the command line:
   `gh workflow run pipeline.yml -f step=healthcheck`.
@@ -60,6 +62,6 @@ the module in `pipeline/cli.py` so it is registered.
   (Settings, Secrets and variables, Actions). `SUPABASE_URL` is set in the
   workflow and is not a secret. Without the secret the job fails with exit
   code `3` (missing settings) and does nothing else.
-- **Pauses:** GitHub disables scheduled workflows after 60 days without
-  activity in the repository. Re-enable it from the Actions tab (`pipeline`,
+- **Pauses:** in a public repository, GitHub disables scheduled workflows
+  after 60 days without activity in the repository. Re-enable it from the Actions tab (`pipeline`,
   "Enable workflow").

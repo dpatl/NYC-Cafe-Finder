@@ -285,3 +285,97 @@ def test_criterion_10_readme_scheduled_runs_section_names_secret() -> None:
 
 # Criterion 11 (lint, typecheck and test commands exit 0) is checked by running the
 # factory/config.json checks themselves, not from inside the suite.
+
+
+# Task 40: scope the Supabase secret to the pipeline run step.
+
+SCOPED_NAMES = ("SUPABASE_SERVICE_KEY", "SUPABASE_URL")
+
+
+def _pipeline_steps() -> list[dict[str, Any]]:
+    steps = [s for s in _steps() if "python -m pipeline run" in str(s.get("run", ""))]
+    assert len(steps) == 1, (
+        f"expected exactly one step running the pipeline CLI, found {len(steps)}"
+    )
+    return steps
+
+
+def _scheduled_runs_section() -> str:
+    match = re.search(r"^#{1,6}\s+Scheduled runs\s*$(.*?)(?=^#{1,6}\s|\Z)", _readme(), re.M | re.S)
+    assert match, "README has no Scheduled runs section"
+    # Collapse line wrapping so phrases split across lines still match.
+    return " ".join(match.group(1).split())
+
+
+def test_task40_criterion_1_service_key_not_in_workflow_level_env() -> None:
+    env = _workflow().get("env") or {}
+    assert isinstance(env, dict)
+    for name in SCOPED_NAMES:
+        assert name not in env, f"{name} is set in workflow-level env"
+
+
+def test_task40_criterion_1_service_key_not_in_job_level_env() -> None:
+    for job_name, job in _jobs().items():
+        assert isinstance(job, dict)
+        env = job.get("env") or {}
+        assert isinstance(env, dict)
+        for name in SCOPED_NAMES:
+            assert name not in env, f"{name} is set in the env of job {job_name!r}"
+
+
+def test_task40_criterion_1_service_key_in_pipeline_step_env_from_secret() -> None:
+    (step,) = _pipeline_steps()
+    env = step.get("env")
+    assert isinstance(env, dict), "the pipeline run step has no env"
+    assert "SUPABASE_SERVICE_KEY" in env, "SUPABASE_SERVICE_KEY is not in the run step's env"
+    assert SECRET_REF.match(str(env["SUPABASE_SERVICE_KEY"]).strip())
+    assert env.get("SUPABASE_URL") == EXPECTED_SUPABASE_URL, (
+        f"SUPABASE_URL in the run step's env is {env.get('SUPABASE_URL')!r}"
+    )
+
+
+def test_task40_criterion_1_service_key_absent_from_every_other_step() -> None:
+    steps = _steps()
+    others = [s for s in steps if "python -m pipeline run" not in str(s.get("run", ""))]
+    assert len(steps) - len(others) == 1, "expected exactly one step running the pipeline CLI"
+    for s in others:
+        label = s.get("name") or s.get("uses") or s.get("run")
+        env = s.get("env") or {}
+        assert isinstance(env, dict)
+        for name in SCOPED_NAMES:
+            assert name not in env, f"{name} is set in the env of step {label!r}"
+        # Nor may the secret be handed to an action through `with:` or anywhere else.
+        assert "secrets." not in str(s), f"step {label!r} references a secret"
+
+
+def test_task40_criterion_1_service_key_appears_in_exactly_one_env() -> None:
+    maps = [env for env in _env_maps() if "SUPABASE_SERVICE_KEY" in env]
+    assert len(maps) == 1, f"SUPABASE_SERVICE_KEY is set in {len(maps)} env mappings"
+
+
+def test_task40_criterion_2_checkout_does_not_persist_credentials() -> None:
+    checkouts = [s for s in _steps() if str(s.get("uses", "")).startswith("actions/checkout@")]
+    assert checkouts, "no actions/checkout step"
+    for s in checkouts:
+        with_ = s.get("with")
+        assert isinstance(with_, dict), f"{s['uses']} has no `with:`"
+        persist = with_.get("persist-credentials")
+        assert persist is False, f"{s['uses']} persist-credentials is {persist!r}, expected false"
+
+
+def test_task40_criterion_3_readme_says_a_queued_run_can_be_dropped() -> None:
+    section = _scheduled_runs_section().lower()
+    assert re.search(r"\b(queued|pending|waiting)\b", section), (
+        "Scheduled runs section does not mention a queued or pending run"
+    )
+    assert re.search(
+        r"\b(dropped|drops|cancel(?:l)?ed|discarded|replaced|superseded)\b", section
+    ), "Scheduled runs section does not say a queued run can be dropped"
+
+
+def test_task40_criterion_3_readme_qualifies_60_day_pause_for_public_repos() -> None:
+    section = _scheduled_runs_section()
+    assert re.search(r"60[- ]day|60 days", section), "Scheduled runs section lost the 60-day note"
+    assert re.search(r"\bpublic\b", section, re.I), (
+        "the 60-day pause note does not say it applies to public repositories"
+    )
