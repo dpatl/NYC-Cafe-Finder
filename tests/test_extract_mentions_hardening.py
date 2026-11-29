@@ -245,3 +245,65 @@ def test_task31_non_mapping_bodies_is_invalid_file() -> None:
     bodies: Any = [BODY]
     report = validate({"vocab_version": "v1", "documents": []}, bodies)
     assert [e.reason for e in report.errors] == ["invalid_file"]
+
+
+# Second review: strict time parsing, token word count, empty lists, item rules,
+# conditional word boundaries.
+
+
+@pytest.mark.parametrize("name", ["opens", "closes"])
+@pytest.mark.parametrize("value", ["21:00\n", "٢١:٠٠", "２１:００", " 21:00", "21:00 "])
+def test_task31_time_must_be_exact_ascii_hhmm(name: str, value: str) -> None:
+    _, errors = _run({**SIBLING, name: _attr(value, EVIDENCE)})
+    assert _reasons(errors) == [(name, "invalid_value")]
+
+
+@pytest.mark.parametrize("evidence", ["- - - - - - -", "!!! ... ??? ---", "x - - - - - -"])
+def test_task31_evidence_needs_two_word_tokens(evidence: str) -> None:
+    _, errors = _run({**SIBLING, "wifi": _attr("good", evidence)}, body=BODY + " " + evidence)
+    assert _reasons(errors) == [("wifi", "evidence_length")]
+
+
+@pytest.mark.parametrize("name", ["what_to_order", "vibe", "seating_types"])
+def test_task31_empty_list_is_invalid_value(name: str) -> None:
+    _, errors = _run({**SIBLING, name: _attr([], EVIDENCE)})
+    assert _reasons(errors) == [(name, "invalid_value")]
+
+
+@pytest.mark.parametrize(
+    "items",
+    [["the"], ["and"], ["With"], ["for"], ["a"], ["Get", "of"], ["cortado", "to"], ["  ab  "]],
+)
+def test_task31_what_to_order_short_or_stopword_items_are_invalid_value(
+    items: list[str],
+) -> None:
+    evidence = "Get the Cortado and the almond croissant."
+    _, errors = _run({**SIBLING, "what_to_order": _attr(items, evidence)})
+    assert _reasons(errors) == [("what_to_order", "invalid_value")]
+
+
+def test_task31_what_to_order_three_character_item_is_accepted() -> None:
+    valid, errors = _run({"what_to_order": _attr(["Get"], "Get the Cortado and the almond")})
+    assert errors == []
+    assert _kept(valid) == {"what_to_order"}
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        ", but it gets packed",  # starts with punctuation right after "outlets"
+        "tons of outlets, but",  # word characters at both ends, both on boundaries
+        "and tons of outlets,",  # ends with punctuation
+    ],
+)
+def test_task31_boundary_only_required_on_word_character_sides(evidence: str) -> None:
+    body = "Great wifi and tons of outlets, but it gets packed after 11am."
+    valid, errors = _run({"crowding": _attr("packed", evidence)}, body=body)
+    assert errors == []
+    assert _kept(valid) == {"crowding"}
+
+
+def test_task31_word_character_end_still_needs_a_boundary() -> None:
+    body = "Great wifi and tons of outlets, but it gets packed after 11am."
+    _, errors = _run({"crowding": _attr("packed", ", but it gets pack")}, body=body)
+    assert _reasons(errors) == [("crowding", "evidence_not_in_body")]

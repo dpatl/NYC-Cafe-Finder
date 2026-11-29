@@ -36,17 +36,21 @@ Rules:
   document gets one ``unknown_document_url`` error and is dropped.
 - Each attribute name must be in ``ATTRIBUTES`` and its value must match the
   attribute's kind and constraints.
-- ``evidence`` must be 12 to 300 characters and at least 2 words (after
+- ``evidence`` must be 12 to 300 characters and at least 2 word tokens (after
   ``normalize_for_evidence``), else ``evidence_length``, so a bare keyword cannot
   pass when the body negates it ("There is no wifi here").
 - ``normalize_for_evidence(evidence)`` must occur in
-  ``normalize_for_evidence(body)`` starting and ending on word boundaries ("qui"
-  does not match "quiet"), else ``evidence_not_in_body``. Matching is
+  ``normalize_for_evidence(body)`` without starting or ending mid-word ("qui"
+  does not match "quiet"; the check only applies on a side where the evidence
+  has a word character), else ``evidence_not_in_body``. Matching is
   case-sensitive: quote the body.
+- List attributes need at least one item. ``what_to_order`` items are at least
+  3 characters and not a stopword ("the", "and", ...), else ``invalid_value``.
 - Each ``what_to_order`` item must occur, case-insensitively and on word
   boundaries, in its own evidence, else ``value_not_in_evidence``.
-- ``opens`` is 00:00 to 23:59; ``closes`` may run to 29:59 for after-midnight
-  closes. Out of range is ``invalid_value``.
+- Times are exactly ``HH:MM`` in ASCII digits (no trailing newline, no other
+  digit scripts). ``opens`` is 00:00 to 23:59; ``closes`` may run to 29:59 for
+  after-midnight closes. Anything else is ``invalid_value``.
 - Attributes that passed are checked against each other; both sides of a
   conflict are dropped with reason ``inconsistent``: ``open_late`` must agree with
   ``closes`` (late means closes at or after 21:00), and
@@ -181,7 +185,12 @@ _QUOTE_MAP = str.maketrans(
     }
 )
 _WHITESPACE = re.compile(r"\s+")
-_TIME = re.compile(r"^(\d{2}):(\d{2})$")
+_TIME = re.compile(r"([0-9]{2}):([0-9]{2})")
+_WORD = re.compile(r"\w+")
+TEXT_ITEM_MIN_LENGTH = 3
+TEXT_ITEM_STOPWORDS: frozenset[str] = frozenset(
+    {"the", "a", "an", "and", "or", "of", "to", "with", "for"}
+)
 
 
 def normalize_for_evidence(s: str) -> str:
@@ -230,7 +239,8 @@ def _value_problem(spec: AttributeSpec, value: object) -> str | None:
                 return f"expected {spec.bounds[0]} to {spec.bounds[1]}"
         case Kind.TIME:
             low, high = spec.bounds if spec.bounds is not None else (0, 29 * 60 + 59)
-            match_ = _TIME.match(value) if isinstance(value, str) else None
+            # fullmatch with ASCII digits: rejects "21:00\n" and non-ASCII digits.
+            match_ = _TIME.fullmatch(value) if isinstance(value, str) else None
             minutes = int(match_[1]) * 60 + int(match_[2]) if match_ else -1
             if match_ is None or int(match_[2]) > 59 or not low <= minutes <= high:
                 return f"expected HH:MM from {_hhmm(low)} to {_hhmm(high)}"
@@ -243,6 +253,8 @@ def _value_problem(spec: AttributeSpec, value: object) -> str | None:
             if not _is_str_list(value):
                 return "expected a list of strings"
             assert isinstance(value, list)
+            if not value:
+                return "expected at least one item"
             if any(item not in spec.values for item in value) or len(set(value)) != len(value):
                 return f"expected distinct items from {list(spec.values)}"
             if spec.max_items is not None and len(value) > spec.max_items:
@@ -251,10 +263,14 @@ def _value_problem(spec: AttributeSpec, value: object) -> str | None:
             if not _is_str_list(value):
                 return "expected a list of strings"
             assert isinstance(value, list)
+            if not value:
+                return "expected at least one item"
             if spec.max_items is not None and len(value) > spec.max_items:
                 return f"expected at most {spec.max_items} items"
-            if any(not item.strip() for item in value):
-                return "expected non-empty items"
+            if any(len(item.strip()) < TEXT_ITEM_MIN_LENGTH for item in value):
+                return f"expected items of at least {TEXT_ITEM_MIN_LENGTH} characters"
+            if any(item.strip().casefold() in TEXT_ITEM_STOPWORDS for item in value):
+                return "expected items that are not stopwords"
             if spec.max_length is not None and any(len(item) > spec.max_length for item in value):
                 return f"expected items of at most {spec.max_length} characters"
     return None
@@ -285,8 +301,14 @@ def _mention_problem(mention: object) -> str | None:
 
 
 def _contains_words(haystack: str, needle: str) -> bool:
-    """Whether ``needle`` occurs in ``haystack`` starting and ending on word boundaries."""
-    pattern = r"(?<!\w)" + re.escape(needle) + r"(?!\w)"
+    """Whether ``needle`` occurs in ``haystack`` without starting or ending mid-word.
+
+    The boundary is only required on a side where ``needle`` itself has a word
+    character, so ``", but it gets"`` can match straight after ``"outlets"``.
+    """
+    before = r"(?<!\w)" if _WORD.match(needle[:1]) else ""
+    after = r"(?!\w)" if _WORD.match(needle[-1:]) else ""
+    pattern = before + re.escape(needle) + after
     return re.search(pattern, haystack) is not None
 
 
@@ -306,7 +328,7 @@ def _check_attribute(name: object, entry: object, body: str) -> tuple[str, str] 
     normalized = normalize_for_evidence(evidence)
     if (
         not EVIDENCE_MIN_LENGTH <= len(normalized) <= EVIDENCE_MAX_LENGTH
-        or len(normalized.split(" ")) < EVIDENCE_MIN_WORDS
+        or len(_WORD.findall(normalized)) < EVIDENCE_MIN_WORDS
     ):
         return EVIDENCE_LENGTH, (
             f"{len(normalized)} characters; need {EVIDENCE_MIN_LENGTH}-{EVIDENCE_MAX_LENGTH}"
