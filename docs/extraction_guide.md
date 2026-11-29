@@ -267,7 +267,17 @@ at all, not even a venue-only one.
   venue, just as a hook is evidence for no venue's attributes.
 - Treat a venue as a cafe unless its name or the text shows it is one of these
   kinds ("... Hotel", "... Public Library", "bookstore", "a cocktail bar", "a
-  bakery"). Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
+  bakery"), or it is widely known as a cocktail or beer bar. Outside knowledge
+  works in one direction only: it may confirm that a venue is a bar, never that
+  it is a cafe, and never that a hotel, library or bookstore is presented for
+  coffee, work or study; only the text can do that.
+  - Skip: a bare "📍 Gilded Coupe" when Gilded Coupe is a widely known cocktail
+    bar, even though its name does not say "bar".
+  - Still skip: a bare "📍 Larch Hotel", even if you know its lobby has a coffee
+    bar. Knowledge cannot make it a cafe or present it for work.
+
+  Otherwise do not guess from a name: a bare restaurant-sounding name stays a
+  cafe pin. Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
   inside a hotel or bookstore that the text presents for coffee or tea is a
   cafe.
 - Once a non-cafe venue passes, treat it like any other venue: its own
@@ -297,6 +307,29 @@ is skipped. Likewise doc 29's bar pins ("📍 funny bar", "📍 bar contra") res
 on the hook. In doc 18, by contrast, "I also really enjoy working at the
 Jefferson Market Public Library" presents the library as a work spot, so it
 counts. Those documents are fixed when they are next re-extracted.
+
+Task 60 re-extracted them under this rule
+(`supabase/loads/2026-11-29_noncafe_reextract_supersede.sql`):
+
+- Skipped: 11 Howard (doc 1); funny bar, bar contra, bar revival and double chicken
+  please (doc 29, bare pins under a "work spots" hook; double chicken please is a
+  well-known cocktail bar); in doc 18, Beer Run ("on a nice day when they open the
+  front windows" says nothing of coffee, work or study), Greats of Craft (a
+  well-known beer bar, named bare), the drama book shop (a bookstore named
+  bare), and Schomburg Center (a library) and the Malin hotel. Those two are named
+  only in a comment that ends "All those are where I go for quieter vibes. I work
+  100% remote so my list is long": a list-level vibe or work theme does not pass
+  a non-cafe venue, just as it gives no venue an attribute it does not state
+  (rule 3 under "Hedged and whole-list claims").
+- Kept or added in doc 18: the Jefferson Market Public Library and the main
+  branch NYPL ("I also really enjoy working at ..."); the Center For Fiction,
+  whose own comment offers "paying $15 a month to use the Center For Fiction's
+  second floor" as one of its picks, a paid seat in the building, which presents
+  it as a place to sit and work.
+- Kept in doc 29: land to sea, kiki's and c as in charlie. Their pins are bare too,
+  but none of the three is a hotel, library, bar, bookstore, bakery or donut shop
+  by its name, by the text or as a widely known bar, so the default (a cafe)
+  applies (land to sea matches a coffee shop in `cafes`).
 
 ## Venue-only mentions
 
@@ -369,6 +402,30 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
 - Copy the name's casing from the line you quote. When that line writes it all
   lower case ("787 coffee on houston", "café mogador was packed"), write
   `cafe_name` in that same lower case; otherwise its venue line is rejected.
+
+### Branch labels in the name
+
+A pin or tag sometimes carries a branch label inside the name ("📍 Blue Kettle
+Harlem", "Hollow Stool Astoria"), while the text places the venue somewhere else
+("this one is in fort greene", "the best cafe in williamsburg"). When the label
+conflicts with the neighbourhood the text states for the venue:
+
+- Keep the label out of `cafe_name`: "Blue Kettle", not "Blue Kettle Harlem".
+- Put the neighbourhood the text states in `location_hint`, not the label. The
+  label is often the account's own spelling or a brand name, while the sentence
+  about the venue is what a reader goes by.
+- When the text names both (an SEO line repeats the label's neighbourhood as well),
+  prefer the one the text uses for the venue itself ("this nolita cafe", "hard to
+  find in nolita, and this one has both") over a topic phrase ("for a laptop
+  friendly cafe in soho").
+- When the text states no neighbourhood, the label is the only hint: keep it in
+  `location_hint`, still out of `cafe_name`.
+
+Documents 9 and 14 (task 60) pin "Frame Cafe Soho" while the captions say "this
+nolita cafe" and "hard to find in nolita, and this one has both": `cafe_name`
+"Frame Cafe", `location_hint` "Nolita". The upsert never rewrites
+`location_hint`, so a re-key like this is a new row and the old one is superseded
+by a committed file under `supabase/loads/`.
 
 ## Privacy
 
