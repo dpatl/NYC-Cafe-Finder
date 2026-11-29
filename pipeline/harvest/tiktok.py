@@ -12,8 +12,8 @@ is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
 A ``text_extra`` mention with ``start``/``end`` caption offsets names the text the
 tag was rendered as. Offsets are read as UTF-16 code units (as TikTok sends them) and
 as code points; a reading counts when it starts with ``@``, and every reading except
-a UTF-16 one that is the only hit must also not cut inside a word (its last character
-and the next one both word characters). When both count
+a UTF-16 one that is the only hit must also not end in whitespace or cut inside a word
+(its last character and the next one both word characters). When both count
 and differ, both names are used. Offsets that land on ``@`` under neither reading are
 read with each blank line counted as one unit (the convention of the misaligned live
 posts), then matched by nearby text: an ``@`` within ``TAG_WINDOW`` UTF-16 units of
@@ -77,10 +77,13 @@ def _word_char(char: str) -> bool:
 
 
 def _bounded(span: str, after: str) -> bool:
-    """Whether ``span`` does not cut inside a word: false only when its last character
-    and ``after`` (the text right after it) are both word characters, so a name that
-    ends in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still counts."""
-    return bool(span) and not (_word_char(span[-1]) and after and _word_char(after[0]))
+    """Whether ``span`` ends where a name can end: false when it ends in whitespace
+    (a too-long span such as "@abc Kiko " before "Hudson") or cuts inside a word (its
+    last character and ``after``, the text right after it, are both word characters).
+    A name that ends in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") counts."""
+    if not span or span[-1].isspace():
+        return False
+    return not (_word_char(span[-1]) and after and _word_char(after[0]))
 
 
 def _utf16_after(desc: str, end: int) -> str:
@@ -93,9 +96,9 @@ def _tag_spans(desc: str, start: int, end: int) -> list[str]:
     """The texts a ``text_extra`` tag may point at: TikTok sends UTF-16 code unit
     offsets, and some posts carry code points. A reading counts when it starts with
     ``@``; a UTF-16 reading that is the only hit is taken as is, every other reading
-    must also not cut inside a word (so a code-point reading that lands on a later
-    ``@`` cannot swallow the words after it). When both count and differ, both names
-    are used."""
+    must also pass ``_bounded`` (so a code-point reading that lands on a later ``@``
+    cannot swallow the words after it). When both count and differ, both names are
+    used."""
     utf16 = _utf16_span(desc, start, end)
     if utf16 is None or not utf16.startswith(_AT):
         utf16 = None
@@ -115,7 +118,7 @@ def _tag_spans(desc: str, start: int, end: int) -> list[str]:
 def _blank_line_span(desc: str, start: int, end: int) -> str | None:
     """The span read as UTF-16 units of the caption with each blank line (two
     newlines) counted as one unit, as some live posts send them; None unless it starts
-    with ``@`` and does not cut inside a word."""
+    with ``@`` and passes ``_bounded``."""
     if "\n\n" not in desc:
         return None
     original: list[int] = []  # original UTF-16 index of each blank-line unit
@@ -144,7 +147,7 @@ def _squash(text: str) -> str:
 
 def _shown_name(desc: str, at: int, length: int) -> str | None:
     """The ``length - 1`` units after the ``@`` at UTF-16 index ``at``, when they start
-    with a word character and do not cut inside a word."""
+    with a word character and pass ``_bounded``."""
     name = _utf16_span(desc, at + 1, at + length)
     if not name or not _word_char(name[0]):
         return None

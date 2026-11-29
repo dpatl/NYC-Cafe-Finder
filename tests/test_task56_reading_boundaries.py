@@ -85,3 +85,16 @@ def test_task56_spec_code_point_name_ending_in_punctuation_is_dropped_whole() ->
     row = _row(desc, start, start + len("@Jess Lee."), None)
     assert row.body == "📍🥐🍵 Kiko @[user] hi"
     assert not _has_word(row.body, "Lee")
+
+
+def test_task56_spec_code_point_reading_ending_in_whitespace_keeps_the_next_word() -> None:
+    # Correct UTF-16 offsets for "@Sam Ruizz"; eleven emoji put the code-point reading
+    # of the same numbers on "@abc Kiko " (ends in a space, before "Hudson").
+    desc = "🥐" * 11 + " @Sam Ruizz @abc Kiko Hudson in Soho"
+    start = _utf16_at(desc, "@Sam")
+    end = start + len("@Sam Ruizz")
+    assert desc.encode("utf-16-le")[2 * start : 2 * end].decode("utf-16-le") == "@Sam Ruizz"
+    assert desc[start:end] == "@abc Kiko "
+    row = _row(desc, start, end, None)
+    assert "@[user] @[user] Kiko Hudson in Soho" in row.body
+    assert not _has_word(row.body, "Ruizz")
