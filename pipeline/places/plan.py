@@ -6,7 +6,11 @@
 
 Per candidate, after deduplication by ``(source, source_id)`` (highest confidence
 wins) and dropping places outside NYC or not cafe-like (a place whose alternates or
-hierarchy hold ``coffee_shop``/``cafe`` is kept, see ``links_by_coffee_role``):
+hierarchy hold ``coffee_shop``/``cafe`` is kept, see ``links_by_coffee_role``).
+A candidate with no borough is dropped: as ``skipped_outside_nyc`` when its point is
+outside every borough polygon (``boroughs.borough_at`` is None), else as
+``skipped_no_borough`` (a source that set no borough for a point inside NYC). Both
+counts are always reported and never overlap:
 
 - key already in ``cafe_sources``: refresh that row only (name, confidence, raw);
   when it is linked to an existing cafe, also fill ``website``/``opening_hours``
@@ -51,6 +55,7 @@ from dataclasses import dataclass, field
 
 from pipeline.matching.cafe_match import ExistingCafe, MatchDecision, match
 from pipeline.matching.geo import GridIndex
+from pipeline.places.boroughs import borough_at
 from pipeline.places.candidate import CafeCandidate
 from pipeline.places.policy import (
     CLOSED_STATUSES,
@@ -319,6 +324,7 @@ def build_plan(
             "input",
             "duplicates",
             "skipped_outside_nyc",
+            "skipped_no_borough",
             "skipped_not_cafe_like",
             "skipped_closed",
             "skipped_coffee_role_unmatched",
@@ -350,7 +356,8 @@ def build_plan(
 
     for c in unique:
         if c.borough is None:
-            stats["skipped_outside_nyc"] += 1
+            inside = borough_at(c.latitude, c.longitude) is not None
+            stats["skipped_no_borough" if inside else "skipped_outside_nyc"] += 1
             continue
         link_only = links_by_coffee_role(c)
         if not is_cafe_like(c) and not link_only:

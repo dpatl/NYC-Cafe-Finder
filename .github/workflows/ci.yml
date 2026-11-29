@@ -17,6 +17,23 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Throwaway Postgres for the tests marked `postgres` (task 54). Its password lives
+    # only in this file and the container is gone when the job ends; never a secret,
+    # never the live database.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-throwaway
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
 
@@ -35,4 +52,6 @@ jobs:
         run: uv run mypy
 
       - name: test
+        env:
+          TEST_DATABASE_URL: postgresql://ci:ci-throwaway@localhost:5432/ci
         run: uv run pytest

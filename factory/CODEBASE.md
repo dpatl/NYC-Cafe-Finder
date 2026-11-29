@@ -29,7 +29,8 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 - Run: `uv run python -m pipeline list` and `uv run python -m pipeline run <step>`
   (`run` needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`)
 - Workflows (`.github/workflows/`):
-  - `ci.yml`: the three checks on every pull request and push to `main`.
+  - `ci.yml`: the three checks on every pull request and push to `main`; job
+    `checks` has a `postgres:16` service so the `postgres` tests run (task 54).
   - `pipeline.yml`: daily 09:17 UTC cron plus `workflow_dispatch` (input `step`,
     default `healthcheck`); runs `uv run --no-dev python -m pipeline run "$STEP"`
     with `SUPABASE_URL` fixed and `SUPABASE_SERVICE_KEY` from the one Actions
@@ -43,6 +44,8 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `pipeline/` | The Python package (`__version__ = "0.1.0"`, typed via `py.typed`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
 | `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
+| `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
+| `scripts/` | One-off reproducible build scripts (`build_nyc_boroughs.py`), stdlib only |
 | `supabase/migrations/` | Committed migration SQL; only `.gitkeep` so far |
 | `factory/` | `config.json`, `TRACING.md`, this file |
 | `.claude/` | Installed AI Factory agents and commands; never edit here |
@@ -129,7 +132,81 @@ Not present: `web/`.
   `whole_run`), and `snapshot` / `compare` for run-order independent state
   checks.
 
-### Documents load: never downgrade (tasks 47 and 50)
+### OSM Overpass source (task 29)
+
+- `pipeline/places/osm.py`: `OVERPASS_QUERY` (`[out:json][timeout:55]`, within the
+  60 s client timeout, task 62; `nwr["amenity"="cafe"]` and
+  `nwr["shop"="coffee"]` over `NYC_BBOX` as south,west,north,east, `out center tags;`).
+  `from_osm(element) -> CafeCandidate | None`: source `osm`, source_id `<type>/<id>`;
+  node `lat`/`lon`, else `center`; address `"<addr:housenumber> <addr:street>"` (only when
+  both), zipcode `addr:postcode`, borough via `borough_for`; phone `phone` then
+  `contact:phone`, website `website` then `contact:website` (normalised as Overture's);
+  `opening_hours` copied; confidence None; category from `policy.OSM_CATEGORIES`;
+  `raw = {type, id, lat/lon or center, tags}` (every tag). None on a blank name, no
+  coordinates or malformed input; never raises.
+- `pipeline/places/policy.py`: `OSM_CATEGORIES`, `NYC_BOROUGHS`. `qualifies_as_new_cafe`
+  sends `source == "osm"` to `qualifies_as_new_osm_cafe` (coffee role, name, NYC borough,
+  address or website, not closed, and `opening_hours` not exactly `closed`/`off` after
+  strip and lower, `policy.hours_mean_closed`, task 62); the Overture rule is unchanged
+  (Overture `opening_hours` is never read by it). `from_osm` sets `operating_status =
+  "closed"` for those hours, so the plan's closed-place handling applies: deferred, linked
+  only on an accept, never donating fields, otherwise `skipped_closed` with no review. Failing OSM places
+  take the `review_low_confidence` path (unlinked row plus pending review).
+- `pipeline/places/overpass.py`: `fetch(query, *, http_post=default_http_post) -> dict`.
+  `http_post(url, body: bytes, headers, timeout) -> (status, body)`; the default uses
+  `urllib.request.urlopen(Request(..., method="POST"), timeout=60)` and turns `HTTPError`
+  into its status. Posts `data=<query>` to `OVERPASS_URL` (overpass-api.de) with
+  User-Agent `nyc-cafe-finder`. One retry on 429/504 after `time.sleep(30)`; otherwise
+  `OverpassError` naming the status, never the body. A 200 whose `remark` starts with
+  `runtime error` (server timeout, out of memory) raises `OverpassError` without the
+  remark text and without a retry, so `osm_refresh` is `ok=False` and writes nothing
+  (task 62).
+- `pipeline/steps/_places_refresh.py` (task 62): helpers shared by both refresh steps,
+  `PAGE_SIZE`, `CAFE_COLUMNS`, `SOURCE_COLUMNS`, `REVIEW_COLUMNS`, `fetch_all`,
+  `existing`, `linked`, `keys`, `heal_unreviewed(client, plan_reviews, errors, skip,
+  source)`. `overture_refresh._heal_unreviewed` stays as a thin wrapper (source
+  defaults to `overture`); `osm_refresh` imports no private name from `overture_refresh`.
+- `pipeline/steps/osm_refresh.py`: step `osm_refresh`, the `overture_refresh` flow for
+  source `osm` (helpers from `_places_refresh`). `data`: `stats` (plus `skipped_invalid`),
+  `written`, `unreviewed_healed`, `unreviewed_remaining`, `errors`. A failed fetch is
+  `ok=False` and writes nothing. Not scheduled in `pipeline.yml` yet (run by
+  `workflow_dispatch` with `step=osm_refresh`). Overpass from Actions is still unverified.
+- Tests: `tests/test_places_osm.py`, `tests/test_places_overpass.py`,
+  `tests/test_osm_refresh_step.py`, helpers `tests/osm_support.py` (socket blocking,
+  `FakePost`, `FakeUrlopen`), invented fixture `tests/fixtures/osm_overpass.json`.
+
+### Borough from coordinates (task 62)
+
+- `pipeline/places/boroughs.py`: `point_in_geometry(geometry, lat, lon)` (GeoJSON
+  Polygon/MultiPolygon, `[lon, lat]`, first ring outer, later rings holes; even-odd ray
+  casting, stdlib only); `borough_at(lat, lon) -> str | None` reads the data file once
+  (`functools.cache`) and checks each feature's bbox first (2000 lookups well under 1 s).
+- `pipeline/places/data/nyc_boroughs.geojson`: NYC Open Data "Borough Boundaries (water
+  areas included)", dataset `wh2p-dxnf` (https://data.cityofnewyork.us/d/wh2p-dxnf,
+  NYC Open Data Terms of Use; attribution: NYC Department of City Planning), GeoJSON export
+  `https://data.cityofnewyork.us/api/geospatial/wh2p-dxnf?method=export&format=GeoJSON`
+  downloaded 2026-11-29 (142,831 bytes raw). Built by `scripts/build_nyc_boroughs.py
+  <raw> <out>`: properties cut to `boroname`/`borocode`, coordinates rounded to 5
+  decimals, no simplification (tolerance 0); 76,019 bytes, 5 MultiPolygon features; its
+  top-level `source` field carries the attribution. Rebuilding is byte-reproducible.
+  Water areas are included, so Manhattan-side Hudson piers (Pier 57) are Manhattan and
+  the New Jersey shore (Hoboken, Fort Lee) is outside every borough, but the water areas
+  do not follow the mid-Hudson state line everywhere, and ocean or Jamaica Bay points can
+  come back as Queens.
+- `pipeline/places/nyc.py`: `_zip5` takes the first ZIP: a run of exactly 5 digits, or a
+  ZIP+4 (9 digits, or `5-4`), as its first five (`NY 10009`, `100091234`, `10009-1234`);
+  6 to 8 or 10+ digit runs are not ZIPs. `borough_for_zip(zipcode)` is the ZIP-only
+  lookup. `borough_for(zipcode, lat, lon)` is None outside `NYC_BBOX`; None for a ZIP
+  starting with 0 (out of state, before the polygons); else the NYC ZIP's borough; else
+  `borough_at` (also for a non-NYC New York ZIP such as Floral Park 11001). `pipeline/matching/neighborhoods.py` uses `borough_for_zip` for ZIPs
+  in text hints, so a non-NYC ZIP never becomes a borough.
+- `pipeline/places/plan.py`: a candidate with no borough counts as `skipped_outside_nyc`
+  when `borough_at` is None for its point, else `skipped_no_borough`; both are always in
+  `stats` and never overlap.
+- Tests: `tests/test_task62_boroughs.py`, `tests/test_task62_osm_fixes.py`,
+  `tests/test_task62_review_round2.py`.
+
+### Documents load: never downgrade (tasks 47, 50 and 54)
 
 - `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
   do-update `where` is `documents.content_hash is distinct from
@@ -155,6 +232,31 @@ Not present: `web/`.
 
   (`null` means no rows.) Pass it so refusals show up in the stats; the SQL guard
   skips them silently.
+- `--allow-downgrade-urls <file>` (task 54; one url per line, blanks and whitespace
+  ignored, missing file exits 2): listed urls skip `--stored` refusal and are rendered
+  by `render_documents_sql(rows, guard_downgrades=False)`, which keeps the
+  content-hash guard but drops `DOWNGRADE_GUARD`, in statements of their own (after
+  the guarded ones). Each line matches as written and as `canonical_url(line)`
+  (review round 2: slug, slashless, `old.reddit.com`, mixed-case TikTok handle and
+  Instagram `/reels/` spellings; the raw form keeps reviews urls with their
+  `#reviews-YYYY-MM` fragment, which the canonical form drops). `stats.json` and the
+  summary line count rendered matched rows as `allowed_downgrades` and listed urls
+  matching no input row as `allowed_unmatched` (spellings of one url count once;
+  it should be 0 before a load). Use it for a correct refetch with fewer comments (deleted or
+  mod-removed) or to remove a wrong transcript. `should_replace` and the SQL guard
+  were left unchanged: they agree on the task 54 truth table (`comments_seen` is not
+  compared; the guard still refuses fewer kept comments with the same seen count).
+- Postgres tests (task 54): `tests/test_task54_postgres.py` is marked `postgres` and
+  skips unless `TEST_DATABASE_URL` is set. It builds a fresh `t54_<random>` schema
+  from the committed migrations and runs the documents guard truth table, the
+  unguarded variant and `pipeline.extract.load.render_mentions_sql` (legacy_link
+  merge, human guard, idempotence). CI's `checks` job runs a `postgres:16` service
+  (throwaway password in the workflow, `pg_isready` health check) and sets
+  `TEST_DATABASE_URL` on the `uv run pytest` step. Driver: `psycopg[binary]` 3, dev
+  group only. Locally, with PG 16 installed: `initdb -U ci --auth=trust` in a temp dir
+  owned by `postgres`, `pg_ctl ... -o '-p 55432'`, then
+  `TEST_DATABASE_URL=postgresql://ci@localhost:55432/postgres uv run pytest`; stop and
+  delete it afterwards. Never point it at Supabase (the fixture refuses such a url).
 - No "materially shorter body" rule, by decision: body length changes for real
   reasons (edited captions, privacy scrubbing, better-scored comments replacing
   others), so any threshold either refuses real updates or misses real downgrades.
@@ -165,7 +267,8 @@ Not present: `web/`.
 
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables). The `overture_refresh` step writes
-`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`.
+`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
+`osm_refresh` (task 29) for source `osm`.
 
 ### TikTok tag offsets (tasks 49, 56 and 58)
 
@@ -321,7 +424,7 @@ run in `factory/config.json` and log credits used in `factory_runs.metadata`.
 | Business search, reviews | Alexandria `firecrawl-maps` `businesses/search`, `businesses/reviews` | Agent session | 10 credits per 20 places / 60 reviews; use reviews selectively |
 | Places (coverage) | Alexandria `overturemaps-org` `places/places_in_bbox` | Agent session | `coffee_shop`, 5 credits per 500 |
 | Places (repeatable) | Overture open parquet release (S3/Azure) via DuckDB | GitHub Actions | Free, no key; preferred path |
-| Places + tags | OSM Overpass (`amenity=cafe`, wifi, outdoor seating, hours) | GitHub Actions | Blocked by the agent container proxy; should work from Actions, unverified |
+| Places + tags | OSM Overpass (`amenity=cafe`, wifi, outdoor seating, hours) | GitHub Actions | Step `osm_refresh` (task 29); blocked by the agent container proxy; should work from Actions, unverified |
 
 Extraction is done by the agent into a fixed attribute vocabulary with evidence
 quotes, validated by repo code; no paid model API. Matching places and mentions

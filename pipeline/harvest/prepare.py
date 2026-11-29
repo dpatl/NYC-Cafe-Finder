@@ -4,7 +4,7 @@ Usage::
 
     python -m pipeline.harvest.prepare --kind reddit|tiktok|instagram|blog|reviews \\
         --raw <dir> --creators <creators.json> [--cafes <cafes.json>] \\
-        [--stored <stored.json>] --out <dir>
+        [--stored <stored.json>] [--allow-downgrade-urls <urls.txt>] --out <dir>
 
 ``--raw`` is a directory of ``*.json`` files, read in file-name order; each holds one
 raw response for ``--kind``:
@@ -63,6 +63,22 @@ kept Reddit comments, or a lost transcript) is not rendered and is counted in
 upsert leaves it alone) and is not counted. Without ``--stored`` the count is 0 and
 the upsert's own downgrade guard still applies.
 
+``--allow-downgrade-urls`` (optional, every kind) is a text file of urls, one per line
+(blank lines and surrounding whitespace are ignored), whose refetch must land even
+though it carries less than is stored: a Reddit thread whose comments were deleted
+by their authors or removed by mods, or a post whose stored transcript was wrong.
+Those urls are never refused by ``--stored`` and are rendered, in statements of their
+own, with an update that keeps the content-hash guard but not the downgrade guard.
+Lines are matched by ``pipeline.harvest.document.canonical_url`` as well as exactly,
+so any spelling of a row's url works (no trailing slash, a Reddit url with its slug or
+on ``old.reddit.com``, a mixed-case TikTok handle, an Instagram ``/reels/`` url). The
+exact line is kept too, because the canonical form drops fragments and reviews urls
+carry ``#reviews-YYYY-MM``. ``stats.json`` (and the summary line) count the rendered
+rows matched as ``allowed_downgrades`` and the listed urls that matched no input row
+as ``allowed_unmatched`` (several spellings of one url count once; check it is 0
+before loading, or a listed url was misspelled); both are 0 without the flag. Every
+other url keeps both guards. Remove a url from the file once its load has run.
+
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
 them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
 files there are removed first. A row whose body is empty or whitespace only, of any
@@ -93,9 +109,10 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from pipeline.harvest.blog import from_blog
-from pipeline.harvest.document import DocumentRow
+from pipeline.harvest.document import DocumentRow, canonical_url
 from pipeline.harvest.instagram import from_instagram
 from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit_response
 from pipeline.harvest.reviews import from_reviews
@@ -132,6 +149,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--creators", type=Path, help="creators.json (content_creators export)")
     p.add_argument("--cafes", type=Path, help="cafes.json (a JSON array of cafe names)")
     p.add_argument("--stored", type=Path, help="stored.json (documents export by url)")
+    p.add_argument(
+        "--allow-downgrade-urls",
+        type=Path,
+        help="text file of urls (one per line) rendered without the downgrade guard",
+    )
     p.add_argument("--out", required=True, type=Path, help="output directory")
     p.add_argument("--batch-size", type=int, default=50)
     return p
@@ -141,6 +163,13 @@ def _load_json(path: Path) -> object:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise InputError(f"{path.name}: {type(exc).__name__}") from exc
+
+
+def _read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
         raise InputError(f"{path.name}: {type(exc).__name__}") from exc
 
 
@@ -213,16 +242,51 @@ def read_stored(data: object) -> Stored:
     return out
 
 
-def split_downgrades(rows: Sequence[DocumentRow], stored: Stored) -> tuple[list[DocumentRow], int]:
+def _allow_key(line: str) -> str:
+    """One key per listed url: its canonical form, plus the fragment if it has one."""
+    fragment = urlsplit(line).fragment
+    canonical = canonical_url(line)
+    return f"{canonical}#{fragment}" if fragment else canonical
+
+
+def read_allowed_urls(text: str) -> dict[str, frozenset[str]]:
+    """``{listed url: the spellings that match it}`` from an ``--allow-downgrade-urls``
+    file (one url per line, blanks and surrounding whitespace ignored).
+
+    Each line matches as written and as ``canonical_url(line)``; lines that are
+    spellings of the same url share one entry.
+    """
+    forms: dict[str, set[str]] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line:
+            forms.setdefault(_allow_key(line), set()).update({line, canonical_url(line)})
+    return {key: frozenset(v) for key, v in forms.items()}
+
+
+def count_unmatched(allowed: Mapping[str, frozenset[str]], urls: frozenset[str]) -> int:
+    """Listed urls none of whose spellings is among ``urls``."""
+    return sum(1 for forms in allowed.values() if forms.isdisjoint(urls))
+
+
+def split_downgrades(
+    rows: Sequence[DocumentRow], stored: Stored, allowed: frozenset[str] = frozenset()
+) -> tuple[list[DocumentRow], int]:
     """``(rows to render, number refused as downgrades of their stored row)``.
 
-    An equal-hash row is kept (the upsert makes it a no-op) and not counted.
+    An equal-hash row is kept (the upsert makes it a no-op) and not counted. A row
+    whose url is in ``allowed`` is always kept.
     """
     kept: list[DocumentRow] = []
     refused = 0
     for row in rows:
         old = stored.get(row.url)
-        if old is None or old.get("content_hash") == row.content_hash or should_replace(old, row):
+        if (
+            row.url in allowed
+            or old is None
+            or old.get("content_hash") == row.content_hash
+            or should_replace(old, row)
+        ):
             kept.append(row)
         else:
             refused += 1
@@ -382,6 +446,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _fail(EXIT_USAGE, "--cafes is not a file")
     if args.stored is not None and not args.stored.is_file():
         return _fail(EXIT_USAGE, "--stored is not a file")
+    allow_path: Path | None = args.allow_downgrade_urls
+    if allow_path is not None and not allow_path.is_file():
+        return _fail(EXIT_USAGE, "--allow-downgrade-urls is not a file")
     if args.out.exists() and not args.out.is_dir():
         return _fail(EXIT_USAGE, "--out is not a directory")
     if args.batch_size < 1:
@@ -392,13 +459,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         cafes = read_cafe_names(_load_json(args.cafes) if args.cafes else None)
         result = read_rows(args.kind, args.raw, creators, cafes)
         stored = read_stored(_load_json(args.stored) if args.stored else None)
+        listed = read_allowed_urls(_read_text(allow_path)) if allow_path else {}
+        allowed = frozenset().union(*listed.values())
+        allowed_unmatched = count_unmatched(listed, frozenset(r.url for r in result.rows))
         rows, skipped_empty_bodies = split_empty_bodies(result.rows)
-        rows, refused_downgrades = split_downgrades(rows, stored)
-        statements = render_documents_sql(rows, batch_size=args.batch_size)
+        rows, refused_downgrades = split_downgrades(rows, stored, allowed)
+        guarded = [r for r in rows if r.url not in allowed]
+        unguarded = [r for r in rows if r.url in allowed]
+        statements = render_documents_sql(guarded, batch_size=args.batch_size)
+        statements += render_documents_sql(
+            unguarded, batch_size=args.batch_size, guard_downgrades=False
+        )
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))
 
     stats: dict[str, int] = {
+        "allowed_downgrades": len(unguarded),
+        "allowed_unmatched": allowed_unmatched,
         "body_chars": sum(len(r.body) for r in rows),
         "documents": len(rows),
         "duplicate_urls": result.duplicates,
