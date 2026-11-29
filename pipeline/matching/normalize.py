@@ -1,0 +1,108 @@
+"""Name and address normalisers used to compare places from different sources."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+_APOSTROPHES = re.compile(r"['’`]")
+_NON_ALNUM = re.compile(r"[^0-9a-z]+")
+_HOUSE_NUMBER = re.compile(r"^(\d+(?:-\d+)?[a-z]?)\s+(.*)$")
+_ORDINAL = re.compile(r"^(\d+)(?:st|nd|rd|th)$")
+
+STOP_PHRASES: tuple[tuple[str, ...], ...] = (("coffee", "shop"),)
+STOP_TOKENS: frozenset[str] = frozenset(
+    {"cafe", "caffe", "coffee", "the", "inc", "llc", "nyc", "co"}
+)
+
+STREET_WORDS: dict[str, str] = {
+    "east": "e",
+    "west": "w",
+    "north": "n",
+    "south": "s",
+    "street": "st",
+    "str": "st",
+    "avenue": "ave",
+    "av": "ave",
+    "road": "rd",
+    "boulevard": "blvd",
+    "place": "pl",
+    "drive": "dr",
+    "lane": "ln",
+    "parkway": "pkwy",
+    "terrace": "ter",
+    "square": "sq",
+}
+
+
+def _fold(s: str) -> str:
+    """Casefold ``s`` and strip accents (``Abraço Café`` -> ``abraco cafe``)."""
+    decomposed = unicodedata.normalize("NFKD", s.casefold())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _tokens(s: str) -> list[str]:
+    """Folded alphanumeric tokens of ``s``; apostrophes vanish, ``&`` becomes ``and``."""
+    text = _APOSTROPHES.sub("", _fold(s)).replace("&", " and ")
+    return _NON_ALNUM.sub(" ", text).split()
+
+
+def _drop_stop_words(tokens: list[str]) -> list[str]:
+    out: list[str] = []
+    i = 0
+    while i < len(tokens):
+        phrase = next(
+            (p for p in STOP_PHRASES if tuple(tokens[i : i + len(p)]) == p),
+            None,
+        )
+        if phrase is not None:
+            i += len(phrase)
+            continue
+        if tokens[i] not in STOP_TOKENS:
+            out.append(tokens[i])
+        i += 1
+    return out
+
+
+def normalize_name(s: str) -> str:
+    """Return a comparable form of a cafe name.
+
+    Casefolds, folds accents, turns ``&`` into ``and``, removes punctuation, drops stop
+    tokens (``cafe``, ``caffe``, ``coffee``, ``coffee shop``, ``the``, ``inc``, ``llc``,
+    ``nyc``, ``co``) and collapses spaces. When only stop tokens remain, the casefolded
+    name (punctuation removed) is returned instead, so a real name is never empty.
+    """
+    tokens = _tokens(s)
+    kept = _drop_stop_words(tokens)
+    if kept:
+        return " ".join(kept)
+    if tokens:
+        return " ".join(tokens)
+    return " ".join(s.casefold().split())
+
+
+def _street_token(token: str) -> str:
+    ordinal = _ORDINAL.match(token)
+    if ordinal:
+        return ordinal.group(1)
+    return STREET_WORDS.get(token, token)
+
+
+def street_key(address: str | None) -> str | None:
+    """Return ``"<house number> <normalised street>"`` for ``address``, else None.
+
+    Only the part before the first comma is used. Directions, street types and ordinals
+    are canonicalised (``65 East 4th Street`` and ``65 E 4 St`` both give ``65 e 4 st``).
+    None when there is no leading house number or no street after it.
+    """
+    if address is None:
+        return None
+    first = _APOSTROPHES.sub("", _fold(address.split(",", 1)[0]))
+    text = re.sub(r"[^0-9a-z\-]+", " ", first).strip()
+    parts = _HOUSE_NUMBER.match(text)
+    if parts is None:
+        return None
+    street = [_street_token(t) for t in _NON_ALNUM.sub(" ", parts.group(2)).split()]
+    if not street:
+        return None
+    return " ".join([parts.group(1), *street])
