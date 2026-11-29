@@ -55,3 +55,33 @@ def test_task56_spec_nearby_unique_id_wins_over_a_too_long_end() -> None:
     # Start one unit late, span as long as "@beli Kiko": the length match would take "Kiko".
     row = _row(desc, at + 1, at + 1 + len("@beli Kiko"), "beli")
     assert row.body == "8.1 on my @[user] Kiko Hudson"
+
+
+# Round 2: a reading is rejected only when it cuts inside a word, so names ending in an
+# emoji or punctuation still count.
+
+
+def test_task56_spec_code_point_name_ending_in_emoji_is_dropped_whole() -> None:
+    desc = "📍🥐🍵 Kiko @Jess Lee 🌸 so good"
+    start = desc.index("@Jess")
+    row = _row(desc, start, start + len("@Jess Lee 🌸"), None)
+    assert row.body == "📍🥐🍵 Kiko @[user] so good"
+
+
+def test_task56_spec_both_readings_name_ending_in_emoji_is_dropped_whole() -> None:
+    # Code-point offsets; three emoji put the UTF-16 reading on the earlier "@a".
+    desc = "📍🥐🍵 @a @Jess Lee 🌸 so good"
+    start = desc.index("@Jess")
+    end = start + len("@Jess Lee 🌸")
+    utf16 = desc.encode("utf-16-le")[2 * start : 2 * end].decode("utf-16-le")
+    assert utf16.startswith("@a") and desc[start:end] == "@Jess Lee 🌸"
+    row = _row(desc, start, end, None)
+    assert row.body == "📍🥐🍵 @[user] @[user] so good"
+
+
+def test_task56_spec_code_point_name_ending_in_punctuation_is_dropped_whole() -> None:
+    desc = "📍🥐🍵 Kiko @Jess Lee. hi"
+    start = desc.index("@Jess")
+    row = _row(desc, start, start + len("@Jess Lee."), None)
+    assert row.body == "📍🥐🍵 Kiko @[user] hi"
+    assert not _has_word(row.body, "Lee")

@@ -175,17 +175,19 @@ mention was rendered as, so the scrubber can drop it whole after `@`. Readings o
 
 1. UTF-16 code units (what TikTok documents) and code points (the fallback). A
    reading counts when it starts with `@`. A UTF-16 reading that is the only hit is
-   taken as is. Every other reading must also end on a word boundary (last
-   character a word character, the next one not). When both count and differ, both
-   names are used.
+   taken as is. Every other reading must also not cut inside a word: it is rejected
+   only when its last character and the next one are both word characters, so a
+   name ending in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still
+   counts. When both count and differ, both names are used.
 2. Only if neither counts: UTF-16 units with each blank line (`"\n\n"`) counted as
    one unit. This is the convention of the misaligned live posts (docs 36, 39, 77,
    83). It holds for their hashtags too, and lengths are exact. Same `@` and
-   word-boundary check.
+   no-cut-inside-a-word check.
 3. Only if that fails: an `@` within `TAG_WINDOW` (2) UTF-16 units of `start`,
    nearest first. The text after it must match the tag's `unique_id` (ignoring case,
    spaces and punctuation; tried first, so a too-long `end` cannot take the next
-   word) or the display name at the span's length on word boundaries. Otherwise the
+   word) or the display name at the span's length, starting on a word character and not
+   cutting inside a word. Otherwise the
    tag is skipped.
 
 Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
