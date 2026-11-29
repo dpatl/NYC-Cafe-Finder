@@ -34,9 +34,12 @@ candidates recorded, and a mention never creates a cafe.
      candidate's differs;
    - ``review_borough_mismatch``: the candidate's own borough is not the
      neighbourhood's (a Ridgewood, Queens cafe inside the Bushwick circle);
-   - ``review_other_branch``: another cafe with a strong name match is in the same
-     borough, outside the circle (the hinted neighbourhood may be the wrong one of
-     two branches).
+   - ``review_other_branch``: another branch (a strong name match, or the same fuzzy
+     name group) is in the same borough or one that is unknown, or anywhere when the
+     neighbourhood's name exists in several boroughs (Chinatown, Little Italy).
+   A name made only of stop tokens ("Coffee", "The Cafe") is ``review_generic_name``
+   and never suggested, unless exactly one cafe in the hinted boroughs has that same
+   normalised name at the hinted address (``address_match``).
 3. Otherwise ``needs_review`` is true and ``cafe_id`` is the best candidate only when
    both its ``token_set_ratio`` and ``token_sort_ratio`` are at least
    ``SUGGEST_NAME_SCORE`` and it beats the next by at least ``SUGGEST_MARGIN`` points.
@@ -60,6 +63,7 @@ from pipeline.extract.mentions import ValidMention
 from pipeline.matching.cafe_match import ExistingCafe
 from pipeline.matching.geo import GridIndex, haversine_m
 from pipeline.matching.neighborhoods import (
+    MULTI_BOROUGH_NAMES,
     Borough,
     Neighborhood,
     area_borough,
@@ -67,7 +71,7 @@ from pipeline.matching.neighborhoods import (
     resolve_all,
     resolve_hint,
 )
-from pipeline.matching.normalize import normalize_name, street_key
+from pipeline.matching.normalize import is_generic_name, normalize_name, street_key
 
 CANDIDATE_NAME_SCORE = 80
 AUTO_MATCH_NAME_SCORE = 92
@@ -92,6 +96,7 @@ RULE_ADDRESS_CONFLICT = "review_address_conflict"
 RULE_ADDRESS_OTHER_BOROUGH = "review_address_other_borough"
 RULE_BOROUGH_MISMATCH = "review_borough_mismatch"
 RULE_OTHER_BRANCH = "review_other_branch"
+RULE_GENERIC_NAME = "review_generic_name"
 
 
 @dataclass(frozen=True)
@@ -113,21 +118,40 @@ class MentionIndex:
         self.names: dict[int, str] = {c.id: normalize_name(c.name) for c in self.cafes}
         self.name_counts: Counter[str] = Counter(self.names.values())
         self.boroughs: dict[int, str | None] = {c.id: _borough_of(c) for c in self.cafes}
-        self.chain_sizes: dict[str, int] = _chain_sizes(self.name_counts)
+        self.groups: dict[str, int] = _chain_groups(self.names.values())
+        self.members: dict[int, list[int]] = {}
+        for c in self.cafes:
+            self.members.setdefault(self.groups[self.names[c.id]], []).append(c.id)
 
     def chain_size(self, normalized: str) -> int:
         """Cafes in the fuzzy name group of ``normalized`` (its own count if unindexed)."""
-        return self.chain_sizes.get(normalized, self.name_counts[normalized])
+        group = self.groups.get(normalized)
+        return self.name_counts[normalized] if group is None else len(self.members[group])
+
+    def branches_of(self, cafe_id: int) -> list[int]:
+        """Other cafes in the same fuzzy name group as ``cafe_id``."""
+        group = self.groups[self.names[cafe_id]]
+        return [i for i in self.members[group] if i != cafe_id]
 
 
-def _chain_sizes(counts: Counter[str]) -> dict[str, int]:
-    """Cafes per fuzzy name group: names whose space-free forms score at least
-    ``CHAIN_NAME_SCORE`` (``fuzz.ratio``) are linked, transitively, so "KUNG FU TEA" and
-    "KUNGFU TEA", or "MOGE TEE", "MOGE TEA" and "MOGEE TEA", are one chain.
+_TRAILING_DIGITS = re.compile(r"\d+$")
+
+
+def _chain_key(normalized: str) -> str:
+    """Space-free name without a trailing branch number ("frisson espresso 44")."""
+    compact = normalized.replace(" ", "")
+    return _TRAILING_DIGITS.sub("", compact) or compact
+
+
+def _chain_groups(names: Iterable[str]) -> dict[str, int]:
+    """Fuzzy name group id per normalised name: names whose ``_chain_key`` forms score at
+    least ``CHAIN_NAME_SCORE`` (``fuzz.ratio``) are linked, transitively, so "KUNG FU TEA"
+    and "KUNGFU TEA", "MOGE TEE"/"MOGE TEA"/"MOGEE TEA", or "FRISSON ESPRESSO" and
+    "FRISSON ESPRESSO 44" are one group.
     """
-    names = sorted(counts)
-    compact = [n.replace(" ", "") for n in names]
-    parent = list(range(len(names)))
+    ordered = sorted(set(names))
+    keys = [_chain_key(n) for n in ordered]
+    parent = list(range(len(ordered)))
 
     def find(i: int) -> int:
         while parent[i] != i:
@@ -135,17 +159,14 @@ def _chain_sizes(counts: Counter[str]) -> dict[str, int]:
             i = parent[i]
         return i
 
-    for i, query in enumerate(compact):
+    for i, query in enumerate(keys):
         for _match, _score, j in process.extract(
-            query, compact, scorer=fuzz.ratio, score_cutoff=CHAIN_NAME_SCORE, limit=None
+            query, keys, scorer=fuzz.ratio, score_cutoff=CHAIN_NAME_SCORE, limit=None
         ):
             ri, rj = find(i), find(j)
             if ri != rj:
                 parent[max(ri, rj)] = min(ri, rj)
-    sizes: Counter[int] = Counter()
-    for i, name in enumerate(names):
-        sizes[find(i)] += counts[name]
-    return {name: sizes[find(i)] for i, name in enumerate(names)}
+    return {name: find(i) for i, name in enumerate(ordered)}
 
 
 def _borough_of(cafe: ExistingCafe) -> str | None:
@@ -230,6 +251,20 @@ def _same_address(hint_key: str, cafe_key: str | None) -> bool:
     return cafe_key == hint_key or _HOUSE_SUFFIX.sub(r"\1 ", cafe_key) == hint_key
 
 
+def _other_branch(
+    index: MentionIndex, cafe_id: int, branches: Sequence[_Candidate], area: Neighborhood
+) -> bool:
+    """Another branch (a strong name match, or the same fuzzy name group) may be the one
+    meant: it is in the neighbourhood's borough, or its borough is unknown, or the
+    neighbourhood's name exists in several boroughs (Chinatown, Little Italy).
+    """
+    others = {b.cafe.id for b in branches} | set(index.branches_of(cafe_id))
+    others.discard(cafe_id)
+    if area.name in MULTI_BOROUGH_NAMES:
+        return bool(others)
+    return any(index.boroughs[i] in (None, area.borough) for i in others)
+
+
 def _address_differs(hint_key: str | None, cafe: ExistingCafe) -> bool:
     """Both the hint and the cafe have a street key, and they differ."""
     cafe_key = street_key(cafe.address)
@@ -298,9 +333,17 @@ def match_mention(
     hint_boroughs = {area_borough(a) for a in areas}
     local_hits = [c for c in address_hits if index.boroughs[c.cafe.id] in hint_boroughs]
 
+    generic = is_generic_name(mention.cafe_name)
+    exact_local_hits = [c for c in local_hits if index.names[c.cafe.id] == name]
     chosen: _Candidate | None = None
     if area is None:
         rule = RULE_NO_HINT
+    elif generic:
+        # "Coffee" names no cafe; only the same bare name at the given address counts.
+        if len(exact_local_hits) == 1:
+            rule, chosen = RULE_ADDRESS, exact_local_hits[0]
+        else:
+            rule = RULE_GENERIC_NAME
     elif len(local_hits) == 1:
         rule, chosen = RULE_ADDRESS, local_hits[0]
     elif address_hits and not local_hits:
@@ -319,16 +362,13 @@ def match_mention(
         rule = RULE_ADDRESS_CONFLICT
     elif index.boroughs[strong[0].cafe.id] not in (None, area_borough(area)):
         rule = RULE_BOROUGH_MISMATCH
-    elif any(
-        b.cafe.id != strong[0].cafe.id and index.boroughs[b.cafe.id] == area_borough(area)
-        for b in branches
-    ):
+    elif _other_branch(index, strong[0].cafe.id, branches, area):
         rule = RULE_OTHER_BRANCH
     else:
         rule, chosen = RULE_NAME_IN_NEIGHBORHOOD, strong[0]
 
     needs_review = chosen is None
-    if chosen is None and best is not None:
+    if chosen is None and best is not None and not generic:
         runner_up = candidates[1].name_score if len(candidates) > 1 else None
         clear = runner_up is None or best.name_score - runner_up >= SUGGEST_MARGIN
         if (
