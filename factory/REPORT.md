@@ -1,56 +1,46 @@
 # Factory report: NYC Cafe Finder
 
-Dated 2026-11-29. First report; it covers everything since the factory was
-installed (pull requests #1 to #26). Numbers were read live from Supabase today.
+Dated 2026-11-29 (second report of the day). Covers everything merged since the
+first report (PR #27): 18 tasks, PRs #23, #25 and #28 to #43, ending with task 53.
+Numbers were read live from Supabase at 09:30 UTC.
 
 ## 1. Where the product stands
 
-**There is no user-facing app yet.** Nobody can search for a cafe today. The
-front end (opportunity 8) is accepted but has no tasks planned. What exists is
-the data pipeline behind it and the data it has loaded.
-
-What the data holds today:
+**There is still no user-facing app.** Nobody can search for a cafe yet. The
+front end (opportunity 8) is accepted but not planned. What changed since the
+first report is the qualitative side: the factory now collects Reddit threads
+and TikTok posts, pulls out what they say about each cafe, and has measured
+that this is accurate enough to scale up (task 53 said **Go**).
 
 | What | Count |
 | --- | --- |
-| Cafes | 4,648 (2,209 from NYC health inspections, 2,439 new from Overture open map data) |
-| By borough | Manhattan 2,117, Brooklyn 1,282, Queens 863, Bronx 255, Staten Island 126, unknown 5 |
-| Cafes with a website | 2,921 |
-| Cafes with opening hours | 0 |
-| Cafes flagged laptop friendly | 272 (from before the factory) |
-| Source records (`cafe_sources`) | 10,316: 2,209 inspection, 8,107 Overture (3,494 of those linked to a cafe) |
-| Possible matches waiting for review | 4,868, all `pending` (1,339 of them have a suggested cafe) |
-| Creator videos and posts (`documents`) | 14, all legacy TikTok |
-| Cafe mentions | 23, covering 7 cafes |
-| Tracked creators | 20 |
+| Cafes | 4,648 (unchanged; 2,921 with a website, 0 with opening hours) |
+| Documents (posts and threads) | 118: 108 TikTok, 10 Reddit (was 14, all TikTok); 0 unprocessed |
+| Active cafe mentions | 149 (94 from Reddit, 55 from TikTok) |
+| - with at least one attribute | 77 (53 Reddit, 24 TikTok) |
+| - venue-only (names a cafe, no claim yet) | 72 (41 Reddit, 31 TikTok) |
+| - linked to a cafe | 50 (21 auto-matched, 29 suggested and waiting for review) |
+| - flagged for review | 128 |
+| Cafes with at least one active mention | 40 (was 7) |
+| Superseded mentions (kept, not deleted) | 34: the 23 legacy rows plus 11 replaced in task 53 |
+| Possible cafe duplicates waiting for review | 4,868 (unchanged) |
 
-In short: coverage roughly doubled (2,209 to 4,648 cafes), but the qualitative
-side (what people say about wifi, outlets, noise and so on) has not grown yet.
-The tools for it are half built and two of them are blocked (see below).
+A "mention" is one post saying something about one cafe, such as "wifi good",
+with the exact quote kept as evidence. "Superseded" means a newer extraction
+replaced it; the old row is kept for history.
 
-The pipeline runs in GitHub Actions: a daily scheduled job and a manual
-"run a step" button, using the one Supabase secret the owner added (task 6).
+Measured quality (task 53, sample of 60 attributes and every linked mention):
+attributes 59/60 = 98.3% correct (an independent reviewer put it at 55 to 59 of
+60), automatic cafe links 21/21 = 100%, suggested links 27/29 = 93.1%, and
+recall (share of real claims captured) 50/65 = 76.9%. The gate was 90% and 95%.
 
 ## 2. Needs the owner
 
-Blocked at the two-attempt limit (reply on the task, or tell the orchestrator):
+**No task is blocked.** Tasks 32 and 33, blocked in the first report, were
+continued on your "go for it" and merged (PRs #23, #25).
 
-- **Task 32, document converters** (turn Reddit, TikTok, Instagram, blog and
-  review pages into `documents` rows, with usernames scrubbed). Three privacy
-  review rounds; three narrow leaks remain, fixes known. Reply **"continue"**
-  for one more targeted round plus a shared privacy test set, or **"pause"** to
-  review branch `factory/task-32-document-converters` (PR #23) yourself.
-- **Task 33, mention load-prep** (match what a post says to the right cafe).
-  Last review found two wrong-branch auto-matches (an address hint that
-  contradicts the chosen cafe is ignored; street names like "Flatbush Ave"
-  resolve to a neighbourhood), about 0.4% wrong in a 2,167-cafe sweep. Reply
-  **"continue"** for one more fix round, or **"pause"** to review branch
-  `factory/task-33-mention-load-prep` (PR #25) yourself.
-
-These two hold up tasks 34 to 38 (the pilot harvest and everything after it).
-
-Draft tasks waiting for approval (small clean-ups from earlier reviews; reply
-"approve" with the ids, or run `/factory-approve`):
+Draft tasks waiting for approval (reply "approve" with the ids, or run
+`/factory-approve`):
 
 - 7 Decide whether `pipeline` is an installed package
 - 8 Add version bounds to dev tools
@@ -61,168 +51,161 @@ Draft tasks waiting for approval (small clean-ups from earlier reviews; reply
 - 18 Clearer CLI and step-summary messages
 - 19 Discover pipeline steps automatically
 - 22 Validate StepResult fields at runtime
+- 48 TikTok transcripts from subtitle and text-to-speech fields (new since the last report)
 
-Also open: opportunities 11 (shared secret redaction), 12 (pipeline run log
-and health trend) and 15 (labelled match set and measured thresholds) are
-`proposed` and not yet evaluated. PR #26 (installs this reporter) is merged.
+Proposed opportunities not yet evaluated (run `/factory-evaluate`, or say which
+to drop):
+
+- 11 Shared secret redaction for all pipeline output
+- 12 Pipeline run log and health trend
+- 15 Labelled match set and measured matcher thresholds
+- 16 Reject generic cafe names ("Coffee") at extraction; fill missing coordinates (new)
+- 17 Held-out test set for the privacy scrubber (new; task 45 took 7 review rounds)
+- 18 Keep raw TikTok captions privately so scrubbing can be re-checked (new)
+- 19 Separate "weak evidence" from "match doubt" in the review flag (new; bare
+  TikTok pin lines would otherwise fill the review queue)
 
 ## 3. Recent changes (newest first)
 
-### Live coverage load: 2,209 to 4,648 cafes (task 27, no PR)
+### The No-go to Go story (tasks 36, 52, 51, 55, 57, 53)
 
-- **What changed.** The `overture_refresh` step (task 28) was run twice from
-  GitHub Actions against the live database. No code change.
-- **Why.** Opportunity 13: list every NYC cafe from open place data, not only
-  the ones with health inspections. A first attempt from inside an agent session
-  was blocked: an agent cannot move thousands of records through its context
-  (5 Firecrawl credits used, nothing written). The Actions path replaced it.
-- **How it was tested.** Before/after snapshots; 0 source records left unlinked
-  without a review; a hand audit of 25 rows found 25 correct; all 2,209
-  inspection cafes untouched.
-- **Effect on data.** +2,439 cafes, +8,107 Overture source records (3,494
-  linked), +4,868 pending match reviews. The second run added 0 cafes but 54
-  reviews for closed places (fix planned as task 43).
-- **Known gaps.** Task 43 (second run should add nothing); no opening hours.
+The pilot (task 34) and the legacy re-run (task 35) loaded the first real data.
+**Task 36** ([PR #35](https://github.com/dpatl/NYC-Cafe-Finder/pull/35)) then
+hand-checked a random sample and said **No-go**: attributes 45/60 = 75.0%
+correct (Reddit 29/30, TikTok only 16/30), below the 90% gate. Auto-links were
+19/19. The cause: TikTok headline hooks ("cafes in nyc where you can work") were
+stored as a claim about every cafe in the post. One review round corrected two
+judgements; the No-go stood. No rows were changed. Four fixes followed:
 
-### Repeatable Overture refresh step (task 28, [PR #24](https://github.com/dpatl/NYC-Cafe-Finder/pull/24))
+- **Task 52, vocabulary v2 and extraction guide** ([PR #38](https://github.com/dpatl/NYC-Cafe-Finder/pull/38)).
+  New values (outlets "some", wifi "weekdays only", booths), old files still
+  valid, and `docs/extraction_guide.md` telling the extracting agent how to treat
+  hooks, hedged claims, whole-list claims and street hints. 93 tests. One review
+  round caught guide wording that contradicted the whole-list rule.
+- **Task 51, validator rules** ([PR #39](https://github.com/dpatl/NYC-Cafe-Finder/pull/39)).
+  A quote shared by several cafes is rejected unless it names the cafe or is a
+  true list claim ("all of these"); a quote must sit nearest its own cafe's name.
+  36 tests. Review re-ran it on the live pilot: it rejected all 30 sampled hooks.
+  Accepted trade-off: one Reddit list claim (2 attributes) is also rejected.
+- **Task 55, venue-only mentions** ([PR #40](https://github.com/dpatl/NYC-Cafe-Finder/pull/40)).
+  A cafe named in a post but with nothing quotable is kept with no attributes,
+  so dropping a hook does not lose the cafe. 27 tests; one review round.
+- **Task 57, harden venue-only rows** ([PR #42](https://github.com/dpatl/NYC-Cafe-Finder/pull/42)).
+  The venue line must name the cafe as written (so "my kettle broke" is not
+  Kettle Coffee); weak or negated lines go to review. 24 tests. Two rounds: the
+  first rule dropped real lines such as "Partners coffee".
 
-- **What changed.** A pipeline step that reads the free public Overture places
-  release (pinned 2026-11-18.0) with DuckDB, runs it through the normalizer,
-  matcher and load plan, and writes it with the Supabase client.
-- **Why.** Opportunity 13: a free, keyless, repeatable way to refresh coverage.
-- **How it was tested.** 34 new tests using a small parquet file in both
-  Overture formats and a fake database that enforces the real unique keys and
-  foreign keys; running twice must add nothing. A live read of the real release
-  found 11,291 places in the NYC box, 8,674 inside the five boroughs. Three
-  review rounds: the first two caught that a re-run could clear or move an
-  existing cafe link, and that one failed batch could lose match candidates for
-  good. The final review replayed 346 real records with a failure at every
-  write stage: no duplicates, no lost links. 889 tests passed.
-- **Effect on data.** None by itself (see the load above).
-- **Known gaps.** Task 43: failed website fills are not retried, a long review
-  outage loses candidates, closed places take two runs to settle.
+**Task 53, re-extract and re-measure** ([PR #43](https://github.com/dpatl/NYC-Cafe-Finder/pull/43))
+re-extracted 11 documents (7 TikTok list posts, 4 Reddit threads) under the
+guide: 106 valid mentions, 72 of them venue-only, 0 invalid. It superseded the 11
+replaced rows (none deleted) and re-ran task 36's method on a new sample:
+**Go**, as in section 1. An independent reviewer agreed. Caveats from the
+review: most of the gain came from removing hooks, the 72 venue-only rows are
+not measured, and the sample is small. Re-measure after the first scaled run.
 
-### Harden load-prep before the first live load (task 41, [PR #22](https://github.com/dpatl/NYC-Cafe-Finder/pull/22))
+### Privacy and document safety (tasks 32, 45, 47, 49, 50, 56)
 
-- **What changed.** Safer SQL text for names with backslashes or broken
-  characters, closed unmatched places skipped, bars linked only when they have a
-  coffee role, bad records skipped and counted.
-- **Why.** Follow-ups from the task 26 review, needed before writing live data.
-- **How it was tested.** 32 tests; the review round-tripped 20 hostile values
-  under both Postgres string settings and in live read-only selects. One round.
-- **Effect on data.** None.
+- **Task 32, document converters** ([PR #23](https://github.com/dpatl/NYC-Cafe-Finder/pull/23)).
+  Turns Reddit, TikTok, Instagram, blog and review pages into `documents` rows
+  with usernames and personal names scrubbed. Third attempt; three more privacy
+  rounds (profile links, one-word names like "Will", names with emoji), then
+  approved with a golden privacy test set. 1,073 tests in the suite.
+- **Task 45, username variants and hashed review ids** ([PR #32](https://github.com/dpatl/NYC-Cafe-Finder/pull/32)).
+  Catches more ways people are tagged ("@ name", accounts named without @) and
+  hashes Google review ids. Seven review rounds: each attempt to guess "person
+  or cafe" from a tagged name either leaked a person or erased a cafe name. Final
+  rule: people are always scrubbed; known cafe names are protected only with the
+  cafe list. Probes show nothing scrubbed before is now kept. Led to opportunity 17.
+- **Task 49, TikTok tag positions** ([PR #37](https://github.com/dpatl/NYC-Cafe-Finder/pull/37))
+  and **task 56** ([PR #41](https://github.com/dpatl/NYC-Cafe-Finder/pull/41)).
+  TikTok gives tag positions in an unusual unit, so names were cut in the wrong
+  place. Both readings are now tried, misaligned tags found by nearby text.
+  Task 56 took three rounds (over-scrubbing cafe words; surnames ending in emoji
+  leaking). Live: docs 84 and 111 cleaned, docs 36, 39, 77, 83 re-rendered with
+  no leftovers; one held-back post loaded. 8 Firecrawl credits. Follow-up: task 58.
+- **Task 47, Reddit replies** ([PR #34](https://github.com/dpatl/NYC-Cafe-Finder/pull/34)).
+  Keeps nested comment replies. Two rounds caught that an empty fetch would have
+  wiped a stored thread; empty fetches are now refused.
+- **Task 50, never downgrade a document** ([PR #36](https://github.com/dpatl/NYC-Cafe-Finder/pull/36)).
+  A re-fetch with less text (no transcript, fewer comments) no longer overwrites
+  the stored copy. 15 tests; review ran a 20-case truth table. One round.
+  Follow-up: task 54 (allow deliberate downgrades).
 
-### Offline load-prep tool (task 26, [PR #21](https://github.com/dpatl/NYC-Cafe-Finder/pull/21))
+### Pilot data loads (tasks 34, 35, 42)
 
-- **What changed.** Turns place candidates plus existing cafes into a load plan
-  (new cafe, link, or review) and into numbered, re-runnable SQL files.
-- **Why.** Opportunity 13: one shared, tested path for every coverage load.
-- **How it was tested.** 49 tests (decisions, escaping, batching, same output
-  every time). Review confirmed hostile names are safe, re-planning after a
-  load does nothing, and inspection names and phones are never overwritten.
-  One round. A live rollback probe could not run (tool timeout; nothing
-  written).
-- **Effect on data.** None.
+- **Task 34, pilot harvest** ([PR #30](https://github.com/dpatl/NYC-Cafe-Finder/pull/30)).
+  Why: opportunity 14, first real qualitative data. Loaded 10 Reddit threads
+  and 87 TikTok posts from the 10 tracked creators: 73 mentions, 34% linked to a
+  cafe. 13 posts held back (7 for username leaks). 27 credits. Live checks: 0
+  unprocessed documents, 0 unscrubbed handles. Review found one account named
+  without "@" in doc 18; fixed before merge.
+- **Task 35, legacy re-process** ([PR #33](https://github.com/dpatl/NYC-Cafe-Finder/pull/33)).
+  Re-fetched and re-extracted the 14 original TikTok documents (25 new
+  mentions), superseded the 23 legacy mentions with their old cafe links kept as
+  suggestions, and reloaded 6 held-back and 12 venue-tag posts. 20 credits. Documents 117,
+  mentions 119 after it. One round.
+- **Task 42, content fingerprints** ([PR #28](https://github.com/dpatl/NYC-Cafe-Finder/pull/28)).
+  Filled the fingerprint on the 14 old documents so unchanged posts are not
+  re-processed; other columns verified unchanged. 19 tests. One round.
 
-### Cafe matcher (task 25, [PR #14](https://github.com/dpatl/NYC-Cafe-Finder/pull/14))
+### Matching and coverage (tasks 33, 43, 46)
 
-- **What changed.** Decides whether a place is an existing cafe (accept), maybe
-  one (review), or new, from name similarity, distance, phone and address.
-- **Why.** Opportunity 13: avoid duplicates when two sources list one cafe.
-- **How it was tested.** 47 tests. Took both attempts and three reviews. They
-  caught different businesses auto-matching because one name contains the
-  other (Joe & The Juice vs JOE COFFEE; Le Pain Quotidien vs LE CAFE COFFEE),
-  including in shared buildings like 1 Penn Plaza. Final check on 307 real
-  cafes plus 60 tricky variants: 0 wrong matches, 307 of 307 found themselves,
-  7.5% sent to review.
-- **Effect on data.** None by itself.
-- **Known gaps.** Thresholds are hand-set; opportunity 15 would measure them.
+- **Task 33, mention load-prep** ([PR #25](https://github.com/dpatl/NYC-Cafe-Finder/pull/25)).
+  Matches what a post says to the right cafe by name and neighbourhood. Third
+  attempt; three more rounds caught a same-address cafe in another borough,
+  generic names like "Coffee" auto-matching, and unknown-borough branches.
+  Approved at 0 wrong auto-matches on 13,000 real-name probes. Follow-up: task 44.
+- **Task 43, Overture refresh converges** ([PR #29](https://github.com/dpatl/NYC-Cafe-Finder/pull/29)).
+  A second run after any partial failure now adds nothing and heals failed
+  fills. 33 tests with a failure injected at every write stage. Two rounds: the
+  first caught closed places matched to the wrong cafe, so run 2 added rows.
+- **Task 46, refresh stats** ([PR #31](https://github.com/dpatl/NYC-Cafe-Finder/pull/31)).
+  Counts twin reviews and relinks in the step's output. 4 tests; one round.
 
-### Overture normalizer and NYC filters (tasks 23 and 39, [PR #11](https://github.com/dpatl/NYC-Cafe-Finder/pull/11), [PR #16](https://github.com/dpatl/NYC-Cafe-Finder/pull/16))
-
-- **What changed.** Converts Overture places into one candidate format, keeps
-  only the five boroughs (by ZIP), and decides what counts as a cafe. Task 39
-  kept Overture's category tree separate from its alternate categories and
-  cleaned phone labels like "Fax".
-- **Why.** Opportunity 13. Task 39 was a follow-up from the task 23 review.
-- **How it was tested.** 62 tests (task 23) and 48 (task 39). The task 23
-  review caught that bakery-cafes could never be linked; fixed in round two.
-  Task 39 passed in one round.
-- **Effect on data.** None.
-
-### Migrations for the data tables (tasks 24 and 30, [PR #12](https://github.com/dpatl/NYC-Cafe-Finder/pull/12), [PR #15](https://github.com/dpatl/NYC-Cafe-Finder/pull/15))
-
-- **What changed.** Committed the existing table definitions, added
-  `cafe_sources` (which source lists which cafe), `cafe_match_reviews` (the
-  review queue) and cafe website and hours columns (task 24). Task 30 added
-  fields to `documents` and `cafe_mentions` for versioning and matching.
-- **Why.** Opportunities 13 and 14: somewhere to record sources and matches.
-- **How it was tested.** 107 and 44 tests; reviews checked the live schema
-  matches the committed SQL exactly. One round each.
-- **Effect on data.** 2,209 inspection source records created by task 24.
-- **Known gaps.** Task 42: backfill a content fingerprint on the 14 old documents.
-
-### Attribute vocabulary and mention validator (task 31, [PR #13](https://github.com/dpatl/NYC-Cafe-Finder/pull/13))
-
-- **What changed.** A fixed list of cafe attributes (wifi, outlets, noise,
-  open late and so on) and a checker that rejects any extracted claim whose
-  quoted evidence is not really in the source text. Adds a Firecrawl credit
-  budget to the config.
-- **Why.** Opportunity 14: keep extracted claims honest and comparable.
-- **How it was tested.** 111 tests. Four reviews over both attempts caught
-  evidence matched on word fragments or negated words ("no wifi"), loose time
-  formats and a crash on odd input. Final review fuzzed 340,000 inputs with 0
-  crashes.
-- **Effect on data.** None.
-
-### Pipeline foundations (tasks 1 to 5, 12, 13, 17, 20, 21, 40; PRs #1 to #10, #17 to #20)
-
-Factory install and tracing (#1, #2, #9); the Python project and its checks
-(#3); Supabase settings, client and a healthcheck (#4, #5); the step runner
-`python -m pipeline`, which always prints one JSON line and never prints the
-key (#6, #8, #17); tooling fixes (#7, #18); CI checks on every pull request
-(#10, one review round caught an ignored setting); the scheduled Actions job
-(#19) with the secret limited to the one step that needs it (#20). All reviews
-passed; no product data changed.
+None of these three changed product rows.
 
 ## 4. Up next
 
-Approved tasks whose dependencies are done:
+In progress now: **task 58** (keep the right TikTok tag reading so one surname
+case is scrubbed) and **task 59** (re-extract docs 4-14, 19 and 57 under the
+guide, with a new extractor version so v2 rows can be told apart; adds a policy
+for hotels, libraries and bars).
 
-- **Task 43, Overture refresh converges after partial failure.** Makes a
-  second run add nothing and lets failed fills and reviews heal. Tested by a
-  failure injected at every write stage, then compared to a clean run.
-- **Task 42, backfill content fingerprints on the 14 old documents.** Stops
-  the first re-harvest from re-processing unchanged videos. Tested by checking
-  every row's fingerprint and that no other column changed.
-- **Task 29, OpenStreetMap as a second source.** Adds cafes and tags such as
-  wifi, outdoor seating, hours and website (OSM is the likely first source of
-  opening hours). Runs from Actions only. Tested offline with sample elements,
-  rate-limit retries, and a second run that creates nothing.
+Approved, dependencies done:
 
-Waiting on tasks 32 and 33: 34 (pilot harvest of 10 Reddit threads and 10
-TikTok creators), 35 (re-process old TikTok data), 36 (quality spot-check),
-37 (scale-up harvest), 38 (selective map reviews).
+- **Task 37, scale-up harvest.** Unblocked by the Go. 30 more Reddit threads,
+  the creators' Instagram reels and blog listicles, cap 300 credits. Tested by:
+  Reddit +20, Instagram +10, blogs +10 documents, no duplicates, 0 vocabulary or
+  evidence violations, 0 author names, a second run changes nothing.
+- **Task 44, matching regression in CI.** Removes each cafe in turn and checks
+  a mention of it never auto-matches a sibling branch. Tested by 0 wrong
+  auto-matches in the sweep (or each one listed and approved by you).
+- **Task 54, deliberate document downgrades.** Lets a listed url be replaced
+  with less text (deleted comments, wrong transcript). Tested by a unit test and
+  the guard truth table run on a real Postgres in CI.
+- **Task 29, OpenStreetMap source.** Likely first source of opening hours (0
+  today). Runs from Actions. Tested offline: fixtures, rate-limit retry, a
+  second run creates nothing.
 
-Not planned yet: the front end (opportunity 8) and the review queue
-(opportunity 9) for the 4,868 pending matches.
+Then **task 38** (Google reviews for cafes with 2+ laptop-friendly mentions,
+cap 25 cafes) after task 37. Still not planned: the front end (opportunity 8)
+and the review queue (opportunity 9) for 128 mentions and 4,868 matches.
 
 ## 5. Cost and effort
 
 Hypothetical list-price API cost, not a bill: the factory runs on a
 subscription, prompt-cache discounts are ignored (so it reads high), and the
-orchestrator's own tokens are not captured. Figures from `factory_run_facts`.
+orchestrator's own tokens are not captured. From `factory_run_facts`.
 
 | Run (date) | Wall time | Subagent tokens | Hypothetical cost |
 | --- | --- | --- | --- |
-| /factory-evaluate (11-28) | 1 min | 795,449 | $8.91 |
-| /factory-plan 1 (11-28) | 5 min | 188,226 | $2.11 |
-| /factory-run, tasks 1, 2, 12 (11-28) | 16 min | 923,375 | $5.17 |
-| /factory-run, tasks 3, 13, 17 (11-28) | 17 min | 1,041,891 | $5.83 |
-| /factory-plan 13 and 14 (11-29) | 14 min | 400,360 | $2.24 |
-| /factory-run, continuous (11-29) | 132 min | 9,685,219 | $54.24 |
-| **Total** | **3 h 5 min** | **13,034,520** | **$78.50** |
+| Earlier runs (first report) | 3 h 5 min | 13,034,520 | $78.50 |
+| /factory-report 1 (11-29) | 8 min | 150,543 | $0.84 |
+| /factory-run, continuous (11-29, still open) | 6 h 7 min so far | 9,874,499 | $55.30 |
+| **Total** | **9 h 20 min** | **23,059,562** | **$134.64** |
 
-The long run covered 16 tasks and the live load; it accounts for 74% of the
-tokens. Firecrawl: 5 credits used so far. Some spans (orchestrator checks and
-merges) report no usage, so tokens are a floor.
+The open run by task (largest first): task 45 $6.83 (24 spans), 32 $4.56,
+33 $4.20, 34 $4.09, 56 $3.75, 43 $3.49, 53 $3.25, 51 $3.23; the other ten
+tasks $1.86 to $2.98 each. Firecrawl credits in this run: 55 of 300 (task 34:
+27, 35: 20, 49: 5, 56: 3). 52 of its 133 spans report no usage (orchestrator
+checks and merges), so tokens are a floor.
