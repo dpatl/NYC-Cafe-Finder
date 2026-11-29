@@ -225,6 +225,42 @@ Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
 body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
 `text_extra`, so a different scrub needs a re-fetch.
 
+### Mention matcher hardening (task 44)
+
+`pipeline/matching/mention_match.py` (module docstring is the full rule list):
+
+- Names compare in a matcher form: `normalize_name` (now maps number words one to
+  twelve to digits: "Five Flies" = "5 Flies", "Cafe One" = "Cafe 1") minus trailing
+  `NAME_SUFFIXES` ("roasters"). A strict token subset ("Prince Tea House" vs "PRINCE
+  COFFEE HOUSE") scores below 92 and is never auto-matched or suggested; its uncapped
+  score still makes a name-only match ambiguous (keeps the twin count at 6).
+- One-word `DESCRIPTIVE_WORDS` names ("Roast", "Corner Cafe") auto-match only by
+  address (`review_descriptive_name`). `review_other_branch` has `cafe_id` None.
+- Street hints (`normalize.street_name`, no house number) from `address_hint`,
+  `location_hint` or a name parenthesis: `street_match` auto-matches the one exact
+  non-chain name on that street. A numbered street is a cross street: Manhattan
+  candidates rank by `_grid_street` distance (linear fit, within about a street)
+  and the nearest same-name branch is suggested when the next is 5+ streets farther;
+  outside-area branches are listed. Parentheses naming an area are the location hint.
+- Rounds 2 and 3: `normalize.numbers_differ` (both names carry digit tokens and
+  they differ; a number against none is left to the subset rule) caps mention
+  scores below 85 and `cafe_match` name scores below `ACCEPT_NAME_SCORE`, so "Twelve
+  Chairs" never takes "Two Chairs" while "Brooklyn Standard" still address-matches
+  "Brooklyn Standard 2". A street hit must be inside the hinted area, and with a
+  neighbourhood hint another strong same-name cafe there off the street refuses
+  `street_match`; outside-area branches are listed, never suggested. A bare street
+  that contradicts the chosen cafe's street is `review_street_conflict` only for two
+  numbered streets or two avenues/named streets; numbered vs avenue is a possible
+  cross street either way. `street_name` reads `ONE_WORD_STREETS` (Broadway, Bowery;
+  "W Broadway" keeps its direction), lettered avenues ("ave n") and a leading "on",
+  and returns None for intersections ("&" or "and").
+- `neighborhoods.py`: abbreviated aliases (Union Sq, Wall St, St Marks Pl, Arthur
+  Ave, Bedford L stop, Parkside, Morningside) and `STREET_BOROUGHS` (Coney Island
+  Ave is Brooklyn).
+- Regression: `tests/test_task44_matcher_hardening.py` leave-one-out sweep over
+  `tests/fixtures/cafes_snapshot_task44.json`; `leave_one_out_approved.json` stays
+  empty.
+
 ## 5. How to add a step
 
 1. Create `pipeline/steps/<name>.py` with

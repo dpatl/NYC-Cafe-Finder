@@ -20,6 +20,10 @@ An alias followed by a street type or a landmark word such as "bridge", "river",
 "bay" or "terminal" (``STREET_TYPES``) names a street or landmark, not an area:
 "Flatbush Ave", "Williamsburg Bridge" and "Jamaica Bay" resolve to nothing,
 "Bedford Ave, Bed-Stuy" to Bedford-Stuyvesant. There is no bare "Concourse" alias.
+A few streets (``STREET_BOROUGHS``) resolve to their borough when nothing else does:
+"Coney Island Ave" is Brooklyn, not the Coney Island neighbourhood. Abbreviations
+("Union Sq", "Wall St", "St Marks Pl", "Arthur Ave", "Bedford L stop", "Parkside",
+"Morningside") are plain aliases.
 There is deliberately no bare "Clinton" alias (Clinton St is on the Lower East Side).
 """
 
@@ -67,7 +71,7 @@ def _n(
 # fmt: off
 NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     # Manhattan
-    _n("Financial District", MANHATTAN, 40.7075, -74.0090, 800, "FiDi", "Wall Street"),
+    _n("Financial District", MANHATTAN, 40.7075, -74.0090, 800, "FiDi", "Wall Street", "Wall St"),
     _n("Battery Park City", MANHATTAN, 40.7115, -74.0160, 600),
     _n("Tribeca", MANHATTAN, 40.7163, -74.0086, 600),
     _n("Chinatown", MANHATTAN, 40.7158, -73.9970, 500),
@@ -76,7 +80,8 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("SoHo", MANHATTAN, 40.7233, -74.0030, 600),
     _n("Hudson Square", MANHATTAN, 40.7265, -74.0075, 400),
     _n("Lower East Side", MANHATTAN, 40.7150, -73.9843, 700, "LES"),
-    _n("East Village", MANHATTAN, 40.7265, -73.9815, 800),
+    _n("East Village", MANHATTAN, 40.7265, -73.9815, 800,
+       "St Marks Place", "St Marks Pl", "Saint Marks Place", "Saint Marks Pl"),
     _n("Alphabet City", MANHATTAN, 40.7250, -73.9790, 500),
     _n("NoHo", MANHATTAN, 40.7260, -73.9930, 350),
     _n("Greenwich Village", MANHATTAN, 40.7336, -73.9990, 600, "the Village"),
@@ -85,7 +90,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Chelsea", MANHATTAN, 40.7465, -74.0014, 900),
     _n("Flatiron", MANHATTAN, 40.7410, -73.9897, 500, "Flatiron District"),
     _n("NoMad", MANHATTAN, 40.7450, -73.9880, 400),
-    _n("Union Square", MANHATTAN, 40.7359, -73.9911, 350),
+    _n("Union Square", MANHATTAN, 40.7359, -73.9911, 350, "Union Sq"),
     _n("Gramercy", MANHATTAN, 40.7368, -73.9845, 500, "Gramercy Park"),
     _n("Kips Bay", MANHATTAN, 40.7420, -73.9780, 500),
     _n("Murray Hill", MANHATTAN, 40.7479, -73.9757, 600),
@@ -98,7 +103,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Hudson Yards", MANHATTAN, 40.7540, -74.0010, 500),
     _n("Upper West Side", MANHATTAN, 40.7870, -73.9754, 1500, "UWS"),
     _n("Upper East Side", MANHATTAN, 40.7736, -73.9566, 1500, "UES"),
-    _n("Morningside Heights", MANHATTAN, 40.8090, -73.9620, 700),
+    _n("Morningside Heights", MANHATTAN, 40.8090, -73.9620, 700, "Morningside"),
     _n("Harlem", MANHATTAN, 40.8116, -73.9465, 1300, "Central Harlem"),
     _n("East Harlem", MANHATTAN, 40.7957, -73.9389, 1000, "El Barrio", "Spanish Harlem"),
     _n("Hamilton Heights", MANHATTAN, 40.8250, -73.9490, 800),
@@ -107,7 +112,8 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Roosevelt Island", MANHATTAN, 40.7616, -73.9505, 800),
     # Brooklyn
     _n("Williamsburg", BROOKLYN, 40.7081, -73.9571, 1300,
-       "Billyburg", "Billburg", "Willyburg", "Wburg"),
+       "Billyburg", "Billburg", "Willyburg", "Wburg",
+       "Bedford stop", "Bedford L stop", "Bedford Ave stop", "Bedford Av stop"),
     _n("East Williamsburg", BROOKLYN, 40.7140, -73.9370, 800),
     _n("Greenpoint", BROOKLYN, 40.7304, -73.9515, 1000),
     _n("Bushwick", BROOKLYN, 40.6944, -73.9213, 1300),
@@ -126,7 +132,8 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Park Slope", BROOKLYN, 40.6720, -73.9770, 1200),
     _n("Prospect Heights", BROOKLYN, 40.6775, -73.9692, 600),
     _n("Crown Heights", BROOKLYN, 40.6694, -73.9422, 1500),
-    _n("Prospect Lefferts Gardens", BROOKLYN, 40.6590, -73.9530, 800, "PLG", "Lefferts"),
+    _n("Prospect Lefferts Gardens", BROOKLYN, 40.6590, -73.9530, 800,
+       "PLG", "Lefferts", "Parkside"),
     _n("Flatbush", BROOKLYN, 40.6415, -73.9594, 1500),
     _n("East Flatbush", BROOKLYN, 40.6480, -73.9300, 1300),
     _n("Ditmas Park", BROOKLYN, 40.6362, -73.9622, 700),
@@ -161,7 +168,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Port Morris", BRONX, 40.8010, -73.9100, 600),
     _n("Grand Concourse", BRONX, 40.8300, -73.9220, 1000),
     _n("Fordham", BRONX, 40.8615, -73.8904, 1000),
-    _n("Belmont", BRONX, 40.8550, -73.8880, 600, "Arthur Avenue"),
+    _n("Belmont", BRONX, 40.8550, -73.8880, 600, "Arthur Avenue", "Arthur Ave"),
     _n("Kingsbridge", BRONX, 40.8780, -73.9050, 900),
     _n("Riverdale", BRONX, 40.8900, -73.9120, 1500),
     _n("City Island", BRONX, 40.8468, -73.7867, 900),
@@ -188,6 +195,14 @@ BOROUGH_ALIASES: dict[str, tuple[str, ...]] = {
     QUEENS: ("Queens",),
     BRONX: ("Bronx", "The Bronx"),
     STATEN_ISLAND: ("Staten Island",),
+}
+
+# Streets that place a hint in one borough although an alias inside them names a
+# neighbourhood far away: Coney Island Avenue runs through Flatbush, Midwood and
+# Kensington, not Coney Island.
+STREET_BOROUGHS: dict[str, str] = {
+    "Coney Island Ave": BROOKLYN,
+    "Coney Island Avenue": BROOKLYN,
 }
 
 # A point inside ``NYC_BBOX``: ``borough_for`` only needs coordinates as a guard.
@@ -299,7 +314,20 @@ def _contained[T](text: str, table: list[tuple[tuple[str, ...], T]]) -> T | None
 
 
 _HOOD_TOKENS = _by_tokens(_HOOD_ALIASES)
+_STREET_TOKENS = _by_tokens(
+    _alias_table([(street, Borough(b)) for street, b in STREET_BOROUGHS.items()])
+)
 _BOROUGH_TOKENS = _by_tokens(_BOROUGH_ALIASES)
+
+
+def _street_borough(norm: str) -> Borough | None:
+    """The borough of a ``STREET_BOROUGHS`` street named in the normalised hint."""
+    tokens = norm.split()
+    for alias, area in _STREET_TOKENS:
+        k = len(alias)
+        if any(tuple(tokens[i : i + k]) == alias for i in range(len(tokens) - k + 1)):
+            return area
+    return None
 
 
 def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
@@ -314,6 +342,7 @@ def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
         or _exact(norm, _BOROUGH_ALIASES)
         or _contained(norm, _HOOD_TOKENS)
         or _contained(norm, _BOROUGH_TOKENS)
+        or _street_borough(norm)
     )
     if found is not None:
         return found

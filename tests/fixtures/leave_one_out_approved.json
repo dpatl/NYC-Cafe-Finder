@@ -1,0 +1,4 @@
+{
+ "description": "Leave-one-out wrong auto-matches (tests/test_task44_matcher_hardening.py) that the owner has approved as unavoidable. Each entry: removed (name, address), matched (name, address), reason, approved_by (the owner), approved_on (date). Empty until the owner approves an entry; an agent must not add one on its own.",
+ "approved": []
+}

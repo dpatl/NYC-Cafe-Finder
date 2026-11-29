@@ -54,6 +54,27 @@ STREET_ALIASES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("ave", "of", "americas"), ("6", "ave")),
 )
 _DIRECTIONS = frozenset({"e", "w", "n", "s"})
+# Cardinal number words a name may spell either way ("Five Flies", "5 Flies"). Ordinal
+# words stay as they are ("Ninth Street Espresso").
+NUMBER_WORDS: dict[str, str] = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+}
+# Street types a bare street hint ends in ("Coney Island Ave", "125th St"), canonical.
+_STREET_ENDINGS = frozenset({"st", "ave", "rd", "blvd", "pl", "dr", "ln", "pkwy", "ter"})
+# Streets named by one word, with no street type. A direction before one is part of the
+# name: West Broadway and East Broadway are other streets than Broadway.
+ONE_WORD_STREETS: frozenset[str] = frozenset({"broadway", "bowery"})
 
 
 def _fold(s: str) -> str:
@@ -90,11 +111,14 @@ def normalize_name(s: str) -> str:
 
     Casefolds, folds accents, turns ``&`` into ``and``, removes punctuation, drops stop
     tokens (``cafe``, ``caffe``, ``coffee``, ``coffee shop``, ``the``, ``inc``, ``llc``,
-    ``nyc``, ``co``) and collapses spaces; store numbers (``#49550``) and parenthesised
-    parts (``(Grand Central)``) are removed first. When only stop tokens remain, the casefolded
-    name (punctuation removed) is returned instead, so a real name is never empty.
+    ``nyc``, ``co``) and collapses spaces; cardinal number words up to twelve become
+    digits (``Five Flies`` is ``5 flies``, ``Cafe One`` is ``1``). Store numbers
+    (``#49550``) and parenthesised parts (``(Grand Central)``) are removed first. When
+    only stop tokens remain, the casefolded name (punctuation removed) is returned
+    instead, so a real name is never empty.
     """
     tokens = _tokens(_PARENTHESISED.sub(" ", _STORE_NUMBER.sub(" ", s)))
+    tokens = [NUMBER_WORDS.get(t, t) for t in tokens]
     kept = _drop_stop_words(tokens)
     if kept:
         return " ".join(kept)
@@ -160,3 +184,72 @@ def street_key(address: str | None) -> str | None:
     if lead is not None and lead < len(street) - 1 and street[lead] in {"st", "saint"}:
         street[lead] = "saint"
     return " ".join([parts.group(1), *street])
+
+
+def street_name(text: str | None) -> str | None:
+    """The canonical street a bare street hint names, without a house number.
+
+    ``"Coney Island Ave"`` and ``"1061 CONEY ISLAND AVENUE"`` both give
+    ``"coney island ave"``; ``"125th St"``, ``"W 125th Street"`` and a bare ordinal
+    (``"125th"``, as in "Plowshare (125th)") give ``"125 st"``. Direction words are
+    dropped, so the hint and an address on either side of Fifth Avenue compare equal.
+    One-word streets (``ONE_WORD_STREETS``: ``"Broadway"``, ``"Bowery"``) keep a
+    leading direction (``"w broadway"`` is West Broadway), and lettered avenues read as
+    ``"ave n"``. A leading ``on`` is skipped ("on Broadway"). An intersection
+    ("47th St & 8th Ave", "8th Ave and W 47th St") is None: it names no one street.
+    Only the part before the first comma or ``@`` is read. None when the text names
+    no street this way.
+    """
+    if text is None:
+        return None
+    first = _APOSTROPHES.sub("", _fold(re.split(r"[,@]", text, maxsplit=1)[0]))
+    if "&" in first:
+        return None  # an intersection ("47th St & 8th Ave") names no one street
+    raw = _NON_ALNUM.sub(" ", first).split()
+    if "and" in raw:
+        return None
+    if raw and raw[0] == "on":
+        raw = raw[1:]  # "on Broadway"
+    if raw and re.fullmatch(r"\d+(?:-\d+)?[a-z]?", raw[0]) and len(raw) > 1:
+        raw = raw[1:]  # a house number
+    if len(raw) == 1 and _ORDINAL.match(raw[0]):
+        raw = [raw[0], "st"]
+    street = _apply_aliases([_street_token(t) for t in raw])
+    if len(street) == 2 and street[0] == "ave" and re.fullmatch(r"[a-z]", street[1]):
+        return " ".join(street)  # a lettered avenue: Avenue N is not Avenue M
+    named = [t for t in street if t not in _DIRECTIONS]
+    if len(named) == 1 and named[0] in ONE_WORD_STREETS:
+        return " ".join(street)
+    street = named
+    if len(street) < 2 or street[-1] not in _STREET_ENDINGS:
+        return None
+    if street[0] in {"st", "saint"} and len(street) > 2:
+        street[0] = "saint"
+    return " ".join(street)
+
+
+def numbered_street(street: str | None) -> int | None:
+    """The number of a numbered street (``"125 st"`` -> 125), else None."""
+    if street is None:
+        return None
+    parts = street.split()
+    if len(parts) == 2 and parts[1] == "st" and parts[0].isdigit():
+        return int(parts[0])
+    return None
+
+
+def number_tokens(normalized: str) -> frozenset[str]:
+    """The all-digit tokens of a ``normalize_name`` result (``"12 chairs"`` -> {"12"})."""
+    return frozenset(t for t in normalized.split() if t.isdigit())
+
+
+def numbers_differ(a: str, b: str) -> bool:
+    """True when both ``normalize_name`` results carry numbers and they differ.
+
+    Number words are digits after ``normalize_name``, so "Twelve Chairs" and "2 Chairs"
+    differ here although their fuzzy scores are high; "Two Chairs" and "2 Chairs" do
+    not. A number against no number ("Brooklyn Standard 2" / "Brooklyn Standard") is
+    left to the subset rules. Callers cap such pairs below their accept thresholds.
+    """
+    x, y = number_tokens(a), number_tokens(b)
+    return bool(x) and bool(y) and x != y
