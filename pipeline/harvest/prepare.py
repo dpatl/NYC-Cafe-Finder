@@ -10,7 +10,9 @@ raw response for ``--kind``:
 
 - ``reddit``: a scrapecreators ``reddit/post-comments`` response,
   ``{"post": {...}, "comments": [...]}``. One document per file; posts on user
-  profiles (``r/u_<name>``) are skipped and counted as ``skipped_profile_posts``.
+  profiles (``r/u_<name>``) are skipped and counted as ``skipped_profile_posts``;
+  threads with nothing to store (``EmptyThreadError``: empty, a fetch that returned
+  no comments, or every comment deleted) as ``skipped_empty_threads``.
 - ``tiktok``: a scrapecreators ``tiktok/user-videos`` response
   (``{"aweme_list": [...]}``) or a ``tiktok/video`` response (``{"aweme_detail":
   {...}}``). Transcripts are optional, as a top-level ``"transcripts"`` object added
@@ -48,9 +50,12 @@ list; without it in reddit or blog text every word is judged on its shape alone.
 
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
 them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
-files there are removed first. When two inputs give the same url, the later file
-wins. One JSON summary line goes to stdout. Exit codes: 0 ok, 1 invalid input
-content, 2 usage error or missing input (nothing is written).
+files there are removed first. A row whose body is empty or whitespace only, of any
+kind, is never rendered (it would wipe the stored body): it is counted in
+``stats.json`` as ``skipped_empty_bodies``, and ``documents`` counts rendered rows.
+When two inputs give the same url, the later file wins. One JSON summary line goes
+to stdout. Exit codes: 0 ok, 1 invalid input content, 2 usage error or missing input
+(nothing is written).
 
 Legacy rows: ``documents`` rows loaded before task 32 may have a null
 ``content_hash``. ``null is distinct from <hash>`` is true, so the first load that
@@ -77,9 +82,9 @@ from pathlib import Path
 from pipeline.harvest.blog import from_blog
 from pipeline.harvest.document import DocumentRow
 from pipeline.harvest.instagram import from_instagram
-from pipeline.harvest.reddit import ProfilePostError, from_reddit
+from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit
 from pipeline.harvest.reviews import from_reviews
-from pipeline.harvest.sql import render_documents_sql
+from pipeline.harvest.sql import render_documents_sql, split_empty_bodies
 from pipeline.harvest.tiktok import from_tiktok, normalize_handle
 
 EXIT_OK = 0
@@ -263,6 +268,7 @@ class ReadResult:
     files: int
     duplicates: int
     skipped_profile_posts: int
+    skipped_empty_threads: int = 0
 
 
 def read_rows(
@@ -271,18 +277,22 @@ def read_rows(
     """Rows from every file (later files win on a repeated url); ``cafe_names`` are
     known cafe names that are never scrubbed as usernames.
 
-    Reddit posts on user profiles (``ProfilePostError``) are skipped and counted.
+    Reddit posts on user profiles (``ProfilePostError``) and empty threads
+    (``EmptyThreadError``) are skipped and counted.
     """
     convert = CONVERTERS[kind]
     files = sorted(p for p in raw_dir.iterdir() if p.suffix == ".json" and p.is_file())
     by_url: dict[str, DocumentRow] = {}
-    duplicates = skipped = 0
+    duplicates = skipped = empty = 0
     for path in files:
         page = _obj(_load_json(path), path.name)
         try:
             rows = convert(page, creators, cafe_names)
         except ProfilePostError:
             skipped += 1
+            continue
+        except EmptyThreadError:
+            empty += 1
             continue
         except (InputError, ValueError) as exc:
             raise InputError(f"{path.name}: {exc}") from exc
@@ -291,7 +301,7 @@ def read_rows(
                 duplicates += 1
                 del by_url[row.url]
             by_url[row.url] = row
-    return ReadResult(list(by_url.values()), len(files), duplicates, skipped)
+    return ReadResult(list(by_url.values()), len(files), duplicates, skipped, empty)
 
 
 def _fail(code: int, message: str) -> int:
@@ -325,7 +335,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         creators = read_creators(_load_json(args.creators) if args.creators else None)
         cafes = read_cafe_names(_load_json(args.cafes) if args.cafes else None)
         result = read_rows(args.kind, args.raw, creators, cafes)
-        rows = result.rows
+        rows, skipped_empty_bodies = split_empty_bodies(result.rows)
         statements = render_documents_sql(rows, batch_size=args.batch_size)
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))
@@ -334,8 +344,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "body_chars": sum(len(r.body) for r in rows),
         "documents": len(rows),
         "duplicate_urls": result.duplicates,
-        "empty_bodies": sum(1 for r in rows if not r.body),
         "raw_files": result.files,
+        "skipped_empty_bodies": skipped_empty_bodies,
+        "skipped_empty_threads": result.skipped_empty_threads,
         "skipped_profile_posts": result.skipped_profile_posts,
         "statements": len(statements),
         "with_creator": sum(1 for r in rows if r.creator_id is not None),

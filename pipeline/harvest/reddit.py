@@ -23,7 +23,10 @@ stoplisted ordinary words (an author called ``coffee``). Comment permalinks are
 always rebuilt as ``/r/<sub>/comments/<post id>/<slug>/<comment id>/`` with the slug
 made from the scrubbed title, never copied from the response. Posts on user profiles
 (``r/u_<name>``) raise ``ProfilePostError`` (a ``ValueError``): their url itself
-names the user.
+names the user. A response with nothing to store raises ``EmptyThreadError`` (a
+``ValueError``; see its docstring), so a failed fetch never overwrites a stored thread.
+A reply chain deeper than ``MAX_DEPTH`` raises ``ValueError``. A reply with no
+``parent_id`` takes its parent from where it is nested.
 """
 
 from __future__ import annotations
@@ -61,11 +64,21 @@ _THREAD = re.compile(r"/r/([A-Za-z0-9_]+)/comments/([A-Za-z0-9]+)/")
 _NOT_PEOPLE = frozenset({"[deleted]", "[removed]", "automoderator"})
 MAX_SLUG_CHARS = 50
 MIN_NAME_CHARS = 3  # reddit usernames are at least 3 characters
+MAX_DEPTH = 200  # deeper reply chains are refused (reddit itself stops near 10)
 _SEP = "\n\n"
 
 
 class ProfilePostError(ValueError):
     """The post lives on a user profile (``r/u_<name>``): its url names the user."""
+
+
+class EmptyThreadError(ValueError):
+    """The response carries nothing to store; loading it would wipe the stored thread.
+
+    Raised when the body would be empty, when the post reports comments but none came
+    back and there is no selftext (a failed or partial fetch), and when every comment
+    is deleted or removed and there is no selftext.
+    """
 
 
 class _Scrubber:
@@ -138,8 +151,15 @@ def _children(replies: object) -> list[object]:
     return []
 
 
-def _walk(comments: Sequence[object]) -> Iterator[Mapping[str, object]]:
-    """Comments depth-first, each before its replies; ``more`` stubs skipped."""
+def _walk(
+    comments: Sequence[object], parent: str = "", depth: int = 0
+) -> Iterator[tuple[Mapping[str, object], str]]:
+    """``(comment, id of the comment it is nested under)`` depth-first, each before its
+    replies (``""`` at the top level); ``more`` stubs skipped.
+
+    A comment nested more than ``MAX_DEPTH`` levels below the top raises
+    ``ValueError``: the whole file is refused rather than cut silently.
+    """
     for item in comments:
         if not isinstance(item, Mapping):
             continue
@@ -147,8 +167,10 @@ def _walk(comments: Sequence[object]) -> Iterator[Mapping[str, object]]:
         data = item.get("data") if kind is not None else item
         if kind not in (None, "t1") or not isinstance(data, Mapping):
             continue
-        yield data
-        yield from _walk(_children(data.get("replies")))
+        if depth > MAX_DEPTH:
+            raise ValueError(f"reddit comment tree nested deeper than {MAX_DEPTH} levels")
+        yield data, parent
+        yield from _walk(_children(data.get("replies")), _str(data.get("id")), depth + 1)
 
 
 def title_slug(title: str) -> str:
@@ -175,7 +197,7 @@ def _permalink(c: Mapping[str, object], base: str) -> str:
 
 def _authors(post: Mapping[str, object], comments: Sequence[object]) -> list[str]:
     names = [_str(post.get("author"))]
-    names.extend(_str(c.get("author")) for c in _walk(comments))
+    names.extend(_str(c.get("author")) for c, _ in _walk(comments))
     return [n for n in names if n]
 
 
@@ -186,7 +208,7 @@ def _bare_id(fullname: str) -> str:
 def _collect(comments: Sequence[object], scrub: _Scrubber, base: str) -> tuple[list[_Comment], int]:
     kept: list[_Comment] = []
     seen = 0
-    for c in _walk(comments):
+    for c, tree_parent in _walk(comments):
         seen += 1
         text = _str(c.get("body")).strip()
         link = _permalink(c, base)
@@ -196,7 +218,7 @@ def _collect(comments: Sequence[object], scrub: _Scrubber, base: str) -> tuple[l
             _Comment(
                 order=len(kept),
                 comment_id=_str(c.get("id")),
-                parent_id=_bare_id(_str(c.get("parent_id"))),
+                parent_id=_bare_id(_str(c.get("parent_id"))) or tree_parent,
                 permalink=link,
                 score=_int(c.get("score")),
                 text=scrub(text),
@@ -252,6 +274,13 @@ def from_reddit(
     kept_ids = frozenset(c.comment_id for c in chosen if c.comment_id)
     entries = [c.entry(kept_ids) for c in chosen]
     body = _SEP.join(part for part in (header, *entries) if part)
+    if not body.strip():
+        raise EmptyThreadError("reddit thread with an empty body; skipped")
+    if not selftext and not all_comments:
+        if seen:
+            raise EmptyThreadError("reddit thread whose comments are all gone; skipped")
+        if _int(post.get("num_comments")) > 0:
+            raise EmptyThreadError("reddit thread reports comments but none came back; skipped")
     raw_meta: dict[str, object] = {
         "platform": "reddit",
         "subreddit": sub,
