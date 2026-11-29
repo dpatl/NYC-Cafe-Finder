@@ -39,11 +39,13 @@ Policy (task 32, final privacy round):
 - Known cafe names (``keep_names``, e.g. from a ``cafes`` export) protect the
   "@ name" and account-name rules: a token where a known cafe name starts ("@
   bluestone lane") or ends ("devocion is a great account") is kept. They exempt a
-  tagged account only through ``is_kept_account`` (task 64): its whole full name or
-  whole normalised handle equals a cafe name of two or more words, or the payload
-  flags it as a business whose category is not a person category. Kept accounts are
-  passed to ``SocialScrubber`` as ``kept_accounts`` and survive whole everywhere;
-  every other tagged account, author and creator name is scrubbed as before.
+  tagged identifier only through ``kept_identifiers`` (task 64): a handle whose
+  normalised form, or a full name of two or more words, equals a cafe name of two or
+  more words keeps just that identifier; a payload business flag with a non-person
+  category keeps the whole account. Kept identifiers go to ``SocialScrubber`` as
+  ``kept_handles`` / ``kept_names``; a person's name always wins over them. Every
+  other tagged account, author and creator name is scrubbed as before.
+- Private-use characters are stripped from social text and names (task 64).
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
@@ -334,23 +336,42 @@ def _spaced_and_joined(words: Sequence[str]) -> set[str]:
     return {" ".join(words), "".join(words)} if words else set()
 
 
+_PRIVATE_USE = re.compile("[\ue000-\uf8ff\U000f0000-\U000ffffd\U00100000-\U0010fffd]")
+
+
+def strip_private_use(text: str) -> str:
+    """``text`` without private-use characters (BMP and planes 15 and 16), so a hidden
+    character inside a name ("jane\\ue000roe") cannot split it (task 64)."""
+    return _PRIVATE_USE.sub("", text)
+
+
 def name_is_cafe(name: str, keep_names: Iterable[str]) -> bool:
     """The whole ``name`` ("Café Grumpy") equals a known cafe name of two or more words,
-    spaced, joined, accent-stripped, any case, with or without apostrophes."""
+    spaced or joined word by word, accent-stripped, any case, with or without
+    apostrophes. A one-word name never matches (not even a joined form: "Malou" is not
+    "Ma Lou")."""
     forms = _cafe_account_forms(frozenset(keep_names))
-    lowered = normalize(name, "NFKC").lower()
+    lowered = normalize(strip_private_use(name), "NFKC").lower()
     candidates: set[str] = set()
     for text in (lowered, lowered.replace("'", "")):
-        candidates |= _spaced_and_joined(_name_words_lower(text))
+        words = _name_words_lower(text)
+        if len(words) >= 2:
+            candidates |= _spaced_and_joined(words)
     return bool(forms & with_accent_variants(candidates))
+
+
+def _handle_words(handle: str) -> list[str]:
+    """A handle's words: ``@`` dropped, camelCase split, ``.``/``_``/``-`` as spaces."""
+    raw = normalize(strip_private_use(handle), "NFKC").strip().lstrip("@")
+    return _SEPARATORS.sub(" ", _CAMEL.sub(" ", raw)).lower().split()
 
 
 def handle_is_cafe(handle: str, keep_names: Iterable[str]) -> bool:
     """The whole handle, normalised (``@``, dots and underscores dropped, camelCase split,
-    a trailing ``nyc`` allowed), equals a known cafe name of two or more words."""
+    a trailing ``nyc`` allowed), equals a known cafe name of two or more words. A
+    separator-free handle may equal a joined form ("caffeparadiso")."""
     forms = _cafe_account_forms(frozenset(keep_names))
-    raw = normalize(handle, "NFKC").strip().lstrip("@")
-    words = _SEPARATORS.sub(" ", _CAMEL.sub(" ", raw)).lower().split()
+    words = _handle_words(handle)
     candidates = _spaced_and_joined(words)
     if len(words) > 1 and words[-1] == "nyc":
         candidates |= _spaced_and_joined(words[:-1])
@@ -366,57 +387,88 @@ PERSON_CATEGORIES = frozenset(
         "creators & celebrities", "creator", "video creator", "content creator",
         "influencer", "artist", "photographer", "writer", "author", "musician",
         "musician/band", "model", "actor", "athlete", "comedian", "gamer",
-        "journalist", "personal", "person",
+        "journalist", "personal", "person", "entrepreneur", "chef", "coach",
+        "fitness trainer", "fitness model", "dancer", "makeup artist", "hair stylist",
+        "just for fun", "politician", "teacher", "doctor", "real estate agent",
+        "producer", "dj", "designer",
     }
 )  # fmt: skip
+_CATEGORY_KEYS = ("business_category_name", "category", "category_name")
+
+
+def _category(value: object) -> str:
+    """A category folded for comparison: NFKC, casefolded, ``_``/``-`` as spaces."""
+    if not isinstance(value, str):
+        return ""
+    folded = normalize(value, "NFKC").casefold().replace("_", " ").replace("-", " ")
+    return " ".join(folded.split())
+
+
+def is_person_category(category: str) -> bool:
+    """A folded category that names a person (``PERSON_CATEGORIES``, or any
+    "... blogger" / "... creator")."""
+    return category in PERSON_CATEGORIES or category.endswith((" blogger", " creator"))
 
 
 def is_business_account(user: Mapping[str, object]) -> bool:
     """The payload flags ``user`` as a business: ``is_business_account`` /
-    ``is_business`` true, a ``business_category_name``, or ``is_verified`` together
-    with a ``category`` / ``category_name``; and its category is not a person category
-    (``PERSON_CATEGORIES``). ``is_verified`` alone is not enough."""
-
-    def text(key: str) -> str:
-        value = user.get(key)
-        return value.strip() if isinstance(value, str) else ""
-
-    category = text("business_category_name") or text("category") or text("category_name")
-    flagged = (
+    ``is_business`` true, a ``business_category_name``, or ``is_verified`` with a
+    category; and it has a non-empty category, none of ``business_category_name``,
+    ``category`` or ``category_name`` being a person category. ``is_verified`` alone,
+    or a flag with no category, is not enough."""
+    categories = [c for c in (_category(user.get(k)) for k in _CATEGORY_KEYS) if c]
+    if not categories or any(is_person_category(c) for c in categories):
+        return False
+    return (
         user.get("is_business_account") is True
         or user.get("is_business") is True
-        or bool(text("business_category_name"))
-        or (user.get("is_verified") is True and bool(category))
+        or bool(_category(user.get("business_category_name")))
+        or user.get("is_verified") is True
     )
-    return flagged and normalize(category, "NFKC").lower() not in PERSON_CATEGORIES
 
 
-def is_kept_account(
+def kept_identifiers(
     handles: Iterable[str],
     names: Iterable[str],
     keep_names: Iterable[str],
     payload: Mapping[str, object] | None = None,
-) -> bool:
-    """A tagged account to keep (task 64): flagged as a business, or one of its whole
-    handles or full names equals a known cafe name of two or more words."""
+) -> tuple[list[str], list[str]]:
+    """The handles and names of one tagged account to keep (task 64). A flagged business
+    keeps all of them. Otherwise only an identifier that itself matches is kept: a
+    handle whose normalised form is a ``keep_names`` cafe of two or more words, a full
+    name that is one."""
+    hs = [h for h in (strip_private_use(x).strip() for x in handles) if h]
+    ns = [n for n in (strip_private_use(x).strip() for x in names) if n]
     if payload is not None and is_business_account(payload):
-        return True
+        return hs, ns
     cafes = frozenset(keep_names)
     if not _cafe_account_forms(cafes):
-        return False
-    return any(h and handle_is_cafe(h, cafes) for h in handles) or any(
-        n and name_is_cafe(n, cafes) for n in names
-    )
+        return [], []
+    return [h for h in hs if handle_is_cafe(h, cafes)], [n for n in ns if name_is_cafe(n, cafes)]
 
 
-# Kept accounts are masked with one private-use character each while scrubbing.
+def person_words(names: Iterable[str]) -> frozenset[str]:
+    """Lowercase, accent-stripped words of people's names (at least two characters, not
+    stopwords, which names are never scrubbed by: "nyc" in "Laptop Cafes NYC")."""
+    out: set[str] = set()
+    for name in names:
+        for w in _name_words(_canonical(_clean_name(strip_private_use(name)))):
+            out |= {v.lower() for v in with_accent_variants([w, w.strip("'")])}
+    return frozenset(w for w in out if len(w) >= MIN_PART_CHARS and w not in STOPWORDS)
+
+
+# Kept identifiers are masked with one BMP private-use character each while scrubbing;
+# input private-use characters are stripped first, so a mask is never ambiguous.
 _MASK_BASE = 0xE000
-_MASK_RANGE = re.compile("[\ue000-\ue7ff]")
+_MASK_LIMIT = 0xF8FF - _MASK_BASE + 1
+_MASK_RANGE = re.compile("[\ue000-\uf8ff]")
+# The end of a whole handle or name: not followed by a letter or digit, nor by one
+# separator and a letter or digit ("@cafe" is not a prefix of "@cafe.nyc").
+HANDLE_END = r"(?![^\W_]|[._][^\W_])"
 
 
 def _kept_pattern(accounts: Iterable[str]) -> re.Pattern[str] | None:
-    """Every kept handle or name, with an optional ``@``, as a whole token: never
-    followed by a word character or ``.word`` (so "@cafe" in "@cafe.nyc" is not one)."""
+    """Every kept handle or name, with an optional ``@``, as a whole token."""
     forms: set[str] = set()
     for account in accounts:
         cleaned = normalize(account, "NFKC").strip().lstrip("@").strip()
@@ -428,7 +480,7 @@ def _kept_pattern(accounts: Iterable[str]) -> re.Pattern[str] | None:
         re.sub(r"(?:\\ )+", r"\\s+", re.escape(f))
         for f in sorted(forms, key=lambda w: (-len(w), w))
     )
-    return re.compile(rf"(?<![\w.@])@?(?:{alternation})(?!\w|\.\w)", re.IGNORECASE)
+    return re.compile(rf"(?<![\w.@])@?(?:{alternation}){HANDLE_END}", re.IGNORECASE)
 
 
 def _keep_spans(text: str, keep_names: Iterable[str]) -> list[tuple[int, int]]:
@@ -722,13 +774,17 @@ class SocialScrubber:
     cafe names (``keep_names``) only protect the "@ name" and account-name rules;
     tagged names and handles are always scrubbed.
 
-    ``kept_accounts`` (task 64) are the handles and names of tagged accounts that
-    ``is_kept_account`` keeps (a known cafe or a flagged business). They are masked
-    whole (as ``@handle``, bare handle or name) after tagged people's multi-word names
-    are scrubbed and before every other rule, then restored, so a person sharing a word
-    with a kept account ("Grace Kim" next to "Grace Street") is still scrubbed and the
-    kept account survives. A handle is matched only whole ("@cafe" is not a prefix of
-    "@cafe.nyc"), so a handle is always kept or replaced whole.
+    ``kept_handles`` and ``kept_names`` (task 64) are the identifiers of tagged accounts
+    that ``kept_identifiers`` keeps (a known cafe or a flagged business). A person's
+    name wins over them: a kept handle with a word of a tagged person's name or of the
+    creator's display name (split at separators and camelCase), or a kept name made only
+    of such words, is scrubbed like a person's instead. The rest are masked whole (as
+    ``@handle``, bare handle or name) after people's multi-word names are scrubbed and
+    before every other rule, then restored, with any person's word inside a kept
+    multi-word name ("Grace" in "Grace Street" next to "Grace Kim") replaced by
+    ``[name]``. A handle is matched only whole ("@cafe" is not a prefix of
+    "@cafe.nyc"), so a handle is always kept or replaced whole. Private-use characters
+    are stripped from every text and every name first.
     """
 
     def __init__(
@@ -740,31 +796,52 @@ class SocialScrubber:
         *,
         tag_display_names: Iterable[str] = (),
         keep_names: Iterable[str] = (),
-        kept_accounts: Iterable[str] = (),
+        kept_handles: Iterable[str] = (),
+        kept_names: Iterable[str] = (),
     ) -> None:
-        own = own_handle.lower().lstrip("@")
-        self._kept = _kept_pattern(a for a in kept_accounts if a)
-        others = [h.lstrip("@") for h in other_handles if h and h.lower().lstrip("@") != own]
+        def clean(values: Iterable[str]) -> list[str]:
+            return [c for c in (strip_private_use(v).strip() for v in values) if c]
+
+        own = strip_private_use(own_handle).lower().lstrip("@")
+        displays, tagged, shown = (
+            clean(display_names),
+            clean(tagged_names),
+            clean(tag_display_names),
+        )
+        handles = clean(other_handles)
+        people = person_words([*displays, *tagged, *shown])
+        kept: list[str] = []
+        for h in clean(kept_handles):
+            words = {*_handle_words(h), h.lower().lstrip("@")}
+            if h.lower().lstrip("@") == own:
+                continue
+            (handles if words & people else kept).append(h)
+        for n in clean(kept_names):
+            words = {w.lower() for w in _name_words(_canonical(n))}
+            (tagged if words and words <= people else kept).append(n)
+        self._kept = _kept_pattern(kept)
+        self._people = words_pattern(people, re.IGNORECASE)
+        others = [h.lstrip("@") for h in handles if h.lower().lstrip("@") != own]
         self._own = own
         self._keep = frozenset(keep_names)
         self._handles = UsernameScrubber(others, placeholder="[user]")
-        self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
-        tagged = [n for n in tagged_names if n]
-        shown = [n for n in tag_display_names if n]
+        self._names = PersonNameScrubber(displays, parts=False)
         self._tagged = PersonNameScrubber(tagged, parts=True)
         every_tag = [*tagged, *shown]
         self._after_tag = _after_tag_pattern(every_tag)
         self._full_tag = _full_tag_pattern(every_tag)
 
     def __call__(self, text: str) -> str:
-        text = scrub_emails(normalize(text, "NFKC"))
+        text = scrub_emails(normalize(strip_private_use(text), "NFKC"))
         if self._full_tag is not None:
             text = self._full_tag.sub(HANDLE, text)
         masked: list[str] = []
         if self._kept is not None:
-            text = self._tagged.full_names(_MASK_RANGE.sub("", text))
+            text = self._names.full_names(self._tagged.full_names(text))
 
             def mask(m: re.Match[str]) -> str:
+                if len(masked) >= _MASK_LIMIT:
+                    return m.group(0)
                 masked.append(m.group(0))
                 return chr(_MASK_BASE + len(masked) - 1)
 
@@ -772,7 +849,13 @@ class SocialScrubber:
         text = self._scrub_unmasked(text)
         if not masked:
             return text
-        return _MASK_RANGE.sub(lambda m: masked[ord(m.group(0)) - _MASK_BASE], text)
+        return _MASK_RANGE.sub(lambda m: self._restore(masked[ord(m.group(0)) - _MASK_BASE]), text)
+
+    def _restore(self, segment: str) -> str:
+        """A masked kept segment, with people's words in a multi-word name as ``[name]``."""
+        if self._people is None or not any(c.isspace() for c in segment):
+            return segment
+        return self._people.sub(NAME, segment)
 
     def _scrub_unmasked(self, text: str) -> str:
         text = scrub_handles(text, keep=[self._own])
@@ -818,4 +901,4 @@ def _full_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
         for f in sorted(forms, key=lambda w: (-len(w), w))
     )
     # Never a prefix of a longer handle ("@cafe" in "@cafe.nyc"): that is scrubbed whole.
-    return re.compile(rf"(?<![\w.@])@[ \t]*(?:{alternation})(?!\w|\.\w)", re.IGNORECASE)
+    return re.compile(rf"(?<![\w.@])@[ \t]*(?:{alternation}){HANDLE_END}", re.IGNORECASE)

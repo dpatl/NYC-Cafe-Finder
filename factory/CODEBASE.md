@@ -304,29 +304,44 @@ body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
 
 ### Kept business accounts (task 64)
 
-`SocialScrubber` takes `kept_accounts`: handles and names of tagged accounts that
-`privacy.is_kept_account` keeps. Instagram (`usertags`, `coauthor_producers`) and
-TikTok (`text_extra`) tags are kept only when:
+`privacy.kept_identifiers(handles, names, keep_names, payload)` decides, per tagged
+account (Instagram `usertags` / `coauthor_producers`, TikTok `text_extra`), which of
+its identifiers survive. They go to `SocialScrubber` as `kept_handles` / `kept_names`;
+everything else is scrubbed as before.
 
-- (a) the whole full name (`name_is_cafe`) or the whole handle (`handle_is_cafe`:
-  `@`, dots and underscores dropped, camelCase split, a trailing `nyc` allowed)
-  equals a `--cafes` name of two or more words, in a spaced, joined or
-  accent-stripped `keep_name_forms` form that itself has two or more words. A
-  one-word cafe ("Grace", "Devocion") or part of a name ("Paradiso") never counts.
-- (b) the payload flags a business (`is_business_account` / `is_business` true, a
-  `business_category_name`, or `is_verified` with a `category` / `category_name`)
-  whose category is not in `PERSON_CATEGORIES`. `is_verified` alone is not enough.
-  TikTok tags carry no such flags today, so only (a) applies there.
-
-Kept accounts are masked whole (one private-use character each, U+E000-U+E7FF,
-which are stripped from input first) after tagged people's multi-word names are
-scrubbed and before every other rule, then restored, so "Grace Kim" is scrubbed
-next to a kept "Grace Street". Handles are never scrubbed in part: the `@Full Name`
-pattern and the kept mask both refuse a prefix followed by `.word`, and a one-word
-TikTok offset name that starts a longer handle (`@pebblehaus` in `@pebblehaus.nyc`)
-is widened across `.`/`_` to the whole handle before the keep check. The creator's
-own handle and display name are unchanged. Live Instagram docs 172-188 were scrubbed
-before this (doc 181 `[name]`, doc 175 `@[user].nyc`); they need a re-prepare.
+- Rule (a) keeps only the identifier that matches. A handle is kept when
+  `handle_is_cafe` holds: `@`, dots and underscores dropped, camelCase split, a
+  trailing `nyc` allowed, and the result equals a `--cafes` name of two or more words.
+  A separator-free handle may equal a joined form (`@caffeparadiso`). A full name is
+  kept when `name_is_cafe` holds: it has two or more words and equals such a cafe,
+  spaced or accent-stripped. A one-word name never matches, not even a joined form
+  ("Malou" is not "Ma Lou"). The account's other identifier is scrubbed as a
+  person's, and on TikTok that includes the parts of its display names.
+- Rule (b) keeps the whole account. The payload must set a business flag
+  (`is_business_account` / `is_business`, a `business_category_name`, or
+  `is_verified` with a category) and carry a non-empty category. Categories are
+  compared NFKC-casefolded with `_`/`-` as spaces. Any of `business_category_name`,
+  `category` or `category_name` being a person category rejects the account: one
+  in `PERSON_CATEGORIES`, or any "... blogger" / "... creator". TikTok tags carry
+  no such flags today.
+- A person's name always wins. The words of tagged people's names, TikTok tag
+  display names and the creator's display name (stopwords excluded) are the
+  person words. A kept handle with a person word among its words (split at
+  separators and camelCase), or a kept name made only of person words, is scrubbed
+  like a person's. A person word inside a kept multi-word name becomes `[name]`
+  when the name is restored. The creator's own handle is unchanged.
+- Masking. Kept identifiers are masked whole, one BMP private-use character each,
+  after people's multi-word names are scrubbed and before every other rule, then
+  restored. Private-use characters (BMP and planes 15 and 16) are stripped from
+  every social text and name first. On TikTok they are stripped after the tag names
+  are read from the raw offsets.
+- Whole handles only. `HANDLE_END` refuses a prefix followed by a letter, a digit,
+  or one separator plus a letter or digit. So `@cafe` is never cut out of
+  `@cafe.nyc`, while `@cafe...amazing` keeps "amazing". A one-word TikTok offset
+  name is widened to the whole handle only at the tag's own `@` (within
+  `TAG_WINDOW`) and only across single `.`/`_` separators.
+- Live data. Instagram docs 172-188 were scrubbed before this change (doc 181
+  `[name]`, doc 175 `@[user].nyc`) and need a re-prepare.
 
 ### Mention matcher hardening (task 44)
 

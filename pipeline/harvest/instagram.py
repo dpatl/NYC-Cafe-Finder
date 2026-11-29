@@ -8,9 +8,10 @@ the user's numeric id. Caption, transcript and accessibility caption go through
 ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle`` is kept,
 every other ``@handle`` becomes ``@[user]``, tagged and coauthor handles written bare
 become ``[user]`` and full names (the creator's and tagged users') become ``[name]``.
-A tagged or coauthor account that ``is_kept_account`` keeps (task 64: its whole full
-name or normalised handle is a ``keep_names`` cafe of two or more words, or the
-payload flags it as a non-person business) is kept as its handle and its name.
+A tagged or coauthor identifier that ``kept_identifiers`` keeps (task 64) survives: a
+handle whose normalised form, or a full name, that is a ``keep_names`` cafe of two or
+more words keeps just that identifier; a payload business flag with a non-person
+category keeps the handle and the name. A person's name wins over a kept identifier.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
-from pipeline.harvest.privacy import SocialScrubber, is_kept_account
+from pipeline.harvest.privacy import SocialScrubber, kept_identifiers
 from pipeline.harvest.tiktok import TITLE_CHARS, normalize_handle, section_body
 
 _COUNTS = ("like_count", "comment_count", "play_count")
@@ -62,20 +63,26 @@ def from_instagram(
     media_kind = "video" if item.get("media_type") == 2 or is_reel else "photo"
     user = _map(item.get("user"))
     keep = frozenset(keep_names)
-    kept: list[Mapping[str, object]] = []
-    people: list[Mapping[str, object]] = []
+    handles: list[str] = []
+    names: list[str] = []
+    kept_handles: list[str] = []
+    kept_names: list[str] = []
     for p in _people(item):
         username, full_name = _str(p.get("username")), _str(p.get("full_name"))
-        is_kept = is_kept_account([username], [full_name], keep, p)
-        (kept if is_kept and normalize_handle(username) != handle else people).append(p)
+        kh, kn = kept_identifiers([username], [full_name], keep, p)
+        kept_handles.extend(kh)
+        kept_names.extend(kn)
+        handles.extend([] if kh else [username])
+        names.extend([] if kn else [full_name])
     raw_caption = _str(_map(item.get("caption")).get("text"))
     scrub = SocialScrubber(
         handle,
         [_str(user.get("full_name"))],
-        [_str(p.get("username")) for p in people],
-        tagged_names=[_str(p.get("full_name")) for p in people],
+        handles,
+        tagged_names=names,
         keep_names=keep,
-        kept_accounts=[_str(p.get(k)) for p in kept for k in ("username", "full_name")],
+        kept_handles=kept_handles,
+        kept_names=kept_names,
     )
     caption = scrub(raw_caption)
     alt = scrub(_str(item.get("accessibility_caption")))
