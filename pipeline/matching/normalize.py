@@ -9,6 +9,8 @@ _APOSTROPHES = re.compile(r"['’`]")
 _NON_ALNUM = re.compile(r"[^0-9a-z]+")
 _HOUSE_NUMBER = re.compile(r"^(\d+(?:-\d+)?[a-z]?)\s+(.*)$")
 _ORDINAL = re.compile(r"^(\d+)(?:st|nd|rd|th)$")
+_STORE_NUMBER = re.compile(r"#\s*\d+")
+_PARENTHESISED = re.compile(r"\([^)]*(?:\)|$)")
 
 STOP_PHRASES: tuple[tuple[str, ...], ...] = (("coffee", "shop"),)
 STOP_TOKENS: frozenset[str] = frozenset(
@@ -33,6 +35,7 @@ STREET_WORDS: dict[str, str] = {
     "terrace": "ter",
     "square": "sq",
 }
+_DIRECTIONS = frozenset({"e", "w", "n", "s"})
 
 
 def _fold(s: str) -> str:
@@ -69,10 +72,11 @@ def normalize_name(s: str) -> str:
 
     Casefolds, folds accents, turns ``&`` into ``and``, removes punctuation, drops stop
     tokens (``cafe``, ``caffe``, ``coffee``, ``coffee shop``, ``the``, ``inc``, ``llc``,
-    ``nyc``, ``co``) and collapses spaces. When only stop tokens remain, the casefolded
+    ``nyc``, ``co``) and collapses spaces; store numbers (``#49550``) and parenthesised
+    parts (``(Grand Central)``) are removed first. When only stop tokens remain, the casefolded
     name (punctuation removed) is returned instead, so a real name is never empty.
     """
-    tokens = _tokens(s)
+    tokens = _tokens(_PARENTHESISED.sub(" ", _STORE_NUMBER.sub(" ", s)))
     kept = _drop_stop_words(tokens)
     if kept:
         return " ".join(kept)
@@ -91,13 +95,15 @@ def _street_token(token: str) -> str:
 def street_key(address: str | None) -> str | None:
     """Return ``"<house number> <normalised street>"`` for ``address``, else None.
 
-    Only the part before the first comma is used. Directions, street types and ordinals
-    are canonicalised (``65 East 4th Street`` and ``65 E 4 St`` both give ``65 e 4 st``).
+    Only the part before the first comma or ``@`` is used. A leading ``St`` in the
+    street name is Saint (``60 St Nicholas Ave`` equals ``60 Saint Nicholas Avenue``).
+    Directions, street types and ordinals are canonicalised (``65 East 4th Street``
+    and ``65 E 4 St`` both give ``65 e 4 st``).
     None when there is no leading house number or no street after it.
     """
     if address is None:
         return None
-    first = _APOSTROPHES.sub("", _fold(address.split(",", 1)[0]))
+    first = _APOSTROPHES.sub("", _fold(re.split(r"[,@]", address, maxsplit=1)[0]))
     text = re.sub(r"[^0-9a-z\-]+", " ", first).strip()
     parts = _HOUSE_NUMBER.match(text)
     if parts is None:
@@ -105,4 +111,7 @@ def street_key(address: str | None) -> str | None:
     street = [_street_token(t) for t in _NON_ALNUM.sub(" ", parts.group(2)).split()]
     if not street:
         return None
+    lead = next((i for i, t in enumerate(street) if t not in _DIRECTIONS), None)
+    if lead is not None and lead < len(street) - 1 and street[lead] in {"st", "saint"}:
+        street[lead] = "saint"
     return " ".join([parts.group(1), *street])

@@ -105,6 +105,11 @@ class GridIndex[T: Locatable]:
         key = normalize_phone(phone)
         return list(self._by_phone.get(key, ())) if key is not None else []
 
+    def phone_count(self, phone: str | None) -> int:
+        """How many indexed cafes share ``normalize_phone(phone)`` (0 when it is invalid)."""
+        key = normalize_phone(phone)
+        return len(self._by_phone.get(key, ())) if key is not None else 0
+
     def by_street_key(self, address: str | None) -> list[T]:
         """Cafes whose ``street_key`` equals ``street_key(address)``."""
         key = street_key(address)

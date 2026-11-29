@@ -2,6 +2,12 @@
 
 Conservative by design: when in doubt the decision is ``review``. Existing cafes
 without coordinates can only be reached by phone or address, and only to ``review``.
+
+Guards against false accepts on real data: the name rule also needs a high
+``token_sort_ratio`` (``token_set_ratio`` scores 100 when one name is a subset of the
+other, e.g. "Joe & The Juice" vs "Joe Coffee"); a pair whose token sets are a strict
+subset is at most ``review`` unless phone or address also agree; phones shared by
+several existing cafes do not identify one; an equal street key beyond 2 km is ignored.
 """
 
 from __future__ import annotations
@@ -26,6 +32,11 @@ ACCEPT_ADDRESS_DISTANCE_M = 100
 REVIEW_NAME_SCORE = 70
 REVIEW_NAME_DISTANCE_M = 200
 REVIEW_PHONE_DISTANCE_M = 2000
+# Equal street keys only count when the cafes are at most this far apart.
+ADDRESS_MAX_DISTANCE_M = 2000
+# A phone held by this many existing cafes or more is non-identifying (head offices,
+# chains, data-entry placeholders) and is ignored by the phone rules.
+SHARED_PHONE_MIN_CAFES = 3
 # Among several accept-level cafes, the best must beat the next by this many points
 # and be the nearest, otherwise the decision is review.
 AMBIGUITY_MARGIN = 10
@@ -60,25 +71,38 @@ class MatchDecision:
 class _Evaluation:
     cafe: ExistingCafe
     name_score: float
+    name_sort_score: float
+    name_subset: bool
     distance_m: float | None
     phone_equal: bool
+    shared_phone: bool
     address_equal: bool
+    address_too_far: bool
     accept_rule: str | None
     review_rule: str | None
 
     def reasons(self) -> dict[str, object]:
         return {
             "name_score": round(self.name_score, 2),
+            "name_sort_score": round(self.name_sort_score, 2),
+            "name_subset": self.name_subset,
             "distance_m": None if self.distance_m is None else round(self.distance_m, 1),
             "phone_equal": self.phone_equal,
+            "shared_phone": self.shared_phone,
             "address_equal": self.address_equal,
+            "address_too_far": self.address_too_far,
         }
 
 
-def _accept_rule(name: float, dist: float | None, phone: bool, address: bool) -> str | None:
+def _accept_rule(
+    name: float, sort: float, subset: bool, dist: float | None, phone: bool, address: bool
+) -> str | None:
+    """``phone`` and ``address`` here are the counted signals (identifying, in range)."""
     if dist is None:
         return None
-    if name >= ACCEPT_NAME_SCORE and dist <= ACCEPT_NAME_DISTANCE_M:
+    if subset and not (phone or address):
+        return None
+    if name >= ACCEPT_NAME_SCORE and sort >= ACCEPT_NAME_SCORE and dist <= ACCEPT_NAME_DISTANCE_M:
         return "accept_name_distance"
     if phone and name >= ACCEPT_PHONE_NAME_SCORE and dist <= ACCEPT_PHONE_DISTANCE_M:
         return "accept_phone_name_distance"
@@ -103,19 +127,32 @@ def _review_rule(name: float, dist: float | None, phone: bool, address: bool) ->
     return None
 
 
-def _evaluate(candidate: CafeCandidate, cafe: ExistingCafe, dist: float | None) -> _Evaluation:
-    name = float(fuzz.token_set_ratio(normalize_name(candidate.name), normalize_name(cafe.name)))
+def _evaluate(
+    candidate: CafeCandidate, cafe: ExistingCafe, dist: float | None, shared_phone: bool
+) -> _Evaluation:
+    a, b = normalize_name(candidate.name), normalize_name(cafe.name)
+    name = float(fuzz.token_set_ratio(a, b))
+    sort = float(fuzz.token_sort_ratio(a, b))
+    tokens_a, tokens_b = set(a.split()), set(b.split())
+    subset = tokens_a < tokens_b or tokens_b < tokens_a
     cand_phone = normalize_phone(candidate.phone)
-    phone = cand_phone is not None and cand_phone == normalize_phone(cafe.phone)
+    phone_equal = cand_phone is not None and cand_phone == normalize_phone(cafe.phone)
+    phone = phone_equal and not shared_phone
     cand_key = street_key(candidate.address)
-    address = cand_key is not None and cand_key == street_key(cafe.address)
+    address_equal = cand_key is not None and cand_key == street_key(cafe.address)
+    too_far = address_equal and dist is not None and dist > ADDRESS_MAX_DISTANCE_M
+    address = address_equal and not too_far
     return _Evaluation(
         cafe=cafe,
         name_score=name,
+        name_sort_score=sort,
+        name_subset=subset,
         distance_m=dist,
-        phone_equal=phone,
-        address_equal=address,
-        accept_rule=_accept_rule(name, dist, phone, address),
+        phone_equal=phone_equal,
+        shared_phone=phone_equal and shared_phone,
+        address_equal=address_equal,
+        address_too_far=too_far,
+        accept_rule=_accept_rule(name, sort, subset, dist, phone, address),
         review_rule=_review_rule(name, dist, phone, address),
     )
 
@@ -142,6 +179,7 @@ def match(candidate: CafeCandidate, index: GridIndex[ExistingCafe]) -> MatchDeci
     for cafe, d in index.within(candidate.latitude, candidate.longitude, REVIEW_PHONE_DISTANCE_M):
         cafes[cafe.id] = cafe
         distances[cafe.id] = d
+    shared_phone = index.phone_count(candidate.phone) >= SHARED_PHONE_MIN_CAFES
     for cafe in [*index.by_phone(candidate.phone), *index.by_street_key(candidate.address)]:
         if cafe.id in cafes:
             continue
@@ -154,7 +192,8 @@ def match(candidate: CafeCandidate, index: GridIndex[ExistingCafe]) -> MatchDeci
             )
 
     evaluations = sorted(
-        (_evaluate(candidate, cafes[cid], distances[cid]) for cid in cafes), key=_rank_key
+        (_evaluate(candidate, cafes[cid], distances[cid], shared_phone) for cid in cafes),
+        key=_rank_key,
     )
     accepts = [e for e in evaluations if e.accept_rule is not None]
     if len(accepts) == 1:
@@ -177,9 +216,13 @@ def match(candidate: CafeCandidate, index: GridIndex[ExistingCafe]) -> MatchDeci
         return _decision("review", best, best.review_rule, other_review_ids=others)
     reasons: dict[str, object] = {
         "name_score": 0.0,
+        "name_sort_score": 0.0,
+        "name_subset": False,
         "distance_m": None,
         "phone_equal": False,
+        "shared_phone": False,
         "address_equal": False,
+        "address_too_far": False,
         "rule": "new_no_match",
         "best_cafe_id": None,
     }
