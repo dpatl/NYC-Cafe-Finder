@@ -14,7 +14,9 @@ Items, as grouped in the task brief:
     the MATCHER as a location or address hint (choice: matcher, so stored mentions
     and any extractor output are handled the same way);
 (h) review_other_branch DROPS the suggested cafe (choice: ``cafe_id`` is None),
-    criterion 3;
+    criterion 3; amended by task 65 rule (d): it keeps the suggestion, still
+    needs_review, when that cafe is the only branch inside a single-borough
+    neighbourhood;
 (i) bare street or cross-street address hints with no house number rank or choose
     the nearest same-name branch (as (e));
 (j) digit and word forms of a number in a name score alike ("5 Flies" = "Five Flies").
@@ -199,10 +201,30 @@ MAX_UNAVOIDABLE = 6
 
 
 @dataclass(frozen=True)
+class BranchSuggestion:
+    """A review_other_branch result that carries a suggestion (task 65, rule d)."""
+
+    removed: ExistingCafe
+    hint: str
+    address_hint: str | None
+    suggested: int
+    needs_review: bool
+
+    def __str__(self) -> str:
+        where = f"hint {self.hint}" + (
+            f", address {self.address_hint}" if self.address_hint else ""
+        )
+        return (
+            f"{self.removed.name} @ {self.removed.address} removed ({where}): suggests "
+            f"{describe(self.suggested)}, needs_review {self.needs_review}"
+        )
+
+
+@dataclass(frozen=True)
 class Sweep:
     hood_only: list[WrongMatch]
     with_address: list[WrongMatch]
-    branch_suggestions: list[tuple[str, str]]
+    branch_suggestions: list[BranchSuggestion]
     seconds: float
 
 
@@ -214,20 +236,22 @@ def _sweep() -> Sweep:
     holds it, no address (``hood_only``), and (2) that neighbourhood plus its own
     address (``with_address``). An auto-match to any cafe that is not the same place
     (a duplicate record) is wrong. Also collects the review_other_branch results that
-    still carry a suggestion, for criterion 3.
+    carry a suggestion (task 65 rule d), for criterion 3.
     """
     started = time.perf_counter()
     cafes = snapshot()
     hood_only: list[WrongMatch] = []
     with_address: list[WrongMatch] = []
-    branch_suggestions: list[tuple[str, str]] = []
+    branch_suggestions: list[BranchSuggestion] = []
     for removed in cafes:
         index = build_index([c for c in cafes if c.id != removed.id])
         hint = home_hint(removed)
         for address, bucket in ((None, hood_only), (removed.address, with_address)):
             result = match_mention(mention(removed.name, hint, address_hint=address), index)
             if result.reasons.get("rule") == RULE_OTHER_BRANCH and result.cafe_id is not None:
-                branch_suggestions.append((f"{removed.name} @ {removed.address}", hint))
+                branch_suggestions.append(
+                    BranchSuggestion(removed, hint, address, result.cafe_id, result.needs_review)
+                )
             if result.needs_review or result.cafe_id is None:
                 continue
             if _place(result.cafe_id) == _place(removed.id):
@@ -626,7 +650,27 @@ def test_g_parenthetical_neighbourhood_acts_as_the_location_hint() -> None:
     assert isinstance(resolved, dict) and resolved["name"] == hood
 
 
-# --- (h) review_other_branch drops the suggestion, criterion 3 ----------------------
+# --- (h) review_other_branch, criterion 3 (amended by task 65 rule d) ---------------
+#
+# Task 44 dropped every review_other_branch suggestion. Task 65 rule (d) keeps it when
+# the cafe is the only branch inside the hinted neighbourhood and that neighbourhood's
+# name is not shared by several boroughs; the row always stays needs_review.
+
+# The leave-one-out sweep on the committed snapshot gave 2 such suggestions with task
+# 65's matcher (28de211): the PEP BAKE HOUSE pair, where removing one branch leaves the
+# other as the only one inside Coney Island. The bound keeps the count visible.
+MAX_BRANCH_SUGGESTIONS = 2
+
+
+def _inside(cafe: ExistingCafe, hint: str) -> bool:
+    """Inside the hinted neighbourhood as the matcher draws it (radius plus slack)."""
+    area = resolve_hint(hint)
+    assert isinstance(area, Neighborhood), hint
+    if cafe.latitude is None or cafe.longitude is None:
+        return False
+    return haversine_m(area.lat, area.lon, cafe.latitude, cafe.longitude) <= (
+        area.radius_m + HINT_SLACK_M
+    )
 
 
 @pytest.mark.parametrize(
@@ -638,17 +682,81 @@ def test_g_parenthetical_neighbourhood_acts_as_the_location_hint() -> None:
         ("PLANTSHED", "31 JANE STREET"),
     ],
 )
-def test_h_criterion_3_other_branch_review_carries_no_suggestion(name: str, address: str) -> None:
-    """Another branch of the name exists in the borough: the review row must not
-    suggest either branch (choice: drop the suggestion)."""
+def test_h_criterion_3_other_branch_review_suggests_the_lone_branch_inside(
+    name: str, address: str
+) -> None:
+    """Another branch of the name exists in the borough, but outside the hinted
+    neighbourhood: the row stays review_other_branch and needs_review, and suggests the
+    one branch inside the neighbourhood (task 65 rule d)."""
     cafe = snap(name, address)
     result = run(snapshot(), name.title(), home_hint(cafe))
+    assert result.reasons["rule"] == RULE_OTHER_BRANCH
+    assert result.needs_review is True
+    assert result.cafe_id == cafe.id, describe(result.cafe_id)
+
+
+def test_h_criterion_3_two_other_branches_inside_the_neighbourhood_give_no_suggestion() -> None:
+    """With two more PLANTSHED branches inside the West Village, none is suggested."""
+    cafe = snap("PLANTSHED", "31 JANE STREET")
+    hint = home_hint(cafe)
+    assert hint == "West Village"
+    cafes = [
+        *snapshot(),
+        invented(9001, "PLANTSHED", "100 Bank St", 40.7360, -74.0060, "Manhattan"),
+        invented(9002, "PLANTSHED", "50 Christopher St", 40.7335, -74.0020, "Manhattan"),
+    ]
+    for c in cafes[-2:]:
+        assert _inside(c, hint)
+    result = run(cafes, "Plantshed", hint)
     assert result.needs_review is True
     assert result.cafe_id is None, (result.reasons["rule"], describe(result.cafe_id))
 
 
-def test_h_criterion_3_no_other_branch_suggestion_anywhere_in_the_sweep() -> None:
-    assert _sweep().branch_suggestions == []
+@pytest.mark.parametrize("hood", ["Chinatown", "Little Italy"])
+def test_h_criterion_3_multi_borough_neighbourhood_name_gives_no_suggestion(hood: str) -> None:
+    """A neighbourhood name that exists in several boroughs never keeps a branch
+    suggestion, even when only one branch is inside the Manhattan circle."""
+    area = resolve_hint(hood)
+    assert isinstance(area, Neighborhood)
+    cafes = [
+        invented(9101, "LUCKY LANTERN TEA", "1 Test St", area.lat, area.lon, "Manhattan"),
+        invented(9102, "LUCKY LANTERN TEA", "5000 8th Ave", 40.6400, -74.0030, BROOKLYN),
+        invented(9103, "BLUE PALM CAFE", "2 Test St", area.lat + 0.001, area.lon, "Manhattan"),
+    ]
+    result = run(cafes, "Lucky Lantern Tea", hood)
+    assert result.reasons["rule"] == RULE_OTHER_BRANCH
+    assert result.needs_review is True
+    assert result.cafe_id is None, describe(result.cafe_id)
+
+
+def test_h_criterion_3_sweep_branch_suggestions_are_review_only_lone_branches(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Every review_other_branch suggestion in the leave-one-out sweep is needs_review
+    (never an auto-match) and is the only remaining branch inside the area: the sweep
+    removed its twin. Listed (run with ``-s``) and bounded."""
+    sweep = _sweep()
+    cafes = snapshot()
+    with capsys.disabled():
+        print(
+            f"\nleave-one-out: {len(sweep.branch_suggestions)} review_other_branch suggestion(s):"
+        )
+        for s in sweep.branch_suggestions:
+            print(f"  {s}")
+    for s in sweep.branch_suggestions:
+        assert s.needs_review is True, str(s)
+        index = build_index([c for c in cafes if c.id != s.removed.id])
+        suggested = next(c for c in cafes if c.id == s.suggested)
+        assert _inside(suggested, s.hint), str(s)
+        others = [c for c in index.cafes if c.id in set(index.branches_of(s.suggested))]
+        assert others, str(s)  # it is a review_other_branch: some branch remains
+        assert not any(_inside(c, s.hint) for c in others), str(s)
+        # its twin, the removed cafe, was a branch of it inside the area
+        assert s.removed.id in build_index(cafes).branches_of(s.suggested), str(s)
+        assert _inside(s.removed, s.hint), str(s)
+    assert len(sweep.branch_suggestions) <= MAX_BRANCH_SUGGESTIONS, "\n".join(
+        str(s) for s in sweep.branch_suggestions
+    )
 
 
 # --- (j) Digit and word numbers in names --------------------------------------------
