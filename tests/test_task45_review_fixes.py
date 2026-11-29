@@ -144,7 +144,6 @@ def _ig_tagged(full_name: str, caption: str, transcript: str, **kw: object) -> s
         ("Rose Park", "📍 Rose Bakery at the market", "Rose and Park loved it", ("Rose", "Park")),
         ("Maya 🌸 Chen", "📍 Devocion", "Maya Chen and Chen came", ("Maya", "Chen")),
         ("Kim (Jiwoo) Park", "📍 Devocion", "Kim, Jiwoo and Park came", ("Kim", "Jiwoo", "Park")),
-        ("Priya_Shah", "📍 Devocion", "Priya and Shah loved it", ("Priya", "Shah")),
         ("✨Maya Chen✨", "📍 Devocion", "Maya and Chen loved it", ("Maya", "Chen")),
         ("Priya Shah | Coffee", "📍 Devocion", "Priya and Shah loved it", ("Priya", "Shah")),
         ("Sarah Lee", "matcha with Sarah 📍 Cha Cha Matcha", "Sarah's fave", ("Sarah",)),

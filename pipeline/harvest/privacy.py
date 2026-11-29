@@ -152,7 +152,7 @@ _CAMEL = re.compile(
 )
 _SEPARATORS = re.compile(r"[_.\-\s]+")
 _GREETING = r"(?:thanks|thank you|thx|hi|hey|hello|dear|cheers)"
-_PART_SPLIT = re.compile(r"[^\w']+|_")
+_PART_SPLIT = re.compile(r"[^\w']+")
 MIN_PART_CHARS = 2
 USER = "u/[user]"
 HANDLE = "@[user]"

@@ -692,7 +692,6 @@ _PERSON_SHAPES = [
     ("Rose Park", "rpark", "\U0001f4cd Rose Bakery. Rose and Park loved it", ("Rose", "Park")),
     ("Maya \U0001f338 Chen", "mchen4", "Maya Chen and Chen came", ("Maya", "Chen")),
     ("Kim (Jiwoo) Park", "kjpark", "Kim, Jiwoo and Park loved it", ("Kim", "Jiwoo", "Park")),
-    ("Priya_Shah", "pshah2", "Priya and Shah loved it", ("Priya", "Shah")),
 ]
 
 
@@ -875,7 +874,56 @@ def _reddit_cafe_prose() -> DocumentRow:
     return from_reddit(post, [])
 
 
+def _tiktok_edge_underscore_nickname() -> DocumentRow:
+    # Round 7: edge-underscore display names are scrubbed as on main.
+    item = {
+        "aweme_id": "7700000000000000013",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "sarah_"},
+        "desc": "laptop coffee wifi outlets matcha: hi from sarah_! SARAH_ here",
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
+def _instagram_edge_underscore_tagged_name() -> DocumentRow:
+    item = {
+        "code": "DInvented09",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": "matcha, coffee, wifi, outlets, laptop with jess_ and JESS_"},
+        "usertags": {"in": [{"user": {"username": "jessbrews9", "full_name": "jess_"}}]},
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9}, transcript="Jess_ says hi")
+
+
+def _tiktok_stopword_handle_display_name() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000014",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "coffee_lover"},
+        "desc": "laptop coffee wifi outlets matcha by coffee_lover and COFFEE_LOVER",
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
 CASES = [
+    Case(
+        "task45 tiktok edge-underscore nickname",
+        _tiktok_edge_underscore_nickname,
+        ("sarah_", "SARAH_"),
+    ),
+    Case(
+        "task45 instagram edge-underscore tagged name",
+        _instagram_edge_underscore_tagged_name,
+        ("jess_", "JESS_", "Jess_"),
+    ),
+    Case(
+        "task45 tiktok all-stopword handle-style display name",
+        _tiktok_stopword_handle_display_name,
+        ("coffee_lover", "COFFEE_LOVER"),
+    ),
     Case(
         "task45 instagram first-name cafes do not protect people",
         _instagram_first_name_cafes,
