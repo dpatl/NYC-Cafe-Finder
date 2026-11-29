@@ -21,7 +21,7 @@ from typing import Literal
 from rapidfuzz import fuzz
 
 from pipeline.matching.geo import GridIndex, haversine_m
-from pipeline.matching.normalize import normalize_name, street_key
+from pipeline.matching.normalize import normalize_name, numbers_differ, street_key
 from pipeline.places.candidate import CafeCandidate, normalize_phone
 
 # ACCEPT rules.
@@ -160,6 +160,9 @@ def _evaluate(
     a, b = normalize_name(candidate.name), normalize_name(cafe.name)
     name = float(fuzz.token_set_ratio(a, b))
     sort = float(fuzz.token_sort_ratio(a, b))
+    if numbers_differ(a, b):
+        # "Twelve Chairs" is not "Two Chairs", however alike the strings are.
+        name, sort = min(name, ACCEPT_NAME_SCORE - 1.0), min(sort, ACCEPT_NAME_SCORE - 1.0)
     tokens_a, tokens_b = set(a.split()), set(b.split())
     subset = tokens_a < tokens_b or tokens_b < tokens_a
     cand_phone = normalize_phone(candidate.phone)
