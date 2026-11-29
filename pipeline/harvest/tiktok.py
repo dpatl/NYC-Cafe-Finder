@@ -15,10 +15,12 @@ with ``@`` and differ) names the text the tag was rendered as. Offsets that land
 ``@`` under neither reading are matched by nearby text: an ``@`` within
 ``TAG_WINDOW`` UTF-16 units of ``start`` followed by the display name (the span's
 length, on word boundaries) or the tag's ``unique_id`` (ignoring case, spaces and
-punctuation); with no such text the tag is skipped. The name found is dropped whole
-after ``@`` ("@Sam Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and
-photo text, together with any of its words right after an ``@[user]``. It is not
-scrubbed by its parts elsewhere, since creators often tag the venue they show.
+punctuation); with no such text the tag is skipped. Before that window search, the
+offsets are also read with each blank line counted as one unit (the convention of the
+misaligned live posts). The name found is dropped whole after ``@`` ("@Sam Rivera",
+"@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text, together
+with any of its words right after an ``@[user]``. It is not scrubbed by its parts
+elsewhere, since creators often tag the venue they show.
 """
 
 from __future__ import annotations
@@ -79,6 +81,29 @@ def _tag_spans(desc: str, start: int, end: int) -> list[str]:
     if points.startswith(_AT) and points not in spans:
         spans.append(points)
     return spans
+
+
+def _blank_line_span(desc: str, start: int, end: int) -> str | None:
+    """The span read as UTF-16 units of the caption with each blank line (two
+    newlines) counted as one unit, as some live posts send them; None unless it starts
+    with ``@``."""
+    if "\n\n" not in desc:
+        return None
+    original: list[int] = []  # original UTF-16 index of each blank-line unit
+    pos = i = 0
+    while i < len(desc):
+        if desc.startswith("\n\n", i):
+            original.append(pos)
+            pos, i = pos + 2, i + 2
+            continue
+        width = len(desc[i].encode("utf-16-le")) // 2
+        original.extend(range(pos, pos + width))
+        pos, i = pos + width, i + 1
+    original.append(pos)
+    if not 0 <= start < end < len(original):
+        return None
+    span = _utf16_span(desc, original[start], original[end])
+    return span if span is not None and span.startswith(_AT) else None
 
 
 def _squash(text: str) -> str:
@@ -143,7 +168,11 @@ def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
         start, end = _map(tag).get("start"), _map(tag).get("end")
         if not (_offset(start) and _offset(end)) or start >= end:
             continue
-        found = [span[1:].strip() for span in _tag_spans(desc, start, end)]
+        spans = _tag_spans(desc, start, end)
+        if not spans:
+            blank_line = _blank_line_span(desc, start, end)
+            spans = [blank_line] if blank_line else []
+        found = [span[1:].strip() for span in spans]
         if not found:
             ids = [_squash(_str(_map(tag).get(key))) for key in _TAG_KEYS]
             nearby = _nearby_name(desc, start, end, [i for i in ids if i])
