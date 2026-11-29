@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 _NON_DIGIT = re.compile(r"\D")
+_EXTENSION = re.compile(r"x|ext", re.IGNORECASE)
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 
 
@@ -14,7 +15,8 @@ _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 class CafeCandidate:
     """One place from an external source, normalised for matching against ``cafes``.
 
-    ``source`` is ``"overture"`` or ``"osm"``; ``raw`` is the original record.
+    ``source`` is ``"overture"`` or ``"osm"``; ``raw`` is the original record. ``raw`` is
+    left out of equality and hashing, so candidates are hashable.
     """
 
     source: str
@@ -33,14 +35,17 @@ class CafeCandidate:
     operating_status: str | None
     brand: str | None
     opening_hours: str | None
-    raw: Mapping[str, object]
+    raw: Mapping[str, object] = field(hash=False, compare=False)
 
 
 def normalize_phone(s: str | None) -> str | None:
-    """Return the 10 US digits of ``s`` (a leading country code 1 is dropped), else None."""
+    """Return the 10 US digits of ``s`` (a leading country code 1 is dropped), else None.
+
+    An extension (from the first ``x`` or ``ext``) is cut off before digits are counted.
+    """
     if s is None:
         return None
-    digits = _NON_DIGIT.sub("", s)
+    digits = _NON_DIGIT.sub("", _EXTENSION.split(s, maxsplit=1)[0])
     if len(digits) == 11 and digits.startswith("1"):
         digits = digits[1:]
     return digits if len(digits) == 10 else None

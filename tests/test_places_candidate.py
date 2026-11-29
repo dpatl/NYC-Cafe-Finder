@@ -121,3 +121,45 @@ def test_spec_cafe_candidate_fields_and_frozen() -> None:
     )
     with pytest.raises(dataclasses.FrozenInstanceError):
         c.name = "Other"
+
+
+# Review (task 23, attempt 2): extensions and hashing.
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["212-388-9731 x12", "(212) 388-9731 ext. 4", "+1 212 388 9731 EXT 1234", "2123889731x9"],
+)
+def test_spec_normalize_phone_cuts_extension(raw: str) -> None:
+    assert _candidate_module().normalize_phone(raw) == "2123889731"
+
+
+def _hash_candidate(raw: dict[str, object]) -> Any:
+    return _candidate_module().CafeCandidate(
+        source="overture",
+        source_id="x1",
+        name="Test Cafe",
+        address=None,
+        zipcode=None,
+        borough=None,
+        phone=None,
+        website=None,
+        latitude=40.7,
+        longitude=-73.9,
+        primary_category="coffee_shop",
+        alternate_categories=("cafe",),
+        confidence=0.9,
+        operating_status=None,
+        brand=None,
+        opening_hours=None,
+        raw=raw,
+    )
+
+
+def test_spec_cafe_candidate_is_hashable_and_ignores_raw() -> None:
+    a = _hash_candidate({"id": "x1", "nested": {"k": [1, 2]}})
+    b = _hash_candidate({"other": True})
+    assert isinstance(hash(a), int)
+    assert a == b
+    assert hash(a) == hash(b)
+    assert len({a, b}) == 1
