@@ -124,7 +124,7 @@ def test_criterion_7_gitignore_has_caches_and_env_variants() -> None:
         assert entry in lines, f"{entry!r} missing from .gitignore"
 
 
-# Criterion 8: supabase/migrations/ exists; no web/ and no .github/ folder.
+# Criterion 8: supabase/migrations/ exists; no web/ folder; .github/ holds only the CI workflow.
 
 
 def test_criterion_8_supabase_migrations_dir_exists() -> None:
@@ -135,8 +135,13 @@ def test_criterion_8_no_web_folder() -> None:
     assert not (REPO_ROOT / "web").exists()
 
 
-def test_criterion_8_no_github_folder() -> None:
-    assert not (REPO_ROOT / ".github").exists()
+def test_criterion_8_github_folder_holds_only_ci_workflow() -> None:
+    # Task 1 forbade .github/; task 5 adds exactly .github/workflows/ci.yml.
+    github = REPO_ROOT / ".github"
+    if not github.exists():
+        return
+    files = {p.relative_to(REPO_ROOT).as_posix() for p in github.rglob("*") if p.is_file()}
+    assert files <= {".github/workflows/ci.yml"}, f"unexpected files in .github/: {sorted(files)}"
 
 
 # Supporting checks for criteria 1-4: the files and config the commands rely on.
