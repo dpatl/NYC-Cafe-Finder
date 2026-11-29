@@ -9,8 +9,9 @@ become their text (task 37: real guide pages are mostly image and affiliate URLs
 which no evidence quote can cross, and image URLs and alt text carry photographer
 credits). Lines left empty are dropped. Author names are not article text: the page
 is cut at a "Written by" / "About the author" heading in its second half (the author
-bios and "keep reading" that follow it), and photo credit lines ("Photo: ...") are
-dropped. Runs of blank lines collapse to one. Email
+bios and "keep reading" that follow it), photo credit lines ("Photo: ...", "photo
+credit: ...") and empty-text links are dropped, and names from author links become
+``[name]``. Runs of blank lines collapse to one. Email
 addresses become ``[email]``, and social accounts named without their ``@`` ("x is a
 great account") become ``@[user]``.
 """
@@ -39,7 +40,14 @@ _AUTHOR_HEADING = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:written by|about the authors?|meet the authors?)\s*:?\s*$",
     re.IGNORECASE,
 )
-_PHOTO_CREDIT = re.compile(r"^\s*(?:photos?|images?|credits?)(?:\s+by)?\s*:\s*\S.{0,100}$", re.I)
+_PHOTO_CREDIT = re.compile(
+    r"^\s*(?:(?:photos?|images?)(?:\s+credits?)?|credits?)(?:\s+by)?\s*:\s*\S.{0,100}$", re.I
+)
+_AUTHOR_URL = re.compile(
+    r"\]\((?:[^)\s]*)/(?:contributors?|authors?|writers?|staff)/([a-z0-9]+(?:-[a-z0-9]+)+)/?\)",
+    re.IGNORECASE,
+)
+_EMPTY_LINK = re.compile(r"(?<!!)\[\]\([^)]*\)")
 
 
 def _cut_author_section(lines: list[str]) -> list[str]:
@@ -73,7 +81,7 @@ def _unlink(line: str) -> str:
     A line made only of links (a ``- [Cafe](url)`` pick list) keeps its links."""
     if "](" not in line:
         return line
-    text = _IMAGE.sub("", line).rstrip()
+    text = _EMPTY_LINK.sub("", _IMAGE.sub("", line)).rstrip()
     if not _LIST_MARKER.sub("", text).strip():
         return ""
     if _is_link_only(text):
@@ -81,9 +89,20 @@ def _unlink(line: str) -> str:
     return _TEXT_LINK.sub(lambda m: m.group(1), text)
 
 
+def _author_names(markdown: str) -> re.Pattern[str] | None:
+    """A pattern for the names in the page's author links (``/contributor/jane-roe``)."""
+    names = {m.group(1).lower() for m in _AUTHOR_URL.finditer(markdown)}
+    if not names:
+        return None
+    alts = sorted((r"\s+".join(map(re.escape, n.split("-"))) for n in names), key=len, reverse=True)
+    return re.compile(r"\b(?:" + "|".join(alts) + r")\b", re.IGNORECASE)
+
+
 def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
     """``markdown`` without banners or edge link-only runs, blank runs collapsed; known
-    cafe names in ``keep_names`` are never taken for account names."""
+    cafe names in ``keep_names`` are never taken for account names. Names from the page's
+    author links (``/contributor/<slug>``, ``/author/<slug>``) become ``[name]``."""
+    authors = _author_names(markdown)
     lines = [ln.rstrip() for ln in markdown.replace("\r\n", "\n").split("\n")]
     lines = _cut_author_section([ln for ln in lines if not _is_banner(ln)])
     start, end = 0, len(lines)
@@ -96,7 +115,10 @@ def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
         if not line and (not out or not out[-1]):
             continue
         out.append(line)
-    return scrub_account_names(scrub_emails("\n".join(out)), keep_names=keep_names)
+    text = "\n".join(out)
+    if authors is not None:
+        text = authors.sub("[name]", text)
+    return scrub_account_names(scrub_emails(text), keep_names=keep_names)
 
 
 def from_blog(
