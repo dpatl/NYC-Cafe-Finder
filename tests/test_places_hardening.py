@@ -304,7 +304,7 @@ def test_task41_criterion_3_closed_unmatched_place_increments_skipped_closed() -
         cand("ovt-closed-1", "Gone Coffee", north_m=10_000, status="permanently_closed"),
         cand("ovt-closed-2", "Also Gone", north_m=20_000, status="permanently_closed"),
     ]
-    plan = build_plan([*closed, cand("ovt-open", "Still Open", north_m=30_000)])
+    plan = build_plan([*closed, cand("ovt-open", "Still Open", north_m=15_000)])
     assert plan.stats.get("skipped_closed") == 2
     assert plan.stats.get("review_low_confidence", 0) == 0
     assert ("overture", "ovt-open") in _all_keys(plan)
