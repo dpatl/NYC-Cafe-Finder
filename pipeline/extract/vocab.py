@@ -1,0 +1,134 @@
+"""The fixed cafe attribute vocabulary (``VOCAB_VERSION`` ``v1``).
+
+Every attribute the agent may extract from a document is listed in
+``ATTRIBUTES``. Anything not listed here is rejected by
+``pipeline.extract.mentions.validate``. Changing a name, kind or allowed value
+means bumping ``VOCAB_VERSION``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+
+VOCAB_VERSION = "v1"
+
+
+class Kind(StrEnum):
+    """The value kinds an attribute can have."""
+
+    ENUM = "enum"
+    """One of ``values``."""
+    BOOL = "bool"
+    """``true`` or ``false``."""
+    INT = "int"
+    """An integer within ``bounds`` (inclusive)."""
+    TIME = "time"
+    """``"HH:MM"``; ``bounds`` gives the allowed range in minutes after midnight.
+
+    ``closes`` allows ``"24:00"`` to ``"29:59"`` for after-midnight closes."""
+    TEXT = "text"
+    """A non-empty string of at most ``max_length`` characters."""
+    ENUM_LIST = "enum_list"
+    """A list of distinct ``values``, at most ``max_items`` long."""
+    TEXT_LIST = "text_list"
+    """A list of non-empty strings, at most ``max_items`` long, each at most ``max_length``."""
+
+
+@dataclass(frozen=True)
+class AttributeSpec:
+    """One attribute: its name, kind, constraints and a description for the agent."""
+
+    name: str
+    kind: Kind
+    description: str
+    values: tuple[str, ...] = ()
+    bounds: tuple[int, int] | None = None
+    """Inclusive ``(min, max)``: the value for ``int``, minutes after midnight for ``time``."""
+    max_length: int | None = None
+    max_items: int | None = None
+
+
+def _enum(name: str, values: tuple[str, ...], description: str) -> AttributeSpec:
+    return AttributeSpec(name, Kind.ENUM, description, values=values)
+
+
+_SPECS: tuple[AttributeSpec, ...] = (
+    _enum("laptop_friendly", ("yes", "limited", "no"), "Whether working on a laptop is welcome."),
+    _enum(
+        "laptop_policy",
+        ("allowed", "time_limit", "weekends_no_laptops", "no_laptops"),
+        "The cafe's stated laptop rule.",
+    ),
+    AttributeSpec(
+        "time_limit_minutes",
+        Kind.INT,
+        "Stated seating or laptop time limit, in minutes.",
+        bounds=(15, 480),
+    ),
+    _enum("wifi", ("none", "available", "good", "unreliable"), "Wifi availability and quality."),
+    AttributeSpec(
+        "wifi_password_required", Kind.BOOL, "Whether the wifi needs a password or a receipt code."
+    ),
+    _enum("outlets", ("none", "few", "many"), "How many power outlets customers can use."),
+    _enum("seating", ("very_limited", "limited", "ample"), "How much seating there is."),
+    AttributeSpec(
+        "seating_types",
+        Kind.ENUM_LIST,
+        "Kinds of seating available.",
+        values=("bar", "communal_table", "small_tables", "couches", "outdoor"),
+        max_items=5,
+    ),
+    _enum("noise", ("quiet", "moderate", "loud"), "Typical noise level."),
+    _enum("crowding", ("usually_empty", "moderate", "busy", "packed"), "How crowded it gets."),
+    AttributeSpec(
+        "best_times",
+        Kind.TEXT,
+        "When to go for a seat or a quiet spot, in a few words.",
+        max_length=80,
+    ),
+    AttributeSpec("opens", Kind.TIME, "Opening time, HH:MM 24h.", bounds=(0, 23 * 60 + 59)),
+    AttributeSpec(
+        "closes",
+        Kind.TIME,
+        "Closing time, HH:MM 24h; 24:00-29:59 for after-midnight closes.",
+        bounds=(0, 29 * 60 + 59),
+    ),
+    AttributeSpec("open_late", Kind.BOOL, "Whether it closes at or after 21:00."),
+    _enum("price", ("$", "$$", "$$$"), "Relative price level."),
+    AttributeSpec(
+        "what_to_order",
+        Kind.TEXT_LIST,
+        "Recommended items, as named in the document.",
+        max_items=5,
+        max_length=60,
+    ),
+    _enum(
+        "food",
+        ("none", "pastries", "light_menu", "full_menu"),
+        "How much food is served.",
+    ),
+    AttributeSpec(
+        "vibe",
+        Kind.ENUM_LIST,
+        "The atmosphere, as up to four tags.",
+        values=(
+            "cozy",
+            "minimal",
+            "bright",
+            "dim",
+            "aesthetic",
+            "study",
+            "social",
+            "plants",
+            "music",
+            "historic",
+        ),
+        max_items=4,
+    ),
+    _enum("bathroom", ("yes", "no", "customers_only"), "Whether there is a bathroom to use."),
+)
+
+ATTRIBUTES: Mapping[str, AttributeSpec] = {spec.name: spec for spec in _SPECS}
+"""Every attribute in the vocabulary, by name."""
