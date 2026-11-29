@@ -6,8 +6,11 @@ without coordinates can only be reached by phone or address, and only to ``revie
 Guards against false accepts on real data: the name rule also needs a high
 ``token_sort_ratio`` (``token_set_ratio`` scores 100 when one name is a subset of the
 other, e.g. "Joe & The Juice" vs "Joe Coffee"); a pair whose token sets are a strict
-subset is at most ``review`` unless phone or address also agree; phones shared by
-several existing cafes do not identify one; an equal street key beyond 2 km is ignored.
+subset is at most ``review`` unless an identifying phone also agrees (an equal address
+does not lift it: multi-tenant buildings); the phone and address rules also need a
+``token_sort_ratio`` at their own threshold; two different street keys cap a name and
+distance match at ``review``; phones shared by several existing cafes do not identify
+one; an equal street key beyond 2 km is ignored.
 """
 
 from __future__ import annotations
@@ -73,6 +76,7 @@ class _Evaluation:
     name_score: float
     name_sort_score: float
     name_subset: bool
+    street_keys_differ: bool
     distance_m: float | None
     phone_equal: bool
     shared_phone: bool
@@ -86,6 +90,7 @@ class _Evaluation:
             "name_score": round(self.name_score, 2),
             "name_sort_score": round(self.name_sort_score, 2),
             "name_subset": self.name_subset,
+            "street_keys_differ": self.street_keys_differ,
             "distance_m": None if self.distance_m is None else round(self.distance_m, 1),
             "phone_equal": self.phone_equal,
             "shared_phone": self.shared_phone,
@@ -95,18 +100,33 @@ class _Evaluation:
 
 
 def _accept_rule(
-    name: float, sort: float, subset: bool, dist: float | None, phone: bool, address: bool
+    name: float,
+    sort: float,
+    subset: bool,
+    keys_differ: bool,
+    dist: float | None,
+    phone: bool,
+    address: bool,
 ) -> str | None:
-    """``phone`` and ``address`` here are the counted signals (identifying, in range)."""
+    """``phone`` and ``address`` here are the counted signals (identifying, in range).
+
+    Each rule needs both ``token_set_ratio`` (``name``) and ``token_sort_ratio``
+    (``sort``) at its threshold, so a name that is a subset of the other never passes on
+    ``token_set_ratio`` alone.
+    """
     if dist is None:
         return None
-    if subset and not (phone or address):
+    if subset and not phone:
         return None
-    if name >= ACCEPT_NAME_SCORE and sort >= ACCEPT_NAME_SCORE and dist <= ACCEPT_NAME_DISTANCE_M:
+    if not keys_differ and min(name, sort) >= ACCEPT_NAME_SCORE and dist <= ACCEPT_NAME_DISTANCE_M:
         return "accept_name_distance"
-    if phone and name >= ACCEPT_PHONE_NAME_SCORE and dist <= ACCEPT_PHONE_DISTANCE_M:
+    if phone and min(name, sort) >= ACCEPT_PHONE_NAME_SCORE and dist <= ACCEPT_PHONE_DISTANCE_M:
         return "accept_phone_name_distance"
-    if address and name >= ACCEPT_ADDRESS_NAME_SCORE and dist <= ACCEPT_ADDRESS_DISTANCE_M:
+    if (
+        address
+        and min(name, sort) >= ACCEPT_ADDRESS_NAME_SCORE
+        and dist <= ACCEPT_ADDRESS_DISTANCE_M
+    ):
         return "accept_address_name_distance"
     return None
 
@@ -138,8 +158,9 @@ def _evaluate(
     cand_phone = normalize_phone(candidate.phone)
     phone_equal = cand_phone is not None and cand_phone == normalize_phone(cafe.phone)
     phone = phone_equal and not shared_phone
-    cand_key = street_key(candidate.address)
-    address_equal = cand_key is not None and cand_key == street_key(cafe.address)
+    cand_key, cafe_key = street_key(candidate.address), street_key(cafe.address)
+    address_equal = cand_key is not None and cand_key == cafe_key
+    keys_differ = cand_key is not None and cafe_key is not None and cand_key != cafe_key
     too_far = address_equal and dist is not None and dist > ADDRESS_MAX_DISTANCE_M
     address = address_equal and not too_far
     return _Evaluation(
@@ -147,12 +168,13 @@ def _evaluate(
         name_score=name,
         name_sort_score=sort,
         name_subset=subset,
+        street_keys_differ=keys_differ,
         distance_m=dist,
         phone_equal=phone_equal,
         shared_phone=phone_equal and shared_phone,
         address_equal=address_equal,
         address_too_far=too_far,
-        accept_rule=_accept_rule(name, sort, subset, dist, phone, address),
+        accept_rule=_accept_rule(name, sort, subset, keys_differ, dist, phone, address),
         review_rule=_review_rule(name, dist, phone, address),
     )
 
@@ -218,6 +240,7 @@ def match(candidate: CafeCandidate, index: GridIndex[ExistingCafe]) -> MatchDeci
         "name_score": 0.0,
         "name_sort_score": 0.0,
         "name_subset": False,
+        "street_keys_differ": False,
         "distance_m": None,
         "phone_equal": False,
         "shared_phone": False,

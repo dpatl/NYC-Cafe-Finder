@@ -34,7 +34,25 @@ STREET_WORDS: dict[str, str] = {
     "parkway": "pkwy",
     "terrace": "ter",
     "square": "sq",
+    "plaza": "plz",
+    "first": "1",
+    "second": "2",
+    "third": "3",
+    "fourth": "4",
+    "fifth": "5",
+    "sixth": "6",
+    "seventh": "7",
+    "eighth": "8",
+    "ninth": "9",
+    "tenth": "10",
+    "eleventh": "11",
+    "twelfth": "12",
 }
+# Whole-street aliases, matched on already-canonicalised tokens.
+STREET_ALIASES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("ave", "of", "the", "americas"), ("6", "ave")),
+    (("ave", "of", "americas"), ("6", "ave")),
+)
 _DIRECTIONS = frozenset({"e", "w", "n", "s"})
 
 
@@ -92,13 +110,29 @@ def _street_token(token: str) -> str:
     return STREET_WORDS.get(token, token)
 
 
+def _apply_aliases(tokens: list[str]) -> list[str]:
+    out: list[str] = []
+    i = 0
+    while i < len(tokens):
+        for alias, replacement in STREET_ALIASES:
+            if tuple(tokens[i : i + len(alias)]) == alias:
+                out.extend(replacement)
+                i += len(alias)
+                break
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
+
+
 def street_key(address: str | None) -> str | None:
     """Return ``"<house number> <normalised street>"`` for ``address``, else None.
 
     Only the part before the first comma or ``@`` is used. A leading ``St`` in the
     street name is Saint (``60 St Nicholas Ave`` equals ``60 Saint Nicholas Avenue``).
-    Directions, street types and ordinals are canonicalised (``65 East 4th Street``
-    and ``65 E 4 St`` both give ``65 e 4 st``).
+    Directions, street types and ordinals (also spelled out: ``Fifth``) are
+    canonicalised (``65 East 4th Street`` and ``65 E 4 St`` both give ``65 e 4 st``);
+    ``Avenue of the Americas`` is ``6 ave`` and ``Plaza`` is ``plz``.
     None when there is no leading house number or no street after it.
     """
     if address is None:
@@ -111,6 +145,7 @@ def street_key(address: str | None) -> str | None:
     street = [_street_token(t) for t in _NON_ALNUM.sub(" ", parts.group(2)).split()]
     if not street:
         return None
+    street = _apply_aliases(street)
     lead = next((i for i, t in enumerate(street) if t not in _DIRECTIONS), None)
     if lead is not None and lead < len(street) - 1 and street[lead] in {"st", "saint"}:
         street[lead] = "saint"
