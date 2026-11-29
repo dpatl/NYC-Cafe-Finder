@@ -1,0 +1,43 @@
+name: pipeline
+
+# Never add pull_request or push triggers: this workflow carries a secret.
+on:
+  schedule:
+    # Daily at 09:17 UTC, off the hour to avoid the busy slot.
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: Pipeline step to run
+        type: string
+        default: healthcheck
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: https://uxyvxepuscjnqdboptzg.supabase.co
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # uv reads .python-version itself, so no python-version input.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: install
+        run: uv sync --frozen --no-dev
+
+      - name: run step
+        env:
+          STEP: ${{ inputs.step || 'healthcheck' }}
+        run: uv run --no-dev python -m pipeline run "$STEP"
