@@ -17,3 +17,7 @@ __pycache__/
 *.m4a
 *.mp3
 *.wav
+
+# Raw place pages and generated SQL stay out of the repo
+scratch/
+*.overture.json
