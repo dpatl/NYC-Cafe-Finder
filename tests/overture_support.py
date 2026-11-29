@@ -565,7 +565,9 @@ class FakeDB:
 
     def _atomic(self, name: str, write: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
         """Run ``write``; undo it and raise if a written row breaks a foreign key."""
-        saved = copy.deepcopy(self.tables[name])
+        # Writes only replace top-level values (never mutate nested ones), so
+        # shallow row copies are enough to undo them.
+        saved = [dict(r) for r in self.tables[name]]
         saved_ids = dict(self.next_ids)
         written = write()
         try:
