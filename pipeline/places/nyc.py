@@ -1,9 +1,10 @@
 """NYC bounding box, query tiles and the borough lookup.
 
-``borough_for`` takes the borough from the ZIP code when the ZIP names one;
-otherwise from the coordinates (``boroughs.borough_at``, the NYC Open Data borough
-polygons). A point outside ``NYC_BBOX`` is never in NYC. ``borough_for_zip`` is
-the ZIP-only lookup, for callers with no real coordinates.
+``borough_for`` takes the borough from the ZIP code when the ZIP names one; a ZIP
+starting with 0 (out of state) gives None; otherwise the borough comes from the
+coordinates (``boroughs.borough_at``, the NYC Open Data borough polygons). A point
+outside ``NYC_BBOX`` is never in NYC. ``borough_for_zip`` is the ZIP-only lookup, for
+callers with no real coordinates.
 """
 
 from __future__ import annotations
@@ -75,15 +76,17 @@ _ZIP_BOROUGH = {
 }
 
 
-_ZIP5 = re.compile(r"(?<!\d)\d{5}(?!\d)")
+_ZIP5 = re.compile(r"(?<!\d)(\d{5})(?:-?\d{4})?(?!\d)")
 
 
 def _zip5(zipcode: str | None) -> str | None:
-    """The first five-digit group of ``zipcode`` (``NY 10009`` and ``10009-1234`` -> ``10009``)."""
+    """The first ZIP of ``zipcode``: a run of exactly 5 digits, or a ZIP+4 (9 digits, or
+    5-4 with a hyphen), as its first five (``NY 10009``, ``100091234`` -> ``10009``).
+    """
     if zipcode is None:
         return None
     m = _ZIP5.search(zipcode)
-    return m.group(0) if m else None
+    return m.group(1) if m else None
 
 
 def borough_for_zip(zipcode: str | None) -> str | None:
@@ -97,10 +100,14 @@ def borough_for_zip(zipcode: str | None) -> str | None:
 def borough_for(zipcode: str | None, lat: float, lon: float) -> str | None:
     """Borough name for a place, or None when it is not (provably) in NYC.
 
-    An NYC ZIP decides; without one (missing, unparseable or not NYC) the point's
-    borough polygon does. Spelling matches ``cafes.borough``: Manhattan, Brooklyn,
-    Queens, Bronx, Staten Island.
+    An NYC ZIP decides; a ZIP starting with 0 (New Jersey, Connecticut, ...) gives None;
+    without either (missing, unparseable, or a non-NYC New York ZIP such as Floral Park
+    11001) the point's borough polygon does. Spelling matches ``cafes.borough``:
+    Manhattan, Brooklyn, Queens, Bronx, Staten Island.
     """
     if not NYC_BBOX.contains(lat, lon):
         return None
-    return borough_for_zip(zipcode) or borough_at(lat, lon)
+    z = _zip5(zipcode)
+    if z is not None and z.startswith("0"):
+        return None
+    return borough_for_zip(z) or borough_at(lat, lon)
