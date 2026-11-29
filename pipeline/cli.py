@@ -17,6 +17,7 @@ from collections.abc import Callable, Mapping
 from supabase import Client
 
 import pipeline.steps.healthcheck  # noqa: F401 - registers the built-in step
+import pipeline.steps.overture_refresh  # noqa: F401 - registers the Overture load step
 from pipeline.db import get_client
 from pipeline.settings import MissingSettingError, Settings, load_settings
 from pipeline.steps import STEPS, StepContext, StepResult
