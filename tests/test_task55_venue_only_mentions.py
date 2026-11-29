@@ -304,6 +304,17 @@ def test_task55_criterion_1_hook_as_a_later_pins_venue_line_is_rejected() -> Non
     assert _reasons(report, 1) == ["evidence_not_near_cafe"]
 
 
+def test_task55_criterion_1_hook_as_the_first_pins_venue_line_is_rejected() -> None:
+    """The nearest-name rule alone gives the headline to the first pin; the venue line
+    must also contain the venue's own name, so the hook is never a venue line."""
+    report = _guide(
+        _mention("Abraço", evidence=HOOK, hint="East Village"),
+        _mention("Devoción", evidence=DEVOCION_LINE, hint="Williamsburg"),
+    )
+    assert set(_kept(report)) == {"Devoción"}
+    assert _reasons(report, 0) == ["evidence_not_near_cafe"]
+
+
 def test_task55_criterion_1_another_venues_line_is_rejected() -> None:
     report = _guide(
         _mention("Abraço", evidence=DEVOCION_LINE, hint="East Village"),
