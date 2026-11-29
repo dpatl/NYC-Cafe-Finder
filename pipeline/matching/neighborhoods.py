@@ -11,6 +11,12 @@ tries, in order: an exact neighbourhood alias, an exact borough alias, the longe
 neighbourhood alias contained in the text on word boundaries ("les" never matches
 inside "tables"), the longest contained borough alias, then a five-digit NYC ZIP
 code, which resolves to its borough via ``pipeline.places.nyc``.
+
+``resolve_all(text)`` returns every area the hint names, so a caller can spot a
+hint that points at two boroughs ("Williamsburg Bridge, NoHo", "Chinatown,
+Flushing", "Brooklyn Chinatown"). Matches may not overlap: the longest alias claims
+its words first, so "Downtown Brooklyn" is one neighbourhood, not also the borough.
+There is deliberately no bare "Clinton" alias (Clinton St is on the Lower East Side).
 """
 
 from __future__ import annotations
@@ -64,11 +70,12 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Little Italy", MANHATTAN, 40.7191, -73.9973, 300),
     _n("Nolita", MANHATTAN, 40.7230, -73.9955, 400),
     _n("SoHo", MANHATTAN, 40.7233, -74.0030, 600),
+    _n("Hudson Square", MANHATTAN, 40.7265, -74.0075, 400),
     _n("Lower East Side", MANHATTAN, 40.7150, -73.9843, 700, "LES"),
     _n("East Village", MANHATTAN, 40.7265, -73.9815, 800),
     _n("Alphabet City", MANHATTAN, 40.7250, -73.9790, 500),
     _n("NoHo", MANHATTAN, 40.7260, -73.9930, 350),
-    _n("Greenwich Village", MANHATTAN, 40.7336, -73.9990, 600),
+    _n("Greenwich Village", MANHATTAN, 40.7336, -73.9990, 600, "the Village"),
     _n("West Village", MANHATTAN, 40.7358, -74.0036, 600),
     _n("Meatpacking District", MANHATTAN, 40.7410, -74.0070, 400, "Meatpacking"),
     _n("Chelsea", MANHATTAN, 40.7465, -74.0014, 900),
@@ -83,7 +90,7 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Midtown", MANHATTAN, 40.7549, -73.9840, 1200,
        "Midtown Manhattan", "Times Square", "Bryant Park", "Herald Square", "Garment District"),
     _n("Midtown East", MANHATTAN, 40.7540, -73.9700, 900, "Turtle Bay"),
-    _n("Hell's Kitchen", MANHATTAN, 40.7638, -73.9918, 800, "Clinton", "Midtown West"),
+    _n("Hell's Kitchen", MANHATTAN, 40.7638, -73.9918, 800, "Midtown West"),
     _n("Hudson Yards", MANHATTAN, 40.7540, -74.0010, 500),
     _n("Upper West Side", MANHATTAN, 40.7870, -73.9754, 1500, "UWS"),
     _n("Upper East Side", MANHATTAN, 40.7736, -73.9566, 1500, "UES"),
@@ -233,6 +240,52 @@ def resolve_hint(text: str | None) -> Neighborhood | Borough | None:
         if name is not None:
             return Borough(name)
     return None
+
+
+def _token_aliases() -> list[tuple[tuple[str, ...], Neighborhood | Borough]]:
+    """Every alias as tokens, most tokens first, neighbourhoods before boroughs on ties."""
+    table: list[tuple[str, Neighborhood | Borough]] = [*_HOOD_ALIASES, *_BOROUGH_ALIASES]
+    pairs = [(tuple(alias.split()), area) for alias, area in table]
+    return sorted(pairs, key=lambda pair: (-len(pair[0]), -len(" ".join(pair[0]))))
+
+
+_TOKEN_ALIASES = _token_aliases()
+
+
+def area_borough(area: Neighborhood | Borough) -> str:
+    """The borough name of a neighbourhood or borough."""
+    return area.borough if isinstance(area, Neighborhood) else area.name
+
+
+def resolve_all(text: str | None) -> list[Neighborhood | Borough]:
+    """Every distinct area the hint names, in text order, then NYC ZIP boroughs.
+
+    The area ``resolve_hint`` returns is always included (first when the text has no
+    other order to give it).
+    """
+    if text is None:
+        return []
+    tokens = normalize_hint(text).split()
+    used = [False] * len(tokens)
+    found: list[tuple[int, Neighborhood | Borough]] = []
+    for alias, area in _TOKEN_ALIASES:
+        k = len(alias)
+        for i in range(len(tokens) - k + 1):
+            if tuple(tokens[i : i + k]) == alias and not any(used[i : i + k]):
+                used[i : i + k] = [True] * k
+                found.append((i, area))
+    areas: list[Neighborhood | Borough] = []
+    for _pos, area in sorted(found, key=lambda pair: pair[0]):
+        if area not in areas:
+            areas.append(area)
+    for zipcode in _ZIP.findall(text):
+        name = borough_for(zipcode, *_NYC_POINT)
+        if name is not None and Borough(name) not in areas:
+            areas.append(Borough(name))
+    primary = resolve_hint(text)
+    if primary is not None and primary not in areas:
+        areas.insert(0, primary)
+    return areas
 
 
 def nearest_borough(lat: float, lon: float) -> str:

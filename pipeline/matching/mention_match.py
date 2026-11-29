@@ -17,18 +17,24 @@ candidates recorded, and a mention never creates a cafe.
      one candidate has name score at least ``AUTO_MATCH_NAME_SCORE``; that candidate's
      ``token_sort_ratio`` must also reach it, so "Joe" never auto-matches
      "Joe & The Juice" on the subset score alone.
+   Neither applies to ``review_hint_conflict``: the areas the hint names
+   (``resolve_all``) plus the mention's ``borough`` lie in more than one borough
+   ("Koreatown" with borough Brooklyn, "Williamsburg Bridge, NoHo", "Chinatown,
+   Flushing"). Candidates are then searched in every one of those areas.
 3. Otherwise ``needs_review`` is true and ``cafe_id`` is the best candidate only when
-   its score is at least ``SUGGEST_NAME_SCORE`` and it beats the next by at least
-   ``SUGGEST_MARGIN`` points. No resolvable hint at all always means review.
+   both its ``token_set_ratio`` and ``token_sort_ratio`` are at least
+   ``SUGGEST_NAME_SCORE`` and it beats the next by at least ``SUGGEST_MARGIN`` points.
+   No resolvable hint at all always means review.
 4. ``candidates`` holds the best ``MAX_CANDIDATES``; ``reasons`` always has
-   ``name_score``, ``hint``, ``resolved_area``, ``distance_m``, ``chain`` and ``rule``,
+   ``name_score``, ``hint``, ``resolved_area``, ``areas`` (every area named),
+   ``distance_m``, ``chain`` and ``rule``,
    and both are strict-JSON serialisable.
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from rapidfuzz import fuzz
@@ -36,7 +42,14 @@ from rapidfuzz import fuzz
 from pipeline.extract.mentions import ValidMention
 from pipeline.matching.cafe_match import ExistingCafe
 from pipeline.matching.geo import GridIndex, haversine_m
-from pipeline.matching.neighborhoods import Borough, Neighborhood, nearest_borough, resolve_hint
+from pipeline.matching.neighborhoods import (
+    Borough,
+    Neighborhood,
+    area_borough,
+    nearest_borough,
+    resolve_all,
+    resolve_hint,
+)
 from pipeline.matching.normalize import normalize_name, street_key
 
 CANDIDATE_NAME_SCORE = 80
@@ -55,6 +68,7 @@ RULE_NO_CANDIDATES = "review_no_candidates"
 RULE_BOROUGH_ONLY = "review_borough_only"
 RULE_CHAIN = "review_chain"
 RULE_AMBIGUOUS = "review_ambiguous"
+RULE_HINT_CONFLICT = "review_hint_conflict"
 
 
 @dataclass(frozen=True)
@@ -115,6 +129,21 @@ def _area_json(area: Neighborhood | Borough | None) -> dict[str, object] | None:
     return None
 
 
+def _in_any(
+    cafe: ExistingCafe, areas: Sequence[Neighborhood | Borough], index: MentionIndex
+) -> tuple[bool, float | None]:
+    """Whether ``cafe`` is in any of ``areas``, and its nearest matching centroid distance."""
+    inside = False
+    distances: list[float] = []
+    for area in areas:
+        hit, d = _in_area(cafe, area, index)
+        if hit:
+            inside = True
+            if d is not None:
+                distances.append(d)
+    return inside, min(distances) if distances else None
+
+
 def _in_area(
     cafe: ExistingCafe, area: Neighborhood | Borough | None, index: MentionIndex
 ) -> tuple[bool, float | None]:
@@ -143,6 +172,15 @@ def match_mention(
     area = resolve_hint(mention.location_hint)
     if area is None and mention.borough is not None:
         area = resolve_hint(mention.borough)
+    areas = resolve_all(mention.location_hint)
+    stated = resolve_hint(mention.borough) if mention.borough is not None else None
+    if stated is not None and stated not in areas:
+        areas.append(stated)
+    if area is not None and area not in areas:
+        areas.insert(0, area)
+    conflict = len({area_borough(a) for a in areas}) > 1
+    # A conflicting hint widens the search to every area it names, for the reviewer.
+    search: list[Neighborhood | Borough] = areas if conflict else [area] if area else []
     name = normalize_name(mention.cafe_name)
 
     candidates: list[_Candidate] = []
@@ -151,7 +189,10 @@ def match_mention(
         score = float(fuzz.token_set_ratio(name, cafe_name))
         if score < CANDIDATE_NAME_SCORE:
             continue
-        inside, distance = _in_area(cafe, area, index)
+        if search:
+            inside, distance = _in_any(cafe, search, index)
+        else:
+            inside, distance = True, None
         if inside:
             sort_score = float(fuzz.token_sort_ratio(name, cafe_name))
             candidates.append(_Candidate(cafe, score, sort_score, distance))
@@ -176,6 +217,8 @@ def match_mention(
         rule = RULE_NO_HINT
     elif len(address_hits) == 1:
         rule, chosen = RULE_ADDRESS, address_hits[0]
+    elif conflict:
+        rule = RULE_HINT_CONFLICT
     elif not candidates:
         rule = RULE_NO_CANDIDATES
     elif isinstance(area, Borough):
@@ -191,7 +234,7 @@ def match_mention(
     if chosen is None and best is not None:
         runner_up = candidates[1].name_score if len(candidates) > 1 else None
         clear = runner_up is None or best.name_score - runner_up >= SUGGEST_MARGIN
-        if best.name_score >= SUGGEST_NAME_SCORE and clear:
+        if min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE and clear:
             chosen = best
     top = chosen if chosen is not None else best
     reasons: dict[str, object] = {
@@ -202,6 +245,7 @@ def match_mention(
             "address_hint": mention.address_hint,
         },
         "resolved_area": _area_json(area),
+        "areas": [_area_json(a) for a in areas],
         "distance_m": None if top is None or top.distance_m is None else round(top.distance_m, 1),
         "chain": chain,
         "rule": rule,
