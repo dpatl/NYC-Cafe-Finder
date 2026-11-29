@@ -282,6 +282,39 @@ def test_criterion_3_baseline_is_consistent() -> None:
     assert baseline["precision"] == pytest.approx(baseline["correct"] / baseline["suggested"])
     assert baseline["gated_entries"] == len(_gated())
     assert baseline["gated_rows"] == sum(len(e["rows"]) for e in _gated())
+    assert baseline["min_correct"] == baseline["correct"] == len(baseline["correct_rows_on_main"])
+    gated_rows = {r for e in _gated() for r in e["rows"]}
+    assert set(baseline["correct_rows_on_main"]) <= gated_rows
+
+
+def test_criterion_3_coverage_correct_suggestions_stay_at_least_the_baseline(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Precision alone would pass if (b) blanked correct suggestions (Bcup -> B-CUP
+    CAFE): the number of correctly suggested certain rows must not drop below the
+    baseline. Rows that lose a correct suggestion are printed."""
+    baseline = _data()["baseline"]
+    assert isinstance(baseline, dict), "baseline not recorded in the fixture"
+    correct_now: set[int] = set()
+    lost: list[str] = []
+    was_correct = set(baseline["correct_rows_on_main"])
+    for entry in _gated():
+        got = _match(entry).cafe_id
+        if got is not None and got == _label_id(entry):
+            correct_now.update(entry["rows"])
+        elif was_correct & set(entry["rows"]):
+            lost.append(
+                f"rows {entry['rows']} {entry['raw_name']!r}: now {_describe(got)}"
+                f" (label {_describe(_label_id(entry))})"
+            )
+    with capsys.disabled():
+        print(
+            f"\ncorrect suggestions: {len(correct_now)} (minimum {baseline['min_correct']});"
+            f" {len(lost)} entr{'y' if len(lost) == 1 else 'ies'} lost a correct suggestion"
+        )
+        for line in lost:
+            print(f"  lost: {line}")
+    assert len(correct_now) >= baseline["min_correct"], "\n".join(lost)
 
 
 def test_criterion_3_no_named_row_is_a_wrong_suggestion() -> None:
