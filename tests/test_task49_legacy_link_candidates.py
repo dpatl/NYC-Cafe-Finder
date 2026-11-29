@@ -125,6 +125,16 @@ def test_criterion_2_legacy_link_candidates_stay_before_fresh_candidates() -> No
     )
 
 
+def test_criterion_2_fresh_duplicate_of_a_legacy_link_cafe_is_dropped() -> None:
+    # Decision (coordinator, task 49): when a cafe_id is in both lists, the stored
+    # legacy_link entry is kept and the fresh duplicate is left out. Read from the SQL
+    # text: the fresh candidates are filtered against the stored legacy_link cafe_ids.
+    branch = _non_human_branch(_assignment(_upserts(_statements(_row()))[0], "match_candidates"))
+    after_fresh = branch[branch.index(FRESH) :]
+    assert STORED in after_fresh, f"fresh candidates are not checked against stored: {branch}"
+    assert "'legacy_link'" in after_fresh and "'cafe_id'" in after_fresh, branch
+
+
 def test_criterion_2_legacy_link_kept_in_every_upsert_batch() -> None:
     rows = [_row(document_id=d, key=f"cafe {d}|soho") for d in range(1, 452)]
     upserts = _upserts(_statements(*rows))

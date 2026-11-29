@@ -192,10 +192,25 @@ def _assignments() -> dict[str, str]:
 @pytest.mark.parametrize("column", MATCH_COLUMNS)
 def test_review_each_match_column_keeps_the_human_value(column: str) -> None:
     expression = _assignments()[column]
-    assert expression == (
+    human = (
         f"case when cafe_mentions.match_reasons->>'rule' = 'human' "
-        f"then cafe_mentions.{column} else excluded.{column} end"
+        f"then cafe_mentions.{column} else "
     )
+    if column != "match_candidates":
+        assert expression == f"{human}excluded.{column} end"
+        return
+    # Task 49 supersedes the exact form for match_candidates: human rows still keep
+    # the stored value, other rows keep stored legacy_link entries first, then the
+    # fresh candidates minus any cafe_id a kept legacy_link entry already names.
+    assert expression.startswith(human) and expression.endswith(" end")
+    fresh_branch = expression[len(human) : -len(" end")]
+    stored, fresh = "cafe_mentions.match_candidates", "excluded.match_candidates"
+    assert "'legacy_link'" in fresh_branch
+    assert stored in fresh_branch and fresh in fresh_branch
+    assert fresh_branch.index(stored) < fresh_branch.index(fresh)
+    after_fresh = fresh_branch[fresh_branch.index(fresh) :]
+    assert stored in after_fresh and "'legacy_link'" in after_fresh
+    assert "'cafe_id'" in after_fresh
 
 
 @pytest.mark.parametrize("column", CONTENT_COLUMNS)
