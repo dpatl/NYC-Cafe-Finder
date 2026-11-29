@@ -9,11 +9,12 @@ user ids or (expiring, signed) CDN urls. Caption, transcript and photo text go
 through ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle``
 is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
 (``text_extra``) written bare become ``[user]`` and the nickname becomes ``[name]``.
-A ``text_extra`` mention with ``start``/``end`` caption offsets names the text the
-tag was rendered as; that display name is dropped whole after ``@`` ("@Sam Rivera",
-"@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text, together
-with any of its words right after an ``@[user]``. It is not scrubbed by its parts
-elsewhere, since creators often tag the venue they show.
+A ``text_extra`` mention with ``start``/``end`` caption offsets (UTF-16 code units,
+as TikTok sends them; code points as a fallback when that span is not an ``@``)
+names the text the tag was rendered as; that display name is dropped whole after
+``@`` ("@Sam Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and
+photo text, together with any of its words right after an ``@[user]``. It is not
+scrubbed by its parts elsewhere, since creators often tag the venue they show.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ _STATS = ("digg_count", "comment_count", "share_count", "play_count", "collect_c
 TITLE_CHARS = 200
 PHOTO_AWEME_TYPE = 150
 _TAG_KEYS = ("unique_id", "user_unique_id", "userUniqueId")
+_AT = ("@", "\uff20")
 
 
 def _str(value: object) -> str:
@@ -48,17 +50,40 @@ def _offset(value: object) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _utf16_span(desc: str, start: int, end: int) -> str | None:
+    """``desc[start:end]`` in UTF-16 code units, or None when out of range, reversed or
+    splitting a surrogate pair."""
+    units = desc.encode("utf-16-le")
+    if not 0 <= start < end <= len(units) // 2:
+        return None
+    try:
+        return units[2 * start : 2 * end].decode("utf-16-le")
+    except UnicodeDecodeError:
+        return None
+
+
+def _tag_span(desc: str, start: int, end: int) -> str | None:
+    """The text a ``text_extra`` tag points at: TikTok sends UTF-16 code unit offsets,
+    with a code-point reading as the fallback; only a span that starts with ``@``."""
+    utf16 = _utf16_span(desc, start, end)
+    if utf16 is not None and utf16.startswith(_AT):
+        return utf16
+    if 0 <= start < end <= len(desc) and desc[start:end].startswith(_AT):
+        return desc[start:end]
+    return None
+
+
 def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
     """Display names that ``text_extra`` offsets point at (``@Sam Rivera`` -> ``Sam
     Rivera``), skipping misaligned offsets and the creator's own handle."""
     names: list[str] = []
     for tag in tags:
         start, end = _map(tag).get("start"), _map(tag).get("end")
-        if not (_offset(start) and _offset(end)) or not 0 <= start < end <= len(desc):
+        if not (_offset(start) and _offset(end)):
             continue
-        span = desc[start:end]
-        name = span[1:].strip()
-        if span.startswith(("@", "\uff20")) and name and normalize_handle(name) != own:
+        span = _tag_span(desc, start, end)
+        name = span[1:].strip() if span else ""
+        if name and normalize_handle(name) != own:
             names.append(name)
     return names
 
