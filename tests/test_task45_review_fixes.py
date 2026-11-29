@@ -1,8 +1,8 @@
 """Task 45 review fixes: tagged venues, apostrophes before "'s page", known cafe names.
 
-1. TikTok ``text_extra`` display names and Instagram tagged names that read as venues
-   are only dropped whole after ``@``; their words survive on 📍 lines and in
-   transcripts. Tagged people are still scrubbed everywhere.
+1. TikTok ``text_extra`` display names are only dropped whole after ``@``; their words
+   survive on 📍 lines and in transcripts. Instagram tagged names are scrubbed by
+   their parts as on main; a tagged venue survives only as a known cafe name.
 2. "Ralph's page on instagram" gives ``@[user]'s page``, never ``'@[user]``.
 3. Known cafe names (``keep_names``, ``prepare --cafes``) are never taken for usernames.
 
@@ -68,11 +68,14 @@ def test_task45_review_tiktok_tagged_person_whole_tag_dropped() -> None:
     assert "Rivera" not in row.body and "rivera" not in row.body and "Sam" not in row.body
 
 
-def test_task45_review_tiktok_tagged_person_parts_scrubbed() -> None:
+def test_task45_review_tiktok_offset_names_are_whole_tag_only() -> None:
+    # Round 4: as on main, text_extra display names are not scrubbed by their parts;
+    # the whole tag and the name words right after it are dropped.
     desc = "laptop wifi with @Sam Rivera. Sam loved it"
-    row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "Sam says hi", {})
-    assert "Sam" not in row.body and "Rivera" not in row.body
-    assert "[name] loved it" in row.body and "[name] says hi" in row.body
+    row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "@Sam rivera says hi", {})
+    assert "with @[user]. Sam loved it" in row.body
+    assert "Transcript:\n@[user] says hi" in row.body
+    assert "[name]" not in row.body
 
 
 def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> None:
@@ -110,65 +113,64 @@ def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
         "usertags": {"in": [{"user": {"username": "masalamutt", "full_name": "Masala Mutt"}}]},
         "taken_at": 1764000000,
     }
-    row = from_instagram(item, {}, transcript="Masala Mutt has outlets")
+    # Round 4: a tagged venue survives only as a known cafe name (--cafes).
+    row = from_instagram(item, {}, transcript="Masala Mutt has outlets", keep_names=["Masala Mutt"])
     assert "📍 Masala Mutt" in row.body and "Masala Mutt has outlets" in row.body
     assert "thanks @[user]" in row.body
+    plain = from_instagram(item, {}, transcript="Masala Mutt has outlets")
+    assert "Masala" not in plain.body and "Mutt" not in plain.body
+
+
+def _ig_tagged(full_name: str, caption: str, transcript: str, **kw: object) -> str:
+    item = {
+        "code": "DInvented47",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": caption},
+        "usertags": {"in": [{"user": {"username": "tagged_one", "full_name": full_name}}]},
+        "taken_at": 1764000000,
+    }
+    keep = kw.get("keep_names", ())
+    assert isinstance(keep, list | tuple)
+    return from_instagram(item, {}, transcript=transcript, keep_names=keep).body
 
 
 @pytest.mark.parametrize(
-    ("name", "person"),
+    ("full_name", "caption", "transcript", "secrets"),
     [
-        ("Sam Rivera", True),
-        ("Dana Kim", True),
-        ("Co Author", True),
-        ("Sarah Lee 🍵", True),
-        # Round 2: a name is a person unless there is venue evidence.
-        ("SEE JOY 喜聚", True),  # a venue only by its 📍 line, see the pinned test
-        ("Jess", True),
-        ("maya chen", True),
-        ("Maya ✨", True),
-        ("Priya | NYC Food", True),
-        ("Priya Shah | Coffee", True),
-        ("DeShawn Lewis", True),
-        ("Sean O'Brien", True),
-        ("JEAN LUC PICARD", True),
-        ("Ana Maria Lopez Diaz", True),
-        ("Coffee Lover", False),
-        ("Matcha", False),
-        # Round 3: emoji-first and place-word names are people too.
-        ("✨Maya Chen✨", True),
-        ("🌸 Maya Chen", True),
-        ("☕️Maya", True),
-        ("Maya Eats NYC", True),
-        ("Maya Brooklyn", True),
-        ("✨🌸", False),
+        ("Maya Chen", "Cortados w/ Maya Chen 📍 Cafe Kitsune", "Maya said Chen", ("Maya", "Chen")),
+        ("Joe Rivera", "📍 Joe Coffee, Union Sq", "Rivera and Joe loved it", ("Rivera", "Joe")),
+        ("Rose Park", "📍 Rose Bakery at the market", "Rose and Park loved it", ("Rose", "Park")),
+        ("Maya 🌸 Chen", "📍 Devocion", "Maya Chen and Chen came", ("Maya", "Chen")),
+        ("Kim (Jiwoo) Park", "📍 Devocion", "Kim, Jiwoo and Park came", ("Kim", "Jiwoo", "Park")),
+        ("Priya_Shah", "📍 Devocion", "Priya and Shah loved it", ("Priya", "Shah")),
+        ("✨Maya Chen✨", "📍 Devocion", "Maya and Chen loved it", ("Maya", "Chen")),
+        ("Priya Shah | Coffee", "📍 Devocion", "Priya and Shah loved it", ("Priya", "Shah")),
+        ("Sarah Lee", "matcha with Sarah 📍 Cha Cha Matcha", "Sarah's fave", ("Sarah",)),
     ],
-)
-def test_task45_review_looks_like_person(name: str, person: bool) -> None:
-    assert privacy.looks_like_person(name) is person
-
-
-@pytest.mark.parametrize(
-    "venue",
-    ["Salt Bread NYC", "Frame Cafe", "Crumbly Crust Co", "Ralph's Coffee", "Felix Roasting Co.",
-     "Stone Street Coffee"],
 )  # fmt: skip
-def test_task45_review_venue_needs_pin_or_known_cafe_evidence(venue: str) -> None:
-    # Round 3: venue words are not evidence; a 📍 line or --cafes is.
-    assert privacy.looks_like_person(venue) is True
-    assert privacy.looks_like_person(venue, (), privacy.keep_name_forms([venue])) is False
-    assert privacy.looks_like_person(venue, privacy.pinned_words("📍 " + venue)) is False
+def test_task45_review_instagram_tagged_names_scrubbed_by_parts_always(
+    full_name: str, caption: str, transcript: str, secrets: tuple[str, ...]
+) -> None:
+    body = _ig_tagged(full_name, caption, transcript)
+    leaked = [x for x in secrets if x in body]
+    assert not leaked, leaked
 
 
-def test_task45_review_name_on_a_pin_line_is_not_a_person() -> None:
-    pinned = privacy.pinned_words("📍 Masala Mutt\nother text")
-    assert privacy.looks_like_person("Masala Mutt", pinned) is False
-    assert privacy.looks_like_person("Sam Rivera", pinned) is True
-
-
-def test_task45_review_known_cafe_name_is_not_a_person() -> None:
-    forms = privacy.keep_name_forms(["Masala Mutt"])
-    assert privacy.looks_like_person("Masala Mutt", (), forms) is False
+def test_task45_review_known_cafe_words_are_protected_from_name_parts() -> None:
+    # PersonNameScrubber protect semantics: every word of a known cafe name is kept
+    # as a name part, so "Joe" survives with a known "Joe Coffee"; "Rivera" does not,
+    # and the full name "Joe Rivera" is still scrubbed.
+    body = _ig_tagged(
+        "Joe Rivera", "📍 Joe Coffee, Union Sq", "Rivera and Joe loved it. Joe Rivera too",
+        keep_names=["Joe Coffee"],
+    )  # fmt: skip
+    assert "📍 Joe Coffee" in body
+    assert "Rivera" not in body and "[name] and Joe loved it. [name] too" in body
+    body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets",
+                      keep_names=["Ralph's Coffee"])  # fmt: skip
+    assert "📍 Ralph's Coffee" in body and "Ralph's has outlets" in body
 
 
 # --- 2. Apostrophes before the account token ----------------------------------------------
@@ -242,22 +244,6 @@ def test_task45_review_account_names_keep_known_cafes() -> None:
 )
 def test_task45_review_weak_on_platform_needs_cue_or_handle_shape(text: str, expected: str) -> None:
     assert privacy.scrub_account_names(text) == expected
-
-
-@pytest.mark.parametrize(
-    ("name", "lead"),
-    [
-        ("Priya Shah | Coffee", "Priya Shah"),
-        ("Maya ✨", "Maya"),
-        ("Priya Shah 🍵 NYC eats", "Priya Shah"),
-        ("Sean O'Brien", "Sean O'Brien"),
-        ("Mary-Kate Olsen", "Mary Kate Olsen"),
-        ("Dana Kim - Food", "Dana Kim"),
-        ("Sarah Lee · Local Guide", "Sarah Lee"),
-    ],
-)
-def test_task45_review_leading_name(name: str, lead: str) -> None:
-    assert privacy.leading_name(name) == lead
 
 
 @pytest.mark.parametrize("text", ["10% off @ checkout", "free wifi @ every table",

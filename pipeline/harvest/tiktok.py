@@ -11,10 +11,9 @@ is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
 (``text_extra``) written bare become ``[user]`` and the nickname becomes ``[name]``.
 A ``text_extra`` mention with ``start``/``end`` caption offsets names the text the
 tag was rendered as; that display name is dropped whole after ``@`` ("@Sam Rivera",
-"@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text. Only a
-name that looks like a person (``privacy.looks_like_person``: not a venue word, not on
-the caption's 📍 line, not a known cafe) is also scrubbed by its parts elsewhere
-("Sam loved it"), since creators often tag the venue they show.
+"@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text, together
+with any of its words right after an ``@[user]``. It is not scrubbed by its parts
+elsewhere, since creators often tag the venue they show.
 """
 
 from __future__ import annotations
@@ -106,7 +105,6 @@ def from_tiktok(
         [_str(author.get("nickname"))],
         [_str(_map(t).get(key)) for t in tags for key in _TAG_KEYS],
         tag_display_names=_tag_names(desc if isinstance(desc, str) else "", tags, handle),
-        context=desc if isinstance(desc, str) else "",
         keep_names=keep_names,
     )
     caption = scrub(_str(desc))

@@ -647,7 +647,13 @@ def _instagram_tagged_person_and_venue() -> DocumentRow:
         },
         "taken_at": 1764000000,
     }
-    return from_instagram(item, {"nycbrew": 9}, transcript="Sam Rivera says Maison Pebble rocks")
+    # The tagged venue survives as a known cafe name (--cafes), round 4.
+    return from_instagram(
+        item,
+        {"nycbrew": 9},
+        transcript="Sam Rivera says Maison Pebble rocks",
+        keep_names=["Maison Pebble"],
+    )
 
 
 def _reddit_possessive_account() -> DocumentRow:
@@ -685,6 +691,13 @@ _PERSON_SHAPES = [
     ("\U0001f338 Maya Chen", "mchen2", "Maya loved it, Chen too", ("Maya", "Chen")),
     ("Maya Eats NYC", "mayaeats", "Maya loved the cortado", ("Maya",)),
     ("Maya Brooklyn", "mayabk", "Maya loved the cortado", ("Maya",)),
+    # Round 4 reviewer shapes.
+    ("Maya Chen", "mchen3", "Cortados with Maya Chen \U0001f4cd Cafe Kitsune", ("Maya", "Chen")),
+    ("Joe Rivera", "jriv", "\U0001f4cd Joe Coffee, Union Sq. Rivera and Joe", ("Rivera", "Joe")),
+    ("Rose Park", "rpark", "\U0001f4cd Rose Bakery. Rose and Park loved it", ("Rose", "Park")),
+    ("Maya \U0001f338 Chen", "mchen4", "Maya Chen and Chen came", ("Maya", "Chen")),
+    ("Kim (Jiwoo) Park", "kjpark", "Kim, Jiwoo and Park loved it", ("Kim", "Jiwoo", "Park")),
+    ("Priya_Shah", "pshah2", "Priya and Shah loved it", ("Priya", "Shah")),
 ]
 
 
@@ -801,9 +814,10 @@ CASES = [
         (*EVIDENCE, "📍 Crumbly Crust Ko", "went to Crumbly Crust Ko"),
     ),
     Case(
-        "task45 tiktok tagged person scrubbed by parts",
+        # Round 4: as on main, TikTok text_extra names are dropped whole after @ only.
+        "task45 tiktok tagged person whole tag dropped",
         _tiktok_tagged_person,
-        ("Sam", "Rivera", "RIVERA", "samriv"),
+        ("@Sam", "Sam Rivera", "samriv"),
         (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble has fast wifi"),
     ),
     Case(

@@ -157,7 +157,7 @@ _CAMEL = re.compile(
 )
 _SEPARATORS = re.compile(r"[_.\-\s]+")
 _GREETING = r"(?:thanks|thank you|thx|hi|hey|hello|dear|cheers)"
-_PART_SPLIT = re.compile(r"[^\w']+")
+_PART_SPLIT = re.compile(r"[^\w']+|_")
 MIN_PART_CHARS = 2
 USER = "u/[user]"
 HANDLE = "@[user]"
@@ -457,8 +457,9 @@ class PersonNameScrubber:
     least ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when
     that carries case), in Title case and UPPER case, and in any case right after a
     greeting. Without ``parts``, one-word ordinary names match as written and in UPPER
-    case only. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
-    and anonymous placeholders ("A Google User") are not names.
+    case only. Words in ``protect`` (the reviewed place's own name, or known cafe names)
+    are never scrubbed as name parts (nor is a full name made only of them), and
+    anonymous placeholders ("A Google User") are not names.
     """
 
     def __init__(
@@ -476,7 +477,14 @@ class PersonNameScrubber:
         full_pairs = [
             (raw, canon) for raw, canon in named if " " in canon or looks_like_handle(canon)
         ]
-        full = [f for pair in full_pairs for f in pair if f]
+        # A full name made only of protected words is the place itself ("Masala Mutt").
+        full = [
+            f
+            for pair in full_pairs
+            if not all(w.lower() in keep for w in _name_words(pair[1]))
+            for f in pair
+            if f
+        ]
         single = [
             canon
             for raw, canon in named
@@ -537,14 +545,13 @@ class SocialScrubber:
     only its first word after ``@``, so every word of a tagged name that directly
     follows ``@[user]`` is dropped too, in any case ("@[user] rivera" -> "@[user]").
 
-    Creators tag the venue's own account, so a tagged name (``tagged_names`` or a
-    ``tag_display_names`` entry) is scrubbed by its parts and elsewhere in the text
-    only when it looks like a person (``looks_like_person``: no word on a 📍 line of
-    ``context``, not a known cafe name, not only stopwords; judged by its leading name
-    words, so "Priya Shah | Coffee" scrubs "Priya Shah"). Every tagged name, and the
-    ``tag_display_names`` that TikTok ``text_extra`` offsets point at, is still dropped
-    whole after ``@`` ("@Salt Bread NYC" -> "@[user]") while "📍 Salt Bread Ko"
-    survives. Known cafe names (``keep_names``) are never taken for usernames.
+    Every tagged name, and the ``tag_display_names`` that TikTok ``text_extra``
+    offsets point at, is also dropped whole after ``@`` ("@Salt Bread NYC" ->
+    "@[user]"). ``tag_display_names`` are used only for that (they are not scrubbed by
+    their parts), so "📍 Salt Bread Ko" survives a tag of the venue. Known cafe names
+    (``keep_names``) are never taken for usernames, and their words are protected
+    from the name-part scrubbing ("Joe Rivera" with a known "Joe Coffee" scrubs
+    "Rivera", not "Joe").
     """
 
     def __init__(
@@ -555,7 +562,6 @@ class SocialScrubber:
         tagged_names: Iterable[str] = (),
         *,
         tag_display_names: Iterable[str] = (),
-        context: str = "",
         keep_names: Iterable[str] = (),
     ) -> None:
         own = own_handle.lower().lstrip("@")
@@ -565,13 +571,8 @@ class SocialScrubber:
         self._handles = UsernameScrubber(others, placeholder="[user]", keep_names=self._keep)
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
         tagged = [n for n in tagged_names if n]
-        pinned = pinned_words(context)
-        forms = keep_name_forms(self._keep)
         shown = [n for n in tag_display_names if n]
-        persons = [
-            leading_name(n) for n in (*tagged, *shown) if looks_like_person(n, pinned, forms)
-        ]
-        self._tagged = PersonNameScrubber(persons, parts=True)
+        self._tagged = PersonNameScrubber(tagged, parts=True, protect=sorted(self._keep))
         every_tag = [*tagged, *shown]
         self._after_tag = _after_tag_pattern(every_tag)
         self._full_tag = _full_tag_pattern(every_tag)
@@ -585,53 +586,6 @@ class SocialScrubber:
         if self._after_tag is not None:
             text = self._after_tag.sub(HANDLE, text)
         return self._tagged(self._names(self._handles(text)))
-
-
-_PIN = "\U0001f4cd"
-
-
-def pinned_words(text: str) -> frozenset[str]:
-    """Lowercase words on the 📍 (location) lines of ``text``: the venue being shown."""
-    lines = normalize(text, "NFKC").splitlines()
-    return frozenset(
-        w.lower() for line in lines if _PIN in line for w in _name_words(line.replace(_PIN, " "))
-    )
-
-
-_NAME_CHARS = frozenset(" '-.")
-
-
-def leading_name(name: str) -> str:
-    """The leading name words of a decorated display name: leading emoji, symbols and
-    spaces dropped, then cut at the first separator, emoji or symbol ("✨Maya Chen✨" ->
-    "Maya Chen", "Priya Shah | Coffee" -> "Priya Shah"); ``""`` with no letters."""
-    cleaned = _clean_name(name)
-    first = next((i for i, ch in enumerate(cleaned) if ch.isalpha()), len(cleaned))
-    cleaned = cleaned[first:]
-    cleaned = re.split(r"[ \t]+[-–—][ \t]+", cleaned, maxsplit=1)[0]
-    for i, ch in enumerate(cleaned):
-        if not (ch.isalpha() or ch in _NAME_CHARS or unicodedata.category(ch).startswith("M")):
-            cleaned = cleaned[:i]
-            break
-    return _canonical(cleaned)
-
-
-def looks_like_person(
-    name: str, pinned: Iterable[str] = (), keep_forms: Iterable[str] = ()
-) -> bool:
-    """``name`` is taken for a person unless its leading name words (``leading_name``)
-    show a venue: a word on a 📍 line of the same caption (``pinned``), a known cafe
-    name (``keep_forms``, from ``prepare --cafes``), or only stopwords. Words after a
-    separator ("Priya Shah | Coffee") do not count."""
-    lead = leading_name(name)
-    words = _name_words(lead)
-    if not words or all_stopwords(lead):
-        return False
-    pinned_set, keep = {w.lower() for w in pinned}, set(keep_forms)
-    lowered = [w.lower() for w in words]
-    if " ".join(lowered) in keep or "".join(lowered) in keep:
-        return False
-    return not any(w in pinned_set for w in lowered)
 
 
 def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:

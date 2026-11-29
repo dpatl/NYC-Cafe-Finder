@@ -7,9 +7,8 @@ anything else a post (``/p/<code>/``); ``media_type`` 2 is ``video``, otherwise
 the user's numeric id. Caption, transcript and accessibility caption go through
 ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle`` is kept,
 every other ``@handle`` becomes ``@[user]``, tagged and coauthor handles written bare
-become ``[user]`` and full names (the creator's and tagged users') become ``[name]``;
-a tagged full name that reads as a venue ("Salt Bread NYC", or a name on the
-caption's 📍 line) is only dropped whole after ``@``.
+become ``[user]`` and full names (the creator's and tagged users') become ``[name]``.
+Words of known cafe names (``keep_names``) are never scrubbed as name parts.
 """
 
 from __future__ import annotations
@@ -65,7 +64,6 @@ def from_instagram(
         [_str(user.get("full_name"))],
         [_str(p.get("username")) for p in people],
         tagged_names=[_str(p.get("full_name")) for p in people],
-        context=raw_caption,
         keep_names=keep_names,
     )
     caption = scrub(raw_caption)
