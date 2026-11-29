@@ -84,7 +84,9 @@ candidates recorded, and a mention never creates a cafe.
    (auto-match is unchanged):
    - (a) with a street or address hint and no inside candidate of the exact name, the
      one local candidate on that street whose name holds every distinctive token of
-     the mention is suggested over higher fuzzy scores ("Mud" -> MUD SPOT, E 9th St);
+     the mention is suggested over higher fuzzy scores ("Mud" -> MUD SPOT, E 9th St).
+     That candidate may be a chain branch or a strict subset of the mention's name:
+     it is only ever a suggestion, never an auto-match;
    - (b) below ``TOKEN_GATE_SCORE`` a distinctive token of the mention must be an exact
      token of the cafe name, and a name of ``SHORT_NAME_CHARS`` or fewer always needs an
      exact token ("Mud" is not "Maud", "Moka" not "MOA"); joined spellings ("Bcup" /
@@ -417,7 +419,7 @@ def _scores(
     if subset:
         soft = a < b and bool(a - _PLAIN_TOKENS) and b - a <= GENERIC_SUFFIX_WORDS | area_tokens
         if soft:
-            score = sort_score = max(min(score, sort_score), SOFT_SUBSET_SCORE)
+            score = sort_score = SOFT_SUBSET_SCORE
         else:
             score = min(score, sort_score, AUTO_MATCH_NAME_SCORE - 1.0)
     return score, sort_score, subset, soft
