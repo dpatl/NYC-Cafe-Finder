@@ -282,6 +282,9 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
+- Copy the name's casing from the line you quote. When that line writes it all
+  lower case ("787 coffee on houston", "café mogador was packed"), write
+  `cafe_name` in that same lower case; otherwise its venue line is rejected.
 
 ## Privacy
 
@@ -304,4 +307,6 @@ Keep it that way:
   venue-only, with its own line as `evidence`. No document without a named venue
   has one.
 - `closes` and `open_late` agree.
+- Every venue-only `cafe_name` is written in the casing its line uses (or fully
+  capitalised as in the line), so lower-case lines are not rejected.
 - Run the validator and read every rejection before you load anything.
