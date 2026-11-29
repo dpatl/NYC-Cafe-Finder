@@ -42,6 +42,15 @@ def _valid_steps() -> str:
     return "valid steps: " + ", ".join(sorted(STEPS))
 
 
+def _describe(exc: Exception) -> str:
+    """``Type: message`` for ``exc``, or just the type name when ``str(exc)`` raises."""
+    name = type(exc).__name__
+    try:
+        return f"{name}: {exc}"
+    except Exception:
+        return name
+
+
 def _encode(name: str, result: StepResult, duration: float) -> str:
     """The one JSON line for ``result``; strict JSON, so NaN/inf or cycles raise ValueError."""
     return json.dumps(
@@ -93,7 +102,7 @@ def _run(
         client = client_factory(settings)
         result = STEPS[name](StepContext(settings=settings, client=client))
     except Exception as exc:  # report any failure as a failed step
-        message = _redact(f"{type(exc).__name__}: {exc}", secret)
+        message = _redact(_describe(exc), secret)
         print(f"step {name!r} raised {message}", file=sys.stderr)
         result = StepResult(ok=False, summary=f"Step raised {message}", data={})
     if not isinstance(result, StepResult):
@@ -104,8 +113,8 @@ def _run(
 
     try:
         line = _encode(name, result, duration)
-    except (ValueError, TypeError) as exc:  # NaN/inf or circular data: report, don't crash
-        message = _redact(f"{type(exc).__name__}: {exc}", secret)
+    except Exception as exc:  # NaN/inf, cycles or a raising __str__: report, don't crash
+        message = _redact(_describe(exc), secret)
         print(f"step {name!r} result is not valid JSON: {message}", file=sys.stderr)
         result = StepResult(
             ok=False, summary=f"Step result could not be encoded as JSON: {message}", data={}
