@@ -24,7 +24,8 @@ MentionsFile format::
               "attributes": {
                 "<attribute name>": {"value": <value>, "evidence": "<quote>",
                                      "scope": "venue" | "list"}
-              }
+              },
+              "evidence": "<the venue's own line>"   (optional)
             }
           ]
         }
@@ -67,7 +68,21 @@ Rules:
 - A file that is not an object, a malformed document entry or a body that is not
   a string gives an ``invalid_file`` error; ``validate`` does not raise on it.
 - An invalid attribute produces one error and is left out; the mention keeps its
-  valid attributes. A mention with no valid attribute is dropped.
+  valid attributes. A mention with no valid attribute is dropped, unless it is
+  kept as a venue-only mention (below).
+- Venue-only mentions (task 55): a mention may carry a top-level ``evidence``, the
+  venue's own line (a non-string is ``invalid_mention``). It is only checked, and
+  only stored in ``ValidMention.evidence``, when no attribute is kept; the mention
+  is then kept with ``attributes == {}`` when the line passes, in this order: it is
+  at most 300 characters (else ``evidence_length``) and a verbatim, word-bounded
+  substring of the body (else ``evidence_not_in_body``); when another mention key
+  of the document quotes it too and it does not contain this mention's name, it is
+  ``shared_evidence``; it must contain (in the body, matched like the nearest-name
+  rule) the mention's own name, else ``evidence_not_near_cafe``, so a hook or
+  headline is never a venue line, not even for the first pin; and it must pass
+  the nearest-name rule. A failing line is one error with ``attribute`` ``None``
+  and the mention is dropped. Venue lines that pass the verbatim check count as
+  quotes for the shared-evidence rule.
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
   ``attribute`` (``None`` when the error is not about one attribute) and a
   ``reason`` code.
@@ -187,6 +202,7 @@ class MentionEntry(TypedDict):
     address_hint: str | None
     sentiment: Sentiment
     attributes: dict[str, AttributeEntry]
+    evidence: NotRequired[str]
 
 
 class DocumentEntry(TypedDict):
@@ -217,7 +233,10 @@ class ValidationError:
 
 @dataclass(frozen=True)
 class ValidMention:
-    """A mention that passed, holding only its valid attributes."""
+    """A mention that passed, holding only its valid attributes.
+
+    ``evidence`` is the checked venue line of a venue-only mention, else ``None``.
+    """
 
     document_url: str
     cafe_name: str
@@ -226,6 +245,12 @@ class ValidMention:
     address_hint: str | None
     sentiment: str
     attributes: dict[str, AttributeEntry]
+    evidence: str | None = None
+
+    @property
+    def venue_only(self) -> bool:
+        """True when no attribute was kept: the mention only records the venue."""
+        return not self.attributes
 
 
 @dataclass(frozen=True)
@@ -378,6 +403,8 @@ def _mention_problem(mention: object) -> str | None:
         return f"sentiment must be one of {sorted(SENTIMENTS)}"
     if not isinstance(mention.get("attributes"), Mapping):
         return "attributes must be an object"
+    if "evidence" in mention and not _optional_str(mention.get("evidence")):
+        return "evidence must be a string or absent"
     return None
 
 
@@ -570,6 +597,9 @@ def _document_context(
             if _check_attribute(attribute, entry, body, version) is None:
                 quote = normalize_for_evidence(entry["evidence"])
                 evidence_keys.setdefault(quote, set()).add(key)
+        line = mention.get("evidence")
+        if isinstance(line, str) and _venue_line_problem(line, body) is None:
+            evidence_keys.setdefault(normalize_for_evidence(line), set()).add(key)
     return _DocumentContext(
         names=names if len(names) > 1 else {}, all_names=names, evidence_keys=evidence_keys
     )
@@ -597,6 +627,38 @@ def _cross_mention_failure(
             return EVIDENCE_NOT_NEAR_CAFE, (
                 f"the venue name nearest the evidence is not {cafe_name!r}"
             )
+    return None
+
+
+def _venue_line_problem(line: str, body: str) -> tuple[str, str] | None:
+    """Length and verbatim checks for a venue-only mention's own line."""
+    normalized = normalize_for_evidence(line)
+    if not normalized or len(normalized) > EVIDENCE_MAX_LENGTH:
+        return EVIDENCE_LENGTH, f"{len(normalized)} characters; need 1-{EVIDENCE_MAX_LENGTH}"
+    if not _contains_words(body, normalized):
+        return EVIDENCE_NOT_IN_BODY, "quote the document text, whole words, same case"
+    return None
+
+
+def _venue_line_failure(
+    line: str, cafe_name: str, key: str, body: str, ctx: _DocumentContext
+) -> tuple[str, str] | None:
+    """Why ``line`` is not ``cafe_name``'s own venue line, or None when it is."""
+    problem = _venue_line_problem(line, body)
+    if problem is not None:
+        return problem
+    own = _fold_name(cafe_name)
+    names_itself = _contains_name(body, line, ctx.all_names.get(own, []))
+    sharers = ctx.evidence_keys.get(normalize_for_evidence(line), set())
+    if sharers - {key} and not names_itself:
+        return SHARED_EVIDENCE, (
+            f"venue line quoted by {len(sharers)} mentions of this document and does not"
+            f" name {cafe_name!r}"
+        )
+    if not names_itself:
+        return EVIDENCE_NOT_NEAR_CAFE, f"a venue line must contain the name {cafe_name!r}"
+    if ctx.names and not _nearest_is_own(body, line, own, ctx.names):
+        return EVIDENCE_NOT_NEAR_CAFE, f"the venue name nearest the line is not {cafe_name!r}"
     return None
 
 
@@ -631,7 +693,15 @@ def _validate_mention(
     for name, detail in _inconsistencies(kept):
         report.errors.append(ValidationError(url, index, name, INCONSISTENT, detail))
         del kept[name]
-    if kept:
+    line = mention.get("evidence")
+    venue_line: str | None = None
+    if not kept and isinstance(line, str):
+        failure = _venue_line_failure(line, mention["cafe_name"], key, body, ctx)
+        if failure is not None:
+            report.errors.append(ValidationError(url, index, None, *failure))
+        else:
+            venue_line = line
+    if kept or venue_line is not None:
         report.valid_mentions.append(
             ValidMention(
                 document_url=url,
@@ -641,6 +711,7 @@ def _validate_mention(
                 address_hint=mention.get("address_hint"),
                 sentiment=mention["sentiment"],
                 attributes=kept,
+                evidence=venue_line,
             )
         )
 

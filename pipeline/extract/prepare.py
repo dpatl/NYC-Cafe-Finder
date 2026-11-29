@@ -19,7 +19,8 @@ statements (the pilot used 8).
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each;
 earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
 ``errors.json`` (every validation error, in file order). ``stats.json`` holds
-``valid`` and ``dropped`` (mentions kept and dropped), ``attributes_total``,
+``valid`` and ``dropped`` (mentions kept and dropped), ``venue_only`` (kept
+mentions with no attribute, also counted in ``valid``), ``attributes_total``,
 ``attributes_invalid``, ``errors_by_reason`` (reason code -> count; log these in
 ``factory_runs.metadata`` for the extraction run), ``auto_matched``, ``review``
 (needs review, with a suggested cafe), ``unmatched`` (no cafe), ``rows``,
@@ -251,6 +252,7 @@ def _stats(
     return {
         "valid": len(report.valid_mentions),
         "dropped": max(0, mentions - len(report.valid_mentions)),
+        "venue_only": sum(1 for m in report.valid_mentions if m.venue_only),
         "attributes_total": attributes,
         "attributes_invalid": max(0, attributes - kept),
         "errors_by_reason": dict(sorted(by_reason.items())),
