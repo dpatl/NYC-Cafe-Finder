@@ -22,6 +22,7 @@ _ALT_KEYS = ("alt_text", "accessibility_caption", "ocr_text")
 _STATS = ("digg_count", "comment_count", "share_count", "play_count", "collect_count")
 TITLE_CHARS = 200
 PHOTO_AWEME_TYPE = 150
+_TAG_KEYS = ("unique_id", "user_unique_id", "userUniqueId")
 
 
 def _str(value: object) -> str:
@@ -71,7 +72,11 @@ def from_tiktok(
     scrub = SocialScrubber(
         handle,
         [_str(author.get("nickname"))],
-        [_str(_map(t).get("unique_id")) for t in (tagged if isinstance(tagged, list) else [])],
+        [
+            _str(_map(t).get(key))
+            for t in (tagged if isinstance(tagged, list) else [])
+            for key in _TAG_KEYS
+        ],
     )
     caption = scrub(_str(item.get("desc")))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []

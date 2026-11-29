@@ -234,8 +234,68 @@ def _instagram() -> DocumentRow:
     return from_instagram(item, {"nycbrew": 9}, transcript="Co Author says the wifi is fast")
 
 
+def _reddit_profile_subs() -> DocumentRow:
+    post = {
+        "id": "p3",
+        "subreddit": "AskNYC",
+        "title": "Quiet laptop spots with wifi?",
+        "selftext": "matcha and coffee welcome",
+        "author": "asker_one",
+        "score": 3,
+        "created_utc": 1764000000,
+    }
+    comment = _comment(
+        "helper99",
+        "see r/u_helper99 and /r/u_helper99 and r/u_someoneelse, plus "
+        "https://www.reddit.com/r/u_helper99/comments/zz/helper99_cafe_list/ and "
+        "old.reddit.com/r/U_OtherPerson/ for outlets",
+        "k1",
+        5,
+        "t3_p3",
+    )
+    removed = _comment("x_removed", "[ Removed by Reddit ]", "k2", 9, "t3_p3")
+    modded = _comment("y_removed", "[removed by moderator]", "k3", 9, "t3_p3")
+    return from_reddit(post, [comment, removed, modded])
+
+
+def _reviews_mixed_case() -> DocumentRow:
+    batch = [
+        _rv("deShawn Miller", "Came with deShawn and DESHAWN for the wifi and outlets."),
+        _rv("van der Berg", "laptop and coffee, matcha later", "Thanks Van and vanDer!"),
+    ]
+    return from_reviews(_PLACE, batch, 1235, fetched_at_ms=1764000000000)
+
+
+def _tiktok_fullwidth() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000003",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": "laptop coffee wifi outlets matcha w/ \uff20fullwidthfriend "
+        "and \uff20wheretoworknyc",
+        "text_extra": [{"user_unique_id": "taggedone"}, {"userUniqueId": "taggedtwo"}],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, "taggedone and taggedtwo came along", {})
+
+
 CASES = [
     Case("reddit thread", _reddit_thread, REDDIT_SECRETS),
+    Case(
+        "reddit profile subreddits and removed comments",
+        _reddit_profile_subs,
+        ("helper99", "someoneelse", "OtherPerson", "u_", "Removed by", "removed by", "k2/", "k3/"),
+    ),
+    Case(
+        "reviews with lowercase-start names",
+        _reviews_mixed_case,
+        ("deShawn", "DESHAWN", "Miller", "Berg"),
+    ),
+    Case(
+        "tiktok fullwidth handle and tag keys",
+        _tiktok_fullwidth,
+        ("fullwidthfriend", "\uff20", "taggedone", "taggedtwo"),
+        (*EVIDENCE, "@wheretoworknyc"),
+    ),
     Case("review batch", _reviews, REVIEW_SECRETS, REVIEW_KEEPS),
     Case(
         "tiktok common-word nickname",

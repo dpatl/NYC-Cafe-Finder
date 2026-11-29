@@ -62,6 +62,12 @@ _REDDIT_PROFILE_LINK = re.compile(
     r"\[[^\]]*\]\(\s*(?:" + _REDDIT_PROFILE_PATH + r"|/(?:u|user)/[\w-]+)[^)]*\)", re.IGNORECASE
 )
 _HOSTLESS_PROFILE = re.compile(r"(?<![\w.])/user/[\w-]+", re.IGNORECASE)
+# Profile "subreddits" (r/u_<name>), with or without a reddit host; the rest of the
+# url is dropped too, since its slug can repeat the name.
+_PROFILE_SUB_URL = re.compile(
+    r"(?:https?://)?(?:[\w-]+\.)*reddit\.com/r/u_[\w-]+(?:/[^\s)\]]*)?", re.IGNORECASE
+)
+_PROFILE_SUB = re.compile(r"(?<![\w/])/?r/u_[\w-]+(?:/[^\s)\]]*)?", re.IGNORECASE)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 _HANDLE = re.compile(r"(?<![\w.@])@([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)")
 _GREETING = r"(?:thanks|thank you|thx|hi|hey|hello|dear|cheers)"
@@ -137,8 +143,11 @@ def all_stopwords(name: str) -> bool:
 
 
 def scrub_reddit_refs(text: str) -> str:
-    """Reddit profile links and urls and ``u/<name>`` mentions replaced with ``u/[user]``."""
+    """Reddit profile links and urls, ``r/u_<name>`` profile subreddits and ``u/<name>``
+    mentions replaced with ``u/[user]``."""
     text = _REDDIT_PROFILE_LINK.sub(USER, text)
+    text = _PROFILE_SUB_URL.sub(USER, text)
+    text = _PROFILE_SUB.sub(USER, text)
     text = _REDDIT_PROFILE.sub(USER, text)
     text = _HOSTLESS_PROFILE.sub(USER, text)
     return _REDDIT_MENTION.sub(lambda m: m.group(1) + USER, text)
@@ -211,6 +220,8 @@ class PersonNameScrubber:
                 for p in pieces
                 for f in (p[:1].upper() + p[1:], p[:1].upper() + p[1:].lower(), p.upper())
             }
+            # As written, when that carries case information (deShawn, McDonald).
+            forms |= {p for p in pieces if not p.islower()}
             self._parts = words_pattern(forms)
             if pieces:
                 alternation = "|".join(
@@ -234,7 +245,8 @@ class PersonNameScrubber:
 class SocialScrubber:
     """Caption, transcript and alt-text scrubbing for a TikTok or Instagram post.
 
-    The creator's own ``@handle`` is kept; every other ``@handle`` becomes
+    Text is NFKC-normalised first (a fullwidth ``＠handle`` is a handle). The creator's
+    own ``@handle`` is kept; every other ``@handle`` becomes
     ``@[user]``, other known handles (tagged users) written bare become ``[user]``,
     and known display names (the creator's and tagged users') become ``[name]`` as
     full names in any case.
@@ -250,5 +262,5 @@ class SocialScrubber:
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
 
     def __call__(self, text: str) -> str:
-        text = scrub_handles(scrub_emails(normalize(text)), keep=[self._own])
+        text = scrub_handles(scrub_emails(normalize(text, "NFKC")), keep=[self._own])
         return self._names(self._handles(text))

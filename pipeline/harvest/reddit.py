@@ -41,7 +41,17 @@ from pipeline.harvest.privacy import (
 MAX_COMMENTS = 300
 MAX_BODY_CHARS = 120_000
 REDDIT = "https://www.reddit.com"
-_GONE = frozenset({"[deleted]", "[removed]"})
+_GONE = re.compile(
+    r"\[\s*(?:deleted|removed(?:\s+by\s+(?:reddit|moderators?|the\s+moderators?))?)\s*\]",
+    re.IGNORECASE,
+)
+
+
+def is_gone(text: str) -> bool:
+    """``[deleted]``, ``[removed]``, ``[ Removed by Reddit ]`` and similar placeholders."""
+    return bool(_GONE.fullmatch(text.strip()))
+
+
 _THREAD = re.compile(r"/r/([A-Za-z0-9_]+)/comments/([A-Za-z0-9]+)/")
 _NOT_PEOPLE = frozenset({"[deleted]", "[removed]", "automoderator"})
 MAX_SLUG_CHARS = 50
@@ -164,7 +174,7 @@ def _collect(comments: Sequence[object], scrub: _Scrubber, base: str) -> tuple[l
         seen += 1
         text = _str(c.get("body")).strip()
         link = _permalink(c, base)
-        if not text or text in _GONE or not link:
+        if not text or is_gone(text) or not link:
             continue
         kept.append(
             _Comment(
@@ -213,7 +223,7 @@ def from_reddit(post: Mapping[str, object], comments: Sequence[object]) -> Docum
     scrub = _Scrubber(_authors(post, comments))
     title = scrub(_str(post.get("title")).strip())
     selftext = scrub(_str(post.get("selftext")).strip())
-    if selftext in _GONE:
+    if is_gone(selftext):
         selftext = ""
     header = _SEP.join(part for part in (title, selftext) if part)[:MAX_BODY_CHARS]
     base = f"{REDDIT}/r/{sub}/comments/{post_id}/{title_slug(title)}/"
