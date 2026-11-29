@@ -21,7 +21,10 @@ evidence in the body, the mention is kept but ``needs_review`` is set and
    partial). The update refreshes attributes, sentiment, evidence,
    extractor_version, the match fields and ``updated_at = now()``, except that
    ``cafe_id``, ``needs_review`` and the match fields are left alone on rows whose
-   ``match_reasons->>'rule' = 'human'`` (set by a later review tool).
+   ``match_reasons->>'rule' = 'human'`` (set by a later review tool). On the other
+   rows ``match_candidates`` keeps the stored entries whose ``reason`` is
+   ``legacy_link`` (task 35) first, then the fresh candidates, leaving out a fresh
+   entry for a cafe_id a kept ``legacy_link`` entry already names.
 2. ``update documents set processed_at = now() where id in (...)`` (``documents`` has
    no ``updated_at`` column).
 
@@ -78,6 +81,20 @@ COLUMNS: tuple[str, ...] = (
 _ALWAYS_UPDATED = ("attributes", "sentiment", "evidence", "extractor_version")
 _MATCH_FIELDS = ("cafe_id", "match_score", "match_reasons", "match_candidates", "needs_review")
 _HUMAN_GUARD = "cafe_mentions.match_reasons->>'rule' = 'human'"
+LEGACY_LINK_REASON = "legacy_link"
+# Stored ``legacy_link`` candidates (task 35) first, then the fresh ones whose cafe_id
+# is not already among them. The where clauses hold no parentheses on purpose.
+_LEGACY_FIRST_CANDIDATES = (
+    "coalesce((select jsonb_agg(s.e order by s.n)"
+    " from jsonb_array_elements(cafe_mentions.match_candidates) with ordinality as s(e, n)"
+    f" where s.e->>'reason' = '{LEGACY_LINK_REASON}'), '[]'::jsonb)"
+    " || coalesce((select jsonb_agg(x.f order by x.m)"
+    " from jsonb_array_elements(excluded.match_candidates) with ordinality as x(f, m)"
+    " left join jsonb_array_elements(cafe_mentions.match_candidates) as l(e)"
+    f" on l.e->>'reason' = '{LEGACY_LINK_REASON}' and l.e->'cafe_id' = x.f->'cafe_id'"
+    " where l.e is null), '[]'::jsonb)"
+)
+_FRESH: dict[str, str] = {"match_candidates": _LEGACY_FIRST_CANDIDATES}
 _WORDS = re.compile(r"\w+(?:'\w+)*")
 
 
@@ -179,7 +196,8 @@ def _values(row: MentionRow) -> str:
 def _set_clause() -> str:
     parts = [f"{c} = excluded.{c}" for c in _ALWAYS_UPDATED]
     parts += [
-        f"{c} = case when {_HUMAN_GUARD} then cafe_mentions.{c} else excluded.{c} end"
+        f"{c} = case when {_HUMAN_GUARD} then cafe_mentions.{c}"
+        f" else {_FRESH.get(c, f'excluded.{c}')} end"
         for c in _MATCH_FIELDS
     ]
     parts.append("updated_at = now()")
