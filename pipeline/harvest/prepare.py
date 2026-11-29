@@ -1,0 +1,284 @@
+"""Turn raw harvest responses saved by an agent into numbered documents SQL files.
+
+Usage::
+
+    python -m pipeline.harvest.prepare --kind reddit|tiktok|instagram|blog|reviews \\
+        --raw <dir> --creators <creators.json> --out <dir>
+
+``--raw`` is a directory of ``*.json`` files, read in file-name order; each holds one
+raw response for ``--kind``:
+
+- ``reddit``: a scrapecreators ``reddit/post-comments`` response,
+  ``{"post": {...}, "comments": [...]}``. One document per file.
+- ``tiktok``: a scrapecreators ``tiktok/user-videos`` response
+  (``{"aweme_list": [...]}``) or a ``tiktok/video`` response (``{"aweme_detail":
+  {...}}``). Transcripts are optional, as a top-level ``"transcripts"`` object added
+  by the agent that maps ``aweme_id`` to text (a ``tiktok/video`` response's
+  ``"transcript"`` string is used too). One document per post.
+- ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
+  [...]}``) or an ``instagram/post`` response (one item under ``"item"`` or
+  ``"data"``), with optional ``"transcripts"`` mapping the shortcode to text.
+- ``blog``: ``{"url", "markdown", "title", "published_at"}`` saved by the agent, or a
+  raw ``firecrawl_scrape`` result (``markdown`` plus ``metadata.sourceURL`` /
+  ``metadata.url``, ``metadata.title``, ``metadata.publishedTime``).
+- ``reviews``: ``{"cafe_id": <cafes.id>, "place": <one firecrawl-maps
+  businesses/search result>, "reviews": <the businesses/reviews response>}``; the
+  response's ``observed_at_ms`` names the fetch month. One document per file.
+
+``--creators`` (needed for ``tiktok`` and ``instagram``, optional otherwise) is the
+output of this query, saved as JSON (``null`` means no rows)::
+
+    select json_agg(json_build_object(
+        'id', id, 'tiktok_handle', tiktok_handle, 'instagram_handle', instagram_handle)
+        order by id)
+    from content_creators;
+
+``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
+them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
+files there are removed first. When two inputs give the same url, the later file
+wins. One JSON summary line goes to stdout. Exit codes: 0 ok, 1 invalid input
+content, 2 usage error or missing input (nothing is written).
+
+Keep raw responses and output outside the repo (``scratch/`` and ``*.raw.json`` are
+git-ignored). Nothing here touches the network or the database.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+
+from pipeline.harvest.blog import from_blog
+from pipeline.harvest.document import DocumentRow
+from pipeline.harvest.instagram import from_instagram
+from pipeline.harvest.reddit import from_reddit
+from pipeline.harvest.reviews import from_reviews
+from pipeline.harvest.sql import render_documents_sql
+from pipeline.harvest.tiktok import from_tiktok, normalize_handle
+
+EXIT_OK = 0
+EXIT_BAD_INPUT = 1
+EXIT_USAGE = 2
+KINDS = ("reddit", "tiktok", "instagram", "blog", "reviews")
+NEEDS_CREATORS = frozenset({"tiktok", "instagram"})
+DESCRIPTION = "Turn raw harvest responses into numbered documents SQL files."
+
+Creators = dict[str, dict[str, int]]
+
+
+class InputError(Exception):
+    """Input files exist but their content is not in the documented shape."""
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:  # type: ignore[override]
+        self.print_usage(sys.stderr)
+        print(f"error: {message}", file=sys.stderr)
+        raise SystemExit(EXIT_USAGE)
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = _Parser(prog="python -m pipeline.harvest.prepare", description=DESCRIPTION)
+    p.add_argument("--kind", required=True, choices=KINDS)
+    p.add_argument("--raw", required=True, type=Path, help="directory of raw json files")
+    p.add_argument("--creators", type=Path, help="creators.json (content_creators export)")
+    p.add_argument("--out", required=True, type=Path, help="output directory")
+    p.add_argument("--batch-size", type=int, default=50)
+    return p
+
+
+def _load_json(path: Path) -> object:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise InputError(f"{path.name}: {type(exc).__name__}") from exc
+
+
+def _obj(value: object, name: str) -> Mapping[str, object]:
+    if not isinstance(value, Mapping):
+        raise InputError(f"{name}: expected a JSON object")
+    return value
+
+
+def _opt_map(value: object) -> Mapping[str, object]:
+    return value if isinstance(value, Mapping) else {}
+
+
+def _str(value: object) -> str | None:
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def read_creators(data: object) -> Creators:
+    """``{"tiktok": {handle: id}, "instagram": {handle: id}}`` from the export."""
+    out: Creators = {"tiktok": {}, "instagram": {}}
+    if data is None:
+        return out
+    if not isinstance(data, list):
+        raise InputError("creators: expected a JSON array or null")
+    for row in data:
+        row = _obj(row, "creators")
+        cid = row.get("id")
+        if isinstance(cid, bool) or not isinstance(cid, int):
+            raise InputError("creators: row without an integer id")
+        for platform in ("tiktok", "instagram"):
+            handle = _str(row.get(f"{platform}_handle"))
+            if handle:
+                out[platform][normalize_handle(handle)] = cid
+    return out
+
+
+def _transcripts(page: Mapping[str, object]) -> dict[str, str]:
+    return {k: v for k, v in _opt_map(page.get("transcripts")).items() if isinstance(v, str)}
+
+
+def _items(page: Mapping[str, object], list_key: str, single_keys: Sequence[str]) -> list[object]:
+    items = page.get(list_key)
+    if isinstance(items, list):
+        return items
+    for key in single_keys:
+        single = page.get(key)
+        if isinstance(single, Mapping):
+            return [single]
+    return []
+
+
+def _reddit(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
+    post, comments = page.get("post"), page.get("comments")
+    if not isinstance(post, Mapping):
+        raise InputError("reddit: no post object")
+    return [from_reddit(post, comments if isinstance(comments, list) else [])]
+
+
+def _tiktok(page: Mapping[str, object], creators: Creators) -> list[DocumentRow]:
+    transcripts = _transcripts(page)
+    single = _str(page.get("transcript"))
+    rows = []
+    for item in _items(page, "aweme_list", ("aweme_detail",)):
+        item = _obj(item, "tiktok item")
+        post_id = _str(item.get("aweme_id")) or ""
+        text = transcripts.get(post_id) or (single if "aweme_detail" in page else None)
+        rows.append(from_tiktok(item, text, creators["tiktok"]))
+    return rows
+
+
+def _instagram(page: Mapping[str, object], creators: Creators) -> list[DocumentRow]:
+    transcripts = _transcripts(page)
+    rows = []
+    for item in _items(page, "items", ("item", "data")):
+        item = _obj(item, "instagram item")
+        code = _str(item.get("code")) or ""
+        rows.append(from_instagram(item, creators["instagram"], transcripts.get(code)))
+    return rows
+
+
+def _blog(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
+    meta = _opt_map(page.get("metadata"))
+    url = _str(page.get("url")) or _str(meta.get("sourceURL")) or _str(meta.get("url"))
+    markdown = page.get("markdown")
+    if url is None or not isinstance(markdown, str):
+        raise InputError("blog: needs url and markdown")
+    title = _str(page.get("title")) or _str(meta.get("title"))
+    published = _str(page.get("published_at")) or _str(meta.get("publishedTime"))
+    return [from_blog(url, markdown, title, published)]
+
+
+def _reviews(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
+    place = page.get("place")
+    cafe_id = page.get("cafe_id")
+    if not isinstance(place, Mapping) or isinstance(cafe_id, bool) or not isinstance(cafe_id, int):
+        raise InputError("reviews: needs place object and integer cafe_id")
+    response = page.get("reviews")
+    observed: object = None
+    if isinstance(response, Mapping):
+        observed = response.get("observed_at_ms")
+        response = response.get("reviews")
+    if not isinstance(response, list):
+        raise InputError("reviews: needs a reviews list")
+    fetched = observed if isinstance(observed, int) and not isinstance(observed, bool) else None
+    reviews = [_obj(r, "review") for r in response]
+    return [from_reviews(place, reviews, cafe_id, fetched_at_ms=fetched)]
+
+
+CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators], list[DocumentRow]]] = {
+    "reddit": _reddit,
+    "tiktok": _tiktok,
+    "instagram": _instagram,
+    "blog": _blog,
+    "reviews": _reviews,
+}
+
+
+def read_rows(kind: str, raw_dir: Path, creators: Creators) -> tuple[list[DocumentRow], int, int]:
+    """Rows from every file (later files win on a repeated url); files, duplicates."""
+    convert = CONVERTERS[kind]
+    files = sorted(p for p in raw_dir.iterdir() if p.suffix == ".json" and p.is_file())
+    by_url: dict[str, DocumentRow] = {}
+    duplicates = 0
+    for path in files:
+        page = _obj(_load_json(path), path.name)
+        try:
+            rows = convert(page, creators)
+        except (InputError, ValueError) as exc:
+            raise InputError(f"{path.name}: {exc}") from exc
+        for row in rows:
+            if row.url in by_url:
+                duplicates += 1
+                del by_url[row.url]
+            by_url[row.url] = row
+    return list(by_url.values()), len(files), duplicates
+
+
+def _fail(code: int, message: str) -> int:
+    print(f"error: {message}", file=sys.stderr)
+    return code
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the tool; returns the exit code."""
+    args = _parser().parse_args(argv)
+    if not args.raw.is_dir():
+        return _fail(EXIT_USAGE, "--raw is not a directory")
+    if args.creators is None and args.kind in NEEDS_CREATORS:
+        return _fail(EXIT_USAGE, f"--creators is required for {args.kind}")
+    if args.creators is not None and not args.creators.is_file():
+        return _fail(EXIT_USAGE, "--creators is not a file")
+    if args.out.exists() and not args.out.is_dir():
+        return _fail(EXIT_USAGE, "--out is not a directory")
+    if args.batch_size < 1:
+        return _fail(EXIT_USAGE, "--batch-size must be at least 1")
+
+    try:
+        creators = read_creators(_load_json(args.creators) if args.creators else None)
+        rows, files_read, duplicates = read_rows(args.kind, args.raw, creators)
+        statements = render_documents_sql(rows, batch_size=args.batch_size)
+    except (InputError, ValueError) as exc:
+        return _fail(EXIT_BAD_INPUT, str(exc))
+
+    stats: dict[str, int] = {
+        "body_chars": sum(len(r.body) for r in rows),
+        "documents": len(rows),
+        "duplicate_urls": duplicates,
+        "empty_bodies": sum(1 for r in rows if not r.body),
+        "raw_files": files_read,
+        "statements": len(statements),
+        "with_creator": sum(1 for r in rows if r.creator_id is not None),
+    }
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    for old in args.out.glob("[0-9][0-9][0-9][0-9].sql"):
+        old.unlink()
+    for i, statement in enumerate(statements, start=1):
+        (args.out / f"{i:04d}.sql").write_text(statement, encoding="utf-8")
+    (args.out / "stats.json").write_text(
+        json.dumps(stats, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    summary = {"ok": True, "kind": args.kind, "files": len(statements), "stats": stats}
+    print(json.dumps(summary, sort_keys=True))
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())
