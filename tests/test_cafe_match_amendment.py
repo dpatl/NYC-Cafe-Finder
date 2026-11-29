@@ -1,4 +1,4 @@
-"""Regression tests for the task 25 spec amendment (review on real ``cafes`` names).
+"""Regression tests for the task 25 spec amendments (reviews on real ``cafes`` names).
 
 1. Subset names (``token_set_ratio`` = 100) never auto-accept on name and distance alone.
 2. Phones shared by 3 or more existing cafes do not identify a cafe.
@@ -13,7 +13,13 @@ import json
 
 import pytest
 
-from pipeline.matching.cafe_match import ExistingCafe, MatchDecision, match
+from pipeline.matching.cafe_match import (
+    ACCEPT_ADDRESS_NAME_SCORE,
+    ACCEPT_PHONE_NAME_SCORE,
+    ExistingCafe,
+    MatchDecision,
+    match,
+)
 from pipeline.matching.geo import GridIndex
 from pipeline.matching.normalize import normalize_name, street_key
 from pipeline.places.candidate import CafeCandidate
@@ -94,14 +100,15 @@ def test_amendment_subset_name_probes_are_not_accept(
     assert "name_sort_score" in d.reasons
 
 
-def test_amendment_subset_name_with_same_phone_can_accept() -> None:
+def test_amendment_subset_name_with_same_phone_but_low_sort_is_review() -> None:
+    # Second amendment: the phone rule also needs token_sort_ratio >= 70; "starbucks
+    # reserve" vs "starbucks" sorts at 69, so a shared phone no longer accepts it.
     d = _match(
         _candidate("Starbucks Reserve", phone="2125550100"),
         _existing(10, "STARBUCKS COFFEE #49550", 20, phone="(212) 555-0100"),
     )
-    assert d.kind == "accept"
+    assert d.kind == "review"
     assert d.cafe_id == 10
-    assert d.reasons["rule"] == "accept_phone_name_distance"
 
 
 def test_amendment_starbucks_reserve_alone_by_name_is_review() -> None:
@@ -110,20 +117,29 @@ def test_amendment_starbucks_reserve_alone_by_name_is_review() -> None:
     assert d.cafe_id == 11
 
 
-def test_amendment_starbucks_reserve_ambiguous_is_review() -> None:
+def test_amendment_starbucks_reserve_never_accepts_between_two_stores() -> None:
     d = _match(
         _candidate("Starbucks Reserve", phone="2125550100"),
         _existing(12, "STARBUCKS COFFEE #49550", 20, phone="2125550100"),
         _existing(13, "STARBUCKS COFFEE #49551", -40, phone="2125550100"),
     )
     assert d.kind == "review"
+
+
+def test_amendment_two_stores_same_name_and_phone_are_ambiguous() -> None:
+    d = _match(
+        _candidate("Starbucks", phone="2125550100"),
+        _existing(14, "STARBUCKS COFFEE #49550", 20, phone="2125550100"),
+        _existing(15, "STARBUCKS COFFEE #49551", -40, phone="2125550100"),
+    )
+    assert d.kind == "review"
     ids = d.reasons["ambiguous_ids"]
     assert isinstance(ids, list)
-    assert {12, 13} <= set(ids)
+    assert {14, 15} <= set(ids)
 
 
 def test_amendment_name_rule_needs_sort_score() -> None:
-    d = _match(_candidate("Abraco"), _existing(14, "Abraço", 20))
+    d = _match(_candidate("Abraco"), _existing(16, "Abraço", 20))
     assert d.kind == "accept"
     assert d.reasons["name_sort_score"] == 100
 
@@ -218,3 +234,107 @@ def test_amendment_normalize_name_strips_store_number() -> None:
 def test_amendment_normalize_name_strips_parenthesised_parts() -> None:
     assert normalize_name("Joe Coffee (Grand Central)") == normalize_name("Joe")
     assert normalize_name("Ralph's Coffee (Midtown") == normalize_name("Ralphs")
+
+
+# Second amendment (real Midtown multi-tenant buildings and chains).
+
+
+def _candidate_at(
+    name: str, north_m: float, *, phone: str | None = None, address: str | None = None
+) -> CafeCandidate:
+    c = _candidate(name, phone=phone, address=address)
+    return CafeCandidate(**{**c.__dict__, "latitude": BASE_LAT + north_m / M_PER_DEG_LAT})
+
+
+@pytest.mark.parametrize(
+    ("candidate", "existing", "address"),
+    [
+        ("Le Pain Quotidien", "LE CAFE COFFEE", "1 Penn Plaza"),
+        ("Grace Farms Coffee Bar", "COFFEE BAR", "270 Park Ave"),
+        ("Jpmorgan Coffee Bar", "COFFEE BAR", "270 Park Ave"),
+        ("Coffee At Saks", "COFFEE AT", "611 Fifth Avenue"),
+        ("Weather Room Bar", "The Weather Room", "30 Rockefeller Plaza"),
+    ],
+)
+def test_amendment2_equal_address_does_not_lift_subset_guard(
+    candidate: str, existing: str, address: str
+) -> None:
+    d = _match(
+        _candidate_at(candidate, 10, address=address),
+        _existing(40, existing, 0, address=address.upper()),
+    )
+    assert d.kind == "review", d.reasons
+    assert d.reasons["address_equal"] is True
+    assert d.reasons["name_subset"] is True
+
+
+def test_amendment2_le_pain_quotidien_1_penn_plaza_spellings() -> None:
+    assert street_key("1 Penn Plaza") == street_key("1 PENN PLZ")
+    d = _match(
+        _candidate("Le Pain Quotidien", address="1 Penn Plz"),
+        _existing(41, "LE CAFE COFFEE", 10, address="1 PENN PLAZA"),
+    )
+    assert d.kind != "accept"
+
+
+def test_amendment2_address_rule_needs_sort_score() -> None:
+    # Not a strict subset, token_set >= 80 but token_sort < 80: no address accept.
+    d = _match(
+        _candidate("Grace Farms Kiosk Bar", address="270 Park Avenue"),
+        _existing(42, "Grace Farms Kiosk Pantry Lounge", 90, address="270 PARK AVENUE"),
+    )
+    assert d.reasons["name_subset"] is False
+    assert d.reasons["name_score"] >= ACCEPT_ADDRESS_NAME_SCORE  # type: ignore[operator]
+    assert d.reasons["name_sort_score"] < ACCEPT_ADDRESS_NAME_SCORE  # type: ignore[operator]
+    assert d.kind == "review"
+
+
+def test_amendment2_starbucks_different_avenue_of_americas_numbers_49m() -> None:
+    d = _match(
+        _candidate("STARBUCKS", address="1301 AVENUE OF THE AMERICAS"),
+        _existing(43, "STARBUCKS", 49, address="1290 AVENUE OF THE AMERICAS"),
+    )
+    assert d.kind == "review"
+    assert d.reasons["street_keys_differ"] is True
+
+
+def test_amendment2_circle_line_shared_phone_and_address_is_not_accept() -> None:
+    phone = "6466482579"
+    d = _match(
+        _candidate(
+            "CIRCLE LINE LIBERTY (Sat and Sun in Fall)", phone=phone, address="83 W 42ND ST"
+        ),
+        _existing(
+            44, "CIRCLE LINE STATEN ISLAND", 0, phone=phone, address="83 W 42ND ST @ HUDSON RIVER"
+        ),
+    )
+    assert d.reasons["phone_equal"] is True
+    assert d.reasons["shared_phone"] is False
+    assert d.reasons["address_equal"] is True
+    assert d.reasons["name_sort_score"] < ACCEPT_PHONE_NAME_SCORE  # type: ignore[operator]
+    assert d.kind == "review"
+
+
+def test_amendment2_positive_control_same_storefront_accepts() -> None:
+    d = _match(
+        _candidate("Sweetea", phone="(917) 306-3453", address="28 E 33rd St"),
+        _existing(45, "SWEETEA", 15, phone="9173063453", address="28 EAST 33 STREET"),
+        _existing(46, "SWEETEA", -10, phone="8606057611", address="167 MADISON AVENUE"),
+    )
+    assert d.kind == "accept"
+    assert d.cafe_id == 45
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("611 FIFTH AVENUE", "611 5 AVENUE"),
+        ("611 5th Ave", "611 Fifth Avenue"),
+        ("1290 Avenue of the Americas", "1290 6 AVENUE"),
+        ("1290 Avenue of Americas", "1290 6th Ave"),
+        ("30 Rockefeller Plaza", "30 ROCKEFELLER PLZ"),
+    ],
+)
+def test_amendment2_street_key_avenue_and_plaza_folds(a: str, b: str) -> None:
+    assert street_key(a) == street_key(b)
+    assert street_key(a) is not None
