@@ -202,9 +202,9 @@ Kettle ... 2. Hollow Stool ...") gets one mention per venue or pin, even when th
 post says little about some of them. Read each item for what it states (a drink
 to order, the vibe, the price). Give each mention only the attributes stated
 next to its own name, or by a whole-list claim that meets the rule in "Hedged
-and whole-list claims". The validator keeps only mentions with at least one
-valid attribute, so a venue with nothing quotable is dropped. Write its mention
-anyway and do not pad it with guesses.
+and whole-list claims". A venue with nothing quotable still gets a mention: give
+it its own line as top-level `evidence` and no attributes (see "Venue-only
+mentions"). Do not pad it with guesses.
 
 In a document with several venues, the venue name nearest to a quote must be the
 mention's own name (task 51; it replaces the earlier 400-character window). That
@@ -213,6 +213,40 @@ one of its venues.
 
 If one venue appears twice in a document, write one mention for it with all its
 attributes.
+
+## Venue-only mentions
+
+A guide post often names a venue without saying anything quotable about it. Keep
+that venue anyway as a **venue-only** mention (task 55): `"attributes": {}` plus a
+mention-level `"evidence"` that quotes the venue's own line. It records that the
+document covers the venue, so new cafes and coverage are still found.
+
+```json
+{
+  "cafe_name": "Hollow Stool",
+  "location_hint": "Harlem",
+  "borough": "Manhattan",
+  "address_hint": null,
+  "sentiment": "positive",
+  "attributes": {},
+  "evidence": "Hollow Stool (Harlem) the pour-over guy is the best"
+}
+```
+
+The validator keeps the mention only when the line:
+
+- is copied exactly from the body (same case, whole words, at most 300
+  characters);
+- contains the venue's own name as the body spells it;
+- is that venue's line: the name nearest to it is the mention's own, and it is
+  not a line another venue's mention also quotes unless it names this venue.
+
+So a hook or headline is never a venue line, not even for the first pin, and
+another pin's line is not either. A venue whose line fails is dropped with the
+reason in `errors.json`. The top-level `evidence` is only checked when no
+attribute is kept; a mention with a kept attribute stores its first attribute
+quote as before. Venue-only mentions are counted in `venue_only` in
+`stats.json` (and in `valid`), and are matched to cafes like any other mention.
 
 ## Skip documents with no named venue
 
@@ -252,7 +286,8 @@ Keep it that way:
 
 - `vocab_version` is `"v2"`.
 - No attribute rests on a hook, a hedge or an inference.
-- Every venue in a guide post has a mention. No document without a named venue
+- Every venue in a guide post has a mention; one with nothing quotable is
+  venue-only, with its own line as `evidence`. No document without a named venue
   has one.
 - `closes` and `open_late` agree.
 - Run the validator and read every rejection before you load anything.

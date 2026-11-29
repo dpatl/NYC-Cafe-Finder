@@ -7,7 +7,9 @@ Pure: no network and no Supabase client. Mentions never create cafes.
 ``(document_id, mention_key)`` (a second mention with the same key in one document
 adds only the attributes the first lacked). Attributes are stored as
 ``{attr: {"value", "evidence"}}``, plus ``"scope": "list"`` on a list-scoped
-attribute; the ``evidence`` column holds the first attribute's quote.
+attribute; the ``evidence`` column holds the first attribute's quote. A venue-only
+mention (task 55) gets ``attributes = {}`` and its own venue line as ``evidence``
+(when its key also has attributed mentions, the first attribute's quote wins).
 
 Negation guard: when ``no``, ``not``, ``never``, ``without``, ``zero`` or any word
 ending in ``n't`` is among the ``NEGATION_WINDOW_WORDS`` words before an attribute's
@@ -143,12 +145,15 @@ def build_mention_rows(
     """
     index = build_index(cafes)
     grouped: dict[tuple[int, str], tuple[ValidMention, dict[str, AttributeEntry], str]] = {}
+    venue_lines: dict[tuple[int, str], str] = {}
     for mention in report.valid_mentions:
         if mention.document_url not in documents:
             raise ValueError(f"no document id for {mention.document_url}")
         document_id, body = documents[mention.document_url]
         key = mention_key(mention.cafe_name, mention.location_hint)
         _first, attributes, _body = grouped.setdefault((document_id, key), (mention, {}, body))
+        if mention.evidence is not None:
+            venue_lines.setdefault((document_id, key), mention.evidence)
         for name, entry in mention.attributes.items():
             # A copy keeps "scope" (task 51) along with value and evidence.
             attributes.setdefault(name, entry.copy())
@@ -170,7 +175,9 @@ def build_mention_rows(
                 location_hint=mention.location_hint,
                 attributes=attributes,
                 sentiment=mention.sentiment,
-                evidence=None if first is None else first["evidence"],
+                evidence=(
+                    venue_lines.get((document_id, key)) if first is None else first["evidence"]
+                ),
                 extractor_version=report.extractor_version,
                 mention_key=key,
                 match_score=float(result.score),
