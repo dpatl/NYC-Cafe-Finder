@@ -4,7 +4,7 @@ Navigation and footer boilerplate is stripped: short cookie or newsletter/subscr
 banners anywhere, and lines made only of markdown links or images (after list
 markers) in the leading and trailing runs of the page. Link-only lines inside the
 article (a list of ``- [Cafe](url)`` picks) are kept. Runs of blank lines collapse
-to one.
+to one. Email addresses become ``[email]``.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import re
 from urllib.parse import urlsplit
 
 from pipeline.harvest.document import DocumentRow, canonical_url, make_row
+from pipeline.harvest.privacy import scrub_emails
 
 _LINK = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 _LIST_MARKER = re.compile(r"^\s*(?:[*+-]|\d+\.)\s+")
@@ -55,7 +56,7 @@ def clean_markdown(markdown: str) -> str:
         if not line and (not out or not out[-1]):
             continue
         out.append(line)
-    return "\n".join(out)
+    return scrub_emails("\n".join(out))
 
 
 def from_blog(url: str, markdown: str, title: str | None, published_at: str | None) -> DocumentRow:

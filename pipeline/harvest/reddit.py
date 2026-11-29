@@ -15,9 +15,11 @@ are never stored. Text is NFKC-normalised and markdown escapes removed, then red
 profile urls and ``u/<name>`` mentions (any case) become ``u/[user]``, ``@handles``
 become ``@[user]``, and every author name seen in the thread (post and comments,
 including deleted ones) becomes ``u/[user]`` as a whole word in any case, except
-stoplisted ordinary words (an author called ``coffee``). Author names in permalink
-slugs become ``user``. Posts on user profiles (``r/u_<name>``) raise
-``ProfilePostError`` (a ``ValueError``): their url itself names the user.
+stoplisted ordinary words (an author called ``coffee``). Comment permalinks are
+always rebuilt as ``/r/<sub>/comments/<post id>/<slug>/<comment id>/`` with the slug
+made from the scrubbed title, never copied from the response. Posts on user profiles
+(``r/u_<name>``) raise ``ProfilePostError`` (a ``ValueError``): their url itself
+names the user.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from pipeline.harvest.document import DocumentRow, iso_from_epoch, make_row
 from pipeline.harvest.privacy import (
     UsernameScrubber,
     normalize,
+    scrub_emails,
     scrub_handles,
     scrub_reddit_refs,
     unescape_markdown,
@@ -41,6 +44,7 @@ REDDIT = "https://www.reddit.com"
 _GONE = frozenset({"[deleted]", "[removed]"})
 _THREAD = re.compile(r"/r/([A-Za-z0-9_]+)/comments/([A-Za-z0-9]+)/")
 _NOT_PEOPLE = frozenset({"[deleted]", "[removed]", "automoderator"})
+MAX_SLUG_CHARS = 50
 MIN_NAME_CHARS = 3  # reddit usernames are at least 3 characters
 _SEP = "\n\n"
 
@@ -59,12 +63,8 @@ class _Scrubber:
 
     def __call__(self, text: str) -> str:
         text = unescape_markdown(normalize(text, "NFKC"))
-        text = scrub_handles(scrub_reddit_refs(text))
+        text = scrub_handles(scrub_emails(scrub_reddit_refs(text)))
         return self._names(text)
-
-    def link(self, url: str) -> str:
-        """``url`` with author names in its slug replaced by ``user``."""
-        return self._names.slug(url)
 
 
 def scrub_users(text: str, names: Iterable[str] = ()) -> str:
@@ -125,17 +125,26 @@ def _walk(comments: Sequence[object]) -> Iterator[Mapping[str, object]]:
         yield from _walk(_children(data.get("replies")))
 
 
-def _permalink(c: Mapping[str, object], sub: str, post_id: str) -> str:
-    """The comment's permalink; rebuilt from ids when it is not a thread url."""
-    link = _str(c.get("permalink")) or _str(c.get("url"))
-    if link.startswith("/"):
-        link = REDDIT + link
-    link = link.split("?", 1)[0].split("#", 1)[0]
-    m = _THREAD.search(link)
-    if link.startswith(REDDIT + "/r/") and m and m.group(1) == sub and m.group(2) == post_id:
-        return link
+def title_slug(title: str) -> str:
+    """Reddit-style url slug of an (already scrubbed) title, or ``_`` when empty."""
+    words = re.findall(r"[a-z0-9]+", title.lower())
+    slug = ""
+    for word in words:
+        candidate = f"{slug}_{word}" if slug else word
+        if len(candidate) > MAX_SLUG_CHARS:
+            break
+        slug = candidate
+    return slug or "_"
+
+
+def _permalink(c: Mapping[str, object], base: str) -> str:
+    """The comment's permalink, always rebuilt from ids and the scrubbed title slug.
+
+    The fetched permalink is never used: its slug comes from the raw title, which can
+    name a user.
+    """
     cid = _str(c.get("id"))
-    return f"{REDDIT}/r/{sub}/comments/{post_id}/_/{cid}/" if cid else ""
+    return f"{base}{cid}/" if re.fullmatch(r"[A-Za-z0-9]+", cid) else ""
 
 
 def _authors(post: Mapping[str, object], comments: Sequence[object]) -> list[str]:
@@ -148,15 +157,13 @@ def _bare_id(fullname: str) -> str:
     return fullname.split("_", 1)[1] if fullname.startswith("t1_") else ""
 
 
-def _collect(
-    comments: Sequence[object], scrub: _Scrubber, sub: str, post_id: str
-) -> tuple[list[_Comment], int]:
+def _collect(comments: Sequence[object], scrub: _Scrubber, base: str) -> tuple[list[_Comment], int]:
     kept: list[_Comment] = []
     seen = 0
     for c in _walk(comments):
         seen += 1
         text = _str(c.get("body")).strip()
-        link = scrub.link(_permalink(c, sub, post_id))
+        link = _permalink(c, base)
         if not text or text in _GONE or not link:
             continue
         kept.append(
@@ -209,7 +216,8 @@ def from_reddit(post: Mapping[str, object], comments: Sequence[object]) -> Docum
     if selftext in _GONE:
         selftext = ""
     header = _SEP.join(part for part in (title, selftext) if part)[:MAX_BODY_CHARS]
-    all_comments, seen = _collect(comments, scrub, sub, post_id)
+    base = f"{REDDIT}/r/{sub}/comments/{post_id}/{title_slug(title)}/"
+    all_comments, seen = _collect(comments, scrub, base)
     chosen = _select(all_comments, MAX_BODY_CHARS - len(header))
     kept_ids = frozenset(c.comment_id for c in chosen if c.comment_id)
     entries = [c.entry(kept_ids) for c in chosen]

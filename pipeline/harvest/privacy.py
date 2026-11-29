@@ -13,7 +13,11 @@ Policy (task 32, final privacy round):
   common words (``STOPWORDS``: coffee, wifi, may, great, ...) are skipped, unless the
   name is clearly a handle (contains a digit, an underscore or an internal capital).
   Full multi-word names are always replaced.
-- Review name parts are matched as written in Title case and UPPER case, never in
+- Full names whose every word is a stopword ("Matcha", "Coffee Lover", "Laptop Cafes
+  NYC") are not scrubbed at all, so they cannot erase cafe evidence. Accent-stripped
+  forms (``Jose`` for ``José``) and spaced forms of handles (``Espresso Ed`` for
+  ``Espresso_Ed``) match too. Email addresses become ``[email]``.
+- Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
 """
@@ -51,7 +55,14 @@ _MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!/~|<>])")
 _REDDIT_PROFILE = re.compile(
     r"(?:https?://)?(?:[\w-]+\.)*reddit\.com/(?:u|user)(?:/|%2f)[\w-]+", re.IGNORECASE
 )
-_REDDIT_MENTION = re.compile(r"(?<![\w/])(/?)u/[ \t]?[\w-]+", re.IGNORECASE)
+_REDDIT_MENTION = re.compile(r"(?<![\w/])(/?)u[ \t]?/[ \t]?[\w-]+", re.IGNORECASE)
+_REDDIT_PROFILE_PATH = r"(?:https?://)?(?:[\w-]+\.)*reddit\.com/(?:u|user)(?:/|%2f)[\w-]+"
+# A markdown link to a profile: the link text usually repeats the name.
+_REDDIT_PROFILE_LINK = re.compile(
+    r"\[[^\]]*\]\(\s*(?:" + _REDDIT_PROFILE_PATH + r"|/(?:u|user)/[\w-]+)[^)]*\)", re.IGNORECASE
+)
+_HOSTLESS_PROFILE = re.compile(r"(?<![\w.])/user/[\w-]+", re.IGNORECASE)
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 _HANDLE = re.compile(r"(?<![\w.@])@([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)")
 _GREETING = r"(?:thanks|thank you|thx|hi|hey|hello|dear|cheers)"
 _PART_SPLIT = re.compile(r"[^\w']+")
@@ -73,8 +84,17 @@ def unescape_markdown(text: str) -> str:
 
 
 def looks_like_handle(name: str) -> bool:
-    """A digit, an underscore or an internal capital: not an ordinary word."""
-    return any(ch.isdigit() or ch == "_" for ch in name) or any(ch.isupper() for ch in name[1:])
+    """A digit, an underscore or mixed case inside a word (``CoffeeFan``): not prose.
+
+    All-caps words (``NYC``) and Title-case words are ordinary.
+    """
+    if any(ch.isdigit() or ch == "_" for ch in name):
+        return True
+    for word in re.split(r"[^\w]+", name):
+        rest = word[1:]
+        if any(ch.isupper() for ch in rest) and any(ch.islower() for ch in rest):
+            return True
+    return False
 
 
 def is_stopword(name: str) -> bool:
@@ -93,9 +113,34 @@ def words_pattern(
     return re.compile(rf"(?<!{edge})(?:{alternation})(?!{edge})", flags)
 
 
+def scrub_emails(text: str) -> str:
+    """Email addresses replaced with ``[email]``."""
+    return _EMAIL.sub("[email]", text)
+
+
+def strip_accents(text: str) -> str:
+    """``text`` without combining marks (``José`` -> ``Jose``)."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return unicodedata.normalize("NFC", stripped)
+
+
+def with_accent_variants(words: Iterable[str]) -> set[str]:
+    """``words`` plus their accent-stripped forms."""
+    return {v for w in words for v in (w, strip_accents(w))}
+
+
+def all_stopwords(name: str) -> bool:
+    """Every word of ``name`` is a stopword, and ``name`` does not look like a handle."""
+    words = [w for w in _PART_SPLIT.split(name) if w]
+    return bool(words) and not looks_like_handle(name) and all(is_stopword(w) for w in words)
+
+
 def scrub_reddit_refs(text: str) -> str:
-    """Reddit profile urls and ``u/<name>`` mentions replaced with ``u/[user]``."""
+    """Reddit profile links and urls and ``u/<name>`` mentions replaced with ``u/[user]``."""
+    text = _REDDIT_PROFILE_LINK.sub(USER, text)
     text = _REDDIT_PROFILE.sub(USER, text)
+    text = _HOSTLESS_PROFILE.sub(USER, text)
     return _REDDIT_MENTION.sub(lambda m: m.group(1) + USER, text)
 
 
@@ -105,22 +150,29 @@ def scrub_handles(text: str, keep: Iterable[str] = ()) -> str:
     return _HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
 
 
+def _spaced_variants(name: str) -> list[str]:
+    """``Espresso_Ed`` -> ``Espresso Ed``: a handle written as words, unless all stopwords."""
+    spaced = re.sub(r"[_.-]+", " ", name).strip()
+    if spaced == name or " " not in spaced or all_stopwords(spaced):
+        return []
+    return [spaced]
+
+
 class UsernameScrubber:
     """Known usernames (any case, whole word) replaced, skipping stoplisted words."""
 
     def __init__(self, names: Iterable[str], placeholder: str = USER, min_chars: int = 3) -> None:
-        usable = [n for n in names if len(n) >= min_chars and not is_stopword(n)]
+        usable = with_accent_variants(
+            v
+            for n in names
+            if len(n) >= min_chars and not is_stopword(n)
+            for v in (n, *_spaced_variants(n))
+        )
         self._placeholder = placeholder
         self._words = words_pattern(usable, re.IGNORECASE, edge=r"[\w-]")
-        # In url slugs words are joined by underscores.
-        self._slug = words_pattern(usable, re.IGNORECASE, edge="[A-Za-z0-9]")
 
     def __call__(self, text: str) -> str:
         return text if self._words is None else self._words.sub(self._placeholder, text)
-
-    def slug(self, url: str) -> str:
-        """``url`` with the names in its slug replaced by ``user``."""
-        return url if self._slug is None else self._slug.sub("user", url)
 
 
 def _clean_name(name: str) -> str:
@@ -137,8 +189,12 @@ class PersonNameScrubber:
     """
 
     def __init__(self, names: Sequence[str], parts: bool = True) -> None:
-        full = [n for n in (_clean_name(x) for x in names) if len(n) >= MIN_PART_CHARS]
-        self._full = words_pattern(full, re.IGNORECASE)
+        full = [
+            n
+            for n in (_clean_name(x) for x in names)
+            if len(n) >= MIN_PART_CHARS and not all_stopwords(n)
+        ]
+        self._full = words_pattern(with_accent_variants(full), re.IGNORECASE)
         self._parts: re.Pattern[str] | None = None
         self._greeted: re.Pattern[str] | None = None
         if parts:
@@ -149,7 +205,12 @@ class PersonNameScrubber:
                         p = p.strip("'")
                         if len(p) >= MIN_PART_CHARS and not is_stopword(p):
                             pieces.add(p)
-            forms = {f for p in pieces for f in (p[:1].upper() + p[1:], p.upper())}
+            pieces = with_accent_variants(pieces)
+            forms = {
+                f
+                for p in pieces
+                for f in (p[:1].upper() + p[1:], p[:1].upper() + p[1:].lower(), p.upper())
+            }
             self._parts = words_pattern(forms)
             if pieces:
                 alternation = "|".join(
@@ -189,5 +250,5 @@ class SocialScrubber:
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
 
     def __call__(self, text: str) -> str:
-        text = scrub_handles(normalize(text), keep=[self._own])
+        text = scrub_handles(scrub_emails(normalize(text)), keep=[self._own])
         return self._names(self._handles(text))

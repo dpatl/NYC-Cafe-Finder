@@ -218,4 +218,4 @@ def test_task32_reddit_author_name_in_permalink_slug_is_scrubbed() -> None:
     comment["data"]["permalink"] = "/r/AskNYC/comments/abc123/alicebee_asks_for_cafes/c1/"
     row = from_reddit(_post(), [comment])
     assert "alicebee" not in all_text(row).lower()
-    assert "/comments/abc123/user_asks_for_cafes/c1/" in row.body
+    assert "/comments/abc123/best_cafe/c1/" in row.body  # slug from the scrubbed title

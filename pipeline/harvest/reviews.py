@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 
 from pipeline.harvest.document import DocumentRow, make_row
-from pipeline.harvest.privacy import PersonNameScrubber, normalize, scrub_handles
+from pipeline.harvest.privacy import PersonNameScrubber, normalize, scrub_emails, scrub_handles
 
 _PROFILE = re.compile(r"\S*/maps/contrib/\S*|\S*google\.[a-z.]+/contrib/\S*", re.IGNORECASE)
 
@@ -47,7 +47,7 @@ class _Scrubber:
         self._names = PersonNameScrubber(names)
 
     def __call__(self, text: str) -> str:
-        text = _PROFILE.sub("[profile]", normalize(text))
+        text = _PROFILE.sub("[profile]", scrub_emails(normalize(text)))
         return self._names(scrub_handles(text))
 
 

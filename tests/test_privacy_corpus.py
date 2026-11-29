@@ -1,0 +1,285 @@
+"""Golden privacy corpus for the task 32 harvest converters.
+
+Realistic invented Reddit threads, review batches and TikTok/Instagram posts that
+carry known names, handles and email addresses, drawn from all three privacy reviews
+(task 32 attempts 1 to 3). Every converter output (body, title, url, raw_meta) must
+contain none of the secrets, and the cafe evidence words must survive.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import pytest
+
+from pipeline.harvest.document import DocumentRow
+from pipeline.harvest.instagram import from_instagram
+from pipeline.harvest.reddit import from_reddit
+from pipeline.harvest.reviews import from_reviews
+from pipeline.harvest.tiktok import from_tiktok
+
+EVIDENCE = ("wifi", "outlets", "matcha", "coffee", "laptop")
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    build: Callable[[], DocumentRow]
+    secrets: tuple[str, ...]
+    keep: tuple[str, ...] = EVIDENCE
+
+
+def _out(row: DocumentRow) -> str:
+    meta = json.dumps(row.raw_meta, ensure_ascii=False)
+    return "\n".join([row.body, row.title or "", meta, row.url])
+
+
+# --- Reddit ---------------------------------------------------------------------------
+
+
+def _comment(author: str, body: str, cid: str, score: int, parent: str, replies: Any = "") -> Any:
+    return {
+        "kind": "t1",
+        "data": {
+            "id": cid,
+            "author": author,
+            "author_fullname": f"t2_{cid}secret",
+            "author_flair_text": "Ridgewood Regular",
+            "body": body,
+            "score": score,
+            "parent_id": parent,
+            # The fetched slug comes from the raw title and names a user.
+            "permalink": f"/r/AskNYC/comments/p1/shoutout_to_latteluvr_and_beanqueen7/{cid}/",
+            "replies": replies,
+        },
+    }
+
+
+def _listing(*children: Any) -> Any:
+    return {"kind": "Listing", "data": {"children": list(children)}}
+
+
+def _reddit_thread() -> DocumentRow:
+    post = {
+        "id": "p1",
+        "subreddit": "AskNYC",
+        "title": "Shoutout to u/latteluvr and beanqueen7: laptop cafes with wifi and outlets?",
+        "selftext": (
+            "I'm BeanQueen7 (see [my profile](https://www.reddit.com/user/beanqueen7) and "
+            "[here](/user/nightowl_88), also [coolguy42](https://old.reddit.com/u/coolguy42)). "
+            "Email me at bean.queen@example.com. Thanks u/coffee\\_fan\\_99 and @nycbaristaqueen. "
+            "Need matcha, coffee, wifi and outlets for laptop work."
+        ),
+        "author": "beanqueen7",
+        "author_fullname": "t2_opsecret",
+        "author_flair_text": "Bushwick Resident",
+        "score": 40,
+        "num_comments": 6,
+        "created_utc": 1764000000,
+    }
+    reply = _comment(
+        "Espresso_Ed",
+        "> beanqueen7 wrote: laptop spot?\n\nEspresso Ed here, espresso\\_ed agrees: outlets "
+        "at Devocion, ask Dogwalker or u/ latteluvr or ｕ/fullwidthfan or u\\/escapedfan",
+        "k2",
+        8,
+        "t1_k1",
+    )
+    top = _comment(
+        "dogwalker",
+        "Abraco has outlets and fast wifi; thanks Espresso_Ed and Zed_One's tip. "
+        "see https://www.reddit.com/user%2Fencodedfan and reddit.com/user/coffee-fan.",
+        "k1",
+        20,
+        "t3_p1",
+        _listing(reply),
+    )
+    common = _comment(
+        "coffee", "coffee is good, matcha too, wifi solid; ask Coffee", "k3", 6, "t3_p1"
+    )
+    gone = _comment("hiddenhank", "[deleted]", "k4", 50, "t3_p1")
+    names = _comment(
+        "zed_one", "agree with hiddenhank and HIDDENHANK about the wifi", "k5", 4, "t3_p1"
+    )
+    return from_reddit(post, [top, common, gone, names])
+
+
+REDDIT_SECRETS = (
+    "beanqueen7", "latteluvr", "nightowl_88", "coolguy42", "bean.queen@example.com",
+    "coffee_fan_99", "fan\\_99", "nycbaristaqueen", "Espresso_Ed", "Espresso Ed", "espresso_ed",
+    "Dogwalker", "fullwidthfan", "escapedfan", "Zed_One", "encodedfan", "coffee-fan",
+    "hiddenhank", "t2_", "Ridgewood Regular", "Bushwick Resident",
+)  # fmt: skip
+
+
+def _profile_post() -> DocumentRow:
+    return from_reddit(
+        {"id": "p2", "subreddit": "u_bob_two", "title": "Cafe list", "author": "bob_two"}, []
+    )
+
+
+# --- Reviews --------------------------------------------------------------------------
+
+_PLACE = {
+    "maps_url": "https://www.google.com/maps/place/invented",
+    "place_id": "ChIJinvented",
+    "name": "Invented Corner Coffee",
+    "rating": 4.5,
+    "review_count": 99,
+}
+
+
+def _rv(author: str, text: str, reply: str | None = None) -> dict[str, Any]:
+    review: dict[str, Any] = {
+        "author_name": author,
+        "author_photo": "https://maps.example/photo/secretphoto",
+        "author_url": "https://www.google.com/maps/contrib/5550001111",
+        "text": text,
+        "rating": 5,
+        "published_at_ms": 1764000000000,
+        "review_id": f"id-{len(author)}",
+    }
+    if reply:
+        review["owner_response"] = {"text": reply}
+    return review
+
+
+def _reviews() -> DocumentRow:
+    batch = [
+        _rv("JOHN DOE", "Great wifi and outlets for my laptop.", "John, thank you so much!"),
+        _rv("SARAH LEE", "Fast wifi, good coffee.", "thanks sarah, see you. Sarah - we loved it"),
+        _rv("José García", "Lots of outlets.", "Gracias Jose! Garcia family welcome."),
+        _rv("Matcha", "The matcha latte was great, wifi fast, outlets everywhere."),
+        _rv("Coffee Lover", "Coffee lover heaven, quiet, good wifi."),
+        _rv("Wifi", "wifi was fast"),
+        _rv("mary-kate o'neil", "Mary-Kate here, great espresso.", "Thanks Mary-Kate and O’Neil!"),
+        _rv("Priya Desai", "Came with Tomasz; quiet.", "PRIYA we appreciate you! Priya’s order"),
+        _rv("Tomasz Wiśniewski", "Priya and DESAI recommended the coffee"),
+        _rv("Will Grace", "I will come back with grace, laptop friendly"),
+        _rv("May Chen", "Visited in May, matcha was lovely"),
+        _rv("Hannah Bergström · Local Guide", "local coffee", "Thanks Hannah"),
+        _rv(
+            "Lee Park",
+            "follow @leeparkeats or mail lee.park@example.com, "
+            "https://www.google.com/maps/contrib/5550001111/reviews",
+        ),  # fmt: skip
+    ]
+    return from_reviews(_PLACE, batch, 1234, fetched_at_ms=1764000000000)
+
+
+REVIEW_SECRETS = (
+    "JOHN", "John", "SARAH", "Sarah", "sarah", "José", "Jose", "García", "Garcia",
+    "Mary-Kate", "Neil", "PRIYA", "Priya", "Tomasz", "Wiśniewski", "Hannah", "Bergström",
+    "leeparkeats", "lee.park@example.com", "5550001111", "secretphoto", "Desai", "Chen",
+)  # fmt: skip
+REVIEW_KEEPS = (
+    *EVIDENCE,
+    "The matcha latte",
+    "Coffee lover heaven",
+    "wifi was fast",
+    "I will come back with grace",
+    "Visited in May",
+    "local coffee",
+)
+
+# --- Social -------------------------------------------------------------------------
+
+
+def _tiktok() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000001",
+        "aweme_type": 150,
+        "author": {"unique_id": "WhereToWorkNYC", "nickname": "coffee", "uid": "555000"},
+        "desc": "coffee + wifi + outlets w/ @Friend.One and @wheretoworknyc #laptop "
+        "dm plain.friend@example.com",
+        "text_extra": [{"unique_id": "friend.one"}, {"unique_id": "plainfriend"}],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(
+        item, "hey it's plainfriend, matcha time, Coffee here", {"wheretoworknyc": 5}
+    )
+
+
+def _tiktok_nickname() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000002",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Real Name Person"},
+        "desc": "laptop coffee wifi outlets matcha with @bestie_secret",
+        "image_post_info": {"images": [{"alt_text": "Photo of Real Name Person"}]},
+        "text_extra": [{"unique_id": "bestie_secret"}],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, "Real Name Person here", {})
+
+
+def _instagram() -> DocumentRow:
+    item = {
+        "code": "DInvented01",
+        "pk": "3500",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC", "pk": "999"},
+        "product_type": "clips",
+        "media_type": 2,
+        "caption": {
+            "text": "Laptop cafes nyc pick: matcha, coffee, wifi, outlets w/ @someone_private, "
+            "photo by Dana Kim and @NYCBrew"
+        },
+        "usertags": {"in": [{"user": {"username": "danak", "full_name": "Dana Kim"}}]},
+        "coauthor_producers": [{"username": "coauthor_x", "full_name": "Co Author"}],
+        "accessibility_caption": "Photo by Laptop Cafes NYC. Dana Kim and danak at a table.",
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9}, transcript="Co Author says the wifi is fast")
+
+
+CASES = [
+    Case("reddit thread", _reddit_thread, REDDIT_SECRETS),
+    Case("review batch", _reviews, REVIEW_SECRETS, REVIEW_KEEPS),
+    Case(
+        "tiktok common-word nickname",
+        _tiktok,
+        ("friend.one", "Friend.One", "plainfriend", "plain.friend@example.com", "555000"),
+        (*EVIDENCE, "coffee + wifi", "@wheretoworknyc", "Coffee here"),
+    ),
+    Case(
+        "tiktok real nickname",
+        _tiktok_nickname,
+        ("Real Name Person", "bestie_secret"),
+    ),
+    Case(
+        "instagram",
+        _instagram,
+        ("someone_private", "Dana Kim", "danak", "coauthor_x", "Co Author", "999"),
+        (*EVIDENCE, "Laptop cafes nyc pick", "Laptop Cafes NYC", "@NYCBrew"),
+    ),
+]
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c.name for c in CASES])
+def test_privacy_corpus_no_secret_survives(case: Case) -> None:
+    text = _out(case.build())
+    leaked = [s for s in case.secrets if s in text]
+    assert not leaked, f"{case.name}: {leaked}"
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c.name for c in CASES])
+def test_privacy_corpus_cafe_evidence_survives(case: Case) -> None:
+    text = _out(case.build())
+    lost = [k for k in case.keep if k.lower() not in text.lower()]
+    assert not lost, f"{case.name}: {lost}"
+
+
+def test_privacy_corpus_reddit_permalinks_have_no_fetched_slug() -> None:
+    row = _reddit_thread()
+    links = row.raw_meta["comment_permalinks"]
+    assert isinstance(links, list) and links
+    for link in links:
+        assert "beanqueen7" not in link and "latteluvr" not in link
+        assert link.startswith("https://www.reddit.com/r/AskNYC/comments/p1/")
+
+
+def test_privacy_corpus_profile_posts_are_refused() -> None:
+    with pytest.raises(ValueError):
+        _profile_post()
