@@ -9,12 +9,21 @@ user ids or (expiring, signed) CDN urls. Caption, transcript and photo text go
 through ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle``
 is kept, every other ``@handle`` becomes ``@[user]``, tagged handles
 (``text_extra``) written bare become ``[user]`` and the nickname becomes ``[name]``.
-A ``text_extra`` mention with ``start``/``end`` caption offsets (UTF-16 code units,
-as TikTok sends them; code points as a fallback when that span is not an ``@``)
-names the text the tag was rendered as; that display name is dropped whole after
-``@`` ("@Sam Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and
-photo text, together with any of its words right after an ``@[user]``. It is not
-scrubbed by its parts elsewhere, since creators often tag the venue they show.
+A ``text_extra`` mention with ``start``/``end`` caption offsets names the text the
+tag was rendered as. Offsets are read as UTF-16 code units (as TikTok sends them) and
+as code points; a reading counts when it starts with ``@``, and every reading except
+a UTF-16 one that is the only hit must also not end in whitespace or cut inside a word
+(its last character and the next one both word characters). When both count
+and differ, both names are used. Offsets that land on ``@`` under neither reading are
+read with each blank line counted as one unit (the convention of the misaligned live
+posts), then matched by nearby text: an ``@`` within ``TAG_WINDOW`` UTF-16 units of
+``start`` followed by the tag's ``unique_id`` (ignoring case, spaces and
+punctuation) or else the display name (the span's length, starting on a word and not
+cutting inside one); with
+no such text the tag is skipped. The name found is dropped whole after ``@`` ("@Sam
+Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text,
+together with any of its words right after an ``@[user]``. It is not scrubbed by its
+parts elsewhere, since creators often tag the venue they show.
 """
 
 from __future__ import annotations
@@ -31,6 +40,7 @@ TITLE_CHARS = 200
 PHOTO_AWEME_TYPE = 150
 _TAG_KEYS = ("unique_id", "user_unique_id", "userUniqueId")
 _AT = ("@", "\uff20")
+TAG_WINDOW = 2
 
 
 def _str(value: object) -> str:
@@ -62,29 +72,142 @@ def _utf16_span(desc: str, start: int, end: int) -> str | None:
         return None
 
 
-def _tag_span(desc: str, start: int, end: int) -> str | None:
-    """The text a ``text_extra`` tag points at: TikTok sends UTF-16 code unit offsets,
-    with a code-point reading as the fallback; only a span that starts with ``@``."""
+def _word_char(char: str) -> bool:
+    return char.isalnum() or char == "_"
+
+
+def _bounded(span: str, after: str) -> bool:
+    """Whether ``span`` ends where a name can end: false when it ends in whitespace
+    (a too-long span such as "@abc Kiko " before "Hudson") or cuts inside a word (its
+    last character and ``after``, the text right after it, are both word characters).
+    A name that ends in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") counts."""
+    if not span or span[-1].isspace():
+        return False
+    return not (_word_char(span[-1]) and after and _word_char(after[0]))
+
+
+def _utf16_after(desc: str, end: int) -> str:
+    """The character starting at UTF-16 index ``end`` ("" at the end or mid-pair)."""
+    units = desc.encode("utf-16-le")
+    return units[2 * end : 2 * end + 4].decode("utf-16-le", errors="ignore")[:1]
+
+
+def _tag_spans(desc: str, start: int, end: int) -> list[str]:
+    """The texts a ``text_extra`` tag may point at: TikTok sends UTF-16 code unit
+    offsets, and some posts carry code points. A reading counts when it starts with
+    ``@``; a UTF-16 reading that is the only hit is taken as is, every other reading
+    must also pass ``_bounded`` (so a code-point reading that lands on a later ``@``
+    cannot swallow the words after it). When both count and differ, both names are
+    used."""
     utf16 = _utf16_span(desc, start, end)
-    if utf16 is not None and utf16.startswith(_AT):
-        return utf16
-    if 0 <= start < end <= len(desc) and desc[start:end].startswith(_AT):
-        return desc[start:end]
+    if utf16 is None or not utf16.startswith(_AT):
+        utf16 = None
+    points = desc[start:end] if 0 <= start < end <= len(desc) else ""
+    if not points.startswith(_AT) or points == utf16:
+        points = ""
+    if utf16 is not None and not points:
+        return [utf16]
+    spans: list[str] = []
+    if utf16 is not None and _bounded(utf16, _utf16_after(desc, end)):
+        spans.append(utf16)
+    if points and _bounded(points, desc[end : end + 1]):
+        spans.append(points)
+    return spans
+
+
+def _blank_line_span(desc: str, start: int, end: int) -> str | None:
+    """The span read as UTF-16 units of the caption with each blank line (two
+    newlines) counted as one unit, as some live posts send them; None unless it starts
+    with ``@`` and passes ``_bounded``."""
+    if "\n\n" not in desc:
+        return None
+    original: list[int] = []  # original UTF-16 index of each blank-line unit
+    pos = i = 0
+    while i < len(desc):
+        if desc.startswith("\n\n", i):
+            original.append(pos)
+            pos, i = pos + 2, i + 2
+            continue
+        width = len(desc[i].encode("utf-16-le")) // 2
+        original.extend(range(pos, pos + width))
+        pos, i = pos + width, i + 1
+    original.append(pos)
+    if not 0 <= start < end < len(original):
+        return None
+    span = _utf16_span(desc, original[start], original[end])
+    if span is None or not span.startswith(_AT):
+        return None
+    return span if _bounded(span, _utf16_after(desc, original[end])) else None
+
+
+def _squash(text: str) -> str:
+    """Lowercase letters and digits only ("Loafly App |" -> "loaflyapp")."""
+    return "".join(c for c in text.lower() if c.isalnum())
+
+
+def _shown_name(desc: str, at: int, length: int) -> str | None:
+    """The ``length - 1`` units after the ``@`` at UTF-16 index ``at``, when they start
+    with a word character and pass ``_bounded``."""
+    name = _utf16_span(desc, at + 1, at + length)
+    if not name or not _word_char(name[0]):
+        return None
+    return name if _bounded(name, _utf16_after(desc, at + length)) else None
+
+
+def _unique_id_name(tail: str, unique_ids: list[str]) -> str | None:
+    """The shortest start of ``tail`` that equals a tagged ``unique_id`` ignoring case,
+    spaces and punctuation, ending on a word boundary."""
+    if not tail or not _word_char(tail[0]):
+        return None
+    for uid in unique_ids:
+        squashed = ""
+        for i, char in enumerate(tail):
+            squashed += _squash(char)
+            if not uid.startswith(squashed):
+                break
+            if squashed == uid and not (i + 1 < len(tail) and _word_char(tail[i + 1])):
+                return tail[: i + 1].strip()
+    return None
+
+
+def _nearby_name(desc: str, start: int, end: int, unique_ids: list[str]) -> str | None:
+    """For offsets that land on ``@`` under neither reading: the name after an ``@``
+    within ``TAG_WINDOW`` UTF-16 units of ``start`` (nearest first) whose text is the
+    tag's ``unique_id`` or, failing that, the display name (the span's length); the
+    ``unique_id`` goes first so a too-long ``end`` cannot swallow the next word. None
+    when none matches, so the tag is skipped."""
+    units = desc.encode("utf-16-le")
+    count = len(units) // 2
+    for delta in sorted(range(-TAG_WINDOW, TAG_WINDOW + 1), key=lambda d: (abs(d), d)):
+        at = start + delta
+        if not 0 <= at < count or _utf16_span(desc, at, at + 1) not in _AT:
+            continue
+        tail = _utf16_span(desc, at + 1, count) or ""
+        name = _unique_id_name(tail, unique_ids) or _shown_name(desc, at, end - start)
+        if name:
+            return name
     return None
 
 
 def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
     """Display names that ``text_extra`` offsets point at (``@Sam Rivera`` -> ``Sam
-    Rivera``), skipping misaligned offsets and the creator's own handle."""
+    Rivera``), matching misaligned offsets by nearby text, skipping the creator's own
+    handle and tags with no matching text."""
     names: list[str] = []
     for tag in tags:
         start, end = _map(tag).get("start"), _map(tag).get("end")
-        if not (_offset(start) and _offset(end)):
+        if not (_offset(start) and _offset(end)) or start >= end:
             continue
-        span = _tag_span(desc, start, end)
-        name = span[1:].strip() if span else ""
-        if name and normalize_handle(name) != own:
-            names.append(name)
+        spans = _tag_spans(desc, start, end)
+        if not spans:
+            blank_line = _blank_line_span(desc, start, end)
+            spans = [blank_line] if blank_line else []
+        found = [span[1:].strip() for span in spans]
+        if not found:
+            ids = [_squash(_str(_map(tag).get(key))) for key in _TAG_KEYS]
+            nearby = _nearby_name(desc, start, end, [i for i in ids if i])
+            found = [nearby] if nearby else []
+        names.extend(n for n in found if n and normalize_handle(n) != own)
     return names
 
 
