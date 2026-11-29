@@ -216,6 +216,15 @@ body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
   candidates rank by `_grid_street` distance (linear fit, within about a street)
   and the nearest same-name branch is suggested when the next is 5+ streets farther;
   outside-area branches are listed. Parentheses naming an area are the location hint.
+- Round 2: `normalize.numbers_differ` (different digit tokens after
+  normalising) caps mention scores below 85 and `cafe_match` name scores below
+  `ACCEPT_NAME_SCORE`, so "Twelve Chairs" never takes "Two Chairs". A street hit
+  must be inside the hinted area, and with a neighbourhood hint another strong
+  same-name cafe there off the street refuses `street_match`; outside-area branches
+  are listed, never suggested. A bare street that contradicts the chosen cafe's
+  street is `review_street_conflict` (numbered cross street vs an avenue cafe is
+  fine). `street_name` reads `ONE_WORD_STREETS` (Broadway, Bowery; "W Broadway"
+  keeps its direction) and lettered avenues ("ave n").
 - `neighborhoods.py`: abbreviated aliases (Union Sq, Wall St, St Marks Pl, Arthur
   Ave, Bedford L stop, Parkside, Morningside) and `STREET_BOROUGHS` (Coney Island
   Ave is Brooklyn).
