@@ -165,6 +165,27 @@ Extraction is done by the agent into a fixed attribute vocabulary with evidence
 quotes, validated by repo code; no paid model API. Matching places and mentions
 to `cafes` (name similarity plus distance) is part of opportunities 13 and 14.
 
+### Pilot harvest (task 34, 2026-11-29)
+
+First agent load: 10 Reddit threads and 87 TikTok posts (10 creators), 27
+Firecrawl credits, 73 `agent-*` mentions (25 linked to a cafe). The manifest is
+`supabase/loads/2026-11-29_pilot_harvest_manifest.json` (ids and counts only).
+What an agent run should know:
+
+- Alexandria results over ~20k tokens stay in a remote workspace; pull them with
+  the `firecrawl` `bash` capability and `jq` (pad output to ~64 kB inside jq so the
+  client saves it to a file instead of the context). Each scrapecreators call was
+  billed 1 credit, not the 2 the contracts quote.
+- `reddit/post-comments` nests replies as `{"items": [...], "more": ...}`, which
+  `pipeline.harvest.reddit` does not read: only top-level comments are kept.
+- TikTok photo posts carry no alt or OCR text (`images[]` has only
+  `ocr_language`); `image_post_info.title` sometimes holds the cover text.
+  `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url.
+- The TikTok scrubber misses `@ name`, `@/name` and multi-word tagged names; check
+  captions before loading.
+- `pipeline.extract.prepare` renders up to 200 rows in one statement; for
+  `execute_sql` the run used `ROWS_PER_STATEMENT = 8`.
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions
