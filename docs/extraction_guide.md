@@ -237,16 +237,25 @@ The validator keeps the mention only when the line:
 
 - is copied exactly from the body (same case, whole words, at most 300
   characters);
-- contains the venue's own name as the body spells it;
+- contains the venue's own name as the body spells it, in the same case: "Kettle
+  has outlets" is a line for Kettle, "my kettle broke" is not (accents and
+  punctuation still fold, so "Abraco" in the body names Abraço);
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
 
-So a hook or headline is never a venue line, not even for the first pin, and
-another pin's line is not either. A venue whose line fails is dropped with the
+So a hook or headline is never a venue line unless it names the venue, not even
+for the first pin, and another pin's line is not either. A venue whose line fails is dropped with the
 reason in `errors.json`. The top-level `evidence` is only checked when no
 attribute is kept; a mention with a kept attribute stores its first attribute
 quote as before. Venue-only mentions are counted in `venue_only` in
 `stats.json` (and in `valid`), and are matched to cafes like any other mention.
+
+Prefer the venue's fullest line. A kept line still goes to review
+(`needs_review`) when it is little more than the name (fewer than three other
+words, such as "📍 Abraço (East Village)"), or when `sentiment` is `positive` but
+the line is negated ("Never going back to Abraço"): give the sentiment the line
+supports. Rejected venue lines count toward the invalid share of the file, and a
+document whose attributes failed but whose venue lines passed is read again.
 
 ## Skip documents with no named venue
 

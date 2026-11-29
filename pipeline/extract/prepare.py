@@ -40,8 +40,8 @@ Exit codes:
   ``duplicate_document_url``) or more than ``MAX_INVALID_SHARE`` of what it
   checked is invalid: ``(attributes_invalid + venue-line errors) /
   (attributes_total + venue lines checked)``, where venue lines checked are the
-  venue-line errors plus the kept venue-only mentions (task 57). ``stats.json`` and ``errors.json`` are written but no SQL: fix the
-  extraction and run again.
+  venue-line errors plus the kept venue-only mentions (task 57). ``stats.json``
+  and ``errors.json`` are written but no SQL: fix the extraction and run again.
 - 2: an input is missing or is not the JSON described here; nothing is written.
 
 ``--documents`` is the output of this query (the documents the agent read), saved
