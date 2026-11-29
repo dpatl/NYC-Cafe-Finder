@@ -12,7 +12,10 @@ candidates recorded, and a mention never creates a cafe.
    Candidates are cafes whose ``token_set_ratio`` against the mention's form is at
    least ``CANDIDATE_NAME_SCORE``. A strict token subset ("Prince Tea House" /
    "PRINCE COFFEE HOUSE", "frame" / "A-FRAME") scores at most its ``token_sort_ratio``
-   and below ``AUTO_MATCH_NAME_SCORE``, and is never auto-matched or suggested.
+   and below ``AUTO_MATCH_NAME_SCORE``, and is never auto-matched or suggested. Names
+   whose digit tokens differ (``numbers_differ``: "Twelve Chairs" / "Two Chairs")
+   have every score capped below ``SUGGEST_NAME_SCORE``: listed, never strong,
+   address or street hits, or suggested.
    Candidates are filtered by the hint: within
    the neighbourhood radius plus ``HINT_SLACK_M`` of its (approximate) centroid, or in
    the same borough when only a borough is known (``ExistingCafe.borough``, else the
@@ -29,8 +32,10 @@ candidates recorded, and a mention never creates a cafe.
      in Brooklyn) the rule is ``review_address_other_borough``. This is the only way a
      chain auto-matches; or
    - ``street_match``: no house number but a street hint, and exactly one non-chain
-     cafe with that exact name (as for ``address_match``) is on that street in a
-     borough the hint names ("Grizzly Coffee", "Coney Island Ave"); or
+     cafe with that exact name (as for ``address_match``) is on that street inside the
+     hinted area ("Grizzly Coffee", "Coney Island Ave"; a branch on Bedford Ave far
+     outside Williamsburg does not count). With a neighbourhood hint it is refused
+     when another strong same-name candidate there is off the street; or
    - ``name_in_neighborhood``: the hint is a neighbourhood, the name is not a chain
      and exactly one candidate has (uncapped) name score at least
      ``AUTO_MATCH_NAME_SCORE``; it must not be a subset, and its ``token_sort_ratio``
@@ -48,6 +53,8 @@ candidates recorded, and a mention never creates a cafe.
      of those areas;
    - ``review_address_conflict``: ``address_hint`` has a street key and the
      candidate's differs;
+   - ``review_street_conflict``: a bare street hint names another street than the
+     candidate's (a numbered cross street is no conflict for an avenue cafe);
    - ``review_borough_mismatch``: the candidate's own borough is not the
      neighbourhood's (a Ridgewood, Queens cafe inside the Bushwick circle);
    - ``review_other_branch``: another branch (a strong name match, or the same fuzzy
@@ -66,7 +73,9 @@ candidates recorded, and a mention never creates a cafe.
    the streets between it and their grid position (``_grid_street``), and the nearest
    same-name branch is also clear when every close name is a Manhattan branch at least
    ``CROSS_STREET_MARGIN`` streets farther. With a street hint, strong same-name
-   branches outside the area (in the hinted boroughs) are listed as candidates too.
+   branches outside the area (in the hinted boroughs) are listed as candidates too,
+   but never suggested; a candidate on the hinted street ranks first among equal names
+   and is clear of same-name branches off it ("Broadway" picks the Broadway branch).
    No resolvable hint at all always means review.
 4. ``candidates`` holds the best ``MAX_CANDIDATES``; ``reasons`` always has
    ``name_score``, ``hint``, ``resolved_area``, ``areas`` (every area named),
@@ -79,7 +88,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from rapidfuzz import fuzz, process
 
@@ -100,6 +109,7 @@ from pipeline.matching.normalize import (
     is_generic_name,
     normalize_name,
     numbered_street,
+    numbers_differ,
     street_key,
     street_name,
 )
@@ -130,6 +140,7 @@ RULE_OTHER_BRANCH = "review_other_branch"
 RULE_GENERIC_NAME = "review_generic_name"
 RULE_STREET = "street_match"
 RULE_DESCRIPTIVE_NAME = "review_descriptive_name"
+RULE_STREET_CONFLICT = "review_street_conflict"
 
 # One ordinary word that many unrelated cafes are called ("Corner Cafe", "The Bean",
 # "Roast"): such a name only auto-matches at its address.
@@ -283,6 +294,10 @@ class _Candidate:
     # token_set_ratio without the subset cap: a subset name nearby still makes a
     # name-only match ambiguous ("Sunflower Espresso Bar" next to a "Sunflower").
     set_score: float = 0.0
+    # The cafe's own street is the hinted bare street.
+    on_street: bool = False
+    # Inside the hinted area (or at the hinted address): only such a cafe is suggested.
+    inside: bool = True
 
     def as_json(self) -> dict[str, object]:
         return {
@@ -330,10 +345,18 @@ def _in_area(
     return True, None
 
 
-def _rank(c: _Candidate) -> tuple[float, float, float, int]:
+def _rank(c: _Candidate) -> tuple[float, float, float, float, int]:
     gap = float("inf") if c.street_gap is None else c.street_gap
     distance = float("inf") if c.distance_m is None else c.distance_m
-    return (-c.name_score, gap, distance, c.cafe.id)
+    return (-c.name_score, 0.0 if c.on_street else 1.0, gap, distance, c.cafe.id)
+
+
+def _street_contradicts(street: str | None, cafe_street: str | None) -> bool:
+    """A bare street hint names another street than the cafe's. A numbered cross street
+    ("125 st") is no contradiction for a cafe on an avenue or other named street."""
+    if street is None or cafe_street is None or street == cafe_street:
+        return False
+    return not (numbered_street(street) is not None and numbered_street(cafe_street) is None)
 
 
 def _scores(name: str, cafe_name: str) -> tuple[float, float, bool]:
@@ -452,24 +475,43 @@ def match_mention(
             inside, distance = True, None
         raw_set = float(fuzz.token_set_ratio(name, cafe_name))
         raw_sort = float(fuzz.token_sort_ratio(name, cafe_name))
+        if numbers_differ(name, cafe_name):
+            # "Twelve Chairs" is not "Two Chairs": listed, never strong or suggested.
+            cap = SUGGEST_NAME_SCORE - 1.0
+            score, sort_score, set_score = (
+                min(score, cap),
+                min(sort_score, cap),
+                min(set_score, cap),
+            )
+            raw_set, raw_sort = min(raw_set, cap), min(raw_sort, cap)
+        on_street = street is not None and index.streets[cafe.id] == street
         gap: float | None = None
         if cross is not None and index.boroughs[cafe.id] == MANHATTAN:
             grid = _grid_street(cafe)
             gap = None if grid is None else abs(grid - cross)
         candidate = _Candidate(
-            cafe, score, sort_score, distance, min(raw_set, raw_sort), subset, gap, set_score
+            cafe,
+            score,
+            sort_score,
+            distance,
+            min(raw_set, raw_sort),
+            subset,
+            gap,
+            set_score,
+            on_street,
+            inside,
         )
         if min(score, sort_score) >= AUTO_MATCH_NAME_SCORE:
             branches.append(candidate)
         exact = raw_set >= EXACT_NAME_SCORE and raw_sort >= AUTO_MATCH_NAME_SCORE
-        if exact and street is not None and index.streets[cafe.id] == street:
-            if index.boroughs[cafe.id] in hint_boroughs:
-                street_hits.append(candidate)
+        # A street hit must be inside the hinted area: Bedford Ave runs for miles.
+        if exact and on_street and inside and index.boroughs[cafe.id] in hint_boroughs:
+            street_hits.append(candidate)
         # Address hits are looked for among every name match, not only inside the hint.
         if exact and hint_key is not None and _same_address(hint_key, street_key(cafe.address)):
             address_hits.append(candidate)
             if not inside:
-                candidates.append(candidate)
+                candidates.append(replace(candidate, inside=True))
                 continue
         if inside:
             candidates.append(candidate)
@@ -478,7 +520,7 @@ def match_mention(
             and min(score, sort_score) >= AUTO_MATCH_NAME_SCORE
             and (not hint_boroughs or index.boroughs[cafe.id] in hint_boroughs)
         ):
-            extra.append(candidate)
+            extra.append(replace(candidate, inside=False))
     candidates.sort(key=_rank)
 
     best = candidates[0] if candidates else None
@@ -491,6 +533,12 @@ def match_mention(
     generic = is_generic_name(mention.cafe_name)
     descriptive = len(name.split()) == 1 and name in DESCRIPTIVE_WORDS
     exact_local_hits = [c for c in local_hits if index.names[c.cafe.id] == name]
+    # Another strong same-name cafe inside a neighbourhood but off the hinted street
+    # could be the one meant (the street may be a cross street): no street_match then.
+    # A borough-wide hint has only the street to go on.
+    off_street = [
+        c for c in strong if not c.on_street and not c.subset and isinstance(area, Neighborhood)
+    ]
     chosen: _Candidate | None = None
     if area is None:
         rule = RULE_NO_HINT
@@ -507,7 +555,7 @@ def match_mention(
         rule = RULE_ADDRESS_OTHER_BOROUGH
     elif conflict:
         rule = RULE_HINT_CONFLICT
-    elif len(street_hits) == 1 and not chain and hint_key is None:
+    elif len(street_hits) == 1 and not chain and hint_key is None and not off_street:
         rule, chosen = RULE_STREET, street_hits[0]
     elif not candidates:
         rule = RULE_NO_CANDIDATES
@@ -523,6 +571,8 @@ def match_mention(
         rule = RULE_AMBIGUOUS
     elif _address_differs(hint_key, strong[0].cafe):
         rule = RULE_ADDRESS_CONFLICT
+    elif _street_contradicts(street, index.streets[strong[0].cafe.id]):
+        rule = RULE_STREET_CONFLICT
     elif index.boroughs[strong[0].cafe.id] not in (None, area_borough(area)):
         rule = RULE_BOROUGH_MISMATCH
     elif _other_branch(index, strong[0].cafe.id, branches, area):
@@ -539,6 +589,7 @@ def match_mention(
         if (
             min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE
             and not best.subset
+            and best.inside
             and _clear(best, candidates[1:])
             and not _address_differs(hint_key, best.cafe)
             and (not hint_boroughs or index.boroughs[best.cafe.id] in hint_boroughs)
@@ -580,6 +631,8 @@ def _clear(best: _Candidate, others: Sequence[_Candidate]) -> bool:
     with no grid position, outside Manhattan, is never beaten that way)."""
     for other in others:
         if best.name_score - other.name_score >= SUGGEST_MARGIN:
+            continue
+        if best.on_street and not other.on_street and other.name_score <= best.name_score:
             continue
         if (
             best.street_gap is not None
