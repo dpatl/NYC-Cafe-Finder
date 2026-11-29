@@ -335,10 +335,10 @@ def test_task40_criterion_1_service_key_in_pipeline_step_env_from_secret() -> No
 
 
 def test_task40_criterion_1_service_key_absent_from_every_other_step() -> None:
-    (pipeline_step,) = _pipeline_steps()
-    for s in _steps():
-        if s is pipeline_step:
-            continue
+    steps = _steps()
+    others = [s for s in steps if "python -m pipeline run" not in str(s.get("run", ""))]
+    assert len(steps) - len(others) == 1, "expected exactly one step running the pipeline CLI"
+    for s in others:
         label = s.get("name") or s.get("uses") or s.get("run")
         env = s.get("env") or {}
         assert isinstance(env, dict)
