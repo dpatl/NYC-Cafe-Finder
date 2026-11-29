@@ -17,10 +17,11 @@ confidence score, so an OSM place may create a new cafe when it has a coffee rol
 its postcode, so it is provably in NYC), and either a street address or a website.
 Anything less goes through the usual ``review_low_confidence`` path: an unlinked
 source row and a pending review. An OSM place whose ``opening_hours`` is exactly
-``closed`` or ``off`` (case and surrounding whitespace ignored, ``CLOSED_OPENING_HOURS``)
-is closed and never creates a cafe (task 62). The borough now also comes from the
-coordinates when there is no NYC postcode (``nyc.borough_for``). The Overture rule
-above is unchanged.
+``closed`` or ``off`` (case and surrounding whitespace ignored, ``hours_mean_closed``)
+is closed: ``from_osm`` sets its ``operating_status`` to ``closed``, and the OSM rule
+also refuses it on its own (task 62); Overture places are not affected. The borough
+also comes from the coordinates when there is no NYC postcode (``nyc.borough_for``).
+The Overture rule above is unchanged.
 """
 
 from __future__ import annotations
@@ -84,13 +85,12 @@ def qualifies_as_new_cafe(c: CafeCandidate) -> bool:
         and c.confidence is not None
         and c.confidence >= MIN_CONFIDENCE
         and c.operating_status not in CLOSED_STATUSES
-        and not _closed_by_hours(c)
     )
 
 
-def _closed_by_hours(c: CafeCandidate) -> bool:
+def hours_mean_closed(opening_hours: str | None) -> bool:
     """True when ``opening_hours`` is exactly ``closed`` or ``off`` (case and spaces ignored)."""
-    return c.opening_hours is not None and c.opening_hours.strip().lower() in CLOSED_OPENING_HOURS
+    return opening_hours is not None and opening_hours.strip().lower() in CLOSED_OPENING_HOURS
 
 
 def qualifies_as_new_osm_cafe(c: CafeCandidate) -> bool:
@@ -101,5 +101,5 @@ def qualifies_as_new_osm_cafe(c: CafeCandidate) -> bool:
         and c.borough in NYC_BOROUGHS
         and bool(c.address or c.website)
         and c.operating_status not in CLOSED_STATUSES
-        and not _closed_by_hours(c)
+        and not hours_mean_closed(c.opening_hours)
     )
