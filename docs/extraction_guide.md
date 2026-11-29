@@ -267,9 +267,17 @@ at all, not even a venue-only one.
   venue, just as a hook is evidence for no venue's attributes.
 - Treat a venue as a cafe unless its name or the text shows it is one of these
   kinds ("... Hotel", "... Public Library", "bookstore", "a cocktail bar", "a
-  bakery"), or it is widely known as one (a well-known cocktail or beer bar).
-  Do not guess from a name alone otherwise: a bare restaurant-sounding name stays
-  a cafe pin. Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
+  bakery"), or it is widely known as a cocktail or beer bar. Outside knowledge
+  works in one direction only: it may confirm that a venue is a bar, never that
+  it is a cafe, and never that a hotel, library or bookstore is presented for
+  coffee, work or study; only the text can do that.
+  - Skip: a bare "📍 Gilded Coupe" when Gilded Coupe is a widely known cocktail
+    bar, even though its name does not say "bar".
+  - Still skip: a bare "📍 Larch Hotel", even if you know its lobby has a coffee
+    bar. Knowledge cannot make it a cafe or present it for work.
+
+  Otherwise do not guess from a name: a bare restaurant-sounding name stays a
+  cafe pin. Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
   inside a hotel or bookstore that the text presents for coffee or tea is a
   cafe.
 - Once a non-cafe venue passes, treat it like any other venue: its own
@@ -307,17 +315,20 @@ Task 60 re-extracted them under this rule
   please (doc 29, bare pins under a "work spots" hook; double chicken please is a
   well-known cocktail bar); in doc 18, Beer Run ("on a nice day when they open the
   front windows" says nothing of coffee, work or study), Greats of Craft (a
-  well-known beer bar, named bare) and the drama book shop (a bookstore named
-  bare).
+  well-known beer bar, named bare), the drama book shop (a bookstore named
+  bare), and Schomburg Center (a library) and the Malin hotel. Those two are named
+  only in a comment that ends "All those are where I go for quieter vibes. I work
+  100% remote so my list is long": a list-level vibe or work theme does not pass
+  a non-cafe venue, just as it gives no venue an attribute it does not state
+  (rule 3 under "Hedged and whole-list claims").
 - Kept or added in doc 18: the Jefferson Market Public Library and the main
-  branch NYPL ("I also really enjoy working at ..."); Schomburg Center and the
-  Malin hotel, whose comment ends "All those are where I go for quieter vibes. I
-  work 100% remote so my list is long", which presents the whole list as the
-  commenter's remote-work spots; the Center For Fiction ("paying $15 a month to
-  use the Center For Fiction's second floor" in a list of work spots).
+  branch NYPL ("I also really enjoy working at ..."); the Center For Fiction,
+  whose own comment offers "paying $15 a month to use the Center For Fiction's
+  second floor" as one of its picks, a paid seat in the building, which presents
+  it as a place to sit and work.
 - Kept in doc 29: land to sea, kiki's and c as in charlie. Their pins are bare too,
-  but neither their names, the text nor a well-known identity makes them hotels,
-  libraries, bars, bookstores, bakeries or donut shops, so the default (a cafe)
+  but none of the three is a hotel, library, bar, bookstore, bakery or donut shop
+  by its name, by the text or as a widely known bar, so the default (a cafe)
   applies (land to sea matches a coffee shop in `cafes`).
 
 ## Venue-only mentions

@@ -18,6 +18,13 @@
 --   174 doc 18 "Greats of Craft"     craft beer bar; bare "Greats of Craft and La
 --                                    Bombiniera (UES)" (La Bombiniera, a cafe, is kept).
 --   195 doc 18 "the drama book shop" bookstore; bare "the drama book shop (midtown)".
+--   319 doc 18 "Schomburg Center"    library, and 322 doc 18 "The Malin" (hotel, "the
+--                                    Malin hotel"): named only in a comment whose claim
+--                                    is "All those are where I go for quieter vibes. I
+--                                    work 100% remote so my list is long". A list-level
+--                                    vibe or work theme does not pass a non-cafe venue.
+--                                    Both were inserted by this task's load and
+--                                    superseded after review.
 --   234 doc 29 "bar contra"          bar; bare pin, only the hook says "work spots".
 --   235 doc 29 "bar revival"         bar; bare pin.
 --   237 doc 29 "double chicken please" cocktail bar; bare pin.
@@ -34,6 +41,8 @@ with replaced (old_id, document_id, old_key, new_key) as (
     (163, 18, 'beer run|uws', null),
     (174, 18, 'greats of craft|ues', null),
     (195, 18, 'the drama book shop|midtown', null),
+    (319, 18, 'schomburg center|', null),
+    (322, 18, 'the malin|', null),
     (234, 29, 'bar contra|', null),
     (235, 29, 'bar revival|', null),
     (237, 29, 'double chicken please|', null),
