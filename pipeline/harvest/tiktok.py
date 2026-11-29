@@ -88,7 +88,8 @@ def from_tiktok(
     keep_names: Iterable[str] = (),
 ) -> DocumentRow:
     """One ``documents`` row for a TikTok post; ``creator_ids`` maps lowercase handles
-    and ``keep_names`` are known cafe names that are never scrubbed as usernames."""
+    and ``keep_names`` are known cafe names that the "@ name" and account-name rules
+    keep ("meet @ devocion"); tagged names and handles are scrubbed whatever they are."""
     post_id = _str(item.get("aweme_id"))
     handle = normalize_handle(_str(_map(item.get("author")).get("unique_id")))
     if not post_id or not handle:

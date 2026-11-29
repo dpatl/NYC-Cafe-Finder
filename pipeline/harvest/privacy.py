@@ -20,24 +20,24 @@ Policy (task 32, final privacy round):
   spaced (``Espresso Ed`` for ``Espresso_Ed``), CamelCase-split (``Max Power`` for
   ``MaxPower``) and separator-joined (``LatteLarry`` for ``latte-larry``), never a
   form whose every word is a stopword. Email addresses become ``[email]``.
-- ``@/name`` is always a mention. ``@ name`` (a space after ``@``) is one when the
-  word looks like a handle: lowercase letters, digits, ``_`` or ``.`` (and not a
-  stopword, a common word or a time, so "seats @ the window" survives), or mixed
-  case (``@ BeanBaron``). Capitalised words ("meet @ Devocion") are kept.
+- ``@/name`` is always a mention. In TikTok and Instagram text only
+  (``SocialScrubber``), ``@ name`` (a space after ``@``) is one too when the word
+  looks like a handle: lowercase letters, digits, ``_`` or ``.`` (and not a stopword,
+  a common word, a time or an NYC place, so "seats @ the window" survives), or mixed
+  case (``@ BeanBaron``). Capitalised words ("meet @ Devocion") are kept. Reddit,
+  blog and review prose ("studying @ think coffee") is left alone.
 - Bare url-encoded ``to=%2Fu%2F<name>`` params become ``to=u/[user]``.
-- An account named without its ``@`` ("Paipaiwellness is a great account", "x's
-  account", "x account on tiktok") becomes ``@[user]`` (``scrub_account_names``);
-  before a bare "on tiktok/instagram/ig" only a handle-shaped token counts (a digit,
-  ``_``, ``.`` or an internal capital), or a lowercase one after a cue ("follow x on
-  tiktok", "check out x on ig"; "x_1 is on tiktok" needs the handle shape), so
-  "Devocion is a great spot", "croissants on tiktok" and "they post hours on ig"
-  survive.
-- Known cafe names (``keep_names``, e.g. from a ``cafes`` export) are never taken for
-  usernames: "meet @ devocion", "@ bluestone lane", "devocion on ig" and a bare
-  "Devocion" when a tag's handle is ``devocion`` all survive. Only a token or name
-  that equals a cafe name counts, never a word inside one (``joe`` with "Joe Coffee").
-- NYC neighbourhoods, boroughs and landmarks after "@ " are places, not handles
-  ("latte @ union square", "@ williamsburg").
+- An account named without its ``@`` becomes ``@[user]`` (``scrub_account_names``):
+  any word before "is a/an/my/the ... account/page" ("Paipaiwellness is a great
+  account"), and a handle-shaped word (a digit, ``_``, ``.`` or an internal capital)
+  before "'s account/page", "account on tiktok" or "on tiktok/instagram/ig", so
+  "Devocion is a great spot", "Cafe Grumpy's account", "follow devocion on ig" and
+  "croissants on tiktok" survive.
+- Known cafe names (``keep_names``, e.g. from a ``cafes`` export) only protect the
+  "@ name" and account-name rules: a token where a known cafe name starts ("@
+  bluestone lane") or ends ("devocion is a great account") is kept. They never exempt
+  a person-derived name (tagged names, handles, authors), which are scrubbed as
+  before.
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
@@ -119,26 +119,18 @@ _ACCOUNT_ADJ = (
     r"underrated|legit|reliable|new|small|local|nyc|food|coffee|cafe|café)"
 )
 _ACCOUNT_TOKEN = r"(?<![\w@./\['’])([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)"
-_ACCOUNT_STRONG = re.compile(
-    _ACCOUNT_TOKEN + r"(?="
-    rf"\s+is\s+(?:a|an|my|the)\s+(?:{_ACCOUNT_ADJ}[ \t]+){{0,3}}(?:account|page)\b"
-    r"|['’]s[ \t]+(?:account|page)\b"
-    rf"|[ \t]+(?:account|page)[ \t]+on[ \t]+{_PLATFORM}\b)",
+_ACCOUNT_IS = re.compile(
+    _ACCOUNT_TOKEN
+    + rf"(?=\s+is\s+(?:a|an|my|the)\s+(?:{_ACCOUNT_ADJ}[ \t]+){{0,3}}(?:account|page)\b)",
+    re.IGNORECASE,
+)
+_ACCOUNT_POSS = re.compile(
+    _ACCOUNT_TOKEN
+    + r"(?=['’]s[ \t]+(?:account|page)\b"
+    + rf"|[ \t]+(?:account|page)[ \t]+on[ \t]+{_PLATFORM}\b)",
     re.IGNORECASE,
 )
 _ACCOUNT_ON = re.compile(_ACCOUNT_TOKEN + rf"(?=[ \t]+on[ \t]+{_PLATFORM}\b)", re.IGNORECASE)
-# "follow x on tiktok", "check out x on ig": a cue that the lowercase word before the
-# platform names an account; "x_1 is on instagram" (the handle shape is checked later).
-_ACCOUNT_CUED = re.compile(
-    r"(?<!\w)((?:follow(?:ing|ed|s)?|check(?:ing)?[ \t]+out|checkout|look[ \t]+up|"
-    r"search(?:[ \t]+for)?|find)[ \t]+)"
-    + _ACCOUNT_TOKEN
-    + rf"(?=[ \t]+on[ \t]+{_PLATFORM}\b)"
-    + "|"
-    + _ACCOUNT_TOKEN.replace("([", "(?P<is>[", 1)
-    + rf"(?=[ \t]+is[ \t]+on[ \t]+{_PLATFORM}\b)",
-    re.IGNORECASE,
-)
 # Prose words that come before "on tiktok" without naming an account.
 _PROSE_BEFORE_ON = frozenset(
     {
@@ -247,11 +239,11 @@ def scrub_reddit_refs(text: str) -> str:
 _KEEP_TRIM = frozenset({"the", "co", "nyc", "cafe", "café", "coffee", "roasters", "bakery", "tea"})
 
 
-def keep_name_forms(names: Iterable[str], trim: bool = True) -> frozenset[str]:
+def keep_name_forms(names: Iterable[str]) -> frozenset[str]:
     """Lowercase forms of known cafe names to keep: spaced ("blue bottle coffee"),
-    joined ("bluebottlecoffee"), with ``trim`` both again without a leading "the" or
-    trailing venue words ("blue bottle", "bluebottle"), plus accent-stripped forms,
-    each with and without apostrophes ("ralph's coffee", "ralphs coffee")."""
+    joined ("bluebottlecoffee"), and both again without a leading "the" or trailing
+    venue words ("blue bottle", "bluebottle"), plus accent-stripped forms, each with
+    and without apostrophes ("ralph's coffee", "ralphs coffee")."""
     out: set[str] = set()
     for name in names:
         lowered = normalize(name, "NFKC").lower()
@@ -262,26 +254,10 @@ def keep_name_forms(names: Iterable[str], trim: bool = True) -> frozenset[str]:
                 trimmed = trimmed[1:]
             while len(trimmed) > 1 and trimmed[-1] in _KEEP_TRIM:
                 trimmed = trimmed[:-1]
-            for ws in (words, trimmed) if trim else (words,):
+            for ws in (words, trimmed):
                 if ws and len("".join(ws)) >= 3:
                     out |= {" ".join(ws), "".join(ws)}
     return frozenset(with_accent_variants(out))
-
-
-@functools.lru_cache(maxsize=8)
-def _exact_forms(names: frozenset[str]) -> frozenset[str]:
-    """Untrimmed forms of ``names``: a token or name is a known cafe only if it equals one."""
-    return keep_name_forms(names, trim=False)
-
-
-def is_known_cafe(text: str, keep_names: Iterable[str]) -> bool:
-    """``text`` as a whole ("Joe Coffee", "joecoffee", "joe_coffee") equals a known cafe
-    name form; a word inside one ("Joe") does not."""
-    names = frozenset(keep_names)
-    if not names:
-        return False
-    forms = _exact_forms(names)
-    return any(f in forms for f in keep_name_forms([text], trim=False))
 
 
 @functools.lru_cache(maxsize=8)
@@ -354,14 +330,23 @@ def _spaced_mention(
     return match.group(0)
 
 
-def scrub_handles(text: str, keep: Iterable[str] = (), keep_names: Iterable[str] = ()) -> str:
-    """Every ``@handle``, ``@/handle`` and handle-like ``@ handle`` not in ``keep`` (any
-    case) replaced with ``@[user]``; ``@ <known cafe name>`` (``keep_names``) survives."""
+def scrub_handles(text: str, keep: Iterable[str] = ()) -> str:
+    """Every ``@handle`` and ``@/handle`` not in ``keep`` (any case) replaced with
+    ``@[user]``."""
     kept = {k.lower().lstrip("@") for k in keep if k}
     text = _SLASH_HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
-    spans = _keep_spans(text, keep_names)
-    text = _SPACED_HANDLE.sub(lambda m: _spaced_mention(m, kept, spans), text)
     return _HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
+
+
+def scrub_spaced_mentions(
+    text: str, keep: Iterable[str] = (), keep_names: Iterable[str] = ()
+) -> str:
+    """Handle-like ``@ handle`` (a space after ``@``) replaced with ``@[user]``; for
+    TikTok and Instagram text only. Stopwords, prose words, times, capitalised words,
+    NYC places and known cafe names starting there (``keep_names``) survive."""
+    kept = {k.lower().lstrip("@") for k in keep if k}
+    spans = _keep_spans(text, keep_names)
+    return _SPACED_HANDLE.sub(lambda m: _spaced_mention(m, kept, spans), text)
 
 
 def _not_prose(word: str) -> bool:
@@ -376,43 +361,25 @@ def _not_prose(word: str) -> bool:
 
 
 def scrub_account_names(text: str, keep: Iterable[str] = (), keep_names: Iterable[str] = ()) -> str:
-    """Social accounts named without ``@`` replaced with ``@[user]``: the single word
-    before "is a great account", "'s account" or "account on tiktok"; a handle-shaped word
-    before "on tiktok/instagram/ig"; and a lowercase word there after a cue ("follow x",
-    "check out x"), or a handle-shaped one before "is on <platform>". Handles in
-    ``keep`` and known cafe names (``keep_names``) survive."""
+    """Social accounts named without ``@`` replaced with ``@[user]``: any word before
+    "is a/an/my/the ... account/page", and a handle-shaped word before "'s account/page",
+    "account on <platform>" or "on <platform>". Handles in ``keep`` survive, and so does
+    a token where a known cafe name (``keep_names``) starts or ends."""
     kept = {k.lower().lstrip("@") for k in keep if k}
     names = frozenset(keep_names)
 
-    def allowed(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> bool:
-        word = m.group(1)
-        return word.lower() not in kept and _not_prose(word) and not _ends(m.span(1), spans)
-
-    def strong(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
-        return HANDLE if allowed(m, spans) else m.group(0)
-
-    def ok(word: str, span: tuple[int, int], spans: Sequence[tuple[int, int]]) -> bool:
-        return word.lower() not in kept and _not_prose(word) and not _ends(span, spans)
-
-    def cued(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
-        cue = m.group(2) is not None
-        group: int | str = 2 if cue else "is"
-        word, span = m.group(group), m.span(group)
-        shaped = (cue and word.islower()) or _handle_shaped(word)
-        if not (shaped and ok(word, span, spans)):
-            return m.group(0)
-        return (m.group(1) or "") + HANDLE
-
-    def weak(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
-        word = m.group(1)
-        return HANDLE if _handle_shaped(word) and ok(word, m.span(1), spans) else word
+    def ok(m: re.Match[str], spans: Sequence[tuple[int, int]], shaped: bool) -> bool:
+        word, span = m.group(1), m.span(1)
+        if word.lower() in kept or not _not_prose(word) or _starts(span, spans):
+            return False
+        return not _ends(span, spans) and (not shaped or _handle_shaped(word))
 
     spans = _keep_spans(text, names)
-    text = _ACCOUNT_STRONG.sub(lambda m: strong(m, spans), text)
+    text = _ACCOUNT_IS.sub(lambda m: HANDLE if ok(m, spans, False) else m.group(0), text)
     spans = _keep_spans(text, names)
-    text = _ACCOUNT_CUED.sub(lambda m: cued(m, spans), text)
+    text = _ACCOUNT_POSS.sub(lambda m: HANDLE if ok(m, spans, True) else m.group(0), text)
     spans = _keep_spans(text, names)
-    return _ACCOUNT_ON.sub(lambda m: weak(m, spans), text)
+    return _ACCOUNT_ON.sub(lambda m: HANDLE if ok(m, spans, True) else m.group(0), text)
 
 
 def _handle_shaped(word: str) -> bool:
@@ -445,9 +412,7 @@ class UsernameScrubber:
         names: Iterable[str],
         placeholder: str = USER,
         min_chars: int = 3,
-        keep_names: Iterable[str] = (),
     ) -> None:
-        self._keep = frozenset(keep_names)
         usable = with_accent_variants(
             v
             for n in names
@@ -458,12 +423,7 @@ class UsernameScrubber:
         self._words = words_pattern(usable, re.IGNORECASE, edge=r"[\w-]")
 
     def __call__(self, text: str) -> str:
-        if self._words is None:
-            return text
-        return self._words.sub(
-            lambda m: m.group(0) if is_known_cafe(m.group(0), self._keep) else self._placeholder,
-            text,
-        )
+        return text if self._words is None else self._words.sub(self._placeholder, text)
 
 
 ANONYMOUS_NAMES = frozenset(
@@ -593,10 +553,10 @@ class SocialScrubber:
     Every tagged name, and the ``tag_display_names`` that TikTok ``text_extra``
     offsets point at, is also dropped whole after ``@`` ("@Salt Bread NYC" ->
     "@[user]"). ``tag_display_names`` are used only for that (they are not scrubbed by
-    their parts), so "📍 Salt Bread Ko" survives a tag of the venue. Known cafe names
-    (``keep_names``) are never taken for usernames, and a tagged name that is a known
-    cafe name as a whole ("Joe Coffee") is not scrubbed by its parts; a name that only
-    shares words with one ("Joe Rivera") is scrubbed as usual.
+    their parts), so "📍 Salt Bread Ko" survives a tag of the venue. Handle-like "@
+    name" mentions are scrubbed here (TikTok and Instagram) and nowhere else. Known
+    cafe names (``keep_names``) only protect the "@ name" and account-name rules;
+    tagged names and handles are always scrubbed.
     """
 
     def __init__(
@@ -613,12 +573,11 @@ class SocialScrubber:
         others = [h.lstrip("@") for h in other_handles if h and h.lower().lstrip("@") != own]
         self._own = own
         self._keep = frozenset(keep_names)
-        self._handles = UsernameScrubber(others, placeholder="[user]", keep_names=self._keep)
+        self._handles = UsernameScrubber(others, placeholder="[user]")
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
         tagged = [n for n in tagged_names if n]
         shown = [n for n in tag_display_names if n]
-        people = [n for n in tagged if not is_known_cafe(n, self._keep)]
-        self._tagged = PersonNameScrubber(people, parts=True)
+        self._tagged = PersonNameScrubber(tagged, parts=True)
         every_tag = [*tagged, *shown]
         self._after_tag = _after_tag_pattern(every_tag)
         self._full_tag = _full_tag_pattern(every_tag)
@@ -627,7 +586,8 @@ class SocialScrubber:
         text = scrub_emails(normalize(text, "NFKC"))
         if self._full_tag is not None:
             text = self._full_tag.sub(HANDLE, text)
-        text = scrub_handles(text, keep=[self._own], keep_names=self._keep)
+        text = scrub_handles(text, keep=[self._own])
+        text = scrub_spaced_mentions(text, keep=[self._own], keep_names=self._keep)
         text = scrub_account_names(text, keep=[self._own], keep_names=self._keep)
         if self._after_tag is not None:
             text = self._after_tag.sub(HANDLE, text)

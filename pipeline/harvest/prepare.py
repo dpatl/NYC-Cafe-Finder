@@ -35,14 +35,16 @@ output of this query, saved as JSON (``null`` means no rows)::
         order by id)
     from content_creators;
 
-``--cafes`` (optional, used by ``reddit``, ``tiktok``, ``instagram`` and ``blog``) is a
-JSON array of known cafe names (``null`` means none), for example::
+``--cafes`` (required for ``tiktok`` and ``instagram``, optional for ``reddit``,
+``blog`` and ``reviews``) is a JSON array of known cafe names (``null`` means none),
+for example::
 
     select json_agg(name order by id) from cafes;
 
-Those names are never taken for usernames ("meet @ devocion", "devocion on ig", a bare
-"Devocion" when a tag's handle is ``devocion``). Without it every word is judged on its
-shape alone.
+Those names are never taken for account names or ``@ name`` mentions ("meet @
+devocion", "devocion is a great account"). Tagged names, handles and authors are
+scrubbed whatever they are. Captions use ``@ name`` freely, so social kinds need the
+list; without it in reddit or blog text every word is judged on its shape alone.
 
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
 them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
@@ -85,6 +87,7 @@ EXIT_BAD_INPUT = 1
 EXIT_USAGE = 2
 KINDS = ("reddit", "tiktok", "instagram", "blog", "reviews")
 NEEDS_CREATORS = frozenset({"tiktok", "instagram"})
+NEEDS_CAFES = frozenset({"tiktok", "instagram"})
 DESCRIPTION = "Turn raw harvest responses into numbered documents SQL files."
 
 Creators = dict[str, dict[str, int]]
@@ -305,6 +308,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _fail(EXIT_USAGE, f"--creators is required for {args.kind}")
     if args.creators is not None and not args.creators.is_file():
         return _fail(EXIT_USAGE, "--creators is not a file")
+    if args.cafes is None and args.kind in NEEDS_CAFES:
+        return _fail(
+            EXIT_USAGE,
+            f"--cafes is required for {args.kind} (a JSON array of cafe names; "
+            "select json_agg(name order by id) from cafes)",
+        )
     if args.cafes is not None and not args.cafes.is_file():
         return _fail(EXIT_USAGE, "--cafes is not a file")
     if args.out.exists() and not args.out.is_dir():

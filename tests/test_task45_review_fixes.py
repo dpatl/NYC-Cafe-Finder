@@ -103,7 +103,7 @@ def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
     assert "📍 Maison Pebble" in row.body and "loved Maison Pebble" in row.body
 
 
-def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
+def test_task45_review_instagram_tagged_venue_scrubbed_like_a_person() -> None:
     item = {
         "code": "DInvented46",
         "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
@@ -113,9 +113,9 @@ def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
         "usertags": {"in": [{"user": {"username": "masalamutt", "full_name": "Masala Mutt"}}]},
         "taken_at": 1764000000,
     }
-    # Round 4: a tagged venue survives only as a known cafe name (--cafes).
+    # Round 6: tagged names are scrubbed as on main, even when they are known cafes.
     row = from_instagram(item, {}, transcript="Masala Mutt has outlets", keep_names=["Masala Mutt"])
-    assert "📍 Masala Mutt" in row.body and "Masala Mutt has outlets" in row.body
+    assert "Masala" not in row.body and "Mutt" not in row.body
     assert "thanks @[user]" in row.body
     plain = from_instagram(item, {}, transcript="Masala Mutt has outlets")
     assert "Masala" not in plain.body and "Mutt" not in plain.body
@@ -158,9 +158,8 @@ def test_task45_review_instagram_tagged_names_scrubbed_by_parts_always(
     assert not leaked, leaked
 
 
-def test_task45_review_only_a_whole_known_cafe_name_is_exempt() -> None:
-    # Round 5: words shared with a known cafe are scrubbed as on main ("Joe" with a
-    # known "Joe Coffee"); only a tagged name that is a known cafe as a whole survives.
+def test_task45_review_keep_names_never_exempt_tagged_names() -> None:
+    # Round 6: keep_names never exempts a tagged name, whole or in part.
     body = _ig_tagged(
         "Joe Rivera", "📍 Joe Coffee, Union Sq", "Rivera and Joe loved it. Joe Rivera too",
         keep_names=["Joe Coffee"],
@@ -168,7 +167,7 @@ def test_task45_review_only_a_whole_known_cafe_name_is_exempt() -> None:
     assert "Rivera" not in body and "Joe" not in body
     body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets",
                       keep_names=["Ralph's Coffee"])  # fmt: skip
-    assert "📍 Ralph's Coffee" in body and "Ralph's has outlets" in body
+    assert "Ralph" not in body
 
 
 # Cafes whose words are also first names or surnames (the real export has many).
@@ -196,16 +195,44 @@ def test_task45_review_name_like_cafes_do_not_protect_tagged_people(
 def test_task45_review_name_like_cafes_do_not_protect_handles(handle: str, text: str) -> None:
     social = privacy.SocialScrubber("me", [], [handle], [], keep_names=NAME_LIKE_CAFES)
     assert handle not in social(text).lower()
-    names = privacy.UsernameScrubber([handle], keep_names=NAME_LIKE_CAFES)
+    names = privacy.UsernameScrubber([handle])
     assert handle not in names(text).lower()
 
 
-def test_task45_review_is_known_cafe_needs_the_whole_name() -> None:
-    assert privacy.is_known_cafe("Joe Coffee", NAME_LIKE_CAFES)
-    assert privacy.is_known_cafe("joecoffee", NAME_LIKE_CAFES)
-    assert not privacy.is_known_cafe("joe", NAME_LIKE_CAFES)
-    assert not privacy.is_known_cafe("partners", NAME_LIKE_CAFES)
-    assert not privacy.is_known_cafe("Joe", [])
+# Cafes in the real export that are also first names.
+FIRST_NAME_CAFES = ["COCO", "ANGELINA", "CARMELA", "FIORELLA", "ALITA"]
+
+
+@pytest.mark.parametrize(
+    ("handle", "full_name", "text", "secret"),
+    [
+        ("coco.nyc", "Coco", "brunch with Coco today", "Coco"),
+        ("angie_22", "Angelina", "Angelina and I got matcha", "Angelina"),
+        ("coco", "Coco", "thanks coco for the rec", "coco"),
+        ("carm", "Carmela", "Carmela's fave latte", "Carmela"),
+    ],
+)
+def test_task45_review_first_name_cafes_do_not_protect_people(
+    handle: str, full_name: str, text: str, secret: str
+) -> None:
+    scrub = privacy.SocialScrubber("me", [], [handle], [full_name], keep_names=FIRST_NAME_CAFES)
+    assert secret not in scrub(text)
+
+
+def test_task45_review_first_name_cafes_do_not_protect_reddit_authors() -> None:
+    post = {
+        "id": "p45c",
+        "subreddit": "nyc",
+        "title": "t",
+        "selftext": "Coco said the latte was great; agree with angelina",
+        "author": "Coco",
+        "score": 1,
+        "created_utc": 1764000000,
+    }
+    comment = {"kind": "t1", "data": {"id": "c1", "author": "angelina", "body": "ok",
+                                      "score": 1, "parent_id": "t3_p45c"}}  # fmt: skip
+    body = from_reddit(post, [comment], keep_names=FIRST_NAME_CAFES).body
+    assert "Coco" not in body and "angelina" not in body
 
 
 @pytest.mark.parametrize(
@@ -216,24 +243,27 @@ def test_task45_review_is_known_cafe_needs_the_whole_name() -> None:
      "@ midtown east", "@ brooklyn heights"],
 )  # fmt: skip
 def test_task45_review_nyc_places_after_spaced_at_survive(text: str) -> None:
-    assert privacy.scrub_handles(text) == text
+    assert privacy.scrub_spaced_mentions(text) == text
 
 
 def test_task45_review_handles_near_places_still_scrubbed() -> None:
-    assert privacy.scrub_handles("@ sohofan99 and @ lattelarry") == "@[user] and @[user]"
-    assert privacy.scrub_handles("@ unionsq_eats") == "@[user]"
+    assert privacy.scrub_spaced_mentions("@ sohofan99 and @ lattelarry") == "@[user] and @[user]"
+    assert privacy.scrub_spaced_mentions("@ unionsq_eats") == "@[user]"
 
 
-# --- 2. Apostrophes before the account token ----------------------------------------------
+# --- 2. Account names: possessives need a handle shape -------------------------------------
 
 
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("Ralph's page on instagram", "@[user]'s page on instagram"),
-        ("Ralph’s page on instagram", "@[user]’s page on instagram"),
+        ("Ralph's page on instagram", "Ralph's page on instagram"),
+        ("ralph_9's page on instagram", "@[user]'s page on instagram"),
+        ("BeanBaron’s page on ig", "@[user]’s page on ig"),
         ("coffee's page on ig", "coffee's page on ig"),
-        ("Maman's account is cute", "@[user]'s account is cute"),
+        ("Maman's account is cute", "Maman's account is cute"),
+        ("Cafe Grumpy's account posts the menu", "Cafe Grumpy's account posts the menu"),
+        ("Paipaiwellness is a great account", "@[user] is a great account"),
     ],
 )
 def test_task45_review_possessive_account_tokens(text: str, expected: str) -> None:
@@ -251,35 +281,34 @@ CAFES = ["Devocion", "Blank Street Coffee", "Bluestone Lane", "Café Grumpy"]
      "@ cafe grumpy"],
 )  # fmt: skip
 def test_task45_review_spaced_mention_of_known_cafe_survives(text: str) -> None:
-    assert privacy.scrub_handles(text, keep_names=CAFES) == text
+    assert privacy.scrub_spaced_mentions(text, keep_names=CAFES) == text
 
 
-def test_task45_review_spaced_mention_without_keep_names_unchanged_behaviour() -> None:
-    assert privacy.scrub_handles("meet @ devocion") == "meet @[user]"
-    assert privacy.scrub_handles("meet @ devocion and @ latteluke", keep_names=CAFES) == (
+def test_task45_review_spaced_mentions_only_in_social_text() -> None:
+    assert privacy.scrub_spaced_mentions("meet @ devocion") == "meet @[user]"
+    assert privacy.scrub_spaced_mentions("meet @ devocion and @ latteluke", keep_names=CAFES) == (
         "meet @ devocion and @[user]"
     )
+    # Reddit, blog and review text never go through the spaced rule.
+    assert privacy.scrub_handles("meet @ devocion and @/latteluke") == "meet @ devocion and @[user]"
 
 
 def test_task45_review_account_names_keep_known_cafes() -> None:
-    assert privacy.scrub_account_names("devocion on ig", keep_names=CAFES) == "devocion on ig"
-    text = "follow bluestone lane on tiktok and follow latteluke on tiktok"
-    assert privacy.scrub_account_names(text, keep_names=CAFES) == (
-        "follow bluestone lane on tiktok and follow @[user] on tiktok"
-    )
-    assert privacy.scrub_account_names("follow devocion on ig") == "follow @[user] on ig"
-    assert privacy.scrub_account_names("follow devocion on ig", keep_names=CAFES) == (
-        "follow devocion on ig"
-    )
+    text = "devocion is a great account"
+    assert privacy.scrub_account_names(text, keep_names=CAFES) == text
+    assert privacy.scrub_account_names(text) == "@[user] is a great account"
+    text = "bluestone lane is my fave account"
+    assert privacy.scrub_account_names(text, keep_names=CAFES) == text
+    assert privacy.scrub_account_names("follow devocion on ig") == "follow devocion on ig"
 
 
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("follow latteloopnyc on tiktok", "follow @[user] on tiktok"),
-        ("check out latteloopnyc on ig", "check out @[user] on ig"),
+        ("follow latteloopnyc on tiktok", "follow latteloopnyc on tiktok"),
+        ("check out latteloopnyc on ig", "check out latteloopnyc on ig"),
+        ("follow latte_loop on tiktok", "follow @[user] on tiktok"),
         ("latteloopnyc is on tiktok", "latteloopnyc is on tiktok"),
-        ("latte_loop is on tiktok", "@[user] is on tiktok"),
         ("the menu is on instagram", "the menu is on instagram"),
         ("follow along on tiktok", "follow along on tiktok"),
         ("find hours on ig", "find hours on ig"),
@@ -287,33 +316,34 @@ def test_task45_review_account_names_keep_known_cafes() -> None:
         ("latte_loop on tiktok", "@[user] on tiktok"),
         ("latte.loop on instagram", "@[user] on instagram"),
         ("LatteLoop on ig", "@[user] on ig"),
+        ("latte2loop account on tiktok", "@[user] account on tiktok"),
+        ("latteloop account on tiktok", "latteloop account on tiktok"),
         ("latteloopnyc on tiktok", "latteloopnyc on tiktok"),
         ("follow the line on tiktok", "follow the line on tiktok"),
         ("they post hours on ig", "they post hours on ig"),
         ("croissants on tiktok", "croissants on tiktok"),
     ],
 )
-def test_task45_review_weak_on_platform_needs_cue_or_handle_shape(text: str, expected: str) -> None:
+def test_task45_review_on_platform_needs_handle_shape(text: str, expected: str) -> None:
     assert privacy.scrub_account_names(text) == expected
 
 
 @pytest.mark.parametrize("text", ["10% off @ checkout", "free wifi @ every table",
                                   "open til 7 @ weekends", "open @ weekdays"])  # fmt: skip
 def test_task45_review_at_prose_words_survive(text: str) -> None:
-    assert privacy.scrub_handles(text) == text
+    assert privacy.scrub_spaced_mentions(text) == text
 
 
-def test_task45_review_username_scrubber_keeps_known_cafe() -> None:
-    scrub = privacy.UsernameScrubber(["devocion", "latte_luke"], keep_names=CAFES)
-    assert scrub("Devocion with latte luke") == "Devocion with u/[user]"
+def test_task45_review_username_scrubber_scrubs_cafe_named_handles() -> None:
+    scrub = privacy.UsernameScrubber(["devocion", "latte_luke"])
+    assert scrub("Devocion with latte luke") == "u/[user] with u/[user]"
 
 
-def test_task45_review_tiktok_tag_handle_that_is_a_cafe_survives() -> None:
-    item = _tiktok("📍 Devocion\nlaptop wifi, thanks @devocion", None, "devocion")
+def test_task45_review_tiktok_cafe_named_tag_handle_is_scrubbed() -> None:
+    item = _tiktok("📍 Devocion\nlaptop wifi, thanks @devocion, meet @ devocion", None, "devocion")
     kept = from_tiktok(item, "Devocion has outlets", {}, keep_names=CAFES)
-    assert "📍 Devocion" in kept.body and "Devocion has outlets" in kept.body
-    plain = from_tiktok(item, "Devocion has outlets", {})
-    assert "📍 Devocion" not in plain.body
+    assert "📍 [user]" in kept.body and "[user] has outlets" in kept.body
+    assert "meet @ [user]" in kept.body  # the tagged handle, not the cafe rule
 
 
 def test_task45_review_reddit_and_blog_keep_known_cafes() -> None:
@@ -321,16 +351,18 @@ def test_task45_review_reddit_and_blog_keep_known_cafes() -> None:
         "id": "p45k",
         "subreddit": "AskNYC",
         "title": "Laptop cafes?",
-        "selftext": "meet @ devocion, devocion on ig, ask @ latteluke",
-        "author": "devocion",
+        "selftext": "meet @ devocion, devocion on ig, devocion is a great account, ask @/latteluke",
+        "author": "asker_k",
         "score": 1,
         "created_utc": 1764000000,
     }
     body = from_reddit(post, [], keep_names=CAFES).body
-    assert "meet @ devocion, devocion on ig" in body and "latteluke" not in body
-    blog = from_blog("https://blog.example/x", "# Picks\n\ndevocion on ig is great", None, None,
-                     keep_names=CAFES)  # fmt: skip
-    assert "devocion on ig" in blog.body
+    assert "meet @ devocion, devocion on ig, devocion is a great account" in body
+    assert "latteluke" not in body
+    md = "# Picks\n\ndevocion is a great account"
+    assert "devocion is a great account" in from_blog("https://b.example/x", md, None, None,
+                                                       keep_names=CAFES).body  # fmt: skip
+    assert "@[user] is a great account" in from_blog("https://b.example/x", md, None, None).body
 
 
 def test_task45_review_keep_name_forms() -> None:
@@ -344,7 +376,7 @@ def test_task45_review_keep_name_forms() -> None:
 def _prepare(tmp_path: Path, cafes: object | None) -> tuple[int, str]:
     raw = tmp_path / "raw"
     raw.mkdir()
-    item = _tiktok("📍 Devocion\nlaptop wifi, meet @ devocion", None, "devocion")
+    item = _tiktok("📍 Devocion\nlaptop wifi, meet @ devocion", None, "latteluke")
     (raw / "page1.json").write_text(json.dumps({"aweme_list": [item]}), encoding="utf-8")
     creators = tmp_path / "creators.json"
     creators.write_text("null", encoding="utf-8")
@@ -365,10 +397,38 @@ def test_task45_review_prepare_cafes_option_keeps_known_names(tmp_path: Path) ->
     assert "📍 Devocion" in sql and "meet @ devocion" in sql
 
 
-def test_task45_review_prepare_without_cafes_keeps_current_behaviour(tmp_path: Path) -> None:
-    code, sql = _prepare(tmp_path, None)
+def test_task45_review_prepare_with_empty_cafes_judges_by_shape(tmp_path: Path) -> None:
+    code, sql = _prepare(tmp_path, [])
     assert code == prepare.EXIT_OK
-    assert "📍 Devocion" not in sql and "meet @ devocion" not in sql
+    assert "📍 Devocion" in sql and "meet @ devocion" not in sql
+
+
+def test_task45_review_prepare_tiktok_without_cafes_is_a_usage_error(tmp_path: Path) -> None:
+    code, _ = _prepare(tmp_path, None)
+    assert code == prepare.EXIT_USAGE
+
+
+@pytest.mark.parametrize("kind", ["tiktok", "instagram"])
+def test_task45_review_prepare_requires_cafes_for_social_kinds(
+    tmp_path: Path, kind: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    creators = tmp_path / "creators.json"
+    creators.write_text("null", encoding="utf-8")
+    code = prepare.main(
+        ["--kind", kind, "--raw", str(raw), "--creators", str(creators),
+         "--out", str(tmp_path / "out")]
+    )  # fmt: skip
+    assert code == prepare.EXIT_USAGE
+    assert "--cafes is required" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("kind", ["reddit", "blog", "reviews"])
+def test_task45_review_prepare_cafes_optional_for_text_kinds(tmp_path: Path, kind: str) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    assert prepare.main(["--kind", kind, "--raw", str(raw), "--out", str(tmp_path / "o")]) == 0
 
 
 def test_task45_review_prepare_bad_cafes_file(tmp_path: Path) -> None:

@@ -8,7 +8,6 @@ the user's numeric id. Caption, transcript and accessibility caption go through
 ``pipeline.harvest.privacy.SocialScrubber``: the creator's own ``@handle`` is kept,
 every other ``@handle`` becomes ``@[user]``, tagged and coauthor handles written bare
 become ``[user]`` and full names (the creator's and tagged users') become ``[name]``.
-Words of known cafe names (``keep_names``) are never scrubbed as name parts.
 """
 
 from __future__ import annotations
@@ -49,7 +48,8 @@ def from_instagram(
     keep_names: Iterable[str] = (),
 ) -> DocumentRow:
     """One ``documents`` row for an Instagram post; ``creator_ids`` maps lowercase handles
-    and ``keep_names`` are known cafe names that are never scrubbed as usernames."""
+    and ``keep_names`` are known cafe names that the "@ name" and account-name rules
+    keep ("meet @ devocion"); tagged names and handles are scrubbed whatever they are."""
     code = _str(item.get("code")) or _str(item.get("shortcode"))
     if not code:
         raise ValueError("instagram item without a shortcode")

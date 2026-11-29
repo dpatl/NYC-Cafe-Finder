@@ -70,14 +70,12 @@ class _Scrubber:
     def __init__(self, names: Iterable[str], keep_names: Iterable[str] = ()) -> None:
         self._keep = frozenset(keep_names)
         self._names = UsernameScrubber(
-            (n for n in names if n.lower() not in _NOT_PEOPLE),
-            min_chars=MIN_NAME_CHARS,
-            keep_names=self._keep,
+            (n for n in names if n.lower() not in _NOT_PEOPLE), min_chars=MIN_NAME_CHARS
         )
 
     def __call__(self, text: str) -> str:
         text = unescape_markdown(normalize(text, "NFKC"))
-        text = scrub_handles(scrub_emails(scrub_reddit_refs(text)), keep_names=self._keep)
+        text = scrub_handles(scrub_emails(scrub_reddit_refs(text)))
         text = scrub_account_names(text, keep_names=self._keep)
         return self._names(text)
 
@@ -226,7 +224,8 @@ def from_reddit(
     post: Mapping[str, object], comments: Sequence[object], keep_names: Iterable[str] = ()
 ) -> DocumentRow:
     """One ``documents`` row for a Reddit thread (see the module docstring); known cafe
-    names in ``keep_names`` are never scrubbed as usernames."""
+    names in ``keep_names`` are never taken for account names ("devocion is a great
+    account"); authors are scrubbed whatever their name."""
     sub, post_id = _thread(post)
     scrub = _Scrubber(_authors(post, comments), keep_names)
     title = scrub(_str(post.get("title")).strip())

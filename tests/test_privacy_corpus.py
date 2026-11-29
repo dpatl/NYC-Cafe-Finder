@@ -532,7 +532,7 @@ def _reddit_account_named_without_at() -> DocumentRow:
     top = _comment(
         "helper_five",
         "Studynookfinder\n\n is a great account that finds cute study spots; "
-        "Quietcornerqueen's account too, and follow latteloopnyc on tiktok for wifi tips. "
+        "Quiet_corner_queen's account too, and follow latte_loop_nyc on tiktok for wifi tips. "
         "I saw it on tiktok.",
         "k1",
         3,
@@ -637,17 +637,12 @@ def _instagram_tagged_person_and_venue() -> DocumentRow:
         "media_type": 1,
         "caption": {
             "text": "📍 Maison Pebble\nmatcha, coffee, wifi, outlets, laptop with @Sam Rivera "
-            "and @Maison Pebble. Sam loved it, Rivera too"
+            "at Maison Pebble. Sam loved it, Rivera too"
         },
-        "usertags": {
-            "in": [
-                {"user": {"username": "samriv_nyc", "full_name": "Sam Rivera"}},
-                {"user": {"username": "maisonpebble", "full_name": "Maison Pebble"}},
-            ]
-        },
+        # Round 6: tagged names are always scrubbed, so the venue is not tagged here.
+        "usertags": {"in": [{"user": {"username": "samriv_nyc", "full_name": "Sam Rivera"}}]},
         "taken_at": 1764000000,
     }
-    # The tagged venue survives as a known cafe name (--cafes), round 4.
     return from_instagram(
         item,
         {"nycbrew": 9},
@@ -661,7 +656,7 @@ def _reddit_possessive_account() -> DocumentRow:
         "id": "p9",
         "subreddit": "AskNYC",
         "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
-        "selftext": "Ralphie's page on instagram lists them; coffee's page on ig too.",
+        "selftext": "Ralphie_99's page on instagram lists them; coffee's page on ig too.",
         "author": "asker_six",
         "score": 2,
         "created_utc": 1764000000,
@@ -764,7 +759,7 @@ def _reddit_on_platform_prose() -> DocumentRow:
         "subreddit": "AskNYC",
         "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
         "selftext": "; ".join((*_ON_PLATFORM_PROSE, *_AT_PROSE))
-        + "; follow latteloopnyc on tiktok",
+        + "; follow latte_loop_nyc on tiktok",
         "author": "asker_seven",
         "score": 2,
         "created_utc": 1764000000,
@@ -814,7 +809,89 @@ def _instagram_name_like_cafes() -> DocumentRow:
     )
 
 
+_FIRST_NAME_CAFES = ["COCO", "ANGELINA", "CARMELA", "FIORELLA", "ALITA"]
+
+
+def _instagram_first_name_cafes() -> DocumentRow:
+    # Round 6: cafes named like people (COCO, ANGELINA) never protect tagged people.
+    item = {
+        "code": "DInvented08",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {
+            "text": "matcha, coffee, wifi, outlets, laptop: brunch with Coco today. "
+            "Angelina and I loved it, thanks coco"
+        },
+        "usertags": {
+            "in": [
+                {"user": {"username": "coco", "full_name": "Coco"}},
+                {"user": {"username": "angie_22", "full_name": "Angelina"}},
+            ]
+        },
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9}, keep_names=_FIRST_NAME_CAFES)
+
+
+def _reddit_first_name_cafes() -> DocumentRow:
+    post = {
+        "id": "p11",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "Coco said the latte was great",
+        "author": "Coco",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [_comment("angelina", "agree with angelina", "k1", 1, "t3_p11")],
+                       keep_names=_FIRST_NAME_CAFES)  # fmt: skip
+
+
+# Reddit prose naming cafes that main keeps (round 6): no --cafes needed.
+_REDDIT_CAFE_PROSE = (
+    "studying @ think coffee all day",
+    "cortado @ la cabra was perfect",
+    "meet @ joe coffee",
+    "Blue Bottle is on instagram",
+    "follow devocion on ig for hours",
+    "Cafe Grumpy's account posts the menu",
+    "oat latte @ partners coffee",
+    "sat @ the window",
+    "laptop friendly @ variety",
+)
+
+
+def _reddit_cafe_prose() -> DocumentRow:
+    post = {
+        "id": "p12",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "; ".join(_REDDIT_CAFE_PROSE),
+        "author": "asker_eight",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [])
+
+
 CASES = [
+    Case(
+        "task45 instagram first-name cafes do not protect people",
+        _instagram_first_name_cafes,
+        ("Coco", "coco", "Angelina"),
+    ),
+    Case(
+        "task45 reddit first-name cafes do not protect authors",
+        _reddit_first_name_cafes,
+        ("Coco", "angelina"),
+    ),
+    Case(
+        "task45 reddit cafe prose survives without --cafes",
+        _reddit_cafe_prose,
+        (),
+        (*EVIDENCE, *_REDDIT_CAFE_PROSE),
+    ),
     Case(
         "task45 instagram name-like cafes do not protect people",
         _instagram_name_like_cafes,
@@ -831,7 +908,7 @@ CASES = [
     Case(
         "task45 reddit on-platform prose survives",
         _reddit_on_platform_prose,
-        ("latteloopnyc",),
+        ("latte_loop_nyc",),
         (*EVIDENCE, *_ON_PLATFORM_PROSE, *_AT_PROSE),
     ),
     Case(
@@ -860,7 +937,7 @@ CASES = [
         (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble has fast wifi"),
     ),
     Case(
-        "task45 instagram tagged person scrubbed, tagged venue kept",
+        "task45 instagram tagged person scrubbed, untagged venue kept",
         _instagram_tagged_person_and_venue,
         ("Sam", "Rivera", "samriv"),
         (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble rocks"),
@@ -874,7 +951,7 @@ CASES = [
     Case(
         "task45 reddit account named without @",
         _reddit_account_named_without_at,
-        ("Studynookfinder", "Quietcornerqueen", "latteloopnyc"),
+        ("Studynookfinder", "Quiet_corner_queen", "latte_loop_nyc"),
         (*EVIDENCE, "Devocion is a great spot", "saw it on tiktok", "follow @[user] on tiktok"),
     ),
     Case(
