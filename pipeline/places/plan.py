@@ -408,13 +408,15 @@ def build_plan(
         elif links_by_coffee_role(c):
             stats["skipped_coffee_role_unmatched"] += 1
         elif decision.kind == "review":
-            stats["review"] += 1
             source_rows.append(_source_row(c, None))
             ids = _review_ids(decision)
             reasons = dict(decision.reasons)
             for cafe_id in (i for i in ids if i > 0):
                 reviews.append(Review(c.source, c.source_id, cafe_id, decision.score, reasons))
             twins = [i for i in ids if i < 0]
+            # Counted once: as a plain review if any existing cafe is a candidate,
+            # else as a twin of one of this plan's new cafes.
+            stats["review_twin" if twins and len(twins) == len(ids) else "review"] += 1
             if twins:
                 head = groups[-twins[0] - 1][0]
                 twin_reasons = {
