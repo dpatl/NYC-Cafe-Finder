@@ -22,14 +22,17 @@ import pytest
 from postgrest.types import ReturnMethod
 
 import tests.overture_support as support
-from pipeline.places.plan import LoadPlan, NewCafe, SourceRow
+from pipeline.places import writer
+from pipeline.places.plan import LoadPlan, NewCafe, Review, SourceRow
 from pipeline.places.writer import HEAL_RULE, apply_plan
+from pipeline.steps import overture_refresh
 from tests.overture_support import (
     IN_BBOX_CAFE_IDS,
     NEW_CAFE_IDS,
     REVIEW_ID,
     Call,
     FakeDB,
+    FakeForeignKeyError,
     FakeWriteError,
     existing_cafe_row,
 )
@@ -261,3 +264,101 @@ def test_task28_fetch_pages_until_empty_under_a_lower_server_cap(
     result = _run(db)
     assert result.ok, result.summary
     assert _row(db, "ov-abraco")["cafe_id"] == 800
+
+
+# Second review: plan reviews survive a failed batch; a failed source batch only
+# skips its own keys' reviews; the fake enforces the real foreign keys.
+
+
+def _fail_first(table: str) -> Any:
+    """A fail rule that fails only the first write to ``table``."""
+    state = {"failed": False}
+
+    def rule(call: Call) -> Exception | None:
+        if call.table == table and call.method != "select" and not state["failed"]:
+            state["failed"] = True
+            return FakeWriteError("once")
+        return None
+
+    return rule
+
+
+def test_task28_same_run_heal_keeps_the_plan_candidate_and_reasons() -> None:
+    db = _linked_db()
+    plan = LoadPlan(
+        source_rows=(_source_row("ov-r", None),),
+        new_cafes=(),
+        reviews=(Review("overture", "ov-r", 7, 0.8, {"rule": "review", "name": 0.9}),),
+        cafe_updates=(),
+        stats={},
+    )
+    db.fail_rules.append(_fail_first("cafe_match_reviews"))
+    errors: list[str] = []
+    counts = apply_plan(db, plan, errors)
+    assert counts["reviews"] == 0
+    assert db.rows("cafe_match_reviews") == []
+
+    healed, remaining = overture_refresh._heal_unreviewed(db, plan.reviews, errors)
+    assert (healed, remaining) == (1, 0)
+    (review,) = db.rows("cafe_match_reviews")
+    assert review["candidate_cafe_id"] == 7
+    assert review["score"] == pytest.approx(0.8)
+    assert review["reasons"] == {"rule": "review", "name": 0.9}
+
+
+@pytest.mark.usefixtures("local_source")
+def test_task28_step_heals_a_failed_review_batch_with_the_plan_reviews() -> None:
+    db = FakeDB()
+    db.fail_rules.append(_fail_first("cafe_match_reviews"))
+    result = _run(db)
+    assert result.ok is False  # the failed batch is still reported
+    assert result.data["unreviewed_healed"] == 1
+    assert result.data["unreviewed_remaining"] == 0
+    (review,) = db.rows("cafe_match_reviews")
+    assert review["source_id"] == REVIEW_ID
+    assert review["reasons"].get("rule") != HEAL_RULE
+
+
+def test_task28_failed_source_batch_skips_only_its_own_reviews(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(writer, "BATCH_SIZE", 2)
+    db = _linked_db()
+    db.seed("cafes", [existing_cafe_row(8, "Other", 40.73, -73.99)])
+    plan = LoadPlan(
+        source_rows=tuple(_source_row(f"ov-{i}", None) for i in (1, 2, 3)),
+        new_cafes=(),
+        reviews=(
+            Review("overture", "ov-1", 7, 0.8, {}),
+            Review("overture", "ov-2", 7, 0.8, {}),
+            Review("overture", "ov-2", 8, 0.7, {}),
+            Review("overture", "ov-3", 7, 0.8, {}),
+        ),
+        cafe_updates=(),
+        stats={},
+    )
+
+    def fail_ov3(call: Call) -> Exception | None:
+        if call.table == "cafe_sources" and "ov-3" in call.source_ids():
+            return FakeWriteError("boom")
+        return None
+
+    db.fail_rules.append(fail_ov3)
+    errors: list[str] = []
+    counts = apply_plan(db, plan, errors)
+    assert counts["reviews_skipped_source_failed"] == 1
+    assert counts["reviews"] == 3
+    landed = sorted((r["source_id"], r["candidate_cafe_id"]) for r in db.rows("cafe_match_reviews"))
+    assert landed == [("ov-1", 7), ("ov-2", 7), ("ov-2", 8)]
+    assert errors == ["cafe_sources: FakeWriteError"]
+
+
+def test_task28_fake_enforces_foreign_keys() -> None:
+    db = FakeDB()
+    review = {"source": "overture", "source_id": "nope", "candidate_cafe_id": None}
+    with pytest.raises(FakeForeignKeyError):
+        db.table("cafe_match_reviews").insert(review).execute()
+    link = {"source": "overture", "source_id": "x", "cafe_id": 99, "name": "X"}
+    with pytest.raises(FakeForeignKeyError):
+        db.table("cafe_sources").upsert(link, on_conflict="source,source_id").execute()
+    assert db.rows("cafe_match_reviews") == [] and db.rows("cafe_sources") == []

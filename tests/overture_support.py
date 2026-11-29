@@ -11,8 +11,9 @@ Not a test module (no ``test_`` prefix). Holds:
   explicit ``INSTALL`` points at an unreachable local repository.
 - ``FakeDB``: a stateful, hand-written fake of the part of ``supabase.Client`` a
   writer uses (``table(name).select/insert/upsert/update`` + filters + ``execute``).
-  It keeps rows per table, enforces the real unique keys, rejects payloads that are
-  not strict JSON, records every call in order and can be told to fail chosen calls.
+  It keeps rows per table, enforces the real unique keys and foreign keys (a write
+  that breaks one is undone and raises), rejects payloads that are not strict JSON,
+  records every call in order and can be told to fail chosen calls.
 
 No network, no database.
 """
@@ -350,6 +351,19 @@ class FakeConflictError(Exception):
     """Raised like Postgres 23505 when an insert violates a unique key."""
 
 
+class FakeForeignKeyError(Exception):
+    """Raised like Postgres 23503 when a written row references a missing row."""
+
+
+# The real foreign keys: (table, columns) -> (referenced table, columns). A key with a
+# null column is not checked, as in Postgres.
+FOREIGN_KEYS: tuple[tuple[str, tuple[str, ...], str, tuple[str, ...]], ...] = (
+    ("cafe_sources", ("cafe_id",), "cafes", ("id",)),
+    ("cafe_match_reviews", ("source", "source_id"), "cafe_sources", ("source", "source_id")),
+    ("cafe_match_reviews", ("candidate_cafe_id",), "cafes", ("id",)),
+)
+
+
 @dataclass
 class FakeResponse:
     data: list[dict[str, Any]]
@@ -537,7 +551,40 @@ class FakeDB:
         if name in IDENTITY_ALWAYS and any("id" in r for r in rows):
             raise FakeWriteError(f"cannot insert a non-DEFAULT value into column id of {name}")
 
+    def _check_foreign_keys(self, name: str, written: Sequence[Mapping[str, Any]]) -> None:
+        for table, cols, ref_table, ref_cols in FOREIGN_KEYS:
+            if table != name:
+                continue
+            present = {tuple(r.get(c) for c in ref_cols) for r in self.tables[ref_table]}
+            for row in written:
+                key = tuple(row.get(c) for c in cols)
+                if any(v is None for v in key):
+                    continue
+                if key not in present:
+                    raise FakeForeignKeyError(f"{name}{cols} -> {ref_table}: {key} missing")
+
+    def _atomic(self, name: str, write: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
+        """Run ``write``; undo it and raise if a written row breaks a foreign key."""
+        saved = copy.deepcopy(self.tables[name])
+        saved_ids = dict(self.next_ids)
+        written = write()
+        try:
+            self._check_foreign_keys(name, written)
+        except FakeForeignKeyError:
+            self.tables[name] = saved
+            self.next_ids = saved_ids
+            raise
+        return written
+
     def do_insert(self, name: str, rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+        return self._atomic(name, lambda: self._do_insert(name, rows))
+
+    def do_upsert(
+        self, name: str, rows: Sequence[Mapping[str, Any]], kwargs: Mapping[str, Any]
+    ) -> list[dict[str, Any]]:
+        return self._atomic(name, lambda: self._do_upsert(name, rows, kwargs))
+
+    def _do_insert(self, name: str, rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         self._check_identity(name, rows)
         cols = UNIQUE_KEYS[name]
         existing = {self._key(name, r, cols) for r in self.tables[name]}
@@ -557,7 +604,7 @@ class FakeDB:
             written.append(copy.deepcopy(row))
         return written
 
-    def do_upsert(
+    def _do_upsert(
         self, name: str, rows: Sequence[Mapping[str, Any]], kwargs: Mapping[str, Any]
     ) -> list[dict[str, Any]]:
         self._check_identity(name, rows)
