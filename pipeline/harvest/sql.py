@@ -11,7 +11,9 @@ Literals come from ``pipeline.places.sql`` (one escaping implementation): NUL
 characters and non-finite json numbers raise ``ValueError``. A statement holds at
 most ``batch_size`` rows and stays under ``MAX_STATEMENT_BYTES``. Two rows with the
 same url in one call raise ``ValueError`` (Postgres refuses to update one row twice
-in a statement).
+in a statement). A row whose body is empty or whitespace only raises ``ValueError``
+for every kind: upserting it would wipe a stored body and reset ``processed_at``.
+Callers drop such rows first with ``split_empty_bodies`` and count them.
 """
 
 from __future__ import annotations
@@ -70,12 +72,25 @@ def _statement(parts: Sequence[str]) -> str:
     return _HEAD + ",\n".join(parts) + _TAIL
 
 
+def has_body(row: DocumentRow) -> bool:
+    """Whether the row has text worth storing (not empty or whitespace only)."""
+    return bool(row.body.strip())
+
+
+def split_empty_bodies(rows: Sequence[DocumentRow]) -> tuple[list[DocumentRow], int]:
+    """``(rows with a body, number of rows dropped for an empty body)``."""
+    kept = [r for r in rows if has_body(r)]
+    return kept, len(rows) - len(kept)
+
+
 def render_documents_sql(rows: Sequence[DocumentRow], batch_size: int = 50) -> list[str]:
     """``rows`` as upsert statements, in input order (see the module docstring)."""
     if batch_size < 1:
         raise ValueError("batch_size must be at least 1")
     seen: set[str] = set()
     for row in rows:
+        if not has_body(row):
+            raise ValueError(f"empty body for {row.url}; refusing to overwrite it")
         if row.url in seen:
             raise ValueError(f"duplicate url {row.url}")
         seen.add(row.url)
