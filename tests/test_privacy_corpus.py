@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from pipeline.harvest.blog import from_blog
 from pipeline.harvest.document import DocumentRow
 from pipeline.harvest.instagram import from_instagram
 from pipeline.harvest.reddit import from_reddit
@@ -518,7 +519,88 @@ def _instagram_tagged_name_after_tag() -> DocumentRow:
     return from_instagram(item, {"nycbrew": 9})
 
 
+def _reddit_account_named_without_at() -> DocumentRow:
+    post = {
+        "id": "p8",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "Devocion is a great spot for laptop work.",
+        "author": "asker_five",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    top = _comment(
+        "helper_five",
+        "Studynookfinder\n\n is a great account that finds cute study spots; "
+        "Quietcornerqueen's account too, and latteloopnyc on tiktok has wifi tips. "
+        "I saw it on tiktok.",
+        "k1",
+        3,
+        "t3_p8",
+    )
+    return from_reddit(post, [top])
+
+
+def _blog_account_named_without_at() -> DocumentRow:
+    markdown = (
+        "# Laptop cafes in NYC\n\n"
+        "Devocion is a great spot: wifi, outlets, matcha and coffee for laptop work.\n\n"
+        "Tip from BeanCrawler88 account on Instagram, and Studynookfinder is a good "
+        "account for more."
+    )
+    return from_blog("https://blog.example/laptop-cafes", markdown, "Laptop cafes", None)
+
+
+_BUSINESS_TAG_CAPTION = (
+    "laptop coffee wifi outlets matcha at @Doughly Daze NYC and @Crumbo Marco PO"
+)
+
+
+def _tiktok_tagged_business_names() -> DocumentRow:
+    first = _BUSINESS_TAG_CAPTION.index("@Doughly")
+    second = _BUSINESS_TAG_CAPTION.index("@Crumbo")
+    item = {
+        "aweme_id": "7700000000000000009",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": _BUSINESS_TAG_CAPTION,
+        "text_extra": [
+            {
+                "type": 0,
+                "user_unique_id": "doughlydaze",
+                "start": first,
+                "end": first + len("@Doughly Daze NYC"),
+            },
+            {
+                "type": 0,
+                "user_unique_id": "crumbomarco",
+                "start": second,
+                "end": second + len("@Crumbo Marco PO"),
+            },
+        ],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, "shoutout @Doughly Daze nyc and @Crumbo Marco po", {})
+
+
 CASES = [
+    Case(
+        "task45 reddit account named without @",
+        _reddit_account_named_without_at,
+        ("Studynookfinder", "Quietcornerqueen", "latteloopnyc"),
+        (*EVIDENCE, "Devocion is a great spot", "saw it on tiktok", "wifi tips"),
+    ),
+    Case(
+        "task45 blog account named without @",
+        _blog_account_named_without_at,
+        ("BeanCrawler88", "Studynookfinder"),
+        (*EVIDENCE, "Devocion is a great spot"),
+    ),
+    Case(
+        "task45 tiktok tagged business display names",
+        _tiktok_tagged_business_names,
+        ("Doughly", "Daze", "Crumbo", "Marco", " PO", " po", "NYC and", "nyc and"),
+        (*EVIDENCE,),
+    ),
     Case(
         "task45 tiktok spaced mention of a place",
         _tiktok_spaced_mention_of_a_place,

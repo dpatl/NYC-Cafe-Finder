@@ -32,6 +32,7 @@ from pipeline.harvest.document import DocumentRow, iso_from_epoch, make_row
 from pipeline.harvest.privacy import (
     UsernameScrubber,
     normalize,
+    scrub_account_names,
     scrub_emails,
     scrub_handles,
     scrub_reddit_refs,
@@ -73,7 +74,7 @@ class _Scrubber:
 
     def __call__(self, text: str) -> str:
         text = unescape_markdown(normalize(text, "NFKC"))
-        text = scrub_handles(scrub_emails(scrub_reddit_refs(text)))
+        text = scrub_account_names(scrub_handles(scrub_emails(scrub_reddit_refs(text))))
         return self._names(text)
 
 

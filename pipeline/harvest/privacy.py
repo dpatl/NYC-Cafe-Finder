@@ -25,6 +25,10 @@ Policy (task 32, final privacy round):
   stopword, a common word or a time, so "seats @ the window" survives), or mixed
   case (``@ BeanBaron``). Capitalised words ("meet @ Devocion") are kept.
 - Bare url-encoded ``to=%2Fu%2F<name>`` params become ``to=u/[user]``.
+- An account named without its ``@`` ("Paipaiwellness is a great account", "x's
+  account", "x account on tiktok") becomes ``@[user]`` (``scrub_account_names``);
+  before a bare "on tiktok/instagram/ig" only a lowercase or handle-like token counts,
+  so "Devocion is a great spot" and "Devocion on Instagram" survive.
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
@@ -95,6 +99,35 @@ _AT_WORDS = frozenset(
         "those", "home", "noon", "midnight", "lunch", "brunch", "dinner", "breakfast",
         "school", "uni", "college", "office", "all", "least", "most", "once", "first",
         "last", "around", "about", "times", "corner", "counter",
+    }
+)  # fmt: skip
+_PLATFORM = r"(?:tik[ \t]?tok|insta(?:gram)?|ig)"
+_ACCOUNT_ADJ = (
+    r"(?:great|good|nice|cool|fun|fave|favorite|favourite|solid|amazing|awesome|lovely|"
+    r"helpful|useful|wonderful|fantastic|excellent|neat|cute|super|really|very|fab|top|"
+    r"underrated|legit|reliable|new|small|local|nyc|food|coffee|cafe|café)"
+)
+_ACCOUNT_TOKEN = r"(?<![\w@./\[])([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)"
+_ACCOUNT_STRONG = re.compile(
+    _ACCOUNT_TOKEN + r"(?="
+    rf"\s+is\s+(?:a|an|my|the)\s+(?:{_ACCOUNT_ADJ}[ \t]+){{0,3}}(?:account|page)\b"
+    r"|'s[ \t]+(?:account|page)\b"
+    rf"|[ \t]+(?:account|page)[ \t]+on[ \t]+{_PLATFORM}\b)",
+    re.IGNORECASE,
+)
+_ACCOUNT_ON = re.compile(_ACCOUNT_TOKEN + rf"(?=[ \t]+on[ \t]+{_PLATFORM}\b)", re.IGNORECASE)
+# Prose words that come before "on tiktok" without naming an account.
+_PROSE_BEFORE_ON = frozenset(
+    {
+        "it", "this", "that", "them", "me", "us", "him", "her", "one", "ones", "posted",
+        "post", "posts", "saw", "seen", "found", "video", "videos", "reel", "reels",
+        "viral", "famous", "popular", "trending", "also", "too", "there", "live", "went",
+        "featured", "out", "up", "account", "accounts", "page", "pages", "is", "was",
+        "are", "were", "be", "been", "people", "everyone", "someone", "somebody",
+        "creator", "creators", "influencer", "influencers", "content", "stuff", "things",
+        "spots", "lot", "lots", "else", "all", "anything", "something", "nothing",
+        "follow", "followed", "following", "check", "search", "searched", "looked",
+        "look", "watch", "watched", "share", "shared", "now", "rn", "today", "recently",
     }
 )  # fmt: skip
 _CAMEL = re.compile(
@@ -206,6 +239,36 @@ def scrub_handles(text: str, keep: Iterable[str] = ()) -> str:
     text = _SLASH_HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
     text = _SPACED_HANDLE.sub(lambda m: _spaced_mention(m, kept), text)
     return _HANDLE.sub(lambda m: m.group(0) if m.group(1).lower() in kept else HANDLE, text)
+
+
+def _not_prose(word: str) -> bool:
+    lowered = word.lower()
+    return not (
+        lowered in STOPWORDS
+        or lowered in _AT_WORDS
+        or lowered in _PROSE_BEFORE_ON
+        or _TIME.fullmatch(word)
+        or word.isdigit()
+    )
+
+
+def scrub_account_names(text: str, keep: Iterable[str] = ()) -> str:
+    """Social accounts named without ``@`` replaced with ``@[user]``: the single word
+    before "is a great account", "'s account" or "account on tiktok", and a lowercase or
+    handle-like word before "on tiktok/instagram/ig". Handles in ``keep`` survive."""
+    kept = {k.lower().lstrip("@") for k in keep if k}
+
+    def strong(m: re.Match[str]) -> str:
+        word = m.group(1)
+        return HANDLE if word.lower() not in kept and _not_prose(word) else word
+
+    def weak(m: re.Match[str]) -> str:
+        word = m.group(1)
+        handle_like = word.islower() or looks_like_handle(word)
+        ok = handle_like and word.lower() not in kept and _not_prose(word)
+        return HANDLE if ok else word
+
+    return _ACCOUNT_ON.sub(weak, _ACCOUNT_STRONG.sub(strong, text))
 
 
 def username_variants(name: str) -> set[str]:
@@ -382,9 +445,14 @@ class SocialScrubber:
         tagged = [n for n in tagged_names if n]
         self._tagged = PersonNameScrubber(tagged, parts=True)
         self._after_tag = _after_tag_pattern(tagged)
+        self._full_tag = _full_tag_pattern(tagged)
 
     def __call__(self, text: str) -> str:
-        text = scrub_handles(scrub_emails(normalize(text, "NFKC")), keep=[self._own])
+        text = scrub_emails(normalize(text, "NFKC"))
+        if self._full_tag is not None:
+            text = self._full_tag.sub(HANDLE, text)
+        text = scrub_handles(text, keep=[self._own])
+        text = scrub_account_names(text, keep=[self._own])
         if self._after_tag is not None:
             text = self._after_tag.sub(HANDLE, text)
         return self._tagged(self._names(self._handles(text)))
@@ -403,5 +471,25 @@ def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
         return None
     alternation = "|".join(re.escape(w) for w in sorted(words, key=lambda w: (-len(w), w)))
     return re.compile(
-        rf"{re.escape(HANDLE)}(?:[ \t]+(?:{alternation})(?:'s)?(?!\w))+", re.IGNORECASE
+        rf"{re.escape(HANDLE)}(?:{_TAG_GAP}(?:{alternation})(?:'s)?(?!\w))+", re.IGNORECASE
     )
+
+
+_TAG_GAP = r"[ \t]+(?:[&+|·-][ \t]+)?"
+
+
+def _full_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
+    """A whole tagged display name written after ``@`` ("@Bread & Butter NYC"), any
+    case and spacing, or ``None``."""
+    forms: set[str] = set()
+    for n in names:
+        cleaned = normalize(_clean_name(n), "NFKC").strip()
+        forms |= {f for f in (cleaned, _canonical(cleaned)) if len(f) >= MIN_PART_CHARS}
+    forms = with_accent_variants(forms)
+    if not forms:
+        return None
+    alternation = "|".join(
+        re.sub(r"(?:\\ )+", r"\\s+", re.escape(f))
+        for f in sorted(forms, key=lambda w: (-len(w), w))
+    )
+    return re.compile(rf"(?<![\w.@])@[ \t]*(?:{alternation})(?!\w)", re.IGNORECASE)
