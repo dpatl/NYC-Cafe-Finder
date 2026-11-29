@@ -1,0 +1,78 @@
+"""A ``firecrawl_scrape`` markdown page as one ``documents`` row.
+
+Navigation and footer boilerplate is stripped: short cookie or newsletter/subscribe
+banners anywhere, and lines made only of markdown links or images (after list
+markers) in the leading and trailing runs of the page. Link-only lines inside the
+article (a list of ``- [Cafe](url)`` picks) are kept. Runs of blank lines collapse
+to one. Email addresses become ``[email]``.
+"""
+
+from __future__ import annotations
+
+import re
+from urllib.parse import urlsplit
+
+from pipeline.harvest.document import DocumentRow, canonical_url, make_row
+from pipeline.harvest.privacy import scrub_emails
+
+_LINK = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
+_LIST_MARKER = re.compile(r"^\s*(?:[*+-]|\d+\.)\s+")
+_LEFTOVER = re.compile(r"[\s|•·/,>-]*")
+_BANNER = re.compile(
+    r"\b(we use cookies|cookie policy|accept (all )?cookies|cookie settings"
+    r"|subscribe to|sign up for our newsletter|subscribe now|our newsletter)\b",
+    re.IGNORECASE,
+)
+BANNER_MAX_CHARS = 300
+
+
+def _is_link_only(line: str) -> bool:
+    text = _LIST_MARKER.sub("", line).strip()
+    return (
+        bool(text) and bool(_LINK.search(text)) and bool(_LEFTOVER.fullmatch(_LINK.sub("", text)))
+    )
+
+
+def _is_banner(line: str) -> bool:
+    text = line.strip()
+    return bool(text) and len(text) <= BANNER_MAX_CHARS and bool(_BANNER.search(text))
+
+
+def _is_edge_junk(line: str) -> bool:
+    return not line.strip() or _is_link_only(line)
+
+
+def clean_markdown(markdown: str) -> str:
+    """``markdown`` without banners or edge link-only runs, blank runs collapsed."""
+    lines = [ln.rstrip() for ln in markdown.replace("\r\n", "\n").split("\n")]
+    lines = [ln for ln in lines if not _is_banner(ln)]
+    start, end = 0, len(lines)
+    while start < end and _is_edge_junk(lines[start]):
+        start += 1
+    while end > start and _is_edge_junk(lines[end - 1]):
+        end -= 1
+    out: list[str] = []
+    for line in lines[start:end]:
+        if not line and (not out or not out[-1]):
+            continue
+        out.append(line)
+    return scrub_emails("\n".join(out))
+
+
+def from_blog(url: str, markdown: str, title: str | None, published_at: str | None) -> DocumentRow:
+    """One ``documents`` row for a blog article."""
+    canonical = canonical_url(url)
+    host = urlsplit(canonical).netloc
+    if not host:
+        raise ValueError("blog url without a host")
+    return make_row(
+        source_type="blog",
+        source_name=host,
+        url=canonical,
+        creator_id=None,
+        title=title.strip() if title and title.strip() else None,
+        body=clean_markdown(markdown),
+        published_at=published_at,
+        media_kind="text",
+        raw_meta={"host": host},
+    )

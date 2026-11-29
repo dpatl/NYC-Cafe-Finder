@@ -21,3 +21,4 @@ __pycache__/
 # Raw place pages and generated SQL stay out of the repo
 scratch/
 *.overture.json
+*.raw.json

@@ -1,0 +1,78 @@
+{
+  "success": true,
+  "post": {
+    "id": "1q2w3e4",
+    "name": "t3_1q2w3e4",
+    "subreddit": "AskNYC",
+    "title": "Quiet cafe in the East Village with outlets?",
+    "selftext": "Looking for somewhere I can work for a few hours. Any tips? Ask /u/espressoqueen she knows.",
+    "author": "laptopnomad99",
+    "author_fullname": "t2_8xk2mq",
+    "author_flair_text": "Bushwick Resident",
+    "link_flair_text": "Food & Drink",
+    "score": 57,
+    "ups": 57,
+    "num_comments": 3,
+    "created_utc": 1792000000,
+    "permalink": "/r/AskNYC/comments/1q2w3e4/quiet_cafe_in_the_east_village_with_outlets/",
+    "url": "https://www.reddit.com/r/AskNYC/comments/1q2w3e4/quiet_cafe_in_the_east_village_with_outlets/?share_id=zz9"
+  },
+  "comments": [
+    {
+      "id": "kc1aaa1",
+      "name": "t1_kc1aaa1",
+      "author": "flatwhitefred",
+      "author_fullname": "t2_4ab7cd",
+      "author_flair_text": "Lower East Side",
+      "body": "Abraco is tiny but the back counter has outlets, thanks u/coffeefan for the tip last year.",
+      "parent_id": "t3_1q2w3e4",
+      "score": 42,
+      "ups": 42,
+      "downs": 0,
+      "created_utc": 1792000500,
+      "created_at_iso": "2026-10-17T19:41:40.000Z",
+      "permalink": "/r/AskNYC/comments/1q2w3e4/quiet_cafe_in_the_east_village_with_outlets/kc1aaa1/",
+      "url": "https://www.reddit.com/r/AskNYC/comments/1q2w3e4/quiet_cafe_in_the_east_village_with_outlets/kc1aaa1/",
+      "replies": {
+        "kind": "Listing",
+        "data": {
+          "children": [
+            {
+              "kind": "t1",
+              "data": {
+                "id": "kc1bbb2",
+                "name": "t1_kc1bbb2",
+                "author": "cortadocarla",
+                "author_fullname": "t2_9zz1yy",
+                "author_flair_text": null,
+                "body": "Seconding this. Wifi was fast when I went on a Tuesday.",
+                "parent_id": "t1_kc1aaa1",
+                "score": 17,
+                "ups": 17,
+                "downs": 0,
+                "created_utc": 1792000900,
+                "permalink": "/r/AskNYC/comments/1q2w3e4/quiet_cafe_in_the_east_village_with_outlets/kc1bbb2/",
+                "replies": ""
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kc1ccc3",
+      "name": "t1_kc1ccc3",
+      "author": "[deleted]",
+      "author_fullname": null,
+      "body": "[deleted]",
+      "parent_id": "t3_1q2w3e4",
+      "score": 9,
+      "ups": 9,
+      "downs": 0,
+      "created_utc": 1792001200,
+      "permalink": "/r/AskNYC/comments/1q2w3e4/quiet_cafe_in_the_east_village_with_outlets/kc1ccc3/",
+      "replies": ""
+    }
+  ],
+  "more": null
+}

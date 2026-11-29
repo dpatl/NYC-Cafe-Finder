@@ -1,0 +1,14 @@
+{
+  "address": "81 E 7th St, New York, NY 10003",
+  "business_status": "operational",
+  "categories": ["Coffee shop"],
+  "feature_id": "0x89c2599c7e0e1b2f:0x1a2b3c4d5e6f7a8b",
+  "latitude": 40.727,
+  "longitude": -73.9862,
+  "maps_url": "https://maps.firecrawl.dev/place/0x89c2599c7e0e1b2f%3A0x1a2b3c4d5e6f7a8b",
+  "name": "Invented Corner Coffee",
+  "place_id": "ChIJinventedPlaceId0001",
+  "rating": 4.6,
+  "review_count": 812,
+  "website": "https://invented-corner-coffee.example/"
+}

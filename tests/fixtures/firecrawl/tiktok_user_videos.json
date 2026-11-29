@@ -1,0 +1,47 @@
+{
+  "success": true,
+  "max_cursor": 1791900000000,
+  "aweme_list": [
+    {
+      "aweme_id": "7712591503838776589",
+      "aweme_type": 150,
+      "desc": "3 laptop friendly cafes in Williamsburg with outlets #nyccafes #wheretowork",
+      "create_time": 1791950000,
+      "author": {
+        "uid": "6900000000000000001",
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work NYC",
+        "sec_uid": "MS4wLjABAAAAinventedsecuid"
+      },
+      "statistics": {
+        "digg_count": 1830,
+        "comment_count": 41,
+        "share_count": 77,
+        "play_count": 52000,
+        "collect_count": 390
+      },
+      "image_post_info": {
+        "images": [
+          {"display_image": {"url_list": ["https://p16-sign.tiktokcdn-us.com/invented/1.jpeg"], "width": 1080, "height": 1440}},
+          {"display_image": {"url_list": ["https://p16-sign.tiktokcdn-us.com/invented/2.jpeg"], "width": 1080, "height": 1440}}
+        ]
+      },
+      "share_url": "https://www.tiktok.com/@wheretoworknyc/photo/7712591503838776589?_r=1&u_code=invented&share_app_id=1233",
+      "video": {"duration": 0}
+    },
+    {
+      "aweme_id": "7713000000000000001",
+      "aweme_type": 0,
+      "desc": "Late night study spot that stays open until 2am",
+      "create_time": 1791990000,
+      "author": {
+        "uid": "6900000000000000001",
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work NYC"
+      },
+      "statistics": {"digg_count": 950, "comment_count": 12, "share_count": 8, "play_count": 21000},
+      "share_url": "https://www.tiktok.com/@wheretoworknyc/video/7713000000000000001?_r=1&u_code=invented",
+      "video": {"duration": 31000, "play_addr": {"url_list": ["https://v16.tiktokcdn-us.com/invented.mp4"]}}
+    }
+  ]
+}
