@@ -15,6 +15,11 @@ Assumed public interface of `pipeline.extract.vocab`:
 
 Text lengths and list sizes are tested through the validator in
 `tests/test_extract_mentions.py`, so their field names are not pinned here.
+
+Task 52 made the vocabulary versioned: `VOCABULARIES` maps each version ("v1",
+"v2") to its attribute specs and `VOCAB_VERSION` is now the current one ("v2").
+These task 31 tests pin the frozen v1 vocabulary, so they read
+`VOCABULARIES["v1"]`; v2 is covered in `tests/test_extract_vocab_v2.py`.
 """
 
 from __future__ import annotations
@@ -32,7 +37,7 @@ def _vocab() -> ModuleType:
 
 
 def _specs() -> dict[str, Any]:
-    attrs = _vocab().ATTRIBUTES
+    attrs = _vocab().VOCABULARIES["v1"]
     if isinstance(attrs, Mapping):
         return {str(name): spec for name, spec in attrs.items()}
     return {str(spec.name): spec for spec in attrs}
@@ -86,7 +91,7 @@ EXPECTED_KINDS: dict[str, str] = {
 
 
 def test_criterion_1_vocab_version_is_v1() -> None:
-    assert _vocab().VOCAB_VERSION == "v1"
+    assert "v1" in _vocab().VOCABULARIES
 
 
 def test_criterion_1_exactly_the_spec_attributes_exist() -> None:
