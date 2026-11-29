@@ -54,6 +54,24 @@ STREET_ALIASES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("ave", "of", "americas"), ("6", "ave")),
 )
 _DIRECTIONS = frozenset({"e", "w", "n", "s"})
+# Cardinal number words a name may spell either way ("Five Flies", "5 Flies"). Ordinal
+# words stay as they are ("Ninth Street Espresso").
+NUMBER_WORDS: dict[str, str] = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+}
+# Street types a bare street hint ends in ("Coney Island Ave", "125th St"), canonical.
+_STREET_ENDINGS = frozenset({"st", "ave", "rd", "blvd", "pl", "dr", "ln", "pkwy", "ter"})
 
 
 def _fold(s: str) -> str:
@@ -90,11 +108,14 @@ def normalize_name(s: str) -> str:
 
     Casefolds, folds accents, turns ``&`` into ``and``, removes punctuation, drops stop
     tokens (``cafe``, ``caffe``, ``coffee``, ``coffee shop``, ``the``, ``inc``, ``llc``,
-    ``nyc``, ``co``) and collapses spaces; store numbers (``#49550``) and parenthesised
-    parts (``(Grand Central)``) are removed first. When only stop tokens remain, the casefolded
-    name (punctuation removed) is returned instead, so a real name is never empty.
+    ``nyc``, ``co``) and collapses spaces; cardinal number words up to twelve become
+    digits (``Five Flies`` is ``5 flies``, ``Cafe One`` is ``1``). Store numbers
+    (``#49550``) and parenthesised parts (``(Grand Central)``) are removed first. When
+    only stop tokens remain, the casefolded name (punctuation removed) is returned
+    instead, so a real name is never empty.
     """
     tokens = _tokens(_PARENTHESISED.sub(" ", _STORE_NUMBER.sub(" ", s)))
+    tokens = [NUMBER_WORDS.get(t, t) for t in tokens]
     kept = _drop_stop_words(tokens)
     if kept:
         return " ".join(kept)
@@ -160,3 +181,40 @@ def street_key(address: str | None) -> str | None:
     if lead is not None and lead < len(street) - 1 and street[lead] in {"st", "saint"}:
         street[lead] = "saint"
     return " ".join([parts.group(1), *street])
+
+
+def street_name(text: str | None) -> str | None:
+    """The canonical street a bare street hint names, without a house number.
+
+    ``"Coney Island Ave"`` and ``"1061 CONEY ISLAND AVENUE"`` both give
+    ``"coney island ave"``; ``"125th St"``, ``"W 125th Street"`` and a bare ordinal
+    (``"125th"``, as in "Plowshare (125th)") give ``"125 st"``. Direction words are
+    dropped, so the hint and an address on either side of Fifth Avenue compare equal.
+    Only the part before the first comma or ``@`` is read. None when the text does not
+    end in a street type (``Avenue N`` and other unusual forms are not read).
+    """
+    if text is None:
+        return None
+    first = _APOSTROPHES.sub("", _fold(re.split(r"[,@]", text, maxsplit=1)[0]))
+    raw = _NON_ALNUM.sub(" ", first).split()
+    if raw and re.fullmatch(r"\d+(?:-\d+)?[a-z]?", raw[0]) and len(raw) > 1:
+        raw = raw[1:]  # a house number
+    if len(raw) == 1 and _ORDINAL.match(raw[0]):
+        raw = [raw[0], "st"]
+    street = _apply_aliases([_street_token(t) for t in raw])
+    street = [t for t in street if t not in _DIRECTIONS]
+    if len(street) < 2 or street[-1] not in _STREET_ENDINGS:
+        return None
+    if street[0] in {"st", "saint"} and len(street) > 2:
+        street[0] = "saint"
+    return " ".join(street)
+
+
+def numbered_street(street: str | None) -> int | None:
+    """The number of a numbered street (``"125 st"`` -> 125), else None."""
+    if street is None:
+        return None
+    parts = street.split()
+    if len(parts) == 2 and parts[1] == "st" and parts[0].isdigit():
+        return int(parts[0])
+    return None
