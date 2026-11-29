@@ -348,12 +348,23 @@ for any mentions file:
 The subset can miss a far-fetched candidate with no shared word or prefix; an
 auto-match needs one strong candidate in the neighbourhood, which the subset holds.
 Task 59 (docs 4-14, 19, 57): 356 cafes, md5 `dc97841db324cf2c216444ce4d93d456`.
+Task 60 (docs 1, 3, 9, 14, 18, 29): 713 cafes, md5 `e4157594937cd1ec0418df4d18c679cb`.
+
+Moving large inputs: an `execute_sql` result over the client's size limit is saved to
+a file under the session's `tool-results/` folder instead of the context. Add a
+`repeat('#', 70000) pad` column to the subset (or documents) query so it always is,
+then parse the JSON out of that file locally and check the md5 there (task 60). This
+avoids retyping hundreds of rows.
 
 Pass `--extractor-version agent-<model>-v<N>` so the generation is visible on every
 row the load touches; the file itself keeps `agent-<model>-v1`. The upsert keys on
 `(document_id, mention_key)` and does not rewrite `raw_name` or `location_hint`; rows
 whose key disappeared are superseded by a committed, re-runnable file under
 `supabase/loads/` (`superseded_at is null` guard), run after the load.
+Because `location_hint` is never rewritten, re-keying a mention to another
+neighbourhood (task 60: Frame Cafe Soho -> Nolita, docs 9 and 14) goes through the
+same path: the new key is inserted by the load and the old row is superseded by it.
+Task 60's file only supersedes such a row once its replacement exists.
 
 ## 9. Known gaps and fragile points
 
