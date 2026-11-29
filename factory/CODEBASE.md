@@ -28,6 +28,13 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 - Lock is current: `uv lock --check`
 - Run: `uv run python -m pipeline list` and `uv run python -m pipeline run <step>`
   (`run` needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`)
+- Workflows (`.github/workflows/`):
+  - `ci.yml`: the three checks on every pull request and push to `main`.
+  - `pipeline.yml`: daily 09:17 UTC cron plus `workflow_dispatch` (input `step`,
+    default `healthcheck`); runs `uv run --no-dev python -m pipeline run "$STEP"`
+    with `SUPABASE_URL` fixed and `SUPABASE_SERVICE_KEY` from the one Actions
+    secret; concurrency group `pipeline`, no cancelling; never add
+    `pull_request`/`push` triggers. Exit 3 until the owner adds the secret.
 
 ## 3. Layout
 
@@ -41,8 +48,9 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `.claude/` | Installed AI Factory agents and commands; never edit here |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Project, lock, Python 3.12 pin |
 | `README.md`, `CLAUDE.md`, `.gitignore` | Docs, rules; ignore blocks `.env*`, caches, video/audio |
+| `.github/workflows/` | `ci.yml` (checks) and `pipeline.yml` (scheduled step runner) |
 
-Not present: `.github/` (no CI workflow, no cron yet), `web/`.
+Not present: `web/`.
 
 ## 4. Modules and public API
 
@@ -100,8 +108,10 @@ Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
   clears Supabase env vars. Temporary steps are registered in fixtures and
   removed afterwards, with a test that checks the registry is clean.
 - Tests also guard config: `test_scaffold.py` checks `factory/config.json`
-  checks, `.gitignore` entries, and that `.github/` and `web/` do not exist
-  (adding CI must update that test). `test_tooling.py` checks ruff isort config
+  checks, `.gitignore` entries, that `web/` does not exist, and that `.github/`
+  holds only `ci.yml` and `pipeline.yml`
+  (`test_criterion_8_github_folder_holds_only_ci_and_pipeline_workflows`; a new
+  workflow must update it). `test_pipeline_workflow.py` parses `pipeline.yml`. `test_tooling.py` checks ruff isort config
   and the lock.
 
 ## 7. Supabase (project `uxyvxepuscjnqdboptzg`, schema `public`)
@@ -157,10 +167,10 @@ to `cafes` (name similarity plus distance) is part of opportunities 13 and 14.
 
 ## 9. Known gaps and fragile points
 
-- No CI: no `.github/` folder, no workflow runs the checks or a cron step yet;
-  `test_criterion_8_no_github_folder` must change when CI lands. The Actions
-  secret `SUPABASE_SERVICE_KEY` (and `SUPABASE_URL`) still has to be added by
-  the owner.
+- CI and the scheduled `pipeline` workflow exist, but the Actions
+  secret `SUPABASE_SERVICE_KEY` still has to be added by the owner (until then
+  every `pipeline` run exits 3). GitHub pauses the cron after 60 days without
+  repo activity.
 - Only one step (`healthcheck`); nothing writes to Supabase yet.
 - Steps are registered by explicit import in `cli.py`; forgetting the import
   means `run` reports the step as unknown.
