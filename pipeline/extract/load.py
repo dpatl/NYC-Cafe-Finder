@@ -175,7 +175,9 @@ def build_mention_rows(
                 location_hint=mention.location_hint,
                 attributes=attributes,
                 sentiment=mention.sentiment,
-                evidence=venue_lines.get((document_id, key)) if first is None else first["evidence"],
+                evidence=(
+                    venue_lines.get((document_id, key)) if first is None else first["evidence"]
+                ),
                 extractor_version=report.extractor_version,
                 mention_key=key,
                 match_score=float(result.score),
