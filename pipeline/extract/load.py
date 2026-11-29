@@ -197,7 +197,9 @@ def _insert_statement(values: Sequence[str]) -> str:
     )
 
 
-def _pack(values: Sequence[str]) -> list[str]:
+def _pack(values: Sequence[str], rows_per_statement: int = ROWS_PER_STATEMENT) -> list[str]:
+    if rows_per_statement < 1:
+        raise ValueError("rows_per_statement must be at least 1")
     statements: list[str] = []
     batch: list[str] = []
     size = 0
@@ -205,7 +207,7 @@ def _pack(values: Sequence[str]) -> list[str]:
         n = len(value.encode("utf-8")) + 2
         if n >= MAX_STATEMENT_BYTES // 2:
             raise ValueError("one mention row is too large for a statement")
-        if batch and (len(batch) >= ROWS_PER_STATEMENT or size + n >= MAX_STATEMENT_BYTES // 2):
+        if batch and (len(batch) >= rows_per_statement or size + n >= MAX_STATEMENT_BYTES // 2):
             statements.append(_insert_statement(batch))
             batch, size = [], 0
         batch.append(value)
@@ -216,16 +218,21 @@ def _pack(values: Sequence[str]) -> list[str]:
 
 
 def render_mentions_sql(
-    rows: Sequence[MentionRow], processed_document_ids: Iterable[int] = ()
+    rows: Sequence[MentionRow],
+    processed_document_ids: Iterable[int] = (),
+    rows_per_statement: int = ROWS_PER_STATEMENT,
 ) -> list[str]:
     """Statements upserting ``rows`` and marking their documents processed.
+
+    Each insert holds at most ``rows_per_statement`` rows (and stays under the byte
+    limit); a value below 1 raises ``ValueError``.
 
     ``processed_document_ids`` adds documents that have no row, such as one that
     named no cafe, to the ``processed_at`` update. Do not pass a document whose
     mentions were all dropped: it should be read again once the extraction is fixed.
     """
     ordered = sorted(rows, key=lambda r: (r.document_id, r.mention_key))
-    statements = _pack([_values(r) for r in ordered])
+    statements = _pack([_values(r) for r in ordered], rows_per_statement)
     ids = sorted({r.document_id for r in rows} | set(processed_document_ids))
     if ids:
         id_list = ", ".join(int_literal(i) for i in ids)

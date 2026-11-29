@@ -3,13 +3,18 @@
 Usage::
 
     python -m pipeline.extract.prepare --mentions <mentions.json> \\
-        --documents <documents.json> --cafes <cafes.json> --out <dir>
+        --documents <documents.json> --cafes <cafes.json> --out <dir> \\
+        [--rows-per-statement N]
 
 ``--mentions`` is a ``MentionsFile`` (see ``pipeline.extract.mentions``). It is
 validated against the document bodies, each valid mention is matched to ``cafes``
 (``pipeline.matching.mention_match``) and the rows are rendered by
 ``pipeline.extract.load``. No network and no database access: apply the SQL with the
 Supabase MCP ``execute_sql``, files in order.
+
+``--rows-per-statement`` caps the rows in each insert (default
+``ROWS_PER_STATEMENT``, 200); agent runs through ``execute_sql`` need small
+statements (the pilot used 8).
 
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each;
 earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
@@ -64,7 +69,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from pathlib import Path
 
-from pipeline.extract.load import MentionRow, build_mention_rows, render_mentions_sql
+from pipeline.extract.load import (
+    ROWS_PER_STATEMENT,
+    MentionRow,
+    build_mention_rows,
+    render_mentions_sql,
+)
 from pipeline.extract.mentions import (
     DUPLICATE_DOCUMENT_URL,
     INVALID_FILE,
@@ -97,7 +107,24 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--documents", type=Path, required=True)
     parser.add_argument("--cafes", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--rows-per-statement",
+        type=_positive_int,
+        default=ROWS_PER_STATEMENT,
+        metavar="N",
+        help=f"at most N cafe_mentions rows per insert statement (default {ROWS_PER_STATEMENT})",
+    )
     return parser
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
 
 
 def _load_json(path: Path) -> object:
@@ -274,7 +301,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     statements: list[str] = []
     if ok:
         try:
-            statements = render_mentions_sql(rows, processed)
+            statements = render_mentions_sql(rows, processed, args.rows_per_statement)
         except ValueError as exc:
             return _fail(EXIT_USAGE, str(exc))
         stats["statements"] = len(statements)
