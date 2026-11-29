@@ -310,6 +310,47 @@ What an agent run should know:
 - `pipeline.extract.prepare` renders up to 200 rows in one statement; for agent
   runs through `execute_sql` pass `--rows-per-statement 8` (task 47).
 
+### Re-extraction loads (tasks 53, 59)
+
+A re-extraction of already-processed documents feeds prepare the documents by id
+(not the `processed_at is null` query) and a **subset of `cafes`**: the full table
+(4,648 rows) is too large to move through `execute_sql`. Task 59's subset, repeatable
+for any mentions file:
+
+1. Take every `cafe_name` in the file, lower-case it, split on non-letters, and keep
+   tokens of 3+ characters that are not generic (`cafe`, `café`, `coffee`, `tea`,
+   `house`, `the`, `and`, `with`, `not`, `shop`, `bar`, `co`). Add the unaccented spelling of
+   accented tokens (`rêve` and `reve`).
+2. Run (tokens joined with `|`):
+
+   ```sql
+   with c as (select *, left(regexp_replace(lower(name), '[^a-z0-9]', '', 'g'), 5) p
+              from cafes),
+   s as (select * from c where name ~* '\m(<token>|<token>|...)'),
+   sub as (select * from c
+           where id in (select id from s) or p in (select p from s where length(p) = 5))
+   select md5(string_agg(id||'|'||name||'|'||coalesce(address,'')||'|'||coalesce(borough,''),
+                         ';' order by id)),
+          json_agg(json_build_array(id, name, address, latitude, longitude, borough)
+                   order by id)
+   from sub;
+   ```
+
+   Word-prefix matches on the name tokens, plus every cafe sharing the first five
+   letters of a match's compact name (catches chain spellings such as "KUNGFU TEA").
+3. Expand the arrays to prepare's `--cafes` objects (`phone` and `website` are not
+   used by mention matching) and check the same md5 locally before running prepare.
+
+The subset can miss a far-fetched candidate with no shared word or prefix; an
+auto-match needs one strong candidate in the neighbourhood, which the subset holds.
+Task 59 (docs 4-14, 19, 57): 356 cafes, md5 `dc97841db324cf2c216444ce4d93d456`.
+
+Pass `--extractor-version agent-<model>-v<N>` so the generation is visible on every
+row the load touches; the file itself keeps `agent-<model>-v1`. The upsert keys on
+`(document_id, mention_key)` and does not rewrite `raw_name` or `location_hint`; rows
+whose key disappeared are superseded by a committed, re-runnable file under
+`supabase/loads/` (`superseded_at is null` guard), run after the load.
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions
