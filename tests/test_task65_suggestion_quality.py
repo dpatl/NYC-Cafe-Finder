@@ -503,3 +503,31 @@ def test_guard_d_other_branch_is_never_an_auto_match_and_needs_one_inside() -> N
     borough = _run(_two_branch_cafes(), "Urban Backyard", "Manhattan")
     assert borough.needs_review is True
     assert borough.cafe_id is None
+
+
+def test_guard_c_soft_subsets_score_exactly_91() -> None:
+    """Rule (c) pins a soft subset (one name plus a generic suffix such as "bar") at
+    91, not at least 91: a long name with an extra "bar" must not tie the exact name
+    and take its suggestion away."""
+    cafes = [
+        _invented(
+            1, "STUMPTOWN COFFEE GREENWICH VILLAGE", "30 W 8th St", 40.7337, -73.9990, "Manhattan"
+        ),
+        _invented(
+            2,
+            "STUMPTOWN COFFEE GREENWICH VILLAGE BAR",
+            "18 W 29th St",
+            40.7460,
+            -73.9880,
+            "Manhattan",
+        ),
+        _invented(3, "BLUE BOTTLE", "1 Rockefeller Plaza", 40.7590, -73.9790, "Manhattan"),
+    ]
+    result = _run(cafes, "Stumptown Coffee Greenwich Village", "Manhattan")
+    assert result.cafe_id == 1, (result.reasons["rule"], result.candidates)
+    soft = next(c for c in result.candidates if c["cafe_id"] == 2)
+    assert soft["name_score"] == 91.0, result.candidates
+    # The soft subset stays below the auto-match score (92); the row's own score is
+    # the exact name's 100, so "match_score below 92" applies to the soft candidate.
+    assert float(soft["name_score"]) < 92
+    assert result.score == 100.0, result.score
