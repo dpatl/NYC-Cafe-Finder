@@ -57,8 +57,9 @@ def from_instagram(
     people = _people(item)
     scrub = SocialScrubber(
         handle,
-        [_str(user.get("full_name")), *(_str(p.get("full_name")) for p in people)],
+        [_str(user.get("full_name"))],
         [_str(p.get("username")) for p in people],
+        tagged_names=[_str(p.get("full_name")) for p in people],
     )
     caption = scrub(_str(_map(item.get("caption")).get("text")))
     alt = scrub(_str(item.get("accessibility_caption")))

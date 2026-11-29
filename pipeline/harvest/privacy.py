@@ -71,7 +71,7 @@ _PROFILE_SUB_URL = re.compile(
 _PROFILE_SUB = re.compile(r"(?<![\w/])/?r/u_[\w-]+(?:/[^\s)\]]*)?", re.IGNORECASE)
 _MESSAGE_COMPOSE = re.compile(
     r"(?:(?:https?://)?(?:[\w-]+\.)*reddit\.com)?/message/compose/?\?(?:[^\s)\]]*&)?"
-    r"to=(?:/?u(?:/|%2f))?[\w-]+[^\s)\]]*",
+    r"to=(?:(?:/|%2f)?u(?:/|%2f))?[\w-]+[^\s)\]]*",
     re.IGNORECASE,
 )
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
@@ -209,12 +209,20 @@ def _name_words(name: str) -> list[str]:
     return [w for w in _PART_SPLIT.split(name) if w.strip("'")]
 
 
+def _canonical(name: str) -> str:
+    """The name's words joined by spaces ("Jess 🌸" -> "Jess"); ``""`` with no letters."""
+    words = _name_words(name)
+    return " ".join(words) if any(ch.isalpha() for w in words for ch in w) else ""
+
+
 def _protected(words: Iterable[str]) -> set[str]:
-    """Lowercased words (and accent-stripped forms) that must never be scrubbed."""
+    """Lowercased words that must never be scrubbed, with possessive bases and
+    accent-stripped forms ("Kim's Cafe" protects kim's, kim and cafe)."""
     out: set[str] = set()
     for phrase in words:
         for w in _name_words(normalize(phrase, "NFKC")):
-            out |= {v.lower() for v in with_accent_variants([w.strip("'")])}
+            forms = {w, w.strip("'"), *(p for p in w.split("'") if p)}
+            out |= {v.lower() for v in with_accent_variants(forms)}
     return out
 
 
@@ -235,10 +243,23 @@ class PersonNameScrubber:
         self, names: Sequence[str], parts: bool = True, protect: Iterable[str] = ()
     ) -> None:
         keep = _protected(protect)
-        cleaned = [n for n in (_clean_name(x) for x in names) if len(n) >= MIN_PART_CHARS]
-        cleaned = [n for n in cleaned if not all_stopwords(n)]
-        full = [n for n in cleaned if len(_name_words(n)) > 1 or looks_like_handle(n)]
-        single = [n for n in cleaned if n not in full and n.strip("'").lower() not in keep]
+        # Each name as written and as its words alone ("Sarah Lee 🍵" -> "Sarah Lee").
+        named = [(_clean_name(x), _canonical(_clean_name(x))) for x in names]
+        named = [
+            (raw, canon)
+            for raw, canon in named
+            if len(canon) >= MIN_PART_CHARS and not all_stopwords(canon)
+        ]
+        cleaned = [canon for _, canon in named]
+        full_pairs = [
+            (raw, canon) for raw, canon in named if " " in canon or looks_like_handle(canon)
+        ]
+        full = [f for pair in full_pairs for f in pair if f]
+        single = [
+            canon
+            for raw, canon in named
+            if (raw, canon) not in full_pairs and canon.strip("'").lower() not in keep
+        ]
         self._full = words_pattern(with_accent_variants(full), re.IGNORECASE)
         self._parts: re.Pattern[str] | None = None
         self._greeted: re.Pattern[str] | None = None
@@ -286,19 +307,27 @@ class SocialScrubber:
     Text is NFKC-normalised first (a fullwidth ``＠handle`` is a handle). The creator's
     own ``@handle`` is kept; every other ``@handle`` becomes
     ``@[user]``, other known handles (tagged users) written bare become ``[user]``,
-    and known display names (the creator's and tagged users') become ``[name]``:
-    multi-word names in any case, one-word names as written and in UPPER case.
+    and known display names become ``[name]``: the creator's ``display_names`` as
+    multi-word names in any case and one-word names as written and in UPPER case;
+    tagged users' ``tagged_names`` also by their parts in Title and UPPER case, like
+    reviewers ("Sarah Lee" scrubs "Sarah's fave"). Decorated names ("Jess 🌸") match
+    by their words.
     """
 
     def __init__(
-        self, own_handle: str, display_names: Iterable[str], other_handles: Iterable[str]
+        self,
+        own_handle: str,
+        display_names: Iterable[str],
+        other_handles: Iterable[str],
+        tagged_names: Iterable[str] = (),
     ) -> None:
         own = own_handle.lower().lstrip("@")
         others = [h.lstrip("@") for h in other_handles if h and h.lower().lstrip("@") != own]
         self._own = own
         self._handles = UsernameScrubber(others, placeholder="[user]")
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
+        self._tagged = PersonNameScrubber([n for n in tagged_names if n], parts=True)
 
     def __call__(self, text: str) -> str:
         text = scrub_handles(scrub_emails(normalize(text, "NFKC")), keep=[self._own])
-        return self._names(self._handles(text))
+        return self._tagged(self._names(self._handles(text)))

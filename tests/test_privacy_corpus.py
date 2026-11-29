@@ -319,7 +319,78 @@ def _reddit_message_compose() -> DocumentRow:
     return from_reddit(post, [])
 
 
+def _instagram_decorated_names() -> DocumentRow:
+    item = {
+        "code": "DInvented02",
+        "user": {"username": "jessbrews", "full_name": "Jess \U0001f338"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {
+            "text": "coffee date with Jess and Sarah, Sarah Lee: matcha, wifi, outlets, laptop. "
+            "Sarah's fave seat, SARAH approved. JESS out. \u2728Jess\u2728"
+        },
+        "usertags": {
+            "in": [{"user": {"username": "sarahlee", "full_name": "Sarah Lee \U0001f375"}}]
+        },
+        "accessibility_caption": "Photo by Jess. and Sarah Lee",
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"jessbrews": 2})
+
+
+def _reviews_possessive_place() -> DocumentRow:
+    batch = [
+        _rv("Kim", "Kim's Cafe is great, quiet, wifi and outlets"),
+        _rv("Joe Park", "Joe\u2019s Coffee next door is a laptop favourite, matcha too"),
+    ]
+    place = {**_PLACE, "name": "Kim\u2019s Cafe"}
+    return from_reviews(place, batch, 1237, fetched_at_ms=1764000000000)
+
+
+def _reviews_possessive_place_joe() -> DocumentRow:
+    batch = [_rv("Joe", "Joe's Coffee: laptop, wifi, outlets, matcha, coffee")]
+    place = {**_PLACE, "name": "Joe's Coffee"}
+    return from_reviews(place, batch, 1238, fetched_at_ms=1764000000000)
+
+
+def _reddit_encoded_compose() -> DocumentRow:
+    post = {
+        "id": "p5",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "msg https://www.reddit.com/message/compose?to=%2Fu%2Fencodedbob or "
+        "/message/compose/?subject=hi&to=%2fU%2fEncodedAmy",
+        "author": "asker_three",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [])
+
+
 CASES = [
+    Case(
+        "instagram decorated and tagged names",
+        _instagram_decorated_names,
+        ("Jess", "JESS", "Sarah", "SARAH", "Sarah Lee", "\U0001f338", "sarahlee"),
+        (*EVIDENCE, "coffee date with", "fave seat"),
+    ),
+    Case(
+        "reviews possessive place name",
+        _reviews_possessive_place,
+        ("Park", "Joe"),  # Joe is not part of this place's name
+        (*EVIDENCE, "Kim's Cafe is great"),
+    ),
+    Case(
+        "reviews possessive place name joe",
+        _reviews_possessive_place_joe,
+        (),
+        (*EVIDENCE, "Joe's Coffee:"),
+    ),
+    Case(
+        "reddit url-encoded compose links",
+        _reddit_encoded_compose,
+        ("encodedbob", "EncodedAmy", "compose"),
+    ),
     Case(
         "reviews one-word names, place name, anonymous",
         _reviews_one_word_names,
