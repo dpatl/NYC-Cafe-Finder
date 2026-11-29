@@ -10,17 +10,29 @@ candidates recorded, and a mention never creates a cafe.
    borough of the nearest neighbourhood centroid). The hint is ``location_hint``
    resolved by ``resolve_hint``, else the mention's ``borough``.
 2. Auto-match (``needs_review`` false) only when the hint resolved and either
-   - ``address_match``: exactly one candidate has name score 100 and the same
-     ``street_key`` as ``address_hint`` (the only way a chain auto-matches); or
+   - ``address_match``: exactly one cafe anywhere (not only inside the hint) has name
+     score 100 and the same ``street_key`` as ``address_hint`` (a hint without the
+     cafe's house-number letter counts: "1039 Fulton St" is "1039A Fulton Street").
+     This is the only way a chain auto-matches; or
    - ``name_in_neighborhood``: the hint is a neighbourhood, the name is not a chain
-     (its normalised name is shared by ``CHAIN_MIN_CAFES`` or more cafes) and exactly
-     one candidate has name score at least ``AUTO_MATCH_NAME_SCORE``; that candidate's
-     ``token_sort_ratio`` must also reach it, so "Joe" never auto-matches
+     and exactly one candidate has name score at least ``AUTO_MATCH_NAME_SCORE``; that
+     candidate's ``token_sort_ratio`` must also reach it, so "Joe" never auto-matches
      "Joe & The Juice" on the subset score alone.
-   Neither applies to ``review_hint_conflict``: the areas the hint names
-   (``resolve_all``) plus the mention's ``borough`` lie in more than one borough
-   ("Koreatown" with borough Brooklyn, "Williamsburg Bridge, NoHo", "Chinatown,
-   Flushing"). Candidates are then searched in every one of those areas.
+   A chain is a fuzzy name group (space-free ``fuzz.ratio`` at least
+   ``CHAIN_NAME_SCORE``, linked transitively: "KUNG FU TEA"/"KUNGFU TEA") holding
+   ``CHAIN_MIN_CAFES`` or more cafes. ``name_in_neighborhood`` is refused, in this
+   order, with:
+   - ``review_hint_conflict``: the areas the hint names (``resolve_all``) plus the
+     mention's ``borough`` lie in more than one borough ("Koreatown" with borough
+     Brooklyn, "Williamsburg Bridge, NoHo"); candidates are then searched in every one
+     of those areas;
+   - ``review_address_conflict``: ``address_hint`` has a street key and the
+     candidate's differs;
+   - ``review_borough_mismatch``: the candidate's own borough is not the
+     neighbourhood's (a Ridgewood, Queens cafe inside the Bushwick circle);
+   - ``review_other_branch``: another cafe with a strong name match is in the same
+     borough, outside the circle (the hinted neighbourhood may be the wrong one of
+     two branches).
 3. Otherwise ``needs_review`` is true and ``cafe_id`` is the best candidate only when
    both its ``token_set_ratio`` and ``token_sort_ratio`` are at least
    ``SUGGEST_NAME_SCORE`` and it beats the next by at least ``SUGGEST_MARGIN`` points.
@@ -33,11 +45,12 @@ candidates recorded, and a mention never creates a cafe.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, process
 
 from pipeline.extract.mentions import ValidMention
 from pipeline.matching.cafe_match import ExistingCafe
@@ -60,6 +73,8 @@ SUGGEST_MARGIN = 8
 HINT_SLACK_M = 300
 MAX_CANDIDATES = 5
 CHAIN_MIN_CAFES = 3
+# Names this similar (fuzz.ratio without spaces) belong to one chain group.
+CHAIN_NAME_SCORE = 85
 
 RULE_ADDRESS = "address_match"
 RULE_NAME_IN_NEIGHBORHOOD = "name_in_neighborhood"
@@ -69,6 +84,9 @@ RULE_BOROUGH_ONLY = "review_borough_only"
 RULE_CHAIN = "review_chain"
 RULE_AMBIGUOUS = "review_ambiguous"
 RULE_HINT_CONFLICT = "review_hint_conflict"
+RULE_ADDRESS_CONFLICT = "review_address_conflict"
+RULE_BOROUGH_MISMATCH = "review_borough_mismatch"
+RULE_OTHER_BRANCH = "review_other_branch"
 
 
 @dataclass(frozen=True)
@@ -90,6 +108,39 @@ class MentionIndex:
         self.names: dict[int, str] = {c.id: normalize_name(c.name) for c in self.cafes}
         self.name_counts: Counter[str] = Counter(self.names.values())
         self.boroughs: dict[int, str | None] = {c.id: _borough_of(c) for c in self.cafes}
+        self.chain_sizes: dict[str, int] = _chain_sizes(self.name_counts)
+
+    def chain_size(self, normalized: str) -> int:
+        """Cafes in the fuzzy name group of ``normalized`` (its own count if unindexed)."""
+        return self.chain_sizes.get(normalized, self.name_counts[normalized])
+
+
+def _chain_sizes(counts: Counter[str]) -> dict[str, int]:
+    """Cafes per fuzzy name group: names whose space-free forms score at least
+    ``CHAIN_NAME_SCORE`` (``fuzz.ratio``) are linked, transitively, so "KUNG FU TEA" and
+    "KUNGFU TEA", or "MOGE TEE", "MOGE TEA" and "MOGEE TEA", are one chain.
+    """
+    names = sorted(counts)
+    compact = [n.replace(" ", "") for n in names]
+    parent = list(range(len(names)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, query in enumerate(compact):
+        for _match, _score, j in process.extract(
+            query, compact, scorer=fuzz.ratio, score_cutoff=CHAIN_NAME_SCORE, limit=None
+        ):
+            ri, rj = find(i), find(j)
+            if ri != rj:
+                parent[max(ri, rj)] = min(ri, rj)
+    sizes: Counter[int] = Counter()
+    for i, name in enumerate(names):
+        sizes[find(i)] += counts[name]
+    return {name: sizes[find(i)] for i, name in enumerate(names)}
 
 
 def _borough_of(cafe: ExistingCafe) -> str | None:
@@ -163,6 +214,23 @@ def _rank(c: _Candidate) -> tuple[float, float, int]:
     return (-c.name_score, distance, c.cafe.id)
 
 
+_HOUSE_SUFFIX = re.compile(r"^(\d+(?:-\d+)?)[a-z] ")
+
+
+def _same_address(hint_key: str, cafe_key: str | None) -> bool:
+    """Equal street keys; a hint without the cafe's house-number letter also counts
+    ("1039 Fulton St" is "1039A Fulton Street")."""
+    if cafe_key is None:
+        return False
+    return cafe_key == hint_key or _HOUSE_SUFFIX.sub(r"\1 ", cafe_key) == hint_key
+
+
+def _address_differs(hint_key: str | None, cafe: ExistingCafe) -> bool:
+    """Both the hint and the cafe have a street key, and they differ."""
+    cafe_key = street_key(cafe.address)
+    return hint_key is not None and cafe_key is not None and not _same_address(hint_key, cafe_key)
+
+
 def match_mention(
     mention: ValidMention, index: MentionIndex | GridIndex[ExistingCafe]
 ) -> MentionMatch:
@@ -183,7 +251,10 @@ def match_mention(
     search: list[Neighborhood | Borough] = areas if conflict else [area] if area else []
     name = normalize_name(mention.cafe_name)
 
+    hint_key = street_key(mention.address_hint)
     candidates: list[_Candidate] = []
+    address_hits: list[_Candidate] = []
+    branches: list[_Candidate] = []  # strong name matches anywhere, for the branch rule
     for cafe in index.cafes:
         cafe_name = index.names[cafe.id]
         score = float(fuzz.token_set_ratio(name, cafe_name))
@@ -193,23 +264,28 @@ def match_mention(
             inside, distance = _in_any(cafe, search, index)
         else:
             inside, distance = True, None
+        sort_score = float(fuzz.token_sort_ratio(name, cafe_name))
+        candidate = _Candidate(cafe, score, sort_score, distance)
+        if min(score, sort_score) >= AUTO_MATCH_NAME_SCORE:
+            branches.append(candidate)
+        # Address hits are looked for among every name match, not only inside the hint.
+        if (
+            hint_key is not None
+            and score >= EXACT_NAME_SCORE
+            and _same_address(hint_key, street_key(cafe.address))
+        ):
+            address_hits.append(candidate)
+            if not inside:
+                candidates.append(candidate)
+                continue
         if inside:
-            sort_score = float(fuzz.token_sort_ratio(name, cafe_name))
-            candidates.append(_Candidate(cafe, score, sort_score, distance))
+            candidates.append(candidate)
     candidates.sort(key=_rank)
 
     best = candidates[0] if candidates else None
-    chain = index.name_counts[name] >= CHAIN_MIN_CAFES or (
-        best is not None and index.name_counts[index.names[best.cafe.id]] >= CHAIN_MIN_CAFES
+    chain = index.chain_size(name) >= CHAIN_MIN_CAFES or (
+        best is not None and index.chain_size(index.names[best.cafe.id]) >= CHAIN_MIN_CAFES
     )
-    hint_key = street_key(mention.address_hint)
-    address_hits = [
-        c
-        for c in candidates
-        if hint_key is not None
-        and c.name_score >= EXACT_NAME_SCORE
-        and street_key(c.cafe.address) == hint_key
-    ]
     strong = [c for c in candidates if c.name_score >= AUTO_MATCH_NAME_SCORE]
 
     chosen: _Candidate | None = None
@@ -225,16 +301,29 @@ def match_mention(
         rule = RULE_BOROUGH_ONLY
     elif chain:
         rule = RULE_CHAIN
-    elif len(strong) == 1 and strong[0].sort_score >= AUTO_MATCH_NAME_SCORE:
-        rule, chosen = RULE_NAME_IN_NEIGHBORHOOD, strong[0]
-    else:
+    elif len(strong) != 1 or strong[0].sort_score < AUTO_MATCH_NAME_SCORE:
         rule = RULE_AMBIGUOUS
+    elif _address_differs(hint_key, strong[0].cafe):
+        rule = RULE_ADDRESS_CONFLICT
+    elif index.boroughs[strong[0].cafe.id] not in (None, area_borough(area)):
+        rule = RULE_BOROUGH_MISMATCH
+    elif any(
+        b.cafe.id != strong[0].cafe.id and index.boroughs[b.cafe.id] == area_borough(area)
+        for b in branches
+    ):
+        rule = RULE_OTHER_BRANCH
+    else:
+        rule, chosen = RULE_NAME_IN_NEIGHBORHOOD, strong[0]
 
     needs_review = chosen is None
     if chosen is None and best is not None:
         runner_up = candidates[1].name_score if len(candidates) > 1 else None
         clear = runner_up is None or best.name_score - runner_up >= SUGGEST_MARGIN
-        if min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE and clear:
+        if (
+            min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE
+            and clear
+            and not _address_differs(hint_key, best.cafe)
+        ):
             chosen = best
     top = chosen if chosen is not None else best
     reasons: dict[str, object] = {
