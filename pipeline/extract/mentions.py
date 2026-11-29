@@ -36,9 +36,23 @@ Rules:
   document gets one ``unknown_document_url`` error and is dropped.
 - Each attribute name must be in ``ATTRIBUTES`` and its value must match the
   attribute's kind and constraints.
-- ``evidence`` must be 3 to 300 characters (after ``normalize_for_evidence``) and
-  ``normalize_for_evidence(evidence)`` must be a substring of
-  ``normalize_for_evidence(body)``. Matching is case-sensitive: quote the body.
+- ``evidence`` must be 12 to 300 characters and at least 2 words (after
+  ``normalize_for_evidence``), else ``evidence_length``, so a bare keyword cannot
+  pass when the body negates it ("There is no wifi here").
+- ``normalize_for_evidence(evidence)`` must occur in
+  ``normalize_for_evidence(body)`` starting and ending on word boundaries ("qui"
+  does not match "quiet"), else ``evidence_not_in_body``. Matching is
+  case-sensitive: quote the body.
+- Each ``what_to_order`` item must occur, case-insensitively and on word
+  boundaries, in its own evidence, else ``value_not_in_evidence``.
+- ``opens`` is 00:00 to 23:59; ``closes`` may run to 29:59 for after-midnight
+  closes. Out of range is ``invalid_value``.
+- Attributes that passed are checked against each other; both sides of a
+  conflict are dropped with reason ``inconsistent``: ``open_late`` must agree with
+  ``closes`` (late means closes at or after 21:00), and
+  ``laptop_policy="no_laptops"`` requires ``laptop_friendly`` absent or ``"no"``.
+- A file that is not an object, a malformed document entry or a body that is not
+  a string gives an ``invalid_file`` error; ``validate`` does not raise on it.
 - An invalid attribute produces one error and is left out; the mention keeps its
   valid attributes. A mention with no valid attribute is dropped.
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
@@ -58,8 +72,10 @@ from pipeline.extract.vocab import ATTRIBUTES, VOCAB_VERSION, AttributeSpec, Kin
 
 BOROUGHS: frozenset[str] = frozenset({"Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"})
 SENTIMENTS: frozenset[str] = frozenset({"positive", "mixed", "negative", "neutral"})
-EVIDENCE_MIN_LENGTH = 3
+EVIDENCE_MIN_LENGTH = 12
 EVIDENCE_MAX_LENGTH = 300
+EVIDENCE_MIN_WORDS = 2
+OPEN_LATE_MINUTES = 21 * 60
 
 # Reason codes.
 EVIDENCE_NOT_IN_BODY = "evidence_not_in_body"
@@ -72,6 +88,8 @@ UNKNOWN_DOCUMENT_URL = "unknown_document_url"
 INVALID_MENTION = "invalid_mention"
 INVALID_FILE = "invalid_file"
 WRONG_VOCAB_VERSION = "wrong_vocab_version"
+VALUE_NOT_IN_EVIDENCE = "value_not_in_evidence"
+INCONSISTENT = "inconsistent"
 
 Sentiment = Literal["positive", "mixed", "negative", "neutral"]
 
@@ -188,6 +206,10 @@ def mention_key(cafe_name: str, location_hint: str | None) -> str:
     return f"{_fold_name(cafe_name)}|{hint}"
 
 
+def _hhmm(minutes: int) -> str:
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
 def _is_str_list(value: object) -> bool:
     return isinstance(value, list) and all(isinstance(item, str) for item in value)
 
@@ -207,9 +229,11 @@ def _value_problem(spec: AttributeSpec, value: object) -> str | None:
             if spec.bounds is not None and not spec.bounds[0] <= value <= spec.bounds[1]:
                 return f"expected {spec.bounds[0]} to {spec.bounds[1]}"
         case Kind.TIME:
+            low, high = spec.bounds if spec.bounds is not None else (0, 29 * 60 + 59)
             match_ = _TIME.match(value) if isinstance(value, str) else None
-            if match_ is None or int(match_[1]) > 29 or int(match_[2]) > 59:
-                return "expected HH:MM from 00:00 to 29:59"
+            minutes = int(match_[1]) * 60 + int(match_[2]) if match_ else -1
+            if match_ is None or int(match_[2]) > 59 or not low <= minutes <= high:
+                return f"expected HH:MM from {_hhmm(low)} to {_hhmm(high)}"
         case Kind.TEXT:
             if not isinstance(value, str) or not value.strip():
                 return "expected a non-empty string"
@@ -260,24 +284,69 @@ def _mention_problem(mention: object) -> str | None:
     return None
 
 
+def _contains_words(haystack: str, needle: str) -> bool:
+    """Whether ``needle`` occurs in ``haystack`` starting and ending on word boundaries."""
+    pattern = r"(?<!\w)" + re.escape(needle) + r"(?!\w)"
+    return re.search(pattern, haystack) is not None
+
+
 def _check_attribute(name: object, entry: object, body: str) -> tuple[str, str] | None:
     """Return ``(reason, detail)`` when the attribute fails, None when it passes."""
     if not isinstance(name, str) or name not in ATTRIBUTES:
         return UNKNOWN_ATTRIBUTE, f"not in vocabulary {VOCAB_VERSION}"
     if not isinstance(entry, Mapping) or "value" not in entry:
         return MALFORMED_ATTRIBUTE, 'expected {"value": ..., "evidence": str}'
-    problem = _value_problem(ATTRIBUTES[name], entry["value"])
+    value = entry["value"]
+    problem = _value_problem(ATTRIBUTES[name], value)
     if problem is not None:
         return INVALID_VALUE, problem
     evidence = entry.get("evidence")
     if not isinstance(evidence, str):
         return EVIDENCE_MISSING, "evidence must be a string"
     normalized = normalize_for_evidence(evidence)
-    if not EVIDENCE_MIN_LENGTH <= len(normalized) <= EVIDENCE_MAX_LENGTH:
-        return EVIDENCE_LENGTH, f"{len(normalized)} characters"
-    if normalized not in body:
-        return EVIDENCE_NOT_IN_BODY, "quote the document text"
+    if (
+        not EVIDENCE_MIN_LENGTH <= len(normalized) <= EVIDENCE_MAX_LENGTH
+        or len(normalized.split(" ")) < EVIDENCE_MIN_WORDS
+    ):
+        return EVIDENCE_LENGTH, (
+            f"{len(normalized)} characters; need {EVIDENCE_MIN_LENGTH}-{EVIDENCE_MAX_LENGTH}"
+            f" characters and at least {EVIDENCE_MIN_WORDS} words"
+        )
+    if not _contains_words(body, normalized):
+        return EVIDENCE_NOT_IN_BODY, "quote the document text, whole words, same case"
+    if ATTRIBUTES[name].kind is Kind.TEXT_LIST:
+        assert isinstance(value, list)
+        folded = normalized.casefold()
+        missing = [
+            item
+            for item in value
+            if not _contains_words(folded, normalize_for_evidence(item).casefold())
+        ]
+        if missing:
+            return VALUE_NOT_IN_EVIDENCE, f"items not quoted in evidence: {missing}"
     return None
+
+
+def _minutes(hhmm: object) -> int:
+    assert isinstance(hhmm, str)
+    hours, minutes = hhmm.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
+def _inconsistencies(kept: Mapping[str, AttributeEntry]) -> list[tuple[str, str]]:
+    """Return ``(attribute, detail)`` for every attribute that conflicts with a sibling."""
+    found: list[tuple[str, str]] = []
+    if "open_late" in kept and "closes" in kept:
+        late = _minutes(kept["closes"]["value"]) >= OPEN_LATE_MINUTES
+        if kept["open_late"]["value"] is not late:
+            detail = f"open_late={kept['open_late']['value']} but closes={kept['closes']['value']}"
+            found += [("open_late", detail), ("closes", detail)]
+    policy = kept.get("laptop_policy")
+    friendly = kept.get("laptop_friendly")
+    if policy and friendly and policy["value"] == "no_laptops" and friendly["value"] != "no":
+        detail = f"laptop_policy=no_laptops but laptop_friendly={friendly['value']}"
+        found += [("laptop_policy", detail), ("laptop_friendly", detail)]
+    return found
 
 
 def _validate_mention(
@@ -297,6 +366,9 @@ def _validate_mention(
             report.errors.append(ValidationError(url, index, str(name), *failure))
             continue
         kept[name] = {"value": entry["value"], "evidence": entry["evidence"]}
+    for name, detail in _inconsistencies(kept):
+        report.errors.append(ValidationError(url, index, name, INCONSISTENT, detail))
+        del kept[name]
     if kept:
         report.valid_mentions.append(
             ValidMention(
@@ -311,9 +383,23 @@ def _validate_mention(
         )
 
 
-def validate(file: Mapping[str, object], bodies: Mapping[str, str]) -> ValidationReport:
-    """Check a parsed ``MentionsFile`` against the vocabulary and the document bodies."""
+def _file_error(detail: str, url: str | None = None) -> ValidationError:
+    return ValidationError(url, None, None, INVALID_FILE, detail)
+
+
+def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
+    """Check a parsed ``MentionsFile`` against the vocabulary and the document bodies.
+
+    Never raises on malformed input: a non-object file, a bad document entry or a
+    non-string body becomes an ``invalid_file`` error.
+    """
     report = ValidationReport()
+    if not isinstance(file, Mapping):
+        report.errors.append(_file_error("file must be a JSON object"))
+        return report
+    if not isinstance(bodies, Mapping):
+        report.errors.append(_file_error("bodies must map document_url to text"))
+        return report
     if file.get("vocab_version") != VOCAB_VERSION:
         report.errors.append(
             ValidationError(None, None, None, WRONG_VOCAB_VERSION, f"expected {VOCAB_VERSION}")
@@ -321,9 +407,7 @@ def validate(file: Mapping[str, object], bodies: Mapping[str, str]) -> Validatio
         return report
     documents = file.get("documents")
     if not isinstance(documents, list):
-        report.errors.append(
-            ValidationError(None, None, None, INVALID_FILE, "documents must be a list")
-        )
+        report.errors.append(_file_error("documents must be a list"))
         return report
     normalized_bodies: dict[str, str] = {}
     for document in documents:
@@ -331,12 +415,9 @@ def validate(file: Mapping[str, object], bodies: Mapping[str, str]) -> Validatio
         mentions = document.get("mentions") if isinstance(document, Mapping) else None
         if not isinstance(url, str) or not isinstance(mentions, list):
             report.errors.append(
-                ValidationError(
-                    url if isinstance(url, str) else None,
-                    None,
-                    None,
-                    INVALID_FILE,
+                _file_error(
                     "document needs document_url (str) and mentions (list)",
+                    url if isinstance(url, str) else None,
                 )
             )
             continue
@@ -346,8 +427,12 @@ def validate(file: Mapping[str, object], bodies: Mapping[str, str]) -> Validatio
                     ValidationError(url, index, None, UNKNOWN_DOCUMENT_URL, "no body for url")
                 )
             continue
+        body = bodies[url]
+        if not isinstance(body, str):
+            report.errors.append(_file_error("body must be a string", url))
+            continue
         if url not in normalized_bodies:
-            normalized_bodies[url] = normalize_for_evidence(bodies[url])
+            normalized_bodies[url] = normalize_for_evidence(body)
         for index, mention in enumerate(mentions):
             _validate_mention(url, index, mention, normalized_bodies[url], report)
     return report

@@ -25,7 +25,9 @@ class Kind(StrEnum):
     INT = "int"
     """An integer within ``bounds`` (inclusive)."""
     TIME = "time"
-    """``"HH:MM"`` 24h; ``"24:00"`` to ``"29:59"`` allowed for after-midnight closes."""
+    """``"HH:MM"``; ``bounds`` gives the allowed range in minutes after midnight.
+
+    ``closes`` allows ``"24:00"`` to ``"29:59"`` for after-midnight closes."""
     TEXT = "text"
     """A non-empty string of at most ``max_length`` characters."""
     ENUM_LIST = "enum_list"
@@ -43,6 +45,7 @@ class AttributeSpec:
     description: str
     values: tuple[str, ...] = ()
     bounds: tuple[int, int] | None = None
+    """Inclusive ``(min, max)``: the value for ``int``, minutes after midnight for ``time``."""
     max_length: int | None = None
     max_items: int | None = None
 
@@ -85,9 +88,12 @@ _SPECS: tuple[AttributeSpec, ...] = (
         "When to go for a seat or a quiet spot, in a few words.",
         max_length=80,
     ),
-    AttributeSpec("opens", Kind.TIME, "Opening time, HH:MM 24h."),
+    AttributeSpec("opens", Kind.TIME, "Opening time, HH:MM 24h.", bounds=(0, 23 * 60 + 59)),
     AttributeSpec(
-        "closes", Kind.TIME, "Closing time, HH:MM 24h; 24:00-29:59 for after-midnight closes."
+        "closes",
+        Kind.TIME,
+        "Closing time, HH:MM 24h; 24:00-29:59 for after-midnight closes.",
+        bounds=(0, 29 * 60 + 59),
     ),
     AttributeSpec("open_late", Kind.BOOL, "Whether it closes at or after 21:00."),
     _enum("price", ("$", "$$", "$$$"), "Relative price level."),
