@@ -26,6 +26,9 @@ hierarchy hold ``coffee_shop``/``cafe`` is kept, see ``links_by_coffee_role``):
   ``review`` gets an unlinked row and reviews (real candidate ids, or a null
   candidate with ``review_new_twin`` for a new cafe); anything else is skipped
   (``skipped_closed`` / ``skipped_coffee_role_unmatched``);
+- only open, cafe-like records supply cafe fields (a new cafe's merged phone,
+  address, website, opening hours, and fills); a closed or coffee-role record may be
+  linked but never donates, so linking it now or in a later run gives the same cafe;
 - ``new``: a new cafe if ``qualifies_as_new_cafe``, otherwise an unlinked row and a
   pending review with a null candidate cafe. New cafes in one plan are matched
   against each other (best confidence first), so two records for one place make one
@@ -229,8 +232,20 @@ def _group_new(
     return groups, held
 
 
+def _donates(c: CafeCandidate) -> bool:
+    """True when ``c`` may supply cafe fields: open and cafe-like.
+
+    A closed or coffee-role-only record may be linked to a cafe, but never gives it a
+    phone, address, website or opening hours (neither on insert nor as a fill), so
+    whether it is linked in the same run or a later one, the cafe ends up the same.
+    """
+    return c.operating_status not in CLOSED_STATUSES and is_cafe_like(c)
+
+
 def _first_value(group: Sequence[CafeCandidate], field: str) -> str | None:
     for c in group:
+        if not _donates(c):
+            continue
         value = getattr(c, field)
         if isinstance(value, str) and value:
             return value
@@ -255,15 +270,34 @@ def _new_cafe(group: Sequence[CafeCandidate]) -> NewCafe:
     )
 
 
+def _inserted_as_pseudo(ordinal: int, group: Sequence[CafeCandidate]) -> ExistingCafe:
+    """The cafe ``_new_cafe(group)`` inserts, as an ``ExistingCafe`` with a negative id."""
+    n = _new_cafe(group)
+    return ExistingCafe(
+        id=-(ordinal + 1),
+        name=n.name,
+        address=n.address,
+        phone=n.phone,
+        website=n.website,
+        latitude=n.latitude,
+        longitude=n.longitude,
+        opening_hours=n.opening_hours,
+    )
+
+
 def _add_fill(
     fills: dict[int, dict[str, str]], cafe_id: int, cafe: ExistingCafe | None, c: CafeCandidate
 ) -> None:
-    """Fill ``website``/``opening_hours`` of ``cafe_id`` from ``c`` where null."""
+    """Fill ``website``/``opening_hours`` of ``cafe_id`` from ``c`` where null.
+
+    Only a donating candidate (``_donates``) fills; the writer also filters on null.
+    """
     fill = fills.setdefault(cafe_id, {})
+    if not _donates(c):
+        return
     if c.website and cafe is not None and cafe.website is None:
         fill.setdefault("website", c.website)
-    if c.opening_hours:
-        # ExistingCafe carries no opening_hours; the writer fills it only if null.
+    if c.opening_hours and (cafe is None or cafe.opening_hours is None):
         fill.setdefault("opening_hours", c.opening_hours)
 
 
@@ -358,7 +392,9 @@ def build_plan(
             reviews.append(Review(c.source, c.source_id, None, decision.score, reasons))
 
     groups, held = _group_new(new_pool)
-    heads = [_as_pseudo_cafe(i, g[0]) for i, g in enumerate(groups)]
+    # Each new cafe as it will be inserted (merged fields). Deferred records never
+    # donate fields (``_donates``), so appending them below leaves these unchanged.
+    heads = [_inserted_as_pseudo(i, g) for i, g in enumerate(groups)]
     combined = GridIndex([*existing, *heads])
     for c in sorted(deferred, key=_rank):
         decision = match(c, combined)

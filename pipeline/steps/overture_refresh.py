@@ -44,7 +44,7 @@ from pipeline.places.writer import apply_plan, queue_missing_reviews
 from pipeline.steps import StepContext, StepResult, step
 
 PAGE_SIZE = 1000
-CAFE_COLUMNS = "id,name,address,phone,website,latitude,longitude"
+CAFE_COLUMNS = "id,name,address,phone,website,latitude,longitude,opening_hours"
 SOURCE_COLUMNS = "source,source_id,cafe_id"
 REVIEW_COLUMNS = "source,source_id"
 SOURCE = "overture"
@@ -101,6 +101,7 @@ def _existing(rows: list[Mapping[str, Any]]) -> list[ExistingCafe]:
                 website=_opt_str(r, "website"),
                 latitude=_opt_float(r, "latitude"),
                 longitude=_opt_float(r, "longitude"),
+                opening_hours=_opt_str(r, "opening_hours"),
             )
         )
     return cafes
