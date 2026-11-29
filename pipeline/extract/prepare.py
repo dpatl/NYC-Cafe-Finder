@@ -4,7 +4,7 @@ Usage::
 
     python -m pipeline.extract.prepare --mentions <mentions.json> \\
         --documents <documents.json> --cafes <cafes.json> --out <dir> \\
-        [--rows-per-statement N]
+        [--rows-per-statement N] [--extractor-version agent-<model>-v<N>]
 
 ``--mentions`` is a ``MentionsFile`` (see ``pipeline.extract.mentions``). It is
 validated against the document bodies, each valid mention is matched to ``cafes``
@@ -15,6 +15,13 @@ Supabase MCP ``execute_sql``, files in order.
 ``--rows-per-statement`` caps the rows in each insert (default
 ``ROWS_PER_STATEMENT``, 200); agent runs through ``execute_sql`` need small
 statements (the pilot used 8).
+
+``--extractor-version`` sets the ``extractor_version`` stored on every row
+(default: the file's own ``extractor_version``). The file keeps its
+``agent-<model>-v1`` format; a re-extraction generation names itself here, such as
+``agent-claude-opus-5-5-v2`` (task 59), so its rows, including rows the upsert
+updates in place, can be told apart from earlier ones. The value must match
+``agent-<model>-v<N>`` (``STORED_EXTRACTOR_VERSION``), else exit 2.
 
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each;
 earlier numbered ``.sql`` files there are removed first), ``stats.json`` and
@@ -68,7 +75,9 @@ Keep inputs and output in a scratch directory outside the repo.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
+import re
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -95,6 +104,7 @@ EXIT_OK = 0
 EXIT_REJECTED = 1
 EXIT_USAGE = 2
 MAX_INVALID_SHARE = 0.20
+STORED_EXTRACTOR_VERSION = re.compile(r"agent-[A-Za-z0-9][A-Za-z0-9._-]*-v[1-9][0-9]*")
 FILE_REJECTION_REASONS: frozenset[str] = frozenset(
     {INVALID_FILE, WRONG_VOCAB_VERSION, DUPLICATE_DOCUMENT_URL}
 )
@@ -120,7 +130,20 @@ def _parser() -> argparse.ArgumentParser:
         metavar="N",
         help=f"at most N cafe_mentions rows per insert statement (default {ROWS_PER_STATEMENT})",
     )
+    parser.add_argument(
+        "--extractor-version",
+        type=_stored_extractor_version,
+        default=None,
+        metavar="VERSION",
+        help="extractor_version stored on every row, agent-<model>-v<N> (default: the file's)",
+    )
     return parser
+
+
+def _stored_extractor_version(text: str) -> str:
+    if not STORED_EXTRACTOR_VERSION.fullmatch(text):
+        raise argparse.ArgumentTypeError(f"must look like agent-<model>-v<N>: {text!r}")
+    return text
 
 
 def _positive_int(text: str) -> int:
@@ -316,6 +339,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _fail(EXIT_USAGE, str(exc))
 
     report = validate(file, bodies)
+    if args.extractor_version is not None and report.extractor_version is not None:
+        report = dataclasses.replace(report, extractor_version=args.extractor_version)
     rows = build_mention_rows(report, documents, cafes)
     unprocessed = set(_unprocessed(file, report))
     processed = [
