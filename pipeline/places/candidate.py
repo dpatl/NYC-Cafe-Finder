@@ -1,0 +1,67 @@
+"""The ``CafeCandidate`` value object and phone/website normalisers."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+_NON_DIGIT = re.compile(r"\D")
+_EXTENSION = re.compile(r"x|ext", re.IGNORECASE)
+_SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class CafeCandidate:
+    """One place from an external source, normalised for matching against ``cafes``.
+
+    ``source`` is ``"overture"`` or ``"osm"``; ``raw`` is the original record. ``raw`` is
+    left out of equality and hashing, so candidates are hashable.
+    """
+
+    source: str
+    source_id: str
+    name: str
+    address: str | None
+    zipcode: str | None
+    borough: str | None
+    phone: str | None
+    website: str | None
+    latitude: float
+    longitude: float
+    primary_category: str | None
+    alternate_categories: tuple[str, ...]
+    confidence: float | None
+    operating_status: str | None
+    brand: str | None
+    opening_hours: str | None
+    raw: Mapping[str, object] = field(hash=False, compare=False)
+
+
+def normalize_phone(s: str | None) -> str | None:
+    """Return the 10 US digits of ``s`` (a leading country code 1 is dropped), else None.
+
+    An extension (from the first ``x`` or ``ext``) is cut off before digits are counted.
+    """
+    if s is None:
+        return None
+    digits = _NON_DIGIT.sub("", _EXTENSION.split(s, maxsplit=1)[0])
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    return digits if len(digits) == 10 else None
+
+
+def normalize_website(s: str | None) -> str | None:
+    """Return ``s`` without scheme, ``www.`` or trailing slash, host lowercased; None if blank.
+
+    The path is kept: ``https://WWW.Example.COM/menu/`` becomes ``example.com/menu``.
+    """
+    if s is None:
+        return None
+    text = _SCHEME.sub("", s.strip())
+    host, sep, path = text.partition("/")
+    host = host.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    result = (host + sep + path).rstrip("/")
+    return result or None

@@ -1,0 +1,102 @@
+{
+  "_note": "Hand-built records in the shape of Alexandria overturemaps-org/places/places_in_bbox (invented values, not fetched data).",
+  "places": [
+    {
+      "addresses": [
+        {
+          "country": "US",
+          "freeform": "81 E 7th St",
+          "locality": "New York",
+          "postcode": "10003",
+          "region": "US-NY"
+        }
+      ],
+      "basic_category": "coffee_shop",
+      "brand": null,
+      "category": "coffee_shop",
+      "category_hierarchy": ["food_and_drink", "beverage_shop", "coffee_shop"],
+      "confidence": 0.93,
+      "emails": [],
+      "id": "08f2a",
+      "latitude": 40.7265,
+      "longitude": -73.9866,
+      "name": "Abraco",
+      "operating_status": "open",
+      "phones": ["+1 (212) 388-9731", "+1 212 555 0100"],
+      "socials": [],
+      "sources": [
+        {
+          "dataset": "Foursquare",
+          "license": "Apache-2.0",
+          "property": null,
+          "record_id": "4a1b2c3d4e5f60718293a4b5",
+          "update_time": "2026-10-01T00:00:00.000"
+        }
+      ],
+      "version": 3,
+      "websites": ["https://www.abraconyc.com/", "https://example.org/abraco"]
+    },
+    {
+      "addresses": [
+        {
+          "country": "US",
+          "freeform": "1 Bedford Ave",
+          "locality": "Brooklyn",
+          "postcode": "11211",
+          "region": "US-NY"
+        }
+      ],
+      "basic_category": "bakery",
+      "brand": {"names": {"primary": "Example Bakeshop"}, "wikidata": null},
+      "category": "bakery",
+      "category_hierarchy": ["food_and_drink", "bakery"],
+      "confidence": 0.81,
+      "emails": [],
+      "id": "08f2b",
+      "latitude": 40.7128,
+      "longitude": -73.9573,
+      "name": "Bedford Bakeshop",
+      "operating_status": null,
+      "phones": [],
+      "socials": [],
+      "sources": [
+        {
+          "dataset": "Overture",
+          "license": "CDLA-Permissive-2.0",
+          "property": "/properties/confidence",
+          "record_id": null,
+          "update_time": "2026-11-11T15:48:27Z"
+        }
+      ],
+      "version": 1,
+      "websites": []
+    },
+    {
+      "addresses": [
+        {
+          "country": "US",
+          "freeform": "100 Washington St",
+          "locality": "Hoboken",
+          "postcode": "07030",
+          "region": "US-NJ"
+        }
+      ],
+      "basic_category": "coffee_shop",
+      "brand": null,
+      "category": "coffee_shop",
+      "category_hierarchy": ["food_and_drink", "beverage_shop", "coffee_shop"],
+      "confidence": 0.88,
+      "emails": [],
+      "id": "08f2c",
+      "latitude": 40.744,
+      "longitude": -74.032,
+      "name": "Hudson Riverside Coffee",
+      "operating_status": "open",
+      "phones": ["+12015550123"],
+      "socials": [],
+      "sources": [],
+      "version": 2,
+      "websites": ["http://hudsonriverside.example"]
+    }
+  ]
+}

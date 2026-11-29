@@ -1,0 +1,92 @@
+"""NYC bounding box, query tiles and ZIP-based borough lookup.
+
+The borough comes from the ZIP code; coordinates are only a guard (a point
+outside ``NYC_BBOX`` is never in NYC). There are no borough polygons here, so a
+place without a ZIP gets no borough.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class BBox:
+    """A latitude/longitude box, edges inclusive. ``name`` labels a tile."""
+
+    min_lat: float
+    max_lat: float
+    min_lon: float
+    max_lon: float
+    name: str = ""
+
+    def contains(self, lat: float, lon: float) -> bool:
+        """True when the point lies inside the box or on its edge."""
+        return self.min_lat <= lat <= self.max_lat and self.min_lon <= lon <= self.max_lon
+
+
+NYC_BBOX = BBox(min_lat=40.49, max_lat=40.92, min_lon=-74.27, max_lon=-73.68, name="nyc")
+
+# Tile edges. Each tile is under 15 km a side (the Alexandria box limit is 100 km)
+# so a dense tile pages through a few hundred cafes. Edges are shared exactly, so
+# tiles meet only on their borders.
+_LAT_EDGES = (40.49, 40.60, 40.71, 40.82, 40.92)
+_LON_EDGES = (-74.27, -74.12, -73.97, -73.82, -73.68)
+
+NYC_TILES: tuple[BBox, ...] = tuple(
+    BBox(
+        min_lat=_LAT_EDGES[i],
+        max_lat=_LAT_EDGES[i + 1],
+        min_lon=_LON_EDGES[j],
+        max_lon=_LON_EDGES[j + 1],
+        name=f"nyc-r{i + 1}c{j + 1}",
+    )
+    for i in range(len(_LAT_EDGES) - 1)
+    for j in range(len(_LON_EDGES) - 1)
+)
+
+# ZIP to borough. Source: USPS three-digit ZIP prefixes for the New York City
+# sectional centers (100-102 New York/Manhattan, 103 Staten Island, 104 Bronx,
+# 112 Brooklyn, 111/113/114/116 Queens), checked against the NYC Department of
+# Health "ZIP Code Tabulation Areas by borough" list on NYC Open Data. Prefix 110
+# is shared with Nassau County (11001 Floral Park, 11003 Elmont, 11010 Franklin
+# Square, ...), so only its Queens ZIPs are listed one by one. ZIPs that straddle
+# the Queens/Nassau line (11001, 11040) are left out: most of their area is in
+# Nassau. Marble Hill (10463, a Bronx ZIP) counts as Bronx.
+_PREFIX_BOROUGH = {
+    "100": "Manhattan",
+    "101": "Manhattan",
+    "102": "Manhattan",
+    "103": "Staten Island",
+    "104": "Bronx",
+    "112": "Brooklyn",
+    "111": "Queens",
+    "113": "Queens",
+    "114": "Queens",
+    "116": "Queens",
+}
+_ZIP_BOROUGH = {
+    "11004": "Queens",  # Glen Oaks
+    "11005": "Queens",  # Floral Park (Queens side)
+}
+
+
+def _zip5(zipcode: str | None) -> str | None:
+    """The first five characters of ``zipcode`` if they are digits (``10003-1234`` -> ``10003``)."""
+    if zipcode is None:
+        return None
+    z = zipcode.strip()[:5]
+    return z if len(z) == 5 and z.isdigit() else None
+
+
+def borough_for(zipcode: str | None, lat: float, lon: float) -> str | None:
+    """Borough name for a place, or None when it is not (provably) in NYC.
+
+    Spelling matches ``cafes.borough``: Manhattan, Brooklyn, Queens, Bronx, Staten Island.
+    """
+    if not NYC_BBOX.contains(lat, lon):
+        return None
+    z = _zip5(zipcode)
+    if z is None:
+        return None
+    return _ZIP_BOROUGH.get(z) or _PREFIX_BOROUGH.get(z[:3])
