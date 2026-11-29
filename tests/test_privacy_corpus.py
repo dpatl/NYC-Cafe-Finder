@@ -367,7 +367,173 @@ def _reddit_encoded_compose() -> DocumentRow:
     return from_reddit(post, [])
 
 
+# --- Task 45: username variants, more social mention forms, bare to= params ---------
+
+
+def _reddit_username_variants() -> DocumentRow:
+    post = {
+        "id": "p6",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi and power outlets?",
+        "selftext": "Max Power here: need matcha, coffee, wifi and outlets for laptop work.",
+        "author": "MaxPower",
+        "score": 4,
+        "created_utc": 1764000000,
+    }
+    top = _comment(
+        "latte-larry",
+        "MAX POWER, try Devocion: power outlets by the window, fast wifi",
+        "k1",
+        9,
+        "t3_p6",
+    )
+    other = _comment(
+        "MaxPower",
+        "LatteLarry is right, Latte Larry and lattelarry know their outlets; matcha too",
+        "k2",
+        5,
+        "t1_k1",
+    )
+    return from_reddit(post, [top, other])
+
+
+def _tiktok_username_variants() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000005",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": "laptop coffee wifi outlets matcha with Max Power and LatteLarry",
+        "text_extra": [{"user_unique_id": "MaxPower"}, {"user_unique_id": "latte.larry"}],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, "shoutout to max power and latte larry, power outlets here", {})
+
+
+def _instagram_username_variants() -> DocumentRow:
+    item = {
+        "code": "DInvented03",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": "matcha, coffee, wifi, outlets, laptop with LatteLarry and Brew Betty"},
+        "usertags": {
+            "in": [
+                {"user": {"username": "latte_larry", "full_name": ""}},
+                {"user": {"username": "BrewBetty", "full_name": ""}},
+            ]
+        },
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9})
+
+
+_SPACED_TAG_CAPTION = (
+    "laptop coffee wifi outlets matcha with @ brewbuddy, @/flatwhitefiona and "
+    "@Sam Rivera. seats @ the window"
+)
+
+
+def _tiktok_spaced_and_slashed_mentions() -> DocumentRow:
+    start = _SPACED_TAG_CAPTION.index("@Sam Rivera")
+    item = {
+        "aweme_id": "7700000000000000006",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": _SPACED_TAG_CAPTION,
+        # TikTok text_extra mention entries: type 0, with the caption offsets of the
+        # rendered mention, which can be a multi-word display name.
+        "text_extra": [
+            {"type": 0, "user_unique_id": "brewbuddy"},
+            {"type": 0, "user_unique_id": "flatwhitefiona"},
+            {
+                "type": 0,
+                "user_unique_id": "samriv_nyc",
+                "start": start,
+                "end": start + len("@Sam Rivera"),
+            },
+        ],
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
+def _tiktok_untagged_spaced_mentions() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000007",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": "laptop coffee wifi outlets matcha w/ @ oatmilkollie and @/cortadocam, "
+        "seats @ the window",
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
+def _instagram_spaced_and_slashed_mentions() -> DocumentRow:
+    item = {
+        "code": "DInvented04",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "clips",
+        "media_type": 2,
+        "caption": {
+            "text": "matcha, coffee, wifi, outlets, laptop w/ @ beanbaron and @/pouroverpenny"
+        },
+        "usertags": {"in": [{"user": {"username": "beanbaron", "full_name": "Bean Baron"}}]},
+        "taken_at": 1764000000,
+    }
+    return from_instagram(item, {"nycbrew": 9})
+
+
+def _reddit_bare_encoded_to() -> DocumentRow:
+    post = {
+        "id": "p7",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "pm link: to=%2Fu%2Fbaretobob or (to=%2fU%2fBareToAmy), thanks",
+        "author": "asker_four",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [])
+
+
 CASES = [
+    Case(
+        "task45 reddit camelcase and joined username variants",
+        _reddit_username_variants,
+        ("Max Power", "MAX POWER", "MaxPower", "LatteLarry", "Latte Larry", "lattelarry"),
+        (*EVIDENCE, "power outlets by the window"),
+    ),
+    Case(
+        "task45 tiktok camelcase and joined username variants",
+        _tiktok_username_variants,
+        ("Max Power", "max power", "LatteLarry", "latte larry", "latte.larry"),
+        (*EVIDENCE, "power outlets here"),
+    ),
+    Case(
+        "task45 instagram camelcase and joined username variants",
+        _instagram_username_variants,
+        ("LatteLarry", "latte_larry", "Brew Betty", "BrewBetty"),
+    ),
+    Case(
+        "task45 tiktok spaced, slashed and multi-word tagged mentions",
+        _tiktok_spaced_and_slashed_mentions,
+        ("brewbuddy", "flatwhitefiona", "Sam Rivera", "Rivera", "samriv"),
+        (*EVIDENCE, "the window"),
+    ),
+    Case(
+        "task45 tiktok untagged spaced and slashed mentions",
+        _tiktok_untagged_spaced_mentions,
+        ("oatmilkollie", "cortadocam"),
+        (*EVIDENCE, "the window"),
+    ),
+    Case(
+        "task45 instagram spaced and slashed mentions",
+        _instagram_spaced_and_slashed_mentions,
+        ("beanbaron", "Bean Baron", "pouroverpenny"),
+    ),
+    Case(
+        "task45 reddit bare url-encoded to= params",
+        _reddit_bare_encoded_to,
+        ("baretobob", "BareToAmy"),
+    ),
     Case(
         "instagram decorated and tagged names",
         _instagram_decorated_names,
