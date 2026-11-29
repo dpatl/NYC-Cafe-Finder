@@ -14,6 +14,8 @@
    ``cafes: UnexpectedInsertResponse`` and not linked. Then ``cafe_sources`` upserts
    with ``ignore_duplicates`` link every source key of each new cafe to the returned
    id, so a key that already exists is never moved (the SQL path's ``do nothing``).
+   A key in ``plan.relink`` (its row exists unlinked, with no review) is then linked
+   by one ``cafe_sources`` update filtered on ``cafe_id`` being null.
 3. Fills of ``website``/``opening_hours`` on existing cafes, one update per column
    filtered on the column being null, so a non-null value is never overwritten.
    ``phone`` is never written to an existing cafe (it belongs to DOHMH).
@@ -207,6 +209,29 @@ def _insert_new_cafes(
     return created, links
 
 
+def _relink(
+    client: Any, writer: _Writer, plan: LoadPlan, links: Sequence[Mapping[str, Any]], now: str
+) -> int:
+    """Link existing unlinked rows of ``plan.relink`` keys to their new cafe."""
+    wanted = set(plan.relink)
+    linked = 0
+    for row in links:
+        source, source_id = _key(row)
+        if (source, source_id) not in wanted:
+            continue
+        result = writer.run(
+            "cafe_sources",
+            client.table("cafe_sources")
+            .update({"cafe_id": row["cafe_id"], "updated_at": now})
+            .eq("source", source)
+            .eq("source_id", source_id)
+            .is_("cafe_id", "null"),
+        )
+        if result is not None:
+            linked += 1
+    return linked
+
+
 def _fill_cafes(client: Any, writer: _Writer, plan: LoadPlan, now: str) -> int:
     filled = 0
     for update in plan.cafe_updates:
@@ -261,6 +286,7 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
     )
     created, links = _insert_new_cafes(client, writer, plan.new_cafes, now)
     link_rows, _ = _upsert_sources(client, writer, links, ignore_duplicates=True)
+    _relink(client, writer, plan, links, now)
     fills = _fill_cafes(client, writer, plan, now)
     sendable = [r for r in plan.reviews if (r.source, r.source_id) not in failed_keys]
     reviews = _insert_reviews(client, writer, sendable)
