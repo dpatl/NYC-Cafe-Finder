@@ -532,7 +532,7 @@ def _reddit_account_named_without_at() -> DocumentRow:
     top = _comment(
         "helper_five",
         "Studynookfinder\n\n is a great account that finds cute study spots; "
-        "Quietcornerqueen's account too, and latteloopnyc on tiktok has wifi tips. "
+        "Quietcornerqueen's account too, and follow latteloopnyc on tiktok for wifi tips. "
         "I saw it on tiktok.",
         "k1",
         3,
@@ -663,7 +663,130 @@ def _reddit_possessive_account() -> DocumentRow:
     return from_reddit(post, [])
 
 
+# Tagged people with decorated, lowercase, accented, all-caps or one-word display names:
+# every shape is scrubbed outside the @ tag too (round-2 review).
+_PERSON_SHAPES = [
+    ("maya chen", "maya_c", "maya chen loved the cortado", ("maya chen",)),
+    ("Maya", "mayac", "Maya loved the cortado", ("Maya",)),
+    ("Maya \u2728", "mayac2", "Maya loved the cortado", ("Maya",)),
+    ("Priya | NYC Food", "priyaeats", "Priya loved it", ("Priya",)),
+    ("Priya Shah \U0001f375 NYC eats", "priyashah", "Priya Shah loved it", ("Priya", "Shah")),
+    ("Priya Shah | Coffee", "pshah", "Priya and Shah loved it", ("Priya", "Shah")),
+    ("DeShawn Lewis", "dlewis", "DeShawn loved it, Lewis too", ("DeShawn", "Lewis")),
+    ("Sean O'Brien", "seanob", "Sean loved it, O'Brien approved", ("Sean", "O'Brien")),
+    ("JEAN LUC PICARD", "jlp", "Jean-Luc ordered it. JEAN LUC PICARD", ("Jean", "Luc", "PICARD")),
+    (
+        "Ana Mar\u00eda L\u00f3pez Garc\u00eda",
+        "anamlg",
+        "Ana and L\u00f3pez loved it",
+        ("Ana", "L\u00f3pez"),
+    ),
+]
+
+
+def _person_shape_post(full_name: str, username: str, text: str) -> Callable[[], DocumentRow]:
+    def build() -> DocumentRow:
+        item = {
+            "code": "DInventedP" + str(len(full_name)),
+            "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+            "product_type": "feed",
+            "media_type": 1,
+            "caption": {"text": f"matcha, coffee, wifi, outlets, laptop with @{username}. {text}"},
+            "usertags": {"in": [{"user": {"username": username, "full_name": full_name}}]},
+            "taken_at": 1764000000,
+        }
+        return from_instagram(item, {"nycbrew": 9}, transcript=text)
+
+    return build
+
+
+# Phrases with "on tiktok/instagram/ig" that are not account names.
+_ON_PLATFORM_PROSE = (
+    "they post hours on ig",
+    "croissants on tiktok",
+    "their menu on instagram",
+    "the line on tiktok",
+    "wait on tiktok",
+    "pics on ig",
+    "photos on ig",
+    "reservations on ig",
+    "deals on ig",
+    "updates on ig",
+    "so hyped on tiktok",
+    "overhyped on tiktok",
+    "huge on tiktok",
+    "everywhere on tiktok",
+    "reviewed on tiktok",
+    "recommended on tiktok",
+    "mentioned on tiktok",
+    "known on tiktok",
+    "announced on tiktok",
+    "closed on tiktok",
+    "all over on tiktok",
+    "the hype on tiktok",
+)
+_AT_PROSE = ("10% off @ checkout", "free wifi @ every table", "open til 7 @ weekends")
+
+
+def _reddit_on_platform_prose() -> DocumentRow:
+    post = {
+        "id": "p10",
+        "subreddit": "AskNYC",
+        "title": "Laptop cafes with wifi, outlets, matcha and coffee?",
+        "selftext": "; ".join((*_ON_PLATFORM_PROSE, *_AT_PROSE))
+        + "; follow latteloopnyc on tiktok",
+        "author": "asker_seven",
+        "score": 2,
+        "created_utc": 1764000000,
+    }
+    return from_reddit(post, [])
+
+
+def _tiktok_on_platform_prose() -> DocumentRow:
+    item = {
+        "aweme_id": "7700000000000000012",
+        "author": {"unique_id": "wheretoworknyc", "nickname": "Where To Work"},
+        "desc": "laptop coffee wifi outlets matcha: "
+        + "; ".join((*_ON_PLATFORM_PROSE, *_AT_PROSE)),
+        "create_time": 1764000000,
+    }
+    return from_tiktok(item, None, {})
+
+
+def _blog_on_platform_prose() -> DocumentRow:
+    markdown = "# Laptop cafes\n\nwifi, outlets, matcha, coffee, laptop. " + "; ".join(
+        _ON_PLATFORM_PROSE
+    )
+    return from_blog("https://blog.example/prose", markdown, None, None)
+
+
 CASES = [
+    *(
+        Case(
+            f"task45 tagged person shape {name!r}",
+            _person_shape_post(name, user, text),
+            (user, *secrets),
+        )
+        for name, user, text, secrets in _PERSON_SHAPES
+    ),
+    Case(
+        "task45 reddit on-platform prose survives",
+        _reddit_on_platform_prose,
+        ("latteloopnyc",),
+        (*EVIDENCE, *_ON_PLATFORM_PROSE, *_AT_PROSE),
+    ),
+    Case(
+        "task45 tiktok on-platform prose survives",
+        _tiktok_on_platform_prose,
+        (),
+        (*EVIDENCE, *_ON_PLATFORM_PROSE, *_AT_PROSE),
+    ),
+    Case(
+        "task45 blog on-platform prose survives",
+        _blog_on_platform_prose,
+        (),
+        (*EVIDENCE, *_ON_PLATFORM_PROSE),
+    ),
     Case(
         "task45 tiktok tagged venue keeps pin line and transcript",
         _tiktok_tagged_venue,
@@ -692,7 +815,7 @@ CASES = [
         "task45 reddit account named without @",
         _reddit_account_named_without_at,
         ("Studynookfinder", "Quietcornerqueen", "latteloopnyc"),
-        (*EVIDENCE, "Devocion is a great spot", "saw it on tiktok", "wifi tips"),
+        (*EVIDENCE, "Devocion is a great spot", "saw it on tiktok", "follow @[user] on tiktok"),
     ),
     Case(
         "task45 blog account named without @",

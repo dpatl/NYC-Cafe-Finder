@@ -125,9 +125,21 @@ def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
         ("Salt Bread NYC", False),
         ("Frame Cafe", False),
         ("Crumbly Crust Co", False),
-        ("SEE JOY 喜聚", False),
-        ("Jess", False),
-        ("Ana Maria Lopez Diaz", False),
+        # Round 2: a name is a person unless there is venue evidence.
+        ("SEE JOY 喜聚", True),  # a venue only by its 📍 line, see the pinned test
+        ("Jess", True),
+        ("maya chen", True),
+        ("Maya ✨", True),
+        ("Priya | NYC Food", True),
+        ("Priya Shah | Coffee", True),
+        ("DeShawn Lewis", True),
+        ("Sean O'Brien", True),
+        ("JEAN LUC PICARD", True),
+        ("Ana Maria Lopez Diaz", True),
+        ("Coffee Lover", False),
+        ("Matcha", False),
+        ("Ralph's Coffee", False),
+        ("Felix Roasting Co.", False),
         ("Stone Street Coffee", False),
     ],
 )
@@ -185,11 +197,55 @@ def test_task45_review_spaced_mention_without_keep_names_unchanged_behaviour() -
 
 def test_task45_review_account_names_keep_known_cafes() -> None:
     assert privacy.scrub_account_names("devocion on ig", keep_names=CAFES) == "devocion on ig"
-    text = "bluestone lane on tiktok and latteluke on tiktok"
+    text = "follow bluestone lane on tiktok and follow latteluke on tiktok"
     assert privacy.scrub_account_names(text, keep_names=CAFES) == (
-        "bluestone lane on tiktok and @[user] on tiktok"
+        "follow bluestone lane on tiktok and follow @[user] on tiktok"
     )
-    assert privacy.scrub_account_names("devocion on ig") == "@[user] on ig"
+    assert privacy.scrub_account_names("follow devocion on ig") == "follow @[user] on ig"
+    assert privacy.scrub_account_names("follow devocion on ig", keep_names=CAFES) == (
+        "follow devocion on ig"
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("follow latteloopnyc on tiktok", "follow @[user] on tiktok"),
+        ("check out latteloopnyc on ig", "check out @[user] on ig"),
+        ("latteloopnyc is on tiktok", "@[user] is on tiktok"),
+        ("latte_loop on tiktok", "@[user] on tiktok"),
+        ("latte.loop on instagram", "@[user] on instagram"),
+        ("LatteLoop on ig", "@[user] on ig"),
+        ("latteloopnyc on tiktok", "latteloopnyc on tiktok"),
+        ("follow the line on tiktok", "follow the line on tiktok"),
+        ("they post hours on ig", "they post hours on ig"),
+        ("croissants on tiktok", "croissants on tiktok"),
+    ],
+)
+def test_task45_review_weak_on_platform_needs_cue_or_handle_shape(text: str, expected: str) -> None:
+    assert privacy.scrub_account_names(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("name", "lead"),
+    [
+        ("Priya Shah | Coffee", "Priya Shah"),
+        ("Maya ✨", "Maya"),
+        ("Priya Shah 🍵 NYC eats", "Priya Shah"),
+        ("Sean O'Brien", "Sean O'Brien"),
+        ("Mary-Kate Olsen", "Mary Kate Olsen"),
+        ("Dana Kim - Food", "Dana Kim"),
+        ("Sarah Lee · Local Guide", "Sarah Lee"),
+    ],
+)
+def test_task45_review_leading_name(name: str, lead: str) -> None:
+    assert privacy.leading_name(name) == lead
+
+
+@pytest.mark.parametrize("text", ["10% off @ checkout", "free wifi @ every table",
+                                  "open til 7 @ weekends", "open @ weekdays"])  # fmt: skip
+def test_task45_review_at_prose_words_survive(text: str) -> None:
+    assert privacy.scrub_handles(text) == text
 
 
 def test_task45_review_username_scrubber_keeps_known_cafe() -> None:

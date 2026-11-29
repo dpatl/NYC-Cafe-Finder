@@ -27,8 +27,10 @@ Policy (task 32, final privacy round):
 - Bare url-encoded ``to=%2Fu%2F<name>`` params become ``to=u/[user]``.
 - An account named without its ``@`` ("Paipaiwellness is a great account", "x's
   account", "x account on tiktok") becomes ``@[user]`` (``scrub_account_names``);
-  before a bare "on tiktok/instagram/ig" only a lowercase or handle-like token counts,
-  so "Devocion is a great spot" and "Devocion on Instagram" survive.
+  before a bare "on tiktok/instagram/ig" only a handle-shaped token counts (a digit,
+  ``_``, ``.`` or an internal capital), or a lowercase one after a cue ("follow x on
+  tiktok", "check out x on ig", "x is on tiktok"), so "Devocion is a great spot",
+  "croissants on tiktok" and "they post hours on ig" survive.
 - Known cafe names (``keep_names``, e.g. from a ``cafes`` export) are never taken for
   usernames: "meet @ devocion", "@ bluestone lane", "devocion on ig" and a bare
   "Devocion" when a tag's handle is ``devocion`` all survive.
@@ -102,7 +104,8 @@ _AT_WORDS = frozenset(
         "a", "an", "my", "our", "your", "his", "her", "their", "this", "that", "these",
         "those", "home", "noon", "midnight", "lunch", "brunch", "dinner", "breakfast",
         "school", "uni", "college", "office", "all", "least", "most", "once", "first",
-        "last", "around", "about", "times", "corner", "counter",
+        "last", "around", "about", "times", "corner", "counter", "every", "checkout",
+        "weekends", "weekdays",
     }
 )  # fmt: skip
 _PLATFORM = r"(?:tik[ \t]?tok|insta(?:gram)?|ig)"
@@ -120,6 +123,18 @@ _ACCOUNT_STRONG = re.compile(
     re.IGNORECASE,
 )
 _ACCOUNT_ON = re.compile(_ACCOUNT_TOKEN + rf"(?=[ \t]+on[ \t]+{_PLATFORM}\b)", re.IGNORECASE)
+# "follow x on tiktok", "check out x on ig", "x is on instagram": a cue that the
+# lowercase word before the platform names an account.
+_ACCOUNT_CUED = re.compile(
+    r"(?<!\w)((?:follow(?:ing|ed|s)?|check(?:ing)?[ \t]+out|checkout|look[ \t]+up|"
+    r"search(?:[ \t]+for)?|find)[ \t]+)"
+    + _ACCOUNT_TOKEN
+    + rf"(?=[ \t]+on[ \t]+{_PLATFORM}\b)"
+    + "|"
+    + _ACCOUNT_TOKEN.replace("([", "(?P<is>[", 1)
+    + rf"(?=[ \t]+is[ \t]+on[ \t]+{_PLATFORM}\b)",
+    re.IGNORECASE,
+)
 # Prose words that come before "on tiktok" without naming an account.
 _PROSE_BEFORE_ON = frozenset(
     {
@@ -318,8 +333,9 @@ def _not_prose(word: str) -> bool:
 
 def scrub_account_names(text: str, keep: Iterable[str] = (), keep_names: Iterable[str] = ()) -> str:
     """Social accounts named without ``@`` replaced with ``@[user]``: the single word
-    before "is a great account", "'s account" or "account on tiktok", and a lowercase or
-    handle-like word before "on tiktok/instagram/ig". Handles in ``keep`` and known cafe
+    before "is a great account", "'s account" or "account on tiktok"; a handle-shaped word
+    before "on tiktok/instagram/ig"; and a lowercase word there after a cue ("follow x",
+    "check out x", "x is on"). Handles in ``keep`` and known cafe
     names (``keep_names``) survive."""
     kept = {k.lower().lstrip("@") for k in keep if k}
     names = frozenset(keep_names)
@@ -331,15 +347,32 @@ def scrub_account_names(text: str, keep: Iterable[str] = (), keep_names: Iterabl
     def strong(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
         return HANDLE if allowed(m, spans) else m.group(0)
 
+    def ok(word: str, span: tuple[int, int], spans: Sequence[tuple[int, int]]) -> bool:
+        return word.lower() not in kept and _not_prose(word) and not _inside(span, spans)
+
+    def cued(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
+        group: int | str = 2 if m.group(2) is not None else "is"
+        word, span = m.group(group), m.span(group)
+        lowercase_or_handle = word.islower() or _handle_shaped(word)
+        if not (lowercase_or_handle and ok(word, span, spans)):
+            return m.group(0)
+        return (m.group(1) or "") + HANDLE
+
     def weak(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
         word = m.group(1)
-        handle_like = word.islower() or looks_like_handle(word)
-        return HANDLE if handle_like and allowed(m, spans) else word
+        return HANDLE if _handle_shaped(word) and ok(word, m.span(1), spans) else word
 
     spans = _keep_spans(text, names)
     text = _ACCOUNT_STRONG.sub(lambda m: strong(m, spans), text)
     spans = _keep_spans(text, names)
+    text = _ACCOUNT_CUED.sub(lambda m: cued(m, spans), text)
+    spans = _keep_spans(text, names)
     return _ACCOUNT_ON.sub(lambda m: weak(m, spans), text)
+
+
+def _handle_shaped(word: str) -> bool:
+    """A digit, ``_``, an inner ``.`` or an internal capital: not an ordinary word."""
+    return looks_like_handle(word) or "." in word
 
 
 def username_variants(name: str) -> set[str]:
@@ -514,9 +547,10 @@ class SocialScrubber:
 
     Creators tag the venue's own account, so a tagged name (``tagged_names`` or a
     ``tag_display_names`` entry) is scrubbed by its parts and elsewhere in the text
-    only when it looks like a person (``looks_like_person``:
-    2-3 Title-case alphabetic words, no stopword or venue word, none on a 📍 line of
-    ``context``, not a known cafe name). Every tagged name, and the
+    only when it looks like a person (``looks_like_person``: no venue word or trailing
+    "Co", no word on a 📍 line of ``context``, not a known cafe name, not only
+    stopwords; judged by its leading name words, so "Priya Shah | Coffee" scrubs "Priya
+    Shah"). Every tagged name, and the
     ``tag_display_names`` that TikTok ``text_extra`` offsets point at, is still dropped
     whole after ``@`` ("@Salt Bread NYC" -> "@[user]") while "📍 Salt Bread Ko"
     survives. Known cafe names (``keep_names``) are never taken for usernames.
@@ -543,7 +577,9 @@ class SocialScrubber:
         pinned = pinned_words(context)
         forms = keep_name_forms(self._keep)
         shown = [n for n in tag_display_names if n]
-        persons = [n for n in (*tagged, *shown) if looks_like_person(n, pinned, forms)]
+        persons = [
+            leading_name(n) for n in (*tagged, *shown) if looks_like_person(n, pinned, forms)
+        ]
         self._tagged = PersonNameScrubber(persons, parts=True)
         every_tag = [*tagged, *shown]
         self._after_tag = _after_tag_pattern(every_tag)
@@ -571,27 +607,39 @@ def pinned_words(text: str) -> frozenset[str]:
     )
 
 
+_NAME_CHARS = frozenset(" '-.")
+
+
+def leading_name(name: str) -> str:
+    """The leading name words of a decorated display name, cut at the first separator,
+    emoji or symbol ("Priya Shah | Coffee" -> "Priya Shah", "Maya ✨" -> "Maya")."""
+    cleaned = _clean_name(name)
+    cleaned = re.split(r"[ \t]+[-–—][ \t]+", cleaned, maxsplit=1)[0]
+    for i, ch in enumerate(cleaned):
+        if not (ch.isalpha() or ch in _NAME_CHARS or unicodedata.category(ch).startswith("M")):
+            cleaned = cleaned[:i]
+            break
+    return _canonical(cleaned)
+
+
 def looks_like_person(
     name: str, pinned: Iterable[str] = (), keep_forms: Iterable[str] = ()
 ) -> bool:
-    """``name`` reads as a person's name: 2-3 alphabetic Title-case words, none a
-    stopword, a venue word (a trailing "Co" counts) or a word on a 📍 line, and not a
-    known cafe name."""
-    words = _name_words(_canonical(_clean_name(name)))
-    if not 2 <= len(words) <= 3:
+    """``name`` is taken for a person unless its leading name words (``leading_name``)
+    show a venue: a venue word or a trailing "Co", a word on a 📍 line (``pinned``), a
+    known cafe name (``keep_forms``), or only stopwords. Words after a separator ("Priya
+    Shah | Coffee") do not count."""
+    lead = leading_name(name)
+    words = _name_words(lead)
+    if not words or all_stopwords(lead):
         return False
-    pinned_set, keep = set(pinned), set(keep_forms)
-    if " ".join(words).lower() in keep or "".join(words).lower() in keep:
+    pinned_set, keep = {w.lower() for w in pinned}, set(keep_forms)
+    lowered = [w.lower() for w in words]
+    if " ".join(lowered) in keep or "".join(lowered) in keep:
         return False
-    for i, w in enumerate(words):
-        lowered = w.lower()
-        if not (w.isalpha() and w[0].isupper() and w[1:].islower()):
-            return False
-        if is_stopword(w) or lowered in VENUE_WORDS or lowered in pinned_set:
-            return False
-        if lowered == "co" and i == len(words) - 1:
-            return False
-    return True
+    if lowered[-1] == "co" and len(lowered) > 1:
+        return False
+    return not any(w in VENUE_WORDS or w in pinned_set for w in lowered)
 
 
 def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
