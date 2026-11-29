@@ -167,18 +167,19 @@ Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables). The `overture_refresh` step writes
 `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`.
 
-### TikTok tag offsets (tasks 49 and 56)
+### TikTok tag offsets (tasks 49, 56 and 58)
 
 `pipeline/harvest/tiktok.py` `_tag_names` finds the display name each `text_extra`
 mention was rendered as, so the scrubber can drop it whole after `@`. Readings of
 `start`/`end`, in order:
 
 1. UTF-16 code units (what TikTok documents) and code points (the fallback). A
-   reading counts when it starts with `@`. A UTF-16 reading that is the only hit is
-   taken as is. Every other reading is rejected when it ends in whitespace (a
-   too-long span such as "@abc Kiko " before "Hudson") or cuts inside a word (its
-   last character and the next one are both word characters). A name ending in an
-   emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still counts. When both count and differ, both names are used.
+   reading counts when it starts with `@`. A UTF-16 reading that is the only one
+   starting with `@` is taken as is. Otherwise each reading is rejected when it ends
+   in whitespace (a too-long span such as "@abc Kiko " before "Hudson") or cuts
+   inside a word (its last character and the next one are both word characters). A
+   name ending in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still
+   counts. When both count and differ, both names are used.
 2. Only if neither counts: UTF-16 units with each blank line (`"\n\n"`) counted as
    one unit. This is the convention of the misaligned live posts (docs 36, 39, 77,
    83). It holds for their hashtags too, and lengths are exact. Same `@` and
@@ -187,8 +188,11 @@ mention was rendered as, so the scrubber can drop it whole after `@`. Readings o
    nearest first. The text after it must match the tag's `unique_id` (ignoring case,
    spaces and punctuation; tried first, so a too-long `end` cannot take the next
    word) or the display name at the span's length, starting on a word character and passing
-   the same end check. Otherwise the
-   tag is skipped.
+   the same end check.
+4. Only if that fails (task 58): the UTF-16 reading trimmed, when it starts with `@`
+   and ends in whitespace ("@Bo Li " next to a code-point "@Kiko C"). A UTF-16
+   reading that cuts inside a word ("@Jess Le") is never taken here, so step 3's
+   `unique_id` match still runs for it. Otherwise the tag is skipped.
 
 Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
 `unique_id` match does not fire on them today. `documents` stores only the scrubbed
