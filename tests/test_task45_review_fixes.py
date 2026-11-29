@@ -84,8 +84,15 @@ def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> Non
     assert "📍 Masala Mutt" in row.body and "Masala Mutt rocks" in row.body
     desc = "wifi, thanks @Maison Pebble"
     item = _tiktok(desc, "@Maison Pebble", "maisonpebble")
+    # Task 64 supersedes this half: a tag whose display name is a known cafe of two or
+    # more words is kept whole (tests/test_task64_business_handles.py); without the
+    # cafe in keep_names it is still dropped whole after "@".
     kept = from_tiktok(item, "Maison Pebble rocks", {}, keep_names=["Maison Pebble"])
-    assert "Maison Pebble rocks" in kept.body and "thanks @[user]" in kept.body
+    assert "Maison Pebble rocks" in kept.body and "thanks @Maison Pebble" in kept.body
+    assert "[user]" not in kept.body
+    plain = from_tiktok(item, "Maison Pebble rocks", {})
+    assert "Maison Pebble rocks" in plain.body and "thanks @[user]" in plain.body
+    assert "@Maison" not in plain.body
 
 
 def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
