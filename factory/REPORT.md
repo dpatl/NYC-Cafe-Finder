@@ -1,7 +1,7 @@
 # Factory report: NYC Cafe Finder
 
 Dated 2026-11-29. First report; it covers everything since the factory was
-installed (pull requests #1 to #24). Numbers were read live from Supabase today.
+installed (pull requests #1 to #26). Numbers were read live from Supabase today.
 
 ## 1. Where the product stands
 
@@ -64,7 +64,7 @@ Draft tasks waiting for approval (small clean-ups from earlier reviews; reply
 
 Also open: opportunities 11 (shared secret redaction), 12 (pipeline run log
 and health trend) and 15 (labelled match set and measured thresholds) are
-`proposed` and not yet evaluated; PR #26 (installs this reporter) is open.
+`proposed` and not yet evaluated. PR #26 (installs this reporter) is merged.
 
 ## 3. Recent changes (newest first)
 
