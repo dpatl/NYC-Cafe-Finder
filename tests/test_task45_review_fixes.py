@@ -122,9 +122,6 @@ def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
         ("Dana Kim", True),
         ("Co Author", True),
         ("Sarah Lee 🍵", True),
-        ("Salt Bread NYC", False),
-        ("Frame Cafe", False),
-        ("Crumbly Crust Co", False),
         # Round 2: a name is a person unless there is venue evidence.
         ("SEE JOY 喜聚", True),  # a venue only by its 📍 line, see the pinned test
         ("Jess", True),
@@ -138,13 +135,29 @@ def test_task45_review_instagram_tagged_venue_parts_survive() -> None:
         ("Ana Maria Lopez Diaz", True),
         ("Coffee Lover", False),
         ("Matcha", False),
-        ("Ralph's Coffee", False),
-        ("Felix Roasting Co.", False),
-        ("Stone Street Coffee", False),
+        # Round 3: emoji-first and place-word names are people too.
+        ("✨Maya Chen✨", True),
+        ("🌸 Maya Chen", True),
+        ("☕️Maya", True),
+        ("Maya Eats NYC", True),
+        ("Maya Brooklyn", True),
+        ("✨🌸", False),
     ],
 )
 def test_task45_review_looks_like_person(name: str, person: bool) -> None:
     assert privacy.looks_like_person(name) is person
+
+
+@pytest.mark.parametrize(
+    "venue",
+    ["Salt Bread NYC", "Frame Cafe", "Crumbly Crust Co", "Ralph's Coffee", "Felix Roasting Co.",
+     "Stone Street Coffee"],
+)  # fmt: skip
+def test_task45_review_venue_needs_pin_or_known_cafe_evidence(venue: str) -> None:
+    # Round 3: venue words are not evidence; a 📍 line or --cafes is.
+    assert privacy.looks_like_person(venue) is True
+    assert privacy.looks_like_person(venue, (), privacy.keep_name_forms([venue])) is False
+    assert privacy.looks_like_person(venue, privacy.pinned_words("📍 " + venue)) is False
 
 
 def test_task45_review_name_on_a_pin_line_is_not_a_person() -> None:
@@ -212,7 +225,12 @@ def test_task45_review_account_names_keep_known_cafes() -> None:
     [
         ("follow latteloopnyc on tiktok", "follow @[user] on tiktok"),
         ("check out latteloopnyc on ig", "check out @[user] on ig"),
-        ("latteloopnyc is on tiktok", "@[user] is on tiktok"),
+        ("latteloopnyc is on tiktok", "latteloopnyc is on tiktok"),
+        ("latte_loop is on tiktok", "@[user] is on tiktok"),
+        ("the menu is on instagram", "the menu is on instagram"),
+        ("follow along on tiktok", "follow along on tiktok"),
+        ("find hours on ig", "find hours on ig"),
+        ("check out more on tiktok", "check out more on tiktok"),
         ("latte_loop on tiktok", "@[user] on tiktok"),
         ("latte.loop on instagram", "@[user] on instagram"),
         ("LatteLoop on ig", "@[user] on ig"),

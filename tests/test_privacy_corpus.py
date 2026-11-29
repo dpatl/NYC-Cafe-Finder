@@ -681,6 +681,10 @@ _PERSON_SHAPES = [
         "Ana and L\u00f3pez loved it",
         ("Ana", "L\u00f3pez"),
     ),
+    ("\u2728Maya Chen\u2728", "mchen1", "Maya Chen loved it, Maya too", ("Maya", "Chen")),
+    ("\U0001f338 Maya Chen", "mchen2", "Maya loved it, Chen too", ("Maya", "Chen")),
+    ("Maya Eats NYC", "mayaeats", "Maya loved the cortado", ("Maya",)),
+    ("Maya Brooklyn", "mayabk", "Maya loved the cortado", ("Maya",)),
 ]
 
 
@@ -724,6 +728,9 @@ _ON_PLATFORM_PROSE = (
     "closed on tiktok",
     "all over on tiktok",
     "the hype on tiktok",
+    "the menu is on instagram",
+    "follow along on tiktok",
+    "find hours on ig",
 )
 _AT_PROSE = ("10% off @ checkout", "free wifi @ every table", "open til 7 @ weekends")
 

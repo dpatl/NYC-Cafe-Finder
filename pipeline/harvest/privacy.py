@@ -29,8 +29,9 @@ Policy (task 32, final privacy round):
   account", "x account on tiktok") becomes ``@[user]`` (``scrub_account_names``);
   before a bare "on tiktok/instagram/ig" only a handle-shaped token counts (a digit,
   ``_``, ``.`` or an internal capital), or a lowercase one after a cue ("follow x on
-  tiktok", "check out x on ig", "x is on tiktok"), so "Devocion is a great spot",
-  "croissants on tiktok" and "they post hours on ig" survive.
+  tiktok", "check out x on ig"; "x_1 is on tiktok" needs the handle shape), so
+  "Devocion is a great spot", "croissants on tiktok" and "they post hours on ig"
+  survive.
 - Known cafe names (``keep_names``, e.g. from a ``cafes`` export) are never taken for
   usernames: "meet @ devocion", "@ bluestone lane", "devocion on ig" and a bare
   "Devocion" when a tag's handle is ``devocion`` all survive.
@@ -123,8 +124,8 @@ _ACCOUNT_STRONG = re.compile(
     re.IGNORECASE,
 )
 _ACCOUNT_ON = re.compile(_ACCOUNT_TOKEN + rf"(?=[ \t]+on[ \t]+{_PLATFORM}\b)", re.IGNORECASE)
-# "follow x on tiktok", "check out x on ig", "x is on instagram": a cue that the
-# lowercase word before the platform names an account.
+# "follow x on tiktok", "check out x on ig": a cue that the lowercase word before the
+# platform names an account; "x_1 is on instagram" (the handle shape is checked later).
 _ACCOUNT_CUED = re.compile(
     r"(?<!\w)((?:follow(?:ing|ed|s)?|check(?:ing)?[ \t]+out|checkout|look[ \t]+up|"
     r"search(?:[ \t]+for)?|find)[ \t]+)"
@@ -147,6 +148,8 @@ _PROSE_BEFORE_ON = frozenset(
         "spots", "lot", "lots", "else", "all", "anything", "something", "nothing",
         "follow", "followed", "following", "check", "search", "searched", "looked",
         "look", "watch", "watched", "share", "shared", "now", "rn", "today", "recently",
+        "menu", "hours", "info", "schedule", "pricing", "reviews", "photos", "updates",
+        "reservations", "along", "more",
     }
 )  # fmt: skip
 _CAMEL = re.compile(
@@ -238,39 +241,27 @@ def scrub_reddit_refs(text: str) -> str:
     return _REDDIT_MENTION.sub(lambda m: m.group(1) + USER, text)
 
 
-# Words that name a kind of venue, not a person ("Salt Bread NYC", "Frame Cafe").
-VENUE_WORDS = frozenset(
-    {
-        "cafe", "café", "cafes", "coffee", "bakery", "bakeshop", "bread", "tea", "bar",
-        "nyc", "house", "kitchen", "roasters", "roastery", "roasting", "espresso",
-        "matcha", "bagel", "bagels", "deli", "pizza", "pizzeria", "market", "shop",
-        "studio", "club", "restaurant", "eatery", "bistro", "grill", "diner", "brunch",
-        "patisserie", "pâtisserie", "boulangerie", "dessert", "desserts", "donuts",
-        "doughnuts", "bao", "noodle", "noodles", "ramen", "sushi", "taco", "tacos",
-        "burger", "burgers", "dog", "dogs", "chaat", "hotpot", "dumpling", "dumplings",
-        "lounge", "garden", "social", "supply", "company", "collective", "official",
-        "soho", "ktown", "brooklyn", "manhattan", "queens", "bronx", "williamsburg",
-    }
-)  # fmt: skip
 _KEEP_TRIM = frozenset({"the", "co", "nyc", "cafe", "café", "coffee", "roasters", "bakery", "tea"})
 
 
 def keep_name_forms(names: Iterable[str]) -> frozenset[str]:
     """Lowercase forms of known cafe names to keep: spaced ("blue bottle coffee"),
     joined ("bluebottlecoffee"), and both again without a leading "the" or trailing
-    venue words ("blue bottle", "bluebottle"), plus accent-stripped forms."""
+    venue words ("blue bottle", "bluebottle"), plus accent-stripped forms, each with
+    and without apostrophes ("ralph's coffee", "ralphs coffee")."""
     out: set[str] = set()
     for name in names:
-        lowered = normalize(name, "NFKC").lower().replace("'", "")
-        words = [w for w in re.split(r"[\W_]+", lowered) if w]
-        trimmed = list(words)
-        while trimmed and trimmed[0] == "the":
-            trimmed = trimmed[1:]
-        while len(trimmed) > 1 and trimmed[-1] in _KEEP_TRIM:
-            trimmed = trimmed[:-1]
-        for ws in (words, trimmed):
-            if ws and len("".join(ws)) >= 3:
-                out |= {" ".join(ws), "".join(ws)}
+        lowered = normalize(name, "NFKC").lower()
+        for text in (lowered.replace("'", ""), lowered):
+            words = [w.strip("'") for w in re.split(r"[^\w']+|_", text) if w.strip("'")]
+            trimmed = list(words)
+            while trimmed and trimmed[0] == "the":
+                trimmed = trimmed[1:]
+            while len(trimmed) > 1 and trimmed[-1] in _KEEP_TRIM:
+                trimmed = trimmed[:-1]
+            for ws in (words, trimmed):
+                if ws and len("".join(ws)) >= 3:
+                    out |= {" ".join(ws), "".join(ws)}
     return frozenset(with_accent_variants(out))
 
 
@@ -335,8 +326,8 @@ def scrub_account_names(text: str, keep: Iterable[str] = (), keep_names: Iterabl
     """Social accounts named without ``@`` replaced with ``@[user]``: the single word
     before "is a great account", "'s account" or "account on tiktok"; a handle-shaped word
     before "on tiktok/instagram/ig"; and a lowercase word there after a cue ("follow x",
-    "check out x", "x is on"). Handles in ``keep`` and known cafe
-    names (``keep_names``) survive."""
+    "check out x"), or a handle-shaped one before "is on <platform>". Handles in
+    ``keep`` and known cafe names (``keep_names``) survive."""
     kept = {k.lower().lstrip("@") for k in keep if k}
     names = frozenset(keep_names)
 
@@ -351,10 +342,11 @@ def scrub_account_names(text: str, keep: Iterable[str] = (), keep_names: Iterabl
         return word.lower() not in kept and _not_prose(word) and not _inside(span, spans)
 
     def cued(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
-        group: int | str = 2 if m.group(2) is not None else "is"
+        cue = m.group(2) is not None
+        group: int | str = 2 if cue else "is"
         word, span = m.group(group), m.span(group)
-        lowercase_or_handle = word.islower() or _handle_shaped(word)
-        if not (lowercase_or_handle and ok(word, span, spans)):
+        shaped = (cue and word.islower()) or _handle_shaped(word)
+        if not (shaped and ok(word, span, spans)):
             return m.group(0)
         return (m.group(1) or "") + HANDLE
 
@@ -547,10 +539,9 @@ class SocialScrubber:
 
     Creators tag the venue's own account, so a tagged name (``tagged_names`` or a
     ``tag_display_names`` entry) is scrubbed by its parts and elsewhere in the text
-    only when it looks like a person (``looks_like_person``: no venue word or trailing
-    "Co", no word on a 📍 line of ``context``, not a known cafe name, not only
-    stopwords; judged by its leading name words, so "Priya Shah | Coffee" scrubs "Priya
-    Shah"). Every tagged name, and the
+    only when it looks like a person (``looks_like_person``: no word on a 📍 line of
+    ``context``, not a known cafe name, not only stopwords; judged by its leading name
+    words, so "Priya Shah | Coffee" scrubs "Priya Shah"). Every tagged name, and the
     ``tag_display_names`` that TikTok ``text_extra`` offsets point at, is still dropped
     whole after ``@`` ("@Salt Bread NYC" -> "@[user]") while "📍 Salt Bread Ko"
     survives. Known cafe names (``keep_names``) are never taken for usernames.
@@ -611,9 +602,12 @@ _NAME_CHARS = frozenset(" '-.")
 
 
 def leading_name(name: str) -> str:
-    """The leading name words of a decorated display name, cut at the first separator,
-    emoji or symbol ("Priya Shah | Coffee" -> "Priya Shah", "Maya ✨" -> "Maya")."""
+    """The leading name words of a decorated display name: leading emoji, symbols and
+    spaces dropped, then cut at the first separator, emoji or symbol ("✨Maya Chen✨" ->
+    "Maya Chen", "Priya Shah | Coffee" -> "Priya Shah"); ``""`` with no letters."""
     cleaned = _clean_name(name)
+    first = next((i for i, ch in enumerate(cleaned) if ch.isalpha()), len(cleaned))
+    cleaned = cleaned[first:]
     cleaned = re.split(r"[ \t]+[-–—][ \t]+", cleaned, maxsplit=1)[0]
     for i, ch in enumerate(cleaned):
         if not (ch.isalpha() or ch in _NAME_CHARS or unicodedata.category(ch).startswith("M")):
@@ -626,9 +620,9 @@ def looks_like_person(
     name: str, pinned: Iterable[str] = (), keep_forms: Iterable[str] = ()
 ) -> bool:
     """``name`` is taken for a person unless its leading name words (``leading_name``)
-    show a venue: a venue word or a trailing "Co", a word on a 📍 line (``pinned``), a
-    known cafe name (``keep_forms``), or only stopwords. Words after a separator ("Priya
-    Shah | Coffee") do not count."""
+    show a venue: a word on a 📍 line of the same caption (``pinned``), a known cafe
+    name (``keep_forms``, from ``prepare --cafes``), or only stopwords. Words after a
+    separator ("Priya Shah | Coffee") do not count."""
     lead = leading_name(name)
     words = _name_words(lead)
     if not words or all_stopwords(lead):
@@ -637,9 +631,7 @@ def looks_like_person(
     lowered = [w.lower() for w in words]
     if " ".join(lowered) in keep or "".join(lowered) in keep:
         return False
-    if lowered[-1] == "co" and len(lowered) > 1:
-        return False
-    return not any(w in VENUE_WORDS or w in pinned_set for w in lowered)
+    return not any(w in pinned_set for w in lowered)
 
 
 def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
