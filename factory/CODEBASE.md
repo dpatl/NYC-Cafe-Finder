@@ -81,6 +81,53 @@ Not present: `web/`.
   step or usage, 3 missing settings.
 - `pipeline/__main__.py`: `sys.exit(main())`.
 
+### Places load and the Overture refresh (tasks 43 and 46)
+
+- `pipeline/matching/cafe_match.py`: `ExistingCafe(id, name, address, phone,
+  website, latitude, longitude, borough=None, opening_hours=None)`. `borough`
+  (spelled as in `cafes.borough`) is read only by the mention matcher's borough
+  rule; the refresh step does not select it. `opening_hours` is not used for
+  matching: it lets the planner skip a fill when the cafe already has a value.
+- `pipeline/places/plan.py`: `build_plan(candidates, existing, already_linked,
+  relink_keys=frozenset()) -> LoadPlan(source_rows, new_cafes, reviews,
+  cafe_updates, stats, relink=())`, pure. `relink_keys` are keys already in
+  `cafe_sources` unlinked; a new cafe's key among them is listed in
+  `LoadPlan.relink` so the writer links the existing row (an `ignore_duplicates`
+  link upsert cannot). Closed places (`CLOSED_STATUSES`) and coffee-role places
+  that are not an `accept` are deferred and matched again against the existing
+  cafes plus the plan's own new cafes, so the next run has nothing left to add.
+  A deferred place reviewed against a new cafe gets a null-candidate review with
+  `rule = "review_new_twin"` and is counted in `stats["review_twin"]`; one
+  reviewed against existing cafes is counted in `stats["review"]` (task 46).
+  Donor rule (`_donates`): only open, cafe-like records supply cafe fields (a
+  new cafe's phone, address, website, opening hours, and fills of existing
+  cafes); a closed or coffee-role record may be linked but never donates, so the
+  cafe ends up the same whichever run links it. Invariant: every unlinked
+  `cafe_sources` row the plan writes has a pending review.
+- `pipeline/places/writer.py`: `apply_plan(client, plan, errors=None) ->
+  dict[str, int]` with keys `source_rows`, `new_cafes`, `cafe_fills`,
+  `relinked` (relink updates that landed, task 46), `reviews`,
+  `reviews_skipped_source_failed`, `failed_batches`; errors are recorded by type
+  only. `queue_missing_reviews(client, keys, plan_reviews=(), errors=None) ->
+  int` heals unlinked keys with no review (`HEAL_RULE` for keys the plan has no
+  review for).
+- `pipeline/steps/overture_refresh.py`: step `overture_refresh`. Reads the
+  release (DuckDB), the cafes, the `overture` rows of `cafe_sources` and, before
+  planning, the `overture` rows of `cafe_match_reviews`. An unlinked key with no
+  review at all is dropped from the linked keys and passed as `relink_keys`, so
+  it is matched again. After `apply_plan` it heals keys still unlinked with no
+  review. `data` holds `release`, `stats`, `written` (the `apply_plan` dict as
+  is, so `relinked` included), `unreviewed_healed`, `unreviewed_remaining`,
+  `errors`. Re-running against the written state adds no cafes and no reviews.
+- `tests/refresh_harness.py` (not a test module): recorded East Village input
+  (346 Overture records, 38 DOHMH cafes), `use_recorded_places`,
+  `seed_recorded_db` (the recorded cafes, new cafe ids from 10000, plus
+  `RELINK_SEED`: unlinked, unreviewed `cafe_sources` rows for three keys a run
+  makes new cafes, so every run exercises the relink), `run_step`,
+  `WRITE_STAGES` / `fail_stage` (fail modes `once`, `every_other`,
+  `whole_run`), and `snapshot` / `compare` for run-order independent state
+  checks.
+
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables). No code writes to Supabase yet.
 
