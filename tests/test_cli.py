@@ -391,6 +391,7 @@ INF_STEP = "_test_data_inf"
 CIRCULAR_STEP = "_test_data_circular"
 ECHO_KEY_STEP = "_test_echoes_key"
 RAISE_KEY_STEP = "_test_raises_with_escaped_key"
+BAD_STR_STEP = "_test_data_raising_str"
 TASK17_STEPS = (
     NONE_STEP,
     DICT_STEP,
@@ -400,7 +401,20 @@ TASK17_STEPS = (
     CIRCULAR_STEP,
     ECHO_KEY_STEP,
     RAISE_KEY_STEP,
+    BAD_STR_STEP,
 )
+
+
+class _RaisingStr:
+    """An object JSON can only encode via ``default=str``, whose ``__str__`` raises."""
+
+    def __str__(self) -> str:
+        raise RuntimeError("str exploded")
+
+    def __repr__(self) -> str:
+        raise RuntimeError("repr exploded")
+
+
 # A key whose JSON-escaped form differs from its raw form: `k"ey\with-quote`.
 ESCAPING_SECRET = 'k"ey\\with-quote'
 
@@ -451,11 +465,19 @@ def task17_steps() -> Iterator[None]:
     def _raise_key(ctx: Any) -> StepResult:
         raise RuntimeError(f"boom with key {ctx.settings.supabase_service_key}")
 
+    @step(BAD_STR_STEP)
+    def _bad_str(ctx: Any) -> StepResult:
+        return StepResult(ok=True, summary="bad str", data={"thing": _RaisingStr()})
+
     try:
         yield
     finally:
         STEPS.clear()
         STEPS.update(before)
+        # Task 21 criterion 2: the registry is restored exactly on teardown.
+        assert STEPS == before
+        for name in TASK17_STEPS:
+            assert name not in STEPS
 
 
 def _reject_constant(name: str) -> Any:
@@ -619,8 +641,32 @@ def test_task17_criterion_3_escaping_key_absent_from_json_line(
     assert payload["step"] == name
 
 
-def test_task17_temp_steps_are_not_left_registered() -> None:
-    from pipeline.steps import STEPS
+# Task 21 criterion 1: an object in data whose __str__ raises exits 1 and prints
+# exactly one strict JSON line with ok false.
 
-    for name in TASK17_STEPS:
-        assert name not in STEPS
+
+def test_task21_criterion_1_data_with_raising_str_exits_1_with_one_json_line(
+    capsys: pytest.CaptureFixture[str], task17_steps: None
+) -> None:
+    code, out, _ = run_main_no_raise(["run", BAD_STR_STEP], capsys, valid_env())
+
+    assert code == 1
+    payload = strict_single_json_line(out)
+    assert payload["step"] == BAD_STR_STEP
+    assert payload["ok"] is False
+
+
+def test_task21_criterion_1_raising_str_with_step_summary(
+    capsys: pytest.CaptureFixture[str], task17_steps: None, tmp_path: Path
+) -> None:
+    summary = tmp_path / "step_summary.md"
+    summary.touch()
+
+    code, out, _ = run_main_no_raise(
+        ["run", BAD_STR_STEP], capsys, valid_env(GITHUB_STEP_SUMMARY=str(summary))
+    )
+
+    assert code == 1
+    payload = strict_single_json_line(out)
+    assert payload["step"] == BAD_STR_STEP
+    assert payload["ok"] is False
