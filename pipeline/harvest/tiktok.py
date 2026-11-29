@@ -24,15 +24,24 @@ no such text the tag is skipped. The name found is dropped whole after ``@`` ("@
 Rivera", "@Salt Bread NYC" -> "@[user]") in the caption, transcript and photo text,
 together with any of its words right after an ``@[user]``. It is not scrubbed by its
 parts elsewhere, since creators often tag the venue they show.
+
+A one-word name found by the offsets that is the start of a longer handle at the tag's
+own position ("@pebblehaus" in "@pebblehaus.nyc", task 64) is widened to that whole
+handle, crossing one ``.`` or ``_`` per segment, so the handle is kept or scrubbed
+whole. ``kept_identifiers`` decides per tag: a ``unique_id`` or one-word name that is a
+``keep_names`` cafe handle, or a multi-word name that is a cafe name, is kept on its
+own; the tag's other names are then scrubbed as a person's (by their parts too).
+Private-use characters are stripped after the names are read from the offsets.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import TypeGuard
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
-from pipeline.harvest.privacy import SocialScrubber
+from pipeline.harvest.privacy import HANDLE_END, SocialScrubber, kept_identifiers
 
 _ALT_KEYS = ("alt_text", "accessibility_caption", "ocr_text")
 _STATS = ("digg_count", "comment_count", "share_count", "play_count", "collect_count")
@@ -200,14 +209,48 @@ def _nearby_name(desc: str, start: int, end: int, unique_ids: list[str]) -> str 
     return None
 
 
+def _code_point_index(desc: str, utf16: int) -> int:
+    """The code point index of UTF-16 index ``utf16`` (the end when past it)."""
+    pos = 0
+    for i, char in enumerate(desc):
+        if pos >= utf16:
+            return i
+        pos += len(char.encode("utf-16-le")) // 2
+    return len(desc)
+
+
+def _whole_handle(desc: str, name: str, anchors: Iterable[int]) -> str:
+    """``name`` widened to the whole handle it starts at one of ``anchors`` (code point
+    indexes of the tag's ``@``, within ``TAG_WINDOW``): "pebblehaus" -> "pebblehaus.nyc"
+    for "@pebblehaus.nyc". Each added segment is one ``.`` or ``_`` then letters or
+    digits, so "@cafe...amazing" is not widened. ``name`` itself when it is not one word
+    or no such handle starts there."""
+    if not name or any(c.isspace() for c in name):
+        return name
+    pattern = rf"(?<![\w.@])[@\uff20]{re.escape(name)}((?:[._][^\W_]+)+){HANDLE_END}"
+    near = list(anchors)
+    for match in re.finditer(pattern, desc, re.IGNORECASE):
+        if any(abs(match.start() - a) <= TAG_WINDOW for a in near):
+            return name + match.group(1)
+    return name
+
+
 def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
     """Display names that ``text_extra`` offsets point at (``@Sam Rivera`` -> ``Sam
     Rivera``), matching misaligned offsets by nearby text, skipping the creator's own
     handle and tags with no matching text."""
-    names: list[str] = []
+    return [n for _, names in _tag_groups(desc, tags, own) for n in names]
+
+
+def _tag_groups(
+    desc: str, tags: list[object], own: str
+) -> list[tuple[Mapping[str, object], list[str]]]:
+    """Each ``text_extra`` tag with the names ``_tag_names`` finds for it."""
+    groups: list[tuple[Mapping[str, object], list[str]]] = []
     for tag in tags:
         start, end = _map(tag).get("start"), _map(tag).get("end")
         if not (_offset(start) and _offset(end)) or start >= end:
+            groups.append((_map(tag), []))
             continue
         spans = _tag_spans(desc, start, end)
         if not spans:
@@ -220,8 +263,10 @@ def _tag_names(desc: str, tags: list[object], own: str) -> list[str]:
             found = [nearby] if nearby else []
         if not found:
             found = _trailing_space_name(desc, start, end)
-        names.extend(n for n in found if n and normalize_handle(n) != own)
-    return names
+        anchors = (start, _code_point_index(desc, start))
+        found = [_whole_handle(desc, n, anchors) for n in found if n]
+        groups.append((_map(tag), [n for n in found if normalize_handle(n) != own]))
+    return groups
 
 
 def _photo_text(info: Mapping[str, object]) -> list[str]:
@@ -250,7 +295,8 @@ def from_tiktok(
 ) -> DocumentRow:
     """One ``documents`` row for a TikTok post; ``creator_ids`` maps lowercase handles
     and ``keep_names`` are known cafe names that the "@ name" and account-name rules
-    keep ("meet @ devocion"); tagged names and handles are scrubbed whatever they are."""
+    keep ("meet @ devocion") and that keep a tag named like one (task 64); other tagged
+    names and handles are scrubbed."""
     post_id = _str(item.get("aweme_id"))
     handle = normalize_handle(_str(_map(item.get("author")).get("unique_id")))
     if not post_id or not handle:
@@ -262,12 +308,32 @@ def from_tiktok(
     extra_tags = item.get("text_extra")
     tags: list[object] = extra_tags if isinstance(extra_tags, list) else []
     desc = item.get("desc")
+    keep = frozenset(keep_names)
+    handles: list[str] = []
+    shown: list[str] = []
+    people: list[str] = []
+    kept_handles: list[str] = []
+    kept_names: list[str] = []
+    for tag, names in _tag_groups(desc if isinstance(desc, str) else "", tags, handle):
+        ids = [_str(tag.get(key)) for key in _TAG_KEYS]
+        one_word = [n for n in names if not any(c.isspace() for c in n)]
+        multi = [n for n in names if n not in one_word]
+        kh, kn = kept_identifiers([*ids, *one_word], multi, keep, tag)
+        kept_handles.extend(kh)
+        kept_names.extend(kn)
+        handles.extend(i for i in ids if i and i not in kh)
+        rest = [n for n in names if n not in kh and n not in kn]
+        # A partly kept tag: its other names are a person's, scrubbed by their parts.
+        (people if kh or kn else shown).extend(rest)
     scrub = SocialScrubber(
         handle,
         [_str(author.get("nickname"))],
-        [_str(_map(t).get(key)) for t in tags for key in _TAG_KEYS],
-        tag_display_names=_tag_names(desc if isinstance(desc, str) else "", tags, handle),
-        keep_names=keep_names,
+        handles,
+        people,
+        tag_display_names=shown,
+        keep_names=keep,
+        kept_handles=kept_handles,
+        kept_names=kept_names,
     )
     caption = scrub(_str(desc))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []

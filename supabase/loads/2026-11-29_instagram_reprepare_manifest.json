@@ -1,0 +1,295 @@
+{
+ "task_id": 64,
+ "factory_run_id": 362,
+ "date": "2026-11-29",
+ "purpose": "Re-prepare Instagram documents 172-188 under the task 64 keep rule (tagged cafe handles and names kept, whole-handle scrubbing) and re-extract the changed ones.",
+ "code_commit_base": "3a1478a",
+ "firecrawl": {
+  "credits_used": 4,
+  "credit_cap": 60,
+  "by_capability": {
+   "scrapecreators instagram/user-reels": {
+    "calls": 4,
+    "credits": 4,
+    "note": "first page per creator (alllynyc, brewishamericanprincess, manhattanmemos, newyorkcoffeeshops); all 17 shortcodes found"
+   }
+  }
+ },
+ "prepare": {
+  "command": "python -m pipeline.harvest.prepare --kind instagram --cafes <all 4648 cafes names, md5 of names joined by | 7c64bb1f3bd28ce9e77e4186bf9e3ad6> --stored <stored rows 172-188>",
+  "documents": 17,
+  "changed": 8,
+  "unchanged": 9,
+  "refused_downgrades": 0,
+  "allow_downgrade_urls": [],
+  "loaded": "8 changed rows through the content-hash upsert (rows rendered for only the changed shortcodes); stored content_hash checked against sha256(body) in the database for all 8"
+ },
+ "documents": [
+  {
+   "id": 172,
+   "url": "https://www.instagram.com/reel/DTEMT8IEhid/",
+   "old_hash": "4937aecc1b5160a65bf0dee3316b0d7d03d3004e21fdf14cea98fe26ff0dfe97",
+   "new_hash": "4937aecc1b5160a65bf0dee3316b0d7d03d3004e21fdf14cea98fe26ff0dfe97",
+   "changed": false,
+   "old_len": 526,
+   "new_len": 526
+  },
+  {
+   "id": 173,
+   "url": "https://www.instagram.com/reel/DYkPCd3Mmou/",
+   "old_hash": "c31c13e2b200fdbb7aec9a1ad43ac7fa4c9b23b8fd3dc458ccc9ac35617c8878",
+   "new_hash": "c31c13e2b200fdbb7aec9a1ad43ac7fa4c9b23b8fd3dc458ccc9ac35617c8878",
+   "changed": false,
+   "old_len": 252,
+   "new_len": 252
+  },
+  {
+   "id": 174,
+   "url": "https://www.instagram.com/reel/DX4yftQsxkJ/",
+   "old_hash": "c9c18b04f9bd02e8a145f982ce0e826df9f98621b50ab3d6b973a7feae18ad44",
+   "new_hash": "c9c18b04f9bd02e8a145f982ce0e826df9f98621b50ab3d6b973a7feae18ad44",
+   "changed": false,
+   "old_len": 158,
+   "new_len": 158
+  },
+  {
+   "id": 175,
+   "url": "https://www.instagram.com/reel/DXunmHKjMW6/",
+   "old_hash": "665be84ba4f2574c4752c1149c09d2cec0537ff5fa73b4b811f7209bc29a3801",
+   "new_hash": "bb0049ebb5386a8c82197d8a24802d746875c5f8449231d54e890b1e781a60eb",
+   "changed": true,
+   "old_len": 161,
+   "new_len": 157
+  },
+  {
+   "id": 176,
+   "url": "https://www.instagram.com/reel/DSC-q6aDugZ/",
+   "old_hash": "2720bdad8f421e0a67346cfc9dce376b80ff2af19ef0621a173438d6c850f679",
+   "new_hash": "60918b2a8e9a843ca17b0c7edd3ddced1e076dff6348d152a70319ce201707ed",
+   "changed": true,
+   "old_len": 290,
+   "new_len": 297
+  },
+  {
+   "id": 177,
+   "url": "https://www.instagram.com/reel/DQxKI0fEvMq/",
+   "old_hash": "569fd5c712874915ae1ba4825bd19aaf3f4ec19a028b884909cdc7f499f74714",
+   "new_hash": "c922984f15255d7912541fcf8977f8f8fa496caf7c56d8ba287efb34094fe277",
+   "changed": true,
+   "old_len": 447,
+   "new_len": 454
+  },
+  {
+   "id": 178,
+   "url": "https://www.instagram.com/reel/C7rSbSusvkQ/",
+   "old_hash": "7e850aa7ad89c017ea79cb776eb11029848746c395b5e51e51f72a5243dc7a09",
+   "new_hash": "7e850aa7ad89c017ea79cb776eb11029848746c395b5e51e51f72a5243dc7a09",
+   "changed": false,
+   "old_len": 289,
+   "new_len": 289
+  },
+  {
+   "id": 179,
+   "url": "https://www.instagram.com/reel/Dbv5Oa3u1pG/",
+   "old_hash": "48b36e336ad3a6406a6ce9c879dce2b06e5b782059863263009a7612493d7394",
+   "new_hash": "48b36e336ad3a6406a6ce9c879dce2b06e5b782059863263009a7612493d7394",
+   "changed": false,
+   "old_len": 1131,
+   "new_len": 1131
+  },
+  {
+   "id": 180,
+   "url": "https://www.instagram.com/reel/DgN5N7nO9YE/",
+   "old_hash": "83e2aab44c151f5252e94e59a7faca4c87c17f5ed35f5943efa4437131a33ed4",
+   "new_hash": "83e2aab44c151f5252e94e59a7faca4c87c17f5ed35f5943efa4437131a33ed4",
+   "changed": false,
+   "old_len": 391,
+   "new_len": 391
+  },
+  {
+   "id": 181,
+   "url": "https://www.instagram.com/reel/DgG8KsAvlZr/",
+   "old_hash": "f93a2133cd84e0d3143620271c62a47d980b96f2b947b4354f1c9c834305c765",
+   "new_hash": "c3ffc205c2bf61ea6de58a90f1f1270d6a44ae59101f874ca6db2ef6b9f49296",
+   "changed": true,
+   "old_len": 282,
+   "new_len": 298
+  },
+  {
+   "id": 182,
+   "url": "https://www.instagram.com/reel/DXo4csbkSrj/",
+   "old_hash": "f91c9a54d365fd45e68af33ebfbd0cd197cb084bd32b904a6373290a13010534",
+   "new_hash": "f91c9a54d365fd45e68af33ebfbd0cd197cb084bd32b904a6373290a13010534",
+   "changed": false,
+   "old_len": 153,
+   "new_len": 153
+  },
+  {
+   "id": 183,
+   "url": "https://www.instagram.com/reel/DAD84FzxCOs/",
+   "old_hash": "29094e6289e279f512ea373da522e097ca4d21e814fbfc1c44df475e11dbd4ff",
+   "new_hash": "6103c2b8d70e2d1818a85a6c04d289e18635d8bb7512909cd02a565e8221cd96",
+   "changed": true,
+   "old_len": 134,
+   "new_len": 145
+  },
+  {
+   "id": 184,
+   "url": "https://www.instagram.com/reel/C3qz4YJsIjl/",
+   "old_hash": "674e5cfab7c75236bc85b2c8ab42e3538c595bec97256ebf7791aa37d65065c1",
+   "new_hash": "674e5cfab7c75236bc85b2c8ab42e3538c595bec97256ebf7791aa37d65065c1",
+   "changed": false,
+   "old_len": 141,
+   "new_len": 141
+  },
+  {
+   "id": 185,
+   "url": "https://www.instagram.com/reel/CxQhaiSrJdj/",
+   "old_hash": "d34ee2014629aa06a3c55a1fd37b3f41f1c65b2982d53ffe6d6a02d940656ab1",
+   "new_hash": "b79763575e69f9b0b5289cc2c3274d1dd716436be1239bc96f6b23a3b012f90c",
+   "changed": true,
+   "old_len": 126,
+   "new_len": 133
+  },
+  {
+   "id": 186,
+   "url": "https://www.instagram.com/reel/CwxyfTXLSvi/",
+   "old_hash": "3e135c25df00a54fb7ffd0bdcb921871d256fdba27da662008622053cae294fd",
+   "new_hash": "3e135c25df00a54fb7ffd0bdcb921871d256fdba27da662008622053cae294fd",
+   "changed": false,
+   "old_len": 118,
+   "new_len": 118
+  },
+  {
+   "id": 187,
+   "url": "https://www.instagram.com/reel/CwiPIb7PgSR/",
+   "old_hash": "fabc5806f36231df6245d02bdcd1a27d5ba27f0bc1e25c4bfdd4d4b294161405",
+   "new_hash": "bd08d61fc0853c1a5fdc994f72da87fb83cdcdb2352c230adb3f182206039bc4",
+   "changed": true,
+   "old_len": 87,
+   "new_len": 95
+  },
+  {
+   "id": 188,
+   "url": "https://www.instagram.com/reel/Cwfdzk3u93T/",
+   "old_hash": "fbefc59e3845d29cc8293d4b4ccec972d2b42fa5d617796a1e02144c7ac01e2e",
+   "new_hash": "9202066f930eb356d6b7382799ce89f72cf6f898cfad29043f2c020f8c222910",
+   "changed": true,
+   "old_len": 213,
+   "new_len": 222
+  }
+ ],
+ "verification": {
+  "newly_kept_spans": [
+   "Caffe Paradiso (doc 181)",
+   "@rhythmzeronyc (176, 185)",
+   "@fellinicoffee (177)",
+   "#conwellcoffeehall (183)",
+   "@partnerscoffee (187)",
+   "@cultureespresso (188)"
+  ],
+  "doc_181_reads_caffe_paradiso": true,
+  "doc_175_at_user_dot_nyc": false,
+  "partial_placeholder_query_rows": {
+   "all_documents": 1,
+   "ids": [
+    222
+   ],
+   "instagram": 0,
+   "note": "doc 222 is a Google Maps review where a whole scrubbed reviewer-mentioned name follows a full stop with no space; not a partial handle"
+  },
+  "unkept_tag_terms_checked": 39,
+  "unkept_person_hits": 0,
+  "unkept_venue_hits": [
+   {
+    "doc": 186,
+    "term": "bakeri",
+    "note": "lower-case venue hashtag #bakeri; body unchanged"
+   }
+  ],
+  "tagged_venues_still_scrubbed": {
+   "one_word_cafe_name": {
+    "count": 2,
+    "names": [
+     "SIMPL",
+     "MANJUL"
+    ]
+   },
+   "decision_4": {
+    "count": 0,
+    "names": []
+   },
+   "name_differs_from_cafes_row": [
+    "Hungry Llama",
+    "TEN THOUSAND COFFEE",
+    "FAST TIMES AT BUCK MASON",
+    "LA COLOMBE (handle only; the full name was kept)",
+    "AIME LEON DORE SOHO",
+    "787 COFFEE (name only; the handle was kept)"
+   ],
+   "not_in_cafes": [
+    "Asano",
+    "TUCKSHOP",
+    "The Golden Swan",
+    "Café Mulberry",
+    "BAKERI",
+    "L'Appartement 4F",
+    "Sip&Guzzle"
+   ]
+  }
+ },
+ "extraction": {
+  "guide": "docs/extraction_guide.md (v2 vocabulary)",
+  "extractor_version": "agent-claude-opus-5-5-v2",
+  "rows_per_statement": 8,
+  "cafes": "whole table, 4648 rows (task 63 recommendation)",
+  "documents_read": [
+   175,
+   176,
+   177,
+   181,
+   183,
+   185,
+   187,
+   188
+  ],
+  "stats": {
+   "valid": 1,
+   "dropped": 0,
+   "auto_matched": 0,
+   "review": 0,
+   "unmatched": 1,
+   "rows": 1,
+   "documents_processed": 8,
+   "errors_by_reason": {}
+  },
+  "rows": [
+   {
+    "document_id": 181,
+    "mention_id": 703,
+    "raw_name": "Caffe Paradiso",
+    "rule": "review_no_hint",
+    "needs_review": true,
+    "candidates": [
+     400,
+     3625
+    ]
+   }
+  ],
+  "no_mention_docs": {
+   "175": "no named venue (the tagged venue's one-word name is scrubbed)",
+   "176,177,183,185,187,188": "the venue is named only by its kept @handle or #hashtag; the guide forbids an account name or hashtag as cafe_name"
+  },
+  "superseded": 0,
+  "supersede_note": "no active mentions existed on the 8 changed documents, so no supersede file",
+  "integrity": {
+   "verbatim": "evidence and every attribute quote found in the stored body",
+   "vocabulary": "all attribute keys in vocab v2",
+   "idempotency": "re-running prepare gives byte-identical SQL; re-applying the insert updated row 703 in place (1 row on doc 181)"
+  },
+  "active_instagram_mentions": {
+   "before": 1,
+   "after": 2
+  }
+ }
+}
