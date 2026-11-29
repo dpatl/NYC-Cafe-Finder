@@ -10,6 +10,11 @@ become ``@[user]`` and Google Maps contributor links become ``[profile]``. Words
 the place's own name are never scrubbed (a reviewer "Joe" cannot erase "Joe
 Coffee"), and anonymous placeholders ("A Google User") are not treated as names.
 
+``raw_meta.review_ids`` holds the sha256 hex digest of each Google review id, never
+the raw id (stable, so a later fetch can still tell reviews apart). ``review_url`` is
+never stored, and a ``#review-<id>`` fragment written in review text is cut to
+``#review``.
+
 The url is ``<maps_url>#reviews-<YYYY-MM>``: one document per cafe per fetch month,
 taken from ``fetched_at_ms`` when given (the response's ``observed_at_ms``), else
 from the newest review.
@@ -17,6 +22,7 @@ from the newest review.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
@@ -24,6 +30,7 @@ from datetime import UTC, datetime
 from pipeline.harvest.document import DocumentRow, make_row
 from pipeline.harvest.privacy import PersonNameScrubber, normalize, scrub_emails, scrub_handles
 
+_REVIEW_FRAGMENT = re.compile(r"(#review)-[\w-]+", re.IGNORECASE)
 _PROFILE = re.compile(r"\S*/maps/contrib/\S*|\S*google\.[a-z.]+/contrib/\S*", re.IGNORECASE)
 
 
@@ -50,7 +57,13 @@ class _Scrubber:
 
     def __call__(self, text: str) -> str:
         text = _PROFILE.sub("[profile]", scrub_emails(normalize(text)))
+        text = _REVIEW_FRAGMENT.sub(r"\1", text)
         return self._names(scrub_handles(text))
+
+
+def hash_review_id(review_id: str) -> str:
+    """The sha256 hex digest of a Google review id."""
+    return hashlib.sha256(review_id.encode("utf-8")).hexdigest()
 
 
 def _rating(value: object) -> str:
@@ -90,7 +103,7 @@ def from_reviews(
         entries.append(entry)
         rid = _str(review.get("review_id"))
         if rid:
-            review_ids.append(rid)
+            review_ids.append(hash_review_id(rid))
     fetched = _date(fetched_at_ms) or (max(dates) if dates else None)
     if fetched is None:
         raise ValueError("no fetch time and no dated review to name the month")
