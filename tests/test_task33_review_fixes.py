@@ -76,7 +76,7 @@ def _names(areas: list[Neighborhood | Borough]) -> list[str]:
 @pytest.mark.parametrize(
     ("name", "hint", "borough"),
     [
-        ("Hidden Grounds", "Williamsburg Bridge, NoHo", None),
+        ("Hidden Grounds", "Williamsburg, NoHo", None),
         ("Teamakers", "Koreatown", "Brooklyn"),
         ("Naisnow Tea and Bakery", "Midtown", "Queens"),
         ("Naisnow Tea and Bakery", "Koreatown, Flushing", None),
@@ -126,7 +126,9 @@ def test_review_same_borough_hints_are_not_a_conflict() -> None:
         ("Brooklyn Chinatown", ["Brooklyn", "Chinatown"]),
         ("Chinatown, Flushing", ["Chinatown", "Flushing"]),
         ("Koreatown Flushing", ["Koreatown", "Flushing"]),
-        ("Williamsburg Bridge, NoHo", ["Williamsburg", "NoHo"]),
+        ("Williamsburg, NoHo", ["Williamsburg", "NoHo"]),
+        # "Williamsburg Bridge" is a landmark, not the neighbourhood (review 3).
+        ("Williamsburg Bridge, NoHo", ["NoHo"]),
         ("Downtown Brooklyn", ["Downtown Brooklyn"]),
         ("Lower East Side, Manhattan", ["Lower East Side", "Manhattan"]),
     ],

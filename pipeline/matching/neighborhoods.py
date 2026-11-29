@@ -16,8 +16,9 @@ code, which resolves to its borough via ``pipeline.places.nyc``.
 hint that points at two boroughs ("Williamsburg Bridge, NoHo", "Chinatown,
 Flushing", "Brooklyn Chinatown"). Matches may not overlap: the longest alias claims
 its words first, so "Downtown Brooklyn" is one neighbourhood, not also the borough.
-An alias followed by a street type (``STREET_TYPES``) names a street, not an area:
-"Flatbush Ave" resolves to nothing, "Bedford Ave, Bed-Stuy" to Bedford-Stuyvesant.
+An alias followed by a street type, "bridge" or "river" (``STREET_TYPES``) names a
+street or landmark, not an area: "Flatbush Ave" and "Williamsburg Bridge" resolve to
+nothing, "Bedford Ave, Bed-Stuy" to Bedford-Stuyvesant.
 There is deliberately no bare "Clinton" alias (Clinton St is on the Lower East Side).
 """
 
@@ -126,11 +127,14 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Crown Heights", BROOKLYN, 40.6694, -73.9422, 1500),
     _n("Prospect Lefferts Gardens", BROOKLYN, 40.6590, -73.9530, 800, "PLG", "Lefferts"),
     _n("Flatbush", BROOKLYN, 40.6415, -73.9594, 1500),
+    _n("East Flatbush", BROOKLYN, 40.6480, -73.9300, 1300),
     _n("Ditmas Park", BROOKLYN, 40.6362, -73.9622, 700),
     _n("Windsor Terrace", BROOKLYN, 40.6539, -73.9754, 700),
     _n("Sunset Park", BROOKLYN, 40.6455, -74.0124, 1300),
     _n("Bay Ridge", BROOKLYN, 40.6264, -74.0299, 1400),
     _n("Coney Island", BROOKLYN, 40.5755, -73.9707, 1200),
+    _n("Brighton Beach", BROOKLYN, 40.5776, -73.9614, 800),
+    _n("Manhattan Beach", BROOKLYN, 40.5780, -73.9420, 700),
     _n("Midwood", BROOKLYN, 40.6204, -73.9600, 1200),
     _n("Sheepshead Bay", BROOKLYN, 40.5865, -73.9440, 1200),
     _n("Bensonhurst", BROOKLYN, 40.6045, -73.9965, 1300),
@@ -213,6 +217,9 @@ STREET_TYPES: frozenset[str] = frozenset(
         "turnpike",
         "ln",
         "lane",
+        # Landmarks named after an area: Williamsburg Bridge, Harlem River.
+        "bridge",
+        "river",
     }
 )
 
