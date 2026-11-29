@@ -34,7 +34,10 @@ Policy (task 32, final privacy round):
   survive.
 - Known cafe names (``keep_names``, e.g. from a ``cafes`` export) are never taken for
   usernames: "meet @ devocion", "@ bluestone lane", "devocion on ig" and a bare
-  "Devocion" when a tag's handle is ``devocion`` all survive.
+  "Devocion" when a tag's handle is ``devocion`` all survive. Only a token or name
+  that equals a cafe name counts, never a word inside one (``joe`` with "Joe Coffee").
+- NYC neighbourhoods, boroughs and landmarks after "@ " are places, not handles
+  ("latte @ union square", "@ williamsburg").
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
@@ -244,11 +247,11 @@ def scrub_reddit_refs(text: str) -> str:
 _KEEP_TRIM = frozenset({"the", "co", "nyc", "cafe", "café", "coffee", "roasters", "bakery", "tea"})
 
 
-def keep_name_forms(names: Iterable[str]) -> frozenset[str]:
+def keep_name_forms(names: Iterable[str], trim: bool = True) -> frozenset[str]:
     """Lowercase forms of known cafe names to keep: spaced ("blue bottle coffee"),
-    joined ("bluebottlecoffee"), and both again without a leading "the" or trailing
-    venue words ("blue bottle", "bluebottle"), plus accent-stripped forms, each with
-    and without apostrophes ("ralph's coffee", "ralphs coffee")."""
+    joined ("bluebottlecoffee"), with ``trim`` both again without a leading "the" or
+    trailing venue words ("blue bottle", "bluebottle"), plus accent-stripped forms,
+    each with and without apostrophes ("ralph's coffee", "ralphs coffee")."""
     out: set[str] = set()
     for name in names:
         lowered = normalize(name, "NFKC").lower()
@@ -259,10 +262,26 @@ def keep_name_forms(names: Iterable[str]) -> frozenset[str]:
                 trimmed = trimmed[1:]
             while len(trimmed) > 1 and trimmed[-1] in _KEEP_TRIM:
                 trimmed = trimmed[:-1]
-            for ws in (words, trimmed):
+            for ws in (words, trimmed) if trim else (words,):
                 if ws and len("".join(ws)) >= 3:
                     out |= {" ".join(ws), "".join(ws)}
     return frozenset(with_accent_variants(out))
+
+
+@functools.lru_cache(maxsize=8)
+def _exact_forms(names: frozenset[str]) -> frozenset[str]:
+    """Untrimmed forms of ``names``: a token or name is a known cafe only if it equals one."""
+    return keep_name_forms(names, trim=False)
+
+
+def is_known_cafe(text: str, keep_names: Iterable[str]) -> bool:
+    """``text`` as a whole ("Joe Coffee", "joecoffee", "joe_coffee") equals a known cafe
+    name form; a word inside one ("Joe") does not."""
+    names = frozenset(keep_names)
+    if not names:
+        return False
+    forms = _exact_forms(names)
+    return any(f in forms for f in keep_name_forms([text], trim=False))
 
 
 @functools.lru_cache(maxsize=8)
@@ -282,8 +301,40 @@ def _keep_spans(text: str, keep_names: Iterable[str]) -> list[tuple[int, int]]:
     return [] if matcher is None else [m.span() for m in matcher.finditer(text)]
 
 
-def _inside(span: tuple[int, int], spans: Sequence[tuple[int, int]]) -> bool:
-    return any(a <= span[0] and span[1] <= b for a, b in spans)
+def _starts(span: tuple[int, int], spans: Sequence[tuple[int, int]]) -> bool:
+    """A known cafe name starts at ``span`` ("@ bluestone lane": the name after "@ ")."""
+    return any(a == span[0] and span[1] <= b for a, b in spans)
+
+
+def _ends(span: tuple[int, int], spans: Sequence[tuple[int, int]]) -> bool:
+    """A known cafe name ends at ``span`` ("bluestone lane on tiktok")."""
+    return any(b == span[1] and a <= span[0] for a, b in spans)
+
+
+_LANDMARKS = (
+    "union square", "union sq", "bryant park", "grand central", "les", "ues", "uws",
+    "fidi", "midtown", "central park", "washington square", "madison square",
+    "times square", "penn station", "hudson yards", "the bronx", "staten island",
+)  # fmt: skip
+
+
+@functools.lru_cache(maxsize=1)
+def _place_matcher() -> re.Pattern[str]:
+    """NYC neighbourhoods (with aliases), boroughs and landmarks, any case."""
+    from pipeline.matching.neighborhoods import BOROUGH_ALIASES, NEIGHBORHOODS, normalize_hint
+
+    names = {normalize_hint(a) for n in NEIGHBORHOODS for a in (n.name, *n.aliases)}
+    names |= {normalize_hint(a) for aliases in BOROUGH_ALIASES.values() for a in aliases}
+    names |= {normalize_hint(b) for b in BOROUGH_ALIASES}
+    names |= {normalize_hint(a) for a in _LANDMARKS}
+    ordered = sorted((n for n in names if n), key=lambda n: (-len(n), n))
+    alternation = "|".join(r"[ \t]+".join(re.escape(w) for w in n.split(" ")) for n in ordered)
+    return re.compile(rf"(?:{alternation})(?![\w'])", re.IGNORECASE)
+
+
+def is_nyc_place_at(text: str, pos: int) -> bool:
+    """An NYC neighbourhood, borough or landmark is written at ``text[pos:]``."""
+    return _place_matcher().match(text, pos) is not None
 
 
 def _spaced_mention(
@@ -292,7 +343,9 @@ def _spaced_mention(
     """``@ word`` as ``@[user]`` when ``word`` looks like a handle, else unchanged."""
     word = match.group(1)
     lowered = word.lower()
-    if lowered in kept or _TIME.fullmatch(word) or _inside(match.span(1), spans):
+    if lowered in kept or _TIME.fullmatch(word) or _starts(match.span(1), spans):
+        return match.group(0)
+    if is_nyc_place_at(match.string, match.start(1)):
         return match.group(0)
     if looks_like_handle(word):
         return HANDLE
@@ -333,13 +386,13 @@ def scrub_account_names(text: str, keep: Iterable[str] = (), keep_names: Iterabl
 
     def allowed(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> bool:
         word = m.group(1)
-        return word.lower() not in kept and _not_prose(word) and not _inside(m.span(1), spans)
+        return word.lower() not in kept and _not_prose(word) and not _ends(m.span(1), spans)
 
     def strong(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
         return HANDLE if allowed(m, spans) else m.group(0)
 
     def ok(word: str, span: tuple[int, int], spans: Sequence[tuple[int, int]]) -> bool:
-        return word.lower() not in kept and _not_prose(word) and not _inside(span, spans)
+        return word.lower() not in kept and _not_prose(word) and not _ends(span, spans)
 
     def cued(m: re.Match[str], spans: Sequence[tuple[int, int]]) -> str:
         cue = m.group(2) is not None
@@ -407,9 +460,9 @@ class UsernameScrubber:
     def __call__(self, text: str) -> str:
         if self._words is None:
             return text
-        spans = _keep_spans(text, self._keep)
         return self._words.sub(
-            lambda m: m.group(0) if _inside(m.span(), spans) else self._placeholder, text
+            lambda m: m.group(0) if is_known_cafe(m.group(0), self._keep) else self._placeholder,
+            text,
         )
 
 
@@ -457,9 +510,8 @@ class PersonNameScrubber:
     least ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when
     that carries case), in Title case and UPPER case, and in any case right after a
     greeting. Without ``parts``, one-word ordinary names match as written and in UPPER
-    case only. Words in ``protect`` (the reviewed place's own name, or known cafe names)
-    are never scrubbed as name parts (nor is a full name made only of them), and
-    anonymous placeholders ("A Google User") are not names.
+    case only. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
+    and anonymous placeholders ("A Google User") are not names.
     """
 
     def __init__(
@@ -477,14 +529,7 @@ class PersonNameScrubber:
         full_pairs = [
             (raw, canon) for raw, canon in named if " " in canon or looks_like_handle(canon)
         ]
-        # A full name made only of protected words is the place itself ("Masala Mutt").
-        full = [
-            f
-            for pair in full_pairs
-            if not all(w.lower() in keep for w in _name_words(pair[1]))
-            for f in pair
-            if f
-        ]
+        full = [f for pair in full_pairs for f in pair if f]
         single = [
             canon
             for raw, canon in named
@@ -549,9 +594,9 @@ class SocialScrubber:
     offsets point at, is also dropped whole after ``@`` ("@Salt Bread NYC" ->
     "@[user]"). ``tag_display_names`` are used only for that (they are not scrubbed by
     their parts), so "📍 Salt Bread Ko" survives a tag of the venue. Known cafe names
-    (``keep_names``) are never taken for usernames, and their words are protected
-    from the name-part scrubbing ("Joe Rivera" with a known "Joe Coffee" scrubs
-    "Rivera", not "Joe").
+    (``keep_names``) are never taken for usernames, and a tagged name that is a known
+    cafe name as a whole ("Joe Coffee") is not scrubbed by its parts; a name that only
+    shares words with one ("Joe Rivera") is scrubbed as usual.
     """
 
     def __init__(
@@ -572,7 +617,8 @@ class SocialScrubber:
         self._names = PersonNameScrubber([n for n in display_names if n], parts=False)
         tagged = [n for n in tagged_names if n]
         shown = [n for n in tag_display_names if n]
-        self._tagged = PersonNameScrubber(tagged, parts=True, protect=sorted(self._keep))
+        people = [n for n in tagged if not is_known_cafe(n, self._keep)]
+        self._tagged = PersonNameScrubber(people, parts=True)
         every_tag = [*tagged, *shown]
         self._after_tag = _after_tag_pattern(every_tag)
         self._full_tag = _full_tag_pattern(every_tag)

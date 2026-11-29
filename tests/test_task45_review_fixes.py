@@ -158,19 +158,70 @@ def test_task45_review_instagram_tagged_names_scrubbed_by_parts_always(
     assert not leaked, leaked
 
 
-def test_task45_review_known_cafe_words_are_protected_from_name_parts() -> None:
-    # PersonNameScrubber protect semantics: every word of a known cafe name is kept
-    # as a name part, so "Joe" survives with a known "Joe Coffee"; "Rivera" does not,
-    # and the full name "Joe Rivera" is still scrubbed.
+def test_task45_review_only_a_whole_known_cafe_name_is_exempt() -> None:
+    # Round 5: words shared with a known cafe are scrubbed as on main ("Joe" with a
+    # known "Joe Coffee"); only a tagged name that is a known cafe as a whole survives.
     body = _ig_tagged(
         "Joe Rivera", "📍 Joe Coffee, Union Sq", "Rivera and Joe loved it. Joe Rivera too",
         keep_names=["Joe Coffee"],
     )  # fmt: skip
-    assert "📍 Joe Coffee" in body
-    assert "Rivera" not in body and "[name] and Joe loved it. [name] too" in body
+    assert "Rivera" not in body and "Joe" not in body
     body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets",
                       keep_names=["Ralph's Coffee"])  # fmt: skip
     assert "📍 Ralph's Coffee" in body and "Ralph's has outlets" in body
+
+
+# Cafes whose words are also first names or surnames (the real export has many).
+NAME_LIKE_CAFES = ["Sarah's", "Maya", "Michael's", "Brown", "Joe Coffee", "Partners Coffee"]
+
+
+@pytest.mark.parametrize(
+    ("tagged", "text", "secrets"),
+    [
+        ("Sarah Lee", "Sarah said the matcha was good. Sarah's fave, Lee agreed", ("Sarah", "Lee")),
+        ("Maya Chen", "Maya and Chen loved it", ("Maya", "Chen")),
+        ("Michael Brown", "Michael Brown came; Michael said, Brown said", ("Michael", "Brown")),
+    ],
+)  # fmt: skip
+def test_task45_review_name_like_cafes_do_not_protect_tagged_people(
+    tagged: str, text: str, secrets: tuple[str, ...]
+) -> None:
+    scrub = privacy.SocialScrubber("me", [], [], [tagged], keep_names=NAME_LIKE_CAFES)
+    out = scrub(text)
+    assert not [x for x in secrets if x in out], out
+
+
+@pytest.mark.parametrize(("handle", "text"), [("joe", "joe said, Joe agreed"),
+                                              ("partners", "partners said")])  # fmt: skip
+def test_task45_review_name_like_cafes_do_not_protect_handles(handle: str, text: str) -> None:
+    social = privacy.SocialScrubber("me", [], [handle], [], keep_names=NAME_LIKE_CAFES)
+    assert handle not in social(text).lower()
+    names = privacy.UsernameScrubber([handle], keep_names=NAME_LIKE_CAFES)
+    assert handle not in names(text).lower()
+
+
+def test_task45_review_is_known_cafe_needs_the_whole_name() -> None:
+    assert privacy.is_known_cafe("Joe Coffee", NAME_LIKE_CAFES)
+    assert privacy.is_known_cafe("joecoffee", NAME_LIKE_CAFES)
+    assert not privacy.is_known_cafe("joe", NAME_LIKE_CAFES)
+    assert not privacy.is_known_cafe("partners", NAME_LIKE_CAFES)
+    assert not privacy.is_known_cafe("Joe", [])
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["latte @ union square was great", "the one @ williamsburg has outlets",
+     "grabbed coffee @ soho then worked", "study spot @ bryant park", "@ nolita has one",
+     "cafe @ grand central", "open late @ astoria", "@ les tonight", "@ fidi for work",
+     "@ midtown east", "@ brooklyn heights"],
+)  # fmt: skip
+def test_task45_review_nyc_places_after_spaced_at_survive(text: str) -> None:
+    assert privacy.scrub_handles(text) == text
+
+
+def test_task45_review_handles_near_places_still_scrubbed() -> None:
+    assert privacy.scrub_handles("@ sohofan99 and @ lattelarry") == "@[user] and @[user]"
+    assert privacy.scrub_handles("@ unionsq_eats") == "@[user]"
 
 
 # --- 2. Apostrophes before the account token ----------------------------------------------

@@ -745,7 +745,17 @@ _ON_PLATFORM_PROSE = (
     "follow along on tiktok",
     "find hours on ig",
 )
-_AT_PROSE = ("10% off @ checkout", "free wifi @ every table", "open til 7 @ weekends")
+_AT_PROSE = (
+    "10% off @ checkout",
+    "free wifi @ every table",
+    "open til 7 @ weekends",
+    # Round 5: NYC places after "@ ".
+    "latte @ union square",
+    "@ williamsburg",
+    "@ soho",
+    "@ bryant park",
+    "@ nolita",
+)
 
 
 def _reddit_on_platform_prose() -> DocumentRow:
@@ -780,7 +790,36 @@ def _blog_on_platform_prose() -> DocumentRow:
     return from_blog("https://blog.example/prose", markdown, None, None)
 
 
+def _instagram_name_like_cafes() -> DocumentRow:
+    # Round 5: cafe names that share words with people must not protect them.
+    item = {
+        "code": "DInvented07",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": "matcha, coffee, wifi, outlets, laptop with Sarah and Michael Brown"},
+        "usertags": {
+            "in": [
+                {"user": {"username": "joe", "full_name": "Sarah Lee"}},
+                {"user": {"username": "partners", "full_name": "Michael Brown"}},
+            ]
+        },
+        "taken_at": 1764000000,
+    }
+    return from_instagram(
+        item,
+        {"nycbrew": 9},
+        transcript="Sarah's fave; joe and partners said Brown agreed",
+        keep_names=["Sarah's", "Maya", "Michael's", "Brown", "Joe Coffee", "Partners Coffee"],
+    )
+
+
 CASES = [
+    Case(
+        "task45 instagram name-like cafes do not protect people",
+        _instagram_name_like_cafes,
+        ("Sarah", "Michael", "Brown", "joe ", "partners"),
+    ),
     *(
         Case(
             f"task45 tagged person shape {name!r}",
