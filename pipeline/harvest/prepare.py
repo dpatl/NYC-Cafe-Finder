@@ -3,7 +3,8 @@
 Usage::
 
     python -m pipeline.harvest.prepare --kind reddit|tiktok|instagram|blog|reviews \\
-        --raw <dir> --creators <creators.json> [--cafes <cafes.json>] --out <dir>
+        --raw <dir> --creators <creators.json> [--cafes <cafes.json>] \\
+        [--stored <stored.json>] --out <dir>
 
 ``--raw`` is a directory of ``*.json`` files, read in file-name order; each holds one
 raw response for ``--kind``:
@@ -49,6 +50,19 @@ devocion", "devocion is a great account"). Tagged names, handles and authors are
 scrubbed whatever they are. Captions use ``@ name`` freely, so social kinds need the
 list; without it in reddit or blog text every word is judged on its shape alone.
 
+``--stored`` (optional, every kind) is the export of the stored rows for the urls
+being loaded (``null`` means none), for example::
+
+    select json_agg(json_build_object('url', url, 'body', body,
+        'raw_meta', raw_meta, 'content_hash', content_hash))
+    from documents where source_name = 'reddit';
+
+A row that ``pipeline.harvest.sql.should_replace`` refuses as a downgrade (fewer
+kept Reddit comments, or a lost transcript) is not rendered and is counted in
+``stats.json`` as ``refused_downgrades``; an equal-hash refetch is rendered (the
+upsert leaves it alone) and is not counted. Without ``--stored`` the count is 0 and
+the upsert's own downgrade guard still applies.
+
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
 them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
 files there are removed first. A row whose body is empty or whitespace only, of any
@@ -85,7 +99,7 @@ from pipeline.harvest.document import DocumentRow
 from pipeline.harvest.instagram import from_instagram
 from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit_response
 from pipeline.harvest.reviews import from_reviews
-from pipeline.harvest.sql import render_documents_sql, split_empty_bodies
+from pipeline.harvest.sql import render_documents_sql, should_replace, split_empty_bodies
 from pipeline.harvest.tiktok import from_tiktok, normalize_handle
 
 EXIT_OK = 0
@@ -117,6 +131,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--raw", required=True, type=Path, help="directory of raw json files")
     p.add_argument("--creators", type=Path, help="creators.json (content_creators export)")
     p.add_argument("--cafes", type=Path, help="cafes.json (a JSON array of cafe names)")
+    p.add_argument("--stored", type=Path, help="stored.json (documents export by url)")
     p.add_argument("--out", required=True, type=Path, help="output directory")
     p.add_argument("--batch-size", type=int, default=50)
     return p
@@ -177,6 +192,41 @@ def read_cafe_names(data: object) -> frozenset[str]:
         if value.strip():
             names.add(value.strip())
     return frozenset(names)
+
+
+Stored = dict[str, Mapping[str, object]]
+
+
+def read_stored(data: object) -> Stored:
+    """``{url: stored row}`` from the ``--stored`` export (a JSON array, or null)."""
+    if data is None:
+        return {}
+    if not isinstance(data, list):
+        raise InputError("stored: expected a JSON array or null")
+    out: Stored = {}
+    for row in data:
+        row = _obj(row, "stored")
+        url = _str(row.get("url"))
+        if url is None:
+            raise InputError("stored: row without a url")
+        out[url] = row
+    return out
+
+
+def split_downgrades(rows: Sequence[DocumentRow], stored: Stored) -> tuple[list[DocumentRow], int]:
+    """``(rows to render, number refused as downgrades of their stored row)``.
+
+    An equal-hash row is kept (the upsert makes it a no-op) and not counted.
+    """
+    kept: list[DocumentRow] = []
+    refused = 0
+    for row in rows:
+        old = stored.get(row.url)
+        if old is None or old.get("content_hash") == row.content_hash or should_replace(old, row):
+            kept.append(row)
+        else:
+            refused += 1
+    return kept, refused
 
 
 def _transcripts(page: Mapping[str, object]) -> dict[str, str]:
@@ -327,6 +377,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     if args.cafes is not None and not args.cafes.is_file():
         return _fail(EXIT_USAGE, "--cafes is not a file")
+    if args.stored is not None and not args.stored.is_file():
+        return _fail(EXIT_USAGE, "--stored is not a file")
     if args.out.exists() and not args.out.is_dir():
         return _fail(EXIT_USAGE, "--out is not a directory")
     if args.batch_size < 1:
@@ -336,7 +388,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         creators = read_creators(_load_json(args.creators) if args.creators else None)
         cafes = read_cafe_names(_load_json(args.cafes) if args.cafes else None)
         result = read_rows(args.kind, args.raw, creators, cafes)
+        stored = read_stored(_load_json(args.stored) if args.stored else None)
         rows, skipped_empty_bodies = split_empty_bodies(result.rows)
+        rows, refused_downgrades = split_downgrades(rows, stored)
         statements = render_documents_sql(rows, batch_size=args.batch_size)
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))
@@ -346,6 +400,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "documents": len(rows),
         "duplicate_urls": result.duplicates,
         "raw_files": result.files,
+        "refused_downgrades": refused_downgrades,
         "skipped_empty_bodies": skipped_empty_bodies,
         "skipped_empty_threads": result.skipped_empty_threads,
         "skipped_profile_posts": result.skipped_profile_posts,
