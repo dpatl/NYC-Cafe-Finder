@@ -22,8 +22,8 @@ raw response for ``--kind``:
   ``"transcript"`` string is used too). One document per post.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
   [...]}``; live responses wrap each item as ``{"media": {...}}``, which is unwrapped)
-  or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with optional ``"transcripts"`` mapping the shortcode (``code`` or
-  ``shortcode``) to text.
+  or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with
+  optional ``"transcripts"`` mapping the shortcode (``code`` or ``shortcode``) to text.
 - ``blog``: ``{"url", "markdown", "title", "published_at"}`` saved by the agent, or a
   raw ``firecrawl_scrape`` result (``markdown`` plus ``metadata.sourceURL`` /
   ``metadata.url``, ``metadata.title``, ``metadata.publishedTime``).

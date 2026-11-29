@@ -3,9 +3,13 @@
 Navigation and footer boilerplate is stripped: short cookie or newsletter/subscribe
 banners anywhere, and lines made only of markdown links or images (after list
 markers) in the leading and trailing runs of the page. Link-only lines inside the
-article (a list of ``- [Cafe](url)`` picks) are kept. Runs of blank lines collapse
-to one. Email addresses become ``[email]``, and social accounts named without their
-``@`` ("x is a great account") become ``@[user]``.
+article (a list of ``- [Cafe](url)`` picks) are kept. Inside the kept article, images
+(``![alt](url)``) are dropped and links inside prose (``[text](url)`` in a sentence)
+become their text (task 37: real guide pages are mostly image and affiliate URLs,
+which no evidence quote can cross, and image URLs and alt text carry photographer
+credits). Lines left empty are dropped. Runs of blank lines collapse to one. Email
+addresses become ``[email]``, and social accounts named without their ``@`` ("x is a
+great account") become ``@[user]``.
 """
 
 from __future__ import annotations
@@ -18,6 +22,8 @@ from pipeline.harvest.document import DocumentRow, canonical_url, make_row
 from pipeline.harvest.privacy import scrub_account_names, scrub_emails
 
 _LINK = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
+_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_TEXT_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _LIST_MARKER = re.compile(r"^\s*(?:[*+-]|\d+\.)\s+")
 _LEFTOVER = re.compile(r"[\s|•·/,>-]*")
 _BANNER = re.compile(
@@ -44,6 +50,20 @@ def _is_edge_junk(line: str) -> bool:
     return not line.strip() or _is_link_only(line)
 
 
+def _unlink(line: str) -> str:
+    """``line`` with images dropped and, in prose, links replaced by their text.
+
+    A line made only of links (a ``- [Cafe](url)`` pick list) keeps its links."""
+    if "](" not in line:
+        return line
+    text = _IMAGE.sub("", line).rstrip()
+    if not _LIST_MARKER.sub("", text).strip():
+        return ""
+    if _is_link_only(text):
+        return text
+    return _TEXT_LINK.sub(lambda m: m.group(1), text)
+
+
 def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
     """``markdown`` without banners or edge link-only runs, blank runs collapsed; known
     cafe names in ``keep_names`` are never taken for account names."""
@@ -55,7 +75,7 @@ def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
     while end > start and _is_edge_junk(lines[end - 1]):
         end -= 1
     out: list[str] = []
-    for line in lines[start:end]:
+    for line in (_unlink(ln) for ln in lines[start:end]):
         if not line and (not out or not out[-1]):
             continue
         out.append(line)
