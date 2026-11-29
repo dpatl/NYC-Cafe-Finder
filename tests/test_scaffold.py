@@ -135,13 +135,15 @@ def test_criterion_8_no_web_folder() -> None:
     assert not (REPO_ROOT / "web").exists()
 
 
-def test_criterion_8_github_folder_holds_only_ci_workflow() -> None:
-    # Task 1 forbade .github/; task 5 adds exactly .github/workflows/ci.yml.
+def test_criterion_8_github_folder_holds_only_ci_and_pipeline_workflows() -> None:
+    # Task 1 forbade .github/; task 5 adds .github/workflows/ci.yml and task 4 adds
+    # .github/workflows/pipeline.yml.
     github = REPO_ROOT / ".github"
     if not github.exists():
         return
     files = {p.relative_to(REPO_ROOT).as_posix() for p in github.rglob("*") if p.is_file()}
-    assert files <= {".github/workflows/ci.yml"}, f"unexpected files in .github/: {sorted(files)}"
+    allowed = {".github/workflows/ci.yml", ".github/workflows/pipeline.yml"}
+    assert files <= allowed, f"unexpected files in .github/: {sorted(files)}"
 
 
 # Supporting checks for criteria 1-4: the files and config the commands rely on.
