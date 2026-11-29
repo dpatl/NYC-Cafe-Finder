@@ -32,6 +32,13 @@ MentionsFile format::
 
 Rules:
 
+- The file is checked first and, if any of these fail, nothing in it is kept:
+  it must be an object (else ``invalid_file``); ``vocab_version`` must equal
+  ``VOCAB_VERSION`` (else one ``wrong_vocab_version`` error and an early return,
+  since attributes from another vocabulary cannot be checked against this one);
+  ``extractor_version`` must match ``agent-<model>-v1`` with ``<model>`` made of
+  ASCII letters, digits, ``.``, ``_`` and ``-`` (else ``invalid_file``); and
+  ``documents`` must be a list (else ``invalid_file``).
 - ``document_url`` must be a key of ``bodies``; otherwise every mention of that
   document gets one ``unknown_document_url`` error and is dropped.
 - Each attribute name must be in ``ATTRIBUTES`` and its value must match the
@@ -62,6 +69,10 @@ Rules:
 - Errors name ``document_url``, ``mention_index`` (0-based within its document),
   ``attribute`` (``None`` when the error is not about one attribute) and a
   ``reason`` code.
+- A mention whose ``cafe_name``, hints, ``borough``, ``sentiment`` or
+  ``attributes`` have the wrong type or value gets one ``invalid_mention`` error
+  and is dropped; its siblings are unaffected.
+- ``what_to_order`` items must be distinct ignoring case and spacing.
 """
 
 from __future__ import annotations
@@ -187,6 +198,7 @@ _QUOTE_MAP = str.maketrans(
 _WHITESPACE = re.compile(r"\s+")
 _TIME = re.compile(r"([0-9]{2}):([0-9]{2})")
 _WORD = re.compile(r"\w+")
+_EXTRACTOR_VERSION = re.compile(r"agent-[A-Za-z0-9][A-Za-z0-9._-]*-v1")
 TEXT_ITEM_MIN_LENGTH = 3
 TEXT_ITEM_STOPWORDS: frozenset[str] = frozenset(
     {"the", "a", "an", "and", "or", "of", "to", "with", "for"}
@@ -271,6 +283,9 @@ def _value_problem(spec: AttributeSpec, value: object) -> str | None:
                 return f"expected items of at least {TEXT_ITEM_MIN_LENGTH} characters"
             if any(item.strip().casefold() in TEXT_ITEM_STOPWORDS for item in value):
                 return "expected items that are not stopwords"
+            folded = [normalize_for_evidence(item).casefold() for item in value]
+            if len(set(folded)) != len(folded):
+                return "expected distinct items (ignoring case and spacing)"
             if spec.max_length is not None and any(len(item) > spec.max_length for item in value):
                 return f"expected items of at most {spec.max_length} characters"
     return None
@@ -290,10 +305,12 @@ def _mention_problem(mention: object) -> str | None:
         return "location_hint must be a string or null"
     if not _optional_str(mention.get("address_hint")):
         return "address_hint must be a string or null"
+    # isinstance before set membership: a list or dict is unhashable and would raise.
     borough = mention.get("borough")
-    if borough is not None and borough not in BOROUGHS:
+    if borough is not None and (not isinstance(borough, str) or borough not in BOROUGHS):
         return f"borough must be one of {sorted(BOROUGHS)} or null"
-    if mention.get("sentiment") not in SENTIMENTS:
+    sentiment = mention.get("sentiment")
+    if not isinstance(sentiment, str) or sentiment not in SENTIMENTS:
         return f"sentiment must be one of {sorted(SENTIMENTS)}"
     if not isinstance(mention.get("attributes"), Mapping):
         return "attributes must be an object"
@@ -426,6 +443,12 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
         report.errors.append(
             ValidationError(None, None, None, WRONG_VOCAB_VERSION, f"expected {VOCAB_VERSION}")
         )
+        return report
+    extractor_version = file.get("extractor_version")
+    if not isinstance(extractor_version, str) or not _EXTRACTOR_VERSION.fullmatch(
+        extractor_version
+    ):
+        report.errors.append(_file_error('extractor_version must look like "agent-<model>-v1"'))
         return report
     documents = file.get("documents")
     if not isinstance(documents, list):

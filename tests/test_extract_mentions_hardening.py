@@ -307,3 +307,90 @@ def test_task31_word_character_end_still_needs_a_boundary() -> None:
     body = "Great wifi and tons of outlets, but it gets packed after 11am."
     _, errors = _run({"crowding": _attr("packed", ", but it gets pack")}, body=body)
     assert _reasons(errors) == [("crowding", "evidence_not_in_body")]
+
+
+# Third review: unhashable mention fields, duplicate items, extractor_version.
+
+
+def _two_mention_file(bad: dict[str, Any], extractor_version: Any = "agent-test-v1") -> Any:
+    good = {
+        "cafe_name": "Good",
+        "location_hint": None,
+        "borough": "Queens",
+        "address_hint": None,
+        "sentiment": "neutral",
+        "attributes": dict(SIBLING),
+    }
+    return {
+        "vocab_version": "v1",
+        "extractor_version": extractor_version,
+        "documents": [{"document_url": URL, "mentions": [{**good, **bad}, good]}],
+    }
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"sentiment": ["positive"]},
+        {"sentiment": {"positive": 1}},
+        {"sentiment": None},
+        {"borough": {"a": 1}},
+        {"borough": ["Manhattan"]},
+        {"borough": "manhattan"},
+        {"cafe_name": ["Abraço"]},
+        {"location_hint": {"a": 1}},
+        {"address_hint": ["81 E 7th St"]},
+        {"attributes": ["wifi"]},
+    ],
+)
+def test_task31_wrong_typed_mention_field_is_invalid_mention(bad: dict[str, Any]) -> None:
+    report = validate(_two_mention_file(bad), {URL: BODY})
+    assert [(e.mention_index, e.attribute, e.reason) for e in report.errors] == [
+        (0, None, "invalid_mention")
+    ]
+    assert [m.cafe_name for m in report.valid_mentions] == ["Good"]
+
+
+@pytest.mark.parametrize(
+    "items",
+    [["cortado", "cortado"], ["Cortado", "cortado"], ["almond croissant", "Almond  Croissant"]],
+)
+def test_task31_duplicate_what_to_order_items_are_invalid_value(items: list[str]) -> None:
+    evidence = "Get the Cortado and the almond croissant."
+    _, errors = _run({**SIBLING, "what_to_order": _attr(items, evidence)})
+    assert _reasons(errors) == [("what_to_order", "invalid_value")]
+
+
+@pytest.mark.parametrize(
+    "version", ["agent-test-v1", "agent-claude-opus-5-5-v1", "agent-gpt.4o_mini-v1"]
+)
+def test_task31_well_formed_extractor_version_is_accepted(version: str) -> None:
+    report = validate(_two_mention_file({}, extractor_version=version), {URL: BODY})
+    assert report.errors == []
+    assert len(report.valid_mentions) == 2
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        None,
+        3,
+        ["agent-test-v1"],
+        "",
+        "agent-v1",
+        "agent--v1",
+        "test-v1",
+        "agent-test-v2",
+        "agent-test",
+        "agent-test-v1\n",
+        "agent-te st-v1",
+        "Agent-test-v1",
+        "agent-tëst-v1",
+    ],
+)
+def test_task31_malformed_extractor_version_is_invalid_file(version: Any) -> None:
+    report = validate(_two_mention_file({}, extractor_version=version), {URL: BODY})
+    assert report.valid_mentions == []
+    assert [(e.document_url, e.mention_index, e.reason) for e in report.errors] == [
+        (None, None, "invalid_file")
+    ]
