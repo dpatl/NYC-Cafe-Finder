@@ -68,3 +68,34 @@ def test_task37_spec_from_blog_body_uses_the_cleaned_text() -> None:
     row = from_blog("https://blog.example/brooklyn", PAGE, "Laptop cafes", None)
     assert "Blue Kettle has outlets at every table." in row.body
     assert "https://img.example" not in row.body
+
+
+ARTICLE = "\n\n".join(
+    [
+        "# Laptop cafes in Queens",
+        "Photo: Jane Roe",
+        "Kinship has a long bar with outlets.",
+        "Nha Minh is great for a few hours of work.",
+        "Milk & Pull is the place for laptop loitering.",
+        "### Written By",
+        "**Jane Roe**",
+        "Jane is a writer who lives in Queens.",
+        "### Keep reading",
+    ]
+)
+
+
+def test_task37_spec_author_section_and_photo_credits_are_dropped() -> None:
+    body = clean_markdown(ARTICLE)
+    assert "Jane Roe" not in body
+    assert "Written By" not in body
+    assert "Keep reading" not in body
+    assert "Milk & Pull is the place for laptop loitering." in body
+    assert "Kinship has a long bar with outlets." in body
+
+
+def test_task37_spec_author_heading_in_first_half_does_not_cut_the_article() -> None:
+    text = "\n\n".join(["Written by", "Kinship has outlets.", "Nha Minh has wifi.", "End."])
+    body = clean_markdown(text)
+    assert "Nha Minh has wifi." in body
+    assert "End." in body

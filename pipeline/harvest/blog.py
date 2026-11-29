@@ -7,7 +7,10 @@ article (a list of ``- [Cafe](url)`` picks) are kept. Inside the kept article, i
 (``![alt](url)``) are dropped and links inside prose (``[text](url)`` in a sentence)
 become their text (task 37: real guide pages are mostly image and affiliate URLs,
 which no evidence quote can cross, and image URLs and alt text carry photographer
-credits). Lines left empty are dropped. Runs of blank lines collapse to one. Email
+credits). Lines left empty are dropped. Author names are not article text: the page
+is cut at a "Written by" / "About the author" heading in its second half (the author
+bios and "keep reading" that follow it), and photo credit lines ("Photo: ...") are
+dropped. Runs of blank lines collapse to one. Email
 addresses become ``[email]``, and social accounts named without their ``@`` ("x is a
 great account") become ``@[user]``.
 """
@@ -32,6 +35,20 @@ _BANNER = re.compile(
     re.IGNORECASE,
 )
 BANNER_MAX_CHARS = 300
+_AUTHOR_HEADING = re.compile(
+    r"^\s*(?:#{1,6}\s*)?(?:written by|about the authors?|meet the authors?)\s*:?\s*$",
+    re.IGNORECASE,
+)
+_PHOTO_CREDIT = re.compile(r"^\s*(?:photos?|images?|credits?)(?:\s+by)?\s*:\s*\S.{0,100}$", re.I)
+
+
+def _cut_author_section(lines: list[str]) -> list[str]:
+    """``lines`` up to an author heading in their second half, without photo credits."""
+    for i in range(len(lines) // 2, len(lines)):
+        if _AUTHOR_HEADING.match(lines[i]):
+            lines = lines[:i]
+            break
+    return [ln for ln in lines if not _PHOTO_CREDIT.match(ln)]
 
 
 def _is_link_only(line: str) -> bool:
@@ -68,7 +85,7 @@ def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
     """``markdown`` without banners or edge link-only runs, blank runs collapsed; known
     cafe names in ``keep_names`` are never taken for account names."""
     lines = [ln.rstrip() for ln in markdown.replace("\r\n", "\n").split("\n")]
-    lines = [ln for ln in lines if not _is_banner(ln)]
+    lines = _cut_author_section([ln for ln in lines if not _is_banner(ln)])
     start, end = 0, len(lines)
     while start < end and _is_edge_junk(lines[start]):
         start += 1
