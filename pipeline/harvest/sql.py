@@ -1,7 +1,8 @@
 """Render ``DocumentRow`` values as idempotent ``documents`` upserts (pure; no database).
 
 Each statement is ``insert into documents (...) values ... on conflict (url) do
-update set ... where documents.content_hash is distinct from excluded.content_hash``:
+update set ... where documents.content_hash is distinct from excluded.content_hash and
+<DOWNGRADE_GUARD>``:
 an unchanged document is left untouched, a changed one gets the new content and
 ``processed_at = null`` so extraction picks it up again. ``id`` and ``collected_at``
 are left to the database (``documents`` has no ``updated_at``). An existing
@@ -14,11 +15,32 @@ same url in one call raise ``ValueError`` (Postgres refuses to update one row tw
 in a statement). A row whose body is empty or whitespace only raises ``ValueError``
 for every kind: upserting it would wipe a stored body and reset ``processed_at``.
 Callers drop such rows first with ``split_empty_bodies`` and count them.
+
+Never downgrade (task 50). A refetch can carry less than is stored: a Reddit thread
+with 2 of its 200 comments, or a TikTok post re-run without its transcript. Two
+layers stop it from replacing the richer row:
+
+- ``should_replace(stored, new)`` compares a row with its stored export (see
+  ``pipeline.harvest.prepare --stored``); callers drop refused rows and count them.
+- The do-update ``where`` clause always carries ``DOWNGRADE_GUARD`` as well, so a
+  downgrade cannot land even when no export was passed: the update is skipped when
+  both rows have a numeric ``raw_meta.comments_kept`` and the new one is lower, or
+  when the stored ``raw_meta.has_transcript`` is ``true`` and the new one is not.
+  Both are null-safe: rows whose ``raw_meta`` lacks the keys (loaded before task 47
+  or task 30) are guarded by the content hash alone. The SQL guard reads only
+  ``raw_meta``; ``should_replace`` also counts a ``Transcript:`` section in a stored
+  body that has no ``has_transcript`` key.
+
+No "materially shorter body" rule: body length moves for legitimate reasons (an
+edited caption, privacy scrubbing, a thread whose kept comments were replaced by
+better-scored ones), so any threshold would either refuse real updates or let real
+downgrades through. The ``raw_meta`` signals say what was lost directly.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 
 from pipeline.harvest.document import DocumentRow, content_hash
 from pipeline.places.sql import int_literal, jsonb_literal, text_literal
@@ -50,8 +72,20 @@ _TAIL = (
     " raw_meta = excluded.raw_meta,"
     " content_hash = excluded.content_hash,"
     " processed_at = null\n"
-    "where documents.content_hash is distinct from excluded.content_hash;\n"
+    "where documents.content_hash is distinct from excluded.content_hash"
 )
+# Null-safe: a missing key gives null, coalesced to "not a downgrade".
+DOWNGRADE_GUARD = (
+    "not coalesce("
+    "jsonb_typeof(excluded.raw_meta->'comments_kept') = 'number'"
+    " and jsonb_typeof(documents.raw_meta->'comments_kept') = 'number'"
+    " and (excluded.raw_meta->'comments_kept') < (documents.raw_meta->'comments_kept'),"
+    " false)"
+    " and not ("
+    "(documents.raw_meta->'has_transcript') is not distinct from 'true'::jsonb"
+    " and (excluded.raw_meta->'has_transcript') is distinct from 'true'::jsonb)"
+)
+_TAIL += f"\n  and {DOWNGRADE_GUARD};\n"
 _OVERHEAD = len(_HEAD.encode("utf-8")) + len(_TAIL.encode("utf-8"))
 
 
@@ -70,6 +104,41 @@ def _values(row: DocumentRow) -> str:
 
 def _statement(parts: Sequence[str]) -> str:
     return _HEAD + ",\n".join(parts) + _TAIL
+
+
+_TRANSCRIPT_SECTION = re.compile(r"(?:^|\n)Transcript:\n")
+
+
+def _comments_kept(meta: Mapping[str, object]) -> int | None:
+    value = meta.get("comments_kept")
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _has_transcript(meta: Mapping[str, object], body: str) -> bool:
+    flag = meta.get("has_transcript")
+    if isinstance(flag, bool):
+        return flag
+    return bool(_TRANSCRIPT_SECTION.search(body))
+
+
+def should_replace(stored: Mapping[str, object], new: DocumentRow) -> bool:
+    """Whether ``new`` should overwrite the ``stored`` export of the same url.
+
+    ``False`` for an equal ``content_hash`` (a no-op) or a downgrade: fewer
+    ``raw_meta.comments_kept`` than stored, or no transcript where the stored row had
+    one (``raw_meta.has_transcript``, or a ``Transcript:`` section in a stored body
+    without that key). ``True`` otherwise.
+    """
+    if stored.get("content_hash") == new.content_hash:
+        return False
+    raw = stored.get("raw_meta")
+    meta: Mapping[str, object] = raw if isinstance(raw, Mapping) else {}
+    body = stored.get("body")
+    stored_body = body if isinstance(body, str) else ""
+    old_kept, new_kept = _comments_kept(meta), _comments_kept(new.raw_meta)
+    if old_kept is not None and new_kept is not None and new_kept < old_kept:
+        return False
+    return not (_has_transcript(meta, stored_body) and not _has_transcript(new.raw_meta, new.body))
 
 
 def has_body(row: DocumentRow) -> bool:
