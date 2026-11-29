@@ -1,0 +1,98 @@
+{
+  "task_id": 38,
+  "factory_run_id": 358,
+  "date": "2026-11-29",
+  "extractor_version": "agent-claude-opus-5-5-v2",
+  "vocab_version": "v2",
+  "selection": {
+    "rule": "cafe_id with >= 2 distinct document_ids among non-superseded mentions where attributes->'laptop_friendly'->>'value' in ('yes','limited') and needs_review = false; skip cafes with a review document collected in the last 90 days; order by mention count; at most 25",
+    "qualifying": 4,
+    "selected": [417, 608, 61, 1201],
+    "skipped_recent_review": 0,
+    "info_only_looser_rule": {
+      "rule": ">= 1 document instead of >= 2",
+      "qualifying": 44,
+      "additional_over_strict_rule": 40
+    }
+  },
+  "places": [
+    {
+      "cafe_id": 417,
+      "place_id": "ChIJeyuJWgBZwokRPMC43YuR4iY",
+      "feature_id": "0x89c259005a892b7b:0x26e2918bddb8c03c",
+      "name_score": 100.0,
+      "street_key_equal": true,
+      "business_status": "operational",
+      "accepted": true
+    },
+    {
+      "cafe_id": 608,
+      "place_id": "ChIJH1KZKilZwokRYwSxtHI3_N0",
+      "feature_id": "0x89c259292a99521f:0xddfc3772b4b10463",
+      "name_score": 100.0,
+      "street_key_equal": true,
+      "business_status": "operational",
+      "accepted": true
+    },
+    {
+      "cafe_id": 1201,
+      "place_id": "ChIJlwjJzyZZwokRG7ZHbpbpy34",
+      "feature_id": "0x89c25926cfc90897:0x7ecbe9966e47b61b",
+      "name_score": 100.0,
+      "street_key_equal": true,
+      "business_status": "operational",
+      "accepted": true
+    }
+  ],
+  "skips": [
+    {
+      "cafe_id": 61,
+      "place_id": "ChIJQeNfnQ9ZwokRl84N7A2loNs",
+      "feature_id": "0x89c2590f9d5fe341:0xdba0a50dec0dce97",
+      "name_score": 100.0,
+      "street_key_equal": true,
+      "reason": "permanently_closed: the place agrees with the cafe row, but Maps reports business_status permanently_closed, so no reviews were fetched"
+    }
+  ],
+  "documents": [
+    {"id": 222, "cafe_id": 417, "reviews_fetched": 60, "reviews_kept": 46, "staff_names_scrubbed": 8},
+    {"id": 223, "cafe_id": 608, "reviews_fetched": 60, "reviews_kept": 43, "staff_names_scrubbed": 1},
+    {"id": 224, "cafe_id": 1201, "reviews_fetched": 60, "reviews_kept": 36, "staff_names_scrubbed": 4}
+  ],
+  "reviews_fetch": "one page of 60, sort newest; reviews without text are not kept",
+  "mentions": {
+    "rows": 3,
+    "attributes": 18,
+    "attributes_invalid": 0,
+    "rule": "review_document",
+    "needs_review": 0,
+    "laptop_friendly": {"417": "yes", "608": "yes", "1201": "none stated"}
+  },
+  "checks": {
+    "review_documents_outside_selection": 0,
+    "reviewer_names_in_body_or_raw_meta": 0,
+    "reviewer_name_parts": 0,
+    "profile_urls_avatars_review_urls_raw_ids": 0,
+    "staff_names_in_body": 0,
+    "review_mentions_wrong_cafe_or_rule_or_review": 0,
+    "evidence_not_verbatim": 0,
+    "vocabulary_errors": 0
+  },
+  "idempotency": {
+    "rerender_byte_identical": true,
+    "counts_before": {"cafes": 4648, "documents": 168, "cafe_mentions": 561},
+    "counts_after": {"cafes": 4648, "documents": 168, "cafe_mentions": 561},
+    "review_documents_digest_unchanged": true,
+    "review_mentions_digest_unchanged": true
+  },
+  "row_counts_before_run": {"cafes": 4648, "documents": 165, "cafe_mentions": 558},
+  "firecrawl": {
+    "credit_cap": 300,
+    "credits_used": 70,
+    "billed_calls": 7,
+    "by_capability": {
+      "firecrawl-maps businesses/search": {"calls": 4, "credits": 40},
+      "firecrawl-maps businesses/reviews": {"calls": 3, "credits": 30, "note": "count 60, sort newest, one page each"}
+    }
+  }
+}
