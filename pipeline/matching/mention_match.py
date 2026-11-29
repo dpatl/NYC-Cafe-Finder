@@ -11,9 +11,13 @@ candidates recorded, and a mention never creates a cafe.
    resolved by ``resolve_hint``, else the mention's ``borough``.
 2. Auto-match (``needs_review`` false) only when the hint resolved and either
    - ``address_match``: exactly one cafe anywhere (not only inside the hint) has name
-     score 100 and the same ``street_key`` as ``address_hint`` (a hint without the
-     cafe's house-number letter counts: "1039 Fulton St" is "1039A Fulton Street").
-     This is the only way a chain auto-matches; or
+     score 100, ``token_sort_ratio`` at least ``AUTO_MATCH_NAME_SCORE``, the same
+     ``street_key`` as ``address_hint`` (a hint without the cafe's house-number letter
+     counts: "1039 Fulton St" is "1039A Fulton Street") and a known borough among
+     those the hint and ``borough`` name. ``street_key`` carries no borough, so when
+     every such hit is in another borough ("774 Broadway" hinted NoHo, but the hit is
+     in Brooklyn) the rule is ``review_address_other_borough``. This is the only way a
+     chain auto-matches; or
    - ``name_in_neighborhood``: the hint is a neighbourhood, the name is not a chain
      and exactly one candidate has name score at least ``AUTO_MATCH_NAME_SCORE``; that
      candidate's ``token_sort_ratio`` must also reach it, so "Joe" never auto-matches
@@ -85,6 +89,7 @@ RULE_CHAIN = "review_chain"
 RULE_AMBIGUOUS = "review_ambiguous"
 RULE_HINT_CONFLICT = "review_hint_conflict"
 RULE_ADDRESS_CONFLICT = "review_address_conflict"
+RULE_ADDRESS_OTHER_BOROUGH = "review_address_other_borough"
 RULE_BOROUGH_MISMATCH = "review_borough_mismatch"
 RULE_OTHER_BRANCH = "review_other_branch"
 
@@ -272,6 +277,7 @@ def match_mention(
         if (
             hint_key is not None
             and score >= EXACT_NAME_SCORE
+            and sort_score >= AUTO_MATCH_NAME_SCORE
             and _same_address(hint_key, street_key(cafe.address))
         ):
             address_hits.append(candidate)
@@ -287,12 +293,18 @@ def match_mention(
         best is not None and index.chain_size(index.names[best.cafe.id]) >= CHAIN_MIN_CAFES
     )
     strong = [c for c in candidates if c.name_score >= AUTO_MATCH_NAME_SCORE]
+    # street_key has no borough: "774 Broadway" exists in Manhattan and Brooklyn, so a
+    # hit only counts when the cafe's borough is one the hint names.
+    hint_boroughs = {area_borough(a) for a in areas}
+    local_hits = [c for c in address_hits if index.boroughs[c.cafe.id] in hint_boroughs]
 
     chosen: _Candidate | None = None
     if area is None:
         rule = RULE_NO_HINT
-    elif len(address_hits) == 1:
-        rule, chosen = RULE_ADDRESS, address_hits[0]
+    elif len(local_hits) == 1:
+        rule, chosen = RULE_ADDRESS, local_hits[0]
+    elif address_hits and not local_hits:
+        rule = RULE_ADDRESS_OTHER_BOROUGH
     elif conflict:
         rule = RULE_HINT_CONFLICT
     elif not candidates:
@@ -323,6 +335,7 @@ def match_mention(
             min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE
             and clear
             and not _address_differs(hint_key, best.cafe)
+            and (not hint_boroughs or index.boroughs[best.cafe.id] in hint_boroughs)
         ):
             chosen = best
     top = chosen if chosen is not None else best
