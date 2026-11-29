@@ -340,8 +340,19 @@ everything else is scrubbed as before.
   `@cafe.nyc`, while `@cafe...amazing` keeps "amazing". A one-word TikTok offset
   name is widened to the whole handle only at the tag's own `@` (within
   `TAG_WINDOW`) and only across single `.`/`_` separators.
-- Live data. Instagram docs 172-188 were scrubbed before this change (doc 181
-  `[name]`, doc 175 `@[user].nyc`) and need a re-prepare.
+- Hidden characters. `strip_private_use` also drops Unicode format characters
+  (category Cf: zero-width space, soft hyphen, word joiner, BOM, bidi controls).
+  It keeps a zero-width joiner between two emoji.
+- Live data (2026-11-29, run 362). Docs 172-188 were re-fetched with 4
+  `instagram/user-reels` calls (4 credits) and re-prepared with all 4,648 cafe
+  names. 8 bodies changed: doc 181 now reads "Caffe Paradiso", and doc 175 has no
+  `@[user].nyc`. They were re-extracted, adding 1 mention (Caffe Paradiso,
+  needs review: two candidates and no hint). See
+  `supabase/loads/2026-11-29_instagram_reprepare_manifest.json`.
+- Re-extraction finding. Most kept venues are named only by `@handle` or
+  `#hashtag`, and the extraction guide forbids an account name or hashtag as
+  `cafe_name`, so those docs still give no mention. Owner decision needed: allow a
+  kept cafe handle as a name.
 
 ### Mention matcher hardening (task 44)
 
