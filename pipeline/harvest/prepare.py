@@ -3,7 +3,7 @@
 Usage::
 
     python -m pipeline.harvest.prepare --kind reddit|tiktok|instagram|blog|reviews \\
-        --raw <dir> --creators <creators.json> --out <dir>
+        --raw <dir> --creators <creators.json> [--cafes <cafes.json>] --out <dir>
 
 ``--raw`` is a directory of ``*.json`` files, read in file-name order; each holds one
 raw response for ``--kind``:
@@ -34,6 +34,17 @@ output of this query, saved as JSON (``null`` means no rows)::
         'id', id, 'tiktok_handle', tiktok_handle, 'instagram_handle', instagram_handle)
         order by id)
     from content_creators;
+
+``--cafes`` (required for ``tiktok`` and ``instagram``, optional for ``reddit``,
+``blog`` and ``reviews``) is a JSON array of known cafe names (``null`` means none),
+for example::
+
+    select json_agg(name order by id) from cafes;
+
+Those names are never taken for account names or ``@ name`` mentions ("meet @
+devocion", "devocion is a great account"). Tagged names, handles and authors are
+scrubbed whatever they are. Captions use ``@ name`` freely, so social kinds need the
+list; without it in reddit or blog text every word is judged on its shape alone.
 
 ``--out`` receives ``0001.sql``, ``0002.sql``, ... (one idempotent statement each, run
 them in order with ``execute_sql``) and ``stats.json``; earlier numbered ``.sql``
@@ -76,9 +87,11 @@ EXIT_BAD_INPUT = 1
 EXIT_USAGE = 2
 KINDS = ("reddit", "tiktok", "instagram", "blog", "reviews")
 NEEDS_CREATORS = frozenset({"tiktok", "instagram"})
+NEEDS_CAFES = frozenset({"tiktok", "instagram"})
 DESCRIPTION = "Turn raw harvest responses into numbered documents SQL files."
 
 Creators = dict[str, dict[str, int]]
+Names = frozenset[str]
 
 
 class InputError(Exception):
@@ -97,6 +110,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--kind", required=True, choices=KINDS)
     p.add_argument("--raw", required=True, type=Path, help="directory of raw json files")
     p.add_argument("--creators", type=Path, help="creators.json (content_creators export)")
+    p.add_argument("--cafes", type=Path, help="cafes.json (a JSON array of cafe names)")
     p.add_argument("--out", required=True, type=Path, help="output directory")
     p.add_argument("--batch-size", type=int, default=50)
     return p
@@ -142,6 +156,23 @@ def read_creators(data: object) -> Creators:
     return out
 
 
+def read_cafe_names(data: object) -> frozenset[str]:
+    """Known cafe names from the ``--cafes`` export (a JSON array of strings, or null)."""
+    if data is None:
+        return frozenset()
+    if not isinstance(data, list):
+        raise InputError("cafes: expected a JSON array of names or null")
+    names: set[str] = set()
+    for value in data:
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            raise InputError("cafes: every entry must be a string")
+        if value.strip():
+            names.add(value.strip())
+    return frozenset(names)
+
+
 def _transcripts(page: Mapping[str, object]) -> dict[str, str]:
     return {k: v for k, v in _opt_map(page.get("transcripts")).items() if isinstance(v, str)}
 
@@ -157,14 +188,14 @@ def _items(page: Mapping[str, object], list_key: str, single_keys: Sequence[str]
     return []
 
 
-def _reddit(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
+def _reddit(page: Mapping[str, object], _: Creators, keep: Names) -> list[DocumentRow]:
     post, comments = page.get("post"), page.get("comments")
     if not isinstance(post, Mapping):
         raise InputError("reddit: no post object")
-    return [from_reddit(post, comments if isinstance(comments, list) else [])]
+    return [from_reddit(post, comments if isinstance(comments, list) else [], keep)]
 
 
-def _tiktok(page: Mapping[str, object], creators: Creators) -> list[DocumentRow]:
+def _tiktok(page: Mapping[str, object], creators: Creators, keep: Names) -> list[DocumentRow]:
     transcripts = _transcripts(page)
     single = _str(page.get("transcript"))
     rows = []
@@ -172,22 +203,22 @@ def _tiktok(page: Mapping[str, object], creators: Creators) -> list[DocumentRow]
         item = _obj(item, "tiktok item")
         post_id = _str(item.get("aweme_id")) or ""
         text = transcripts.get(post_id) or (single if "aweme_detail" in page else None)
-        rows.append(from_tiktok(item, text, creators["tiktok"]))
+        rows.append(from_tiktok(item, text, creators["tiktok"], keep))
     return rows
 
 
-def _instagram(page: Mapping[str, object], creators: Creators) -> list[DocumentRow]:
+def _instagram(page: Mapping[str, object], creators: Creators, keep: Names) -> list[DocumentRow]:
     transcripts = _transcripts(page)
     rows = []
     for item in _items(page, "items", ("item", "data")):
         item = _obj(item, "instagram item")
         keys = (_str(item.get("code")), _str(item.get("shortcode")))
         text = next((transcripts[k] for k in keys if k and k in transcripts), None)
-        rows.append(from_instagram(item, creators["instagram"], text))
+        rows.append(from_instagram(item, creators["instagram"], text, keep))
     return rows
 
 
-def _blog(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
+def _blog(page: Mapping[str, object], _: Creators, keep: Names) -> list[DocumentRow]:
     meta = _opt_map(page.get("metadata"))
     url = _str(page.get("url")) or _str(meta.get("sourceURL")) or _str(meta.get("url"))
     markdown = page.get("markdown")
@@ -195,10 +226,10 @@ def _blog(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
         raise InputError("blog: needs url and markdown")
     title = _str(page.get("title")) or _str(meta.get("title"))
     published = _str(page.get("published_at")) or _str(meta.get("publishedTime"))
-    return [from_blog(url, markdown, title, published)]
+    return [from_blog(url, markdown, title, published, keep)]
 
 
-def _reviews(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
+def _reviews(page: Mapping[str, object], _: Creators, __: Names) -> list[DocumentRow]:
     place = page.get("place")
     cafe_id = page.get("cafe_id")
     if not isinstance(place, Mapping) or isinstance(cafe_id, bool) or not isinstance(cafe_id, int):
@@ -215,7 +246,7 @@ def _reviews(page: Mapping[str, object], _: Creators) -> list[DocumentRow]:
     return [from_reviews(place, reviews, cafe_id, fetched_at_ms=fetched)]
 
 
-CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators], list[DocumentRow]]] = {
+CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators, Names], list[DocumentRow]]] = {
     "reddit": _reddit,
     "tiktok": _tiktok,
     "instagram": _instagram,
@@ -234,8 +265,11 @@ class ReadResult:
     skipped_profile_posts: int
 
 
-def read_rows(kind: str, raw_dir: Path, creators: Creators) -> ReadResult:
-    """Rows from every file (later files win on a repeated url).
+def read_rows(
+    kind: str, raw_dir: Path, creators: Creators, cafe_names: Names = frozenset()
+) -> ReadResult:
+    """Rows from every file (later files win on a repeated url); ``cafe_names`` are
+    known cafe names that are never scrubbed as usernames.
 
     Reddit posts on user profiles (``ProfilePostError``) are skipped and counted.
     """
@@ -246,7 +280,7 @@ def read_rows(kind: str, raw_dir: Path, creators: Creators) -> ReadResult:
     for path in files:
         page = _obj(_load_json(path), path.name)
         try:
-            rows = convert(page, creators)
+            rows = convert(page, creators, cafe_names)
         except ProfilePostError:
             skipped += 1
             continue
@@ -274,6 +308,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _fail(EXIT_USAGE, f"--creators is required for {args.kind}")
     if args.creators is not None and not args.creators.is_file():
         return _fail(EXIT_USAGE, "--creators is not a file")
+    if args.cafes is None and args.kind in NEEDS_CAFES:
+        return _fail(
+            EXIT_USAGE,
+            f"--cafes is required for {args.kind} (a JSON array of cafe names; "
+            "select json_agg(name order by id) from cafes)",
+        )
+    if args.cafes is not None and not args.cafes.is_file():
+        return _fail(EXIT_USAGE, "--cafes is not a file")
     if args.out.exists() and not args.out.is_dir():
         return _fail(EXIT_USAGE, "--out is not a directory")
     if args.batch_size < 1:
@@ -281,7 +323,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         creators = read_creators(_load_json(args.creators) if args.creators else None)
-        result = read_rows(args.kind, args.raw, creators)
+        cafes = read_cafe_names(_load_json(args.cafes) if args.cafes else None)
+        result = read_rows(args.kind, args.raw, creators, cafes)
         rows = result.rows
         statements = render_documents_sql(rows, batch_size=args.batch_size)
     except (InputError, ValueError) as exc:

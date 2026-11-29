@@ -12,7 +12,7 @@ become ``[user]`` and full names (the creator's and tagged users') become ``[nam
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch, make_row
 from pipeline.harvest.privacy import SocialScrubber
@@ -45,8 +45,11 @@ def from_instagram(
     item: Mapping[str, object],
     creator_ids: Mapping[str, int],
     transcript: str | None = None,
+    keep_names: Iterable[str] = (),
 ) -> DocumentRow:
-    """One ``documents`` row for an Instagram post; ``creator_ids`` maps lowercase handles."""
+    """One ``documents`` row for an Instagram post; ``creator_ids`` maps lowercase handles
+    and ``keep_names`` are known cafe names that the "@ name" and account-name rules
+    keep ("meet @ devocion"); tagged names and handles are scrubbed whatever they are."""
     code = _str(item.get("code")) or _str(item.get("shortcode"))
     if not code:
         raise ValueError("instagram item without a shortcode")
@@ -55,13 +58,15 @@ def from_instagram(
     media_kind = "video" if item.get("media_type") == 2 or is_reel else "photo"
     user = _map(item.get("user"))
     people = _people(item)
+    raw_caption = _str(_map(item.get("caption")).get("text"))
     scrub = SocialScrubber(
         handle,
         [_str(user.get("full_name"))],
         [_str(p.get("username")) for p in people],
         tagged_names=[_str(p.get("full_name")) for p in people],
+        keep_names=keep_names,
     )
-    caption = scrub(_str(_map(item.get("caption")).get("text")))
+    caption = scrub(raw_caption)
     alt = scrub(_str(item.get("accessibility_caption")))
     transcript = scrub(transcript) if transcript else transcript
     raw_meta: dict[str, object] = {

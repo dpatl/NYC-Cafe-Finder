@@ -60,7 +60,14 @@ def _setup(tmp_path: Path, kind: str) -> tuple[Path, Path, Path]:
 
 
 def _args(kind: str, raw: Path, creators: Path, out: Path) -> list[str]:
-    return ["--kind", kind, "--raw", str(raw), "--creators", str(creators), "--out", str(out)]
+    args = ["--kind", kind, "--raw", str(raw), "--creators", str(creators), "--out", str(out)]
+    if kind in ("tiktok", "instagram"):
+        # Task 45: --cafes is required for the social kinds (null means no names).
+        cafes = creators.parent / "cafes.json"
+        if not cafes.exists():
+            cafes.write_text("null", encoding="utf-8")
+        args += ["--cafes", str(cafes)]
+    return args
 
 
 def _sql_files(out: Path) -> list[Path]:
