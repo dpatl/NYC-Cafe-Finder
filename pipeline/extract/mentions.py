@@ -73,12 +73,24 @@ Rules:
   ``attributes`` have the wrong type or value gets one ``invalid_mention`` error
   and is dropped; its siblings are unaffected.
 - ``what_to_order`` items must be distinct ignoring case and spacing.
+- A file that lists the same ``document_url`` twice is rejected: nothing is kept and
+  each repeated url gets one ``duplicate_document_url`` error.
+- In a document whose body names more than one of its mentions' cafes (distinct
+  names after folding case, accents and punctuation, found on word boundaries),
+  each attribute's evidence must lie within ``NEAR_CAFE_CHARS`` characters of an
+  occurrence of its mention's ``cafe_name`` (folded the same way) in the body, else
+  ``evidence_not_near_cafe``; a mention whose name the body never uses fails it for
+  every attribute. Documents that name at most one cafe skip this check.
+- The report carries the file's ``extractor_version`` and ``document_urls``: every
+  document whose url has a string body, in file order, so a loader can mark it
+  processed even when none of its mentions survived.
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal, TypedDict
@@ -105,6 +117,11 @@ INVALID_FILE = "invalid_file"
 WRONG_VOCAB_VERSION = "wrong_vocab_version"
 VALUE_NOT_IN_EVIDENCE = "value_not_in_evidence"
 INCONSISTENT = "inconsistent"
+EVIDENCE_NOT_NEAR_CAFE = "evidence_not_near_cafe"
+DUPLICATE_DOCUMENT_URL = "duplicate_document_url"
+
+# Multi-cafe documents: evidence must be this close to its cafe's name.
+NEAR_CAFE_CHARS = 400
 
 Sentiment = Literal["positive", "mixed", "negative", "neutral"]
 
@@ -172,6 +189,8 @@ class ValidationReport:
 
     valid_mentions: list[ValidMention] = field(default_factory=list)
     errors: list[ValidationError] = field(default_factory=list)
+    extractor_version: str | None = None
+    document_urls: list[str] = field(default_factory=list)
 
 
 _QUOTE_MAP = str.maketrans(
@@ -388,8 +407,56 @@ def _inconsistencies(kept: Mapping[str, AttributeEntry]) -> list[tuple[str, str]
     return found
 
 
+def _fold_with_positions(text: str) -> tuple[str, list[int]]:
+    """``text`` folded like ``_fold_name`` but not collapsed, with each char's source index."""
+    chars: list[str] = []
+    positions: list[int] = []
+    for i, ch in enumerate(text):
+        decomposed = unicodedata.normalize("NFKD", ch.casefold())
+        for c in decomposed:
+            if unicodedata.combining(c):
+                continue
+            chars.append(c if re.match(r"\w", c) and c != "_" else " ")
+            positions.append(i)
+    return "".join(chars), positions
+
+
+def _name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+    """``(start, end)`` in ``body`` of every word-bounded occurrence of the folded name."""
+    tokens = _fold_name(cafe_name).split()
+    if not tokens:
+        return []
+    folded, positions = _fold_with_positions(body)
+    pattern = r"(?<!\w)" + r"\s+".join(re.escape(t) for t in tokens) + r"(?!\w)"
+    return [
+        (positions[m.start()], positions[m.end() - 1] + 1) for m in re.finditer(pattern, folded)
+    ]
+
+
+def evidence_spans(body: str, evidence: str) -> list[tuple[int, int]]:
+    """``(start, end)`` of each word-bounded occurrence of ``evidence`` in a normalised body."""
+    needle = normalize_for_evidence(evidence)
+    before = r"(?<!\w)" if _WORD.match(needle[:1]) else ""
+    after = r"(?!\w)" if _WORD.match(needle[-1:]) else ""
+    pattern = before + re.escape(needle) + after
+    return [(m.start(), m.end()) for m in re.finditer(pattern, body)]
+
+
+def _near(spans: list[tuple[int, int]], others: list[tuple[int, int]]) -> bool:
+    return any(
+        max(0, a_start - b_end, b_start - a_end) <= NEAR_CAFE_CHARS
+        for a_start, a_end in spans
+        for b_start, b_end in others
+    )
+
+
 def _validate_mention(
-    url: str, index: int, mention: object, body: str, report: ValidationReport
+    url: str,
+    index: int,
+    mention: object,
+    body: str,
+    report: ValidationReport,
+    multi_cafe: bool = False,
 ) -> None:
     problem = _mention_problem(mention)
     if problem is not None:
@@ -399,8 +466,16 @@ def _validate_mention(
     attributes = mention["attributes"]
     assert isinstance(attributes, Mapping)
     kept: dict[str, AttributeEntry] = {}
+    name_spans = _name_spans(body, mention["cafe_name"]) if multi_cafe else []
     for name, entry in attributes.items():
         failure = _check_attribute(name, entry, body)
+        if failure is None and multi_cafe:
+            if not _near(evidence_spans(body, entry["evidence"]), name_spans):
+                failure = (
+                    EVIDENCE_NOT_NEAR_CAFE,
+                    f"evidence is over {NEAR_CAFE_CHARS} characters from every"
+                    f" occurrence of {mention['cafe_name']!r}",
+                )
         if failure is not None:
             report.errors.append(ValidationError(url, index, str(name), *failure))
             continue
@@ -420,6 +495,17 @@ def _validate_mention(
                 attributes=kept,
             )
         )
+
+
+def _cafe_names_in_body(mentions: list[object], body: str) -> set[str]:
+    """Distinct folded ``cafe_name`` values of the mentions that the body names."""
+    names: set[str] = set()
+    for mention in mentions:
+        if isinstance(mention, Mapping) and isinstance(mention.get("cafe_name"), str):
+            folded = _fold_name(mention["cafe_name"])
+            if folded and folded not in names and _name_spans(body, mention["cafe_name"]):
+                names.add(folded)
+    return names
 
 
 def _file_error(detail: str, url: str | None = None) -> ValidationError:
@@ -450,9 +536,25 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
     ):
         report.errors.append(_file_error('extractor_version must look like "agent-<model>-v1"'))
         return report
+    report = ValidationReport(extractor_version=extractor_version)
     documents = file.get("documents")
     if not isinstance(documents, list):
         report.errors.append(_file_error("documents must be a list"))
+        return report
+    urls = [d.get("document_url") for d in documents if isinstance(d, Mapping)]
+    counts = Counter(u for u in urls if isinstance(u, str))
+    repeated = [u for u in dict.fromkeys(u for u in urls if isinstance(u, str)) if counts[u] > 1]
+    if repeated:
+        for repeated_url in repeated:
+            report.errors.append(
+                ValidationError(
+                    repeated_url,
+                    None,
+                    None,
+                    DUPLICATE_DOCUMENT_URL,
+                    f"document_url appears {counts[repeated_url]} times; the file is rejected",
+                )
+            )
         return report
     normalized_bodies: dict[str, str] = {}
     for document in documents:
@@ -478,6 +580,8 @@ def validate(file: object, bodies: Mapping[str, object]) -> ValidationReport:
             continue
         if url not in normalized_bodies:
             normalized_bodies[url] = normalize_for_evidence(body)
+        report.document_urls.append(url)
+        multi_cafe = len(_cafe_names_in_body(mentions, normalized_bodies[url])) > 1
         for index, mention in enumerate(mentions):
-            _validate_mention(url, index, mention, normalized_bodies[url], report)
+            _validate_mention(url, index, mention, normalized_bodies[url], report, multi_cafe)
     return report
