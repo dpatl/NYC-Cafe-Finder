@@ -105,6 +105,7 @@ BYLINE_PAGE = "\n\n".join(
     [
         "# The best coffee shops for work",
         "photo credit: Kate Prevue",
+        "![cafe](https://img.example/a.jpg)Photo: [Ann Lee](https://ann.example/)",
         "[](https://site.example/contributor/jane-roe)[](https://site.example/contributor/bo-li)",
         "Jane Roe & Bo Li",
         "Lazy Suzy has strong wifi. Jane roe loved the window seat.",
@@ -116,7 +117,7 @@ BYLINE_PAGE = "\n\n".join(
 
 def test_task37_spec_author_link_names_and_credit_lines_are_scrubbed() -> None:
     body = clean_markdown(BYLINE_PAGE)
-    for name in ("Jane Roe", "Jane roe", "Bo Li", "Kate Prevue", "contributor"):
+    for name in ("Jane Roe", "Jane roe", "Bo Li", "Kate Prevue", "Ann Lee", "contributor"):
         assert name not in body, name
     assert "[name] & [name]" in body
     assert "Lazy Suzy has strong wifi." in body

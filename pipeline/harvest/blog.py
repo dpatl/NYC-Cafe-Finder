@@ -51,12 +51,11 @@ _EMPTY_LINK = re.compile(r"(?<!!)\[\]\([^)]*\)")
 
 
 def _cut_author_section(lines: list[str]) -> list[str]:
-    """``lines`` up to an author heading in their second half, without photo credits."""
+    """``lines`` up to an author heading in their second half."""
     for i in range(len(lines) // 2, len(lines)):
         if _AUTHOR_HEADING.match(lines[i]):
-            lines = lines[:i]
-            break
-    return [ln for ln in lines if not _PHOTO_CREDIT.match(ln)]
+            return lines[:i]
+    return lines
 
 
 def _is_link_only(line: str) -> bool:
@@ -112,6 +111,8 @@ def clean_markdown(markdown: str, keep_names: Iterable[str] = ()) -> str:
         end -= 1
     out: list[str] = []
     for line in (_unlink(ln) for ln in lines[start:end]):
+        if _PHOTO_CREDIT.match(line):
+            continue
         if not line and (not out or not out[-1]):
             continue
         out.append(line)
