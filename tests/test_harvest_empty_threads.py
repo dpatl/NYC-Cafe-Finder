@@ -20,7 +20,12 @@ import pytest
 
 from pipeline.harvest.blog import from_blog
 from pipeline.harvest.prepare import EXIT_BAD_INPUT, EXIT_OK, main
-from pipeline.harvest.reddit import MAX_DEPTH, EmptyThreadError, from_reddit
+from pipeline.harvest.reddit import (
+    MAX_DEPTH,
+    EmptyThreadError,
+    from_reddit,
+    from_reddit_response,
+)
 from pipeline.harvest.sql import render_documents_sql, split_empty_bodies
 from tests.harvest_support import load_json
 
@@ -38,6 +43,12 @@ def _gone(cid: str, body: str = "[deleted]", replies: Any = None) -> dict[str, A
     return c
 
 
+SELF_POST = {
+    "subreddit": "nyc",
+    "title": "Cafes?",
+    "selftext": "Need wifi and outlets for a full work day.",
+    "num_comments": 40,
+}
 EMPTY_THREADS: dict[str, dict[str, Any]] = {
     "empty_comments_list": {"post": {"id": "abc123", "subreddit": "nyc"}, "comments": []},
     "comments_absent": {"post": {"id": "abc124", "subreddit": "nyc"}},
@@ -48,6 +59,15 @@ EMPTY_THREADS: dict[str, dict[str, Any]] = {
     "all_deleted": {
         "post": {"id": "abc126", "subreddit": "nyc", "title": "Cafes?", "num_comments": 3},
         "comments": [_gone("d1", replies=[_gone("d2", "[removed]")]), _gone("d3")],
+    },
+    "selftext_fetch_lost_comments": {
+        "post": {**SELF_POST, "id": "abc127"},
+        "comments": [],
+    },
+    "selftext_comments_absent": {"post": {**SELF_POST, "id": "abc128"}},
+    "selftext_comments_not_a_list": {
+        "post": {**SELF_POST, "id": "abc129"},
+        "comments": {"error": "upstream"},
     },
 }
 
@@ -73,7 +93,7 @@ def _prepare(tmp_path: Path, kind: str, *extra: str) -> tuple[int, str, dict[str
 def test_task47_empty_thread_raises_empty_thread_error(name: str) -> None:
     page = EMPTY_THREADS[name]
     with pytest.raises(EmptyThreadError):
-        from_reddit(page["post"], page.get("comments", []))
+        from_reddit_response(page["post"], page.get("comments"))
     assert issubclass(EmptyThreadError, ValueError)
 
 
@@ -93,6 +113,23 @@ def test_task47_empty_threads_render_no_sql_and_are_counted(tmp_path: Path) -> N
 def test_task47_title_only_thread_without_comments_is_still_stored() -> None:
     row = from_reddit({"id": "t1x", "subreddit": "nyc", "title": "Cafes?"}, [])
     assert row.body == "Cafes?"
+
+
+def test_task47_reported_comments_rule_lives_at_the_response_level() -> None:
+    """``from_reddit`` converts the comments it is given; the loader's
+    ``from_reddit_response`` refuses a self-post that lost its comments."""
+    post = {**SELF_POST, "id": "abc131"}
+    assert "Need wifi" in from_reddit(post, []).body
+    with pytest.raises(EmptyThreadError, match="none came back"):
+        from_reddit_response(post, [])
+    comment = {"id": "k1", "body": "Abraco has outlets", "author": "a_b_c"}
+    assert "Abraco has outlets" in from_reddit_response(post, [comment]).body
+
+
+def test_task47_self_post_whose_comments_are_all_deleted_is_still_stored() -> None:
+    post = {**SELF_POST, "id": "abc130"}
+    row = from_reddit(post, [_gone("d1"), _gone("d2", "[removed]")])
+    assert row.body == "Cafes?\n\nNeed wifi and outlets for a full work day."
 
 
 def test_task47_deleted_comment_with_a_live_reply_is_not_empty() -> None:

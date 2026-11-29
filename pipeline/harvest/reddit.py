@@ -25,6 +25,8 @@ made from the scrubbed title, never copied from the response. Posts on user prof
 (``r/u_<name>``) raise ``ProfilePostError`` (a ``ValueError``): their url itself
 names the user. A response with nothing to store raises ``EmptyThreadError`` (a
 ``ValueError``; see its docstring), so a failed fetch never overwrites a stored thread.
+Load raw responses through ``from_reddit_response``, which also refuses a response
+whose post reports comments when none came back.
 A reply chain deeper than ``MAX_DEPTH`` raises ``ValueError``. A reply with no
 ``parent_id`` takes its parent from where it is nested.
 """
@@ -75,9 +77,11 @@ class ProfilePostError(ValueError):
 class EmptyThreadError(ValueError):
     """The response carries nothing to store; loading it would wipe the stored thread.
 
-    Raised when the body would be empty, when the post reports comments but none came
-    back and there is no selftext (a failed or partial fetch), and when every comment
-    is deleted or removed and there is no selftext.
+    ``from_reddit`` raises it when the body would be empty and when every comment is
+    deleted or removed and there is no selftext. ``from_reddit_response`` also raises
+    it when the post reports comments (``num_comments > 0``) but none came back, with
+    or without selftext: a failed or partial fetch would otherwise replace the stored
+    comments.
     """
 
 
@@ -276,11 +280,8 @@ def from_reddit(
     body = _SEP.join(part for part in (header, *entries) if part)
     if not body.strip():
         raise EmptyThreadError("reddit thread with an empty body; skipped")
-    if not selftext and not all_comments:
-        if seen:
-            raise EmptyThreadError("reddit thread whose comments are all gone; skipped")
-        if _int(post.get("num_comments")) > 0:
-            raise EmptyThreadError("reddit thread reports comments but none came back; skipped")
+    if seen and not all_comments and not selftext:
+        raise EmptyThreadError("reddit thread whose comments are all gone; skipped")
     raw_meta: dict[str, object] = {
         "platform": "reddit",
         "subreddit": sub,
@@ -302,3 +303,19 @@ def from_reddit(
         media_kind="text",
         raw_meta=raw_meta,
     )
+
+
+def from_reddit_response(
+    post: Mapping[str, object], comments: object, keep_names: Iterable[str] = ()
+) -> DocumentRow:
+    """``from_reddit`` for a raw ``reddit/post-comments`` response, as loaders use it.
+
+    ``comments`` is the response's value as is (a list, absent as ``None``, or anything
+    else, read as no comments). A post that reports comments (``num_comments > 0``)
+    when none were read raises ``EmptyThreadError`` even with selftext: storing it
+    would replace the thread's stored comments with none.
+    """
+    row = from_reddit(post, comments if isinstance(comments, list) else [], keep_names)
+    if _int(row.raw_meta.get("comments_seen")) == 0 and _int(post.get("num_comments")) > 0:
+        raise EmptyThreadError("reddit thread reports comments but none came back; skipped")
+    return row

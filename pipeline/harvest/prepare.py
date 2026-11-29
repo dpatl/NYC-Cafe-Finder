@@ -11,8 +11,9 @@ raw response for ``--kind``:
 - ``reddit``: a scrapecreators ``reddit/post-comments`` response,
   ``{"post": {...}, "comments": [...]}``. One document per file; posts on user
   profiles (``r/u_<name>``) are skipped and counted as ``skipped_profile_posts``;
-  threads with nothing to store (``EmptyThreadError``: empty, a fetch that returned
-  no comments, or every comment deleted) as ``skipped_empty_threads``.
+  threads with nothing to store (``EmptyThreadError``: empty, a post reporting
+  comments when none came back, even with selftext, or every comment deleted without
+  selftext) as ``skipped_empty_threads``.
 - ``tiktok``: a scrapecreators ``tiktok/user-videos`` response
   (``{"aweme_list": [...]}``) or a ``tiktok/video`` response (``{"aweme_detail":
   {...}}``). Transcripts are optional, as a top-level ``"transcripts"`` object added
@@ -82,7 +83,7 @@ from pathlib import Path
 from pipeline.harvest.blog import from_blog
 from pipeline.harvest.document import DocumentRow
 from pipeline.harvest.instagram import from_instagram
-from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit
+from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit_response
 from pipeline.harvest.reviews import from_reviews
 from pipeline.harvest.sql import render_documents_sql, split_empty_bodies
 from pipeline.harvest.tiktok import from_tiktok, normalize_handle
@@ -197,7 +198,7 @@ def _reddit(page: Mapping[str, object], _: Creators, keep: Names) -> list[Docume
     post, comments = page.get("post"), page.get("comments")
     if not isinstance(post, Mapping):
         raise InputError("reddit: no post object")
-    return [from_reddit(post, comments if isinstance(comments, list) else [], keep)]
+    return [from_reddit_response(post, comments, keep)]
 
 
 def _tiktok(page: Mapping[str, object], creators: Creators, keep: Names) -> list[DocumentRow]:
