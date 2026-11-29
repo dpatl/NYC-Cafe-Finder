@@ -33,7 +33,7 @@ from pipeline.places.policy import OSM_CATEGORIES
 _BBOX = f"{NYC_BBOX.min_lat},{NYC_BBOX.min_lon},{NYC_BBOX.max_lat},{NYC_BBOX.max_lon}"
 
 OVERPASS_QUERY = (
-    "[out:json][timeout:180];\n"
+    "[out:json][timeout:55];\n"
     "(\n"
     f'  nwr["amenity"="cafe"]({_BBOX});\n'
     f'  nwr["shop"="coffee"]({_BBOX});\n'

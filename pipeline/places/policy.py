@@ -16,7 +16,11 @@ confidence score, so an OSM place may create a new cafe when it has a coffee rol
 (``OSM_CATEGORIES`` gives ``cafe`` or ``coffee_shop``), a name, an NYC borough (from
 its postcode, so it is provably in NYC), and either a street address or a website.
 Anything less goes through the usual ``review_low_confidence`` path: an unlinked
-source row and a pending review. The Overture rule above is unchanged.
+source row and a pending review. An OSM place whose ``opening_hours`` is exactly
+``closed`` or ``off`` (case and surrounding whitespace ignored, ``CLOSED_OPENING_HOURS``)
+is closed and never creates a cafe (task 62). The borough now also comes from the
+coordinates when there is no NYC postcode (``nyc.borough_for``). The Overture rule
+above is unchanged.
 """
 
 from __future__ import annotations
@@ -34,6 +38,8 @@ OSM_CATEGORIES: dict[tuple[str, str], str] = {
     ("shop", "coffee"): "coffee_shop",
 }
 OSM_SOURCE = "osm"
+# OSM ``opening_hours`` values that mean the place is closed (after strip + lower).
+CLOSED_OPENING_HOURS = frozenset({"closed", "off"})
 NYC_BOROUGHS = frozenset({"Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"})
 
 
@@ -78,15 +84,22 @@ def qualifies_as_new_cafe(c: CafeCandidate) -> bool:
         and c.confidence is not None
         and c.confidence >= MIN_CONFIDENCE
         and c.operating_status not in CLOSED_STATUSES
+        and not _closed_by_hours(c)
     )
 
 
+def _closed_by_hours(c: CafeCandidate) -> bool:
+    """True when ``opening_hours`` is exactly ``closed`` or ``off`` (case and spaces ignored)."""
+    return c.opening_hours is not None and c.opening_hours.strip().lower() in CLOSED_OPENING_HOURS
+
+
 def qualifies_as_new_osm_cafe(c: CafeCandidate) -> bool:
-    """The OSM rule: coffee role, a name, an NYC borough, and an address or a website."""
+    """The OSM rule: coffee role, a name, an NYC borough, an address or a website, not closed."""
     return (
         _has_coffee_role(c)
         and bool(c.name.strip())
         and c.borough in NYC_BOROUGHS
         and bool(c.address or c.website)
         and c.operating_status not in CLOSED_STATUSES
+        and not _closed_by_hours(c)
     )
