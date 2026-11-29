@@ -195,13 +195,21 @@ def street_name(text: str | None) -> str | None:
     dropped, so the hint and an address on either side of Fifth Avenue compare equal.
     One-word streets (``ONE_WORD_STREETS``: ``"Broadway"``, ``"Bowery"``) keep a
     leading direction (``"w broadway"`` is West Broadway), and lettered avenues read as
-    ``"ave n"``. Only the part before the first comma or ``@`` is read. None when the
-    text names no street this way.
+    ``"ave n"``. A leading ``on`` is skipped ("on Broadway"). An intersection
+    ("47th St & 8th Ave", "8th Ave and W 47th St") is None: it names no one street.
+    Only the part before the first comma or ``@`` is read. None when the text names
+    no street this way.
     """
     if text is None:
         return None
     first = _APOSTROPHES.sub("", _fold(re.split(r"[,@]", text, maxsplit=1)[0]))
+    if "&" in first:
+        return None  # an intersection ("47th St & 8th Ave") names no one street
     raw = _NON_ALNUM.sub(" ", first).split()
+    if "and" in raw:
+        return None
+    if raw and raw[0] == "on":
+        raw = raw[1:]  # "on Broadway"
     if raw and re.fullmatch(r"\d+(?:-\d+)?[a-z]?", raw[0]) and len(raw) > 1:
         raw = raw[1:]  # a house number
     if len(raw) == 1 and _ORDINAL.match(raw[0]):
@@ -236,10 +244,12 @@ def number_tokens(normalized: str) -> frozenset[str]:
 
 
 def numbers_differ(a: str, b: str) -> bool:
-    """True when two ``normalize_name`` results carry different numbers.
+    """True when both ``normalize_name`` results carry numbers and they differ.
 
     Number words are digits after ``normalize_name``, so "Twelve Chairs" and "2 Chairs"
     differ here although their fuzzy scores are high; "Two Chairs" and "2 Chairs" do
-    not. Callers cap such pairs below their accept thresholds.
+    not. A number against no number ("Brooklyn Standard 2" / "Brooklyn Standard") is
+    left to the subset rules. Callers cap such pairs below their accept thresholds.
     """
-    return number_tokens(a) != number_tokens(b)
+    x, y = number_tokens(a), number_tokens(b)
+    return bool(x) and bool(y) and x != y
