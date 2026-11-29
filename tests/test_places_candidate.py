@@ -87,6 +87,7 @@ EXPECTED_FIELDS = (
     "longitude",
     "primary_category",
     "alternate_categories",
+    "category_hierarchy",
     "confidence",
     "operating_status",
     "brand",

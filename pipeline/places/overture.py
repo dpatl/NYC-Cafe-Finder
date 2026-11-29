@@ -10,10 +10,10 @@ release from September 2026 (``categories`` replaced by ``basic_category`` and
 | ``source_id`` | ``id`` |
 | ``name`` | ``name``, ``names.primary`` |
 | ``primary_category`` | ``category``, ``categories.primary``, ``taxonomy.primary``, |
-| | ``basic_category`` |
+| | ``basic_category``, then the last element of the hierarchy |
 | ``alternate_categories`` | ``alternate_categories``, ``categories.alternate``, |
-| | ``taxonomy.alternates``, then the hierarchy (``category_hierarchy`` or |
-| | ``taxonomy.hierarchy``) without the primary category; else ``()`` |
+| | ``taxonomy.alternates``; else ``()`` |
+| ``category_hierarchy`` | ``category_hierarchy``, ``taxonomy.hierarchy``; else ``()`` |
 | ``address`` / ``zipcode`` | ``addresses[0].freeform`` / ``addresses[0].postcode`` |
 | ``phone`` / ``website`` | first of ``phones`` / ``websites``, normalised |
 | ``latitude`` / ``longitude`` | top-level ``latitude`` / ``longitude`` (parquet: as |
@@ -23,9 +23,8 @@ release from September 2026 (``categories`` replaced by ``basic_category`` and
 | ``opening_hours`` | ``opening_hours`` if a string (Overture has none today) |
 
 ``borough`` comes from ``nyc.borough_for(zipcode, lat, lon)`` and ``raw`` is the
-input record. The hierarchy fallback lets the policy see that a place sits under
-``coffee_shop``/``cafe`` when no explicit alternates exist; ``CafeCandidate`` has
-no hierarchy field, so the hierarchy is folded into ``alternate_categories``.
+input record. Taxonomy ancestors stay in ``category_hierarchy`` and are never
+folded into ``alternate_categories``; the policy looks at both.
 """
 
 from __future__ import annotations
@@ -87,20 +86,20 @@ def from_overture(record: Mapping[str, object]) -> CafeCandidate | None:
 
     categories = _mapping(record.get("categories"))
     taxonomy = _mapping(record.get("taxonomy"))
+    hierarchy = _str_tuple(record.get("category_hierarchy")) or _str_tuple(
+        taxonomy.get("hierarchy")
+    )
     primary_category = (
         _str(record.get("category"))
         or _str(categories.get("primary"))
         or _str(taxonomy.get("primary"))
         or _str(record.get("basic_category"))
-    )
-    hierarchy = _str_tuple(record.get("category_hierarchy")) or _str_tuple(
-        taxonomy.get("hierarchy")
+        or (hierarchy[-1] if hierarchy else None)
     )
     alternates = (
         _str_tuple(record.get("alternate_categories"))
         or _str_tuple(categories.get("alternate"))
         or _str_tuple(taxonomy.get("alternates"))
-        or tuple(c for c in hierarchy if c != primary_category)
     )
     address = _mapping(_first(record.get("addresses")))
     zipcode = _str(address.get("postcode"))
@@ -121,6 +120,7 @@ def from_overture(record: Mapping[str, object]) -> CafeCandidate | None:
         longitude=lon,
         primary_category=primary_category,
         alternate_categories=alternates,
+        category_hierarchy=hierarchy,
         confidence=_float(record.get("confidence")),
         operating_status=_str(record.get("operating_status")),
         brand=brand,
