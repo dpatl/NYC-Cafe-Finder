@@ -8,7 +8,10 @@ Not a test module (no ``test_`` prefix). Holds:
   (``existing_cafes.json``, ``[id, name, address, phone, lat, lon]``);
 - ``use_recorded_places``: points the step at those records (``release_url`` and
   ``query_places`` replaced in the step module; DuckDB is still opened, in memory);
-- ``seed_recorded_db``: a ``FakeDB`` holding the recorded cafes;
+- ``seed_recorded_db``: a ``FakeDB`` holding the recorded cafes and, as debris of an
+  earlier failed run, unlinked ``cafe_sources`` rows with no review for three recorded
+  keys that a run makes new cafes (``RELINK_SEED``), so every run from this state
+  exercises the relink of an existing unlinked row (stage ``source_update``);
 - ``run_step``: runs the registered step against a client;
 - ``WRITE_STAGES``: one predicate per write stage of the refresh, classifying the
   ``Call`` records of ``FakeDB``; ``fail_stage`` builds a fail rule for a stage and a
@@ -72,11 +75,39 @@ def recorded_cafe_rows() -> list[dict[str, Any]]:
     ]
 
 
+# (source_id, name) of recorded keys a run turns into new cafes: two single-record
+# cafes and one key of a two-record cafe ("C&B").
+RELINK_SEED: tuple[tuple[str, str], ...] = (
+    ("001a4257-91dc-407d-a6d4-857dae02569e", "Three Seat Espresso"),
+    ("01b4165c-e235-4894-bd07-fcb96d2934eb", "Ourika"),
+    ("7e369429-c828-45e6-a4a5-e0fb27c46347", "C&B"),
+)
+
+
 def seed_recorded_db() -> FakeDB:
-    """A fresh ``FakeDB`` with the recorded cafes; new cafe ids start at 10000."""
+    """A fresh ``FakeDB``: the recorded cafes plus the ``RELINK_SEED`` unlinked rows.
+
+    New cafe ids start at 10000.
+    """
     db = FakeDB()
     db.seed("cafes", recorded_cafe_rows())
     db.next_ids["cafes"] = 10000
+    db.seed(
+        "cafe_sources",
+        [
+            {
+                "id": i,
+                "source": "overture",
+                "source_id": source_id,
+                "cafe_id": None,
+                "name": name,
+                "confidence": None,
+                "raw": {},
+            }
+            for i, (source_id, name) in enumerate(RELINK_SEED, start=1)
+        ],
+    )
+    db.next_ids["cafe_sources"] = len(RELINK_SEED) + 1
     return db
 
 
@@ -192,7 +223,7 @@ WRITE_STAGES: tuple[Stage, ...] = (
     Stage("source_refresh", _source_refresh),
     Stage("cafes_insert", _cafes_insert),
     Stage("link_upsert", _link_upsert),
-    Stage("source_update", _source_update, required=False),
+    Stage("source_update", _source_update),
     Stage("fills", _fills),
     Stage("reviews", _reviews),
 )

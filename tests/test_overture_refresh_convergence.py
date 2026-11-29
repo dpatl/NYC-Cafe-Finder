@@ -236,9 +236,12 @@ def test_task43_criterion_2_unreviewed_key_matching_an_existing_cafe_gets_its_ca
     assert result.ok, result.summary
     (row,) = [r for r in db.rows("cafe_sources") if r["source_id"] == "ov-abraco"]
     reviews = db.rows("cafe_match_reviews")
-    # Re-matched: either linked (accept) or queued against the real cafe, never healed.
-    assert row["cafe_id"] == 41 or [r["candidate_cafe_id"] for r in reviews] == [41]
-    assert all(r["reasons"].get("rule") != HEAL_RULE for r in reviews)
+    # Re-matched: same name, same address, 0.3 m apart is an accept, so the existing
+    # unlinked row is linked to cafe 41 and no review (healed or other) is queued.
+    assert row["cafe_id"] == 41
+    assert reviews == []
+    assert result.data["stats"]["accept"] == 1
+    assert result.data["unreviewed_healed"] == 0
     assert len(db.rows("cafes")) == 1
 
 
