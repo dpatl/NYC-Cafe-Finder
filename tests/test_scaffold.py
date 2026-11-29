@@ -156,10 +156,12 @@ def test_criteria_1_pyproject_metadata() -> None:
     project = _load_pyproject()["project"]
     assert project["name"] == "nyc-cafe-finder-pipeline"
     assert project["requires-python"] == ">=3.12,<3.13"
-    # Task 2 adds `supabase`; task 13 declares `postgrest`. No others are expected yet.
+    # Task 2 adds `supabase`; task 13 declares `postgrest`; task 25 adds `rapidfuzz`.
+    # No others are expected yet.
     deps = project.get("dependencies", [])
     names = {re.split(r"[\s<>=!~;\[]", str(req), maxsplit=1)[0].lower() for req in deps}
-    assert names <= {"supabase", "postgrest"}, f"unexpected runtime dependencies: {sorted(names)}"
+    allowed = {"supabase", "postgrest", "rapidfuzz"}
+    assert names <= allowed, f"unexpected runtime dependencies: {sorted(names)}"
 
 
 def test_criteria_1_pyproject_dev_group_has_tools() -> None:
