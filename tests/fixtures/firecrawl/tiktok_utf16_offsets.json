@@ -1,0 +1,117 @@
+{
+  "_note": "Invented TikTok posts for task 49. text_extra start/end are UTF-16 code unit offsets, as TikTok sends them. Items 7700000000000049004 and the first tag of 7700000000000049005 point at text that is not an @ mention under either a UTF-16 or a code-point reading.",
+  "aweme_list": [
+    {
+      "aweme_id": "7700000000000049001",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "📍🥐☕️✨ laptop day, wifi and outlets with @Sam Rivera here",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "samriv_nyc",
+          "start": 42,
+          "end": 53
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000049002",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "📍 Maison Pebble 🥐✨🍵\nlaptop coffee wifi with @Sam Rivera 🫶🏽 and @Tess Quillon ☕️🍵 so good",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "samriv_nyc",
+          "start": 47,
+          "end": 58
+        },
+        {
+          "type": 0,
+          "user_unique_id": "tessq_nyc",
+          "start": 68,
+          "end": 81
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000049003",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "📍 Crumbly Crust Ko\n🥐🥐 salt bread, laptop coffee wifi\n@Crumbly Crust NYC ",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "crumblycrustko",
+          "start": 56,
+          "end": 74
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000049004",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "📍🥐 laptop coffee wifi and outlets with @Sam Rivera",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "samriv_nyc",
+          "start": 12,
+          "end": 23
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    },
+    {
+      "aweme_id": "7700000000000049005",
+      "author": {
+        "unique_id": "wheretoworknyc",
+        "nickname": "Where To Work"
+      },
+      "desc": "🍵🍵🍵 matcha laptop wifi with @Tess Quillon and @Sam Rivera ✨",
+      "text_extra": [
+        {
+          "type": 0,
+          "user_unique_id": "samriv_nyc",
+          "start": 7,
+          "end": 13
+        },
+        {
+          "type": 0,
+          "user_unique_id": "tessq_nyc",
+          "start": 31,
+          "end": 44
+        }
+      ],
+      "create_time": 1764000000,
+      "statistics": {
+        "digg_count": 10
+      }
+    }
+  ]
+}
