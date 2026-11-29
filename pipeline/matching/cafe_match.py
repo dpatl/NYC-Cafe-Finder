@@ -49,7 +49,11 @@ Kind = Literal["accept", "review", "new"]
 
 @dataclass(frozen=True)
 class ExistingCafe:
-    """A row of ``cafes`` as the matcher sees it."""
+    """A row of ``cafes`` as the matcher sees it.
+
+    ``borough`` (spelled as in ``cafes.borough``) is optional; only the mention
+    matcher's borough rule reads it.
+    """
 
     id: int
     name: str
@@ -58,6 +62,7 @@ class ExistingCafe:
     website: str | None
     latitude: float | None
     longitude: float | None
+    borough: str | None = None
     # Not used for matching; lets a loader skip fills of a value already set.
     opening_hours: str | None = None
 

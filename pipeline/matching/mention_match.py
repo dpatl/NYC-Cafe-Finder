@@ -1,0 +1,401 @@
+"""Match a validated mention to a row of ``cafes`` by name and location hint.
+
+Conservative by design: an uncertain match stays ``needs_review`` with its
+candidates recorded, and a mention never creates a cafe.
+
+1. Candidates are cafes whose ``normalize_name`` ``token_set_ratio`` against the
+   mention's name is at least ``CANDIDATE_NAME_SCORE``, filtered by the hint: within
+   the neighbourhood radius plus ``HINT_SLACK_M`` of its (approximate) centroid, or in
+   the same borough when only a borough is known (``ExistingCafe.borough``, else the
+   borough of the nearest neighbourhood centroid). The hint is ``location_hint``
+   resolved by ``resolve_hint``, else the mention's ``borough``.
+2. Auto-match (``needs_review`` false) only when the hint resolved and either
+   - ``address_match``: exactly one cafe anywhere (not only inside the hint) has name
+     score 100, ``token_sort_ratio`` at least ``AUTO_MATCH_NAME_SCORE``, the same
+     ``street_key`` as ``address_hint`` (a hint without the cafe's house-number letter
+     counts: "1039 Fulton St" is "1039A Fulton Street") and a known borough among
+     those the hint and ``borough`` name. ``street_key`` carries no borough, so when
+     every such hit is in another borough ("774 Broadway" hinted NoHo, but the hit is
+     in Brooklyn) the rule is ``review_address_other_borough``. This is the only way a
+     chain auto-matches; or
+   - ``name_in_neighborhood``: the hint is a neighbourhood, the name is not a chain
+     and exactly one candidate has name score at least ``AUTO_MATCH_NAME_SCORE``; that
+     candidate's ``token_sort_ratio`` must also reach it, so "Joe" never auto-matches
+     "Joe & The Juice" on the subset score alone.
+   A chain is a fuzzy name group (space-free ``fuzz.ratio`` at least
+   ``CHAIN_NAME_SCORE``, linked transitively: "KUNG FU TEA"/"KUNGFU TEA") holding
+   ``CHAIN_MIN_CAFES`` or more cafes. ``name_in_neighborhood`` is refused, in this
+   order, with:
+   - ``review_hint_conflict``: the areas the hint names (``resolve_all``) plus the
+     mention's ``borough`` lie in more than one borough ("Koreatown" with borough
+     Brooklyn, "Williamsburg Bridge, NoHo"); candidates are then searched in every one
+     of those areas;
+   - ``review_address_conflict``: ``address_hint`` has a street key and the
+     candidate's differs;
+   - ``review_borough_mismatch``: the candidate's own borough is not the
+     neighbourhood's (a Ridgewood, Queens cafe inside the Bushwick circle);
+   - ``review_other_branch``: another branch (a strong name match, or the same fuzzy
+     name group) is in the same borough or one that is unknown, or anywhere when the
+     neighbourhood's name exists in several boroughs (Chinatown, Little Italy).
+   A name made only of stop tokens ("Coffee", "The Cafe") is ``review_generic_name``
+   and never suggested, unless exactly one cafe in the hinted boroughs has that same
+   normalised name at the hinted address (``address_match``).
+3. Otherwise ``needs_review`` is true and ``cafe_id`` is the best candidate only when
+   both its ``token_set_ratio`` and ``token_sort_ratio`` are at least
+   ``SUGGEST_NAME_SCORE`` and it beats the next by at least ``SUGGEST_MARGIN`` points.
+   No resolvable hint at all always means review.
+4. ``candidates`` holds the best ``MAX_CANDIDATES``; ``reasons`` always has
+   ``name_score``, ``hint``, ``resolved_area``, ``areas`` (every area named),
+   ``distance_m``, ``chain`` and ``rule``,
+   and both are strict-JSON serialisable.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+
+from rapidfuzz import fuzz, process
+
+from pipeline.extract.mentions import ValidMention
+from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.geo import GridIndex, haversine_m
+from pipeline.matching.neighborhoods import (
+    MULTI_BOROUGH_NAMES,
+    Borough,
+    Neighborhood,
+    area_borough,
+    nearest_borough,
+    resolve_all,
+    resolve_hint,
+)
+from pipeline.matching.normalize import is_generic_name, normalize_name, street_key
+
+CANDIDATE_NAME_SCORE = 80
+AUTO_MATCH_NAME_SCORE = 92
+EXACT_NAME_SCORE = 100
+SUGGEST_NAME_SCORE = 85
+SUGGEST_MARGIN = 8
+HINT_SLACK_M = 300
+MAX_CANDIDATES = 5
+CHAIN_MIN_CAFES = 3
+# Names this similar (fuzz.ratio without spaces) belong to one chain group.
+CHAIN_NAME_SCORE = 85
+
+RULE_ADDRESS = "address_match"
+RULE_NAME_IN_NEIGHBORHOOD = "name_in_neighborhood"
+RULE_NO_HINT = "review_no_hint"
+RULE_NO_CANDIDATES = "review_no_candidates"
+RULE_BOROUGH_ONLY = "review_borough_only"
+RULE_CHAIN = "review_chain"
+RULE_AMBIGUOUS = "review_ambiguous"
+RULE_HINT_CONFLICT = "review_hint_conflict"
+RULE_ADDRESS_CONFLICT = "review_address_conflict"
+RULE_ADDRESS_OTHER_BOROUGH = "review_address_other_borough"
+RULE_BOROUGH_MISMATCH = "review_borough_mismatch"
+RULE_OTHER_BRANCH = "review_other_branch"
+RULE_GENERIC_NAME = "review_generic_name"
+
+
+@dataclass(frozen=True)
+class MentionMatch:
+    """The match for one mention; ``reasons`` and ``candidates`` are strict JSON."""
+
+    cafe_id: int | None
+    score: float
+    needs_review: bool
+    reasons: dict[str, object] = field(hash=False)
+    candidates: list[dict[str, object]] = field(hash=False)
+
+
+class MentionIndex:
+    """Cafes with precomputed normalised names, chain counts and boroughs."""
+
+    def __init__(self, cafes: Iterable[ExistingCafe]) -> None:
+        self.cafes: tuple[ExistingCafe, ...] = tuple(sorted(cafes, key=lambda c: c.id))
+        self.names: dict[int, str] = {c.id: normalize_name(c.name) for c in self.cafes}
+        self.name_counts: Counter[str] = Counter(self.names.values())
+        self.boroughs: dict[int, str | None] = {c.id: _borough_of(c) for c in self.cafes}
+        self.groups: dict[str, int] = _chain_groups(self.names.values())
+        self.members: dict[int, list[int]] = {}
+        for c in self.cafes:
+            self.members.setdefault(self.groups[self.names[c.id]], []).append(c.id)
+
+    def chain_size(self, normalized: str) -> int:
+        """Cafes in the fuzzy name group of ``normalized`` (its own count if unindexed)."""
+        group = self.groups.get(normalized)
+        return self.name_counts[normalized] if group is None else len(self.members[group])
+
+    def branches_of(self, cafe_id: int) -> list[int]:
+        """Other cafes in the same fuzzy name group as ``cafe_id``."""
+        group = self.groups[self.names[cafe_id]]
+        return [i for i in self.members[group] if i != cafe_id]
+
+
+_TRAILING_DIGITS = re.compile(r"\d+$")
+
+
+def _chain_key(normalized: str) -> str:
+    """Space-free name without a trailing branch number ("frisson espresso 44")."""
+    compact = normalized.replace(" ", "")
+    return _TRAILING_DIGITS.sub("", compact) or compact
+
+
+def _chain_groups(names: Iterable[str]) -> dict[str, int]:
+    """Fuzzy name group id per normalised name: names whose ``_chain_key`` forms score at
+    least ``CHAIN_NAME_SCORE`` (``fuzz.ratio``) are linked, transitively, so "KUNG FU TEA"
+    and "KUNGFU TEA", "MOGE TEE"/"MOGE TEA"/"MOGEE TEA", or "FRISSON ESPRESSO" and
+    "FRISSON ESPRESSO 44" are one group.
+    """
+    ordered = sorted(set(names))
+    keys = [_chain_key(n) for n in ordered]
+    parent = list(range(len(ordered)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, query in enumerate(keys):
+        for _match, _score, j in process.extract(
+            query, keys, scorer=fuzz.ratio, score_cutoff=CHAIN_NAME_SCORE, limit=None
+        ):
+            ri, rj = find(i), find(j)
+            if ri != rj:
+                parent[max(ri, rj)] = min(ri, rj)
+    return {name: find(i) for i, name in enumerate(ordered)}
+
+
+def _borough_of(cafe: ExistingCafe) -> str | None:
+    if cafe.borough:
+        return cafe.borough
+    if cafe.latitude is None or cafe.longitude is None:
+        return None
+    return nearest_borough(cafe.latitude, cafe.longitude)
+
+
+def build_index(cafes: Iterable[ExistingCafe]) -> MentionIndex:
+    """Index ``cafes`` for ``match_mention``."""
+    return MentionIndex(cafes)
+
+
+@dataclass(frozen=True)
+class _Candidate:
+    cafe: ExistingCafe
+    name_score: float
+    sort_score: float
+    distance_m: float | None
+
+    def as_json(self) -> dict[str, object]:
+        return {
+            "cafe_id": self.cafe.id,
+            "name": self.cafe.name,
+            "name_score": round(self.name_score, 2),
+            "distance_m": None if self.distance_m is None else round(self.distance_m, 1),
+        }
+
+
+def _area_json(area: Neighborhood | Borough | None) -> dict[str, object] | None:
+    if isinstance(area, Neighborhood):
+        return {"kind": "neighborhood", "name": area.name, "borough": area.borough}
+    if isinstance(area, Borough):
+        return {"kind": "borough", "name": area.name}
+    return None
+
+
+def _in_any(
+    cafe: ExistingCafe, areas: Sequence[Neighborhood | Borough], index: MentionIndex
+) -> tuple[bool, float | None]:
+    """Whether ``cafe`` is in any of ``areas``, and its nearest matching centroid distance."""
+    inside = False
+    distances: list[float] = []
+    for area in areas:
+        hit, d = _in_area(cafe, area, index)
+        if hit:
+            inside = True
+            if d is not None:
+                distances.append(d)
+    return inside, min(distances) if distances else None
+
+
+def _in_area(
+    cafe: ExistingCafe, area: Neighborhood | Borough | None, index: MentionIndex
+) -> tuple[bool, float | None]:
+    """Whether ``cafe`` passes the hint filter, and its distance to the centroid."""
+    if isinstance(area, Neighborhood):
+        if cafe.latitude is None or cafe.longitude is None:
+            return False, None
+        d = haversine_m(area.lat, area.lon, cafe.latitude, cafe.longitude)
+        return d <= area.radius_m + HINT_SLACK_M, d
+    if isinstance(area, Borough):
+        return index.boroughs[cafe.id] == area.name, None
+    return True, None
+
+
+def _rank(c: _Candidate) -> tuple[float, float, int]:
+    distance = float("inf") if c.distance_m is None else c.distance_m
+    return (-c.name_score, distance, c.cafe.id)
+
+
+_HOUSE_SUFFIX = re.compile(r"^(\d+(?:-\d+)?)[a-z] ")
+
+
+def _same_address(hint_key: str, cafe_key: str | None) -> bool:
+    """Equal street keys; a hint without the cafe's house-number letter also counts
+    ("1039 Fulton St" is "1039A Fulton Street")."""
+    if cafe_key is None:
+        return False
+    return cafe_key == hint_key or _HOUSE_SUFFIX.sub(r"\1 ", cafe_key) == hint_key
+
+
+def _other_branch(
+    index: MentionIndex, cafe_id: int, branches: Sequence[_Candidate], area: Neighborhood
+) -> bool:
+    """Another branch (a strong name match, or the same fuzzy name group) may be the one
+    meant: it is in the neighbourhood's borough, or its borough is unknown, or the
+    neighbourhood's name exists in several boroughs (Chinatown, Little Italy).
+    """
+    others = {b.cafe.id for b in branches} | set(index.branches_of(cafe_id))
+    others.discard(cafe_id)
+    if area.name in MULTI_BOROUGH_NAMES:
+        return bool(others)
+    return any(index.boroughs[i] in (None, area.borough) for i in others)
+
+
+def _address_differs(hint_key: str | None, cafe: ExistingCafe) -> bool:
+    """Both the hint and the cafe have a street key, and they differ."""
+    cafe_key = street_key(cafe.address)
+    return hint_key is not None and cafe_key is not None and not _same_address(hint_key, cafe_key)
+
+
+def match_mention(
+    mention: ValidMention, index: MentionIndex | GridIndex[ExistingCafe]
+) -> MentionMatch:
+    """Match ``mention`` against the indexed cafes; see the module docstring."""
+    if isinstance(index, GridIndex):
+        index = build_index(index.cafes)
+    area = resolve_hint(mention.location_hint)
+    if area is None and mention.borough is not None:
+        area = resolve_hint(mention.borough)
+    areas = resolve_all(mention.location_hint)
+    stated = resolve_hint(mention.borough) if mention.borough is not None else None
+    if stated is not None and stated not in areas:
+        areas.append(stated)
+    if area is not None and area not in areas:
+        areas.insert(0, area)
+    conflict = len({area_borough(a) for a in areas}) > 1
+    # A conflicting hint widens the search to every area it names, for the reviewer.
+    search: list[Neighborhood | Borough] = areas if conflict else [area] if area else []
+    name = normalize_name(mention.cafe_name)
+
+    hint_key = street_key(mention.address_hint)
+    candidates: list[_Candidate] = []
+    address_hits: list[_Candidate] = []
+    branches: list[_Candidate] = []  # strong name matches anywhere, for the branch rule
+    for cafe in index.cafes:
+        cafe_name = index.names[cafe.id]
+        score = float(fuzz.token_set_ratio(name, cafe_name))
+        if score < CANDIDATE_NAME_SCORE:
+            continue
+        if search:
+            inside, distance = _in_any(cafe, search, index)
+        else:
+            inside, distance = True, None
+        sort_score = float(fuzz.token_sort_ratio(name, cafe_name))
+        candidate = _Candidate(cafe, score, sort_score, distance)
+        if min(score, sort_score) >= AUTO_MATCH_NAME_SCORE:
+            branches.append(candidate)
+        # Address hits are looked for among every name match, not only inside the hint.
+        if (
+            hint_key is not None
+            and score >= EXACT_NAME_SCORE
+            and sort_score >= AUTO_MATCH_NAME_SCORE
+            and _same_address(hint_key, street_key(cafe.address))
+        ):
+            address_hits.append(candidate)
+            if not inside:
+                candidates.append(candidate)
+                continue
+        if inside:
+            candidates.append(candidate)
+    candidates.sort(key=_rank)
+
+    best = candidates[0] if candidates else None
+    chain = index.chain_size(name) >= CHAIN_MIN_CAFES or (
+        best is not None and index.chain_size(index.names[best.cafe.id]) >= CHAIN_MIN_CAFES
+    )
+    strong = [c for c in candidates if c.name_score >= AUTO_MATCH_NAME_SCORE]
+    # street_key has no borough: "774 Broadway" exists in Manhattan and Brooklyn, so a
+    # hit only counts when the cafe's borough is one the hint names.
+    hint_boroughs = {area_borough(a) for a in areas}
+    local_hits = [c for c in address_hits if index.boroughs[c.cafe.id] in hint_boroughs]
+
+    generic = is_generic_name(mention.cafe_name)
+    exact_local_hits = [c for c in local_hits if index.names[c.cafe.id] == name]
+    chosen: _Candidate | None = None
+    if area is None:
+        rule = RULE_NO_HINT
+    elif generic:
+        # "Coffee" names no cafe; only the same bare name at the given address counts.
+        if len(exact_local_hits) == 1:
+            rule, chosen = RULE_ADDRESS, exact_local_hits[0]
+        else:
+            rule = RULE_GENERIC_NAME
+    elif len(local_hits) == 1:
+        rule, chosen = RULE_ADDRESS, local_hits[0]
+    elif address_hits and not local_hits:
+        rule = RULE_ADDRESS_OTHER_BOROUGH
+    elif conflict:
+        rule = RULE_HINT_CONFLICT
+    elif not candidates:
+        rule = RULE_NO_CANDIDATES
+    elif isinstance(area, Borough):
+        rule = RULE_BOROUGH_ONLY
+    elif chain:
+        rule = RULE_CHAIN
+    elif len(strong) != 1 or strong[0].sort_score < AUTO_MATCH_NAME_SCORE:
+        rule = RULE_AMBIGUOUS
+    elif _address_differs(hint_key, strong[0].cafe):
+        rule = RULE_ADDRESS_CONFLICT
+    elif index.boroughs[strong[0].cafe.id] not in (None, area_borough(area)):
+        rule = RULE_BOROUGH_MISMATCH
+    elif _other_branch(index, strong[0].cafe.id, branches, area):
+        rule = RULE_OTHER_BRANCH
+    else:
+        rule, chosen = RULE_NAME_IN_NEIGHBORHOOD, strong[0]
+
+    needs_review = chosen is None
+    if chosen is None and best is not None and not generic:
+        runner_up = candidates[1].name_score if len(candidates) > 1 else None
+        clear = runner_up is None or best.name_score - runner_up >= SUGGEST_MARGIN
+        if (
+            min(best.name_score, best.sort_score) >= SUGGEST_NAME_SCORE
+            and clear
+            and not _address_differs(hint_key, best.cafe)
+            and (not hint_boroughs or index.boroughs[best.cafe.id] in hint_boroughs)
+        ):
+            chosen = best
+    top = chosen if chosen is not None else best
+    reasons: dict[str, object] = {
+        "name_score": 0.0 if top is None else round(top.name_score, 2),
+        "hint": {
+            "location_hint": mention.location_hint,
+            "borough": mention.borough,
+            "address_hint": mention.address_hint,
+        },
+        "resolved_area": _area_json(area),
+        "areas": [_area_json(a) for a in areas],
+        "distance_m": None if top is None or top.distance_m is None else round(top.distance_m, 1),
+        "chain": chain,
+        "rule": rule,
+    }
+    return MentionMatch(
+        cafe_id=None if chosen is None else chosen.cafe.id,
+        score=0.0 if top is None else round(top.name_score, 2),
+        needs_review=needs_review,
+        reasons=reasons,
+        candidates=[c.as_json() for c in candidates[:MAX_CANDIDATES]],
+    )
