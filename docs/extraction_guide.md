@@ -360,7 +360,8 @@ The validator keeps the mention only when the line:
   name Kettle (case, accents and punctuation fold, so "Abraco" in the body names
   Abraço). When the line writes the name all lower case ("café mogador was
   packed"), copy `cafe_name` in that casing ("café mogador"), or the line is
-  rejected;
+  rejected. A kept cafe handle also names the venue (see "A kept cafe handle
+  may name the venue" below);
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
 
@@ -466,9 +467,10 @@ Keep it that way:
 - No usernames, handles or person names in `cafe_name` or in any `evidence`
   quote. Choose a quote that avoids them. A quote that crosses a placeholder
   such as `@[user]` is a poor quote. The one exception is a kept cafe handle
-  (task 67): a venue's own `@handle` or hashtag that scrubbing kept may stay in
-  that venue's quote, and only when the cafes list has that cafe; `cafe_name` is
-  still the real name.
+  (task 67): a venue's own `@handle` (kept by scrubbing) or
+  `#hashtag` (hashtags are not scrubbed) may stay in that venue's quote, and
+  only when it matches a cafe in the cafes list; `cafe_name` is still the real
+  name.
 - A venue named after a person ("Rosa's Bakery") is still a venue name and is
   fine. A commenter or creator named in the text ("my friend Rosa says...") is
   not.
