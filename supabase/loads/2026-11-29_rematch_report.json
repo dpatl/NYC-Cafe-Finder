@@ -1,0 +1,1623 @@
+{
+  "task": 63,
+  "date": "2026-11-29",
+  "tool": "python -m pipeline.extract.rematch",
+  "sql": "supabase/loads/2026-11-29_rematch_mentions.sql",
+  "inputs": {
+    "mentions": "every active cafe_mentions row (superseded_at is null), 510 rows; export query in pipeline/extract/rematch.py",
+    "cafes": "the whole cafes table, 4,648 rows, md5 1a5b0a2e8fb6f99af0f963935d5b047c (id|name|address|borough, ';' by id)",
+    "why_not_the_name_token_subset": "The CODEBASE task 59 subset (423 tokens, 2,866 cafes here) gave other candidates, rules or suggestions than the whole table for 16 of 510 rows: the matcher lists any cafe with token_set_ratio >= 80, and fuzzy or generic-name cafes share no token with the mention (LA BOMBONIERA for 'La Bombiniera', PULSE COFFEE for 'Pause Cafe', 'T Shop', '? TEA', 'Cafe 57' for 'Pier 57', 'BAO Tea House' for 'Prince Tea House'). No token or prefix query fixes that without fuzzy matching in SQL (no pg_trgm), so the re-match reads the whole table, which moves through execute_sql in one padded result (0.5 MB).",
+    "hungarian_pastry_shop_and_talea": "Not a subset problem: no cafe of either name is in cafes (rows 521, 595, 667, 680 and 347, 355, 384, 641, 651). They stay unmatched; mentions never create cafes."
+  },
+  "human_reviewed_definition": "match_reasons->>'rule' = 'human' (the pipeline.extract.load guard); 0 such rows, before and after",
+  "considered": 510,
+  "skipped_human_reviewed": 0,
+  "changed": 85,
+  "changed_by_field": {
+    "cafe_id": 19,
+    "match_score": 47,
+    "match_reasons": 57,
+    "match_candidates": 76,
+    "needs_review": 3
+  },
+  "cafe_id_changed": 19,
+  "rule_changed": 17,
+  "auto_match_to_other_cafe": 0,
+  "auto_match_to_review": 0,
+  "review_to_auto_match": [
+    49,
+    155,
+    263
+  ],
+  "transitions": {
+    "review_no_hint -> review_no_hint": 37,
+    "review_ambiguous -> review_ambiguous": 11,
+    "review_chain -> review_chain": 9,
+    "review_borough_only -> review_borough_only": 6,
+    "review_no_candidates -> review_borough_only": 6,
+    "review_no_candidates -> review_ambiguous": 4,
+    "review_borough_only -> street_match": 3,
+    "review_descriptive_name -> review_descriptive_name": 2,
+    "name_in_neighborhood -> name_in_neighborhood": 1,
+    "name_in_neighborhood -> street_match": 1,
+    "review_borough_only -> review_ambiguous": 1,
+    "review_no_candidates -> review_chain": 1,
+    "review_no_candidates -> review_no_candidates": 1,
+    "review_no_candidates -> review_other_branch": 1,
+    "review_other_branch -> review_other_branch": 1
+  },
+  "counts": {
+    "before": {
+      "rows": 510,
+      "linked": 216,
+      "needs_review": 394,
+      "auto_matched": 116,
+      "table_rows": 558,
+      "superseded": 48,
+      "human_reviewed": 0
+    },
+    "after": {
+      "rows": 510,
+      "linked": 232,
+      "needs_review": 391,
+      "auto_matched": 119,
+      "table_rows": 558,
+      "superseded": 48,
+      "human_reviewed": 0
+    },
+    "rows_updated_by_sql": 85,
+    "superseded_rows_touched": 0
+  },
+  "verification": "After the SQL ran, a fresh export of the 510 active rows re-matched against the same cafes gives 0 changes and an empty SQL file.",
+  "causes": {
+    "task_44_rules": "street_match (bare street hints), number words ('5 Flies' = 'Five Flies'), strict-subset score cap (name_score 100 -> below 92 for 'Kunst' / 'KUNST COFFEE HAUS' and similar), NAME_SUFFIXES and the Manhattan cross-street grid, review_other_branch without a suggestion, Parkside/UES aliases.",
+    "earlier_subsets": "Most rows from the task 37 harvest (ids >= 330) and many review_no_hint rows changed only in match_candidates (and the name_score of the top one): their loads used a name-token subset, so fuzzy candidates were missing. review_no_candidates -> review_borough_only/ambiguous/chain/other_branch is the same cause: a candidate now exists, none is auto-matched."
+  },
+  "examples": [
+    {
+      "id": 49,
+      "old": "review_borough_only, no cafe",
+      "new": "street_match, auto 3987 (Five Flies, 554 W 158th St)",
+      "why": "task 44 number words: '5 Flies Coffee' matches 'Five Flies'; the 158th St hint is that cafe's street (street_match)."
+    },
+    {
+      "id": 155,
+      "old": "review_borough_only, suggests 3292",
+      "new": "street_match, auto 3292 (992 Coney Island Ave)",
+      "why": "task 44 street_match: one non-chain exact name on the hinted Coney Island Ave in Brooklyn."
+    },
+    {
+      "id": 263,
+      "old": "review_borough_only, suggests 886",
+      "new": "street_match, auto 886 (146 Flushing Ave)",
+      "why": "task 44 street_match on the Flushing Ave hint inside Brooklyn."
+    },
+    {
+      "id": 28,
+      "old": "name_in_neighborhood, auto 2330",
+      "new": "street_match, auto 2330",
+      "why": "same cafe; the 7th Ave street hint now decides before the name-in-neighbourhood rule."
+    },
+    {
+      "id": 47,
+      "old": "review_no_hint, suggests 1484 (PLOWSHARES COFFEE, 2730 Broadway)",
+      "new": "review_no_hint, suggests 1485 (PLOWSHARES COFFEE ROASTERS, 1351 Amsterdam Ave)",
+      "why": "task 44 NAME_SUFFIXES make both branches equal names, and the '125th St' cross-street grid puts 1485 2.6 streets away versus about 20 for 1484 (CROSS_STREET_MARGIN 5). Still review."
+    },
+    {
+      "id": 109,
+      "old": "review_other_branch, suggests 2113",
+      "new": "review_other_branch, no suggestion",
+      "why": "task 44: review_other_branch never carries a cafe_id."
+    },
+    {
+      "id": 33,
+      "old": "review_chain, no suggestion",
+      "new": "review_chain, suggests 2125 (VARIETY COFFEE ROASTERS, 312 7 Ave, Brooklyn)",
+      "why": "task 44 NAME_SUFFIXES ('Variety' = 'VARIETY COFFEE ROASTERS' in matcher form) and the 7th Ave hint rank the Park Slope branch first and clear of the others. Still review (chain)."
+    },
+    {
+      "id": 29,
+      "old": "review_borough_only",
+      "new": "review_ambiguous, no suggestion",
+      "why": "task 44 alias: 'Parkside' now resolves to Prospect Lefferts Gardens, where BROOKLYN PERK and BROOKLYN PERK COFFEE both sit."
+    },
+    {
+      "id": 56,
+      "old": "review_ambiguous, match_score 100",
+      "new": "review_ambiguous, match_score 66.67",
+      "why": "task 44 strict-subset cap: 'Kunst' is a token subset of 'KUNST COFFEE HAUS', so it scores at most its token_sort_ratio."
+    },
+    {
+      "id": 179,
+      "old": "review_no_candidates",
+      "new": "review_other_branch, candidate 1087 (LA BOMBONIERA)",
+      "why": "the whole cafes table holds the fuzzy spelling the earlier subset missed; the UES alias resolves and another branch exists, so no suggestion."
+    },
+    {
+      "id": 671,
+      "old": "review_borough_only, no cafe",
+      "new": "review_borough_only, suggests 3695 (Cafe Maud, 132 2nd Ave)",
+      "why": "fuzzy: 'mud' vs 'maud' scores 85.71 with the E 9th St cross street nearby. Probably wrong (MUD SPOT, 4298, is listed second at 54.55); needs_review stays true. Flagged as a follow-up."
+    }
+  ],
+  "changes": [
+    {
+      "id": 28,
+      "old": {
+        "cafe_id": 2330,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "new": {
+        "cafe_id": 2330,
+        "rule": "street_match",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 29,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 30,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 33,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2125,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 34,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 279,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 39,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 380,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 47,
+      "old": {
+        "cafe_id": 1484,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1485,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 48,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1950,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 49,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3987,
+        "rule": "street_match",
+        "needs_review": false
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 55,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 56,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 58,
+      "old": {
+        "cafe_id": 1201,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "new": {
+        "cafe_id": 1201,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons"
+      ]
+    },
+    {
+      "id": 62,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 68,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 69,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 70,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 73,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 74,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 77,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2128,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ]
+    },
+    {
+      "id": 79,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 279,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 80,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 82,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 86,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 87,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 91,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 92,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 96,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 106,
+      "old": {
+        "cafe_id": 1119,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1119,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 107,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 108,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 109,
+      "old": {
+        "cafe_id": 2113,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id"
+      ]
+    },
+    {
+      "id": 110,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 114,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons"
+      ]
+    },
+    {
+      "id": 116,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons"
+      ]
+    },
+    {
+      "id": 122,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons"
+      ]
+    },
+    {
+      "id": 142,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 155,
+      "old": {
+        "cafe_id": 3292,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3292,
+        "rule": "street_match",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 165,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 167,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 169,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2001,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 170,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 177,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 990,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 179,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 184,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 187,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 189,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 191,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 197,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 198,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 142,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 200,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 201,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 205,
+      "old": {
+        "cafe_id": 4007,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4007,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 209,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 210,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 219,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons"
+      ]
+    },
+    {
+      "id": 223,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2001,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 224,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 228,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 232,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 243,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1109,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 260,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2281,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 263,
+      "old": {
+        "cafe_id": 886,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 886,
+        "rule": "street_match",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 276,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 285,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 286,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 357,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_hint",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 368,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 369,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_descriptive_name",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2064,
+        "rule": "review_descriptive_name",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 377,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 385,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_descriptive_name",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2064,
+        "rule": "review_descriptive_name",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 387,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 391,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 410,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 418,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 457,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 518,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 521,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 612,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 652,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 653,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3947,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 667,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 671,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3695,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 672,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 680,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ]
+    },
+    {
+      "id": 690,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ]
+    }
+  ]
+}
