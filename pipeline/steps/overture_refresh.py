@@ -7,6 +7,10 @@ maps records with ``from_overture``, reads the existing ``cafes`` and the
 1000-row response cap), builds the plan with ``build_plan`` and writes it with
 ``apply_plan``.
 
+Before planning, an unlinked ``overture`` key with no review row at all is dropped
+from the linked keys, so it is matched again and gets its real candidates (a key that
+now comes out new links its existing row, see ``LoadPlan.relink``).
+
 Then it heals: every unlinked ``overture`` row of ``cafe_sources`` must have a
 review. A key with no review row at all (a review batch failed after its source rows
 were written; the next plan treats the key as already linked and would never queue
@@ -24,7 +28,7 @@ no reviews.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from typing import Any
 
 import duckdb
@@ -157,14 +161,21 @@ def overture_refresh(ctx: StepContext) -> StepResult:
     try:
         existing = _existing(_fetch_all(ctx.client, "cafes", CAFE_COLUMNS))
         linked = _linked(_fetch_all(ctx.client, "cafe_sources", SOURCE_COLUMNS, {"source": SOURCE}))
+        reviewed = _keys(
+            _fetch_all(ctx.client, "cafe_match_reviews", REVIEW_COLUMNS, {"source": SOURCE})
+        )
     except Exception as exc:  # reported by type only
         return _failed(release, "database read", exc)
 
-    plan = build_plan(candidates, existing, linked)
+    unreviewed = {k for k, cafe_id in linked.items() if cafe_id is None and k not in reviewed}
+    linked = {k: v for k, v in linked.items() if k not in unreviewed}
+    plan = build_plan(candidates, existing, linked, unreviewed)
     stats = {**plan.stats, "skipped_invalid": invalid}
     errors: list[str] = []
     written = apply_plan(ctx.client, plan, errors)
-    healed, remaining = _heal_unreviewed(ctx.client, plan.reviews, errors)
+    # A new cafe's key left unlinked (its link failed) is matched again next run.
+    to_link = {k for n in plan.new_cafes for k in n.source_keys}
+    healed, remaining = _heal_unreviewed(ctx.client, plan.reviews, errors, to_link)
     ok = not errors and remaining == 0
     summary = (
         f"Overture {release}: {len(candidates)} candidates, {written['new_cafes']} new cafes, "
@@ -199,9 +210,15 @@ def _keys(rows: list[Mapping[str, Any]]) -> set[SourceKey]:
 
 
 def _heal_unreviewed(
-    client: Any, plan_reviews: Sequence[Review], errors: list[str]
+    client: Any,
+    plan_reviews: Sequence[Review],
+    errors: list[str],
+    skip: Set[SourceKey] = frozenset(),
 ) -> tuple[int, int]:
     """Queue a review for unlinked keys that have none; return (healed, remaining).
+
+    Keys in ``skip`` (meant to be linked to a new cafe) are never healed; while
+    unlinked they count as remaining.
 
     ``remaining`` is -1 when the check itself could not read the tables.
     """
@@ -215,8 +232,9 @@ def _heal_unreviewed(
     except Exception as exc:  # reported by type only
         errors.append(f"review check: {type(exc).__name__}")
         return 0, -1
-    missing = sorted(unlinked - reviewed)
-    if not missing:
-        return 0, 0
-    healed = queue_missing_reviews(client, missing, plan_reviews, errors)
+    missing = unlinked - reviewed
+    heal = sorted(missing - skip)
+    if not heal:
+        return 0, len(missing)
+    healed = queue_missing_reviews(client, heal, plan_reviews, errors)
     return healed, len(missing) - healed

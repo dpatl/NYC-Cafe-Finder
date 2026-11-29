@@ -9,6 +9,8 @@ wins) and dropping places outside NYC or not cafe-like (a place whose alternates
 hierarchy hold ``coffee_shop``/``cafe`` is kept, see ``links_by_coffee_role``):
 
 - key already in ``cafe_sources``: refresh that row only (name, confidence, raw);
+  when it is linked to an existing cafe, also fill ``website``/``opening_hours``
+  where the cafe's value is null (so a fill that failed in an earlier run is retried);
 - ``accept``: a ``cafe_sources`` row linked to the cafe, plus a fill of
   ``website``/``opening_hours`` where the cafe's value is null. ``phone`` is never
   written: it belongs to DOHMH;
@@ -16,12 +18,24 @@ hierarchy hold ``coffee_shop``/``cafe`` is kept, see ``links_by_coffee_role``):
   cafe id;
 - a ``links_by_coffee_role`` place that is not ``accept``: skipped
   (``skipped_coffee_role_unmatched``); it never creates a cafe or a review;
-- ``new`` and closed (``CLOSED_STATUSES``): skipped (``skipped_closed``);
+- ``new`` and closed (``CLOSED_STATUSES``), or a ``links_by_coffee_role`` place that
+  is not ``accept``: matched again against the existing cafes plus this plan's own new
+  cafes, so the next run (when those cafes exist) has nothing left to add. An
+  ``accept`` of a new cafe links the key to it (counted in ``new_twin``); an
+  ``accept`` of an existing cafe is a normal accept; a closed place that is
+  ``review`` gets an unlinked row and reviews (real candidate ids, or a null
+  candidate with ``review_new_twin`` for a new cafe); anything else is skipped
+  (``skipped_closed`` / ``skipped_coffee_role_unmatched``);
 - ``new``: a new cafe if ``qualifies_as_new_cafe``, otherwise an unlinked row and a
   pending review with a null candidate cafe. New cafes in one plan are matched
   against each other (best confidence first), so two records for one place make one
   cafe linked to both keys; a ``review`` between two new places holds the later one
   for review.
+
+``relink_keys`` are keys that already exist in ``cafe_sources`` unlinked (the caller
+dropped them from ``already_linked`` because they have no review, so they are matched
+again). A new cafe's key among them is listed in ``LoadPlan.relink``: its existing row
+must be linked to the new cafe, which an ``ignore_duplicates`` link upsert cannot do.
 
 Invariant: every unlinked ``cafe_sources`` row the plan writes has a pending review.
 """
@@ -29,8 +43,8 @@ Invariant: every unlinked ``cafe_sources`` row the plan writes has a pending rev
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
 
 from pipeline.matching.cafe_match import ExistingCafe, MatchDecision, match
 from pipeline.matching.geo import GridIndex
@@ -114,6 +128,8 @@ class LoadPlan:
     reviews: tuple[Review, ...]
     cafe_updates: tuple[CafeUpdate, ...]
     stats: Mapping[str, int]
+    # Keys of new cafes whose unlinked ``cafe_sources`` row already exists.
+    relink: tuple[SourceKey, ...] = field(default=())
 
 
 def _rank(c: CafeCandidate) -> tuple[float, str, str]:
@@ -239,6 +255,18 @@ def _new_cafe(group: Sequence[CafeCandidate]) -> NewCafe:
     )
 
 
+def _add_fill(
+    fills: dict[int, dict[str, str]], cafe_id: int, cafe: ExistingCafe | None, c: CafeCandidate
+) -> None:
+    """Fill ``website``/``opening_hours`` of ``cafe_id`` from ``c`` where null."""
+    fill = fills.setdefault(cafe_id, {})
+    if c.website and cafe is not None and cafe.website is None:
+        fill.setdefault("website", c.website)
+    if c.opening_hours:
+        # ExistingCafe carries no opening_hours; the writer fills it only if null.
+        fill.setdefault("opening_hours", c.opening_hours)
+
+
 def _borough_key(borough: str) -> str:
     return "borough_" + borough.lower().replace(" ", "_")
 
@@ -247,6 +275,7 @@ def build_plan(
     candidates: Sequence[CafeCandidate],
     existing: Sequence[ExistingCafe],
     already_linked: Mapping[SourceKey, int | None],
+    relink_keys: Collection[SourceKey] = frozenset(),
 ) -> LoadPlan:
     """Return the ``LoadPlan`` for loading ``candidates``; raises ValueError on NaN/inf."""
     for c in candidates:
@@ -282,6 +311,8 @@ def build_plan(
     reviews: list[Review] = []
     fills: dict[int, dict[str, str]] = {}
     new_pool: list[CafeCandidate] = []
+    # Closed or coffee-role places that are not accept against the existing cafes.
+    deferred: list[CafeCandidate] = []
 
     for c in unique:
         if c.borough is None:
@@ -296,26 +327,22 @@ def build_plan(
         k = (c.source, c.source_id)
         if k in already_linked:
             stats["linked_refresh"] += 1
-            source_rows.append(_source_row(c, already_linked[k]))
+            linked_id = already_linked[k]
+            source_rows.append(_source_row(c, linked_id))
+            if linked_id is not None and linked_id in by_id:
+                _add_fill(fills, linked_id, by_id[linked_id], c)
             continue
         decision = match(c, index)
-        if link_only and decision.kind != "accept":
-            stats["skipped_coffee_role_unmatched"] += 1
-            continue
-        if decision.kind == "new" and c.operating_status in CLOSED_STATUSES:
-            stats["skipped_closed"] += 1
+        if (link_only and decision.kind != "accept") or (
+            decision.kind == "new" and c.operating_status in CLOSED_STATUSES
+        ):
+            deferred.append(c)
             continue
         if decision.kind == "accept":
             assert decision.cafe_id is not None
             stats["accept"] += 1
             source_rows.append(_source_row(c, decision.cafe_id))
-            cafe = by_id.get(decision.cafe_id)
-            fill = fills.setdefault(decision.cafe_id, {})
-            if c.website and cafe is not None and cafe.website is None:
-                fill.setdefault("website", c.website)
-            if c.opening_hours:
-                # ExistingCafe carries no opening_hours; the SQL fills it only if null.
-                fill.setdefault("opening_hours", c.opening_hours)
+            _add_fill(fills, decision.cafe_id, by_id.get(decision.cafe_id), c)
         elif decision.kind == "review":
             stats["review"] += 1
             source_rows.append(_source_row(c, None))
@@ -331,6 +358,39 @@ def build_plan(
             reviews.append(Review(c.source, c.source_id, None, decision.score, reasons))
 
     groups, held = _group_new(new_pool)
+    heads = [_as_pseudo_cafe(i, g[0]) for i, g in enumerate(groups)]
+    combined = GridIndex([*existing, *heads])
+    for c in sorted(deferred, key=_rank):
+        decision = match(c, combined)
+        if decision.kind == "accept" and decision.cafe_id is not None and decision.cafe_id < 0:
+            groups[-decision.cafe_id - 1].append(c)
+        elif decision.kind == "accept":
+            assert decision.cafe_id is not None
+            stats["accept"] += 1
+            source_rows.append(_source_row(c, decision.cafe_id))
+            _add_fill(fills, decision.cafe_id, by_id.get(decision.cafe_id), c)
+        elif links_by_coffee_role(c):
+            stats["skipped_coffee_role_unmatched"] += 1
+        elif decision.kind == "review":
+            stats["review"] += 1
+            source_rows.append(_source_row(c, None))
+            ids = _review_ids(decision)
+            reasons = dict(decision.reasons)
+            for cafe_id in (i for i in ids if i > 0):
+                reviews.append(Review(c.source, c.source_id, cafe_id, decision.score, reasons))
+            twins = [i for i in ids if i < 0]
+            if twins:
+                head = groups[-twins[0] - 1][0]
+                twin_reasons = {
+                    **reasons,
+                    "rule": "review_new_twin",
+                    "twin_of": [head.source, head.source_id],
+                }
+                twin_reasons.pop("other_review_ids", None)
+                twin_reasons.pop("ambiguous_ids", None)
+                reviews.append(Review(c.source, c.source_id, None, decision.score, twin_reasons))
+        else:
+            stats["skipped_closed"] += 1
     new_cafes = sorted((_new_cafe(g) for g in groups), key=lambda n: (n.source, n.source_id))
     stats["new"] = len(new_cafes)
     stats["new_twin"] = sum(len(g) - 1 for g in groups)
@@ -365,6 +425,7 @@ def build_plan(
         reviews=tuple(reviews),
         cafe_updates=updates,
         stats=dict(sorted(stats.items())),
+        relink=tuple(sorted(k for n in new_cafes for k in n.source_keys if k in relink_keys)),
     )
 
 
