@@ -1,6 +1,7 @@
 -- Task 53 (2026-11-29): supersede the agent mentions that the v2 re-extraction of
 -- documents 1, 2, 3, 16, 18, 20, 24, 26, 27, 28 and 29 replaced under a new mention_key.
 --
+-- Run after the v2 mentions load, or superseded_by comes out null.
 -- Data fix, not a migration. One statement, safe to re-run: it only touches rows whose
 -- superseded_at is still null, so a second run updates 0 rows. Nothing is deleted and no
 -- attribute, evidence or cafe_id is changed.
