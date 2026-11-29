@@ -14,7 +14,8 @@ A tagged account (Instagram ``usertags`` / ``coauthor_producers``, TikTok
     true, a ``business_category_name``, or ``is_verified`` together with a
     ``category`` / ``category_name``. A business flag whose category is a person
     category ("Personal blog", "Digital creator", "Public figure", "Blogger",
-    "Creators & Celebrities") does not count.
+    "Creators & Celebrities") does not count, and (round 2) neither does a flag with
+    an empty or missing category; see ``tests/test_task64_review_round2.py``.
 
 The conservative guard: a one-word cafe name ("Grace", "Coco", "Devocion") never
 keeps a tagged account by name alone, because the real ``cafes`` export holds many
@@ -150,8 +151,8 @@ def test_task64_criterion_1_instagram_tagged_cafe_coauthor_survives() -> None:
 @pytest.mark.parametrize(
     "flags",
     [
-        {"is_business_account": True},
-        {"is_business": True},
+        # Round 2 (decision 3): a flag with no category no longer counts, so the
+        # flag-only shapes moved to test_task64_review_round2.py as scrubbed cases.
         {"business_category_name": "Coffee Shop"},
         {"is_verified": True, "category": "Coffee shop"},
         {"is_verified": True, "category_name": "Cafe"},
@@ -207,12 +208,16 @@ def test_task64_criterion_1_instagram_cafe_kept_and_person_scrubbed_in_one_post(
 
 
 def test_task64_criterion_1_instagram_flagged_business_does_not_unscrub_a_person() -> None:
-    business = {"username": "gracestreet", "full_name": "Grace Street", "is_business_account": True}
+    # Round 2 (decision 4, as in P4): the tagged person's name parts win over the kept
+    # business, so "Grace" is scrubbed wherever it is a word, even inside "Grace Street".
+    business = {"username": "gracestreet", "full_name": "Grace Street",
+                "is_business_account": True, "category": "Coffee shop"}  # fmt: skip
     person = {"username": "grace.kim", "full_name": "Grace Kim"}
     body = _ig("Grace Street @gracestreet with @grace.kim and Grace Kim. Grace loved it",
-               [business, person])  # fmt: skip
-    assert "Grace Street @gracestreet with @[user]" in body
-    assert "Kim" not in body and "grace.kim" not in body and "Grace loved" not in body
+               [business, person], transcript="Grace said hi")  # fmt: skip
+    assert not re.search(r"(?i)\bgrace\b", body), body
+    assert "Kim" not in body and "grace.kim" not in body, body
+    assert "with @[user]" in body, body
 
 
 def test_task64_criterion_1_instagram_creator_own_handle_kept_display_name_scrubbed() -> None:
