@@ -95,22 +95,25 @@ def _utf16_after(desc: str, end: int) -> str:
 def _tag_spans(desc: str, start: int, end: int) -> list[str]:
     """The texts a ``text_extra`` tag may point at: TikTok sends UTF-16 code unit
     offsets, and some posts carry code points. A reading counts when it starts with
-    ``@``; a UTF-16 reading that is the only hit is taken as is, every other reading
-    must also pass ``_bounded`` (so a code-point reading that lands on a later ``@``
-    cannot swallow the words after it). When both count and differ, both names are
-    used."""
+    ``@``. A code-point reading must also pass ``_bounded`` (so one that lands on a
+    later ``@`` cannot swallow the words after it); when it does not count, the UTF-16
+    reading is the only hit and is taken as is, trimmed of trailing whitespace. When
+    both count, the UTF-16 one must pass ``_bounded`` too, and differing names are
+    both used."""
     utf16 = _utf16_span(desc, start, end)
     if utf16 is None or not utf16.startswith(_AT):
         utf16 = None
     points = desc[start:end] if 0 <= start < end <= len(desc) else ""
     if not points.startswith(_AT) or points == utf16:
         points = ""
+    if points and not _bounded(points, desc[end : end + 1]):
+        points = ""
     if utf16 is not None and not points:
-        return [utf16]
+        return [utf16.rstrip()]
     spans: list[str] = []
     if utf16 is not None and _bounded(utf16, _utf16_after(desc, end)):
         spans.append(utf16)
-    if points and _bounded(points, desc[end : end + 1]):
+    if points:
         spans.append(points)
     return spans
 

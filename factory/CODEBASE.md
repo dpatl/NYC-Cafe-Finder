@@ -167,18 +167,22 @@ Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables). The `overture_refresh` step writes
 `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`.
 
-### TikTok tag offsets (tasks 49 and 56)
+### TikTok tag offsets (tasks 49, 56 and 58)
 
 `pipeline/harvest/tiktok.py` `_tag_names` finds the display name each `text_extra`
 mention was rendered as, so the scrubber can drop it whole after `@`. Readings of
 `start`/`end`, in order:
 
 1. UTF-16 code units (what TikTok documents) and code points (the fallback). A
-   reading counts when it starts with `@`. A UTF-16 reading that is the only hit is
-   taken as is. Every other reading is rejected when it ends in whitespace (a
-   too-long span such as "@abc Kiko " before "Hudson") or cuts inside a word (its
-   last character and the next one are both word characters). A name ending in an
-   emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still counts. When both count and differ, both names are used.
+   reading counts when it starts with `@`. The code-point reading is rejected when it
+   ends in whitespace (a too-long span such as "@abc Kiko " before "Hudson") or cuts
+   inside a word (its last character and the next one are both word characters). A
+   name ending in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still
+   counts. When the code-point reading does not count, a UTF-16 reading starting with
+   `@` is the only hit and is taken as is, trimmed of trailing whitespace ("@Bo Li "
+   next to a code-point "@Kiko C", task 58). When both start with `@` and the
+   code-point one counts, the UTF-16 one must pass the same check; when both count
+   and differ, both names are used.
 2. Only if neither counts: UTF-16 units with each blank line (`"\n\n"`) counted as
    one unit. This is the convention of the misaligned live posts (docs 36, 39, 77,
    83). It holds for their hashtags too, and lengths are exact. Same `@` and
