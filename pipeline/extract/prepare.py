@@ -258,7 +258,7 @@ def _unresolved_hints(report: ValidationReport) -> dict[str, int]:
     return dict(sorted(hints.items()))
 
 
-def _invalid_share(stats: Mapping[str, object], report: ValidationReport) -> float:
+def _invalid_share(stats: Mapping[str, object]) -> float:
     """Invalid share of attributes and venue lines together (task 57)."""
     attributes_total = stats["attributes_total"]
     attributes_invalid = stats["attributes_invalid"]
@@ -324,7 +324,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     unprocessed_ids = [documents[u][0] for u in unprocessed if u in documents]
     stats = _stats(file, report, rows, 0)
     rejected = any(e.reason in FILE_REJECTION_REASONS for e in report.errors)
-    too_many_invalid = _invalid_share(stats, report) > MAX_INVALID_SHARE
+    too_many_invalid = _invalid_share(stats) > MAX_INVALID_SHARE
     ok = not rejected and not too_many_invalid
     statements: list[str] = []
     if ok:

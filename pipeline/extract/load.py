@@ -19,9 +19,9 @@ evidence in the body, the mention is kept but ``needs_review`` is set and
 Weak venue lines (task 57): a venue-only row (``attributes == {}``) gets
 ``needs_review`` when its line is little more than the name (fewer than
 ``VENUE_LINE_MIN_WORDS`` word tokens left once the name is removed) or when its
-``sentiment`` is ``"positive"`` while the line holds a negation word, since the
-sentiment then rests on no quote. ``match_reasons["weak_venue_line"]`` lists
-``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
+``sentiment`` is ``"positive"`` while the line holds a negation word outside the
+name, since the sentiment then rests on no quote. ``match_reasons["weak_venue_line"]``
+lists ``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
 
 ``render_mentions_sql`` returns statements to run in order, each safe to re-run:
 
@@ -54,6 +54,7 @@ from pipeline.extract.mentions import (
     evidence_spans,
     mention_key,
     normalize_for_evidence,
+    strip_name,
     words_besides_name,
 )
 from pipeline.matching.cafe_match import ExistingCafe
@@ -148,7 +149,8 @@ def weak_venue_line(line: str, cafe_name: str, sentiment: str) -> list[str]:
     weak: list[str] = []
     if words_besides_name(line, cafe_name) < VENUE_LINE_MIN_WORDS:
         weak.append("name_only")
-    words = _WORDS.findall(normalize_for_evidence(line).casefold())
+    # Negations inside the name ("Can't Stop Cafe") say nothing about the sentiment.
+    words = _WORDS.findall(normalize_for_evidence(strip_name(line, cafe_name)).casefold())
     if sentiment == "positive" and any(_is_negation(w) for w in words):
         weak.append("negated_positive")
     return weak

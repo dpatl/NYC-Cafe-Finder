@@ -78,9 +78,10 @@ Rules:
   substring of the body (else ``evidence_not_in_body``); when another mention key
   of the document quotes it too and it does not contain this mention's name, it is
   ``shared_evidence``; it must contain (in the body, matched like the nearest-name
-  rule but case-sensitively, task 57: in the casing of ``cafe_name`` or fully
-  upper-case, so "📍KETTLE" is a line for cafe "Kettle" and "my kettle broke" is
-  not; accents and punctuation are still folded) the mention's own name, else
+  rule, task 57: the occurrence must hold an upper-case letter, or be all lower
+  case only when ``cafe_name`` is too, so "📍KETTLE" and "Kettle's" are lines for
+  cafe "Kettle" and "my kettle broke" is not; accents and punctuation are still
+  folded) the mention's own name, else
   ``evidence_not_near_cafe``, so a hook or headline is never a venue line unless it
   names the venue, not even for the first pin; and it must pass the nearest-name
   rule. A failing line is one error with ``attribute`` ``None``
@@ -498,15 +499,12 @@ def _inconsistencies(kept: Mapping[str, AttributeEntry]) -> list[tuple[str, str]
     return found
 
 
-def _fold_with_positions(text: str, keep_case: bool = False) -> tuple[str, list[int]]:
-    """``text`` folded like ``_fold_name`` but not collapsed, with each char's source index.
-
-    With ``keep_case`` letters keep their case (accents and punctuation still fold).
-    """
+def _fold_with_positions(text: str) -> tuple[str, list[int]]:
+    """``text`` folded like ``_fold_name`` but not collapsed, with each char's source index."""
     chars: list[str] = []
     positions: list[int] = []
     for i, ch in enumerate(text):
-        decomposed = unicodedata.normalize("NFKD", ch if keep_case else ch.casefold())
+        decomposed = unicodedata.normalize("NFKD", ch.casefold())
         for c in decomposed:
             if unicodedata.combining(c):
                 continue
@@ -515,41 +513,48 @@ def _fold_with_positions(text: str, keep_case: bool = False) -> tuple[str, list[
     return "".join(chars), positions
 
 
-def _name_spans(body: str, cafe_name: str, keep_case: bool = False) -> list[tuple[int, int]]:
-    """``(start, end)`` in ``body`` of every word-bounded occurrence of the folded name.
-
-    With ``keep_case`` the name must appear with its own letter case (task 57).
-    """
-    tokens = _fold_with_positions(cafe_name, keep_case)[0].split()
+def _name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
+    """``(start, end)`` in ``body`` of every word-bounded occurrence of the folded name."""
+    tokens = _fold_name(cafe_name).split()
     if not tokens:
         return []
-    folded, positions = _fold_with_positions(body, keep_case)
+    folded, positions = _fold_with_positions(body)
     pattern = r"(?<!\w)" + r"\s+".join(re.escape(t) for t in tokens) + r"(?!\w)"
     return [
         (positions[m.start()], positions[m.end() - 1] + 1) for m in re.finditer(pattern, folded)
     ]
 
 
+def _has_upper(text: str) -> bool:
+    return any(c.isupper() for c in text)
+
+
 def venue_name_spans(body: str, cafe_name: str) -> list[tuple[int, int]]:
-    """Spans of ``cafe_name`` in ``body`` as written or fully upper-case (task 57).
+    """Folded occurrences of ``cafe_name`` in ``body`` that can name the venue (task 57).
 
-    A lower-case common word ("my kettle broke") is not the venue's name, but an
-    all-caps pin line ("📍KETTLE COFFEE") is.
+    An occurrence counts when it holds an upper-case letter ("Partners coffee",
+    "📍KETTLE COFFEE", "Kettle's"), or when it is all lower case and so is
+    ``cafe_name`` ("devoción" for cafe_name "devoción"). An all lower-case
+    occurrence of a capitalised name ("my kettle broke" for "Kettle") does not.
     """
-    spans = set(_name_spans(body, cafe_name, keep_case=True))
-    spans |= set(_name_spans(body, cafe_name.upper(), keep_case=True))
-    return sorted(spans)
+    lower_name = not _has_upper(cafe_name)
+    return [(s, e) for s, e in _name_spans(body, cafe_name) if lower_name or _has_upper(body[s:e])]
 
 
-def words_besides_name(line: str, cafe_name: str) -> int:
-    """Number of ``\\w+`` runs left in ``line`` once every occurrence of the name is removed."""
+def strip_name(line: str, cafe_name: str) -> str:
+    """``line`` with every folded occurrence of the name replaced by a space."""
     kept: list[str] = []
     last = 0
     for start, end in _name_spans(line, cafe_name):
         kept.append(line[last:start])
         last = end
     kept.append(line[last:])
-    return len(re.findall(r"\w+", " ".join(kept)))
+    return " ".join(kept)
+
+
+def words_besides_name(line: str, cafe_name: str) -> int:
+    """Number of ``\\w+`` runs left in ``line`` once every occurrence of the name is removed."""
+    return len(re.findall(r"\w+", strip_name(line, cafe_name)))
 
 
 def evidence_spans(body: str, evidence: str) -> list[tuple[int, int]]:

@@ -237,10 +237,13 @@ The validator keeps the mention only when the line:
 
 - is copied exactly from the body (same case, whole words, at most 300
   characters);
-- contains the venue's own name as the body spells it, in the case of
-  `cafe_name` or fully upper-case: "Kettle has outlets" and "📍KETTLE COFFEE" are
-  lines for Kettle and Kettle Coffee, "my kettle broke" is not (accents and
-  punctuation still fold, so "Abraco" in the body names Abraço);
+- contains the venue's own name, written with at least one capital letter:
+  "Kettle has outlets", "Partners coffee in williamsburg" and "📍KETTLE COFFEE"
+  name Kettle, Partners Coffee and Kettle Coffee, while "my kettle broke" does not
+  name Kettle (case, accents and punctuation fold, so "Abraco" in the body names
+  Abraço). When the line writes the name all lower case ("café mogador was
+  packed"), copy `cafe_name` in that casing ("café mogador"), or the line is
+  rejected;
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
 
