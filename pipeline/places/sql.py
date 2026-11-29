@@ -98,8 +98,9 @@ def _check_json(value: object) -> None:
         raise ValueError(f"value of type {type(value).__name__} is not json")
 
 
-def jsonb_literal(value: Mapping[str, object]) -> str:
-    """``value`` as ``'...'::jsonb`` with sorted keys, so output is byte-identical."""
+def jsonb_literal(value: Mapping[str, object] | Sequence[object]) -> str:
+    """``value`` (an object or array) as ``'...'::jsonb`` with sorted keys, so output is
+    byte-identical."""
     _check_json(value)
     text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return text_literal(text) + "::jsonb"
