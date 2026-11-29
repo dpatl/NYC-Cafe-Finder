@@ -111,19 +111,27 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 
 | Table | Rows | Read/written by code | Notes |
 | --- | --- | --- | --- |
-| `cafes` | 2,209 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (272 true, rest null), lat/lon missing on 42 |
+| `cafes` | 2,209 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (272 true, rest null), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null) |
 | `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles |
 | `documents` | 14 | read (count) | All TikTok photo posts, `url` unique, all `processed_at` set |
 | `cafe_mentions` | 23 | read (count) | `attributes` jsonb, `evidence` quote; `cafe_id` set on 9; `match_score` always null; `needs_review` all true |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
+| `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
+| `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
 | `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
 | `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
 | `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
 
 RLS is on for every table with **zero policies**: only the service role (and
 the MCP) can read or write. A browser client needs read policies via migration.
-None of these tables has committed SQL; the first data-model task should add a
-baseline migration (opportunity 13 notes this).
+Product schema is committed under `supabase/migrations/`
+(`<14-digit version>_<name>.sql`, versions as `list_migrations` reports them):
+`baseline_product_tables` (the five product tables, a no-op on the live DB) and
+`cafe_sources_and_reviews` (`cafe_sources`, `cafe_match_reviews`, `cafes.website`,
+`cafes.opening_hours`, dohmh backfill). Apply new migrations with the Supabase MCP
+`apply_migration` and commit the same SQL byte for byte. Every statement must be
+re-runnable (`if not exists`, `on conflict`) and never drop, truncate or delete;
+`tests/test_migrations.py` enforces this. `factory_*` tables are not in these files.
 
 ## 8. Data sources (findings 2026-11-29, opportunities 13 and 14)
 
