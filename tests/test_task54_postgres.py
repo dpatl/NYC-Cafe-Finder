@@ -47,6 +47,7 @@ MIGRATIONS = ROOT / "supabase" / "migrations"
 SCHEMA_MIGRATIONS = (
     "20261129001739_baseline_product_tables.sql",
     "20261129002723_qualitative_harvest_schema.sql",
+    "20261202031621_cafes_match_exclude.sql",
 )
 ENV_VAR = "TEST_DATABASE_URL"
 DATABASE_URL = os.environ.get(ENV_VAR, "")
