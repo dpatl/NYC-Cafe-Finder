@@ -18,8 +18,14 @@ The new rule, tested through the public converters only:
   account name such as "follow latte_loop on tiktok"). The owner does not want names
   hidden, so a handle should not depend on whether the post happened to tag it.
 
-Unchanged, and guarded here: the creator's own ``@handle`` is kept and the creator's
-display name is still scrubbed; email addresses are still scrubbed; private-use and
+Review round 2 (coordinator decision under the same owner quote): the creator's
+display name (Instagram ``full_name``, TikTok ``nickname``) stays visible too.
+Scrubbing it served no purpose and, run before handles were masked, it corrupted
+handles that look like it ("@stamped.by.ana" -> "@[name]", "@chlo_eats.nyc" ->
+"@[name].nyc").
+
+Unchanged, and guarded here: the creator's own ``@handle`` is kept; the creator's
+name is never stored in ``raw_meta``; email addresses are still scrubbed; private-use and
 format characters are still stripped; no placeholder is ever glued to part of a
 handle (``privacy.PARTIAL_PLACEHOLDER``); Reddit, blog and review scrubbing, and
 ``scrub_social_urls``, are untouched.
@@ -283,7 +289,7 @@ def test_task68_tiktok_misaligned_tag_offsets_leave_the_text_as_written() -> Non
     assert row.body == desc
 
 
-# --- Unchanged: the creator's own handle (and display name) ---------------------------------
+# --- The creator: own handle unchanged, display name visible (review round 2) ---------------
 
 
 def test_task68_instagram_creator_own_handle_unchanged() -> None:
@@ -291,19 +297,83 @@ def test_task68_instagram_creator_own_handle_unchanged() -> None:
     caption = "follow @nycbrew and @NYCBrew for more, with Jane Roe @janeroe"
     row = _ig(caption, [JANE], "Mia Private here with Jane Roe", creator=creator)
     assert "follow @nycbrew and @NYCBrew for more, with Jane Roe @janeroe" in row.body
-    # Unchanged: the creator's own display name is still scrubbed.
-    assert "Mia" not in row.body and "Private" not in row.body
-    assert "Transcript:\n[name] here with Jane Roe" in row.body
-    assert "Mia Private" not in _all_text(row)
+    # Review round 2: the creator's display name stays visible in the text...
+    assert "Transcript:\nMia Private here with Jane Roe" in row.body
+    # ...and is still never stored in raw_meta.
+    assert "Mia Private" not in json.dumps(row.raw_meta)
 
 
 def test_task68_tiktok_creator_own_handle_unchanged() -> None:
     desc = f"follow @{OWN} and @WhereToWorkNYC, with @Ana Lee"
     row = _tt(desc, [_tag(desc, "@Ana Lee")], f"Mia Chen here, I'm {OWN}", nickname="Mia Chen")
     assert row.body.startswith(desc), row.body
-    # Unchanged: the creator's nickname is still scrubbed whole, in any case.
-    assert f"Transcript:\n[name] here, I'm {OWN}" in row.body
+    # Review round 2: the creator's nickname stays visible in the text, never in raw_meta.
+    assert f"Transcript:\nMia Chen here, I'm {OWN}" in row.body
+    assert "Mia Chen" not in json.dumps(row.raw_meta)
     assert row.url == f"https://www.tiktok.com/@{OWN}/video/7700000000000000068"
+
+
+def test_task68_creator_display_name_visible_in_alt_and_photo_text() -> None:
+    ig = _ig("hi", [], alt="Photo by Mia Private at a window seat",
+             creator={"username": "nycbrew", "full_name": "Mia Private"})  # fmt: skip
+    assert "Photo by Mia Private at a window seat" in ig.body
+    tt = _tt("hi", [], None, nickname="Mia Chen", photo_text=["Mia Chen's desk", "MIA CHEN"])
+    assert tt.body == "hi\n\nMia Chen's desk\n\nMIA CHEN"
+
+
+# --- Handle-like nicknames never corrupt handles (review round 2) ---------------------------
+
+# (own handle, display name, text): the text must come back unchanged.
+HANDLE_LIKE_NICKNAMES = [
+    ("stamped.by.ana", "stamped.by.ana", "by @stamped.by.ana ok, stamped.by.ana says hi"),
+    ("chloeats", "chlo_eats", "love @chlo_eats.nyc and chlo_eats, @chloeats here"),
+    ("mialee", "Mia Lee", "with @Mia Lee.nyc today, Mia Lee and @mialee"),
+]
+
+
+def _no_partial(body: str) -> bool:
+    return re.search(privacy.PARTIAL_PLACEHOLDER, body) is None
+
+
+@pytest.mark.parametrize(("own", "nickname", "text"), HANDLE_LIKE_NICKNAMES)
+def test_task68_instagram_handle_like_full_name_leaves_text_unchanged(
+    own: str, nickname: str, text: str
+) -> None:
+    row = _ig(text, [], text, alt=text, creator={"username": own, "full_name": nickname})
+    assert _no_partial(row.body), row.body
+    assert row.body == f"{text}\n\nTranscript:\n{text}\n\n{text}"
+
+
+@pytest.mark.parametrize(("own", "nickname", "text"), HANDLE_LIKE_NICKNAMES)
+def test_task68_tiktok_handle_like_nickname_leaves_text_unchanged(
+    own: str, nickname: str, text: str
+) -> None:
+    item = {
+        "aweme_id": "7700000000000000070",
+        "author": {"unique_id": own, "nickname": nickname},
+        "desc": text,
+        "text_extra": [],
+        "image_post_info": {"title": text, "images": [{"alt_text": text}]},
+        "create_time": 1764000000,
+    }
+    row = from_tiktok(item, text, {}, keep_names=CAFES)
+    assert _no_partial(row.body), row.body
+    assert row.body == f"{text}\n\nTranscript:\n{text}\n\n{text}\n\n{text}"
+
+
+def test_task68_own_handle_equal_to_nickname_reviewer_probe() -> None:
+    # The reviewer's probe, through the converters: own handle and nickname are both
+    # "stamped.by.ana".
+    text = "by @stamped.by.ana ok"
+    item = {
+        "aweme_id": "7700000000000000071",
+        "author": {"unique_id": "stamped.by.ana", "nickname": "stamped.by.ana"},
+        "desc": text,
+        "create_time": 1764000000,
+    }
+    assert from_tiktok(item, None, {}, keep_names=CAFES).body == text
+    creator = {"username": "stamped.by.ana", "full_name": "stamped.by.ana"}
+    assert _ig(text, [], creator=creator).body == text
 
 
 def test_task68_tiktok_own_handle_equal_to_a_tagged_name_word_unchanged() -> None:
@@ -329,7 +399,7 @@ def test_task68_social_emails_still_scrubbed() -> None:
     assert "[email]" in row.body and "@janeroe" in row.body
 
 
-@pytest.mark.parametrize("hidden", ["​", "­", "⁠", "﻿", ""])
+@pytest.mark.parametrize("hidden", ["\u200b", "\u00ad", "\u2060", "\ufeff", "\ue000"])
 def test_task68_hidden_characters_still_stripped_from_visible_tags(hidden: str) -> None:
     caption = f"with Ja{hidden}ne Roe @jane{hidden}roe"
     row = _ig(caption, [JANE], caption, alt=caption)

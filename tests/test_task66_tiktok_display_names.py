@@ -1,35 +1,17 @@
-"""Task 66: scrub tagged TikTok display names by their parts in every text.
+"""Task 66, rewritten by task 68: TikTok tag display names stay visible as written.
 
-Before task 66 a TikTok ``text_extra`` display name was only dropped whole after
-``@`` (task 45 policy), so a tagged person's name survived elsewhere: "Jane Roe hi" in
-a transcript. Now each tag that ``kept_identifiers`` does not keep as a venue is a
-person: every word of its display name (stopwords excluded) is scrubbed in the caption,
-the transcript and photo text, with or without ``@`` before it.
+Task 66 scrubbed every word of a ``text_extra`` tag's display name (stopwords and
+short function words excluded) in any case, in the caption, the transcript and photo
+text, unless the tag was kept as a known venue. Task 68 (owner decision, 2026-12-02:
+"i do not care about hiding peoples names") removes that rule: a tag's display name,
+person or venue, known cafe or not, stays exactly as written everywhere, and so does
+the tag's ``@handle``. The cases below keep task 66's inputs (any case, emoji and
+punctuation in names, stopword names, generic food words, short words such as "of",
+photo text, two tags in one post) and now expect the text unchanged.
 
-Design choices pinned here:
-
-- **Any case.** TikTok transcripts are machine text and mostly lower case, so a part
-  is scrubbed in any case ("met jane today", "ROE"), not only in Title and UPPER case
-  as Instagram does today.
-- **Stopwords survive.** A display name made only of stopwords ("The Coffee Guy")
-  scrubs no words; its whole tag after ``@`` is still dropped, as today. In a mixed
-  name ("The Coffee Guy Marco") only the non-stopword parts go.
-- **Generic cafe-ish words that are not stopwords are scrubbed** (the conservative
-  option): "Croissant" in a person's display name "Croissant Carla" is scrubbed in
-  any case, even where it reads as a pastry.
-- **Short function words survive.** "of" in "Tess of Elmhurst" is not scrubbed from
-  lower-case prose ("a cup of tea").
-- **Venues.** A tag kept by task 64 rule (a) (its display name is a ``keep_names``
-  cafe of two or more words) stays intact everywhere, unless one of its words is a
-  tagged person's word (task 64 decision 4: the person word wins, "Caffe [name]").
-- **The creator, as today.** The creator's own ``@handle`` is kept. The creator's
-  display name (nickname) is scrubbed as a whole multi-word name in any case, and a
-  one-word nickname as written and in UPPER case; it is not scrubbed by its parts.
-
-Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names")
-replaces the by-parts rule: a TikTok tag's display name, person or venue, stays
-visible as written everywhere, and no part of it is scrubbed. The cases below keep
-their inputs and now expect the text unchanged. The creator rules are unchanged.
+The creator (task 68 review round 2): the creator's own ``@handle`` is kept, and the
+creator's display name (nickname) now stays visible too, as written, in any case.
+Emails are still scrubbed and hidden characters are still stripped.
 
 All handles, names and venues are invented except the task 64 doc 181 cafe name.
 """
@@ -243,7 +225,7 @@ def test_task66_criterion_2_kept_venue_handle_tag_stays_intact() -> None:
     assert body == f"{desc}\n\nTranscript:\nshoutout @caffeparadiso, Jane approves"
 
 
-# --- The creator's own handle and display name: as today ----------------------------------
+# --- The creator's own handle and display name (task 68 review round 2) -------------------
 
 
 def test_task66_creator_own_handle_kept() -> None:
@@ -255,13 +237,13 @@ def test_task66_creator_own_handle_kept() -> None:
     assert f"follow @{OWN} for more, with @Jane Roe" in body
 
 
-def test_task66_creator_multi_word_display_name_scrubbed_whole_in_any_case() -> None:
+def test_task68_creator_multi_word_display_name_visible_in_any_case() -> None:
     desc = f"follow @{OWN} with Mia Chen"
-    body = _tt(desc, [], "Mia Chen here, mia chen again", nickname="Mia Chen")
-    assert f"follow @{OWN} with [name]" in body
-    assert "Transcript:\n[name] here, [name] again" in body
+    transcript = "Mia Chen here, mia chen again"
+    body = _tt(desc, [], transcript, nickname="Mia Chen")
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_creator_one_word_display_name_scrubbed_as_written_and_upper() -> None:
+def test_task68_creator_one_word_display_name_visible_as_written_and_upper() -> None:
     body = _tt("latte day", [], "Grace here, GRACE there", nickname="Grace")
-    assert "Transcript:\n[name] here, [name] there" in body
+    assert body == "latte day\n\nTranscript:\nGrace here, GRACE there"

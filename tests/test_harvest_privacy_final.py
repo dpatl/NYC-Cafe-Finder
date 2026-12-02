@@ -318,10 +318,10 @@ def test_task32_final_instagram_keeps_own_handle_and_tagged_accounts() -> None:
         "pk": "9",
     }
     row = from_instagram(item, {"nycbeans": 1}, transcript="Tagged Person and @coauthor_x")
-    text = _text(row)
-    # Task 68 (owner decision): tagged accounts and other @handles stay visible; the
-    # creator's own display name is still scrubbed.
-    assert "Jane Private" not in text
+    # Task 68 (owner decision): tagged accounts, other @handles and the creator's own
+    # display name stay visible in the text; raw_meta still never stores the name.
+    assert "Jane Private" not in json.dumps(row.raw_meta)
+    assert "Photo by Jane Private on May 01, 2026." in row.body
     assert "with @janeprivate_99 and @NYCBeans at Cafe X, ask secret_tagged" in row.body
     assert "Transcript:\nTagged Person and @coauthor_x" in row.body
     assert "[user]" not in row.body
@@ -341,10 +341,13 @@ def test_task32_final_tiktok_keeps_own_handle_and_tagged_accounts() -> None:
         item, "hey it's Real Name Person here, bestie_secret too", {"wheretoworknyc": 3}
     )
     text = _text(row)
-    # Task 68 (owner decision): the tagged account stays visible; the creator's
-    # nickname and the user ids are still never stored.
-    for leak in ("Real Name Person", "555", "777"):
+    # Task 68 (owner decision): the tagged account and the creator's nickname stay
+    # visible in the text; the nickname and the user ids are still never in raw_meta.
+    for leak in ("555", "777"):
         assert leak not in text
+    assert "Real Name Person" not in json.dumps(row.raw_meta)
+    assert "Transcript:\nhey it's Real Name Person here" in row.body
+    assert "Photo of Real Name Person" in row.body
     assert "@wheretoworknyc" in row.body
     assert "w/ @bestie_secret" in row.body
     assert "bestie_secret too" in row.body

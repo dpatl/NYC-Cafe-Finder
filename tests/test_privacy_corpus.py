@@ -8,7 +8,8 @@ contain none of the secrets, and the cafe evidence words must survive.
 Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names"):
 on Instagram and TikTok, tagged accounts and other ``@handles`` stay visible as
 written, so those cases now list them as text that must survive. The creator's
-display name, emails and stored ids are still secrets.
+display name stays visible too (task 68 review round 2); emails and stored ids are
+still secrets.
 """
 
 from __future__ import annotations
@@ -986,9 +987,10 @@ CASES = [
         (*EVIDENCE, "rainproof corner seats", "outlets are by the stairs"),
     ),
     Case(
-        "task45 tiktok edge-underscore nickname",
+        "task68 tiktok edge-underscore nickname stays visible",
         _tiktok_edge_underscore_nickname,
-        ("sarah_", "SARAH_"),
+        ("[name]", "[user]"),
+        (*EVIDENCE, "hi from sarah_! SARAH_ here"),
     ),
     Case(
         "task68 instagram edge-underscore tagged name stays visible",
@@ -997,9 +999,10 @@ CASES = [
         (*EVIDENCE, "with jess_ and JESS_", "Jess_ says hi"),
     ),
     Case(
-        "task45 tiktok all-stopword handle-style display name",
+        "task68 tiktok handle-style display name stays visible",
         _tiktok_stopword_handle_display_name,
-        ("coffee_lover", "COFFEE_LOVER"),
+        ("[name]", "[user]"),
+        (*EVIDENCE, "by coffee_lover and COFFEE_LOVER"),
     ),
     Case(
         "task68 instagram tagged first names stay visible",
@@ -1180,13 +1183,15 @@ CASES = [
         ("baretobob", "BareToAmy"),
     ),
     Case(
-        # Task 68: the tagged Sarah stays visible; the creator's own name does not.
-        "instagram decorated creator name scrubbed, tagged name visible",
+        # Task 68: the tagged Sarah and the creator's own name both stay visible.
+        "task68 instagram decorated creator and tagged names visible",
         _instagram_decorated_names,
-        ("Jess", "JESS", "\U0001f338"),
+        ("[name]", "[user]"),
         (
             *EVIDENCE,
-            "coffee date with",
+            "coffee date with Jess and Sarah",
+            "JESS out. \u2728Jess\u2728",
+            "Photo by Jess. and Sarah Lee",
             "and Sarah, Sarah Lee: matcha",
             "Sarah's fave seat",
             "SARAH approved",
@@ -1226,10 +1231,10 @@ CASES = [
         ),
     ),
     Case(
-        "tiktok one-word nickname",
+        "task68 tiktok one-word nickname stays visible",
         _tiktok_one_word_nickname,
-        ("Sunny here", "SUNNY out"),
-        (*EVIDENCE, "sunny corner with outlets"),
+        ("[name]",),
+        (*EVIDENCE, "sunny corner with outlets", "Sunny here! SUNNY out"),
     ),
     Case(
         "reddit message compose links",
@@ -1272,10 +1277,15 @@ CASES = [
         ),
     ),
     Case(
-        "tiktok real nickname scrubbed, tagged handle visible",
+        "task68 tiktok real nickname and tagged handle visible",
         _tiktok_nickname,
-        ("Real Name Person", "[user]"),
-        (*EVIDENCE, "matcha with @bestie_secret"),
+        ("[name]", "[user]"),
+        (
+            *EVIDENCE,
+            "matcha with @bestie_secret",
+            "Photo of Real Name Person",
+            "Real Name Person here",
+        ),
     ),
     Case(
         "instagram",

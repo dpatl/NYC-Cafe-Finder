@@ -28,8 +28,8 @@ Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names")
 supersedes the scrubbing half: every tagged account, person or venue, known cafe or
 not, now stays visible as written, and so do untagged handles in social text. The
 kept cases below are unchanged; the cases that pinned scrubbing now expect the text
-as written. The creator's own handle and display-name rules and the no-partial-
-placeholder rule still hold.
+as written. Review round 2 keeps the creator's display name visible too; the
+creator's own handle and the no-partial-placeholder rule still hold.
 
 All handles, names and venues are invented except the doc 181 cafe name.
 """
@@ -223,14 +223,12 @@ def test_task68_instagram_flagged_business_and_person_both_visible() -> None:
     assert body == f"{caption}\n\nTranscript:\nGrace said hi"
 
 
-def test_task64_criterion_1_instagram_creator_own_handle_kept_display_name_scrubbed() -> None:
-    # Unchanged behaviour: the creator's own @handle stays, their real name does not.
+def test_task68_instagram_creator_own_handle_and_display_name_visible() -> None:
+    # Task 68 review round 2: the creator's own @handle stays, and so does their name.
     creator = {"username": "nycbrew", "full_name": "Jane Private"}
     caption = "follow @nycbrew for more, Jane Private here at Caffe Paradiso @caffeparadiso"
     body = _ig(caption, [PARADISO], keep=CAFES, creator=creator)
-    assert "follow @nycbrew for more" in body
-    assert "Jane" not in body and "Private" not in body
-    assert "Caffe Paradiso @caffeparadiso" in body
+    assert body == caption
 
 
 # --- Guard: one-word cafe names and partial matches -------------------------------------
@@ -271,11 +269,11 @@ def test_task64_guard_flagged_business_with_one_word_name_survives() -> None:
     assert "oat latte at Grace @grace" in body
 
 
-def test_task64_guard_untagged_person_named_like_a_cafe_is_scrubbed() -> None:
-    # The creator's one-word display name equals a cafe: still a person.
+def test_task68_creator_named_like_a_cafe_stays_visible() -> None:
+    # Task 68 review round 2: the creator's one-word display name stays as written.
     body = _ig("Grace here, GRACE says hi", [], keep=CAFES,
                creator={"username": "nycbrew", "full_name": "Grace"})  # fmt: skip
-    assert "Grace" not in body and "GRACE" not in body
+    assert body == "Grace here, GRACE says hi"
 
 
 # --- Criterion 2: no partial scrubs on Instagram ----------------------------------------
@@ -374,12 +372,10 @@ def test_task68_tiktok_cafe_and_person_both_visible_in_one_post() -> None:
     assert body == desc
 
 
-def test_task64_criterion_1_tiktok_creator_own_handle_kept_nickname_scrubbed() -> None:
+def test_task68_tiktok_creator_own_handle_and_nickname_visible() -> None:
     desc = "follow @wheretoworknyc, Jane Private here at @Caffe Paradiso"
     body = _tt(desc, [_tag(desc, "@Caffe Paradiso")], None, CAFES, nickname="Jane Private")
-    assert "follow @wheretoworknyc" in body
-    assert "Jane" not in body and "Private" not in body
-    assert "at @Caffe Paradiso" in body
+    assert body == desc
 
 
 @pytest.mark.parametrize(

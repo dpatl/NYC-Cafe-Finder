@@ -22,9 +22,9 @@ The coordinator's decision (conservative, under the owner's delegation):
    never gives "@[user]roe".
 
 Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names")
-supersedes points 1 to 5 for tagged accounts: every tagged account now stays visible
-as written, so the probes that pinned scrubbing now expect the text unchanged. The
-creator's display name is still scrubbed (P5), and point 6 still holds: hidden
+supersedes points 1 to 5: every tagged account, and (review round 2) the creator's
+display name, now stay visible as written, so the probes that pinned scrubbing now
+expect the text unchanged. Point 6 still holds: hidden
 characters are stripped and no placeholder is ever fused with leftover letters.
 
 Probe ids (P1 ...) are the reviewer's. All handles, names and venues are invented
@@ -231,18 +231,18 @@ def test_task68_review2_p4_person_word_inside_cafe_name_stays_visible() -> None:
     assert body == "Grace Street @gracestreet with Grace Kim\n\nTranscript:\nGrace said hi"
 
 
-def test_task64_review2_p5_creator_display_name_wins_over_kept_business() -> None:
+def test_task68_review2_p5_creator_display_name_and_business_both_visible() -> None:
+    # Task 68 review round 2: the creator's display name stays visible too.
     creator = {"username": "nycbrew", "full_name": "Grace"}
     body = _ig("Grace here at @grace", [GRACE_BIZ], "Grace here", creator=creator)
-    assert "Grace here" not in body, body
+    assert body == "Grace here at @grace\n\nTranscript:\nGrace here", body
 
 
-def test_task64_review2_p5b_creator_display_name_equal_to_cafe_stays_scrubbed() -> None:
-    # Follows from point 4: the creator's own display name is never kept.
+def test_task68_review2_p5b_creator_display_name_equal_to_cafe_stays_visible() -> None:
     creator = {"username": "nycbrew", "full_name": "Grace Street"}
     tagged = {"username": "gracestreet", "full_name": "Grace Street"}
     body = _ig("Grace Street here", [tagged], None, K, creator=creator)
-    assert "Grace Street here" not in body, body
+    assert body == "Grace Street here", body
 
 
 def test_task68_review2_p10_cafe_and_person_both_visible() -> None:
