@@ -1,0 +1,35 @@
+WEBVTT
+Kind: captions
+Language: en
+
+NOTE invented auto-caption fixture for task 48
+
+STYLE
+::cue { color: white; }
+
+1
+00:00:00.000 --> 00:00:02.400 align:start position:0%
+<c.colorE5E5E5>this</c><00:00:00.400><c> Greenpoint</c><00:00:00.900><c> spot</c>
+
+2
+00:00:02.400 --> 00:00:04.800 align:start position:0%
+this Greenpoint spot
+<v Narrator>has outlets along the back wall</v>
+
+3
+00:00:04.800 --> 00:00:07.000
+has outlets along the back wall
+<b>wifi</b> is fast &amp; nobody rushes you
+
+00:00:07.000 --> 00:00:09.000
+wifi is fast &amp; nobody rushes you
+
+intro-cue
+00:00:09.000 --> 00:00:11.000
+it's so good
+
+00:00:11.000 --> 00:00:13.000
+lattes are six dollars
+
+00:00:13.000 --> 00:00:15.000
+it's so good

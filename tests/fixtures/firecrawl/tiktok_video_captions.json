@@ -1,0 +1,94 @@
+{
+  "success": true,
+  "aweme_detail": {
+    "aweme_id": "7714000000000000048",
+    "aweme_type": 0,
+    "desc": "Quiet laptop cafe in Greenpoint with big tables #nyccafes",
+    "create_time": 1792000000,
+    "author": {
+      "uid": "6900000000000000048",
+      "unique_id": "WhereToWorkNYC",
+      "nickname": "Where To Work NYC",
+      "sec_uid": "MS4wLjABAAAAinventedsecuid48"
+    },
+    "statistics": {
+      "digg_count": 900,
+      "comment_count": 12,
+      "share_count": 30,
+      "play_count": 21000,
+      "collect_count": 150
+    },
+    "content_model": {
+      "standard_biz": {
+        "tts_voice_info": {
+          "tts_voice_reuse_params": [
+            {"text_str": "This Greenpoint spot has outlets along the back wall.", "voice_type": "en_us_001"},
+            {"text_str": "Wifi is fast and nobody rushes you.", "voice_type": "en_us_001"}
+          ]
+        }
+      }
+    },
+    "video": {
+      "duration": 23000,
+      "play_addr": {
+        "uri": "v15044gf0000invented48",
+        "url_list": [
+          "https://v16-webapp-prime.us.tiktok.com/video/tos/invented48/play.mp4?x-expires=1792003600&x-signature=PLAYSIGINVENTED"
+        ]
+      },
+      "download_addr": {
+        "uri": "v15044gf0000invented48dl",
+        "url_list": [
+          "https://v19.tiktokcdn-us.com/invented48/download.mp4?x-expires=1792003600&x-signature=DLSIGINVENTED"
+        ]
+      },
+      "bit_rate": [
+        {
+          "gear_name": "normal_720_0",
+          "play_addr": {
+            "url_list": [
+              "https://v16-webapp-prime.us.tiktok.com/video/tos/invented48/720.mp4?x-signature=BRSIGINVENTED"
+            ]
+          }
+        }
+      ],
+      "cover": {
+        "url_list": ["https://p16-sign.tiktokcdn-us.com/invented48/cover.jpeg"]
+      },
+      "cla_info": {
+        "enable_auto_caption": 1,
+        "has_original_audio": 1,
+        "original_language_info": {
+          "language_code": "eng-US",
+          "lang": "eng-US"
+        },
+        "caption_infos": [
+          {
+            "caption_format": "webvtt",
+            "is_auto_generated": true,
+            "lang": "cmn-Hans-CN",
+            "language_code": "cmn-Hans-CN",
+            "language_id": 2,
+            "expire": 1792007200,
+            "url": "https://v16-webapp.tiktok.com/invented48/zh.vtt?x-expires=1792007200&x-signature=ZHSIGINVENTED",
+            "url_list": [
+              "https://v16-webapp.tiktok.com/invented48/zh.vtt?x-expires=1792007200&x-signature=ZHSIGINVENTED"
+            ]
+          },
+          {
+            "caption_format": "webvtt",
+            "is_auto_generated": true,
+            "lang": "eng-US",
+            "language_code": "eng-US",
+            "language_id": 1,
+            "expire": 1792007200,
+            "url": "https://v16-webapp.tiktok.com/invented48/en.vtt?x-expires=1792007200&x-signature=ENSIGINVENTED",
+            "url_list": [
+              "https://v16-webapp.tiktok.com/invented48/en.vtt?x-expires=1792007200&x-signature=ENSIGINVENTED"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
