@@ -1,0 +1,9 @@
+-- Task 73 (2026-12-02): python -m pipeline.extract.rematch over the 508 active cafe_mentions,
+-- run on the cafes export taken after supabase/loads/2026-12-02_cafes_flag_revision.sql
+-- (md5 1a5b0a2e8fb6f99af0f963935d5b047c, 4648 rows, 70 not_a_cafe, 77 generic_name).
+--
+-- The re-match changes 0 rows, so the tool wrote no update statement: no active mention
+-- links or lists a not_a_cafe row, none auto-links a generic_name row, and no named row
+-- this task flagged or cleared is a candidate of any active mention. Counts and the live
+-- verification: supabase/loads/2026-12-02_task73_rematch_report.json. Running this file
+-- changes nothing.

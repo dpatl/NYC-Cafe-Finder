@@ -24,7 +24,8 @@ exactly as ``pipeline.extract.load.build_mention_rows`` would match it today:
   ``weak_venue_line`` and ``name_from_handle`` (task 67) entries (they come from the
   document body, not the match); either of the first two keeps ``needs_review`` true;
 - ``match_candidates`` keeps the stored ``legacy_link`` entries (task 35) first, then
-  the fresh candidates for other cafes, as the loader's upsert does.
+  the fresh candidates for other cafes, as the loader's upsert does; a ``legacy_link``
+  entry for a ``not_a_cafe`` cafe is dropped (task 73).
 
 A row is protected when its ``match_reasons->>'rule'`` is in
 ``pipeline.extract.load.PROTECTED_RULES``: ``human`` (a human decision, the loader's
@@ -80,6 +81,7 @@ import struct
 import sys
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -94,7 +96,7 @@ from pipeline.extract.load import (
 )
 from pipeline.extract.mentions import ValidMention
 from pipeline.extract.prepare import InputError, read_cafes
-from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.cafe_match import NOT_A_CAFE, ExistingCafe
 from pipeline.matching.mention_match import MentionIndex, build_index, match_mention
 from pipeline.places.sql import float_literal, int_literal, jsonb_literal
 
@@ -236,10 +238,21 @@ def read_stored(data: object) -> list[StoredMention]:
     return out
 
 
-def _legacy_first(stored: Sequence[object], fresh: Sequence[object]) -> list[object]:
+def _legacy_first(
+    stored: Sequence[object],
+    fresh: Sequence[object],
+    excluded: AbstractSet[int] = frozenset(),
+) -> list[object]:
     """Stored ``legacy_link`` entries first, then fresh ones for other cafes (the
-    loader's ``match_candidates`` merge)."""
-    legacy = [c for c in stored if isinstance(c, Mapping) and c.get("reason") == LEGACY_LINK_REASON]
+    loader's ``match_candidates`` merge). A ``legacy_link`` entry for an ``excluded``
+    (``not_a_cafe``, task 73) cafe is dropped: such a row is never a candidate."""
+    legacy = [
+        c
+        for c in stored
+        if isinstance(c, Mapping)
+        and c.get("reason") == LEGACY_LINK_REASON
+        and c.get("cafe_id") not in excluded
+    ]
     named = {c.get("cafe_id") for c in legacy if isinstance(c, Mapping)}
     return [
         *legacy,
@@ -247,8 +260,11 @@ def _legacy_first(stored: Sequence[object], fresh: Sequence[object]) -> list[obj
     ]
 
 
-def rematch(mention: StoredMention, index: MentionIndex) -> MatchFields:
-    """The match fields the loader would write for ``mention`` today."""
+def rematch(
+    mention: StoredMention, index: MentionIndex, excluded: AbstractSet[int] = frozenset()
+) -> MatchFields:
+    """The match fields the loader would write for ``mention`` today. ``excluded`` holds
+    the ids of ``not_a_cafe`` cafes, whose stored ``legacy_link`` entries are dropped."""
     result = match_mention(
         ValidMention(
             document_url="",
@@ -269,7 +285,9 @@ def rematch(mention: StoredMention, index: MentionIndex) -> MatchFields:
         cafe_id=result.cafe_id,
         match_score=float(result.score),
         match_reasons=reasons,
-        match_candidates=_legacy_first(mention.stored.match_candidates, result.candidates),
+        match_candidates=_legacy_first(
+            mention.stored.match_candidates, result.candidates, excluded
+        ),
         needs_review=result.needs_review or bool(REVIEW_REASONS & kept.keys()),
     )
 
@@ -310,7 +328,9 @@ def _counts(fields: Iterable[MatchFields]) -> dict[str, int]:
 
 def plan_rematch(mentions: Sequence[StoredMention], cafes: Iterable[ExistingCafe]) -> RematchPlan:
     """Re-match every mention that is not protected; list the ones that change."""
-    index = build_index(cafes)
+    cafe_list = list(cafes)
+    index = build_index(cafe_list)
+    excluded = frozenset(c.id for c in cafe_list if c.match_exclude == NOT_A_CAFE)
     changes: list[Change] = []
     after: list[MatchFields] = []
     skipped: Counter[str] = Counter()
@@ -319,7 +339,7 @@ def plan_rematch(mentions: Sequence[StoredMention], cafes: Iterable[ExistingCafe
             skipped[mention.stored.rule or ""] += 1
             after.append(mention.stored)
             continue
-        new = rematch(mention, index)
+        new = rematch(mention, index, excluded)
         after.append(new)
         diff = differing_fields(mention.stored, new)
         if diff:
