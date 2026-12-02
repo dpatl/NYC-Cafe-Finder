@@ -258,7 +258,7 @@ Lists and threads name hotels, libraries, bars, restaurants, bookstores, bakerie
 and donut shops next to cafes. The same rule applies in a guide post and in a
 thread: such a venue gets a mention only when the text presents **that venue** as
 a place to sit with coffee or tea, to work or to study (for restaurants and other
-food-first venues, the stricter test in "Restaurants and other food-first venues"
+food-first venues, the test in "Restaurants and other food-first venues"
 below). Otherwise skip it, with no mention
 at all, not even a venue-only one.
 
@@ -307,8 +307,9 @@ Lions Head Tavern, Baileys and Full Shilling (doc 216), Gold Star Beer Counter, 
 Street Beer, Sharlenes and Burp Castle (doc 213), Kings County Brewers Collective (doc
 206). Burp Castle's own comment says "you'll see people coworking quietly", so it passes
 the rule as written and its evidence quotes that line. The top reply under it disputes
-the claim ("bringing a laptop in there would be a definite misread of the vibe"); whether
-a reply can rebut a comment is an open owner question, so no rebuttal rule is applied.
+the claim ("bringing a laptop in there would be a definite misread of the vibe"). The
+owner decided (2026-12-02, task 75) to keep Burp Castle for now, so it stays active and no
+rule lets a reply rebut a comment.
 Superseded: Evil Twin (doc 216, "a shockingly good setup for this": "this" is only the
 thread's question).
 
@@ -358,7 +359,8 @@ Chicago cafes from one reply in document 191 (The Wormhole, Caffe Streets, Ipsen
 Owner decision (2026-12-02): restaurants are not cafes. The same goes for every
 food-first venue: steakhouses, diners, BBQ and hot pot places, pizza bars,
 brunch restaurants, food stalls and food-hall vendors. Such a venue gets a mention
-only when the text presents **both** of these for that venue:
+when the text presents **both** of these for that venue (a full pass), or when it is
+a close call (below):
 
 1. **A cafe-like drinks offering**: coffee, tea or espresso drinks (a coffee
    counter, a coffee side, "drip coffee", "lattes", afternoon tea). Food alone, or
@@ -366,12 +368,21 @@ only when the text presents **both** of these for that venue:
 2. **Ample space where working or co-working is welcome or encouraged**: the
    text says there is room to settle in (communal tables, lots of seating, a big
    lounge, "a ton of comfy chairs") **and** that people work, study or bring
-   laptops there. Laptops being tolerated with no word on space, or space with no
-   word on working, is one half only and fails.
+   laptops there.
 
-Both halves must be in the venue's own line, sentence, paragraph or comment, as
+**Close calls are allowed** (owner decision 2026-12-02, task 75). A restaurant whose
+own text welcomes laptop work, working or studying counts even when the text states
+no ample space: "a great place to work", "where you can open your laptop", "calm
+enough to work", "people are always working there". The owner restored Queensboro,
+Café Maud and Citizens of Soho as close calls. Citizens of Soho states no coffee or
+tea, so a close call does not need the drinks half either: the work welcome decides.
+What still fails: space or drinks with no word on working ("plenty of tables",
+afternoon tea alone), a question about working there ("has anyone tried working at
+...?"), food only, and a bare pin.
+
+The work welcome must be in the venue's own line, sentence, paragraph or comment, as
 for any non-cafe venue; a "work spots" hook or a thread's question never supplies
-either half. Outside knowledge may confirm that a venue is a restaurant (Kiki's,
+it, nor either half of a full pass. Outside knowledge may confirm that a venue is a restaurant (Kiki's,
 C as in Charlie, Cafe Cluny), never that it qualifies; only the text can do that.
 Without such knowledge or a text that says so, the default stands: a bare name is
 a cafe pin, and a place the text calls a cafe, coffee shop, bakery-cafe or tea
@@ -387,25 +398,41 @@ Invented examples:
   an espresso bar with long communal tables full of people on laptops, and the
   staff are happy to have you stay." (espresso drinks; long communal tables and
   laptops welcome.)
+- Counts as a close call: "Ember & Rye does a decent coffee and nobody minds a
+  laptop" (laptops welcome; no word on space, which a close call does not need).
 - Skip: "📍 Ember & Rye Steakhouse, get the dry-aged ribeye and the creamed
-  spinach" (food only), and also "Ember & Rye does a decent coffee and nobody
-  minds a laptop" (drinks and laptops, but nothing about room to work).
+  spinach" (food only), and also "Ember & Rye has a big dining room and a great
+  espresso martini" (space and drinks, but no word on working).
+
+**Food-first venues at the cafes level** (owner decision 2026-12-02, task 75). A
+`cafes` row for a food-first venue, a restaurant, fast-food outlet or deli (reason
+kinds `restaurant`, `fast_food`, `grocery_deli`), is flagged
+`match_exclude = 'not_a_cafe'` whatever its setting: a museum, pier or airport does
+not make its restaurant a cafe (task 75 flagged 3423 Aviator Grill At Intrepid again;
+4327 Beecher's at LaGuardia stays flagged as a food-first venue). Such a row is
+never offered as a candidate, and a mention is never linked to it. The mention-level
+rule above still decides whether a mention is kept: a restaurant that passes, in full
+or as a close call, keeps its mention, and its `cafes` row stays unflagged so the
+mention can link to it (Café Maud, row 3695). Chains stay unflagged (see "Use the
+real cafe name").
 
 Task 69 applied this rule to every active mention
 (`supabase/loads/2026-12-02_restaurant_rule_supersede.sql`, manifest
-`2026-12-02_restaurant_rule_manifest.json`): restaurant posts with no drinks or
-work at all (Kiko, Norte New York, JONGRO BBQ MARKET, CHAAT DOG, SEE JOY), bare
-restaurant pins under a "work spots" hook (kiki's, c as in charlie in doc 29),
-and restaurants with at most one half (Café Maud, a pizza bar with coffee and
-laptops but no space; Queensboro, drip coffee and "a great place to work" but
-no space; Citizens of Soho, wifi, outlets and calm to work, but no coffee or
-space stated; Cafe Cluny, "a charming mix between a brunch spot and a cozy
-outdoor cafe" whose space half fails (outdoor tables only, "the least
-laptop-friendly on this list", no wifi or outlets) and which states no coffee or
-tea; McCarren Parkhouse, only a question about its wifi; daily provisions in doc
-24, a bare reply, "People are always working at daily provisions around 8pm",
-with nothing on drinks or space; Afternoon Tea at Majorelle, tea but no work) were
-superseded. Blank Slate Coffee & Kitchen ("a coffee shop mixed with a
+`2026-12-02_restaurant_rule_manifest.json`) under the stricter two-half wording
+and superseded 14 mentions. Task 75 re-checked all 14 under the close-call rule
+(`supabase/loads/2026-12-02_task75_close_call_restore.sql`, manifest
+`2026-12-02_task75_close_call_manifest.json`) and restored five as close calls:
+Queensboro ("a great place to work"), Café Maud ("pizza spots where you can open
+your laptop"), Citizens of Soho ("calm enough to work"), daily provisions in doc 24
+("People are always working at daily provisions around 8pm") and Cafe Cluny ("dig
+into your notes", "perfect for studying offline"; still "the least laptop-friendly
+on this list").
+
+Nine stay superseded, none with a work welcome in its own text: restaurant posts
+with no work at all (Kiko, Norte New York, JONGRO BBQ MARKET, CHAAT DOG, SEE JOY),
+bare restaurant pins under a "work spots" hook (kiki's, c as in charlie in doc 29),
+McCarren Parkhouse (only a question about its wifi, answered "Not good. I had to hot
+spot") and Afternoon Tea at Majorelle (tea but no work). Blank Slate Coffee & Kitchen ("a coffee shop mixed with a
 restaurant", large communal tables with freelancers working) and K'Far (a coffee
 side with "a ton of comfy chairs and some outlets", "an upgraded WeWork") pass.
 
@@ -514,6 +541,9 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
+  Chains (Starbucks, Dunkin, Panera, Tim Hortons, Paris Baguette) stay unflagged in
+  `cafes.match_exclude`, by owner decision (2026-12-02, task 75): each mention of a
+  chain is matched and judged like any cafe.
 - Copy the name's casing from the line you quote. When that line writes it all
   lower case ("787 coffee on houston", "café mogador was packed"), write
   `cafe_name` in that same lower case; otherwise its venue line is rejected.
@@ -563,7 +593,8 @@ optional leading `the` and one optional trailing `cafe`, `coffee`, `nyc`, `co` o
   out of that list: non-cafes such as ARITZIA, MASTERCARD or Sunoco, and rows whose
   whole name is a generic phrase ("Coffee Shop", "Coffee Time", "WORK CAFE", "The
   Corner"). So `@aritzia`, `#coffeeshop`, `#coffeetime` and `#workcafe` name no
-  venue. `not_a_cafe` is only for venues that could never pass the hotel, bar or
+  venue. `not_a_cafe` is only for food-first venues (kinds `restaurant`, `fast_food`,
+  `grocery_deli`, task 75) and for venues that could never pass the hotel, bar or
   public-space rules; a hotel, a bar, a food court or atrium, or a museum's cafe
   licence stays unflagged and each mention of it is judged by those rules.
   `@janedoe` or `#janedoe` is not a venue "Jane Doe" unless the list has that cafe;
