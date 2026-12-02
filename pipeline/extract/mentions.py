@@ -84,11 +84,11 @@ Rules:
   folded) the mention's own name, else
   ``evidence_not_near_cafe``, so a hook or headline is never a venue line unless it
   names the venue, not even for the first pin; and it must pass the nearest-name
-  rule. A kept ``@handle`` or ``#hashtag`` that normalises to the whole of a
-  ``cafe_name`` of two or more words counts as an occurrence of the name here and in
-  the nearest-name and shared-evidence rules (task 67, ``handle_name_spans``), so
-  "@partnerscoffee" names "Partners Coffee"; a one-word cafe is never named by a
-  handle, nor is a handle inside a URL or glued to more word characters. When
+  rule. An ``@handle`` or ``#hashtag`` that matches the ``cafe_name`` under
+  ``handle_is_cafe`` counts as an occurrence of the name here and in the
+  nearest-name and shared-evidence rules (tasks 67 and 70, ``handle_name_spans``), so
+  "@partnerscoffee" names "Partners Coffee" and "@simpl_coffee" names "SIMPL"; a
+  handle inside a URL or glued to more word characters never does. When
   ``validate`` gets ``cafe_names`` (prepare passes the cafes list), the handle must
   also pass ``handle_is_cafe`` against them, so "#janedoe" never names "Jane Doe".
   A failing line is one error with ``attribute`` ``None``
@@ -582,10 +582,10 @@ def handle_name_spans(
 ) -> list[tuple[int, int]]:
     """``(start, end)`` of every ``@handle`` or ``#hashtag`` in ``body`` that names the cafe.
 
-    Task 67: the handle names ``cafe_name`` when it normalises, under
-    ``pipeline.harvest.privacy.handle_is_cafe``, to the whole of it, and ``cafe_name``
-    has two or more words ("@partnerscoffee", "#conwellcoffeehall", "@rhythmzeronyc").
-    A one-word cafe is never named by a handle ("@simpl" for "SIMPL" or "simpl").
+    Tasks 67 and 70: the handle names ``cafe_name`` when it matches it under
+    ``pipeline.harvest.privacy.handle_is_cafe`` ("@partnerscoffee",
+    "#conwellcoffeehall", "@rhythmzeronyc", "@simpl_coffee" for "SIMPL"; never
+    "@simpler").
 
     ``cafe_names`` (review round 2) gates the handle on the cafes list as well: it
     must also pass ``handle_is_cafe`` against those names, since hashtags are never

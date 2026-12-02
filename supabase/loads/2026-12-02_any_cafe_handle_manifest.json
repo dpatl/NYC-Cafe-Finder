@@ -1,0 +1,119 @@
+{
+ "task_id": 70,
+ "factory_run_id": 392,
+ "date": "2026-12-02",
+ "purpose": "Re-extract Instagram and TikTok documents that name a venue only by a handle the task 70 rule (any matching cafe handle) now accepts.",
+ "code_commit": "1ed5285 (feat(task-70)); guide 5fed12c",
+ "scope": {
+  "method": "Every @handle/#hashtag outside a URL in all 125 video (Instagram 17, TikTok 108) bodies checked with handle_is_cafe against the whole cafes table, new rule vs the task 67 rule at 54c9884.",
+  "newly_accepted": {
+   "70": "#aritzia (cafes row ARITZIA)",
+   "80": "#starbucks",
+   "173": "@simpl_coffee",
+   "174": "@hungryllamacafe",
+   "178": "@lacolombecoffee, #lacolombecoffee",
+   "184": "@tenthousand_us"
+  },
+  "reextracted": [
+   173,
+   174,
+   178,
+   184
+  ],
+  "skipped": {
+   "70": "Aritzia clothing sale post; no cafe",
+   "80": "home coffee recipe; #starbucks is a comparison hashtag, no venue presented"
+  },
+  "task68_skipped_list": "173, 174, 184 (the @simpl_coffee, @hungryllamacafe, @tenthousand_us docs) are all re-extracted"
+ },
+ "prepare": {
+  "command": "python -m pipeline.extract.prepare --mentions mentions.json --documents documents.json --cafes cafes.json --out out --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v2",
+  "cafes": "whole table, 4648 rows, md5 1a5b0a2e8fb6f99af0f963935d5b047c (id|name|address|borough)",
+  "stats": {
+   "attributes_invalid": 0,
+   "attributes_total": 3,
+   "auto_matched": 0,
+   "documents_processed": 4,
+   "documents_unprocessed": [],
+   "dropped": 0,
+   "errors_by_reason": {},
+   "review": 1,
+   "rows": 4,
+   "statements": 2,
+   "unmatched": 3,
+   "unresolved_hints": {},
+   "valid": 4,
+   "venue_line_errors": 0,
+   "venue_only": 1
+  },
+  "load_sql_md5_0001": "a05d2ad5a529c048e0353d071e12fab2"
+ },
+ "rows": [
+  {
+   "id": 725,
+   "document_id": 173,
+   "mention_key": "simpl|",
+   "kind": "new, what_to_order, name_from_handle @simpl_coffee, needs_review (2 SIMPL candidates, no hint)"
+  },
+  {
+   "id": 726,
+   "document_id": 174,
+   "mention_key": "hungry llama|",
+   "kind": "new, what_to_order, name_from_handle @hungryllamacafe, cafe 2381 suggested, needs_review (no hint)"
+  },
+  {
+   "id": 724,
+   "document_id": 178,
+   "mention_key": "la colombe|",
+   "kind": "updated in place: evidence moves from the weak hashtag cloud (#lacolombe) to the @lacolombecoffee sentence; venue-only; needs_review (chain, no hint)"
+  },
+  {
+   "id": 728,
+   "document_id": 184,
+   "mention_key": "ten thousand|",
+   "kind": "new, what_to_order, name_from_handle @tenthousand_us, needs_review (3 candidates, no hint)"
+  }
+ ],
+ "superseded": "none: no mention key disappeared; nothing deleted",
+ "integrity": {
+  "verbatim": "4/4 row evidence and 3/3 attribute quotes found in the document body; 4/4 what_to_order items inside their quote; 4/4 name_from_handle inside evidence",
+  "vocabulary": "v2; attribute keys used: what_to_order only",
+  "idempotency": "0001.sql re-run: active 514, total 577 unchanged, content md5 15853e7d3ac415982083212efc68b23f before and after"
+ },
+ "active_mentions": {
+  "before": 511,
+  "after": 514,
+  "instagram_before": 9,
+  "instagram_after": 12,
+  "tiktok": 48
+ },
+ "review_round2": {
+  "factory_run_id": 395,
+  "rule_change": "One-word cafe names are named only by an @handle, never a #hashtag; a cafe name's leading 'The' is part of the name.",
+  "rescan": "603 @handles and #hashtags outside URLs in all 125 Instagram/TikTok bodies, whole cafes table (md5 1a5b0a2e8fb6f99af0f963935d5b047c), round 2 rule vs round 1 rule",
+  "dropped_vs_round1": {
+   "70": "#aritzia (never loaded)",
+   "80": "#starbucks (never loaded)"
+  },
+  "gained_vs_round1": [],
+  "active_name_from_handle_rows": {
+   "checked": [
+    705,
+    706,
+    707,
+    708,
+    709,
+    710,
+    724,
+    725,
+    726,
+    728
+   ],
+   "still_qualify": 10,
+   "superseded": []
+  },
+  "reprepare": "docs 173, 174, 178, 184 re-prepared with the round 2 code: 0001.sql and 0002.sql byte-identical to the loaded files (md5 a05d2ad5a529c048e0353d071e12fab2, 22f9b496a1e3c22aa8906bf361c4b8c0); no load needed",
+  "active_mentions": 514,
+  "note": "Generic multi-word hashtags (#coffeeshop, #coffeetime, #workcafe) still match generic cafe names, as under task 67; no active row uses one."
+ }
+}

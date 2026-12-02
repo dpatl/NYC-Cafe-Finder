@@ -346,10 +346,34 @@ scrapecreators list endpoints when tags matter.
 - A venue line may name its cafe by an `@handle` or `#hashtag` (all handles stay
   in social text since task 68)
   (`mentions.handle_name_spans`: `privacy.handle_is_cafe`, which now also drops a
-  leading `#`) when it spells the whole of a `cafe_name` of two or more words. The
+  leading `#`) when it matches the `cafe_name` (rule below, task 70). The
   handle counts as the name for the venue-line, nearest-name, shared-evidence and
-  weak-line (`name_only`) rules. A name inside a handle no longer counts as a word
-  occurrence (`venue_name_spans`), so `@simpl` never names cafe "simpl".
+  weak-line (`name_only`) rules. A name inside a handle does not count as a word
+  occurrence (`venue_name_spans`): only the handle rule can make `@simpl` name "SIMPL".
+- Task 70 (owner decision 2026-12-02) replaced task 67's two-word condition.
+  `handle_is_cafe(handle, names)`: after dropping `@`/`#`, splitting on `.`, `_`,
+  `-` and camelCase, an optional leading `the` and one optional trailing `cafe`,
+  `coffee`, `nyc`, `co` or `us` (as its own word; `cafe`, `coffee`, `nyc` also glued,
+  so `@campus` never names "Camp"), the handle's joined form equals a joined form
+  of a name (`_handle_name_forms`, cached per name set, returns `(multi, single)`):
+  - multi-word name: whole, or with trailing `_KEEP_TRIM` words dropped while at
+    least two words remain (`@partners` never names "Partners Coffee");
+  - review round 2 (run 395): a name's leading "The" is part of it (`@thewest`
+    names THE WEST, `@west`/`#west` do not; `@thehungryllama` still names Hungry
+    Llama), and a one-word name is matched exactly and only by an `@handle`
+    (`@simpl`, `@simpl_coffee` name SIMPL; `#simpl`, `#toast`, `#dripcoffee`,
+    `@simpler` do not).
+  A handle made only of allowances (`@coffee`, `@thecoffee`) names nothing.
+  `_cafe_account_forms` was removed (no other caller).
+  Live data (run 392): of all 125 social bodies, the new rule adds handles on docs
+  70 (`#aritzia`, a clothing post), 80 (`#starbucks`, a home recipe), 173, 174, 178
+  and 184. The last four were re-extracted (SIMPL, Hungry Llama, La Colombe in
+  place of its `#lacolombe` hashtag-cloud row, Ten Thousand); active mentions 511 ->
+  514. Round 2 re-scan (603 handles and hashtags): only `#aritzia` and `#starbucks`
+  drop out (never loaded); all 10 active `name_from_handle` rows still qualify.
+  Generic multi-word hashtags still match generic cafe names (`#coffeeshop` ->
+  "Coffee Shop", `#coffeetime`, `#workcafe`), as under task 67; the extractor must
+  not take them as venues. See `supabase/loads/2026-12-02_any_cafe_handle_manifest.json`.
 - Review round 2: `validate(file, bodies, cafe_names)` gates a handle on the cafes
   list too (`prepare` passes every `cafes` name; the default None is no gate), since
   hashtags are never scrubbed. `_HANDLE_TOKEN` skips handles inside a URL or glued

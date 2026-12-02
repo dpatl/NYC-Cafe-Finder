@@ -1,4 +1,4 @@
-"""Acceptance tests for task 67: a kept cafe handle or hashtag may name the venue.
+"""Acceptance tests for task 67: a cafe handle or hashtag may name the venue.
 
 Task 64 keeps an Instagram ``@handle`` or ``#hashtag`` in the body when it is a cafe's
 (``pipeline.harvest.privacy.handle_is_cafe``: ``@``/``#``, dots and underscores
@@ -20,9 +20,10 @@ Choices these tests pin down (the implementer follows them):
 - Rejected, as a venue-line error (``attribute`` ``None``) and the mention dropped:
   an unrelated handle, a partial handle (``@partners``), a handle with the name
   embedded in other words (``@ilovepartnerscoffeeyay``), a scrubbed ``@[user]``, a
-  bare word with no ``@``/``#`` ("partnerscoffee"), and a one-word cafe named only
-  by its handle (``@simpl`` for "SIMPL", and also for "simpl" written lower case:
-  the guide's prohibition still applies, so a handle never names a one-word cafe).
+  bare word with no ``@``/``#`` ("partnerscoffee"), and a handle that only starts
+  or contains a one-word cafe's name (``@simpler``, ``@simplcoffeeshop`` for
+  "SIMPL"). Task 70 (owner decision 2026-12-02) lifted the two-word condition: a
+  one-word cafe is named by an exact handle (``@simpl`` names "SIMPL").
 - Load (spec). ``pipeline.extract.load.build_mention_rows`` writes the handle form,
   exactly as the line spells it, to ``match_reasons["name_from_handle"]`` (e.g.
   ``"@partnerscoffee"``, ``"#conwellcoffeehall"``) on a venue-only row whose line
@@ -206,6 +207,13 @@ ACCEPTED = [
         "Ended the day with a cortado at @partnerscoffee.",
         id="handle-before-full-stop",
     ),
+    # Task 70 (owner decision 2026-12-02): an exact handle names a one-word cafe.
+    pytest.param("SIMPL", "Matcha break at @simpl this afternoon", id="one-word-cafe-task70"),
+    pytest.param(
+        "simpl",
+        "Matcha break at @simpl this afternoon",
+        id="one-word-cafe-lower-case-name-task70",
+    ),
 ]
 
 
@@ -243,11 +251,20 @@ REJECTED = [
         "Grabbed a cortado at partnerscoffee before work",
         id="bare-word-without-at-or-hash",
     ),
-    pytest.param("SIMPL", "Matcha break at @simpl this afternoon", id="one-word-cafe"),
+    # Task 70: an exact handle now names a one-word cafe (see ACCEPTED); a handle
+    # that only starts with or contains the name still does not.
+    pytest.param("SIMPL", "Matcha break at @simpler this afternoon", id="one-word-cafe"),
     pytest.param(
-        "simpl", "Matcha break at @simpl this afternoon", id="one-word-cafe-lower-case-name"
+        "simpl",
+        "Matcha break at @simplcoffeeshop this afternoon",
+        id="one-word-cafe-lower-case-name",
     ),
-    pytest.param("SIMPL", "Matcha break at #simpl this afternoon", id="one-word-cafe-hashtag"),
+    pytest.param("SIMPL", "Matcha break at #simpler this afternoon", id="one-word-cafe-hashtag"),
+    # Task 70 review round 2: a one-word cafe is named only by an @handle, never by a
+    # #hashtag (hashtags are topics: "#toast", "#drip").
+    pytest.param(
+        "SIMPL", "Matcha break at #simpl this afternoon", id="one-word-cafe-hashtag-task70"
+    ),
 ]
 
 
@@ -478,14 +495,24 @@ def _guide() -> str:
 def test_task67_spec_guide_describes_the_handle_exception() -> None:
     text = _guide()
     assert "name_from_handle" in text
-    assert re.search(r"two or more words", text, re.IGNORECASE)
+    # Task 70 dropped the "two or more words" condition; the rule now names
+    # one-word cafes too (tests/test_task70_any_cafe_handle.py checks it).
     assert "@partnerscoffee" in text
     assert "Partners Coffee" in text
 
 
 def test_task67_spec_guide_keeps_the_prohibition_otherwise() -> None:
+    # The guide's "Use the real cafe name" list must keep the prohibition on using a
+    # creator handle, account name or hashtag as ``cafe_name``. Task 70 round 2: the
+    # guide no longer carries a note saying a test needs this; the check lives here,
+    # and accepts the prohibition in either of its two wordings.
     text = _guide()
-    assert "Never use a creator handle, account name or hashtag as a name" in text
+    assert re.search(
+        r"Never use a creator handle, account name or hashtag as a name"
+        r"|`cafe_name` is always the cafe's real name, never the handle",
+        text,
+    )
+    assert not re.search(r"\(A test requires", text)
     assert "#nyccafes" in text
     assert re.search(r"one-word", text, re.IGNORECASE)
 
