@@ -13,6 +13,10 @@ from supabase import Client
 from pipeline.settings import Settings
 
 
+class InvalidStepResultError(TypeError):
+    """A ``StepResult`` field has the wrong type; the message names the field."""
+
+
 @dataclass(frozen=True)
 class StepResult:
     """What a step reports: whether it succeeded, one line of text, and details."""
@@ -24,7 +28,7 @@ class StepResult:
     def __post_init__(self) -> None:
         problem = field_problem(self)
         if problem is not None:
-            raise TypeError(problem)
+            raise InvalidStepResultError(problem)
 
 
 def field_problem(result: StepResult) -> str | None:
