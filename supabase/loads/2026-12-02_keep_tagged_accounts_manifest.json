@@ -7,7 +7,7 @@
  "scope": {
   "instagram_documents": 17,
   "tiktok_documents": 108,
-  "candidates": "documents whose stored body held a [user] or [name] placeholder: 7 Instagram (173-176, 178, 184, 186) and 21 TikTok. The old scrubber only ever replaced text with placeholders and the new one only drops that replacement, so a body without a placeholder re-prepares byte-identically.",
+  "candidates": "documents whose stored body held a [user] or [name] placeholder, counted by read-only SQL: 7 Instagram (173-176, 178, 184, 186) and 21 TikTok. This selection is an inference, not a full re-prepare. Tasks 64 and 66 re-prepared every Instagram and TikTok document, so stored bodies were their output, and the task 68 scrubber differs from theirs only where theirs wrote a placeholder (handle, account-name, tag and username rules all write @[user], [user] or [name]). What was checked: the 34 refetched posts were re-prepared, and the 6 refetched Instagram posts without a placeholder (177, 182, 183, 185, 187, 188) came out at their stored content_hash. The other 91 documents (4 Instagram, 87 TikTok) were neither refetched nor re-prepared.",
   "refetched": "every post of the 8 creators that held a candidate: 13 Instagram posts (brewishamericanprincess, newyorkcoffeeshops) and the 21 TikTok candidates (allegrasbeli, lilbabychlo, liveyoungy, rabiassweetlife, stamped.by.ana, sweeterfoods)",
   "not_refetched": "the other 4 Instagram and 87 TikTok documents (no placeholder in the stored body); not refetched to stay inside the 30 credit budget",
   "control": "the 6 refetched Instagram posts without a placeholder (177, 182, 183, 185, 187, 188) re-prepared to their stored content_hash"
@@ -481,6 +481,25 @@
    },
    "all_sources_after": 525,
    "total_rows_after": 574
+  }
+ },
+ "review_round2": {
+  "factory_run_id": 386,
+  "test_commit": "27afde9",
+  "code_commit": "911f371",
+  "change": "owner decision 2026-12-02: the creator's display name stays visible in Instagram and TikTok text. SocialScrubber no longer scrubs display names (the pass cut into handle-like nicknames, e.g. @stamped.by.ana -> @[name]); emails, hidden-character stripping and NFKC stay. raw_meta still never holds the nickname or full name.",
+  "data_check": {
+   "method": "read-only SQL over all 125 stored Instagram and TikTok bodies; then the 34 refetched payloads re-prepared locally with the new code and compared with the stored content_hash",
+   "bodies_with_name_placeholder": 0,
+   "bodies_with_user_placeholder": 0,
+   "bodies_with_any_placeholder": 0,
+   "reprepared_locally": 34,
+   "reprepared_differing_from_stored": 0,
+   "raw_meta_with_creator_name": 0,
+   "changed": 0,
+   "loaded": 0,
+   "firecrawl_credits": 0,
+   "note": "the round-2 scrubber differs from round 1 only by not writing [name] for the creator's display name, and no stored body holds [name], so no stored body changes; nothing was refetched, loaded or re-extracted"
   }
  }
 }

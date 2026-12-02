@@ -277,22 +277,21 @@ qualitative cafe information matters. Since task 68 Instagram and TikTok caption
 transcripts, photo titles and alt text keep every account as written: tagged accounts
 (Instagram `usertags` / `coauthor_producers`, TikTok `text_extra`) with their
 `@handles` and display names, untagged `@handles`, `@ name`, `@/name` and bare account
-names ("follow latte_loop on tiktok"). The converters no longer read `text_extra`
-offsets or tagged payload names at all.
+names ("follow latte_loop on tiktok"). Review round 2 (run 386, same day): the
+creator's own handle and display name stay too. The converters no longer read
+`text_extra` offsets, tagged payload names or the creator's name for scrubbing, and
+`raw_meta` still never holds the nickname or full name.
 
-`privacy.SocialScrubber(own_handle, display_names, other_handles=())` now only:
+`privacy.SocialScrubber(own_handle, display_names=(), other_handles=())` now only:
 
 - strips hidden characters (`strip_private_use`: private-use and Cf format
   characters, keeping a zero-width joiner between two emoji) and NFKC-normalises;
 - replaces emails with `[email]`;
-- scrubs the creator's own display name as `[name]` (multi-word names in any case,
-  one-word names as written and in UPPER case), multi-word names first so "@Mia
-  Private" goes whole;
-- keeps every `@handle` whole: the creator's own always, any other unless the whole
-  handle is the creator's display name (then `@[name]`). So no placeholder is ever
-  glued to part of a handle (`PARTIAL_PLACEHOLDER`);
-- `other_handles` (bare usernames to `[user]`) is kept for its unit test; the
-  converters pass none.
+- `display_names` is accepted and ignored. Round 1 scrubbed it as `[name]`, which
+  cut into handles when the nickname looked like one ("@stamped.by.ana" ->
+  "@[name]", "@chlo_eats.nyc" -> "@[name].nyc"); the owner then kept it visible;
+- `other_handles` (bare usernames to `[user]`, never the creator's own) is kept for
+  its unit test; the converters pass none.
 
 `from_tiktok` / `from_instagram` still accept `keep_names` (`prepare` requires
 `--cafes` for the social kinds), but it no longer changes social bodies. Unchanged:
@@ -309,9 +308,12 @@ Removed as dead code: task 64's `kept_identifiers`, `name_is_cafe`,
 `text_extra`, so a different scrub needs a re-fetch; never pass `trim: true` to the
 scrapecreators list endpoints when tags matter.
 
-- Live data (2026-12-02, run 383). Only bodies holding a `[user]` or `[name]`
-  placeholder can change under the new rule (the old scrubber only ever inserted
-  placeholders): 7 Instagram and 21 TikTok documents. Their 8 creators were
+- Live data (2026-12-02, run 383). Candidates were the bodies holding a `[user]` or
+  `[name]` placeholder (read-only SQL): 7 Instagram and 21 TikTok documents. That is
+  an inference (tasks 64 and 66 re-prepared every social document, and the new rule
+  differs from theirs only where theirs wrote a placeholder), checked on the 6
+  refetched Instagram posts without one; the other 91 documents were not
+  re-prepared. Their 8 creators were
   re-fetched with 13 calls (13 credits; 2 `instagram/user-reels`, 11
   `tiktok/user-videos` including 5 second pages) and re-prepared with all 4,648 cafe
   names. All 28 changed and were loaded through the content-hash upsert; the 6
@@ -323,6 +325,10 @@ scrapecreators list endpoints when tags matter.
   `supabase/loads/2026-12-02_keep_tagged_accounts_revive.sql`. Active mentions:
   Instagram 8 -> 9, TikTok 51 -> 57. See
   `supabase/loads/2026-12-02_keep_tagged_accounts_manifest.json`.
+- Review round 2 (run 386): 0 of the 125 stored Instagram and TikTok bodies hold
+  `[name]` (or `[user]`), and the 34 refetched payloads re-prepare to their stored
+  hashes with the new code, so no body changed: no refetch (0 credits), load or
+  re-extraction.
 - History. Task 64 (run 362, `2026-11-29_instagram_reprepare_manifest.json`) kept a
   tagged account only when it was a two-word cafe or a flagged business; task 66
   (runs 372 and 379, `2026-11-29_tiktok_byparts_manifest.json`) scrubbed every other
@@ -539,8 +545,8 @@ What an agent run should know:
   `ocr_language`); `image_post_info.title` sometimes holds the cover text.
   `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url.
 - Since task 68 TikTok and Instagram text keeps every tagged and untagged account
-  as written (owner decision 2026-12-02); only the creator's display name, emails
-  and hidden characters are scrubbed there. Tasks 64 and 66 had hidden tagged
+  and the creator's own handle and display name as written (owner decisions
+  2026-12-02); only emails and hidden characters are scrubbed there. Tasks 64 and 66 had hidden tagged
   accounts that were not cafes.
 - `pipeline.extract.prepare` renders up to 200 rows in one statement; for agent
   runs through `execute_sql` pass `--rows-per-statement 8` (task 47).
