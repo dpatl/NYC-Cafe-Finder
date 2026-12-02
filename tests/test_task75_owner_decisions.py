@@ -491,3 +491,110 @@ def test_task75_c4_loader_upsert_drops_legacy_link_for_not_a_cafe_on_postgres(db
     for s in statements:
         db.execute(s)
     assert _stored_candidates(db) == first, "the upsert is not idempotent"
+
+
+# --- round 2 (reviewer CHANGES): one stated precedence for food-first rows ------------
+
+CAFE_MAUD_ROW = 3695
+CAFE_MAUD_MENTION = 120
+ARCHWAY = 3895
+_FOOD_FIRST_HEADING = "**Food-first venues at the cafes level**"
+_QUALIFIER = re.compile(r"\b(unless|except|exception)", re.I)
+
+
+def _food_first_paragraph() -> str:
+    paras = [p for p in _paragraphs(_guide()) if _FOOD_FIRST_HEADING in p]
+    assert len(paras) == 1, f"expected one {_FOOD_FIRST_HEADING} paragraph, found {len(paras)}"
+    return re.sub(r"\s+", " ", paras[0])
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.;])\s+", text) if s.strip()]
+
+
+def test_task75_r2_food_first_paragraph_states_the_precedence_with_an_exception() -> None:
+    para = _food_first_paragraph()
+    low = para.lower()
+    assert "unless" in low, "the precedence ('flagged unless ...') is not stated"
+    assert "exception" in low, "the kept close-call row is not called a recorded exception"
+    assert "restaurant rule" in low and "close call" in low, para
+    assert str(CAFE_MAUD_ROW) in para and "Café Maud" in para, para
+    assert re.search(rf"\b{CAFE_MAUD_MENTION}\b", para), "mention 120 is not named"
+
+
+def test_task75_r2_food_first_paragraph_has_no_unqualified_absolutes() -> None:
+    """'whatever its setting' and 'never linked' may stay only in a sentence that also
+    carries the exception; on their own they contradict the Café Maud row."""
+    for s in _sentences(_food_first_paragraph()):
+        low = s.lower()
+        absolute = "whatever its setting" in low or (
+            re.search(r"\bnever\b", low) and re.search(r"\blink", low)
+        )
+        if absolute:
+            assert _QUALIFIER.search(s), f"unqualified absolute contradicts the exception: {s}"
+
+
+def test_task75_r2_manifest_records_cafe_maud_as_an_unflagged_exception() -> None:
+    decisions = _flag_decisions()
+    assert CAFE_MAUD_ROW in decisions, "3695 Café Maud has no decision in the flags manifest"
+    d = decisions[CAFE_MAUD_ROW]
+    assert d["name"] == "Café Maud", d
+    assert d["before"] is None and d["after"] is None, d
+    reason = d["reason"]
+    assert isinstance(reason, str) and len(reason.strip()) >= 10, d
+    assert re.search(rf"\b{CAFE_MAUD_MENTION}\b", reason) or "close call" in reason.lower(), d
+
+
+def test_task75_r2_guide_says_the_bar_rule_wins_for_a_bar_and_grill() -> None:
+    def states_rule(p: str) -> bool:
+        low = re.sub(r"\s+", " ", p.lower())
+        return (
+            re.search(r"bar (&|and) grill|bar-and-grill", low) is not None
+            and "bar rule" in low
+            and ("unflagged" in low or "not flagged" in low)
+        )
+
+    assert any(states_rule(p) for p in _paragraphs(_guide())), (
+        "no guide paragraph says a bar & grill row (such as 3895 The Archway Bar & Grill) "
+        "is judged by the bar rule and stays unflagged"
+    )
+
+
+def test_task75_r2_archway_bar_and_grill_stays_unflagged() -> None:
+    decisions = _flag_decisions()
+    if ARCHWAY in decisions:
+        assert decisions[ARCHWAY]["after"] is None, decisions[ARCHWAY]
+    rows = [
+        int(i)
+        for i in re.findall(r"^\s+\((\d+), '", _code(FLAG_SQL.read_text(encoding="utf-8")), re.M)
+    ]
+    assert ARCHWAY not in rows
+
+
+def _flag_sql_values() -> dict[int, tuple[str, str, str]]:
+    code = _code(FLAG_SQL.read_text(encoding="utf-8"))
+    lit = r"'((?:[^']|'')*)'"
+    return {
+        int(i): tuple(v.replace("''", "'") for v in (name, kind, reason))
+        for i, name, kind, reason in re.findall(rf"^\s+\((\d+), {lit}, {lit}, {lit}\)", code, re.M)
+    }
+
+
+def test_task75_r2_flag_sql_stores_a_food_first_reason_for_beechers() -> None:
+    values = _flag_sql_values()
+    assert BEECHERS in values, "4327 is not in the flags SQL"
+    name, kind, reason = values[BEECHERS]
+    assert name == "Beecher's Handmade Cheese - LaGuardia Airport"
+    assert kind == NOT_A_CAFE
+    assert _FOOD_FIRST.search(reason), f"4327 stored reason does not cite food-first: {reason!r}"
+    manifest_reason = _flag_decisions()[BEECHERS].get("match_exclude_reason")
+    assert manifest_reason == reason, "manifest and SQL disagree on 4327's stored reason"
+
+
+def test_task75_r2_flag_sql_stays_rerunnable_on_the_reason() -> None:
+    sql = FLAG_SQL.read_text(encoding="utf-8")
+    _no_delete_or_insert(sql)
+    code = _code(sql)
+    assert "c.name = f.name" in code
+    assert "c.match_exclude_reason is distinct from f.reason" in code
+    assert re.search(r"match_exclude_reason\s*=\s*f\.reason", code)
