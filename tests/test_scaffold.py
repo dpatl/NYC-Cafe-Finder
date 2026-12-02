@@ -116,7 +116,12 @@ def test_criterion_5_pipeline_version_is_0_1_0() -> None:
 
 
 def test_criterion_5_pipeline_is_marked_typed() -> None:
-    assert (REPO_ROOT / "pipeline" / "py.typed").is_file()
+    # Task 7: py.typed has no effect while `[tool.uv] package = false`, so it may be
+    # deleted; if it stays, CODEBASE.md's Packaging decision must explain it
+    # (pinned in tests/test_task7_packaging_decision.py).
+    py_typed = REPO_ROOT / "pipeline" / "py.typed"
+    if py_typed.exists():
+        assert py_typed.is_file()
 
 
 # Criterion 6: config.json checks are set; project and supabase_project_id unchanged;

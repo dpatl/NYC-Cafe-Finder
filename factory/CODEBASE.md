@@ -41,7 +41,7 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 
 | Path | What it is |
 | --- | --- |
-| `pipeline/` | The Python package (`__version__ = "0.1.0"`, typed via `py.typed`) |
+| `pipeline/` | The Python package (`__version__ = "0.1.0"`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
 | `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
 | `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
@@ -54,6 +54,15 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `.github/workflows/` | `ci.yml` (checks) and `pipeline.yml` (scheduled step runner) |
 
 Not present: `web/`.
+
+### Packaging decision (task 7)
+
+`pipeline` is not an installed package: `pyproject.toml` keeps `[tool.uv] package = false`
+and has no `[build-system]`. Every caller (local checks, CI and the GitHub Actions cron) runs
+it from the repo root as `python -m pipeline...`, where the current directory is on
+`sys.path`, so installing it would add build risk for no current user. `pipeline/py.typed`
+was deleted because it only matters for an installed package. Revisit this if another repo
+needs to import `pipeline`.
 
 ## 4. Modules and public API
 
