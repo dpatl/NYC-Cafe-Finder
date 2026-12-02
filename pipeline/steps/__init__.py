@@ -74,3 +74,17 @@ def step(name: str) -> Callable[[StepFn], StepFn]:
         return fn
 
     return register
+
+
+def discover_steps() -> None:
+    """Import every public module in this package so its @step functions register.
+
+    Modules whose names start with "_" are helpers and are skipped. A new step only
+    needs a new module here; nothing else has to import it (task 19).
+    """
+    import importlib
+    import pkgutil
+
+    for module in pkgutil.iter_modules(__path__):
+        if not module.name.startswith("_"):
+            importlib.import_module(f"{__name__}.{module.name}")
