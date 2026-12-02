@@ -33,7 +33,7 @@ name, since the sentiment then rests on no quote. ``match_reasons["weak_venue_li
 lists ``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
 
 Handle-named venues (task 67): when a row's stored ``evidence`` (a venue-only row's
-line, or an attributed row's first quote) names the cafe only by a kept ``@handle`` or
+line, or an attributed row's first quote) names the cafe only by an ``@handle`` or
 ``#hashtag`` that also passes ``handle_is_cafe`` against the names of ``cafes``
 (``pipeline.extract.mentions.name_from_handle``),
 ``match_reasons["name_from_handle"]`` holds the handle exactly as the line writes it

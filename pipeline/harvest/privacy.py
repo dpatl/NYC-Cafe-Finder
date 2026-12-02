@@ -382,19 +382,69 @@ def _handle_words(handle: str) -> list[str]:
     return _SEPARATORS.sub(" ", _CAMEL.sub(" ", raw)).lower().split()
 
 
-def handle_is_cafe(handle: str, keep_names: Iterable[str]) -> bool:
-    """The whole handle or hashtag, normalised (``@`` or ``#``, dots and underscores
-    dropped, camelCase split, a trailing ``nyc`` allowed), equals a known cafe name of
-    two or more words. A separator-free handle may equal a joined form
-    ("caffeparadiso")."""
-    forms = _cafe_account_forms(frozenset(keep_names))
-    words = _handle_words(handle)
-    candidates = _spaced_and_joined(words)
-    if len(words) > 1 and words[-1] == "nyc":
-        candidates |= _spaced_and_joined(words[:-1])
+# Task 70: words a handle may add around a cafe name. A trailing word may be its own
+# word ("@simpl.co", "@tenthousand_us") or, for the longer ones, glued on
+# ("@hungryllamacafe", "@simplnyc"); "co" and "us" are not stripped when glued, so
+# "@campus" never names a cafe "Camp".
+_HANDLE_LEAD = "the"
+_HANDLE_TRAIL = frozenset({"cafe", "café", "coffee", "nyc", "co", "us"})
+_HANDLE_TRAIL_GLUED = ("coffee", "cafe", "café", "nyc")
+
+
+@functools.lru_cache(maxsize=8)
+def _handle_name_forms(names: frozenset[str]) -> frozenset[str]:
+    """Joined lowercase forms a handle may equal (task 70): every form task 67 used for
+    a cafe name of two or more words (``_cafe_account_forms``), plus the word itself
+    for a one-word name (a leading "the" aside), unless that word is a stopword or one
+    of the handle allowances ("Matcha", "Coffee" are never named by a handle)."""
+    out = {form.replace(" ", "") for form in _cafe_account_forms(names)}
+    for name in names:
+        words = _name_words_lower(normalize(name, "NFKC").lower().replace("'", ""))
+        while words and words[0] == _HANDLE_LEAD:
+            words = words[1:]
+        if len(words) != 1:
+            continue
+        word = words[0]
+        if len(word) >= 3 and word not in _HANDLE_TRAIL and not is_stopword(word):
+            out |= with_accent_variants({word})
+    return frozenset(out)
+
+
+def _handle_candidates(words: Sequence[str]) -> set[str]:
+    """Joined forms of a handle's words with an optional leading "the" and an optional
+    trailing allowance dropped. Empty when nothing is left besides those words."""
     joined = "".join(words)
-    if joined.endswith("nyc") and len(joined) > 3:
-        candidates.add(joined[:-3])
+    heads = {joined}
+    if joined.startswith(_HANDLE_LEAD) and len(joined) > len(_HANDLE_LEAD):
+        heads.add(joined[len(_HANDLE_LEAD) :])
+    out = set(heads)
+    last = words[-1] if words else ""
+    for head in heads:
+        if len(words) > 1 and last in _HANDLE_TRAIL and head.endswith(last):
+            out.add(head[: -len(last)])
+        for tail in _HANDLE_TRAIL_GLUED:
+            if head.endswith(tail):
+                out.add(head[: -len(tail)])
+    core = min(out, key=len)
+    if not core or core in _HANDLE_TRAIL or core == _HANDLE_LEAD:
+        return set()
+    return {c for c in out if len(c) >= 3}
+
+
+def handle_is_cafe(handle: str, keep_names: Iterable[str]) -> bool:
+    """The whole handle or hashtag names a cafe of ``keep_names`` (tasks 67 and 70).
+
+    After dropping ``@``/``#``, splitting on ``.``, ``_``, ``-`` and camelCase, an
+    optional leading "the" and an optional trailing ``cafe``, ``coffee``, ``nyc``,
+    ``co`` or ``us``, the handle equals a cafe name, spaced or joined: for a name of
+    two or more words any ``keep_name_forms`` form that keeps two or more words
+    ("@partnerscoffee", "@lacolombecoffee" for "La Colombe Coffee Roasters"), for a
+    one-word name the word itself ("@simpl", "@simpl_coffee" for "SIMPL"; never
+    "@simpler" or "@simplcoffeeshop"). A handle made only of those allowances
+    ("@coffee", "@thecoffee") names nothing.
+    """
+    forms = _handle_name_forms(frozenset(keep_names))
+    candidates = _handle_candidates(_handle_words(handle))
     return bool(forms & with_accent_variants(candidates))
 
 
