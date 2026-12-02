@@ -1,0 +1,505 @@
+{
+ "task_id": 68,
+ "factory_run_id": 383,
+ "date": "2026-12-02",
+ "purpose": "Owner decision 2026-12-02 ('i do not care about hiding peoples names'): keep tagged and untagged accounts in Instagram and TikTok text. Re-prepare the stored social documents whose bodies were changed by the old account scrubbing, load the changed bodies through the content-hash path and re-extract them under guide v2.",
+ "code_commit": "28087bc",
+ "scope": {
+  "instagram_documents": 17,
+  "tiktok_documents": 108,
+  "candidates": "documents whose stored body held a [user] or [name] placeholder, counted by read-only SQL: 7 Instagram (173-176, 178, 184, 186) and 21 TikTok. This selection is an inference, not a full re-prepare. Tasks 64 and 66 re-prepared every Instagram and TikTok document, so stored bodies were their output, and the task 68 scrubber differs from theirs only where theirs wrote a placeholder (handle, account-name, tag and username rules all write @[user], [user] or [name]). What was checked: the 34 refetched posts were re-prepared, and the 6 refetched Instagram posts without a placeholder (177, 182, 183, 185, 187, 188) came out at their stored content_hash. The other 91 documents (4 Instagram, 87 TikTok) were neither refetched nor re-prepared.",
+  "refetched": "every post of the 8 creators that held a candidate: 13 Instagram posts (brewishamericanprincess, newyorkcoffeeshops) and the 21 TikTok candidates (allegrasbeli, lilbabychlo, liveyoungy, rabiassweetlife, stamped.by.ana, sweeterfoods)",
+  "not_refetched": "the other 4 Instagram and 87 TikTok documents (no placeholder in the stored body); not refetched to stay inside the 30 credit budget",
+  "control": "the 6 refetched Instagram posts without a placeholder (177, 182, 183, 185, 187, 188) re-prepared to their stored content_hash"
+ },
+ "firecrawl": {
+  "credits_used": 13,
+  "credit_cap": 30,
+  "by_capability": {
+   "scrapecreators instagram/user-reels": {
+    "calls": 2,
+    "credits": 2,
+    "note": "first page for brewishamericanprincess and newyorkcoffeeshops; all 13 shortcodes found"
+   },
+   "scrapecreators tiktok/user-videos": {
+    "calls": 11,
+    "credits": 11,
+    "note": "first page for the 6 creators, second page for allegrasbeli, lilbabychlo, rabiassweetlife, stamped.by.ana and sweeterfoods; all 21 aweme_ids found; no trim"
+   }
+  }
+ },
+ "prepare": {
+  "command": "python -m pipeline.harvest.prepare --kind instagram|tiktok --creators <content_creators export> --cafes <all 4648 cafes names, md5 of names joined by | 7c64bb1f3bd28ce9e77e4186bf9e3ad6> --stored <stored rows of the 34 refetched posts>",
+  "documents": 34,
+  "changed": 28,
+  "unchanged": 6,
+  "refused_downgrades": 0,
+  "allow_downgrade_urls": [],
+  "loaded": "28 changed rows only (prepare re-run on the changed posts, --batch-size 4), through the content-hash upsert; content_hash = sha256(body) checked in the database for all 28, and each equals the local prepare hash",
+  "placeholders_left": "0 Instagram or TikTok bodies hold [user] or [name]"
+ },
+ "documents": [
+  {
+   "id": 36,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7707033947464781070",
+   "old_hash": "35e5358da838896c200ed8e5f8fd84a9b4a01eccfb9407aed331846d25d26599",
+   "new_hash": "1904c6affd89ba2e262a2bb45dc2f0d3cf74b0c89e1b76b1b116caa236218ced",
+   "changed": true,
+   "old_len": 249,
+   "new_len": 274
+  },
+  {
+   "id": 38,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7705114402877361422",
+   "old_hash": "72bde772a5424516884ff21db648558c5b0eddcae509b0143931c8c5c2373361",
+   "new_hash": "90daa736d1e31e10647566f703b9c1afdc7cce1c6e4826b5f25a1de4ec3c65d6",
+   "changed": true,
+   "old_len": 305,
+   "new_len": 324
+  },
+  {
+   "id": 39,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7704451464885783822",
+   "old_hash": "86c8027bb0f98ef2e107d4fa393c69bea69865c6611014b97a49da9272e1d6e3",
+   "new_hash": "d24ef38616a43882a44c04f67b8daf47c50c81a27cae03e064e611227c5d19ce",
+   "changed": true,
+   "old_len": 316,
+   "new_len": 335
+  },
+  {
+   "id": 52,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7614368180701564190",
+   "old_hash": "92db7346b2171ee867472ccbd59383aeca82325f77b2cd097f7d91ee5c0a8ede",
+   "new_hash": "5455d1ebffc33fd01b8f3c7bdc7d4dada64e7d5d5d4c277ec0ab0c7bc11eac5e",
+   "changed": true,
+   "old_len": 763,
+   "new_len": 769
+  },
+  {
+   "id": 54,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7711244472528522526",
+   "old_hash": "8b6ba757cda683ce53f373497c0c135d2b3d4be0053fa65bc82369c42a7a7a1e",
+   "new_hash": "d5a0e93b1af4832791f3648e1ad9c2e2bb31534254e9ea59ec98bb7059e280a4",
+   "changed": true,
+   "old_len": 445,
+   "new_len": 475
+  },
+  {
+   "id": 77,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7708946646935047437",
+   "old_hash": "0bdba84d550e4072f23c9360d245aca7c72d9c00306f9f3af5e1c21e62261965",
+   "new_hash": "d069362cff6ba578323e120d51d6ed1955948aae79fa2fc6829c0056099fdce6",
+   "changed": true,
+   "old_len": 227,
+   "new_len": 234
+  },
+  {
+   "id": 83,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7713085638802672909",
+   "old_hash": "d8c98efa9afcc7120ef7795b5e2af4c5d98da04b16b52a1a98d6e51f550d88ca",
+   "new_hash": "3c78d3a6de91d81a741920a74c79a5494b3f3ecde0b55ef48610adef8f89fc99",
+   "changed": true,
+   "old_len": 420,
+   "new_len": 429
+  },
+  {
+   "id": 84,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7711587246352223501",
+   "old_hash": "96b12e7eaea22e235d9f3b5982f0bca15875ebcfa9333fedaae197e9a29573d7",
+   "new_hash": "7432bcbfedb651af0d137ba9778bc8a608d1bb18d6582f0f8be58482790d0303",
+   "changed": true,
+   "old_len": 520,
+   "new_len": 518
+  },
+  {
+   "id": 89,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7707112958609952030",
+   "old_hash": "4d31dc473e7b4635362d5c65639ff7c5ed81b58f3287006f49587be657e2bf41",
+   "new_hash": "f185b2716cf07b85c2d6deafa812366417af7e55bf558839e31093fd83b00d8e",
+   "changed": true,
+   "old_len": 487,
+   "new_len": 485
+  },
+  {
+   "id": 106,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7597502505446116622",
+   "old_hash": "ab7cad9ebed88a5d2ca89d162771ef2885e042d17268096cf7a9d3a4a85884bc",
+   "new_hash": "2db080f23e6bca175fc504c6ebe5393eb228e8dfd297f07492ada2a556120f9f",
+   "changed": true,
+   "old_len": 133,
+   "new_len": 139
+  },
+  {
+   "id": 107,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7713367934948658446",
+   "old_hash": "39a9d502a0c74f1023d1de6c04aa8bf0df1f8c2a907a042257ef6e190b173821",
+   "new_hash": "60b754a343b9a2389b3044460ef3d92691b1eb74dabac7211dd238cdecd5be76",
+   "changed": true,
+   "old_len": 172,
+   "new_len": 174
+  },
+  {
+   "id": 108,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7713027043725724942",
+   "old_hash": "8e74b8036a9ad3cdce6880c607c7f9616a069b26a324a5f8ebe7d3d19114e01e",
+   "new_hash": "3ce24dd855820b890ade409e06650c9ed02b6e75705b9faefeb0d48b13ea04d8",
+   "changed": true,
+   "old_len": 143,
+   "new_len": 149
+  },
+  {
+   "id": 111,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710337544075939086",
+   "old_hash": "6b8b5aed17a13aaf5f570da2fd618607f4745595addc892bbbd0697eed2bebee",
+   "new_hash": "7686172f33c0dc41c444604c2d8d4d54f2661f693f268e451b9c0509181f4f0d",
+   "changed": true,
+   "old_len": 200,
+   "new_len": 228
+  },
+  {
+   "id": 112,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7708894923830955278",
+   "old_hash": "b1414dd817dc853c0349a047ae6449534537b4385069abbb22d84cb94fc86f1c",
+   "new_hash": "3bb19f838c0723d9ac8ff637a321201d2e498d2978c20e1c5b1d17f0bf681d0b",
+   "changed": true,
+   "old_len": 107,
+   "new_len": 115
+  },
+  {
+   "id": 147,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7712289250519059725",
+   "old_hash": "ca19b25dc926998f20397cafcaefc0d5f4d97f417562732da26f929422a53544",
+   "new_hash": "7f3e9081e50f55862f38928fcddd24026ef905a47aff375a0d6574c29f58b844",
+   "changed": true,
+   "old_len": 187,
+   "new_len": 206
+  },
+  {
+   "id": 149,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7689473593058626847",
+   "old_hash": "a40e4837be4389232b2e30c6101b16e2b2921f3fcaac591785cb144642af4601",
+   "new_hash": "5cf35aae05303421941f4bbd466c955a85e2a5229c09367f369de2bfa012d20c",
+   "changed": true,
+   "old_len": 146,
+   "new_len": 153
+  },
+  {
+   "id": 150,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712929664309726494",
+   "old_hash": "aed5553adce4d749414d85778775572bf7eeb0198b2b699fa3382b90fd93f903",
+   "new_hash": "9d7ca43edae367537ce0efca6e37fb9f8b7f9f00e7c0f152e5de900db0749b6c",
+   "changed": true,
+   "old_len": 177,
+   "new_len": 180
+  },
+  {
+   "id": 151,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712272764396129549",
+   "old_hash": "947929a90fc89ff2d6a1cc60dfc01cc48c4bafb782dc5a79041ec5253fe28471",
+   "new_hash": "c1812d1fb0bc4b10f7061bca86fc631dc490b78434ed27fdbe0f93f8b82d9fc5",
+   "changed": true,
+   "old_len": 154,
+   "new_len": 162
+  },
+  {
+   "id": 152,
+   "url": "https://www.tiktok.com/@allegrasbeli/photo/7711461899971333407",
+   "old_hash": "bc1496319f08160a39b21c9eb58aeaddf9df1d1206af440d06ef0e7e6c5008f5",
+   "new_hash": "cfc09fc93b8dfcbbca0f85ddbcd080fcb00494258a32e98888b12e4e108efe20",
+   "changed": true,
+   "old_len": 145,
+   "new_len": 149
+  },
+  {
+   "id": 153,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7711208657769303309",
+   "old_hash": "44f734df587110aab675bebee80aa7a6439a5b430ed041e7fbe8f38aedc63fba",
+   "new_hash": "0b07661a9437b976ac132123501b6e7a3503887e37f33372804bed2d17123a1b",
+   "changed": true,
+   "old_len": 127,
+   "new_len": 131
+  },
+  {
+   "id": 160,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7686864075124526367",
+   "old_hash": "8252fe408b1b061ffb579359b3cfd6241b0874b82dfa37b802256b19d82f8cf6",
+   "new_hash": "47950d5bd00968507eb280b5207b5dd65d840d141d6d575debb94a73186a553c",
+   "changed": true,
+   "old_len": 146,
+   "new_len": 150
+  },
+  {
+   "id": 173,
+   "url": "https://www.instagram.com/reel/DYkPCd3Mmou/",
+   "old_hash": "c31c13e2b200fdbb7aec9a1ad43ac7fa4c9b23b8fd3dc458ccc9ac35617c8878",
+   "new_hash": "213192a49ac7d2554151d43340297107768c5bfcc24974b8c41f00cd0fdd3ca2",
+   "changed": true,
+   "old_len": 252,
+   "new_len": 258
+  },
+  {
+   "id": 174,
+   "url": "https://www.instagram.com/reel/DX4yftQsxkJ/",
+   "old_hash": "c9c18b04f9bd02e8a145f982ce0e826df9f98621b50ab3d6b973a7feae18ad44",
+   "new_hash": "2edcb81899e9658c9ae9147948c173f01ddcab845c72c6311d62192dc9cdb517",
+   "changed": true,
+   "old_len": 158,
+   "new_len": 167
+  },
+  {
+   "id": 175,
+   "url": "https://www.instagram.com/reel/DXunmHKjMW6/",
+   "old_hash": "bb0049ebb5386a8c82197d8a24802d746875c5f8449231d54e890b1e781a60eb",
+   "new_hash": "0af9d7480762242cd08e98c2a0f30fd5f31d86864d4134f9adfde410be6f9775",
+   "changed": true,
+   "old_len": 157,
+   "new_len": 162
+  },
+  {
+   "id": 176,
+   "url": "https://www.instagram.com/reel/DSC-q6aDugZ/",
+   "old_hash": "60918b2a8e9a843ca17b0c7edd3ddced1e076dff6348d152a70319ce201707ed",
+   "new_hash": "89e2b67c0d6502bbe9d531ca2cf7853d3e06b89c8d6f5e768a7a574e21409b26",
+   "changed": true,
+   "old_len": 297,
+   "new_len": 304
+  },
+  {
+   "id": 177,
+   "url": "https://www.instagram.com/reel/DQxKI0fEvMq/",
+   "old_hash": "c922984f15255d7912541fcf8977f8f8fa496caf7c56d8ba287efb34094fe277",
+   "new_hash": "c922984f15255d7912541fcf8977f8f8fa496caf7c56d8ba287efb34094fe277",
+   "changed": false,
+   "old_len": 454,
+   "new_len": 454
+  },
+  {
+   "id": 178,
+   "url": "https://www.instagram.com/reel/C7rSbSusvkQ/",
+   "old_hash": "7e850aa7ad89c017ea79cb776eb11029848746c395b5e51e51f72a5243dc7a09",
+   "new_hash": "d5909fb2c00a13beed76dc948295958fce9d739c6e0dcc3472f3a7d265258141",
+   "changed": true,
+   "old_len": 289,
+   "new_len": 307
+  },
+  {
+   "id": 182,
+   "url": "https://www.instagram.com/reel/DXo4csbkSrj/",
+   "old_hash": "f91c9a54d365fd45e68af33ebfbd0cd197cb084bd32b904a6373290a13010534",
+   "new_hash": "f91c9a54d365fd45e68af33ebfbd0cd197cb084bd32b904a6373290a13010534",
+   "changed": false,
+   "old_len": 153,
+   "new_len": 153
+  },
+  {
+   "id": 183,
+   "url": "https://www.instagram.com/reel/DAD84FzxCOs/",
+   "old_hash": "6103c2b8d70e2d1818a85a6c04d289e18635d8bb7512909cd02a565e8221cd96",
+   "new_hash": "6103c2b8d70e2d1818a85a6c04d289e18635d8bb7512909cd02a565e8221cd96",
+   "changed": false,
+   "old_len": 145,
+   "new_len": 145
+  },
+  {
+   "id": 184,
+   "url": "https://www.instagram.com/reel/C3qz4YJsIjl/",
+   "old_hash": "674e5cfab7c75236bc85b2c8ab42e3538c595bec97256ebf7791aa37d65065c1",
+   "new_hash": "9bd03956220bfd074b6f9b9762fa2f82099d74779dd730091ba165f6f1be884f",
+   "changed": true,
+   "old_len": 141,
+   "new_len": 149
+  },
+  {
+   "id": 185,
+   "url": "https://www.instagram.com/reel/CxQhaiSrJdj/",
+   "old_hash": "b79763575e69f9b0b5289cc2c3274d1dd716436be1239bc96f6b23a3b012f90c",
+   "new_hash": "b79763575e69f9b0b5289cc2c3274d1dd716436be1239bc96f6b23a3b012f90c",
+   "changed": false,
+   "old_len": 133,
+   "new_len": 133
+  },
+  {
+   "id": 186,
+   "url": "https://www.instagram.com/reel/CwxyfTXLSvi/",
+   "old_hash": "3e135c25df00a54fb7ffd0bdcb921871d256fdba27da662008622053cae294fd",
+   "new_hash": "1e05363c44258a97040cd291a61de22bae1aa772c9f27e454d6d5bc6e0db8fb9",
+   "changed": true,
+   "old_len": 118,
+   "new_len": 126
+  },
+  {
+   "id": 187,
+   "url": "https://www.instagram.com/reel/CwiPIb7PgSR/",
+   "old_hash": "bd08d61fc0853c1a5fdc994f72da87fb83cdcdb2352c230adb3f182206039bc4",
+   "new_hash": "bd08d61fc0853c1a5fdc994f72da87fb83cdcdb2352c230adb3f182206039bc4",
+   "changed": false,
+   "old_len": 95,
+   "new_len": 95
+  },
+  {
+   "id": 188,
+   "url": "https://www.instagram.com/reel/Cwfdzk3u93T/",
+   "old_hash": "9202066f930eb356d6b7382799ce89f72cf6f898cfad29043f2c020f8c222910",
+   "new_hash": "9202066f930eb356d6b7382799ce89f72cf6f898cfad29043f2c020f8c222910",
+   "changed": false,
+   "old_len": 222,
+   "new_len": 222
+  }
+ ],
+ "extraction": {
+  "guide": "docs/extraction_guide.md (v2 vocabulary; current non-cafe policy, restaurants not yet excluded: task 69)",
+  "extractor_version": "agent-claude-opus-5-5-v2",
+  "rows_per_statement": 8,
+  "cafes": "whole table, 4648 rows (no cafes row updated since 2026-11-29 02:06)",
+  "documents_read": [
+   36,
+   38,
+   39,
+   52,
+   54,
+   77,
+   83,
+   84,
+   89,
+   106,
+   107,
+   108,
+   111,
+   112,
+   147,
+   149,
+   150,
+   151,
+   152,
+   153,
+   160,
+   173,
+   174,
+   175,
+   176,
+   178,
+   184,
+   186
+  ],
+  "stats": {
+   "attributes_invalid": 0,
+   "attributes_total": 2,
+   "auto_matched": 0,
+   "documents_processed": 28,
+   "documents_unprocessed": [],
+   "dropped": 0,
+   "errors_by_reason": {},
+   "review": 0,
+   "rows": 8,
+   "statements": 2,
+   "unmatched": 8,
+   "unresolved_hints": {
+    "Time Out Market": 1
+   },
+   "valid": 8,
+   "venue_line_errors": 0,
+   "venue_only": 6
+  },
+  "rows": [
+   {
+    "id": 717,
+    "document_id": 36,
+    "mention_key": "kiko|hudson square",
+    "kind": "new, venue-only (restaurant; task 69 re-checks)"
+   },
+   {
+    "id": 718,
+    "document_id": 39,
+    "mention_key": "norte new york|flatiron",
+    "kind": "new, venue-only (restaurant; task 69 re-checks)"
+   },
+   {
+    "id": 719,
+    "document_id": 54,
+    "mention_key": "jongro bbq market|koreatown",
+    "kind": "new, what_to_order (restaurant; task 69 re-checks)"
+   },
+   {
+    "id": 720,
+    "document_id": 83,
+    "mention_key": "chaat dog|time out market",
+    "kind": "new, venue-only (food stall; task 69 re-checks)"
+   },
+   {
+    "id": 721,
+    "document_id": 84,
+    "mention_key": "see joy|midtown",
+    "kind": "new, venue-only (hot pot restaurant; task 69 re-checks)"
+   },
+   {
+    "id": 100,
+    "document_id": 89,
+    "mention_key": "salt bread ko|koreatown",
+    "kind": "revived: updated in place by the upsert, then un-superseded by supabase/loads/2026-12-02_keep_tagged_accounts_revive.sql"
+   },
+   {
+    "id": 705,
+    "document_id": 176,
+    "mention_key": "rhythm zero|",
+    "kind": "updated in place, same content (task 67 row)"
+   },
+   {
+    "id": 724,
+    "document_id": 178,
+    "mention_key": "la colombe|",
+    "kind": "new, venue-only, name_from_handle #lacolombe"
+   }
+  ],
+  "no_mention_docs": {
+   "38": "Altbau: a bakery the text does not present for coffee, work or study (guide v2 non-cafe rule); unchanged from task 66",
+   "52": "bhc chicken: a fried-chicken restaurant in Fort Lee, New Jersey (outside NYC), named only by its account tag",
+   "77, 107, 108, 112, 147": "clothing, jewellery and department stores or brands (San Marcos outlets, Madewell, Happy Camp3r, Century 21, a jeweller); no cafe or food venue",
+   "106": "a hotel in Paris (non-cafe, outside NYC)",
+   "111": "a themed pop-up diner with no name in the text; the tags are an events company and a TV show",
+   "149, 150, 151, 152, 153, 160": "the tagged accounts are people (Beli users); no venue is named",
+   "173, 174, 184": "the venue is named only by an @handle that does not spell a cafe of two or more words in the cafes list (@simpl_coffee, @hungryllamacafe, @tenthousand_us); the guide forbids a handle as cafe_name",
+   "175": "the venue is named only by @asano.nyc, a one-word handle (guide task 67 exception does not apply)",
+   "186": "Bakeri: a bakery the text does not present for coffee, work or study, and named only by its handle"
+  },
+  "superseded": [],
+  "supersede_note": "no active mention on the 28 documents lost its key (705 was re-extracted with the same key), so nothing is superseded and no row is deleted",
+  "revive_file": "supabase/loads/2026-12-02_keep_tagged_accounts_revive.sql",
+  "integrity": {
+   "verbatim": "133 quotes (mention evidence and every attribute evidence) of all active Instagram and TikTok mentions found in their bodies with whitespace folded as the validator does; 0 violations. Strict byte search flags only 99 (doc 88) and 710 (doc 188), whose quotes span a line break; both predate this task",
+   "vocabulary": "67 active Instagram and TikTok attribute keys, all in vocab v2; the validator rejected 0 of the 2 new attributes",
+   "partial_placeholders": "0 active social documents match PARTIAL_PLACEHOLDER",
+   "idempotency": "re-running both prepares gives byte-identical SQL; re-running the revive file updates 0 rows; re-sending an equal-hash document upsert updates 0 rows"
+  },
+  "active_mentions": {
+   "instagram": {
+    "before": 8,
+    "after": 9
+   },
+   "tiktok": {
+    "before": 51,
+    "after": 57
+   },
+   "all_sources_after": 525,
+   "total_rows_after": 574
+  }
+ },
+ "review_round2": {
+  "factory_run_id": 386,
+  "test_commit": "27afde9",
+  "code_commit": "911f371",
+  "change": "owner decision 2026-12-02: the creator's display name stays visible in Instagram and TikTok text. SocialScrubber no longer scrubs display names (the pass cut into handle-like nicknames, e.g. @stamped.by.ana -> @[name]); emails, hidden-character stripping and NFKC stay. raw_meta still never holds the nickname or full name.",
+  "data_check": {
+   "method": "read-only SQL over all 125 stored Instagram and TikTok bodies; then the 34 refetched payloads re-prepared locally with the new code and compared with the stored content_hash",
+   "bodies_with_name_placeholder": 0,
+   "bodies_with_user_placeholder": 0,
+   "bodies_with_any_placeholder": 0,
+   "reprepared_locally": 34,
+   "reprepared_differing_from_stored": 0,
+   "raw_meta_with_creator_name": 0,
+   "changed": 0,
+   "loaded": 0,
+   "firecrawl_credits": 0,
+   "note": "the round-2 scrubber differs from round 1 only by not writing [name] for the creator's display name, and no stored body holds [name], so no stored body changes; nothing was refetched, loaded or re-extracted"
+  }
+ }
+}

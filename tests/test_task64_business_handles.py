@@ -24,6 +24,13 @@ first names. Only a business flag keeps such an account. Partial cafe matches
 person and is scrubbed as before, whole: a placeholder is never glued to the rest
 of a handle (``@[user].nyc``, ``[name].nyc``).
 
+Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names")
+supersedes the scrubbing half: every tagged account, person or venue, known cafe or
+not, now stays visible as written, and so do untagged handles in social text. The
+kept cases below are unchanged; the cases that pinned scrubbing now expect the text
+as written. Review round 2 keeps the creator's display name visible too; the
+creator's own handle and the no-partial-placeholder rule still hold.
+
 All handles, names and venues are invented except the doc 181 cafe name.
 """
 
@@ -183,51 +190,45 @@ def test_task64_criterion_1_instagram_flagged_business_not_in_cafes_survives(
         {"business_category_name": "Creators & Celebrities"},
     ],
 )
-def test_task64_criterion_1_instagram_unflagged_or_person_category_is_scrubbed(
+def test_task68_instagram_unflagged_or_person_category_stays_visible(
     flags: dict[str, object],
 ) -> None:
     tagged = {"username": "maisonpebble", "full_name": "Maison Pebble", **flags}
     body = _ig("wifi at Maison Pebble @maisonpebble", [tagged], "Maison Pebble here", CAFES)
-    assert "Maison" not in body and "Pebble" not in body and "maisonpebble" not in body
+    assert body == "wifi at Maison Pebble @maisonpebble\n\nTranscript:\nMaison Pebble here"
 
 
-# --- Criterion 1: Instagram, a tagged person is still scrubbed --------------------------
+# --- Criterion 1: Instagram, a tagged person now stays visible (task 68) ----------------
 
 
-def test_task64_criterion_1_instagram_tagged_person_is_scrubbed() -> None:
+def test_task68_instagram_tagged_person_stays_visible() -> None:
     caption = "matcha with @janeroe and Jane Roe, Jane loved it (janeroe)"
     body = _ig(caption, [JANE], transcript="Jane Roe says the wifi is fast", keep=CAFES)
-    assert "Jane" not in body and "Roe" not in body and "janeroe" not in body
+    assert body == f"{caption}\n\nTranscript:\nJane Roe says the wifi is fast"
 
 
-def test_task64_criterion_1_instagram_cafe_kept_and_person_scrubbed_in_one_post() -> None:
+def test_task68_instagram_cafe_and_person_both_visible_in_one_post() -> None:
     caption = "Coffee on tap at Caffe Paradiso @caffeparadiso with @janeroe, Jane loved it"
     body = _ig(caption, [PARADISO, JANE], transcript="Jane Roe says hi", keep=CAFES)
-    assert "Coffee on tap at Caffe Paradiso @caffeparadiso with @[user]" in body
-    assert "Jane" not in body and "Roe" not in body and "janeroe" not in body
+    assert body == f"{caption}\n\nTranscript:\nJane Roe says hi"
 
 
-def test_task64_criterion_1_instagram_flagged_business_does_not_unscrub_a_person() -> None:
-    # Round 2 (decision 4, as in P4): the tagged person's name parts win over the kept
-    # business, so "Grace" is scrubbed wherever it is a word, even inside "Grace Street".
+def test_task68_instagram_flagged_business_and_person_both_visible() -> None:
+    # Task 68 replaces round 2 decision 4: no person word is scrubbed inside a kept name.
     business = {"username": "gracestreet", "full_name": "Grace Street",
                 "is_business_account": True, "category": "Coffee shop"}  # fmt: skip
     person = {"username": "grace.kim", "full_name": "Grace Kim"}
-    body = _ig("Grace Street @gracestreet with @grace.kim and Grace Kim. Grace loved it",
-               [business, person], transcript="Grace said hi")  # fmt: skip
-    assert not re.search(r"(?i)\bgrace\b", body), body
-    assert "Kim" not in body and "grace.kim" not in body, body
-    assert "with @[user]" in body, body
+    caption = "Grace Street @gracestreet with @grace.kim and Grace Kim. Grace loved it"
+    body = _ig(caption, [business, person], transcript="Grace said hi")
+    assert body == f"{caption}\n\nTranscript:\nGrace said hi"
 
 
-def test_task64_criterion_1_instagram_creator_own_handle_kept_display_name_scrubbed() -> None:
-    # Unchanged behaviour: the creator's own @handle stays, their real name does not.
+def test_task68_instagram_creator_own_handle_and_display_name_visible() -> None:
+    # Task 68 review round 2: the creator's own @handle stays, and so does their name.
     creator = {"username": "nycbrew", "full_name": "Jane Private"}
     caption = "follow @nycbrew for more, Jane Private here at Caffe Paradiso @caffeparadiso"
     body = _ig(caption, [PARADISO], keep=CAFES, creator=creator)
-    assert "follow @nycbrew for more" in body
-    assert "Jane" not in body and "Private" not in body
-    assert "Caffe Paradiso @caffeparadiso" in body
+    assert body == caption
 
 
 # --- Guard: one-word cafe names and partial matches -------------------------------------
@@ -253,11 +254,12 @@ def test_task64_criterion_1_instagram_creator_own_handle_kept_display_name_scrub
          "with @caffe.paradiso.jane", ("caffe.paradiso.jane", "paradiso.jane")),
     ],
 )  # fmt: skip
-def test_task64_guard_one_word_or_partial_cafe_match_is_still_scrubbed(
+def test_task68_one_word_or_partial_cafe_match_stays_visible(
     tagged: User, caption: str, secrets: tuple[str, ...]
 ) -> None:
     body = _ig(caption, [tagged], keep=CAFES)
-    assert not [s for s in secrets if s in body], body
+    assert body == caption
+    assert all(s in body for s in secrets), body
 
 
 def test_task64_guard_flagged_business_with_one_word_name_survives() -> None:
@@ -267,11 +269,11 @@ def test_task64_guard_flagged_business_with_one_word_name_survives() -> None:
     assert "oat latte at Grace @grace" in body
 
 
-def test_task64_guard_untagged_person_named_like_a_cafe_is_scrubbed() -> None:
-    # The creator's one-word display name equals a cafe: still a person.
+def test_task68_creator_named_like_a_cafe_stays_visible() -> None:
+    # Task 68 review round 2: the creator's one-word display name stays as written.
     body = _ig("Grace here, GRACE says hi", [], keep=CAFES,
                creator={"username": "nycbrew", "full_name": "Grace"})  # fmt: skip
-    assert "Grace" not in body and "GRACE" not in body
+    assert body == "Grace here, GRACE says hi"
 
 
 # --- Criterion 2: no partial scrubs on Instagram ----------------------------------------
@@ -293,19 +295,20 @@ def test_task64_guard_untagged_person_named_like_a_cafe_is_scrubbed() -> None:
          "with @[user]!"),
     ],
 )  # fmt: skip
-def test_task64_criterion_2_instagram_handle_scrubbed_whole(
+def test_task64_criterion_2_instagram_handle_never_partly_scrubbed(
     tagged: User, caption: str, scrubbed: str
 ) -> None:
+    # Task 68: the handle now stays whole as written; never a partial placeholder.
     body = _ig(caption, [tagged, JANE])
     assert not PARTIAL.search(body), body
-    assert body.startswith(scrubbed), body
+    assert body == caption, body
 
 
-def test_task64_criterion_2_instagram_bare_handle_in_transcript_scrubbed_whole() -> None:
+def test_task64_criterion_2_instagram_bare_handle_in_transcript_kept_whole() -> None:
     tagged = {"username": "pebblehaus.nyc", "full_name": "Pebblehaus"}
     body = _ig("latte", [tagged], transcript="pebblehaus.nyc and Pebblehaus.nyc posted it")
     assert not PARTIAL.search(body), body
-    assert "pebblehaus" not in body.lower() and ".nyc" not in body
+    assert body == "latte\n\nTranscript:\npebblehaus.nyc and Pebblehaus.nyc posted it"
 
 
 @pytest.mark.parametrize(
@@ -316,9 +319,9 @@ def test_task64_criterion_2_instagram_bare_handle_in_transcript_scrubbed_whole()
         # A business with a venue category: the whole account is kept (rule (b)).
         ({"username": "pebblehaus.nyc", "full_name": "Pebblehaus", "is_business_account": True,
           "category": "Coffee shop"}, "iced latte at @pebblehaus.nyc"),
-        # Round 2 (decisions 1 and 4, like p2 "malou"): the one-word full name does not
-        # match, so it is a person word and wins; the handle goes, whole.
-        ({"username": "pebblehaus.nyc", "full_name": "Pebblehaus"}, "iced latte at @[user]"),
+        # Task 68 replaces round 2 (decisions 1 and 4): a person-like tag stays too.
+        ({"username": "pebblehaus.nyc", "full_name": "Pebblehaus"},
+         "iced latte at @pebblehaus.nyc"),
     ],
 )  # fmt: skip
 def test_task64_criterion_2_instagram_cafe_handle_kept_whole(tagged: User, expected: str) -> None:
@@ -355,50 +358,46 @@ def test_task64_criterion_1_tiktok_tagged_cafe_handle_survives(handle: str) -> N
         assert f"Transcript:\nshoutout @{handle}" in body
 
 
-def test_task64_criterion_1_tiktok_tagged_person_is_scrubbed() -> None:
+def test_task68_tiktok_tagged_person_stays_visible() -> None:
     desc = "matcha with @Jane Roe and @janeroe"
     tags = [_tag(desc, "@Jane Roe", user_unique_id="janeroe"), _tag(desc, "@janeroe")]
     body = _tt(desc, tags, "shoutout @Jane roe and janeroe", CAFES)
-    assert "Jane" not in body and "Roe" not in body and "janeroe" not in body
+    assert body == f"{desc}\n\nTranscript:\nshoutout @Jane roe and janeroe"
 
 
-def test_task64_criterion_1_tiktok_cafe_kept_and_person_scrubbed_in_one_post() -> None:
+def test_task68_tiktok_cafe_and_person_both_visible_in_one_post() -> None:
     desc = "Coffee on tap at @Caffe Paradiso with @Jane Roe"
     tags = [_tag(desc, "@Caffe Paradiso"), _tag(desc, "@Jane Roe", user_unique_id="janeroe")]
     body = _tt(desc, tags, None, CAFES)
-    assert body.startswith("Coffee on tap at @Caffe Paradiso with @[user]"), body
-    assert "Jane" not in body and "Roe" not in body
+    assert body == desc
 
 
-def test_task64_criterion_1_tiktok_creator_own_handle_kept_nickname_scrubbed() -> None:
+def test_task68_tiktok_creator_own_handle_and_nickname_visible() -> None:
     desc = "follow @wheretoworknyc, Jane Private here at @Caffe Paradiso"
     body = _tt(desc, [_tag(desc, "@Caffe Paradiso")], None, CAFES, nickname="Jane Private")
-    assert "follow @wheretoworknyc" in body
-    assert "Jane" not in body and "Private" not in body
-    assert "at @Caffe Paradiso" in body
+    assert body == desc
 
 
 @pytest.mark.parametrize(
     ("shown", "uid"),
     [("@Grace", "grace"), ("@Devocion", "devocion"), ("@Paradiso", "paradiso")],
 )
-def test_task64_guard_tiktok_one_word_or_partial_cafe_match_is_scrubbed(
-    shown: str, uid: str
-) -> None:
+def test_task68_tiktok_one_word_or_partial_cafe_match_stays_visible(shown: str, uid: str) -> None:
     desc = f"latte with {shown} today"
     body = _tt(desc, [_tag(desc, shown, user_unique_id=uid)], None, CAFES)
-    assert body.startswith("latte with @[user] today"), body
+    assert body == desc
 
 
 @pytest.mark.parametrize(
     ("desc", "shown", "keep", "expected"),
     [
         # Offsets that end before ".nyc" (live misalignment) or cover the whole handle.
+        # Task 68: kept whole as written, cafe or not.
         ("iced latte at @pebblehaus.nyc today", "@pebblehaus", (),
-         "iced latte at @[user] today"),
+         "iced latte at @pebblehaus.nyc today"),
         ("iced latte at @pebblehaus.nyc today", "@pebblehaus.nyc", (),
-         "iced latte at @[user] today"),
-        ("Coffee at @cafe.nyc today", "@cafe", (), "Coffee at @[user] today"),
+         "iced latte at @pebblehaus.nyc today"),
+        ("Coffee at @cafe.nyc today", "@cafe", (), "Coffee at @cafe.nyc today"),
         ("iced latte at @pebblehaus.nyc today", "@pebblehaus", ("Pebble Haus",),
          "iced latte at @pebblehaus.nyc today"),
     ],
@@ -423,8 +422,9 @@ def test_task64_criterion_1_read_rows_cafes_keep_tagged_instagram_cafe(tmp_path:
     rows = read_rows("instagram", raw, creators, frozenset(CAFES)).rows
     assert len(rows) == 1
     assert "Coffee on tap at Caffe Paradiso @caffeparadiso" in rows[0].body
+    # Task 68: without the cafes list the tagged venue stays visible too.
     without = read_rows("instagram", raw, creators, frozenset()).rows
-    assert "Paradiso" not in without[0].body
+    assert "Coffee on tap at Caffe Paradiso @caffeparadiso" in without[0].body
 
 
 def test_task64_criterion_1_prepare_cli_cafes_keep_tagged_instagram_cafe(tmp_path: Path) -> None:

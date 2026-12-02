@@ -7,8 +7,8 @@ Policy (task 32, final privacy round):
   markdown backslash escapes (``\\_``, ``\\-``, ``\\/`` ...) removed.
 - Reddit profile urls (``reddit.com/user/<name>``, ``/u/<name>``, ``user%2F<name>``,
   any subdomain) and ``u/<name>`` mentions are always replaced with ``u/[user]``.
-- ``@handle`` mentions become ``@[user]``, except handles passed as ``keep`` (a TikTok
-  or Instagram creator's own handle).
+- ``@handle`` mentions in Reddit, blog and review text become ``@[user]``, except
+  handles passed as ``keep``.
 - Known names are replaced as whole words. Bare words that are also criteria or
   common words (``STOPWORDS``: coffee, wifi, may, great, ...) are skipped, unless the
   name is clearly a handle (contains a digit, an underscore or an internal capital).
@@ -20,8 +20,8 @@ Policy (task 32, final privacy round):
   spaced (``Espresso Ed`` for ``Espresso_Ed``), CamelCase-split (``Max Power`` for
   ``MaxPower``) and separator-joined (``LatteLarry`` for ``latte-larry``), never a
   form whose every word is a stopword. Email addresses become ``[email]``.
-- ``@/name`` is always a mention. In TikTok and Instagram text only
-  (``SocialScrubber``), ``@ name`` (a space after ``@``) is one too when the word
+- ``@/name`` is always a mention. ``scrub_spaced_mentions`` (no converter calls it
+  since task 68) treats ``@ name`` (a space after ``@``) as one too when the word
   looks like a handle: lowercase letters, digits, ``_`` or ``.`` (and not a stopword,
   a common word, a time or an NYC place, so "seats @ the window" survives), or mixed
   case (``@ BeanBaron``). Capitalised words ("meet @ Devocion") are kept. Reddit,
@@ -38,14 +38,14 @@ Policy (task 32, final privacy round):
   "croissants on tiktok" survive.
 - Known cafe names (``keep_names``, e.g. from a ``cafes`` export) protect the
   "@ name" and account-name rules: a token where a known cafe name starts ("@
-  bluestone lane") or ends ("devocion is a great account") is kept. They exempt a
-  tagged identifier only through ``kept_identifiers`` (task 64): a handle whose
-  normalised form, or a full name of two or more words, equals a cafe name of two or
-  more words keeps just that identifier; a payload business flag with a non-person
-  category keeps the whole account. Kept identifiers go to ``SocialScrubber`` as
-  ``kept_handles`` / ``kept_names``; a person's name always wins over them. Every
-  other tagged account, author and creator name is scrubbed as before.
-- Private-use characters are stripped from social text and names (task 64).
+  bluestone lane") or ends ("devocion is a great account") is kept.
+- TikTok and Instagram text (``SocialScrubber``, task 68, owner decision 2026-12-02:
+  "i do not care about hiding peoples names"): tagged and untagged accounts stay as
+  written, ``@handles``, "@ name", "@/name", bare account names and display names
+  alike, and so does the creator's own display name. Only emails and hidden
+  characters are scrubbed there. The ``@handle``, "@ name" and account-name rules above apply to
+  Reddit, blog and review text.
+- Private-use and format characters are stripped from social text and names (task 64).
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
   lower case (so "I will come back" survives a reviewer called Will), except right
   after a greeting ("thanks sarah"), where a name is almost certainly meant.
@@ -56,7 +56,7 @@ from __future__ import annotations
 import functools
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 
 STOPWORDS = frozenset(
     {
@@ -375,21 +375,6 @@ def strip_private_use(text: str) -> str:
     return "".join(out)
 
 
-def name_is_cafe(name: str, keep_names: Iterable[str]) -> bool:
-    """The whole ``name`` ("Café Grumpy") equals a known cafe name of two or more words,
-    spaced or joined word by word, accent-stripped, any case, with or without
-    apostrophes. A one-word name never matches (not even a joined form: "Malou" is not
-    "Ma Lou")."""
-    forms = _cafe_account_forms(frozenset(keep_names))
-    lowered = normalize(strip_private_use(name), "NFKC").lower()
-    candidates: set[str] = set()
-    for text in (lowered, lowered.replace("'", "")):
-        words = _name_words_lower(text)
-        if len(words) >= 2:
-            candidates |= _spaced_and_joined(words)
-    return bool(forms & with_accent_variants(candidates))
-
-
 def _handle_words(handle: str) -> list[str]:
     """A handle's words: ``@`` (or a hashtag's ``#``, task 67) dropped, camelCase split,
     ``.``/``_``/``-`` as spaces."""
@@ -411,108 +396,6 @@ def handle_is_cafe(handle: str, keep_names: Iterable[str]) -> bool:
     if joined.endswith("nyc") and len(joined) > 3:
         candidates.add(joined[:-3])
     return bool(forms & with_accent_variants(candidates))
-
-
-PERSON_CATEGORIES = frozenset(
-    {
-        "personal blog", "digital creator", "public figure", "blogger",
-        "creators & celebrities", "creator", "video creator", "content creator",
-        "influencer", "artist", "photographer", "writer", "author", "musician",
-        "musician/band", "model", "actor", "athlete", "comedian", "gamer",
-        "journalist", "personal", "person", "entrepreneur", "chef", "coach",
-        "fitness trainer", "fitness model", "dancer", "makeup artist", "hair stylist",
-        "just for fun", "politician", "teacher", "doctor", "real estate agent",
-        "producer", "dj", "designer",
-    }
-)  # fmt: skip
-_CATEGORY_KEYS = ("business_category_name", "category", "category_name")
-
-
-def _category(value: object) -> str:
-    """A category folded for comparison: NFKC, casefolded, ``_``/``-`` as spaces."""
-    if not isinstance(value, str):
-        return ""
-    folded = normalize(value, "NFKC").casefold().replace("_", " ").replace("-", " ")
-    return " ".join(folded.split())
-
-
-def is_person_category(category: str) -> bool:
-    """A folded category that names a person (``PERSON_CATEGORIES``, or any
-    "... blogger" / "... creator")."""
-    return category in PERSON_CATEGORIES or category.endswith((" blogger", " creator"))
-
-
-def is_business_account(user: Mapping[str, object]) -> bool:
-    """The payload flags ``user`` as a business: ``is_business_account`` /
-    ``is_business`` true, a ``business_category_name``, or ``is_verified`` with a
-    category; and it has a non-empty category, none of ``business_category_name``,
-    ``category`` or ``category_name`` being a person category. ``is_verified`` alone,
-    or a flag with no category, is not enough."""
-    categories = [c for c in (_category(user.get(k)) for k in _CATEGORY_KEYS) if c]
-    if not categories or any(is_person_category(c) for c in categories):
-        return False
-    return (
-        user.get("is_business_account") is True
-        or user.get("is_business") is True
-        or bool(_category(user.get("business_category_name")))
-        or user.get("is_verified") is True
-    )
-
-
-def kept_identifiers(
-    handles: Iterable[str],
-    names: Iterable[str],
-    keep_names: Iterable[str],
-    payload: Mapping[str, object] | None = None,
-) -> tuple[list[str], list[str]]:
-    """The handles and names of one tagged account to keep (task 64). A flagged business
-    keeps all of them. Otherwise only an identifier that itself matches is kept: a
-    handle whose normalised form is a ``keep_names`` cafe of two or more words, a full
-    name that is one."""
-    hs = [h for h in (strip_private_use(x).strip() for x in handles) if h]
-    ns = [n for n in (strip_private_use(x).strip() for x in names) if n]
-    if payload is not None and is_business_account(payload):
-        return hs, ns
-    cafes = frozenset(keep_names)
-    if not _cafe_account_forms(cafes):
-        return [], []
-    return [h for h in hs if handle_is_cafe(h, cafes)], [n for n in ns if name_is_cafe(n, cafes)]
-
-
-def person_words(names: Iterable[str]) -> frozenset[str]:
-    """Lowercase, accent-stripped words of people's names (at least two characters, not
-    stopwords, which names are never scrubbed by: "nyc" in "Laptop Cafes NYC")."""
-    out: set[str] = set()
-    for name in names:
-        for w in _name_words(_canonical(_clean_name(strip_private_use(name)))):
-            out |= {v.lower() for v in with_accent_variants([w, w.strip("'")])}
-    return frozenset(w for w in out if len(w) >= MIN_PART_CHARS and w not in STOPWORDS)
-
-
-# Kept identifiers are masked with one BMP private-use character each while scrubbing;
-# input private-use characters are stripped first, so a mask is never ambiguous.
-_MASK_BASE = 0xE000
-_MASK_LIMIT = 0xF8FF - _MASK_BASE + 1
-_MASK_RANGE = re.compile("[\ue000-\uf8ff]")
-# The end of a whole handle or name: not followed by a letter or digit, nor by one
-# separator and a letter or digit ("@cafe" is not a prefix of "@cafe.nyc").
-HANDLE_END = r"(?![^\W_]|[._][^\W_])"
-
-
-def _kept_pattern(accounts: Iterable[str]) -> re.Pattern[str] | None:
-    """Every kept handle or name, with an optional ``@``, as a whole token."""
-    forms: set[str] = set()
-    for account in accounts:
-        cleaned = normalize(account, "NFKC").strip().lstrip("@").strip()
-        if len(cleaned) >= MIN_PART_CHARS:
-            forms |= with_accent_variants([cleaned])
-    if not forms:
-        return None
-    alternation = "|".join(
-        re.sub(r"(?:\\ )+", r"\\s+", re.escape(f))
-        for f in sorted(forms, key=lambda w: (-len(w), w))
-    )
-    return re.compile(rf"(?<![\w.@])@?(?:{alternation}){HANDLE_END}", re.IGNORECASE)
 
 
 def _keep_spans(text: str, keep_names: Iterable[str]) -> list[tuple[int, int]]:
@@ -585,9 +468,10 @@ def scrub_handles(text: str, keep: Iterable[str] = ()) -> str:
 def scrub_spaced_mentions(
     text: str, keep: Iterable[str] = (), keep_names: Iterable[str] = ()
 ) -> str:
-    """Handle-like ``@ handle`` (a space after ``@``) replaced with ``@[user]``; for
-    TikTok and Instagram text only. Stopwords, prose words, times, capitalised words,
-    NYC places and known cafe names starting there (``keep_names``) survive."""
+    """Handle-like ``@ handle`` (a space after ``@``) replaced with ``@[user]``. No
+    converter calls it since task 68 (social text keeps accounts). Stopwords, prose
+    words, times, capitalised words, NYC places and known cafe names starting there
+    (``keep_names``) survive."""
     kept = {k.lower().lstrip("@") for k in keep if k}
     spans = _keep_spans(text, keep_names)
     return _SPACED_HANDLE.sub(lambda m: _spaced_mention(m, kept, spans), text)
@@ -705,35 +589,24 @@ def _protected(words: Iterable[str]) -> set[str]:
     return out
 
 
-_PLACEHOLDER_WORDS = frozenset({"user", "name", "email"})
-
-
 class PersonNameScrubber:
     """Real names (reviewers, display names) replaced with ``[name]``.
 
     Multi-word full names, and one-word names that look like handles, match in any
     case. A one-word ordinary name ("Sunny", "Will") is treated like a name part, so
-    "sunny window" and "will come back" survive. With ``parts``, each name part of at
-    least ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when
-    that carries case), in Title case and UPPER case, and in any case right after a
-    greeting. Without ``parts``, one-word ordinary names match as written and in UPPER
-    case only. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
-    and anonymous placeholders ("A Google User") are not names. With ``any_case``
-    (TikTok tag display names, task 66) each part matches in any case instead, and
-    parts in ``skip_parts`` (short function words such as "of") are never scrubbed.
+    "sunny window" and "will come back" survive. Each name part of at least
+    ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when that
+    carries case), in Title case and UPPER case, and in any case right after a
+    greeting. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
+    and anonymous placeholders ("A Google User") are not names.
     """
 
     def __init__(
         self,
         names: Sequence[str],
-        parts: bool = True,
         protect: Iterable[str] = (),
-        *,
-        any_case: bool = False,
-        skip_parts: Iterable[str] = (),
     ) -> None:
         keep = _protected(protect)
-        skip = frozenset(w.lower() for w in skip_parts)
         # Each name as written and as its words alone ("Sarah Lee 🍵" -> "Sarah Lee").
         named = [(_clean_name(x), _canonical(_clean_name(x))) for x in names]
         named = [
@@ -746,32 +619,16 @@ class PersonNameScrubber:
             (raw, canon) for raw, canon in named if " " in canon or looks_like_handle(canon)
         ]
         full = [f for pair in full_pairs for f in pair if f]
-        single = [
-            canon
-            for raw, canon in named
-            if (raw, canon) not in full_pairs and canon.strip("'").lower() not in keep
-        ]
         self._full = words_pattern(with_accent_variants(full), re.IGNORECASE)
-        self._parts: re.Pattern[str] | None = None
         self._greeted: re.Pattern[str] | None = None
-        if not parts:
-            self._parts = words_pattern(
-                {f for n in with_accent_variants(single) for f in (n, n.upper())}
-            )
-            return
         pieces: set[str] = set()
         for n in cleaned:
             for raw in _name_words(n):
                 for p in {raw, *raw.split("'")}:
                     p = p.strip("'")
-                    if len(p) >= MIN_PART_CHARS and not is_stopword(p) and p.lower() not in skip:
+                    if len(p) >= MIN_PART_CHARS and not is_stopword(p):
                         pieces.add(p)
         pieces = {p for p in with_accent_variants(pieces) if p.lower() not in keep}
-        if any_case:
-            # Never a placeholder's own word ("user" in "@[user]").
-            pieces = {p for p in pieces if p.lower() not in _PLACEHOLDER_WORDS}
-            self._parts = words_pattern(pieces, re.IGNORECASE)
-            return
         forms = {
             f
             for p in pieces
@@ -785,10 +642,6 @@ class PersonNameScrubber:
             self._greeted = re.compile(
                 rf"(?<!\w)({_GREETING},?\s+)(?:{alternation})(?!\w)", re.IGNORECASE
             )
-
-    def full_names(self, text: str) -> str:
-        """Only the multi-word (or handle-like) full names replaced."""
-        return text if self._full is None else self._full.sub(NAME, normalize(text))
 
     def __call__(self, text: str) -> str:
         text = normalize(text)
@@ -804,188 +657,31 @@ class PersonNameScrubber:
 class SocialScrubber:
     """Caption, transcript and alt-text scrubbing for a TikTok or Instagram post.
 
-    Text is NFKC-normalised first (a fullwidth ``＠handle`` is a handle). The creator's
-    own ``@handle`` is kept; every other ``@handle`` becomes
-    ``@[user]``, other known handles (tagged users) written bare become ``[user]``,
-    and known display names become ``[name]``: the creator's ``display_names`` as
-    multi-word names in any case and one-word names as written and in UPPER case;
-    tagged users' ``tagged_names`` also by their parts in Title and UPPER case, like
-    reviewers ("Sarah Lee" scrubs "Sarah's fave"). Decorated names ("Jess 🌸") match
-    by their words. A tag rendered as a multi-word display name ("@Sam Rivera") keeps
-    only its first word after ``@``, so every word of a tagged name that directly
-    follows ``@[user]`` is dropped too, in any case ("@[user] rivera" -> "@[user]").
+    Task 68 (owner decisions, 2026-12-02: "i do not care about hiding peoples names"):
+    accounts and names stay as written. Tagged accounts (Instagram ``usertags`` and
+    coauthors, TikTok ``text_extra``), their ``@handles`` and display names, untagged
+    ``@handles``, "@ name", "@/name", bare account names and the creator's own handle
+    and display name are all left alone. (The creator-name pass was dropped in review:
+    a handle-like nickname such as "stamped.by.ana" cut into handles.)
 
-    Every tagged name, and the ``tag_display_names`` that TikTok ``text_extra``
-    offsets point at, is also dropped whole after ``@`` ("@Salt Bread NYC" ->
-    "@[user]"). ``tag_display_names`` are used only for that (they are not scrubbed by
-    their parts), so "📍 Salt Bread Ko" survives a tag of the venue. Handle-like "@
-    name" mentions are scrubbed here (TikTok and Instagram) and nowhere else. Known
-    cafe names (``keep_names``) only protect the "@ name" and account-name rules;
-    tagged names and handles are always scrubbed.
-
-    ``tag_person_names`` (task 66: the display names of TikTok tags that are not kept)
-    are dropped whole after ``@`` like the others and also scrubbed by their parts in
-    any case (TikTok transcripts are machine text, mostly lower case), skipping
-    stopwords and ``short_words`` (short function words such as "of", which survive in
-    prose, but only when no tagged name starts with one or is made of them alone). The
-    creator's own ``@handle`` is masked first, so no name part cuts into it. Their words
-    are person words for the kept-identifier rules below.
-
-    ``kept_handles`` and ``kept_names`` (task 64) are the identifiers of tagged accounts
-    that ``kept_identifiers`` keeps (a known cafe or a flagged business). A person's
-    name wins over them: a kept handle with a word of a tagged person's name or of the
-    creator's display name (split at separators and camelCase), or a kept name made only
-    of such words, is scrubbed like a person's instead. The rest are masked whole (as
-    ``@handle``, bare handle or name) after people's multi-word names are scrubbed and
-    before every other rule, then restored, with any person's word inside a kept
-    multi-word name ("Grace" in "Grace Street" next to "Grace Kim") replaced by
-    ``[name]``. A handle is matched only whole ("@cafe" is not a prefix of
-    "@cafe.nyc"), so a handle is always kept or replaced whole. Private-use characters
-    are stripped from every text and every name first.
+    What is still done: hidden characters are stripped (``strip_private_use``), text is
+    NFKC-normalised and email addresses become ``[email]``. ``display_names`` is
+    accepted for the old call shape and ignored. ``other_handles`` (none from the
+    converters) are known usernames written bare, replaced with ``[user]``; the
+    creator's ``own_handle`` is never one of them.
     """
 
     def __init__(
         self,
         own_handle: str,
-        display_names: Iterable[str],
-        other_handles: Iterable[str],
-        tagged_names: Iterable[str] = (),
-        *,
-        tag_display_names: Iterable[str] = (),
-        tag_person_names: Iterable[str] = (),
-        short_words: Iterable[str] = (),
-        keep_names: Iterable[str] = (),
-        kept_handles: Iterable[str] = (),
-        kept_names: Iterable[str] = (),
+        display_names: Iterable[str] = (),
+        other_handles: Iterable[str] = (),
     ) -> None:
-        def clean(values: Iterable[str]) -> list[str]:
-            return [c for c in (strip_private_use(v).strip() for v in values) if c]
-
-        own = strip_private_use(own_handle).lower().lstrip("@")
-        displays, tagged, shown = (
-            clean(display_names),
-            clean(tagged_names),
-            clean(tag_display_names),
+        own = strip_private_use(own_handle).strip().lower().lstrip("@")
+        others = [strip_private_use(h).strip().lstrip("@") for h in other_handles]
+        self._handles = UsernameScrubber(
+            [h for h in others if h and h.lower() != own], placeholder="[user]"
         )
-        handles = clean(other_handles)
-        tag_people = clean(tag_person_names)
-        short = _skipped_short_words(tag_people, short_words)
-        people = person_words([*displays, *tagged, *shown]) | (person_words(tag_people) - short)
-        kept: list[str] = []
-        for h in clean(kept_handles):
-            words = {*_handle_words(h), h.lower().lstrip("@")}
-            if h.lower().lstrip("@") == own:
-                continue
-            (handles if words & people else kept).append(h)
-        for n in clean(kept_names):
-            words = {w.lower() for w in _name_words(_canonical(n))}
-            (tagged if words and words <= people else kept).append(n)
-        self._kept = _kept_pattern(kept)
-        # The creator's own "@handle", masked so no name part can cut into it.
-        self._own_at = (
-            re.compile(rf"(?<![\w.@])@{re.escape(own)}{HANDLE_END}", re.IGNORECASE) if own else None
-        )
-        self._people = words_pattern(people, re.IGNORECASE)
-        others = [h.lstrip("@") for h in handles if h.lower().lstrip("@") != own]
-        self._own = own
-        self._keep = frozenset(keep_names)
-        self._handles = UsernameScrubber(others, placeholder="[user]")
-        self._names = PersonNameScrubber(displays, parts=False)
-        self._tagged = PersonNameScrubber(tagged, parts=True)
-        self._tag_people = PersonNameScrubber(tag_people, any_case=True, skip_parts=short)
-        every_tag = [*tagged, *shown, *tag_people]
-        self._after_tag = _after_tag_pattern(every_tag)
-        self._full_tag = _full_tag_pattern(every_tag)
 
     def __call__(self, text: str) -> str:
-        text = scrub_emails(normalize(strip_private_use(text), "NFKC"))
-        if self._full_tag is not None:
-            text = self._full_tag.sub(HANDLE, text)
-        masked: list[str] = []
-
-        def mask(m: re.Match[str]) -> str:
-            if len(masked) >= _MASK_LIMIT:
-                return m.group(0)
-            masked.append(m.group(0))
-            return chr(_MASK_BASE + len(masked) - 1)
-
-        if self._own_at is not None:
-            text = self._own_at.sub(mask, text)
-        if self._kept is not None:
-            text = self._tag_people.full_names(text)
-            text = self._names.full_names(self._tagged.full_names(text))
-            text = self._kept.sub(mask, text)
-        text = self._scrub_unmasked(text)
-        if not masked:
-            return text
-        return _MASK_RANGE.sub(lambda m: self._restore(masked[ord(m.group(0)) - _MASK_BASE]), text)
-
-    def _restore(self, segment: str) -> str:
-        """A masked kept segment, with people's words in a multi-word name as ``[name]``."""
-        if self._people is None or not any(c.isspace() for c in segment):
-            return segment
-        return self._people.sub(NAME, segment)
-
-    def _scrub_unmasked(self, text: str) -> str:
-        text = scrub_handles(text, keep=[self._own])
-        text = scrub_spaced_mentions(text, keep=[self._own], keep_names=self._keep)
-        text = scrub_account_names(text, keep=[self._own], keep_names=self._keep)
-        if self._after_tag is not None:
-            text = self._after_tag.sub(HANDLE, text)
-        return self._tag_people(self._tagged(self._names(self._handles(text))))
-
-
-def _skipped_short_words(names: Iterable[str], short_words: Iterable[str]) -> frozenset[str]:
-    """The ``short_words`` that no name in ``names`` scrubs (task 66 review round 2). In
-    one name a short word is skipped only when it is not the name's first word and
-    another word of the name is scrubbed (a stopword-free part of at least
-    ``MIN_PART_CHARS`` characters that is not itself skipped): "of" in "Tess of
-    Elmhurst" survives, "Per" in "Per Nilsson" and a one-word "Is" are name parts."""
-    short = frozenset(w.lower() for w in short_words)
-    scrubbed: set[str] = set()
-    for name in names:
-        words = [w.strip("'") for w in _name_words(_canonical(_clean_name(name)))]
-        words = [w for w in words if len(w) >= MIN_PART_CHARS and not is_stopword(w)]
-        long_parts = [w for w in words if w.lower() not in short]
-        for i, w in enumerate(words):
-            if w.lower() in short and (i == 0 or not long_parts):
-                scrubbed.add(w.lower())
-    return short - scrubbed
-
-
-def _after_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
-    """``@[user]`` followed by one or more words of ``names`` (any case), or ``None``."""
-    words = {
-        v
-        for n in names
-        for w in _name_words(_canonical(_clean_name(n)))
-        for v in with_accent_variants([w, w.strip("'")])
-        if len(v) >= MIN_PART_CHARS
-    }
-    if not words:
-        return None
-    alternation = "|".join(re.escape(w) for w in sorted(words, key=lambda w: (-len(w), w)))
-    return re.compile(
-        rf"{re.escape(HANDLE)}(?:{_TAG_GAP}(?:{alternation})(?:'s)?(?!\w))+", re.IGNORECASE
-    )
-
-
-_TAG_GAP = r"[ \t]+(?:[&+|·-][ \t]+)?"
-
-
-def _full_tag_pattern(names: Iterable[str]) -> re.Pattern[str] | None:
-    """A whole tagged display name written after ``@`` ("@Bread & Butter NYC"), any
-    case and spacing, or ``None``."""
-    forms: set[str] = set()
-    for n in names:
-        cleaned = normalize(_clean_name(n), "NFKC").strip()
-        forms |= {f for f in (cleaned, _canonical(cleaned)) if len(f) >= MIN_PART_CHARS}
-    forms = with_accent_variants(forms)
-    if not forms:
-        return None
-    alternation = "|".join(
-        re.sub(r"(?:\\ )+", r"\\s+", re.escape(f))
-        for f in sorted(forms, key=lambda w: (-len(w), w))
-    )
-    # Never a prefix of a longer handle ("@cafe" in "@cafe.nyc"): that is scrubbed whole.
-    return re.compile(rf"(?<![\w.@])@[ \t]*(?:{alternation}){HANDLE_END}", re.IGNORECASE)
+        return self._handles(scrub_emails(normalize(strip_private_use(text), "NFKC")))

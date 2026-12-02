@@ -5,7 +5,8 @@ profiles (``r/u_<name>``) rejected and skipped by prepare, (3) review name parts
 any source case, matched in Title and UPPER case (and after a greeting), NFC and
 curly apostrophes folded, (4) stoplisted ordinary words are not scrubbed as bare
 names unless they look like handles, (5) TikTok and Instagram keep the creator's own
-handle and replace every other ``@handle``. Shared logic: ``pipeline.harvest.privacy``.
+handle and (task 68, owner decision) every other ``@handle`` too. Shared logic:
+``pipeline.harvest.privacy``.
 """
 
 from __future__ import annotations
@@ -303,7 +304,7 @@ def test_task32_final_review_lowercase_part_outside_greeting_survives() -> None:
 # --- Social captions ------------------------------------------------------------------
 
 
-def test_task32_final_instagram_keeps_own_handle_and_scrubs_others() -> None:
+def test_task32_final_instagram_keeps_own_handle_and_tagged_accounts() -> None:
     item = {
         "code": "ABC123",
         "user": {"username": "nycbeans", "full_name": "Jane Private"},
@@ -317,15 +318,17 @@ def test_task32_final_instagram_keeps_own_handle_and_scrubs_others() -> None:
         "pk": "9",
     }
     row = from_instagram(item, {"nycbeans": 1}, transcript="Tagged Person and @coauthor_x")
-    text = _text(row)
-    for leak in ("Jane Private", "janeprivate_99", "secret_tagged", "Tagged Person", "coauthor_x"):
-        assert leak not in text
-    assert "@NYCBeans" in row.body
-    assert "@[user]" in row.body
+    # Task 68 (owner decision): tagged accounts, other @handles and the creator's own
+    # display name stay visible in the text; raw_meta still never stores the name.
+    assert "Jane Private" not in json.dumps(row.raw_meta)
+    assert "Photo by Jane Private on May 01, 2026." in row.body
+    assert "with @janeprivate_99 and @NYCBeans at Cafe X, ask secret_tagged" in row.body
+    assert "Transcript:\nTagged Person and @coauthor_x" in row.body
+    assert "[user]" not in row.body
     assert "May 01, 2026" in row.body
 
 
-def test_task32_final_tiktok_keeps_own_handle_and_scrubs_others() -> None:
+def test_task32_final_tiktok_keeps_own_handle_and_tagged_accounts() -> None:
     item = {
         "aweme_id": "1",
         "author": {"unique_id": "WhereToWorkNYC", "nickname": "Real Name Person", "uid": "555"},
@@ -338,10 +341,16 @@ def test_task32_final_tiktok_keeps_own_handle_and_scrubs_others() -> None:
         item, "hey it's Real Name Person here, bestie_secret too", {"wheretoworknyc": 3}
     )
     text = _text(row)
-    for leak in ("Real Name Person", "555", "777", "bestie_secret"):
+    # Task 68 (owner decision): the tagged account and the creator's nickname stay
+    # visible in the text; the nickname and the user ids are still never in raw_meta.
+    for leak in ("555", "777"):
         assert leak not in text
+    assert "Real Name Person" not in json.dumps(row.raw_meta)
+    assert "Transcript:\nhey it's Real Name Person here" in row.body
+    assert "Photo of Real Name Person" in row.body
     assert "@wheretoworknyc" in row.body
-    assert "w/ @[user]" in row.body
+    assert "w/ @bestie_secret" in row.body
+    assert "bestie_secret too" in row.body
 
 
 # --- Shared module ------------------------------------------------------------------

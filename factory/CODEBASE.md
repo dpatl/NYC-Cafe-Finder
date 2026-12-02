@@ -270,94 +270,75 @@ Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
 `osm_refresh` (task 29) for source `osm`.
 
-### TikTok tag offsets (tasks 49, 56 and 58)
+### Social text privacy: accounts stay visible (task 68)
 
-`pipeline/harvest/tiktok.py` `_tag_names` finds the display name each `text_extra`
-mention was rendered as, so the scrubber can drop it whole after `@`. Readings of
-`start`/`end`, in order:
+Owner decision 2026-12-02: "i do not care about hiding peoples names"; the
+qualitative cafe information matters. Since task 68 Instagram and TikTok captions,
+transcripts, photo titles and alt text keep every account as written: tagged accounts
+(Instagram `usertags` / `coauthor_producers`, TikTok `text_extra`) with their
+`@handles` and display names, untagged `@handles`, `@ name`, `@/name` and bare account
+names ("follow latte_loop on tiktok"). Review round 2 (run 386, same day): the
+creator's own handle and display name stay too. The converters no longer read
+`text_extra` offsets, tagged payload names or the creator's name for scrubbing, and
+`raw_meta` still never holds the nickname or full name.
 
-1. UTF-16 code units (what TikTok documents) and code points (the fallback). A
-   reading counts when it starts with `@`. A UTF-16 reading that is the only one
-   starting with `@` is taken as is. Otherwise each reading is rejected when it ends
-   in whitespace (a too-long span such as "@abc Kiko " before "Hudson") or cuts
-   inside a word (its last character and the next one are both word characters). A
-   name ending in an emoji or punctuation ("@Jess Lee 🌸", "@Jess Lee.") still
-   counts. When both count and differ, both names are used.
-2. Only if neither counts: UTF-16 units with each blank line (`"\n\n"`) counted as
-   one unit. This is the convention of the misaligned live posts (docs 36, 39, 77,
-   83). It holds for their hashtags too, and lengths are exact. Same `@` and
-   end check.
-3. Only if that fails: an `@` within `TAG_WINDOW` (2) UTF-16 units of `start`,
-   nearest first. The text after it must match the tag's `unique_id` (ignoring case,
-   spaces and punctuation; tried first, so a too-long `end` cannot take the next
-   word) or the display name at the span's length, starting on a word character and passing
-   the same end check.
-4. Only if that fails (task 58): the UTF-16 reading trimmed, when it starts with `@`
-   and ends in whitespace ("@Bo Li " next to a code-point "@Kiko C"). A UTF-16
-   reading that cuts inside a word ("@Jess Le") is never taken here, so step 3's
-   `unique_id` match still runs for it. Otherwise the tag is skipped.
+`privacy.SocialScrubber(own_handle, display_names=(), other_handles=())` now only:
 
-Live tags carry `user_id`/`sec_uid` and a null `user_unique_id`, so step 3's
-`unique_id` match does not fire on them today. `documents` stores only the scrubbed
-body and `raw_meta` (post id, handle, time, counts), never the raw `desc` or
-`text_extra`, so a different scrub needs a re-fetch. The names found are scrubbed as task 66 describes
-below.
+- strips hidden characters (`strip_private_use`: private-use and Cf format
+  characters, keeping a zero-width joiner between two emoji) and NFKC-normalises;
+- replaces emails with `[email]`;
+- `display_names` is accepted and ignored. Round 1 scrubbed it as `[name]`, which
+  cut into handles when the nickname looked like one ("@stamped.by.ana" ->
+  "@[name]", "@chlo_eats.nyc" -> "@[name].nyc"); the owner then kept it visible;
+- `other_handles` (bare usernames to `[user]`, never the creator's own) is kept for
+  its unit test; the converters pass none.
 
-### Kept business accounts (task 64)
+`from_tiktok` / `from_instagram` still accept `keep_names` (`prepare` requires
+`--cafes` for the social kinds), but it no longer changes social bodies. Unchanged:
+Reddit, blog and review scrubbing (`scrub_handles`, `scrub_spaced_mentions`,
+`scrub_account_names`, `UsernameScrubber`, `PersonNameScrubber`, `scrub_social_urls`).
+Removed as dead code: task 64's `kept_identifiers`, `name_is_cafe`,
+`is_business_account`, `PERSON_CATEGORIES` and the kept-identifier masking; task
+66's by-parts tag scrubbing (`PersonNameScrubber(any_case, skip_parts)`,
+`tiktok.SHORT_WORDS`); and the `text_extra` offset readers of tasks 49, 56 and 58
+(`_tag_names`, UTF-16/code-point/blank-line/nearby readings, `_whole_handle`,
+`HANDLE_END`). `handle_is_cafe` stays: extraction uses it (task 67).
 
-`privacy.kept_identifiers(handles, names, keep_names, payload)` decides, per tagged
-account (Instagram `usertags` / `coauthor_producers`, TikTok `text_extra`), which of
-its identifiers survive. They go to `SocialScrubber` as `kept_handles` / `kept_names`;
-everything else is scrubbed as before.
+`documents` stores only the scrubbed body and `raw_meta`, never the raw `desc` or
+`text_extra`, so a different scrub needs a re-fetch; never pass `trim: true` to the
+scrapecreators list endpoints when tags matter.
 
-- Rule (a) keeps only the identifier that matches. A handle is kept when
-  `handle_is_cafe` holds: `@`, dots and underscores dropped, camelCase split, a
-  trailing `nyc` allowed, and the result equals a `--cafes` name of two or more words.
-  A separator-free handle may equal a joined form (`@caffeparadiso`). A full name is
-  kept when `name_is_cafe` holds: it has two or more words and equals such a cafe,
-  spaced or accent-stripped. A one-word name never matches, not even a joined form
-  ("Malou" is not "Ma Lou"). The account's other identifier is scrubbed as a
-  person's, and on TikTok that includes the parts of its display names.
-- Rule (b) keeps the whole account. The payload must set a business flag
-  (`is_business_account` / `is_business`, a `business_category_name`, or
-  `is_verified` with a category) and carry a non-empty category. Categories are
-  compared NFKC-casefolded with `_`/`-` as spaces. Any of `business_category_name`,
-  `category` or `category_name` being a person category rejects the account: one
-  in `PERSON_CATEGORIES`, or any "... blogger" / "... creator". TikTok tags carry
-  no such flags today.
-- A person's name always wins. The words of tagged people's names, TikTok tag
-  display names and the creator's display name (stopwords excluded) are the
-  person words. A kept handle with a person word among its words (split at
-  separators and camelCase), or a kept name made only of person words, is scrubbed
-  like a person's. A person word inside a kept multi-word name becomes `[name]`
-  when the name is restored. The creator's own handle is unchanged.
-- Masking. Kept identifiers are masked whole, one BMP private-use character each,
-  after people's multi-word names are scrubbed and before every other rule, then
-  restored. Private-use characters (BMP and planes 15 and 16) are stripped from
-  every social text and name first. On TikTok they are stripped after the tag names
-  are read from the raw offsets.
-- Whole handles only. `HANDLE_END` refuses a prefix followed by a letter, a digit,
-  or one separator plus a letter or digit. So `@cafe` is never cut out of
-  `@cafe.nyc`, while `@cafe...amazing` keeps "amazing". A one-word TikTok offset
-  name is widened to the whole handle only at the tag's own `@` (within
-  `TAG_WINDOW`) and only across single `.`/`_` separators.
-- Hidden characters. `strip_private_use` also drops Unicode format characters
-  (category Cf: zero-width space, soft hyphen, word joiner, BOM, bidi controls).
-  It keeps a zero-width joiner between two emoji.
-- Live data (2026-11-29, run 362). Docs 172-188 were re-fetched with 4
-  `instagram/user-reels` calls (4 credits) and re-prepared with all 4,648 cafe
-  names. 8 bodies changed: doc 181 now reads "Caffe Paradiso", and doc 175 has no
-  `@[user].nyc`. They were re-extracted, adding 1 mention (Caffe Paradiso,
-  needs review: two candidates and no hint). See
-  `supabase/loads/2026-11-29_instagram_reprepare_manifest.json`.
-- Re-extraction finding. Most kept venues are named only by `@handle` or
-  `#hashtag`, and the extraction guide forbids an account name or hashtag as
-  `cafe_name`, so those docs still give no mention. Task 67 allows a kept cafe
-  handle as a venue line (below).
+- Live data (2026-12-02, run 383). Candidates were the bodies holding a `[user]` or
+  `[name]` placeholder (read-only SQL): 7 Instagram and 21 TikTok documents. That is
+  an inference (tasks 64 and 66 re-prepared every social document, and the new rule
+  differs from theirs only where theirs wrote a placeholder), checked on the 6
+  refetched Instagram posts without one; the other 91 documents were not
+  re-prepared. Their 8 creators were
+  re-fetched with 13 calls (13 credits; 2 `instagram/user-reels`, 11
+  `tiktok/user-videos` including 5 second pages) and re-prepared with all 4,648 cafe
+  names. All 28 changed and were loaded through the content-hash upsert; the 6
+  refetched Instagram posts without a placeholder re-prepared to their stored hash.
+  0 social bodies now hold a placeholder. Re-extraction under guide v2 added Kiko,
+  Norte New York, JONGRO BBQ MARKET, CHAAT DOG, SEE JOY (restaurants and a food
+  stall, which the current guide treats as cafes; task 69 re-checks them) and La
+  Colombe (`#lacolombe`), and revived Salt Bread Ko (row 100) with
+  `supabase/loads/2026-12-02_keep_tagged_accounts_revive.sql`. Active mentions:
+  Instagram 8 -> 9, TikTok 51 -> 57. See
+  `supabase/loads/2026-12-02_keep_tagged_accounts_manifest.json`.
+- Review round 2 (run 386): 0 of the 125 stored Instagram and TikTok bodies hold
+  `[name]` (or `[user]`), and the 34 refetched payloads re-prepare to their stored
+  hashes with the new code, so no body changed: no refetch (0 credits), load or
+  re-extraction.
+- History. Task 64 (run 362, `2026-11-29_instagram_reprepare_manifest.json`) kept a
+  tagged account only when it was a two-word cafe or a flagged business; task 66
+  (runs 372 and 379, `2026-11-29_tiktok_byparts_manifest.json`) scrubbed every other
+  TikTok tag by its parts, which took venue words ("salt bread", "BBQ", "chicken")
+  out of bodies. Task 68 reverses both.
 
 ### Handle-named venues and the partial-placeholder check (task 67)
 
-- A venue line may name its cafe by a kept `@handle` or `#hashtag`
+- A venue line may name its cafe by an `@handle` or `#hashtag` (all handles stay
+  in social text since task 68)
   (`mentions.handle_name_spans`: `privacy.handle_is_cafe`, which now also drops a
   leading `#`) when it spells the whole of a `cafe_name` of two or more words. The
   handle counts as the name for the venue-line, nearest-name, shared-evidence and
@@ -381,47 +362,6 @@ everything else is scrubbed as before.
   select id, source_type from documents
   where body ~ '\[(?:user|name)\][._][A-Za-z0-9]|@[A-Za-z0-9_.]*[A-Za-z0-9][._]\[(?:user|name)\]|[A-Za-z0-9]_@?\[(?:user|name)\]';
   ```
-
-### Tagged TikTok display names by parts (task 66)
-
-A TikTok `text_extra` tag that `kept_identifiers` does not keep (no rule (a) match
-against `keep_names`, no business flag; live tags carry no flags) is a person's.
-`from_tiktok` passes every name of it to `SocialScrubber(tag_person_names=...)`: the
-whole name is still dropped after `@`, and each word of it is scrubbed as `[name]` in
-any case (TikTok transcripts are machine text, mostly lower case) in the caption,
-transcript and photo title/alt text, even on a 📍 line. This replaces the task 45
-policy of whole-tag-only for TikTok.
-
-- Words skipped: `STOPWORDS`, words under `MIN_PART_CHARS`, the placeholder words
-  `user`/`name`/`email`, and `tiktok.SHORT_WORDS` (short function words such as "of",
-  "at", "my"; name parts such as "An", "Do", "So" are left out of the list on purpose).
-  Review round 2: a short word is skipped only when it is not the name's first word and
-  another word of the name is scrubbed (`privacy._skipped_short_words`), so "Per
-  Nilsson" and a one-word "@Is" scrub "per" and "is", while "Tess of Elmhurst" keeps
-  "a cup of tea". The same rule sets the person words, so "Via Carota" next to "@Via
-  Chen" becomes "[name] Carota". The list is TikTok only: Instagram and review name
-  parts are unchanged.
-- The creator's own `@handle` is masked before any name part is scrubbed, so "@ana"
-  survives a tag "@Ana Lee" in any case (the bare word "ana" is still scrubbed).
-- Generic food words that are not stopwords are scrubbed too (the conservative
-  choice): "Croissant Carla" scrubs "croissant" everywhere.
-- Kept venue tags stay whole. A person word inside a kept multi-word name still
-  becomes `[name]` (task 64 decision 4). The creator is unchanged: own `@handle`
-  kept, nickname scrubbed whole, not by parts.
-- `PersonNameScrubber(any_case=True, skip_parts=...)` is the any-case variant;
-  `SocialScrubber` adds the words of `tag_person_names` (minus `short_words`) to the
-  person words.
-- Live data (2026-11-29, run 372). All 108 TikTok documents were re-fetched with 12
-  `tiktok/user-videos` calls (12 credits; `trim: true` drops `text_extra`, so never
-  trim) and re-prepared with all 4,648 cafe names. 10 bodies changed, all among the
-  21 that carry `@[user]`; only those were loaded. 18 user tags, none kept, 0 leaked
-  words. Most unkept tags were venues, so their words went too: "salt bread",
-  "BBQ", "chicken", "restaurant", "Beli" became `[name]`. Re-extraction under guide
-  v2 found no mention on the 10 documents and superseded 2 (Altbau, a bakery; Salt
-  Bread Ko, whose name is now scrubbed). Round 2 (run 379) re-prepared the same
-  payloads: 0 bodies changed, 0 leaks, 0 credits. See
-  `supabase/loads/2026-11-29_tiktok_byparts_manifest.json` and
-  `2026-11-29_tiktok_byparts_supersede.sql`.
 
 ### Mention matcher hardening (task 44)
 
@@ -604,12 +544,10 @@ What an agent run should know:
 - TikTok photo posts carry no alt or OCR text (`images[]` has only
   `ocr_language`); `image_post_info.title` sometimes holds the cover text.
   `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url.
-- The TikTok scrubber misses `@ name`, `@/name` and multi-word tagged names; check
-  captions before loading.
-- Since task 64 a tagged venue named like a two-word cafe, or flagged as a business,
-  is kept in the body. Since task 66 every other TikTok tag is scrubbed as a person
-  by its parts, so an unknown venue tag takes its words (and generic food words in
-  them) out of the body.
+- Since task 68 TikTok and Instagram text keeps every tagged and untagged account
+  and the creator's own handle and display name as written (owner decisions
+  2026-12-02); only emails and hidden characters are scrubbed there. Tasks 64 and 66 had hidden tagged
+  accounts that were not cafes.
 - `pipeline.extract.prepare` renders up to 200 rows in one statement; for agent
   runs through `execute_sql` pass `--rows-per-statement 8` (task 47).
 

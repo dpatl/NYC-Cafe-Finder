@@ -56,7 +56,7 @@ def _geometry(geometry: dict[str, Any]) -> dict[str, Any]:
 
 def build(raw: dict[str, Any]) -> dict[str, Any]:
     """The committed FeatureCollection for the raw export ``raw``."""
-    features = []
+    features: list[dict[str, Any]] = []
     for f in raw["features"]:
         props = {k: f["properties"][k] for k in KEEP_PROPERTIES}
         if props["boroname"] not in BOROUGHS:

@@ -4,6 +4,9 @@
 Round 1 took any UTF-16 reading as a lone hit once the code-point reading failed the
 boundary rule, so "@Jess Le" (end cut inside "Lee") was taken and "Lee" leaked; main
 finds "Jess Lee" from the ``unique_id``. Invented captions; no network or database.
+
+Task 68 (owner decision, 2026-12-02): tagged accounts stay visible as written, so the
+caption is now expected unchanged.
 """
 
 from __future__ import annotations
@@ -33,7 +36,7 @@ def _has_word(text: str, word: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None
 
 
-def test_utf16_reading_cut_inside_a_word_falls_back_to_the_unique_id() -> None:
+def test_utf16_reading_cut_inside_a_word_leaves_the_caption_as_written() -> None:
     desc = "🥐" * 10 + " @Jess Lee @Kiko Cafe rocks"
     start = _utf16_at(desc, "@Jess")
     end = start + 8
@@ -41,7 +44,5 @@ def test_utf16_reading_cut_inside_a_word_falls_back_to_the_unique_id() -> None:
     assert units == "@Jess Le"
     assert desc[start:end].startswith("@")
     body = str(_row(desc, "jesslee", start, end).body)
-    assert not _has_word(body, "Lee"), f"'Lee' leaked: {body!r}"
-    assert not _has_word(body, "Jess"), f"'Jess' leaked: {body!r}"
     assert _has_word(body, "Cafe"), body
-    assert body == "🥐" * 10 + " @[user] @[user] Cafe rocks"
+    assert body == desc
