@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
+import json
+import re
 from dataclasses import dataclass, field
 
 from supabase import Client
@@ -15,6 +19,35 @@ ZERO_CAFES_PROBLEM = (
     "with no policies, so a publishable (browser) key reads 0 rows without an error; "
     "use the service role key in SUPABASE_SERVICE_KEY."
 )
+
+UNKNOWN_ROLE = "unknown"
+_ROLE_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def key_role(key: str) -> str:
+    """The ``role`` claim of a JWT-shaped key, decoded locally; ``"unknown"`` otherwise.
+
+    The signature is not verified: this only reports which role the key claims.
+    Opaque keys (``sb_secret_...``, ``sb_publishable_...``) and anything malformed
+    give ``"unknown"``. Never returns any part of the key itself.
+    """
+    parts = key.split(".")
+    if len(parts) != 3:
+        return UNKNOWN_ROLE
+    segment = parts[1].rstrip("=")
+    try:
+        raw = base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
+        payload = json.loads(raw.decode("utf-8"))
+    # Bad base64, bad UTF-8, bad JSON, or JSON nested deeply enough to hit the recursion limit.
+    except (binascii.Error, ValueError, RecursionError):
+        return UNKNOWN_ROLE
+    role = payload.get("role") if isinstance(payload, dict) else None
+    # "role in key" is deliberate: a role that also appears verbatim in the key (very short
+    # ones such as "a" almost always do) is reported as unknown, so the output can never
+    # carry a fragment of the key.
+    if not isinstance(role, str) or not _ROLE_PATTERN.fullmatch(role) or role in key:
+        return UNKNOWN_ROLE
+    return role
 
 
 @dataclass
