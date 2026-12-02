@@ -421,8 +421,8 @@ The validator keeps the mention only when the line:
   name Kettle (case, accents and punctuation fold, so "Abraco" in the body names
   Abraço). When the line writes the name all lower case ("café mogador was
   packed"), copy `cafe_name` in that casing ("café mogador"), or the line is
-  rejected. A kept cafe handle also names the venue (see "A kept cafe handle
-  may name the venue" below);
+  rejected. A cafe's own handle also names the venue (see "A cafe handle may
+  name the venue" below);
 - is that venue's line: the name nearest to it is the mention's own, and it is
   not a line another venue's mention also quotes unless it names this venue.
 
@@ -458,37 +458,51 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
   "Cafe", "coffee shop in Soho".
 - Never use a creator handle, account name or hashtag as a name ("@[user]",
   "#nyccafes"), even when the caption reads as if the account were the venue.
-  The one exception is a kept cafe handle, below; even then `cafe_name` is the
-  cafe's real name, never the handle.
+  A handle may still name the venue in the quote (tasks 67 and 70, below), but
+  `cafe_name` is always the cafe's real name, never the handle. (A test requires this bullet's
+  first sentence.)
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
 - Copy the name's casing from the line you quote. When that line writes it all
   lower case ("787 coffee on houston", "café mogador was packed"), write
   `cafe_name` in that same lower case; otherwise its venue line is rejected.
-  A line that names the venue only by a kept cafe handle (below) has no casing to
-  copy: write the cafe's real name ("Partners Coffee" for `@partnerscoffee`).
+  A line that names the venue only by a cafe handle (tasks 67 and 70,
+  `name_from_handle`, below) has no casing to copy: write the cafe's real name
+  ("Partners Coffee" for `@partnerscoffee`, "SIMPL" for `@simpl_coffee`).
 
-### A kept cafe handle may name the venue (task 67)
+### A cafe handle may name the venue (tasks 67 and 70)
 
-Instagram captions often name the venue only by its own account or hashtag, which
-scrubbing keeps because it is the cafe's ("Grabbed a cortado at @partnerscoffee
-before work"). Such a line may be that venue's line when the handle, with `@` or
-`#`, dots and underscores dropped, camelCase split and a trailing `nyc` allowed,
-spells the whole of a cafe name of two or more words:
+Instagram and TikTok captions often name the venue only by its own account or
+hashtag ("Grabbed a cortado at @partnerscoffee before work", "Matcha break at
+@simpl_coffee"). Since task 68 (owner decision 2026-12-02) no handle is scrubbed
+from social text. Such a line may be that venue's line when the handle matches a
+cafe in the `cafes` list (task 70): after dropping `@` or `#`, splitting on `.`,
+`_`, `-` and camelCase, an optional leading `the` and one optional trailing `cafe`,
+`coffee`, `nyc`, `co` or `us`, it equals that cafe's name, spaced or joined:
 
 - Write the cafe's real name as `cafe_name` ("Partners Coffee"), not the handle,
   and quote the line with the handle verbatim as `evidence`.
 - `@partnerscoffee`, `@partners.coffee`, `@PartnersCoffee` and
-  `#conwellcoffeehall` qualify; `@rhythmzeronyc` names "Rhythm Zero".
-- A part of the name (`@partners`), a handle with other words in it
-  (`@ilovepartnerscoffeeyay`), a scrubbed `@[user]`, the joined name without `@`
-  or `#`, and any one-word cafe (`@simpl` for "SIMPL") do not qualify: the
-  prohibition above still applies. Nor does a handle inside a URL
-  (`instagram.com/@partnerscoffee`) or glued to more letters.
-- The handle must also be a cafe of the `cafes` list prepare reads. Hashtags are
-  never scrubbed, so `#janedoe` is not a venue "Jane Doe" unless the list has that
-  cafe.
+  `#conwellcoffeehall` name "Partners Coffee" and "Conwell Coffee Hall";
+  `@rhythmzeronyc` names "Rhythm Zero"; `@hungryllamacafe` and
+  `@thehungryllama` name "Hungry Llama"; `@lacolombecoffee` names "La Colombe
+  Coffee Roasters"; `@tenthousand_us` names "Ten Thousand".
+- A cafe name's own trailing venue words ("Coffee Roasters") may drop, but a
+  name of several words never shrinks to one: `@partners` does not name
+  "Partners Coffee".
+- A one-word cafe name needs an exact match after those allowances: `@simpl`,
+  `@simpl_coffee`, `@simplnyc` and `@simpl.co` name "SIMPL"; `@simpler` and
+  `@simplcoffeeshop` do not. A one-word name that is an ordinary word ("Matcha")
+  is never named by a handle.
+- Rejected: a part of the name (`@partners`), a handle with other words in it
+  (`@ilovepartnerscoffee`), a handle made only of the allowed words (`@coffee`,
+  `@thecoffee`), a scrubbed `@[user]` (older Reddit, blog and review text), the
+  joined name without `@` or `#`, and a handle inside a URL
+  (`instagram.com/@simpl_coffee`) or glued to more letters.
+- The handle must match a cafe of the `cafes` list prepare reads, and the
+  mention's `cafe_name` too. `@janedoe` or `#janedoe` is not a venue "Jane Doe"
+  unless the list has that cafe; another cafe's handle does not name this one.
 - The loader stores the handle as written in `match_reasons.name_from_handle`, on
   a venue-only row and on an attributed row whose first quote names the cafe only
   by the handle; `raw_name` and the match come from `cafe_name`. A line that is
@@ -522,19 +536,19 @@ by a committed file under `supabase/loads/`.
 
 ## Privacy
 
-Bodies are scrubbed before you see them (`u/[user]`, `@[user]`, `[email]`).
-Keep it that way:
+Reddit, blog and review bodies are scrubbed before you see them (`u/[user]`,
+`@[user]`, `[email]`); Instagram and TikTok bodies keep their accounts and lose
+only emails (task 68). Keep it that way:
 
-- No usernames, handles or person names in `cafe_name` or in any `evidence`
-  quote. Choose a quote that avoids them. A quote that crosses a placeholder
-  such as `@[user]` is a poor quote. The one exception is a kept cafe handle
-  (task 67): a venue's own `@handle` (kept by scrubbing) or
-  `#hashtag` (hashtags are not scrubbed) may stay in that venue's quote, and
-  only when it matches a cafe in the cafes list; `cafe_name` is still the real
-  name.
+- No usernames, handles or person names in `cafe_name`: it is the venue's real
+  name. Handles, hashtags and names may appear in `evidence` quotes as the body
+  writes them: names need not be avoided (owner decision 2026-12-02, task 68).
+  Only a cafe's own handle names the venue (tasks 67 and 70,
+  `name_from_handle`). A quote that crosses a placeholder such as `@[user]` is a
+  poor quote.
 - A venue named after a person ("Rosa's Bakery") is still a venue name and is
   fine. A commenter or creator named in the text ("my friend Rosa says...") is
-  not.
+  never a venue.
 - Never copy text from outside the document body into the file.
 
 ## Before you hand in the file
@@ -549,5 +563,6 @@ Keep it that way:
 - `closes` and `open_late` agree.
 - Every venue-only `cafe_name` is written in the casing its line uses (or fully
   capitalised as in the line), so lower-case lines are not rejected; a line that
-  names the venue only by a kept cafe handle gets the cafe's real name instead.
+  names the venue only by a cafe handle (tasks 67 and 70, `name_from_handle`)
+  gets the cafe's real name instead.
 - Run the validator and read every rejection before you load anything.

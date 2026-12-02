@@ -346,10 +346,21 @@ scrapecreators list endpoints when tags matter.
 - A venue line may name its cafe by an `@handle` or `#hashtag` (all handles stay
   in social text since task 68)
   (`mentions.handle_name_spans`: `privacy.handle_is_cafe`, which now also drops a
-  leading `#`) when it spells the whole of a `cafe_name` of two or more words. The
+  leading `#`) when it matches the `cafe_name` (rule below, task 70). The
   handle counts as the name for the venue-line, nearest-name, shared-evidence and
-  weak-line (`name_only`) rules. A name inside a handle no longer counts as a word
-  occurrence (`venue_name_spans`), so `@simpl` never names cafe "simpl".
+  weak-line (`name_only`) rules. A name inside a handle does not count as a word
+  occurrence (`venue_name_spans`): only the handle rule can make `@simpl` name "SIMPL".
+- Task 70 (owner decision 2026-12-02) replaced task 67's two-word condition.
+  `handle_is_cafe(handle, names)`: after dropping `@`/`#`, splitting on `.`, `_`,
+  `-` and camelCase, an optional leading `the` and one optional trailing `cafe`,
+  `coffee`, `nyc`, `co` or `us` (as its own word; `cafe`, `coffee`, `nyc` also glued,
+  so `@campus` never names "Camp"), the handle's joined form equals a joined form
+  of a name: for a name of two or more words a `keep_name_forms` form that keeps
+  two or more words (`@partners` never names "Partners Coffee"), for a one-word
+  name the word itself unless it is a stopword or an allowance (`@simpl`,
+  `@simpl_coffee`, `@simplnyc` name "SIMPL"; `@simpler`, `@simplcoffeeshop` do
+  not). A handle made only of allowances (`@coffee`, `@thecoffee`) names nothing.
+  Forms are cached per name set (`_handle_name_forms`).
 - Review round 2: `validate(file, bodies, cafe_names)` gates a handle on the cafes
   list too (`prepare` passes every `cafes` name; the default None is no gate), since
   hashtags are never scrubbed. `_HANDLE_TOKEN` skips handles inside a URL or glued
