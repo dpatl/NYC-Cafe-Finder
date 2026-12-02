@@ -7,8 +7,9 @@ anything else a post (``/p/<code>/``); ``media_type`` 2 is ``video``, otherwise
 the user's numeric id. Caption, transcript and accessibility caption go through
 ``pipeline.harvest.privacy.SocialScrubber``. Since task 68 (owner decision,
 2026-12-02) accounts stay as written: tagged users, coauthors and untagged ``@handles``
-are not scrubbed. The creator's own ``@handle`` is kept, the creator's full name becomes
-``[name]``, emails become ``[email]`` and hidden characters are stripped.
+are not scrubbed. The creator's own ``@handle`` and full name stay too (review round 2); emails
+become ``[email]`` and hidden characters are stripped. ``raw_meta`` still never
+holds the full name.
 """
 
 from __future__ import annotations
@@ -45,9 +46,8 @@ def from_instagram(
     handle = normalize_handle(_str(_map(item.get("user")).get("username")))
     is_reel = item.get("product_type") == "clips"
     media_kind = "video" if item.get("media_type") == 2 or is_reel else "photo"
-    user = _map(item.get("user"))
     raw_caption = _str(_map(item.get("caption")).get("text"))
-    scrub = SocialScrubber(handle, [_str(user.get("full_name"))])
+    scrub = SocialScrubber(handle)
     caption = scrub(raw_caption)
     alt = scrub(_str(item.get("accessibility_caption")))
     transcript = scrub(transcript) if transcript else transcript

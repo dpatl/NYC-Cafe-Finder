@@ -42,8 +42,8 @@ Policy (task 32, final privacy round):
 - TikTok and Instagram text (``SocialScrubber``, task 68, owner decision 2026-12-02:
   "i do not care about hiding peoples names"): tagged and untagged accounts stay as
   written, ``@handles``, "@ name", "@/name", bare account names and display names
-  alike. Only the creator's own display name, emails and hidden characters are
-  scrubbed there. The ``@handle``, "@ name" and account-name rules above apply to
+  alike, and so does the creator's own display name. Only emails and hidden
+  characters are scrubbed there. The ``@handle``, "@ name" and account-name rules above apply to
   Reddit, blog and review text.
 - Private-use and format characters are stripped from social text and names (task 64).
 - Review name parts are matched in Title case (as written and capitalised), and UPPER case, never in
@@ -398,13 +398,6 @@ def handle_is_cafe(handle: str, keep_names: Iterable[str]) -> bool:
     return bool(forms & with_accent_variants(candidates))
 
 
-# Handles are masked with one BMP private-use character each while scrubbing;
-# input private-use characters are stripped first, so a mask is never ambiguous.
-_MASK_BASE = 0xE000
-_MASK_LIMIT = 0xF8FF - _MASK_BASE + 1
-_MASK_RANGE = re.compile("[\ue000-\uf8ff]")
-
-
 def _keep_spans(text: str, keep_names: Iterable[str]) -> list[tuple[int, int]]:
     """Spans of ``text`` that are known cafe names."""
     matcher = _keep_matcher(frozenset(keep_names))
@@ -601,18 +594,16 @@ class PersonNameScrubber:
 
     Multi-word full names, and one-word names that look like handles, match in any
     case. A one-word ordinary name ("Sunny", "Will") is treated like a name part, so
-    "sunny window" and "will come back" survive. With ``parts``, each name part of at
-    least ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when
-    that carries case), in Title case and UPPER case, and in any case right after a
-    greeting. Without ``parts``, one-word ordinary names match as written and in UPPER
-    case only. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
+    "sunny window" and "will come back" survive. Each name part of at least
+    ``MIN_PART_CHARS`` characters that is not a stopword matches as written (when that
+    carries case), in Title case and UPPER case, and in any case right after a
+    greeting. Words in ``protect`` (the reviewed place's own name) are never scrubbed,
     and anonymous placeholders ("A Google User") are not names.
     """
 
     def __init__(
         self,
         names: Sequence[str],
-        parts: bool = True,
         protect: Iterable[str] = (),
     ) -> None:
         keep = _protected(protect)
@@ -628,19 +619,8 @@ class PersonNameScrubber:
             (raw, canon) for raw, canon in named if " " in canon or looks_like_handle(canon)
         ]
         full = [f for pair in full_pairs for f in pair if f]
-        single = [
-            canon
-            for raw, canon in named
-            if (raw, canon) not in full_pairs and canon.strip("'").lower() not in keep
-        ]
         self._full = words_pattern(with_accent_variants(full), re.IGNORECASE)
-        self._parts: re.Pattern[str] | None = None
         self._greeted: re.Pattern[str] | None = None
-        if not parts:
-            self._parts = words_pattern(
-                {f for n in with_accent_variants(single) for f in (n, n.upper())}
-            )
-            return
         pieces: set[str] = set()
         for n in cleaned:
             for raw in _name_words(n):
@@ -663,10 +643,6 @@ class PersonNameScrubber:
                 rf"(?<!\w)({_GREETING},?\s+)(?:{alternation})(?!\w)", re.IGNORECASE
             )
 
-    def full_names(self, text: str) -> str:
-        """Only the multi-word (or handle-like) full names replaced."""
-        return text if self._full is None else self._full.sub(NAME, normalize(text))
-
     def __call__(self, text: str) -> str:
         text = normalize(text)
         if self._full is not None:
@@ -681,54 +657,31 @@ class PersonNameScrubber:
 class SocialScrubber:
     """Caption, transcript and alt-text scrubbing for a TikTok or Instagram post.
 
-    Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names"):
-    accounts stay as written. Tagged accounts (Instagram ``usertags`` and coauthors,
-    TikTok ``text_extra``), their ``@handles`` and display names, untagged ``@handles``,
-    "@ name", "@/name" and bare account names are all left alone.
+    Task 68 (owner decisions, 2026-12-02: "i do not care about hiding peoples names"):
+    accounts and names stay as written. Tagged accounts (Instagram ``usertags`` and
+    coauthors, TikTok ``text_extra``), their ``@handles`` and display names, untagged
+    ``@handles``, "@ name", "@/name", bare account names and the creator's own handle
+    and display name are all left alone. (The creator-name pass was dropped in review:
+    a handle-like nickname such as "stamped.by.ana" cut into handles.)
 
     What is still done: hidden characters are stripped (``strip_private_use``), text is
-    NFKC-normalised, email addresses become ``[email]``, and the creator's own display
-    names (``display_names``) become ``[name]``: multi-word names in any case, one-word
-    names as written and in UPPER case. The creator's own ``@handle`` is always kept.
-    Every other ``@handle`` is kept whole too: it becomes ``@[name]`` only when the whole
-    handle is the creator's display name, so no placeholder is ever glued to part of a
-    handle (``PARTIAL_PLACEHOLDER``). ``other_handles`` (none from the converters since
-    task 68) are known usernames written bare, replaced with ``[user]``.
+    NFKC-normalised and email addresses become ``[email]``. ``display_names`` is
+    accepted for the old call shape and ignored. ``other_handles`` (none from the
+    converters) are known usernames written bare, replaced with ``[user]``; the
+    creator's ``own_handle`` is never one of them.
     """
 
     def __init__(
         self,
         own_handle: str,
-        display_names: Iterable[str],
+        display_names: Iterable[str] = (),
         other_handles: Iterable[str] = (),
     ) -> None:
-        def clean(values: Iterable[str]) -> list[str]:
-            return [c for c in (strip_private_use(v).strip() for v in values) if c]
-
-        self._own = strip_private_use(own_handle).lower().lstrip("@")
-        others = [h.lstrip("@") for h in clean(other_handles)]
+        own = strip_private_use(own_handle).strip().lower().lstrip("@")
+        others = [strip_private_use(h).strip().lstrip("@") for h in other_handles]
         self._handles = UsernameScrubber(
-            [h for h in others if h.lower() != self._own], placeholder="[user]"
+            [h for h in others if h and h.lower() != own], placeholder="[user]"
         )
-        self._names = PersonNameScrubber(clean(display_names), parts=False)
 
     def __call__(self, text: str) -> str:
-        text = scrub_emails(normalize(strip_private_use(text), "NFKC"))
-        # Multi-word display names first, so "@Mia Private" is one name, not a handle.
-        text = self._names.full_names(text)
-        masked: list[str] = []
-
-        def mask(m: re.Match[str]) -> str:
-            handle = m.group(1)
-            if handle.lower() != self._own and self._names(handle) == NAME:
-                return "@" + NAME
-            if len(masked) >= _MASK_LIMIT:
-                return m.group(0)
-            masked.append(m.group(0))
-            return chr(_MASK_BASE + len(masked) - 1)
-
-        text = _HANDLE.sub(mask, text)
-        text = self._names(self._handles(text))
-        if not masked:
-            return text
-        return _MASK_RANGE.sub(lambda m: masked[ord(m.group(0)) - _MASK_BASE], text)
+        return self._handles(scrub_emails(normalize(strip_private_use(text), "NFKC")))

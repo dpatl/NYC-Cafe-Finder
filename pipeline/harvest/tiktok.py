@@ -9,8 +9,9 @@ user ids or (expiring, signed) CDN urls. Caption, transcript and photo text go
 through ``pipeline.harvest.privacy.SocialScrubber``. Since task 68 (owner decision,
 2026-12-02) accounts stay as written: ``text_extra`` tags ("@Salt Bread Ko", "@Per
 Nilsson") and untagged ``@handles`` are not scrubbed, so ``text_extra`` offsets are no
-longer read. The creator's own ``@handle`` is kept, the creator's nickname becomes
-``[name]``, emails become ``[email]`` and hidden characters are stripped.
+longer read. The creator's own ``@handle`` and nickname stay too (review round 2); emails
+become ``[email]`` and hidden characters are stripped. ``raw_meta`` still never
+holds the nickname.
 """
 
 from __future__ import annotations
@@ -73,9 +74,8 @@ def from_tiktok(
     info = item.get("image_post_info")
     is_photo = isinstance(info, Mapping) or item.get("aweme_type") == PHOTO_AWEME_TYPE
     kind = "photo" if is_photo else "video"
-    author = _map(item.get("author"))
     desc = item.get("desc")
-    scrub = SocialScrubber(handle, [_str(author.get("nickname"))])
+    scrub = SocialScrubber(handle)
     caption = scrub(_str(desc))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []
     transcript = scrub(transcript) if transcript else transcript
