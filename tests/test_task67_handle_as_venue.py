@@ -214,9 +214,6 @@ ACCEPTED = [
         "Matcha break at @simpl this afternoon",
         id="one-word-cafe-lower-case-name-task70",
     ),
-    pytest.param(
-        "SIMPL", "Matcha break at #simpl this afternoon", id="one-word-cafe-hashtag-task70"
-    ),
 ]
 
 
@@ -263,6 +260,11 @@ REJECTED = [
         id="one-word-cafe-lower-case-name",
     ),
     pytest.param("SIMPL", "Matcha break at #simpler this afternoon", id="one-word-cafe-hashtag"),
+    # Task 70 review round 2: a one-word cafe is named only by an @handle, never by a
+    # #hashtag (hashtags are topics: "#toast", "#drip").
+    pytest.param(
+        "SIMPL", "Matcha break at #simpl this afternoon", id="one-word-cafe-hashtag-task70"
+    ),
 ]
 
 
@@ -500,8 +502,17 @@ def test_task67_spec_guide_describes_the_handle_exception() -> None:
 
 
 def test_task67_spec_guide_keeps_the_prohibition_otherwise() -> None:
+    # The guide's "Use the real cafe name" list must keep the prohibition on using a
+    # creator handle, account name or hashtag as ``cafe_name``. Task 70 round 2: the
+    # guide no longer carries a note saying a test needs this; the check lives here,
+    # and accepts the prohibition in either of its two wordings.
     text = _guide()
-    assert "Never use a creator handle, account name or hashtag as a name" in text
+    assert re.search(
+        r"Never use a creator handle, account name or hashtag as a name"
+        r"|`cafe_name` is always the cafe's real name, never the handle",
+        text,
+    )
+    assert not re.search(r"\(A test requires", text)
     assert "#nyccafes" in text
     assert re.search(r"one-word", text, re.IGNORECASE)
 
