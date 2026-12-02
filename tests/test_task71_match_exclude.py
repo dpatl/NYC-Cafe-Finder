@@ -302,6 +302,90 @@ def test_task71_supersede_sql_matches_its_manifest() -> None:
     ids = {int(i) for i in re.findall(r"^\s+\((\d+), \d+, '", sql, re.M)}
     manifest = json.loads(SUPERSEDE_MANIFEST.read_text(encoding="utf-8"))
     superseded = {d["mention_id"] for d in manifest["decisions"] if d["decision"] == "superseded"}
-    assert ids == superseded == {357, 360, 361, 363, 370, 644, 664}
+    assert ids == superseded == {357, 360, 361, 363, 370, 664}
     checked = {d["mention_id"] for d in manifest["decisions"]}
-    assert {668, 644, 646, 650, 662, 665, 664, 567, 649, 652, 672} <= checked
+    assert {668, 646, 650, 662, 665, 664, 567, 649, 652, 672} <= checked
+
+
+# --- round 2: Burp Castle restored; conditional venue types unflagged -----------------
+
+BURP_CASTLE = 644
+UNFLAGGED_IDS = {155, 942, 2039, 1155, 1269, 701, 3895, 2988, 3593, 64}
+
+
+def test_task71_burp_castle_is_not_in_the_supersede_sql() -> None:
+    sql = SUPERSEDE_SQL.read_text(encoding="utf-8")
+    ids = {int(i) for i in re.findall(r"^\s+\((\d+), \d+, '", sql, re.M)}
+    assert BURP_CASTLE not in ids
+    assert "burp castle|" not in sql
+    assert ids == {357, 360, 361, 363, 370, 664}
+
+
+def test_task71_burp_castle_is_not_superseded_in_the_manifest() -> None:
+    manifest = json.loads(SUPERSEDE_MANIFEST.read_text(encoding="utf-8"))
+    for d in manifest["decisions"]:
+        if d["mention_id"] == BURP_CASTLE:
+            assert d["decision"] != "superseded", d
+    superseded = {d["mention_id"] for d in manifest["decisions"] if d["decision"] == "superseded"}
+    assert superseded == {357, 360, 361, 363, 370, 664}
+    assert manifest["counts"]["superseded"] == 6
+
+
+def _bars_rechecked_paragraph() -> str:
+    text = GUIDE.read_text(encoding="utf-8")
+    start = text.index("**Bars re-checked in task 71.**")
+    end = text.find("\n\n", start)
+    return text[start : end if end != -1 else len(text)]
+
+
+def test_task71_guide_no_longer_sets_aside_burp_castle() -> None:
+    para = _bars_rechecked_paragraph()
+    kept, _, superseded = para.partition("Superseded")
+    assert "Burp Castle" not in superseded
+    assert "Burp Castle" in kept  # listed with the bars kept for their own comment
+    assert "Evil Twin" in superseded
+
+
+def test_task71_conditional_venue_types_are_not_flagged_not_a_cafe() -> None:
+    sql_not_a_cafe = {i for i, _n, kind in _flag_rows() if kind == NOT_A_CAFE}
+    assert not UNFLAGGED_IDS & sql_not_a_cafe, sorted(UNFLAGGED_IDS & sql_not_a_cafe)
+    manifest = json.loads(FLAG_MANIFEST.read_text(encoding="utf-8"))
+    listed = {r["cafe_id"] for r in manifest["rows"] if r["match_exclude"] == NOT_A_CAFE}
+    assert not UNFLAGGED_IDS & listed, sorted(UNFLAGGED_IDS & listed)
+
+
+def test_task71_flag_counts_are_65_not_a_cafe_and_68_generic_name() -> None:
+    rows = _flag_rows()
+    assert sum(1 for r in rows if r[2] == NOT_A_CAFE) == 65
+    assert sum(1 for r in rows if r[2] == GENERIC_NAME) == 68
+    manifest = json.loads(FLAG_MANIFEST.read_text(encoding="utf-8"))
+    rows_m = manifest["rows"]
+    assert sum(1 for r in rows_m if r["match_exclude"] == NOT_A_CAFE) == 65
+    assert sum(1 for r in rows_m if r["match_exclude"] == GENERIC_NAME) == 68
+    counts = manifest["counts"]
+    assert counts["not_a_cafe"] == 65
+    assert counts["generic_name"] == 68
+    assert counts["flagged"] == 133
+    sql = FLAG_SQL.read_text(encoding="utf-8")
+    assert "75 rows" not in sql
+    assert re.search(r"not_a_cafe\s+\(65 rows\)", sql)
+
+
+def test_task71_not_a_cafe_is_only_for_venues_that_could_never_pass_a_rule() -> None:
+    manifest = json.loads(FLAG_MANIFEST.read_text(encoding="utf-8"))
+    sources = [GUIDE.read_text(encoding="utf-8"), json.dumps(manifest, ensure_ascii=False)]
+    sentences = [
+        s
+        for src in sources
+        for s in re.split(r"(?<=[.;])\s+|\n\n|\",\s*\"", src)
+        if "not_a_cafe" in s
+    ]
+
+    def states_rule(s: str) -> bool:
+        low = s.lower()
+        return "never" in low and "hotel" in low and "bar" in low and "public" in low
+
+    assert any(states_rule(s) for s in sentences), (
+        "no sentence says not_a_cafe is only for venues that could never pass "
+        "the hotel, bar or public-space rules"
+    )
