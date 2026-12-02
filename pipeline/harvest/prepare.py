@@ -48,9 +48,10 @@ for example::
     select json_agg(name order by id) from cafes;
 
 Those names are never taken for account names or ``@ name`` mentions ("meet @
-devocion", "devocion is a great account"). Tagged names, handles and authors are
-scrubbed whatever they are. Captions use ``@ name`` freely, so social kinds need the
-list; without it in reddit or blog text every word is judged on its shape alone.
+devocion", "devocion is a great account") in reddit and blog text; without it every
+word is judged on its shape alone. Reddit authors are scrubbed whatever they are.
+Since task 68 TikTok and Instagram text keeps every account as written, so the list
+does not change social bodies; it is still required for those kinds.
 
 ``--stored`` (optional, every kind) is the export of the stored rows for the urls
 being loaded (``null`` means none), for example::
