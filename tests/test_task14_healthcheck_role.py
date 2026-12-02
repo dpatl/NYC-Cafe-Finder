@@ -75,6 +75,11 @@ UNDECODABLE_KEYS: dict[str, str] = {
     "no_role_claim": fabricated_jwt({"iss": "supabase", "ref": "fabricatedref0000000"}),
     "role_not_a_string": fabricated_jwt(claims(123)),
     "role_blank": fabricated_jwt(claims("")),
+    # Valid base64 of valid-looking but deeply nested JSON: json.loads raises
+    # RecursionError, which is neither binascii.Error nor ValueError (round 2).
+    "payload_deeply_nested_json": "eyJhbGciOiJIUzI1NiJ9."
+    + _b64url(b"[" * 100_000 + b"]" * 100_000)
+    + ".ZmFrZQ",
 }
 
 
@@ -264,6 +269,28 @@ def test_task14_criterion_2_undecodable_key_cli_exits_0_with_real_counts(
     code, payload, everything = run_cli(key, REAL_COUNTS, capsys, tmp_path)
 
     assert code == 0
+    assert payload["ok"] is True
+    assert any(word in json.dumps(payload).lower() for word in UNKNOWN_WORDS), payload
+    assert_no_key(everything, key)
+
+
+def test_task14_criterion_2_deeply_nested_payload_is_unknown_role_not_a_failure(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """Review round 2: a payload that makes json.loads recurse too deep is undecodable.
+
+    The RecursionError must not escape: the role is unknown, ``ok`` stays true with
+    real counts, and the CLI exits 0.
+    """
+    key = UNDECODABLE_KEYS["payload_deeply_nested_json"]
+
+    result, text = run_step(key, REAL_COUNTS)
+    assert any(word in text.lower() for word in UNKNOWN_WORDS), text[:500]
+    assert result.ok is True, result.summary[:500]
+    assert result.data["counts"] == REAL_COUNTS
+
+    code, payload, everything = run_cli(key, REAL_COUNTS, capsys, tmp_path)
+    assert code == 0, payload["summary"][:500]
     assert payload["ok"] is True
     assert any(word in json.dumps(payload).lower() for word in UNKNOWN_WORDS), payload
     assert_no_key(everything, key)
