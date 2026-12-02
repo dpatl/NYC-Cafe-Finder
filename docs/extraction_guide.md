@@ -304,11 +304,13 @@ Invented examples:
 
 **Bars re-checked in task 71.** Kept, each presented for work in its own comment:
 Lions Head Tavern, Baileys and Full Shilling (doc 216), Gold Star Beer Counter, South
-Street Beer and Sharlenes (doc 213), Kings County Brewers Collective (doc 206).
+Street Beer, Sharlenes and Burp Castle (doc 213), Kings County Brewers Collective (doc
+206). Burp Castle's own comment says "you'll see people coworking quietly", so it passes
+the rule as written and its evidence quotes that line. The top reply under it disputes
+the claim ("bringing a laptop in there would be a definite misread of the vibe"); whether
+a reply can rebut a comment is an open owner question, so no rebuttal rule is applied.
 Superseded: Evil Twin (doc 216, "a shockingly good setup for this": "this" is only the
-thread's question) and Burp Castle (doc 213: the comment's "people coworking quietly"
-is rebutted by the reply right under it, "bringing a laptop in there would be a definite
-misread of the vibe", and the row rested only on "It's a quiet bar").
+thread's question).
 
 ### Public spaces and food halls
 
@@ -560,8 +562,12 @@ optional leading `the` and one optional trailing `cafe`, `coffee`, `nyc`, `co` o
   mention's `cafe_name` too. Rows flagged in `cafes.match_exclude` (task 71) are left
   out of that list: non-cafes such as ARITZIA, MASTERCARD or Sunoco, and rows whose
   whole name is a generic phrase ("Coffee Shop", "Coffee Time", "WORK CAFE", "The
-  Corner"). So `@aritzia`, `#coffeeshop`, `#coffeetime` and `#workcafe` name no venue. `@janedoe` or `#janedoe` is not a venue "Jane Doe"
-  unless the list has that cafe; another cafe's handle does not name this one.
+  Corner"). So `@aritzia`, `#coffeeshop`, `#coffeetime` and `#workcafe` name no
+  venue. `not_a_cafe` is only for venues that could never pass the hotel, bar or
+  public-space rules; a hotel, a bar, a food court or atrium, or a museum's cafe
+  licence stays unflagged and each mention of it is judged by those rules.
+  `@janedoe` or `#janedoe` is not a venue "Jane Doe" unless the list has that cafe;
+  another cafe's handle does not name this one.
 - The loader stores the handle as written in `match_reasons.name_from_handle`, on
   a venue-only row and on an attributed row whose first quote names the cafe only
   by the handle; `raw_name` and the match come from `cafe_name`. A line that is
