@@ -19,9 +19,6 @@ from collections.abc import Callable, Mapping
 
 from supabase import Client
 
-import pipeline.steps.healthcheck  # noqa: F401 - registers the built-in step
-import pipeline.steps.osm_refresh  # noqa: F401 - registers the OSM load step
-import pipeline.steps.overture_refresh  # noqa: F401 - registers the Overture load step
 from pipeline.db import get_client
 from pipeline.healthcheck import PRODUCT_TABLES
 from pipeline.settings import MissingSettingError, Settings, load_settings
@@ -30,8 +27,11 @@ from pipeline.steps import (
     InvalidStepResultError,
     StepContext,
     StepResult,
+    discover_steps,
     field_problem,
 )
+
+discover_steps()  # registers every step module in pipeline/steps (task 19)
 
 USAGE = "usage: python -m pipeline {list | run <step>}"
 REDACTED = "[REDACTED]"
