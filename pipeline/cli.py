@@ -124,7 +124,9 @@ def _write_step_summary(path: str, name: str, result: StepResult, secret: str) -
         f"### Pipeline step `{_md_escape(name)}`: {'passed' if result.ok else 'failed'}",
         "",
     ]
-    lines += [f"> {_md_escape(line)}" for line in result.summary.splitlines() or [""]]
+    lines += [
+        f"> {_md_escape(_redact(line, secret))}" for line in result.summary.splitlines() or [""]
+    ]
     lines.append("")
     raw_counts = result.data.get("counts")
     counts: Mapping[object, object] = raw_counts if isinstance(raw_counts, Mapping) else {}
@@ -133,7 +135,8 @@ def _write_step_summary(path: str, name: str, result: StepResult, secret: str) -
     if tables:
         lines += ["| table | rows |", "| --- | --- |"]
         lines += [
-            f"| {_md_escape(str(table))} | {_count_cell(counts.get(table))} |" for table in tables
+            f"| {_md_escape(_redact(str(table), secret))} | {_count_cell(counts.get(table))} |"
+            for table in tables
         ]
         lines.append("")
     with open(path, "a", encoding="utf-8") as fh:
@@ -182,7 +185,6 @@ def _run(
         line = _encode(name, result, duration)
     except Exception as exc:  # NaN/inf, cycles or a raising __str__: report, don't crash
         message = _redact(_describe(exc), secret)
-        print(f"step {name!r} result is not valid JSON: {message}", file=sys.stderr)
         result = StepResult(
             ok=False, summary=f"Step result could not be encoded as JSON: {message}", data={}
         )
