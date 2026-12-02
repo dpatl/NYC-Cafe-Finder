@@ -20,9 +20,9 @@ Choices these tests pin down (the implementer follows them):
    ("- Copy the name's casing ..."), and that list still sits before "### Branch
    labels in the name". The privacy bullet ("- No usernames, handles or person
    names ..."), the casing bullet and the checklist casing item ("- Every
-   venue-only `cafe_name` is written in the casing ...") each mention the kept
-   cafe handle exception (the words "kept cafe handle", or "name_from_handle", or
-   "task 67").
+   venue-only `cafe_name` is written in the casing ...") each mention the
+   cafe handle rule (the words "name_from_handle", "task 67" or "task 70"; task 70
+   dropped the stale "kept cafe handle" wording).
 4. Boundaries. A handle inside a URL ("instagram.com/@partnerscoffee") or followed
    by more word characters ("@partnerscoffeeé") does not name the venue.
 5. Hashtag clouds. For the weak-line check, other ``#hashtags`` in a line are not
@@ -223,7 +223,8 @@ def _bullet(text: str, pattern: str) -> str:
     return text[start : start + 1 + end.start()] if end else text[start:]
 
 
-EXCEPTION = re.compile(r"kept cafe handle|name_from_handle|task 67", re.IGNORECASE)
+# Task 70: "kept cafe handle" is stale wording (handles are no longer scrubbed).
+EXCEPTION = re.compile(r"name_from_handle|task 67|task 70", re.IGNORECASE)
 CASING_BULLET = r"^- Copy the name's casing"
 PRIVACY_BULLET = r"^- No usernames, handles or person names in `cafe_name`"
 CHECKLIST_CASING = r"^- Every venue-only `cafe_name` is written in the casing"
