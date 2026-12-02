@@ -24,12 +24,18 @@
 --                                    half) but nothing on working.
 --   340 doc 189 "McCarren Parkhouse" restaurant and bar; only a question about its wifi, no
 --                                    drinks, no space.
---   504 doc 203 "Cafe Cluny"         "a brunch spot", small plates and brunch; no drinks
---                                    stated and "the least laptop-friendly on this list".
+--   504 doc 203 "Cafe Cluny"         "a charming mix between a brunch spot and a cozy
+--                                    outdoor cafe": a restaurant hybrid, so the restaurant
+--                                    rule applies. The space half fails (outdoor tables
+--                                    only, "the least laptop-friendly on this list", no
+--                                    wifi or outlets) and no coffee or tea is stated.
 --   582 doc 208 "Citizens of Soho"   "more of a brunch restaurant than a coffee shop"; wifi,
 --                                    outlets, calm to work, but no coffee and no space stated.
 --   661 doc 215 "Queensboro"         restaurant; drip coffee and "a great place to work", but
 --                                    nothing on space: one half only.
+--   70  doc 24  "daily provisions"   all-day restaurant and bakery; bare reply "People are
+--                                    always working at daily provisions around 8pm",
+--                                    nothing on drinks or space.
 with failed (old_id, document_id, old_key) as (
   values
     (717, 36, 'kiko|hudson square'),
@@ -44,7 +50,8 @@ with failed (old_id, document_id, old_key) as (
     (340, 189, 'mccarren parkhouse|greenpoint'),
     (504, 203, 'cafe cluny|'),
     (582, 208, 'citizens of soho|soho'),
-    (661, 215, 'queensboro|')
+    (661, 215, 'queensboro|'),
+    (70, 24, 'daily provisions|')
 )
 update cafe_mentions m
 set superseded_at = now(),

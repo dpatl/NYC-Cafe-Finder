@@ -7,8 +7,8 @@
  "sql": "supabase/loads/2026-12-02_restaurant_rule_supersede.sql",
  "counts": {
   "active_before": 525,
-  "active_after": 512,
-  "superseded": 13,
+  "active_after": 511,
+  "superseded": 14,
   "rerun_updated": 0,
   "restaurants_kept": 2
  },
@@ -129,9 +129,9 @@
    "decision": "superseded",
    "fails": [
     "drinks",
-    "space_work"
+    "space"
    ],
-   "reason": "Brunch spot with small plates; no drinks stated and 'the least laptop-friendly on this list'."
+   "reason": "'A charming mix between a brunch spot and a cozy outdoor cafe': a restaurant hybrid, judged by the restaurant rule. The space half fails (outdoor tables only, 'the least laptop-friendly on this list', no wifi or outlets) and no coffee or tea is stated."
   },
   {
    "mention_id": 582,
@@ -153,6 +153,17 @@
     "space"
    ],
    "reason": "Restaurant; drip coffee and 'a great place to work', but nothing on space. Borderline."
+  },
+  {
+   "mention_id": 70,
+   "document_id": 24,
+   "raw_name": "daily provisions",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space"
+   ],
+   "reason": "All-day restaurant and bakery; bare reply 'People are always working at daily provisions around 8pm', nothing on drinks or space. Added in review round 2."
   }
  ],
  "kept_restaurants": [

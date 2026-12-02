@@ -254,10 +254,12 @@ attributes.
 
 ## Non-cafe venues
 
-Lists and threads name hotels, libraries, bars, bookstores, bakeries and donut
-shops next to cafes. The same rule applies in a guide post and in a thread: such
-a venue gets a mention only when the text presents **that venue** as a place to
-sit with coffee or tea, to work or to study. Otherwise skip it, with no mention
+Lists and threads name hotels, libraries, bars, restaurants, bookstores, bakeries
+and donut shops next to cafes. The same rule applies in a guide post and in a
+thread: such a venue gets a mention only when the text presents **that venue** as
+a place to sit with coffee or tea, to work or to study (for restaurants and other
+food-first venues, the stricter test in "Restaurants and other food-first venues"
+below). Otherwise skip it, with no mention
 at all, not even a venue-only one.
 
 - The presentation must be in the venue's own line, its own sentence or the
@@ -267,9 +269,9 @@ at all, not even a venue-only one.
   venue, just as a hook is evidence for no venue's attributes.
 - Treat a venue as a cafe unless its name or the text shows it is one of these
   kinds ("... Hotel", "... Public Library", "bookstore", "a cocktail bar", "a
-  bakery"), or it is widely known as a cocktail or beer bar. Outside knowledge
-  works in one direction only: it may confirm that a venue is a bar, never that
-  it is a cafe, and never that a hotel, library or bookstore is presented for
+  bakery", "a restaurant", "a steakhouse"), or it is widely known as a cocktail
+  or beer bar or as a restaurant. Outside knowledge works in one direction only:
+  it may confirm that a venue is a bar or a restaurant, never that it is a cafe, and never that a hotel, library or bookstore is presented for
   coffee, work or study; only the text can do that.
   - Skip: a bare "📍 Gilded Coupe" when Gilded Coupe is a widely known cocktail
     bar, even though its name does not say "bar".
@@ -277,7 +279,8 @@ at all, not even a venue-only one.
     bar. Knowledge cannot make it a cafe or present it for work.
 
   Otherwise do not guess from a name: a bare restaurant-sounding name stays a
-  cafe pin. Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
+  cafe pin unless the text or outside knowledge shows it is a restaurant; then
+  judge it by "Restaurants and other food-first venues" below. Coffee shops, tea houses and tea rooms are cafes. A cafe or tea room
   inside a hotel or bookstore that the text presents for coffee or tea is a
   cafe.
 - Once a non-cafe venue passes, treat it like any other venue: its own
@@ -321,7 +324,10 @@ either half. Outside knowledge may confirm that a venue is a restaurant (Kiki's,
 C as in Charlie, Cafe Cluny), never that it qualifies; only the text can do that.
 Without such knowledge or a text that says so, the default stands: a bare name is
 a cafe pin, and a place the text calls a cafe, coffee shop, bakery-cafe or tea
-room is a cafe. Afternoon tea served by a restaurant does not make the restaurant
+room is a cafe. But a venue that the text or outside knowledge shows is a
+restaurant, including a hybrid "restaurant/cafe" or "a mix between a brunch spot
+and a cafe", is judged by this restaurant rule even when its name or the text
+also calls it a cafe (Café Maud, Cafe Cluny). Afternoon tea served by a restaurant does not make the restaurant
 a tea room: it supplies the drinks half only.
 
 Invented examples:
@@ -339,10 +345,15 @@ Task 69 applied this rule to every active mention
 `2026-12-02_restaurant_rule_manifest.json`): restaurant posts with no drinks or
 work at all (Kiko, Norte New York, JONGRO BBQ MARKET, CHAAT DOG, SEE JOY), bare
 restaurant pins under a "work spots" hook (kiki's, c as in charlie in doc 29),
-and restaurants with only one half (Café Maud, a pizza bar with coffee and
-laptops but no space; Queensboro and Citizens of Soho, the same; Cafe Cluny,
-brunch with no drinks and "the least laptop-friendly"; McCarren Parkhouse, only a
-question about its wifi; Afternoon Tea at Majorelle, tea but no work) were
+and restaurants with at most one half (Café Maud, a pizza bar with coffee and
+laptops but no space; Queensboro, drip coffee and "a great place to work" but
+no space; Citizens of Soho, wifi, outlets and calm to work, but no coffee or
+space stated; Cafe Cluny, "a charming mix between a brunch spot and a cozy
+outdoor cafe" whose space half fails (outdoor tables only, "the least
+laptop-friendly on this list", no wifi or outlets) and which states no coffee or
+tea; McCarren Parkhouse, only a question about its wifi; daily provisions in doc
+24, a bare reply, "People are always working at daily provisions around 8pm",
+with nothing on drinks or space; Afternoon Tea at Majorelle, tea but no work) were
 superseded. Blank Slate Coffee & Kitchen ("a coffee shop mixed with a
 restaurant", large communal tables with freelancers working) and K'Far (a coffee
 side with "a ton of comfy chairs and some outlets", "an upgraded WeWork") pass.
