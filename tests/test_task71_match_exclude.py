@@ -304,7 +304,7 @@ def test_task71_supersede_sql_matches_its_manifest() -> None:
     superseded = {d["mention_id"] for d in manifest["decisions"] if d["decision"] == "superseded"}
     assert ids == superseded == {357, 360, 361, 363, 370, 664}
     checked = {d["mention_id"] for d in manifest["decisions"]}
-    assert {668, 646, 650, 662, 665, 664, 567, 649, 652, 672} <= checked
+    assert {668, 644, 646, 650, 662, 665, 664, 567, 649, 652, 672} <= checked
 
 
 # --- round 2: Burp Castle restored; conditional venue types unflagged -----------------
@@ -323,9 +323,9 @@ def test_task71_burp_castle_is_not_in_the_supersede_sql() -> None:
 
 def test_task71_burp_castle_is_not_superseded_in_the_manifest() -> None:
     manifest = json.loads(SUPERSEDE_MANIFEST.read_text(encoding="utf-8"))
-    for d in manifest["decisions"]:
-        if d["mention_id"] == BURP_CASTLE:
-            assert d["decision"] != "superseded", d
+    burp = [d for d in manifest["decisions"] if d["mention_id"] == BURP_CASTLE]
+    assert len(burp) == 1, burp
+    assert burp[0]["decision"] == "kept", burp[0]
     superseded = {d["mention_id"] for d in manifest["decisions"] if d["decision"] == "superseded"}
     assert superseded == {357, 360, 361, 363, 370, 664}
     assert manifest["counts"]["superseded"] == 6
