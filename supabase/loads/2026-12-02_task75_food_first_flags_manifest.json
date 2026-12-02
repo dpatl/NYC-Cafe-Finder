@@ -1,0 +1,46 @@
+{
+  "task_id": 75,
+  "factory_run_id": 414,
+  "date": "2026-12-02",
+  "purpose": "Owner answer 1 (2026-12-02), verbatim 'not a cafe': restaurants, fast food and delis stay cafes.match_exclude = not_a_cafe. Food-first venues (reason kinds restaurant, fast_food, grocery_deli) are excluded at the cafes level whatever their setting, and a mention of one is never linked to that row.",
+  "rule": "docs/extraction_guide.md, 'Restaurants and other food-first venues'",
+  "sql": "supabase/loads/2026-12-02_task75_food_first_flags.sql",
+  "base_manifest": "supabase/loads/2026-12-02_cafes_flag_revision_manifest.json",
+  "decisions": [
+    {
+      "cafe_id": 3423,
+      "name": "Aviator Grill At Intrepid",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "The Intrepid Museum's own restaurant on Pier 86: a food-first venue, so not_a_cafe under the food-first rule. Its museum and pier setting does not matter for a food-first cafes row; task 73's ground for clearing it no longer applies.",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "museum restaurant (food-first venue)"
+    },
+    {
+      "cafe_id": 4327,
+      "name": "Beecher's Handmade Cheese - LaGuardia Airport",
+      "before": "not_a_cafe",
+      "after": "not_a_cafe",
+      "reason": "Cheese shop and restaurant in an airport terminal: a food-first venue, so not_a_cafe under the food-first rule (task 73 gave it reason kind retail_shop and argued from the hotel, bar and public-space rules; the food-first rule is the reason now).",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "cheese shop and restaurant"
+    }
+  ],
+  "counts": {
+    "decided": 2,
+    "changed": 1,
+    "rows_updated": 1,
+    "rerun_updated": 0,
+    "not_a_cafe_before": 70,
+    "not_a_cafe_after": 71
+  },
+  "verification": {
+    "applied": "2026-12-02, live",
+    "flagged": [
+      3423,
+      4327
+    ],
+    "rerun_updated": 0,
+    "active_mentions_linking_or_listing_3423_or_4327": 0
+  }
+}
