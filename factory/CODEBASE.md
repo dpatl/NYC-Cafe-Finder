@@ -722,8 +722,21 @@ agent run should know:
   and `tts_voice_attr` the string `"[]"`: neither had TTS. Fetching a caption link
   from the agent container was not confirmed (the session's permission check refused
   the request); fetching from Actions is untested too.
-- Backfill not done: about 69 stored TikTok videos x 2 credits = ~138 credits (cache
-  hits are free); the 39 photo posts have no caption track.
+- Backfill done in task 76 (run 461, 2026-12-02): `tiktok/video` for all 69 stored
+  videos (69 calls, 69 credits; every call billed 1 credit, batches of up to 10), the
+  captions step run at once on each saved response. Caption text fetched from the agent
+  container for 53; 16 had no caption track, 3 of them (docs 52, 68, 110) because the
+  provider answered from its fallback source (no `video.cla_info`, and a stub
+  `image_post_info` that would turn the video into a `/photo/` url, so those were not
+  re-prepared). 28 items carry `tts_voice_reuse_params` text (on-screen text stickers);
+  9 documents got a Transcript from that alone. 62 bodies changed, each exactly the
+  stored body plus the Transcript section, loaded by the hash-guarded append
+  `supabase/loads/2026-12-02_task76_tiktok_transcripts.sql`; 28 mention rows (25 new)
+  from `2026-12-02_task76_tiktok_mentions.json` / `.sql`. Manifest:
+  `2026-12-02_task76_tiktok_transcripts_manifest.json`. Batch results stay in a
+  Firecrawl workspace: project the needed fields with the `firecrawl` `bash` capability
+  and jq, and strip `cla_info` from scratch copies once captions are fetched. The 39
+  photo posts have no caption track.
 - Tests: `tests/test_task48_tiktok_transcripts.py`, `tests/test_task48_caption_wiring.py`;
   fixtures `tiktok_video_captions.json`, `tiktok_captions_en.vtt` (invented).
 

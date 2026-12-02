@@ -1,0 +1,664 @@
+{
+ "vocab_version": "v2",
+ "extractor_version": "agent-claude-opus-5-5-v1",
+ "documents": [
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7711842107731774734",
+   "mentions": [
+    {
+     "cafe_name": "Culture Espresso",
+     "location_hint": "Midtown",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "chocolate chip cookie"
+       ],
+       "evidence": "This chocolate chip cookie has perfectly crisp edges"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7711473975607561503",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7710000274097704205",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7708862408814497038",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Panis",
+     "location_hint": "Brooklyn",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "and dessert at Cafe Panis"
+    },
+    {
+     "cafe_name": "Culture Espresso",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "chocolate chip cookies"
+       ],
+       "evidence": "grab one of the city's best chocolate chip cookies at Culture Espresso"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7707367324419919117",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7707033947464781070",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7706658506807545101",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7705114402877361422",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@stamped.by.ana/video/7704451464885783822",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lickthatplateclean/video/7710782105583619342",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lickthatplateclean/video/7699698834892475661",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@liveyoungy/video/7711244472528522526",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@liveyoungy/video/7707544333049793822",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@liveyoungy/video/7701517743215987999",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@liveyoungy/video/7699722458315738398",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7568345630121135391",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7544581694079143199",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7545324123602357535",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7702309387662216479",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7701546952822934814",
+   "mentions": [
+    {
+     "cafe_name": "Lady Mendl's",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "tea sandwiches"
+       ],
+       "evidence": "Especially these tea sandwiches, they were chef's kiss"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7697472075304340767",
+   "mentions": [
+    {
+     "cafe_name": "Sift Cakes and Cookies",
+     "location_hint": "FiDi",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "black sesame shortbread",
+        "pandan lattes"
+       ],
+       "evidence": "From black sesame shortbread to delicious pandan lattes"
+      },
+      "food": {
+       "value": "pastries",
+       "evidence": "then grew into pastries and lattes with one-of-a-kind flavors"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7696719290598313246",
+   "mentions": [
+    {
+     "cafe_name": "Blue Spoon Coffee Company",
+     "location_hint": "FiDi",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "cinnamon maple latte"
+       ],
+       "evidence": "with delicious locally sourced coffee like the cinnamon maple latte"
+      },
+      "food": {
+       "value": "full_menu",
+       "evidence": "with more food options than a Chinese restaurant for both breakfast and lunch"
+      },
+      "price": {
+       "value": "$$",
+       "evidence": "so slightly pricey averaging at around $8 to $12"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7695947323125386527",
+   "mentions": [
+    {
+     "cafe_name": "MCM Coffee",
+     "location_hint": "FiDi",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "seating": {
+       "value": "very_limited",
+       "evidence": "which happens to be tinier than a studio apartment"
+      },
+      "what_to_order": {
+       "value": [
+        "dulce de leche latte"
+       ],
+       "evidence": "that showcased culture, art, and a dulce de leche latte"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@miriyumnyc/video/7693029004265196831",
+   "mentions": [
+    {
+     "cafe_name": "Dunkin",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "negative",
+     "attributes": {},
+     "evidence": "we have the extremely unfortunate Dunkin' Spice Latte"
+    },
+    {
+     "cafe_name": "Bluestone Lane",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "mixed",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Pumpkin Spice"
+       ],
+       "evidence": "And at number 4, we have Bluestone Lane's Pumpkin Spice"
+      }
+     }
+    },
+    {
+     "cafe_name": "Gregory's",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "At number 3, we have Gregory's, which is shocking"
+    },
+    {
+     "cafe_name": "Starbucks",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Pumpkin Spice Latte"
+       ],
+       "evidence": "which obviously is the Starbucks Pumpkin Spice Latte"
+      }
+     }
+    },
+    {
+     "cafe_name": "La Colombe",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Pumpkin Spice Latte"
+       ],
+       "evidence": "which happens to be La Colombe's Pumpkin Spice Latte on freaking draft"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7712594018697366798",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7712118796768562445",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7711759405716491533",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7711478198311144717",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7710096689729719566",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7709725731948989709",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7708946646935047437",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7708083712482741518",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lilbabychlo/video/7707690001605201165",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7419396024202054942",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7384194475356179754",
+   "mentions": [
+    {
+     "cafe_name": "Grace Street",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "churro waffle"
+       ],
+       "evidence": "Me after I discovered a churro waffle"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7366615742176824618",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7713085638802672909",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7711587246352223501",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7710803694480002317",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7710489022975528222",
+   "mentions": [
+    {
+     "cafe_name": "Moe's Doughs",
+     "location_hint": "Brooklyn",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "vibe": {
+       "value": [
+        "cozy"
+       ],
+       "evidence": "This spot was pretty cozy."
+      },
+      "what_to_order": {
+       "value": [
+        "Samoa",
+        "Boston Cream Donut"
+       ],
+       "evidence": "I tried the Samoa and Boston Cream Donut."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7708561694238313741",
+   "mentions": [
+    {
+     "cafe_name": "La Farine Pâtisserie et Café",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "food": {
+       "value": "pastries",
+       "evidence": "1. dark chocolate tart 2. cheesecake 3. Mille-feuille 4. chocolate chip cookie"
+      },
+      "what_to_order": {
+       "value": [
+        "dark chocolate tart",
+        "cheesecake",
+        "Mille-feuille",
+        "chocolate chip cookie"
+       ],
+       "evidence": "1. dark chocolate tart 2. cheesecake 3. Mille-feuille 4. chocolate chip cookie"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sweeterfoods/video/7707112958609952030",
+   "mentions": [
+    {
+     "cafe_name": "Salt Bread Ko",
+     "location_hint": "Koreatown",
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "salt breads"
+       ],
+       "evidence": "They have a bunch of speciality salt breads and spreads."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@nicolekotlo/video/7711745271322955022",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@nicolekotlo/video/7709631447161670926",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7583407294742793502",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7713328816797551902",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7712565115287096606",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7711897904226635039",
+   "mentions": [
+    {
+     "cafe_name": "Kiji Tora",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "at number five is Kiji Tora it has a 9.8 on my belly I've been to all their locations"
+    },
+    {
+     "cafe_name": "kinfolk",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "matcha"
+       ],
+       "evidence": "if you appreciate really high quality matcha you need to come here it's a very cute cafe"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7665500623080541453",
+   "mentions": [
+    {
+     "cafe_name": "Bedford Studio Cafe",
+     "location_hint": "West Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "vibe": {
+       "value": [
+        "aesthetic"
+       ],
+       "evidence": "If you want some cute photos, good coffee, and matcha, you have to stop by this place."
+      }
+     }
+    },
+    {
+     "cafe_name": "Urban Backyard",
+     "location_hint": "Soho",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "food": {
+       "value": "pastries",
+       "evidence": "Urban Backyard in Soho does some really fun seasonal drinks and really good pastries too."
+      }
+     }
+    },
+    {
+     "cafe_name": "Kawaii Cafe",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Vietnamese coffee"
+       ],
+       "evidence": "you need to go to Kawaii Cafe and get their Vietnamese coffee."
+      }
+     }
+    },
+    {
+     "cafe_name": "Ayoko",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "matcha soft serve"
+       ],
+       "evidence": "They have matcha soft serve as well as a ton of different matcha drinks."
+      }
+     }
+    },
+    {
+     "cafe_name": "Cafe 2 by 2",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "tiramisu cake"
+       ],
+       "evidence": "They're known for their unique takes on the tiramisu cake"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7649874386442308877",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7597502505446116622",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7713367934948658446",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7713027043725724942",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7710775303403998477",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7710337544075939086",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7708894923830955278",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@rabiassweetlife/video/7712289250519059725",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7689473593058626847",
+   "mentions": [
+    {
+     "cafe_name": "Loveless",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "but shout out to Loveless cause that's where the coffee people go"
+    },
+    {
+     "cafe_name": "Bazu",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "and also Bazu gets these Japanese roasters which are hard to find in New York"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7712929664309726494",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7712272764396129549",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7711208657769303309",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@allegrasbeli/video/7686864075124526367",
+   "mentions": [
+    {
+     "cafe_name": "Rhythm Zero",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "negative",
+     "attributes": {},
+     "evidence": "Rhythm Zero is a little bit too sweet for me."
+    },
+    {
+     "cafe_name": "Choji",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "I like Choji's flavors more."
+    },
+    {
+     "cafe_name": "12 matcha",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "but 12 matcha is just on another level when it comes to quality presentation."
+    }
+   ]
+  }
+ ]
+}
