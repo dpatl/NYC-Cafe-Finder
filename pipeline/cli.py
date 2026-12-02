@@ -1,7 +1,8 @@
 """Command line entry point: ``python -m pipeline list`` and ``python -m pipeline run <step>``.
 
-Exit codes for ``run``: 0 step ok; 1 step returned ``ok=False`` or raised; 2 unknown
-step or bad usage; 3 missing settings. ``run`` prints exactly one JSON line on stdout.
+Exit codes for ``run``: 0 step ok; 1 step returned ``ok=False``, raised, or returned a
+result with a wrong field type; 2 unknown step or bad usage; 3 missing settings. ``run``
+prints exactly one JSON line on stdout.
 The service key never reaches stdout, stderr or the GitHub step summary: every
 string written is redacted first.
 """
@@ -21,7 +22,7 @@ import pipeline.steps.osm_refresh  # noqa: F401 - registers the OSM load step
 import pipeline.steps.overture_refresh  # noqa: F401 - registers the Overture load step
 from pipeline.db import get_client
 from pipeline.settings import MissingSettingError, Settings, load_settings
-from pipeline.steps import STEPS, StepContext, StepResult
+from pipeline.steps import STEPS, StepContext, StepResult, field_problem
 
 USAGE = "usage: python -m pipeline {list | run <step>}"
 REDACTED = "[REDACTED]"
@@ -111,6 +112,11 @@ def _run(
         returned = type(result).__name__
         print(f"step {name!r} returned {returned}, not StepResult", file=sys.stderr)
         result = StepResult(ok=False, summary=f"Step returned {returned}, not StepResult", data={})
+    problem = field_problem(result)  # catches fields set after construction
+    if problem is not None:
+        print(f"step {name!r} returned an invalid result: {problem}", file=sys.stderr)
+        summary = f"Step returned an invalid result: {problem}"
+        result = StepResult(ok=False, summary=summary, data={})
     duration = round(time.monotonic() - started, 3)
 
     try:

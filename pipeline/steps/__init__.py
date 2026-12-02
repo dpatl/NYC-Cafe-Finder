@@ -21,6 +21,31 @@ class StepResult:
     summary: str
     data: dict[str, object] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        problem = field_problem(self)
+        if problem is not None:
+            raise TypeError(problem)
+
+
+def field_problem(result: StepResult) -> str | None:
+    """The first wrong field type in ``result`` as one sentence, or None when all are valid.
+
+    ``ok`` must be a ``bool``, ``summary`` a ``str`` and ``data`` a ``dict`` with ``str``
+    keys. Values inside ``data`` are not checked. Used by ``__post_init__`` and again by
+    the CLI, which catches values set after construction with ``object.__setattr__``.
+    """
+    ok, summary, data = result.ok, result.summary, result.data
+    if type(ok) is not bool:
+        return f"StepResult.ok must be bool, got {type(ok).__name__}"
+    if not isinstance(summary, str):
+        return f"StepResult.summary must be str, got {type(summary).__name__}"
+    if not isinstance(data, dict):
+        return f"StepResult.data must be dict, got {type(data).__name__}"
+    for key in data:
+        if not isinstance(key, str):
+            return f"StepResult.data keys must be str, got a {type(key).__name__} key"
+    return None
+
 
 @dataclass(frozen=True)
 class StepContext:
