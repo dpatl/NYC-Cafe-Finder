@@ -566,7 +566,7 @@ run in `factory/config.json` and log credits used in `factory_runs.metadata`.
 | --- | --- | --- | --- |
 | Blogs (Eater, Infatuation, Time Out, laptop guides) | `firecrawl_search`, `firecrawl_scrape` | Agent session | Scrape refuses reddit.com |
 | Reddit | Alexandria `scrapecreators` `reddit/search-posts`, `reddit/post-comments` | Agent session | 1 credit each, full comment trees; store text and URL only, never usernames |
-| TikTok | `scrapecreators` `tiktok/user-videos`, `tiktok/video` (transcript) | Agent session | ~10 posts per credit; no video download needed |
+| TikTok | `scrapecreators` `tiktok/user-videos`, `tiktok/video` (captions and TTS, task 48) | Agent session | ~10 posts per credit; `tiktok/video` 2 credits; no video download needed |
 | Instagram | `scrapecreators` `instagram/user-reels`, `post` | Agent session | 1 credit |
 | Business search, reviews | Alexandria `firecrawl-maps` `businesses/search`, `businesses/reviews` | Agent session | 10 credits per 20 places / 60 reviews; use reviews selectively |
 | Places (coverage) | Alexandria `overturemaps-org` `places/places_in_bbox` | Agent session | `coffee_shop`, 5 credits per 500 |
@@ -594,7 +594,8 @@ What an agent run should know:
   nested item shape is still unconfirmed against a live thread with replies.
 - TikTok photo posts carry no alt or OCR text (`images[]` has only
   `ocr_language`); `image_post_info.title` sometimes holds the cover text.
-  `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url.
+  `tiktok/video` returns no transcript, only an expiring auto-caption WebVTT url
+  (task 48 fetches it as text; see below).
 - Since task 68 TikTok and Instagram text keeps every tagged and untagged account
   and the creator's own handle and display name as written (owner decisions
   2026-12-02); only emails and hidden characters are scrubbed there. Tasks 64 and 66 had hidden tagged
@@ -666,6 +667,53 @@ agent run should know:
   and quote only claims about that cafe.
 - Review sets disagree (busy vs not crowded); store a value only when a quote states
   it, and prefer the claim most reviews share.
+
+### TikTok transcripts: TTS text and auto-captions (task 48)
+
+- `pipeline/harvest/tiktok.py`: `tts_text(item)` joins every non-blank
+  `content_model.standard_biz.tts_voice_info.tts_voice_reuse_params[].text_str` (a
+  list, or a JSON-encoded string as live responses send it; `""` means none).
+  `from_tiktok` merges it into the one `Transcript:` section after the given
+  transcript (`merge_transcript`: a TTS line already said, compared without case,
+  punctuation or spacing, is dropped), scrubbed by `SocialScrubber`; TTS alone sets
+  `has_transcript = true`. `caption_url(item)` picks the WebVTT track from
+  `video.cla_info.caption_infos[]` (`url`, else `url_list[0]`): English (`en`,
+  `eng-US`, `en-GB`...), else `original_language_info`, else the first with a url.
+  `caption_transcript(item, *, http_get, now)` skips a missing track or an `expire`
+  not after `now` without a request, else calls `webvtt.fetch_caption_text`.
+  `add_caption_transcripts(page, *, http_get, now)` writes caption text into a saved
+  response's `transcripts` mapping (skipping posts that already have one) and
+  returns `aweme_id -> "ok" | reason`.
+- `pipeline/harvest/webvtt.py`: `vtt_to_text` (header, NOTE/STYLE/REGION, cue ids,
+  timings, tags and entities removed; a line repeated from the previous cue is
+  dropped); `fetch_caption_text(url, *, http_get) -> CaptionText(text, reason)`, never
+  raising; refuses urls whose path ends in a video extension; reasons are `http
+  <status>`, `request failed: <ExceptionType>` or a fixed phrase, never the url.
+  `default_http_get` (urllib, 20 s) reads the first 9 bytes and stops unless they
+  start `WEBVTT`, so a media body is never downloaded; captions are capped at 1 MB.
+- Decision (orchestrator, 2026-12-02): fetch captions as text only, immediately after
+  each `tiktok/video` call, because the signed links expire. Never fetch video,
+  cover or download links; never store a caption link. Harvest flow: save the
+  `tiktok/video` response, run `python -m pipeline.harvest.captions <file>...` at
+  once (adds `transcripts`, prints a JSON summary of fetched and not-fetched reasons),
+  then `prepare --kind tiktok` as before.
+- Live probe (run 413, 2026-12-02; 2 `tiktok/video` calls on docs 149 and 69, 2
+  Firecrawl credits charged in total): each video had exactly one caption track,
+  `caption_format` `webvtt`, `is_auto_generated` true, `language_code` **`en`** (short)
+  with `lang` `eng-US`, `original_language_info` the same. `url` equals `url_list[0]`;
+  `url_list` has 3 entries (`v16-cla` and `v19-cla.tiktokcdn-us.com`, then an
+  `api16-normal-useast5.tiktokv.us/aweme/v1/play/?format=webvtt` redirect). The CDN
+  url has no file extension, its path contains `/video/tos/` and its query
+  `mime_type=video_mp4`, so only the path extension marks a video url. `expire` is
+  epoch seconds about 30 days after the call (`caption_length` 1,635 and 1,751).
+  `tts_voice_info` was present on both, with `tts_voice_reuse_params` an empty string
+  and `tts_voice_attr` the string `"[]"`: neither had TTS. Fetching a caption link
+  from the agent container was not confirmed (the session's permission check refused
+  the request); fetching from Actions is untested too.
+- Backfill not done: about 69 stored TikTok videos x 2 credits = ~138 credits (cache
+  hits are free); the 39 photo posts have no caption track.
+- Tests: `tests/test_task48_tiktok_transcripts.py`, `tests/test_task48_caption_wiring.py`;
+  fixtures `tiktok_video_captions.json`, `tiktok_captions_en.vtt` (invented).
 
 ### Re-extraction loads (tasks 53, 59)
 
