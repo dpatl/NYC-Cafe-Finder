@@ -4,11 +4,14 @@ boundary, and the nearby-text match prefers the ``unique_id`` over the span's le
 Reviewer probes (invented captions): a code-point reading that lands on a later ``@``,
 a blank-line reading with a too-long span, and a misaligned tag whose ``end`` would
 swallow the next word.
+
+Task 68 (owner decision, 2026-12-02): tagged and untagged handles in TikTok text stay
+visible as written, so every probe now expects its caption unchanged: whatever the
+readings find, no word is dropped or garbled.
 """
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from tests.harvest_support import module
@@ -29,24 +32,18 @@ def _utf16_at(text: str, sub: str) -> int:
     return len(text[: text.index(sub)].encode("utf-16-le")) // 2
 
 
-def _has_word(text: str, word: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None
-
-
 def test_task56_spec_code_point_reading_on_a_later_at_sign_keeps_the_next_words() -> None:
     desc = "🥐" * 12 + " @Sam Rivera @abc Kiko Hudson in Soho"
     start = _utf16_at(desc, "@Sam")
     row = _row(desc, start, start + len("@Sam Rivera"), "samriv", "we loved Kiko Hudson")
-    assert "@[user] @[user] Kiko Hudson in Soho" in row.body
-    assert "Transcript:\nwe loved Kiko Hudson" in row.body
-    assert not _has_word(row.body, "Rivera")
+    assert row.body == desc + "\n\nTranscript:\nwe loved Kiko Hudson"
 
 
 def test_task56_spec_blank_line_reading_with_a_too_long_span_keeps_the_next_word() -> None:
     desc = "hi\n\n\n\nhey @ab Kiko Hudson good"
     at = _utf16_at(desc, "@ab") - desc[: desc.index("@ab")].count("\n\n")
     row = _row(desc, at, at + len("@ab Kiko H"), None)
-    assert "@[user] Kiko Hudson good" in row.body
+    assert row.body == desc
 
 
 def test_task56_spec_nearby_unique_id_wins_over_a_too_long_end() -> None:
@@ -54,21 +51,21 @@ def test_task56_spec_nearby_unique_id_wins_over_a_too_long_end() -> None:
     at = _utf16_at(desc, "@beli")
     # Start one unit late, span as long as "@beli Kiko": the length match would take "Kiko".
     row = _row(desc, at + 1, at + 1 + len("@beli Kiko"), "beli")
-    assert row.body == "8.1 on my @[user] Kiko Hudson"
+    assert row.body == desc
 
 
 # Round 2: a reading is rejected only when it cuts inside a word, so names ending in an
 # emoji or punctuation still count.
 
 
-def test_task56_spec_code_point_name_ending_in_emoji_is_dropped_whole() -> None:
+def test_task56_spec_code_point_name_ending_in_emoji_is_kept_whole() -> None:
     desc = "📍🥐🍵 Kiko @Jess Lee 🌸 so good"
     start = desc.index("@Jess")
     row = _row(desc, start, start + len("@Jess Lee 🌸"), None)
-    assert row.body == "📍🥐🍵 Kiko @[user] so good"
+    assert row.body == desc
 
 
-def test_task56_spec_both_readings_name_ending_in_emoji_is_dropped_whole() -> None:
+def test_task56_spec_both_readings_name_ending_in_emoji_is_kept_whole() -> None:
     # Code-point offsets; three emoji put the UTF-16 reading on the earlier "@a".
     desc = "📍🥐🍵 @a @Jess Lee 🌸 so good"
     start = desc.index("@Jess")
@@ -76,15 +73,14 @@ def test_task56_spec_both_readings_name_ending_in_emoji_is_dropped_whole() -> No
     utf16 = desc.encode("utf-16-le")[2 * start : 2 * end].decode("utf-16-le")
     assert utf16.startswith("@a") and desc[start:end] == "@Jess Lee 🌸"
     row = _row(desc, start, end, None)
-    assert row.body == "📍🥐🍵 @[user] @[user] so good"
+    assert row.body == desc
 
 
-def test_task56_spec_code_point_name_ending_in_punctuation_is_dropped_whole() -> None:
+def test_task56_spec_code_point_name_ending_in_punctuation_is_kept_whole() -> None:
     desc = "📍🥐🍵 Kiko @Jess Lee. hi"
     start = desc.index("@Jess")
     row = _row(desc, start, start + len("@Jess Lee."), None)
-    assert row.body == "📍🥐🍵 Kiko @[user] hi"
-    assert not _has_word(row.body, "Lee")
+    assert row.body == desc
 
 
 def test_task56_spec_code_point_reading_ending_in_whitespace_keeps_the_next_word() -> None:
@@ -96,5 +92,4 @@ def test_task56_spec_code_point_reading_ending_in_whitespace_keeps_the_next_word
     assert desc.encode("utf-16-le")[2 * start : 2 * end].decode("utf-16-le") == "@Sam Ruizz"
     assert desc[start:end] == "@abc Kiko "
     row = _row(desc, start, end, None)
-    assert "@[user] @[user] Kiko Hudson in Soho" in row.body
-    assert not _has_word(row.body, "Ruizz")
+    assert row.body == desc

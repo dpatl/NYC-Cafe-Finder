@@ -16,6 +16,10 @@ gaps remain, both tested through the public ``pipeline.harvest.tiktok.from_tikto
 Fixture: ``tests/fixtures/firecrawl/tiktok_misaligned_offsets.json`` (invented posts
 shaped like the real misaligned ones: business display names after "on my", a tag on
 its own line, a three-word sponsor name).
+
+Task 68 (owner decision, 2026-12-02): tagged accounts, and untagged handles, stay
+visible as written in TikTok text, so every case below now expects the tag's text
+unchanged; the readings must still never drop or garble the text around a tag.
 """
 
 from __future__ import annotations
@@ -76,7 +80,7 @@ def _probe_item(desc: str, start: int, end: int) -> dict[str, Any]:
 # Criterion 1: both readings start with "@" and differ -> both names are scrubbed.
 
 
-def test_criterion_1_probe_both_readings_on_at_sign_scrub_the_whole_name() -> None:
+def test_criterion_1_probe_both_readings_on_at_sign_keep_the_whole_name() -> None:
     # Reviewer probe: code-point offsets on "@Sam Rivera"; three emoji (two UTF-16 units
     # each) put the UTF-16 reading of the same numbers on the earlier "@a".
     desc = "📍🥐🍵 @a @Sam Rivera here"
@@ -85,29 +89,24 @@ def test_criterion_1_probe_both_readings_on_at_sign_scrub_the_whole_name() -> No
     assert _utf16_slice(desc, start, end).startswith("@")
     assert desc[start:end] == "@Sam Rivera"
     row = from_tiktok(_probe_item(desc, start, end))
-    text = _text(row)
-    assert not _has_word(text, "Rivera"), f"'Rivera' leaked: {text!r}"
-    assert not _has_word(text, "Sam"), f"'Sam' leaked: {text!r}"
-    assert "📍🥐🍵 @[user] @[user] here" in row.body
+    assert row.body == desc
 
 
-def test_criterion_1_both_readings_scrub_the_name_in_the_transcript_too() -> None:
+def test_criterion_1_both_readings_keep_the_name_in_the_transcript_too() -> None:
     desc = "📍🥐🍵 @a @Sam Rivera here"
     start = desc.index("@Sam")
     row = from_tiktok(
         _probe_item(desc, start, start + len("@Sam Rivera")), "shoutout @Sam Rivera for the wifi"
     )
-    assert not _has_word(_text(row), "Rivera")
-    assert "Transcript:\nshoutout @[user] for the wifi" in row.body
+    assert "Transcript:\nshoutout @Sam Rivera for the wifi" in row.body
 
 
-def test_criterion_1_utf16_offsets_with_another_at_sign_still_drop_the_tag() -> None:
+def test_criterion_1_utf16_offsets_with_another_at_sign_keep_the_tag() -> None:
     # Correct UTF-16 offsets keep working when another "@" is nearby.
     desc = "📍🥐🍵 @a @Sam Rivera here"
     start = _utf16_at(desc, "@Sam")
     row = from_tiktok(_probe_item(desc, start, start + len("@Sam Rivera")))
-    assert not _has_word(_text(row), "Rivera")
-    assert "📍🥐🍵 @[user] @[user] here" in row.body
+    assert row.body == desc
 
 
 # Criterion 2: misaligned offsets matched by nearby text drop the whole tag.
@@ -136,29 +135,26 @@ def test_criterion_2_fixture_matched_tags_have_an_at_sign_within_two_units() -> 
         assert near, aweme_id
 
 
-def test_criterion_2_business_name_off_by_plus_one_is_dropped_whole() -> None:
+def test_criterion_2_business_name_off_by_plus_one_is_kept_whole() -> None:
     row = from_tiktok(_item("7700000000000056001"))
-    assert "@[user] App" not in row.body
-    assert not _has_word(_text(row), "Loafly")
-    assert "9.5 on my @[user] | Cafe Lists ✨" in row.body
+    assert row.body == _item("7700000000000056001")["desc"]
+    assert "9.5 on my @Loafly App | Cafe Lists ✨" in row.body
     assert "📍 Kestrel Roasters, Hudson Square" in row.body
 
 
-def test_criterion_2_business_name_off_by_minus_two_is_dropped_whole() -> None:
+def test_criterion_2_business_name_off_by_minus_two_is_kept_whole() -> None:
     row = from_tiktok(_item("7700000000000056002"))
-    assert "@[user] App" not in row.body
-    assert "8.8 on my @[user] | Cafe Lists ✨" in row.body
+    assert "8.8 on my @Loafly App | Cafe Lists ✨" in row.body
     assert "📍 Ombra Cafe" in row.body
 
 
-def test_criterion_2_tag_on_its_own_line_off_by_minus_one_is_dropped_whole() -> None:
-    # Task 66: a tag that is not a known cafe is a person's, scrubbed by its parts.
+def test_criterion_2_tag_on_its_own_line_off_by_minus_one_is_kept_whole() -> None:
+    # Task 68: a tag that is not a known cafe stays visible as written.
     row = from_tiktok(_item("7700000000000056003"))
-    assert "@[user] Pup" not in row.body
-    assert "\n\n@[user] \n\n" in row.body
+    assert row.body == _item("7700000000000056003")["desc"]
+    assert "\n\n@Masala Pup \n\n" in row.body
     for word in ("Masala", "Pup"):
-        assert not _has_word(_text(row), word), f"{word!r} leaked: {row.body!r}"
-    assert "and the smash bun are halal" in row.body
+        assert _has_word(_text(row), word), f"{word!r} lost: {row.body!r}"
 
 
 def test_criterion_2_tag_on_its_own_line_off_by_minus_one_known_cafe_kept_whole() -> None:
@@ -171,24 +167,21 @@ def test_criterion_2_tag_on_its_own_line_off_by_minus_one_known_cafe_kept_whole(
     assert "only the MASALA Pup and the smash bun are halal" in row.body
 
 
-def test_criterion_2_three_word_sponsor_name_is_dropped_whole() -> None:
+def test_criterion_2_three_word_sponsor_name_is_kept_whole() -> None:
     row = from_tiktok(_item("7700000000000056004"))
-    for word in ("Row", "Commons"):
-        assert f"@[user] {word}" not in row.body
-    assert "All from @[user] for your next work session!" in row.body
+    assert "All from @Outlet Row Commons for your next work session!" in row.body
 
 
-def test_criterion_2_nearby_text_matching_the_unique_id_drops_the_tag() -> None:
+def test_criterion_2_nearby_text_matching_the_unique_id_keeps_the_tag() -> None:
     # Start off by one and end three units too long; "Loafly App" equals the tag's
     # unique_id "loaflyapp" ignoring case and spaces.
     row = from_tiktok(_item("7700000000000056005"))
-    assert "@[user] App" not in row.body
-    assert "8.1 on my @[user] | Cafe Lists" in row.body
+    assert row.body == _item("7700000000000056005")["desc"]
 
 
-def test_criterion_2_misaligned_tag_is_dropped_in_the_transcript_too() -> None:
+def test_criterion_2_misaligned_tag_is_kept_in_the_transcript_too() -> None:
     row = from_tiktok(_item("7700000000000056001"), "rated it on @Loafly App today")
-    assert "Transcript:\nrated it on @[user] today" in row.body
+    assert "Transcript:\nrated it on @Loafly App today" in row.body
 
 
 # Criterion 3 (task's "skipped" rule): no matching nearby text -> tag skipped, nothing
@@ -197,7 +190,8 @@ def test_criterion_2_misaligned_tag_is_dropped_in_the_transcript_too() -> None:
 
 def test_criterion_3_nearby_at_sign_whose_text_does_not_match_is_skipped() -> None:
     row = from_tiktok(_item("7700000000000056006"))
-    assert "🍵🍵 matcha with @[user] croissants and outlets everywhere" in row.body
+    # Task 68: the untagged "@bo" stays visible too.
+    assert row.body == "🍵🍵 matcha with @bo croissants and outlets everywhere"
 
 
 def test_criterion_3_misaligned_tag_with_no_at_sign_nearby_drops_nothing() -> None:

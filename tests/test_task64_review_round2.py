@@ -21,6 +21,12 @@ The coordinator's decision (conservative, under the owner's delegation):
 6. Private-use characters are stripped on every social path, so "jane\\ue000roe"
    never gives "@[user]roe".
 
+Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names")
+supersedes points 1 to 5 for tagged accounts: every tagged account now stays visible
+as written, so the probes that pinned scrubbing now expect the text unchanged. The
+creator's display name is still scrubbed (P5), and point 6 still holds: hidden
+characters are stripped and no placeholder is ever fused with leftover letters.
+
 Probe ids (P1 ...) are the reviewer's. All handles, names and venues are invented
 except the doc 181 cafe name.
 """
@@ -90,52 +96,42 @@ def _tt(
     return from_tiktok(item, transcript, {}, keep_names=keep).body
 
 
-def _leaked(body: str, secrets: Sequence[str]) -> list[str]:
-    return [s for s in secrets if s in body]
-
-
 # --- 1. Rule (a) keeps only the identifier that matches ------------------------------------
 
 
-def test_task64_review2_p1_cafe_handle_kept_person_full_name_scrubbed() -> None:
+def test_task68_review2_p1_cafe_handle_and_person_full_name_both_visible() -> None:
     tagged = {"username": "joecoffee", "full_name": "Joe Coffman"}
     body = _ig("with @joecoffee", [tagged], "Joe Coffman says hi", K)
-    assert "with @joecoffee" in body
-    assert not _leaked(body, ["Coffman", "Joe Coffman"]), body
+    assert body == "with @joecoffee\n\nTranscript:\nJoe Coffman says hi"
 
 
-def test_task64_review2_p1b_cafe_handle_does_not_keep_the_person_name() -> None:
+def test_task68_review2_p1b_cafe_handle_and_person_name_both_visible() -> None:
     tagged = {"username": "grace.street.nyc", "full_name": "Jane Roe"}
     body = _ig("with @grace.street.nyc and Jane Roe", [tagged], "Jane Roe says hi",
                ["Grace Street"])  # fmt: skip
-    assert "with @grace.street.nyc and" in body
-    assert not _leaked(body, ["Jane", "Roe"]), body
+    assert body == "with @grace.street.nyc and Jane Roe\n\nTranscript:\nJane Roe says hi"
 
 
-def test_task64_review2_cafe_full_name_kept_personal_handle_scrubbed() -> None:
-    # The converse: the name matches a cafe, the handle is a person's.
+def test_task68_review2_cafe_full_name_and_personal_handle_both_visible() -> None:
     tagged = {"username": "janeroe", "full_name": "Caffe Paradiso"}
     body = _ig("Coffee on tap at Caffe Paradiso @janeroe (janeroe)", [tagged], None, K)
-    assert "Coffee on tap at Caffe Paradiso @[user]" in body
-    assert "janeroe" not in body, body
+    assert body == "Coffee on tap at Caffe Paradiso @janeroe (janeroe)"
 
 
-def test_task64_review2_p8_tiktok_cafe_unique_id_does_not_keep_person_display_name() -> None:
+def test_task68_review2_p8_tiktok_person_display_name_visible() -> None:
     desc = "@Jane Roe at the spot"
     tag = _tag(desc, "@Jane Roe", user_unique_id="caffeparadiso")
     body = _tt(desc, [tag], "Jane Roe hi", ["CAFFE PARADISO"])
-    assert not _leaked(body, ["Jane", "Roe"]), body
+    assert body == f"{desc}\n\nTranscript:\nJane Roe hi"
 
 
 # --- 2. Joined forms never match a one-word full name --------------------------------------
 
 
-def test_task64_review2_p2_one_word_name_equal_to_joined_cafe_is_scrubbed() -> None:
+def test_task68_review2_p2_one_word_name_equal_to_joined_cafe_stays_visible() -> None:
     tagged = {"username": "malou", "full_name": "Malou"}
     body = _ig("latte with Malou @malou", [tagged], "Malou loved it", ["Ma Lou"])
-    # The full name is scrubbed; the handle is the same word as the person's name, so
-    # point 4 scrubs it too.
-    assert not _leaked(body, ["Malou", "malou"]), body
+    assert body == "latte with Malou @malou\n\nTranscript:\nMalou loved it"
 
 
 def test_task64_review2_separator_free_handle_equal_to_joined_cafe_may_be_kept() -> None:
@@ -162,23 +158,23 @@ PERSON_CATEGORIES = [
 
 @pytest.mark.parametrize("field", ["category", "category_name", "business_category_name"])
 @pytest.mark.parametrize("cat", PERSON_CATEGORIES)
-def test_task64_review2_p3_person_category_in_any_field_is_scrubbed(field: str, cat: str) -> None:
+def test_task68_review2_p3_person_category_in_any_field_stays_visible(field: str, cat: str) -> None:
     tagged = {**JANE, "is_business_account": True, field: cat}
     body = _ig("with @janeroe, Jane Roe", [tagged], "Jane Roe hi")
-    assert not _leaked(body, ["Jane", "Roe", "janeroe"]), body
+    assert body == "with @janeroe, Jane Roe\n\nTranscript:\nJane Roe hi"
 
 
-def test_task64_review2_p3b_verified_entrepreneur_is_scrubbed() -> None:
+def test_task68_review2_p3b_verified_entrepreneur_stays_visible() -> None:
     tagged = {**JANE, "is_verified": True, "category": "Entrepreneur"}
     body = _ig("with @janeroe", [tagged], "Jane Roe hi")
-    assert not _leaked(body, ["Jane", "Roe", "janeroe"]), body
+    assert body == "with @janeroe\n\nTranscript:\nJane Roe hi"
 
 
-def test_task64_review2_p3c_any_person_category_field_rejects() -> None:
+def test_task68_review2_p3c_person_category_field_stays_visible() -> None:
     tagged = {**JANE, "is_business_account": True, "business_category_name": "Coffee Shop",
               "category": "Personal blog"}  # fmt: skip
     body = _ig("with @janeroe", [tagged], "Jane Roe")
-    assert not _leaked(body, ["Jane", "Roe", "janeroe"]), body
+    assert body == "with @janeroe\n\nTranscript:\nJane Roe"
 
 
 @pytest.mark.parametrize(
@@ -194,12 +190,12 @@ def test_task64_review2_p3c_any_person_category_field_rejects() -> None:
         {"business_category_name": ""},
     ],
 )
-def test_task64_review2_business_flag_without_category_does_not_count(
+def test_task68_review2_business_flag_without_category_stays_visible(
     flags: dict[str, object],
 ) -> None:
     tagged = {"username": "maisonpebble", "full_name": "Maison Pebble", **flags}
     body = _ig("wifi at Maison Pebble @maisonpebble", [tagged], "Maison Pebble here")
-    assert not _leaked(body, ["Maison", "Pebble", "maisonpebble"]), body
+    assert body == "wifi at Maison Pebble @maisonpebble\n\nTranscript:\nMaison Pebble here"
 
 
 @pytest.mark.parametrize("cat", ["Coffee shop", "coffee_shop", "COFFEE-SHOP", "Cafe", "Bakery"])
@@ -218,22 +214,21 @@ GRACE_BIZ: User = {"username": "grace", "full_name": "Grace", "is_business_accou
 GRACE_KIM: User = {"username": "grace.kim", "full_name": "Grace Kim"}
 
 
-def test_task64_review2_p4_person_name_parts_win_over_kept_business() -> None:
+def test_task68_review2_p4_person_and_business_both_visible() -> None:
     body = _ig("Grace Kim came. Grace loved it", [GRACE_BIZ, GRACE_KIM], "Grace said hi")
-    assert "Grace" not in body and "Kim" not in body, body
+    assert body == "Grace Kim came. Grace loved it\n\nTranscript:\nGrace said hi"
 
 
-def test_task64_review2_p4_person_name_parts_win_over_kept_handle() -> None:
-    # The business handle "@grace" is a word of the tagged person's name, so it goes too.
+def test_task68_review2_p4_person_and_business_handle_both_visible() -> None:
     body = _ig("at @grace with Grace Kim", [GRACE_BIZ, GRACE_KIM], "grace and Grace said hi")
-    assert "grace" not in body.lower() and "Kim" not in body, body
+    assert body == "at @grace with Grace Kim\n\nTranscript:\ngrace and Grace said hi"
 
 
-def test_task64_review2_p4_person_word_inside_kept_cafe_name_is_scrubbed() -> None:
+def test_task68_review2_p4_person_word_inside_cafe_name_stays_visible() -> None:
     biz = {"username": "gracestreet", "full_name": "Grace Street"}
     body = _ig("Grace Street @gracestreet with Grace Kim", [biz, GRACE_KIM], "Grace said hi",
                ["Grace Street"])  # fmt: skip
-    assert "Grace" not in body and "Kim" not in body, body
+    assert body == "Grace Street @gracestreet with Grace Kim\n\nTranscript:\nGrace said hi"
 
 
 def test_task64_review2_p5_creator_display_name_wins_over_kept_business() -> None:
@@ -250,36 +245,35 @@ def test_task64_review2_p5b_creator_display_name_equal_to_cafe_stays_scrubbed() 
     assert "Grace Street here" not in body, body
 
 
-def test_task64_review2_p10_kept_cafe_does_not_unscrub_a_person() -> None:
+def test_task68_review2_p10_cafe_and_person_both_visible() -> None:
     joe = {"username": "joecoffee", "full_name": "Joe Coffee"}
     rivera = {"username": "joer", "full_name": "Joe Rivera"}
     body = _ig("Joe Coffee with Joe Rivera; Joe said", [joe, rivera], "Joe loved it", K)
-    assert not _leaked(body, ["Rivera", "Joe said", "Joe loved"]), body
+    assert body == "Joe Coffee with Joe Rivera; Joe said\n\nTranscript:\nJoe loved it"
 
 
 # --- 5. TikTok widening is anchored ----------------------------------------------------------
 
 
-def test_task64_review2_p7_person_tag_not_widened_to_another_handle() -> None:
+def test_task68_review2_p7_person_tag_and_other_handle_stay_visible() -> None:
     desc = "latte with @Grace then @grace.street.nyc"
     tag = _tag(desc, "@Grace", user_unique_id="gracekim99")
     body = _tt(desc, [tag], "gracekim99 said hi", ["Grace Street"])
-    assert "gracekim99" not in body, body
-    assert body.startswith("latte with @[user] then"), body
+    assert body == f"{desc}\n\nTranscript:\ngracekim99 said hi"
 
 
 @pytest.mark.parametrize("gap", ["...", "..", "._.", "__"])
-def test_task64_review2_p7b_widening_stops_at_a_repeated_separator(gap: str) -> None:
+def test_task68_review2_p7b_handle_with_repeated_separator_stays_as_written(gap: str) -> None:
     desc = f"loved @cafe{gap}amazing spot"
     body = _tt(desc, [_tag(desc, "@cafe")])
-    assert "amazing spot" in body, body
-    assert "cafe" not in body, body
+    assert body == desc, body
+    assert not FUSED.search(body), body
 
 
-def test_task64_review2_widening_crosses_single_separators() -> None:
+def test_task68_review2_handle_with_single_separators_stays_whole() -> None:
     desc = "loved @cafe.nyc_bk today"
     body = _tt(desc, [_tag(desc, "@cafe")])
-    assert body.startswith("loved @[user] today"), body
+    assert body == desc, body
 
 
 # --- 6. Private-use characters are stripped on every path -----------------------------------
@@ -288,21 +282,21 @@ PUA_CHARS = ["", "", "\U000f0000", "\U00100000"]
 
 
 @pytest.mark.parametrize("pua", PUA_CHARS)
-def test_task64_review2_p6c_pua_inside_a_name_never_leaks_part_of_it(pua: str) -> None:
+def test_task64_review2_p6c_pua_inside_a_name_is_stripped_whole(pua: str) -> None:
     text = f"with Ja{pua}ne Roe @jane{pua}roe and jane{pua}roe"
     body = _ig(text, [JANE], transcript=text, alt=text)
     assert not PUA.search(body), ascii(body)
     assert not FUSED.search(body), ascii(body)
-    assert not _leaked(body.lower(), ["jane", "roe"]), ascii(body)
+    # Task 68: the cleaned name and handle stay visible.
+    assert body.count("with Jane Roe @janeroe and janeroe") == 3, ascii(body)
 
 
 @pytest.mark.parametrize("pua", PUA_CHARS)
 def test_task64_review2_p6_pua_with_a_kept_cafe(pua: str) -> None:
     text = f"{pua} at Caffe Paradiso with @jane{pua}roe Ja{pua}ne Roe {pua}"
     body = _ig(text, [PARADISO, JANE], None, K)
-    assert "at Caffe Paradiso with @[user]" in body, ascii(body)
+    assert "at Caffe Paradiso with @janeroe Jane Roe" in body, ascii(body)
     assert not PUA.search(body) and not FUSED.search(body), ascii(body)
-    assert not _leaked(body.lower(), ["jane", "roe"]), ascii(body)
 
 
 @pytest.mark.parametrize("pua", PUA_CHARS)
@@ -312,4 +306,6 @@ def test_task64_review2_p6_tiktok_pua_in_tag_and_transcript(pua: str) -> None:
     tags = [_tag(desc, f"@Ja{pua}ne Roe", user_unique_id="janeroe"), _tag(desc, f"@jane{pua}roe")]
     body = _tt(desc, tags, f"shoutout jane{pua}roe and @Ja{pua}ne Roe")
     assert not PUA.search(body) and not FUSED.search(body), ascii(body)
-    assert not _leaked(body.lower(), ["jane", "roe"]), ascii(body)
+    assert body == (
+        "with @Jane Roe and @janeroe here\n\nTranscript:\nshoutout janeroe and @Jane Roe"
+    ), ascii(body)

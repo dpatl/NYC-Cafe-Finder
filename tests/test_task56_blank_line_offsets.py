@@ -4,6 +4,9 @@ Invented captions shaped like the live ones (docs 36, 39, 77, 83): hashtag and
 mention lengths are right, and every ``"\\n\\n"`` before a tag shifts its offsets back
 by one, so a tag after three blank lines is three units off, outside the 2-unit
 window.
+
+Task 68 (owner decision, 2026-12-02): tagged accounts stay visible as written, so the
+unknown-venue case now expects the caption unchanged.
 """
 
 from __future__ import annotations
@@ -29,18 +32,15 @@ def _blank_line_start(desc: str, sub: str) -> int:
     return len(before.encode("utf-16-le")) // 2 - before.count("\n\n")
 
 
-def test_task56_spec_blank_line_offsets_three_units_off_drop_the_whole_tag() -> None:
+def test_task56_spec_blank_line_offsets_three_units_off_keep_the_whole_tag() -> None:
     desc = (
         "📍KESTREL BUN \n\nWhere? Canal Hall\n\nGreat wifi 🔥\n\n"
         "@Kestrel Bun \n\nNote: the Kestrel Bun"
     )
     start = _blank_line_start(desc, "@Kestrel")
     row = _row(desc, start, start + len("@Kestrel Bun"))
-    assert "\n\n@[user] \n\n" in row.body
-    assert "@[user] Bun" not in row.body
-    # Task 66: a tag that is not a known cafe is a person's, scrubbed by its parts.
-    assert "kestrel" not in row.body.lower() and "bun" not in row.body.lower()
-    assert "Where? Canal Hall" in row.body and "Note: the " in row.body
+    # Task 68: a tag that is not a known cafe stays visible as written.
+    assert row.body == desc
 
 
 def test_task56_spec_blank_line_offsets_known_cafe_tag_kept_whole() -> None:

@@ -8,13 +8,17 @@
 2. "Ralph's page on instagram" gives ``@[user]'s page``, never ``'@[user]``.
 3. Known cafe names (``keep_names``, ``prepare --cafes``) are never taken for usernames.
 
+Task 68 (owner decision, 2026-12-02) supersedes the tagged-account halves of 1 and 3:
+on Instagram and TikTok every tagged account, and every other ``@handle``, stays
+visible as written, person or venue, known cafe or not. Reddit, blog and the shared
+helper functions are unchanged.
+
 All handles, names and venues are invented.
 """
 
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -72,29 +76,28 @@ def test_task45_review_tiktok_tagged_venue_words_survive(desc: str, tag: str, pi
 
 
 @pytest.mark.parametrize(("desc", "tag", "pin"), VENUE_TAGS)
-def test_task66_tiktok_unknown_venue_tag_scrubbed_by_parts(desc: str, tag: str, pin: str) -> None:
+def test_task68_tiktok_unknown_venue_tag_stays_visible(desc: str, tag: str, pin: str) -> None:
+    # Task 68 replaces task 66 here: a tag that is not a known cafe stays as written.
     row = from_tiktok(_tiktok(desc, tag, "venueacct"), "we went to " + pin.lstrip("📍 "), {})
-    assert tag not in row.body and "@[user]" in row.body
-    for word in tag.lstrip("@").split():
-        if not privacy.is_stopword(word):
-            assert not re.search(rf"(?<!\w){re.escape(word)}(?!\w)", row.body, re.I), row.body
-    assert "Transcript:\nwe went to " in row.body
+    assert row.body.startswith(desc), row.body
+    assert "[user]" not in row.body and "[name]" not in row.body
+    assert "Transcript:\nwe went to " + pin.lstrip("📍 ") in row.body
 
 
-def test_task45_review_tiktok_tagged_person_whole_tag_dropped() -> None:
+def test_task68_review_tiktok_tagged_person_stays_visible() -> None:
     desc = "laptop coffee wifi with @Sam Rivera here"
     row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "shoutout @Sam rivera", {})
-    assert "Rivera" not in row.body and "rivera" not in row.body and "Sam" not in row.body
+    assert "with @Sam Rivera here" in row.body
+    assert "Transcript:\nshoutout @Sam rivera" in row.body
 
 
-def test_task45_review_tiktok_offset_names_dropped_whole_and_by_parts() -> None:
-    # Round 4 dropped the whole tag and the name words right after it. Task 66: the
-    # display name of a tag that is not kept is also scrubbed by its parts.
+def test_task68_review_tiktok_offset_names_stay_visible_whole_and_by_parts() -> None:
+    # Task 68 replaces rounds 4 and 66: the tag and its name parts stay as written.
     desc = "laptop wifi with @Sam Rivera. Sam loved it"
     row = from_tiktok(_tiktok(desc, "@Sam Rivera", "samriv_nyc"), "@Sam rivera says hi", {})
-    assert "with @[user]. [name] loved it" in row.body
-    assert "Transcript:\n@[user] says hi" in row.body
-    assert "Sam" not in row.body and "Rivera" not in row.body
+    assert "with @Sam Rivera. Sam loved it" in row.body
+    assert "Transcript:\n@Sam rivera says hi" in row.body
+    assert "[user]" not in row.body and "[name]" not in row.body
 
 
 def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> None:
@@ -104,11 +107,10 @@ def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> Non
     row = from_tiktok(item, "Masala Mutt rocks", {}, keep_names=["Masala Mutt"])
     assert "📍 Masala Mutt" in row.body and "Masala Mutt rocks" in row.body
     assert "thanks @Masala Mutt" in row.body and "[name]" not in row.body
-    # Without it the tag is a person's: dropped whole after "@" and by its parts.
+    # Task 68: without it the tag stays visible too.
     unknown = from_tiktok(item, "Masala Mutt rocks", {})
-    assert "thanks @[user]" in unknown.body and "@Masala" not in unknown.body
-    assert "Masala" not in unknown.body and "Mutt" not in unknown.body
-    assert "rocks" in unknown.body
+    assert "📍 Masala Mutt\nwifi, thanks @Masala Mutt" in unknown.body
+    assert "Transcript:\nMasala Mutt rocks" in unknown.body
     desc = "wifi, thanks @Maison Pebble"
     item = _tiktok(desc, "@Maison Pebble", "maisonpebble")
     # Task 64 supersedes this half: a tag whose display name is a known cafe of two or
@@ -117,14 +119,13 @@ def test_task45_review_tiktok_pinned_or_known_name_stays_whole_tag_only() -> Non
     kept = from_tiktok(item, "Maison Pebble rocks", {}, keep_names=["Maison Pebble"])
     assert "Maison Pebble rocks" in kept.body and "thanks @Maison Pebble" in kept.body
     assert "[user]" not in kept.body
+    # Task 68: without the cafe in keep_names the tag stays visible too.
     plain = from_tiktok(item, "Maison Pebble rocks", {})
-    assert "thanks @[user]" in plain.body and "rocks" in plain.body
-    assert "@Maison" not in plain.body
-    # Task 66: without the cafe in keep_names the tag's words are scrubbed by parts.
-    assert "Maison" not in plain.body and "Pebble" not in plain.body
+    assert "thanks @Maison Pebble" in plain.body
+    assert "Transcript:\nMaison Pebble rocks" in plain.body
 
 
-def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
+def test_task68_review_instagram_tagged_person_visible_everywhere() -> None:
     item = {
         "code": "DInvented45",
         "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
@@ -135,11 +136,11 @@ def test_task45_review_instagram_tagged_person_scrubbed_everywhere() -> None:
         "taken_at": 1764000000,
     }
     row = from_instagram(item, {}, transcript="Sam Rivera says the wifi is fast")
-    assert "Sam" not in row.body and "Rivera" not in row.body
-    assert "📍 Maison Pebble" in row.body and "loved Maison Pebble" in row.body
+    assert "📍 Maison Pebble\nwifi with @Sam Rivera, Sam loved Maison Pebble" in row.body
+    assert "Transcript:\nSam Rivera says the wifi is fast" in row.body
 
 
-def test_task45_review_instagram_tagged_venue_scrubbed_like_a_person() -> None:
+def test_task68_review_instagram_tagged_venue_visible_with_or_without_cafes() -> None:
     item = {
         "code": "DInvented46",
         "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
@@ -149,14 +150,13 @@ def test_task45_review_instagram_tagged_venue_scrubbed_like_a_person() -> None:
         "usertags": {"in": [{"user": {"username": "masalamutt", "full_name": "Masala Mutt"}}]},
         "taken_at": 1764000000,
     }
-    # Task 64 supersedes round 6: a tagged account whose full name is a known cafe of
-    # two or more words is kept (tests/test_task64_business_handles.py). Without the
-    # cafe in keep_names it is still scrubbed like a person.
+    # Task 64 kept a tagged known cafe; task 68 keeps every tagged account.
     row = from_instagram(item, {}, transcript="Masala Mutt has outlets", keep_names=["Masala Mutt"])
     assert "📍 Masala Mutt" in row.body and "Masala Mutt has outlets" in row.body
     assert "[name]" not in row.body
     plain = from_instagram(item, {}, transcript="Masala Mutt has outlets")
-    assert "Masala" not in plain.body and "Mutt" not in plain.body
+    assert "📍 Masala Mutt\nwifi and outlets, thanks @Masala Mutt" in plain.body
+    assert "Transcript:\nMasala Mutt has outlets" in plain.body
 
 
 def _ig_tagged(full_name: str, caption: str, transcript: str, **kw: object) -> str:
@@ -187,28 +187,31 @@ def _ig_tagged(full_name: str, caption: str, transcript: str, **kw: object) -> s
         ("Sarah Lee", "matcha with Sarah 📍 Cha Cha Matcha", "Sarah's fave", ("Sarah",)),
     ],
 )  # fmt: skip
-def test_task45_review_instagram_tagged_names_scrubbed_by_parts_always(
+def test_task68_review_instagram_tagged_names_stay_visible(
     full_name: str, caption: str, transcript: str, secrets: tuple[str, ...]
 ) -> None:
+    # Task 68: the names that were scrubbed by parts now stay as written.
     body = _ig_tagged(full_name, caption, transcript)
-    leaked = [x for x in secrets if x in body]
-    assert not leaked, leaked
+    assert body.startswith(caption), body
+    assert f"Transcript:\n{transcript}" in body
+    assert all(x in body for x in secrets), body
 
 
-def test_task45_review_keep_names_never_exempt_tagged_names() -> None:
-    # Round 6: keep_names never exempts a tagged name, whole or in part.
+def test_task68_review_tagged_names_visible_with_or_without_keep_names() -> None:
+    # Task 68: a tagged name stays visible whether or not keep_names holds a cafe.
     body = _ig_tagged(
         "Joe Rivera", "📍 Joe Coffee, Union Sq", "Rivera and Joe loved it. Joe Rivera too",
         keep_names=["Joe Coffee"],
     )  # fmt: skip
-    assert "Rivera" not in body and "Joe" not in body
+    assert body.startswith("📍 Joe Coffee, Union Sq"), body
+    assert "Transcript:\nRivera and Joe loved it. Joe Rivera too" in body
     # Task 64 supersedes round 6 here: a tagged account whose whole full name is a
     # known two-word cafe is a business and is kept; without the cafe it is scrubbed.
     body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets",
                       keep_names=["Ralph's Coffee"])  # fmt: skip
     assert "📍 Ralph's Coffee" in body and "[name]" not in body
     body = _ig_tagged("Ralph's Coffee", "📍 Ralph's Coffee", "Ralph's has outlets")
-    assert "Ralph" not in body
+    assert "📍 Ralph's Coffee" in body and "Transcript:\nRalph's has outlets" in body
 
 
 # Cafes whose words are also first names or surnames (the real export has many).
@@ -223,19 +226,33 @@ NAME_LIKE_CAFES = ["Sarah's", "Maya", "Michael's", "Brown", "Joe Coffee", "Partn
         ("Michael Brown", "Michael Brown came; Michael said, Brown said", ("Michael", "Brown")),
     ],
 )  # fmt: skip
-def test_task45_review_name_like_cafes_do_not_protect_tagged_people(
+def test_task68_review_tagged_people_named_like_cafes_stay_visible(
     tagged: str, text: str, secrets: tuple[str, ...]
 ) -> None:
-    scrub = privacy.SocialScrubber("me", [], [], [tagged], keep_names=NAME_LIKE_CAFES)
-    out = scrub(text)
-    assert not [x for x in secrets if x in out], out
+    # Task 68: tested through the converter, the tagged person stays visible.
+    body = _ig_tagged(tagged, f"with {tagged}", text, keep_names=NAME_LIKE_CAFES)
+    assert body.startswith(f"with {tagged}"), body
+    assert f"Transcript:\n{text}" in body
+    assert all(x in body for x in secrets), body
 
 
 @pytest.mark.parametrize(("handle", "text"), [("joe", "joe said, Joe agreed"),
                                               ("partners", "partners said")])  # fmt: skip
-def test_task45_review_name_like_cafes_do_not_protect_handles(handle: str, text: str) -> None:
-    social = privacy.SocialScrubber("me", [], [handle], [], keep_names=NAME_LIKE_CAFES)
-    assert handle not in social(text).lower()
+def test_task68_review_tagged_handles_visible_reddit_usernames_scrubbed(
+    handle: str, text: str
+) -> None:
+    # Task 68: a tagged Instagram handle stays visible; the Reddit scrubber is unchanged.
+    item = {
+        "code": "DInvented48",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": f"with @{handle}: {text}"},
+        "usertags": {"in": [{"user": {"username": handle, "full_name": ""}}]},
+        "taken_at": 1764000000,
+    }
+    body = from_instagram(item, {}, keep_names=NAME_LIKE_CAFES).body
+    assert body.startswith(f"with @{handle}: {text}"), body
     names = privacy.UsernameScrubber([handle])
     assert handle not in names(text).lower()
 
@@ -253,11 +270,22 @@ FIRST_NAME_CAFES = ["COCO", "ANGELINA", "CARMELA", "FIORELLA", "ALITA"]
         ("carm", "Carmela", "Carmela's fave latte", "Carmela"),
     ],
 )
-def test_task45_review_first_name_cafes_do_not_protect_people(
+def test_task68_review_tagged_first_names_stay_visible(
     handle: str, full_name: str, text: str, secret: str
 ) -> None:
-    scrub = privacy.SocialScrubber("me", [], [handle], [full_name], keep_names=FIRST_NAME_CAFES)
-    assert secret not in scrub(text)
+    # Task 68: tested through the converter, the tagged account stays visible.
+    item = {
+        "code": "DInvented49",
+        "user": {"username": "nycbrew", "full_name": "Laptop Cafes NYC"},
+        "product_type": "feed",
+        "media_type": 1,
+        "caption": {"text": f"@{handle} {text}"},
+        "usertags": {"in": [{"user": {"username": handle, "full_name": full_name}}]},
+        "taken_at": 1764000000,
+    }
+    body = from_instagram(item, {}, transcript=text, keep_names=FIRST_NAME_CAFES).body
+    assert body.startswith(f"@{handle} {text}"), body
+    assert f"Transcript:\n{text}" in body and secret in body
 
 
 def test_task45_review_first_name_cafes_do_not_protect_reddit_authors() -> None:
@@ -380,11 +408,12 @@ def test_task45_review_username_scrubber_scrubs_cafe_named_handles() -> None:
     assert scrub("Devocion with latte luke") == "u/[user] with u/[user]"
 
 
-def test_task45_review_tiktok_cafe_named_tag_handle_is_scrubbed() -> None:
-    item = _tiktok("📍 Devocion\nlaptop wifi, thanks @devocion, meet @ devocion", None, "devocion")
+def test_task68_review_tiktok_cafe_named_tag_handle_stays_visible() -> None:
+    desc = "📍 Devocion\nlaptop wifi, thanks @devocion, meet @ devocion"
+    item = _tiktok(desc, None, "devocion")
     kept = from_tiktok(item, "Devocion has outlets", {}, keep_names=CAFES)
-    assert "📍 [user]" in kept.body and "[user] has outlets" in kept.body
-    assert "meet @ [user]" in kept.body  # the tagged handle, not the cafe rule
+    assert kept.body.startswith(desc), kept.body
+    assert "Transcript:\nDevocion has outlets" in kept.body
 
 
 def test_task45_review_reddit_and_blog_keep_known_cafes() -> None:
@@ -438,10 +467,11 @@ def test_task45_review_prepare_cafes_option_keeps_known_names(tmp_path: Path) ->
     assert "📍 Devocion" in sql and "meet @ devocion" in sql
 
 
-def test_task45_review_prepare_with_empty_cafes_judges_by_shape(tmp_path: Path) -> None:
+def test_task68_review_prepare_with_empty_cafes_keeps_spaced_mention(tmp_path: Path) -> None:
+    # Task 68: untagged "@ name" mentions in social text stay visible.
     code, sql = _prepare(tmp_path, [])
     assert code == prepare.EXIT_OK
-    assert "📍 Devocion" in sql and "meet @ devocion" not in sql
+    assert "📍 Devocion" in sql and "meet @ devocion" in sql
 
 
 def test_task45_review_prepare_tiktok_without_cafes_is_a_usage_error(tmp_path: Path) -> None:

@@ -4,6 +4,11 @@ Realistic invented Reddit threads, review batches and TikTok/Instagram posts tha
 carry known names, handles and email addresses, drawn from all three privacy reviews
 (task 32 attempts 1 to 3). Every converter output (body, title, url, raw_meta) must
 contain none of the secrets, and the cafe evidence words must survive.
+
+Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names"):
+on Instagram and TikTok, tagged accounts and other ``@handles`` stay visible as
+written, so those cases now list them as text that must survive. The creator's
+display name, emails and stored ids are still secrets.
 """
 
 from __future__ import annotations
@@ -986,9 +991,10 @@ CASES = [
         ("sarah_", "SARAH_"),
     ),
     Case(
-        "task45 instagram edge-underscore tagged name",
+        "task68 instagram edge-underscore tagged name stays visible",
         _instagram_edge_underscore_tagged_name,
-        ("jess_", "JESS_", "Jess_"),
+        ("[name]", "[user]"),
+        (*EVIDENCE, "with jess_ and JESS_", "Jess_ says hi"),
     ),
     Case(
         "task45 tiktok all-stopword handle-style display name",
@@ -996,9 +1002,10 @@ CASES = [
         ("coffee_lover", "COFFEE_LOVER"),
     ),
     Case(
-        "task45 instagram first-name cafes do not protect people",
+        "task68 instagram tagged first names stay visible",
         _instagram_first_name_cafes,
-        ("Coco", "coco", "Angelina"),
+        ("[name]", "[user]"),
+        (*EVIDENCE, "brunch with Coco today", "Angelina and I loved it", "thanks coco"),
     ),
     Case(
         "task45 reddit first-name cafes do not protect authors",
@@ -1012,15 +1019,17 @@ CASES = [
         (*EVIDENCE, *_REDDIT_CAFE_PROSE),
     ),
     Case(
-        "task45 instagram name-like cafes do not protect people",
+        "task68 instagram tagged names like cafes stay visible",
         _instagram_name_like_cafes,
-        ("Sarah", "Michael", "Brown", "joe ", "partners"),
+        ("[name]", "[user]"),
+        (*EVIDENCE, "with Sarah and Michael Brown", "Sarah's fave; joe and partners said Brown"),
     ),
     *(
         Case(
-            f"task45 tagged person shape {name!r}",
+            f"task68 tagged person shape stays visible {name!r}",
             _person_shape_post(name, user, text),
-            (user, *secrets),
+            ("[name]", "[user]"),
+            (*EVIDENCE, f"@{user}", f"Transcript:\n{text}", *secrets),
         )
         for name, user, text, secrets in _PERSON_SHAPES
     ),
@@ -1050,24 +1059,40 @@ CASES = [
         (*EVIDENCE, "📍 Crumbly Crust Ko", "went to Crumbly Crust Ko", "@Crumbly Crust NYC"),
     ),
     Case(
-        # Task 66: a tag that is not a known cafe is a person, scrubbed by its parts.
-        "task66 tiktok tagged unknown venue scrubbed by parts",
+        # Task 68: a tagged venue that is not a known cafe stays visible as written.
+        "task68 tiktok tagged unknown venue stays visible",
         _tiktok_tagged_unknown_venue,
-        ("@Crumbly", "Crust NYC", "Crumbly", "Crust", "crumblycrustko"),
-        (*EVIDENCE, "@[user]", "salt bread"),
+        ("@[user]", "[name]"),
+        (
+            *EVIDENCE,
+            "📍 Crumbly Crust Ko",
+            "@Crumbly Crust NYC",
+            "went to Crumbly Crust Ko",
+            "salt bread",
+        ),
     ),
     Case(
-        # Round 4: as on main, TikTok text_extra names are dropped whole after @ only.
-        "task45 tiktok tagged person whole tag dropped",
+        # Task 68: a tagged person stays visible as written.
+        "task68 tiktok tagged person stays visible",
         _tiktok_tagged_person,
-        ("@Sam", "Sam Rivera", "samriv"),
-        (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble has fast wifi"),
+        ("@[user]", "[name]"),
+        (
+            *EVIDENCE,
+            "📍 Maison Pebble",
+            "with @Sam Rivera. Sam loved it, RIVERA approved",
+            "Sam says Maison Pebble has fast wifi",
+        ),
     ),
     Case(
-        "task45 instagram tagged person scrubbed, untagged venue kept",
+        "task68 instagram tagged person and untagged venue stay visible",
         _instagram_tagged_person_and_venue,
-        ("Sam", "Rivera", "samriv"),
-        (*EVIDENCE, "📍 Maison Pebble", "says Maison Pebble rocks"),
+        ("@[user]", "[name]"),
+        (
+            *EVIDENCE,
+            "📍 Maison Pebble",
+            "with @Sam Rivera at Maison Pebble. Sam loved it, Rivera",
+            "Sam Rivera says Maison Pebble rocks",
+        ),
     ),
     Case(
         "task45 reddit possessive account names",
@@ -1088,21 +1113,26 @@ CASES = [
         (*EVIDENCE, "Devocion is a great spot"),
     ),
     Case(
-        "task45 tiktok tagged business display names",
+        "task68 tiktok tagged business display names stay visible",
         _tiktok_tagged_business_names,
-        ("Doughly", "Daze", "Crumbo", "Marco", " PO", " po", "NYC and", "nyc and"),
-        (*EVIDENCE,),
+        ("@[user]", "[name]"),
+        (
+            *EVIDENCE,
+            "at @Doughly Daze NYC and @Crumbo Marco PO",
+            "shoutout @Doughly Daze nyc and @Crumbo Marco po",
+        ),
     ),
     Case(
-        "task45 tiktok spaced mention of a place",
+        "task68 tiktok spaced mention of a place and a handle stay visible",
         _tiktok_spaced_mention_of_a_place,
-        ("lattelucy_9",),
-        (*EVIDENCE, "meet @ Devocion"),
+        ("@[user]",),
+        (*EVIDENCE, "meet @ Devocion with @ lattelucy_9"),
     ),
     Case(
-        "task45 instagram tagged name surname after the tag",
+        "task68 instagram tagged name surname after the tag stays visible",
         _instagram_tagged_name_after_tag,
-        ("Tess", "quillon", "Quillon", "tessq"),
+        ("@[user]", "[name]"),
+        (*EVIDENCE, "laptop with @Tess quillon"),
     ),
     Case(
         "task45 reddit camelcase and joined username variants",
@@ -1111,32 +1141,38 @@ CASES = [
         (*EVIDENCE, "power outlets by the window"),
     ),
     Case(
-        "task45 tiktok camelcase and joined username variants",
+        "task68 tiktok tagged username variants stay visible",
         _tiktok_username_variants,
-        ("Max Power", "max power", "LatteLarry", "latte larry", "latte.larry"),
-        (*EVIDENCE, "power outlets here"),
+        ("[user]", "[name]"),
+        (
+            *EVIDENCE,
+            "with Max Power and LatteLarry",
+            "shoutout to max power and latte larry, power outlets here",
+        ),
     ),
     Case(
-        "task45 instagram camelcase and joined username variants",
+        "task68 instagram tagged username variants stay visible",
         _instagram_username_variants,
-        ("LatteLarry", "latte_larry", "Brew Betty", "BrewBetty"),
+        ("[user]", "[name]"),
+        (*EVIDENCE, "laptop with LatteLarry and Brew Betty"),
     ),
     Case(
-        "task45 tiktok spaced, slashed and multi-word tagged mentions",
+        "task68 tiktok spaced, slashed and multi-word tagged mentions stay visible",
         _tiktok_spaced_and_slashed_mentions,
-        ("brewbuddy", "flatwhitefiona", "Sam Rivera", "Rivera", "samriv"),
-        (*EVIDENCE, "the window"),
+        ("[user]", "[name]"),
+        (*EVIDENCE, "with @ brewbuddy, @/flatwhitefiona and @Sam Rivera. seats @ the window"),
     ),
     Case(
-        "task45 tiktok untagged spaced and slashed mentions",
+        "task68 tiktok untagged spaced and slashed mentions stay visible",
         _tiktok_untagged_spaced_mentions,
-        ("oatmilkollie", "cortadocam"),
-        (*EVIDENCE, "the window"),
+        ("[user]",),
+        (*EVIDENCE, "w/ @ oatmilkollie and @/cortadocam, seats @ the window"),
     ),
     Case(
-        "task45 instagram spaced and slashed mentions",
+        "task68 instagram spaced and slashed mentions stay visible",
         _instagram_spaced_and_slashed_mentions,
-        ("beanbaron", "Bean Baron", "pouroverpenny"),
+        ("[user]", "[name]"),
+        (*EVIDENCE, "laptop w/ @ beanbaron and @/pouroverpenny"),
     ),
     Case(
         "task45 reddit bare url-encoded to= params",
@@ -1144,10 +1180,18 @@ CASES = [
         ("baretobob", "BareToAmy"),
     ),
     Case(
-        "instagram decorated and tagged names",
+        # Task 68: the tagged Sarah stays visible; the creator's own name does not.
+        "instagram decorated creator name scrubbed, tagged name visible",
         _instagram_decorated_names,
-        ("Jess", "JESS", "Sarah", "SARAH", "Sarah Lee", "\U0001f338", "sarahlee"),
-        (*EVIDENCE, "coffee date with", "fave seat"),
+        ("Jess", "JESS", "\U0001f338"),
+        (
+            *EVIDENCE,
+            "coffee date with",
+            "and Sarah, Sarah Lee: matcha",
+            "Sarah's fave seat",
+            "SARAH approved",
+            "and Sarah Lee",
+        ),
     ),
     Case(
         "reviews possessive place name",
@@ -1204,28 +1248,48 @@ CASES = [
         ("deShawn", "DESHAWN", "Miller", "Berg"),
     ),
     Case(
-        "tiktok fullwidth handle and tag keys",
+        "task68 tiktok fullwidth handle normalised and tag keys visible",
         _tiktok_fullwidth,
-        ("fullwidthfriend", "\uff20", "taggedone", "taggedtwo"),
-        (*EVIDENCE, "@wheretoworknyc"),
+        ("\uff20", "[user]"),
+        (
+            *EVIDENCE,
+            "w/ @fullwidthfriend and @wheretoworknyc",
+            "taggedone and taggedtwo came along",
+        ),
     ),
     Case("review batch", _reviews, REVIEW_SECRETS, REVIEW_KEEPS),
     Case(
         "tiktok common-word nickname",
         _tiktok,
-        ("friend.one", "Friend.One", "plainfriend", "plain.friend@example.com", "555000"),
-        (*EVIDENCE, "coffee + wifi", "@wheretoworknyc", "Coffee here"),
+        ("plain.friend@example.com", "555000", "[user]"),
+        (
+            *EVIDENCE,
+            "coffee + wifi",
+            "@wheretoworknyc",
+            "Coffee here",
+            "w/ @Friend.One and",
+            "it's plainfriend",
+        ),
     ),
     Case(
-        "tiktok real nickname",
+        "tiktok real nickname scrubbed, tagged handle visible",
         _tiktok_nickname,
-        ("Real Name Person", "bestie_secret"),
+        ("Real Name Person", "[user]"),
+        (*EVIDENCE, "matcha with @bestie_secret"),
     ),
     Case(
         "instagram",
         _instagram,
-        ("someone_private", "Dana Kim", "danak", "coauthor_x", "Co Author", "999"),
-        (*EVIDENCE, "Laptop cafes nyc pick", "Laptop Cafes NYC", "@NYCBrew"),
+        ("999", "[user]"),
+        (
+            *EVIDENCE,
+            "Laptop cafes nyc pick",
+            "Laptop Cafes NYC",
+            "@NYCBrew",
+            "w/ @someone_private, photo by Dana Kim and",
+            "Dana Kim and danak at a table",
+            "Co Author says the wifi is fast",
+        ),
     ),
 ]
 

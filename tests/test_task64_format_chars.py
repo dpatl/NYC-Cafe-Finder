@@ -3,6 +3,9 @@
 A zero-width space, soft hyphen, zero-width joiner, word joiner or BOM inside a name
 or handle must not split it ("Ja\\u200bne Roe" -> "[name]"). A zero-width joiner
 between two emoji is kept so the sequence stays readable. All names are invented.
+
+Task 68 (owner decision, 2026-12-02): tagged accounts stay visible, so the cleaned
+name and handle are now expected as written ("Jane Roe", "@janeroe"), never split.
 """
 
 from __future__ import annotations
@@ -33,16 +36,16 @@ def _ig(text: str, tagged: Sequence[Mapping[str, object]]) -> str:
 
 
 @pytest.mark.parametrize("cf", FORMAT_CHARS)
-def test_task64_cf_inside_instagram_name_and_handle_is_scrubbed(cf: str) -> None:
+def test_task64_cf_inside_instagram_name_and_handle_is_stripped(cf: str) -> None:
     text = f"with Ja{cf}ne Roe and @jane{cf}roe and jane{cf}roe"
     body = _ig(text, [JANE])
     assert cf not in body, ascii(body)
-    assert "jane" not in body.lower() and "roe" not in body.lower(), ascii(body)
-    assert "[user]roe" not in body and "[name]ne" not in body, ascii(body)
+    assert body.count("with Jane Roe and @janeroe and janeroe") == 3, ascii(body)
+    assert "[user]" not in body and "[name]" not in body, ascii(body)
 
 
 @pytest.mark.parametrize("cf", FORMAT_CHARS)
-def test_task64_cf_inside_tiktok_tag_and_transcript_is_scrubbed(cf: str) -> None:
+def test_task64_cf_inside_tiktok_tag_and_transcript_is_stripped(cf: str) -> None:
     desc = f"with @Ja{cf}ne Roe and @jane{cf}roe here"
     shown = f"@Ja{cf}ne Roe"
     start = len(desc[: desc.index(shown)].encode("utf-16-le")) // 2
@@ -52,7 +55,9 @@ def test_task64_cf_inside_tiktok_tag_and_transcript_is_scrubbed(cf: str) -> None
             "desc": desc, "text_extra": [tag]}  # fmt: skip
     body = from_tiktok(item, f"shoutout jane{cf}roe and @Ja{cf}ne Roe", {}).body
     assert cf not in body, ascii(body)
-    assert "jane" not in body.lower() and "roe" not in body.lower(), ascii(body)
+    assert body == (
+        "with @Jane Roe and @janeroe here\n\nTranscript:\nshoutout janeroe and @Jane Roe"
+    ), ascii(body)
 
 
 def test_task64_cf_emoji_zwj_sequence_kept_readable() -> None:

@@ -26,12 +26,16 @@ Design choices pinned here:
   display name (nickname) is scrubbed as a whole multi-word name in any case, and a
   one-word nickname as written and in UPPER case; it is not scrubbed by its parts.
 
+Task 68 (owner decision, 2026-12-02: "i do not care about hiding peoples names")
+replaces the by-parts rule: a TikTok tag's display name, person or venue, stays
+visible as written everywhere, and no part of it is scrubbed. The cases below keep
+their inputs and now expect the text unchanged. The creator rules are unchanged.
+
 All handles, names and venues are invented except the task 64 doc 181 cafe name.
 """
 
 from __future__ import annotations
 
-import re
 from collections.abc import Sequence
 
 import pytest
@@ -83,15 +87,6 @@ def _tt(
     return from_tiktok(item, transcript, {}, keep_names=keep).body
 
 
-def _words(body: str) -> list[str]:
-    return re.findall(r"\w+", body)
-
-
-def _has_word(body: str, word: str) -> bool:
-    """``word`` appears as a whole word, in any case."""
-    return word.lower() in (w.lower() for w in _words(body))
-
-
 def _caption(body: str) -> str:
     return body.split("\n\nTranscript:")[0]
 
@@ -100,48 +95,42 @@ def _transcript(body: str) -> str:
     return body.split("\n\nTranscript:\n", 1)[1]
 
 
-# --- Criterion 1: a tagged person's display name is scrubbed by parts ----------------------
+# --- Criterion 1 (task 68): a tagged person's display name stays visible ------------------
 
 
-def test_task66_criterion_1_tagged_person_display_name_scrubbed_in_caption_and_transcript() -> None:
+def test_task68_tagged_person_display_name_visible_in_caption_and_transcript() -> None:
     desc = "matcha with @Jane Roe today. Jane loved the outlets"
     tag = _tag(desc, "@Jane Roe", user_unique_id="janeroe")
-    body = _tt(desc, [tag], "Jane Roe hi\nmet jane today, ROE agreed, roe too")
-    for word in ("Jane", "jane", "Roe", "roe", "janeroe"):
-        assert not _has_word(body, word), f"{word!r} leaked: {body!r}"
-    assert _caption(body).startswith("matcha with @[user] today."), body
-    assert "loved the outlets" in body
-    transcript = _transcript(body)
-    for context in ("hi", "met", "today", "agreed", "too"):
-        assert _has_word(transcript, context), f"{context!r} lost: {transcript!r}"
+    transcript = "Jane Roe hi\nmet jane today, ROE agreed, roe too"
+    body = _tt(desc, [tag], transcript)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_criterion_1_display_name_scrubbed_with_and_without_at_sign() -> None:
+def test_task68_display_name_visible_with_and_without_at_sign() -> None:
     desc = "wifi with @Jane Roe"
-    body = _tt(desc, [_tag(desc, "@Jane Roe")], "@Jane said hi, then Roe said bye")
-    assert not _has_word(body, "Jane") and not _has_word(body, "Roe"), body
-    assert "said hi" in body and "said bye" in body
+    transcript = "@Jane said hi, then Roe said bye"
+    body = _tt(desc, [_tag(desc, "@Jane Roe")], transcript)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_criterion_1_tag_without_unique_id_is_scrubbed_by_parts() -> None:
+def test_task68_tag_without_unique_id_stays_visible() -> None:
     # Live tags carry only user_id and sec_uid; the display name comes from the offsets.
     desc = "laptop day with @Jane Roe"
     body = _tt(desc, [_tag(desc, "@Jane Roe")], "Jane Roe hi")
-    assert not _has_word(body, "Jane") and not _has_word(body, "Roe"), body
+    assert body == f"{desc}\n\nTranscript:\nJane Roe hi"
 
 
-def test_task66_criterion_1_one_word_display_name_scrubbed_in_transcript() -> None:
+def test_task68_one_word_display_name_visible_in_transcript() -> None:
     desc = "latte with @Grace 🌸"
     body = _tt(desc, [_tag(desc, "@Grace", user_unique_id="gracie")], "Grace said hi")
-    assert not _has_word(body, "Grace"), body
-    assert "said hi" in _transcript(body)
+    assert body == f"{desc}\n\nTranscript:\nGrace said hi"
 
 
-def test_task66_criterion_1_one_word_display_name_scrubbed_in_any_case() -> None:
+def test_task68_one_word_display_name_visible_in_any_case() -> None:
     desc = "latte with @Grace"
-    body = _tt(desc, [_tag(desc, "@Grace")], "grace said hi and GRACE waved")
-    assert not _has_word(body, "grace"), body
-    assert "said hi" in body and "waved" in body
+    transcript = "grace said hi and GRACE waved"
+    body = _tt(desc, [_tag(desc, "@Grace")], transcript)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
 @pytest.mark.parametrize(
@@ -153,84 +142,69 @@ def test_task66_criterion_1_one_word_display_name_scrubbed_in_any_case() -> None
         ("@Jane-Marie Roe", ("Jane", "Marie", "Roe")),
     ],
 )
-def test_task66_criterion_1_display_name_with_emoji_or_punctuation_scrubbed_by_parts(
+def test_task68_display_name_with_emoji_or_punctuation_stays_visible(
     shown: str, parts: tuple[str, ...]
 ) -> None:
     desc = f"wifi with {shown} here"
     transcript = " and ".join(f"{p} said hi" for p in parts)
     body = _tt(desc, [_tag(desc, shown)], transcript)
-    for part in parts:
-        assert not _has_word(body, part), f"{part!r} leaked: {body!r}"
-    assert "said hi" in _transcript(body)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_criterion_1_display_name_scrubbed_in_photo_text() -> None:
+def test_task68_display_name_visible_in_photo_text() -> None:
     desc = "photo dump with @Jane Roe"
-    body = _tt(
-        desc,
-        [_tag(desc, "@Jane Roe")],
-        None,
-        photo_text=["Jane Roe at the window seat", "jane with a cortado"],
-    )
-    assert not _has_word(body, "Jane") and not _has_word(body, "Roe"), body
-    assert "at the window seat" in body and "with a cortado" in body
+    photo = ["Jane Roe at the window seat", "jane with a cortado"]
+    body = _tt(desc, [_tag(desc, "@Jane Roe")], None, photo_text=photo)
+    assert body == "\n\n".join([desc, *photo])
 
 
-def test_task66_criterion_1_two_tagged_people_both_scrubbed_by_parts() -> None:
+def test_task68_two_tagged_people_both_visible() -> None:
     desc = "study crew: @Jane Roe and @Tess Quillon"
     tags = [_tag(desc, "@Jane Roe"), _tag(desc, "@Tess Quillon")]
-    body = _tt(desc, tags, "Tess brought snacks, jane brought the charger, Quillon left")
-    for word in ("Jane", "Roe", "Tess", "Quillon"):
-        assert not _has_word(body, word), f"{word!r} leaked: {body!r}"
-    assert "brought snacks" in body and "brought the charger" in body
+    transcript = "Tess brought snacks, jane brought the charger, Quillon left"
+    body = _tt(desc, tags, transcript)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_criterion_1_partly_kept_tag_scrubs_the_person_display_name() -> None:
-    # The unique_id is a cafe handle (kept, rule (a)); the display name is a person's.
+def test_task68_partly_kept_tag_person_display_name_visible() -> None:
+    # The unique_id is a cafe handle; the display name is a person's. Both stay.
     desc = "Coffee at @Jane Roe"
     tag = _tag(desc, "@Jane Roe", user_unique_id="caffeparadiso")
-    body = _tt(desc, [tag], "Jane said the cannoli were great", CAFES)
-    assert not _has_word(body, "Jane") and not _has_word(body, "Roe"), body
-    assert "the cannoli were great" in body
+    transcript = "Jane said the cannoli were great"
+    body = _tt(desc, [tag], transcript, CAFES)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-# --- Guards: stopwords and generic words in a person's display name -----------------------
+# --- Stopwords, generic words and short words: all stay as written (task 68) ---------------
 
 
-def test_task66_guard_all_stopword_display_name_scrubs_no_words() -> None:
+def test_task68_all_stopword_display_name_stays_visible() -> None:
     desc = "wifi with @The Coffee Guy here"
     transcript = "the coffee guy said the coffee is great"
     body = _tt(desc, [_tag(desc, "@The Coffee Guy")], transcript)
-    # The whole tag after "@" is still dropped, as today.
-    assert _caption(body) == "wifi with @[user] here", body
+    assert _caption(body) == desc, body
     assert _transcript(body) == transcript, body
-    assert "[name]" not in body
+    assert "[name]" not in body and "[user]" not in body
 
 
-def test_task66_guard_stopwords_survive_beside_a_scrubbed_name_part() -> None:
+def test_task68_stopwords_and_name_part_stay_visible() -> None:
     desc = "wifi with @The Coffee Guy Marco"
-    body = _tt(desc, [_tag(desc, "@The Coffee Guy Marco")], "Marco said the coffee is great")
-    assert not _has_word(body, "Marco"), body
-    assert "the coffee is great" in _transcript(body), body
+    transcript = "Marco said the coffee is great"
+    body = _tt(desc, [_tag(desc, "@The Coffee Guy Marco")], transcript)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_guard_generic_cafe_word_in_a_person_name_is_scrubbed() -> None:
-    # Decision: a non-stopword word of a person's display name is scrubbed even when it
-    # is also a food or cafe word (the conservative option).
+def test_task68_generic_cafe_word_in_a_person_name_stays_visible() -> None:
     desc = "pastry run with @Croissant Carla"
     transcript = "Croissant Carla says the croissant here is flaky, CROISSANT heaven"
     body = _tt(desc, [_tag(desc, "@Croissant Carla")], transcript)
-    assert not _has_word(body, "Carla"), body
-    assert not _has_word(body, "croissant"), body
-    assert "is flaky" in body
-    assert "pastry run with @[user]" in body
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_guard_short_function_words_in_a_display_name_survive() -> None:
+def test_task68_short_function_words_and_name_stay_visible() -> None:
     desc = "laptop day with @Tess of Elmhurst"
     body = _tt(desc, [_tag(desc, "@Tess of Elmhurst")], "Tess ordered a cup of tea")
-    assert not _has_word(body, "Tess") and not _has_word(body, "Elmhurst"), body
-    assert "a cup of tea" in _transcript(body), body
+    assert body == f"{desc}\n\nTranscript:\nTess ordered a cup of tea"
 
 
 # --- Criterion 2: venue tags kept per task 64 -----------------------------------------------
@@ -245,32 +219,28 @@ def test_task66_criterion_2_kept_venue_tag_stays_intact_in_caption_and_transcrip
     assert "[name]" not in body and "[user]" not in body
 
 
-def test_task66_criterion_2_kept_venue_intact_next_to_a_scrubbed_person() -> None:
+def test_task68_kept_venue_and_person_both_visible() -> None:
     desc = "Coffee on tap at @Caffe Paradiso with @Jane Roe"
     tags = [_tag(desc, "@Caffe Paradiso"), _tag(desc, "@Jane Roe", user_unique_id="janeroe")]
-    body = _tt(desc, tags, "Jane says Caffe Paradiso has the best cannoli", CAFES)
-    assert body.startswith("Coffee on tap at @Caffe Paradiso with @[user]"), body
-    assert "Caffe Paradiso has the best cannoli" in _transcript(body)
-    assert not _has_word(body, "Jane") and not _has_word(body, "Roe"), body
+    transcript = "Jane says Caffe Paradiso has the best cannoli"
+    body = _tt(desc, tags, transcript, CAFES)
+    assert body == f"{desc}\n\nTranscript:\n{transcript}"
 
 
-def test_task66_criterion_2_person_word_wins_inside_a_kept_venue_name() -> None:
-    # Task 64 decision 4: a tagged person's word inside a kept name becomes [name].
+def test_task68_person_word_inside_a_venue_name_stays_visible() -> None:
+    # Task 68 replaces task 64 decision 4: no "[name]" inside a kept venue name.
     desc = "Coffee at @Caffe Paradiso with @Paradiso Pat"
     tags = [_tag(desc, "@Caffe Paradiso"), _tag(desc, "@Paradiso Pat")]
     body = _tt(desc, tags, "we love Caffe Paradiso, Pat says", CAFES)
-    assert not _has_word(body, "Paradiso"), body
-    assert not _has_word(body, "Pat"), body
-    assert "Caffe" in _transcript(body)
+    assert body == f"{desc}\n\nTranscript:\nwe love Caffe Paradiso, Pat says"
 
 
 def test_task66_criterion_2_kept_venue_handle_tag_stays_intact() -> None:
     desc = "Coffee on tap @caffeparadiso with @Jane Roe"
     tags = [_tag(desc, "@caffeparadiso"), _tag(desc, "@Jane Roe")]
     body = _tt(desc, tags, "shoutout @caffeparadiso, Jane approves", CAFES)
-    assert body.startswith("Coffee on tap @caffeparadiso with @[user]"), body
-    assert "shoutout @caffeparadiso" in body
-    assert not _has_word(body, "Jane"), body
+    # Task 68: the person tag beside it stays visible too.
+    assert body == f"{desc}\n\nTranscript:\nshoutout @caffeparadiso, Jane approves"
 
 
 # --- The creator's own handle and display name: as today ----------------------------------
@@ -281,7 +251,8 @@ def test_task66_creator_own_handle_kept() -> None:
     body = _tt(desc, [_tag(desc, f"@{OWN}"), _tag(desc, "@Jane Roe")], f"I'm {OWN} hi")
     assert f"follow @{OWN} for more" in body
     assert f"I'm {OWN} hi" in body
-    assert not _has_word(body, "Jane"), body
+    # Task 68: the tagged person beside it stays visible.
+    assert f"follow @{OWN} for more, with @Jane Roe" in body
 
 
 def test_task66_creator_multi_word_display_name_scrubbed_whole_in_any_case() -> None:
