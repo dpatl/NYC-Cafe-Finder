@@ -1,0 +1,137 @@
+{
+ "task_id": 71,
+ "factory_run_id": 397,
+ "date": "2026-12-02",
+ "sql": "supabase/loads/2026-12-02_noncity_bar_supersede.sql",
+ "counts": {
+  "active_before": 514,
+  "active_after": 507,
+  "superseded": 7,
+  "rerun_updated": 0,
+  "active_linked_before": 254,
+  "active_linked_after": 253
+ },
+ "non_nyc_scan": "Active mentions searched for city names in location_hint and evidence (Chicago, Jersey, Hoboken, Boston, Philadelphia, LA, London, Paris, ...) and every unlinked active raw_name read; all hits are NYC (Seoul Sweets in Ktown, Paris Baguette, Long Island City, Washington Heights). Argo Tea (457, a 2016 r/Queens thread; the chain then had NYC stores), Caffe Paradiso (703, caption says NYC) and Fellini Coffee (706) kept.",
+ "decisions": [
+  {
+   "mention_id": 370,
+   "document_id": 191,
+   "raw_name": "The Wormhole",
+   "decision": "superseded",
+   "reason": "Chicago cafe (Wicker Park), in a reply listing six Chicago cafes"
+  },
+  {
+   "mention_id": 357,
+   "document_id": 191,
+   "raw_name": "Caffe Streets",
+   "decision": "superseded",
+   "reason": "Chicago cafe (Wicker Park)"
+  },
+  {
+   "mention_id": 363,
+   "document_id": 191,
+   "raw_name": "Ipsento 606",
+   "decision": "superseded",
+   "reason": "Chicago cafe (Bucktown)"
+  },
+  {
+   "mention_id": 361,
+   "document_id": 191,
+   "raw_name": "Goddess and the Grocer",
+   "decision": "superseded",
+   "reason": "Chicago deli-cafe (Bucktown)"
+  },
+  {
+   "mention_id": 360,
+   "document_id": 191,
+   "raw_name": "Gallery Cafe",
+   "decision": "superseded",
+   "reason": "Gallery Cafe, 1760 W North Ave, Chicago (same list); it was a needs_review suggestion to NYC row 3565 The Gallery"
+  },
+  {
+   "mention_id": 644,
+   "document_id": 213,
+   "raw_name": "Burp Castle",
+   "decision": "superseded",
+   "reason": "Coworking claim rebutted by the reply under it (+36: five tiny tables, a laptop would misread the vibe); the row rested only on 'It's a quiet bar'.",
+   "judgment_call": true
+  },
+  {
+   "mention_id": 664,
+   "document_id": 216,
+   "raw_name": "Evil Twin",
+   "decision": "superseded",
+   "reason": "'a shockingly good setup for this': the work reading comes only from the thread's question"
+  },
+  {
+   "mention_id": 668,
+   "document_id": 216,
+   "raw_name": "Lions Head Tavern",
+   "decision": "kept",
+   "reason": "'i regularly sit with my computer and a beer and the bartenders are fine with it'"
+  },
+  {
+   "mention_id": 662,
+   "document_id": 216,
+   "raw_name": "Baileys",
+   "decision": "kept",
+   "reason": "'plenty of tables and chairs, great for sitting down at with a laptop and a beer'"
+  },
+  {
+   "mention_id": 665,
+   "document_id": 216,
+   "raw_name": "Full Shilling",
+   "decision": "kept",
+   "reason": "the comment is about doing work at a bar and recommends its back tables"
+  },
+  {
+   "mention_id": 646,
+   "document_id": 213,
+   "raw_name": "Gold Star Beer Counter",
+   "decision": "kept",
+   "reason": "'Lots of people with laptops inside until 6pm'"
+  },
+  {
+   "mention_id": 650,
+   "document_id": 213,
+   "raw_name": "South Street Beer",
+   "decision": "kept",
+   "reason": "'lots of counter seating by the windows on weekdays and has people on laptops'"
+  },
+  {
+   "mention_id": 649,
+   "document_id": 213,
+   "raw_name": "Sharlenes",
+   "decision": "kept",
+   "reason": "'I often see people on computers at Sharlenes'"
+  },
+  {
+   "mention_id": 567,
+   "document_id": 206,
+   "raw_name": "Kings County Brewers Collective",
+   "decision": "kept",
+   "reason": "'will let you work from a corner during off hours if you buy a drink'"
+  },
+  {
+   "mention_id": 652,
+   "document_id": 214,
+   "raw_name": "Pier 57",
+   "decision": "kept",
+   "reason": "public-space rule: space presented for work with seating described (couches and tables)"
+  },
+  {
+   "mention_id": 672,
+   "document_id": 217,
+   "raw_name": "Pier 57",
+   "decision": "kept",
+   "reason": "public-space rule: a coffee bar inside it ('The coffee bar closes at 6pm'), outlets"
+  },
+  {
+   "mention_id": 653,
+   "document_id": 214,
+   "raw_name": "The Cloisters",
+   "decision": "kept",
+   "reason": "public-space rule: a cafe inside it 'where one could sit and work'"
+  }
+ ]
+}
