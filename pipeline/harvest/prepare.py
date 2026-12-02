@@ -19,7 +19,10 @@ raw response for ``--kind``:
   (``{"aweme_list": [...]}``) or a ``tiktok/video`` response (``{"aweme_detail":
   {...}}``). Transcripts are optional, as a top-level ``"transcripts"`` object added
   by the agent that maps ``aweme_id`` to text (a ``tiktok/video`` response's
-  ``"transcript"`` string is used too). One document per post.
+  ``"transcript"`` string is used too). ``python -m pipeline.harvest.captions``,
+  run right after the ``tiktok/video`` call, fills ``"transcripts"`` from the
+  auto-caption WebVTT (task 48); TTS text is read from the item. One document per
+  post.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
   [...]}``; live responses wrap each item as ``{"media": {...}}``, which is unwrapped)
   or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with
