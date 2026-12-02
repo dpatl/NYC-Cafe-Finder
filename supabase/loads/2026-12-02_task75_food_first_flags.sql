@@ -9,8 +9,10 @@
 --        Task 73 cleared it because the public-space rule "can admit" a museum's venue;
 --        under the clarified rule it is a food-first venue, so it is flagged again.
 --   4327 Beecher's Handmade Cheese - LaGuardia Airport: cheese shop and restaurant, already
---        not_a_cafe; its flag and reason text stay as they are (this file updates 0 rows
---        for it). Only its reason in the manifest changes, to cite the food-first rule.
+--        not_a_cafe; its flag stays and its reason text now cites the food-first rule.
+--   3695 Café Maud is a pizza bar left unflagged on purpose: its mention 120 passes as a
+--        close call, so it is a recorded exception (manifest only, not in this file).
+--        3895 The Archway Bar & Grill is judged by the bar rule and stays unflagged.
 --
 -- Per-row reasons: supabase/loads/2026-12-02_task75_food_first_flags_manifest.json.
 --
@@ -20,7 +22,7 @@
 with flags (id, name, kind, reason) as (
   values
     (3423, 'Aviator Grill At Intrepid', 'not_a_cafe', 'museum restaurant (food-first venue)'),
-    (4327, 'Beecher''s Handmade Cheese - LaGuardia Airport', 'not_a_cafe', 'cheese shop and restaurant')
+    (4327, 'Beecher''s Handmade Cheese - LaGuardia Airport', 'not_a_cafe', 'cheese shop and restaurant (food-first venue)')
 )
 update cafes c
 set match_exclude = f.kind,

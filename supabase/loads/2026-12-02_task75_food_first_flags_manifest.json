@@ -21,26 +21,55 @@
       "name": "Beecher's Handmade Cheese - LaGuardia Airport",
       "before": "not_a_cafe",
       "after": "not_a_cafe",
-      "reason": "Cheese shop and restaurant in an airport terminal: a food-first venue, so not_a_cafe under the food-first rule (task 73 gave it reason kind retail_shop and argued from the hotel, bar and public-space rules; the food-first rule is the reason now).",
+      "reason": "Cheese shop and restaurant in an airport terminal: a food-first venue, so not_a_cafe under the food-first rule (task 73 gave it reason kind retail_shop and argued from the hotel, bar and public-space rules; the food-first rule is the reason now). Its stored reason text changes from 'cheese shop and restaurant' to cite the food-first rule; the flag stays.",
       "reason_kind": "restaurant",
-      "match_exclude_reason": "cheese shop and restaurant"
+      "match_exclude_reason": "cheese shop and restaurant (food-first venue)"
+    },
+    {
+      "cafe_id": 3695,
+      "name": "Café Maud",
+      "before": null,
+      "after": null,
+      "reason": "All-day pizza bar, a food-first venue, left unflagged as a recorded exception: its kept mention 120 (doc 10) passes the restaurant rule as a close call ('pizza spots where you can open your laptop', coffee and wifi), so the row stays linkable. Not in the SQL.",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 3895,
+      "name": "The Archway Bar & Grill",
+      "before": null,
+      "after": null,
+      "reason": "A bar & grill is judged by the bar rule, which wins over the food-first rule, so the row stays unflagged and each mention of it is judged as a bar. Not in the SQL.",
+      "reason_kind": null,
+      "match_exclude_reason": null
     }
   ],
   "counts": {
-    "decided": 2,
-    "changed": 1,
-    "rows_updated": 1,
+    "decided": 4,
+    "changed_flag": 1,
+    "changed_reason_text": 2,
+    "rows_updated": 2,
+    "rows_updated_round_1": 1,
+    "rows_updated_round_2": 1,
     "rerun_updated": 0,
+    "recorded_exceptions": 1,
     "not_a_cafe_before": 70,
     "not_a_cafe_after": 71
   },
   "verification": {
-    "applied": "2026-12-02, live",
+    "applied": "2026-12-02, live (round 1: 3423 flagged; round 2: 4327's reason text updated)",
     "flagged": [
       3423,
       4327
     ],
+    "unflagged_exceptions": [
+      3695
+    ],
+    "unflagged_bar_rule": [
+      3895
+    ],
     "rerun_updated": 0,
+    "active_mentions_linking_or_listing_not_a_cafe": 0,
     "active_mentions_linking_or_listing_3423_or_4327": 0
   }
 }

@@ -407,14 +407,18 @@ Invented examples:
 **Food-first venues at the cafes level** (owner decision 2026-12-02, task 75). A
 `cafes` row for a food-first venue, a restaurant, fast-food outlet or deli (reason
 kinds `restaurant`, `fast_food`, `grocery_deli`), is flagged
-`match_exclude = 'not_a_cafe'` whatever its setting: a museum, pier or airport does
-not make its restaurant a cafe (task 75 flagged 3423 Aviator Grill At Intrepid again;
-4327 Beecher's at LaGuardia stays flagged as a food-first venue). Such a row is
-never offered as a candidate, and a mention is never linked to it. The mention-level
-rule above still decides whether a mention is kept: a restaurant that passes, in full
-or as a close call, keeps its mention, and its `cafes` row stays unflagged so the
-mention can link to it (Café Maud, row 3695). Chains stay unflagged (see "Use the
-real cafe name").
+`match_exclude = 'not_a_cafe'` whatever its setting, unless a kept mention passes the
+restaurant rule above for that row, in full or as a close call. A museum, pier or
+airport does not make a restaurant a cafe: task 75 flagged 3423 Aviator Grill At
+Intrepid again, and 4327 Beecher's at LaGuardia stays flagged as a food-first venue.
+A flagged row is never offered as a candidate and a mention is never linked to it,
+unless the row is a recorded exception: a food-first row whose kept mention passes
+stays unflagged so that mention can link to it, and each such exception is recorded
+in a manifest. The one recorded exception is 3695 Café Maud, whose mention 120 passes
+as a close call (`2026-12-02_task75_food_first_flags_manifest.json`). A bar & grill
+row (a bar-and-grill such as 3895 The Archway Bar & Grill) is judged by the bar rule,
+which wins over the food-first rule, so it stays unflagged and each mention of it is
+judged as a bar. Chains stay unflagged (see "Use the real cafe name").
 
 Task 69 applied this rule to every active mention
 (`supabase/loads/2026-12-02_restaurant_rule_supersede.sql`, manifest
