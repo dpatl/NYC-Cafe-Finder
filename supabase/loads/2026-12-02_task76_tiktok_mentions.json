@@ -397,6 +397,12 @@
      "address_hint": null,
      "sentiment": "positive",
      "attributes": {
+      "vibe": {
+       "value": [
+        "aesthetic"
+       ],
+       "evidence": "Cafe's really cute, the pastries are yummy"
+      },
       "food": {
        "value": "pastries",
        "evidence": "1. dark chocolate tart 2. cheesecake 3. Mille-feuille 4. chocolate chip cookie"
@@ -613,6 +619,21 @@
      "sentiment": "positive",
      "attributes": {},
      "evidence": "and also Bazu gets these Japanese roasters which are hard to find in New York"
+    },
+    {
+     "cafe_name": "park at Kim's",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "orange cold brew"
+       ],
+       "evidence": "they're really good and I like the orange cold brew the most"
+      }
+     }
     }
    ]
   },
@@ -657,6 +678,24 @@
      "sentiment": "positive",
      "attributes": {},
      "evidence": "but 12 matcha is just on another level when it comes to quality presentation."
+    },
+    {
+     "cafe_name": "the Mandarin",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "The Mandarin's a fun sit down vibe, though."
+    },
+    {
+     "cafe_name": "verse",
+     "location_hint": "Queens",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "but I think verse is worth the trip to Queen."
     }
    ]
   }

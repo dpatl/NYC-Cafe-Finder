@@ -731,7 +731,7 @@ agent run should know:
   re-prepared). 28 items carry `tts_voice_reuse_params` text (on-screen text stickers);
   9 documents got a Transcript from that alone. 62 bodies changed, each exactly the
   stored body plus the Transcript section, loaded by the hash-guarded append
-  `supabase/loads/2026-12-02_task76_tiktok_transcripts.sql`; 28 mention rows (25 new)
+  `supabase/loads/2026-12-02_task76_tiktok_transcripts.sql`; 31 mention rows (28 new)
   from `2026-12-02_task76_tiktok_mentions.json` / `.sql`. Manifest:
   `2026-12-02_task76_tiktok_transcripts_manifest.json`. Batch results stay in a
   Firecrawl workspace: project the needed fields with the `firecrawl` `bash` capability

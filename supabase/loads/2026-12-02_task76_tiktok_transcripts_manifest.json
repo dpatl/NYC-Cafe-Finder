@@ -137,27 +137,27 @@
   "cafes": "whole table, 4648 rows, md5(id|name|address|borough|match_exclude) e1601c6b2f4072c7c366b35cc881132c",
   "stats": {
    "attributes_invalid": 0,
-   "attributes_total": 25,
+   "attributes_total": 27,
    "auto_matched": 4,
    "documents_processed": 62,
    "documents_unprocessed": [],
    "dropped": 0,
    "errors_by_reason": {},
-   "review": 6,
-   "rows": 28,
+   "review": 9,
+   "rows": 31,
    "statements": 5,
    "unmatched": 18,
    "unresolved_hints": {},
-   "valid": 28,
+   "valid": 31,
    "venue_line_errors": 0,
-   "venue_only": 9
+   "venue_only": 11
   },
-  "quote_check": "34 quotes, each found verbatim (whitespace collapsed) in the stored body; 31 of them in the new Transcript section; validator errors 0",
+  "quote_check": "38 quotes, each found verbatim (whitespace collapsed) in the stored body; validator errors 0",
   "documents_read": 62,
   "existing_rows": {
    "updated": {
     "94": "doc 30 Culture Espresso: what_to_order now from the transcript (chocolate chip cookie)",
-    "99": "doc 88 La Farine: unchanged attributes, re-matched",
+    "99": "doc 88 La Farine: added vibe aesthetic from 'Cafe's really cute, the pastries are yummy' (round 2); 'I love upstairs seating' gives no vocabulary value (no seating amount, no 'upstairs' seating type)",
     "100": "doc 89 Salt Bread Ko: unchanged attributes, re-matched"
    },
    "superseded_left_alone": {
@@ -176,27 +176,46 @@
    "bars": "Dolly's (64)",
    "outside_nyc": "Terra Vita NJ (56), Aji Kiji SF (59), San Antonio cafes and brunch (75, 78, 79), Seoul/Chicago/Mexico City bakeries (102), Saint and Go Kago (103), Oregon (105), Paris (106), Mexico City (153), Yamashiro Dobbs Ferry (101)",
    "named_only_by_hashtag": "#mammamisu (60): not in cafes, so the hashtag names no venue",
-   "garbled_or_unclear_transcript_names": "Amon, Prat's (69), park at Kim's, Arken/Arcade Estate, say (149), T Bowl, the Mandarin, Matcha 1 1 6, kichijoji, verse (160), matcha 1 1 6 (103), Citizen and The Audrey (73, city not stated, creator posts from San Antonio)"
+   "garbled_or_unclear_transcript_names": "Arken/Arcade Estate (149), T Bowl, Matcha 1 1 6, kichijoji (160), matcha 1 1 6 (103), Citizen and The Audrey (73, city not stated, creator posts from San Antonio)",
+   "asr_misspellings_skipped": {
+    "note": "likely venues spelled wrongly by the auto-captions; skipped because a quote must contain the venue's name and the misspelling would not match it",
+    "149 'say'": "likely Sey Coffee",
+    "69 'Amon'": "likely Maman",
+    "69 'Prat's'": "likely Pret A Manger"
+   }
   },
   "judgement_calls": {
    "86 Moe's Doughs": "donut shop kept: its own lines say 'I also ended up getting a small cup of coffee. This spot was pretty cozy.' (coffee and a place to sit)",
    "64 Lady Mendl's": "tea salon, so a cafe (tea rooms are cafes)",
    "69 chains": "PSL ranking of chains with no location; one mention each, matched as chains (review_no_hint)",
    "81 Grace Street": "transcript quote follows 'No, I'm gonna tell.', so the loader set negation_nearby (needs_review)"
+  },
+  "re_run": "The mentions SQL is value-idempotent: a re-run writes the same values but re-upserts every row (updated_at = now(), sequence values consumed) and re-sets processed_at. The documents load updates 0 rows on a re-run.",
+  "round2": {
+   "factory_run_id": 463,
+   "added": {
+    "762": "doc 149 park at Kim's (cafes 1440 PARK AT KIMS, the interviewee's final pick): what_to_order orange cold brew, 'they're really good and I like the orange cold brew the most'",
+    "763": "doc 160 the Mandarin (cafes 2037 THE MANDARIN): venue-only, 'The Mandarin's a fun sit down vibe, though.'; the vocabulary has no value this states (no seating amount; 'fun' is not one of the vibe tags), so no attribute was inferred",
+    "764": "doc 160 verse (cafes 4153 Verse, Astoria): venue-only, 'but I think verse is worth the trip to Queen.', location_hint Queens, cafe_name lower case as the line writes it"
+   },
+   "updated": {
+    "99": "La Farine vibe aesthetic"
+   },
+   "loaded_as": "one statement with the 4 changed rows (the other 27 rows are unchanged); the committed SQL is the full regenerated output"
   }
  },
  "counts": {
   "cafe_mentions_total": {
    "before": 577,
-   "after": 602
+   "after": 605
   },
   "active": {
    "before": 513,
-   "after": 538
+   "after": 541
   },
   "active_linked": {
    "before": 254,
-   "after": 263
+   "after": 266
   },
   "active_linked_not_needs_review": {
    "before": 123,
@@ -204,9 +223,9 @@
   },
   "tiktok_active": {
    "before": 49,
-   "after": 74
+   "after": 77
   },
-  "new_rows": 25,
+  "new_rows": 28,
   "updated_rows": 3,
   "superseded": 0,
   "deleted": 0,
@@ -224,8 +243,8 @@
    "89": 1,
    "103": 2,
    "104": 5,
-   "149": 2,
-   "160": 3
+   "149": 3,
+   "160": 5
   }
  },
  "examples": [
@@ -258,6 +277,12 @@
    "cafe": "Bedford Studio Cafe (152, review)",
    "attribute": "vibe = aesthetic",
    "quote": "If you want some cute photos, good coffee, and matcha, you have to stop by this place."
+  },
+  {
+   "id": 762,
+   "cafe": "park at Kim's (1440, review)",
+   "attribute": "what_to_order = orange cold brew",
+   "quote": "they're really good and I like the orange cold brew the most"
   }
  ],
  "attribute_note": "No transcript states wifi, outlets, noise or laptop use for an NYC cafe; the new attributes are seating, food, price, vibe and what_to_order.",
@@ -485,11 +510,12 @@
    "captions": "no caption data: provider fallback source response (no video.cla_info, stub image_post_info)",
    "tts": false,
    "transcript_loaded": false,
-   "old_hash": null,
+   "old_hash": "5455d1ebffc33fd01b8f3c7bdc7d4dada64e7d5d5d4c277ec0ab0c7bc11eac5e",
    "new_hash": null,
-   "old_len": null,
+   "old_len": 769,
    "new_len": null,
-   "mentions": []
+   "mentions": [],
+   "note": "old_hash/old_len are the current, unchanged stored values"
   },
   {
    "id": 54,
@@ -675,11 +701,12 @@
    "captions": "no caption data: provider fallback source response (no video.cla_info, stub image_post_info)",
    "tts": false,
    "transcript_loaded": false,
-   "old_hash": null,
+   "old_hash": "04bea44e048493b4f9f7b6c20a882013006964f641b4ae3887b429123fbec894",
    "new_hash": null,
-   "old_len": null,
+   "old_len": 219,
    "new_len": null,
-   "mentions": []
+   "mentions": [],
+   "note": "old_hash/old_len are the current, unchanged stored values"
   },
   {
    "id": 69,
@@ -1146,11 +1173,12 @@
    "captions": "no caption data: provider fallback source response (no video.cla_info, stub image_post_info)",
    "tts": false,
    "transcript_loaded": false,
-   "old_hash": null,
+   "old_hash": "4d485d211f5b99ad8b8897788aca28b5a09534e6ecab3ac5f954515967f126d7",
    "new_hash": null,
-   "old_len": null,
+   "old_len": 150,
    "new_len": null,
-   "mentions": []
+   "mentions": [],
+   "note": "old_hash/old_len are the current, unchanged stored values"
   },
   {
    "id": 111,
@@ -1208,7 +1236,8 @@
    "new_len": 1957,
    "mentions": [
     "Loveless",
-    "Bazu"
+    "Bazu",
+    "park at Kim's"
    ]
   },
   {
@@ -1268,7 +1297,9 @@
    "mentions": [
     "Rhythm Zero",
     "Choji",
-    "12 matcha"
+    "12 matcha",
+    "the Mandarin",
+    "verse"
    ]
   }
  ]
