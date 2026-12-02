@@ -68,7 +68,9 @@ Not present: `web/`.
   `HealthReport(counts, ok, problems)`; `run_healthcheck(client)` counts every
   table, records only the exception type on failure, flags 0 cafes as a
   wrong-key problem (RLS with no policies reads 0 rows silently).
-- `pipeline/steps/__init__.py`: `StepResult(ok, summary, data)`,
+- `pipeline/steps/__init__.py`: `StepResult(ok, summary, data)` (validated in
+  `__post_init__`: `ok` bool, `summary` str, `data` dict with str keys, else
+  `TypeError` naming the field; `field_problem(result)` returns that message or None),
   `StepContext(settings, client)`, `StepFn`, `STEPS` dict, `@step(name)`
   decorator (duplicate name raises `ValueError`).
 - `pipeline/steps/healthcheck.py`: step `healthcheck`, wraps `run_healthcheck`,
@@ -78,7 +80,8 @@ Not present: `web/`.
   settings, builds the client, runs the step, prints exactly one strict JSON
   line `{"step","ok","summary","data","duration_seconds"}`, and appends Markdown
   to `$GITHUB_STEP_SUMMARY` if set (a `counts` mapping becomes a table). A step
-  that raises, returns a non-`StepResult`, or returns non-JSON data (NaN, inf,
+  that raises, returns a non-`StepResult`, returns one whose fields fail `field_problem`
+  (re-checked, as `object.__setattr__` can bypass `__post_init__`), or returns non-JSON data (NaN, inf,
   cycles) is reported as `ok=false`. The service key is redacted (raw and
   JSON-escaped) from all output. Exit codes: 0 ok, 1 step failed, 2 unknown
   step or usage, 3 missing settings.

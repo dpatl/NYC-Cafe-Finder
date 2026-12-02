@@ -24,8 +24,9 @@ exactly as ``pipeline.extract.load.build_mention_rows`` would match it today:
   ``weak_venue_line`` and ``name_from_handle`` (task 67) entries (they come from the
   document body, not the match); either of the first two keeps ``needs_review`` true;
 - ``match_candidates`` keeps the stored ``legacy_link`` entries (task 35) first, then
-  the fresh candidates for other cafes, as the loader's upsert does; a ``legacy_link``
-  entry for a ``not_a_cafe`` cafe is dropped (task 73).
+  the fresh candidates for other cafes. A ``legacy_link`` entry for a ``not_a_cafe``
+  cafe is dropped here (task 73) and the loader's upsert drops it too (task 75), so
+  both keep the same ``legacy_link`` entries.
 
 A row is protected when its ``match_reasons->>'rule'`` is in
 ``pipeline.extract.load.PROTECTED_RULES``: ``human`` (a human decision, the loader's

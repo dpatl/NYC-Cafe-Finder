@@ -278,7 +278,7 @@ def test_task_12_criterion_1_count_rows_raises_when_count_is_none() -> None:
 
     client = make_client({"cafes": None})
 
-    with pytest.raises(Exception):  # noqa: B017 - the spec does not fix the type
+    with pytest.raises(RuntimeError, match="no row count"):
         count_rows(client, "cafes")
 
 

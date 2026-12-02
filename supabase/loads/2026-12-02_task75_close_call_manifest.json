@@ -1,0 +1,131 @@
+{
+  "task_id": 75,
+  "factory_run_id": 414,
+  "date": "2026-12-02",
+  "purpose": "Owner answer 2 (2026-12-02), verbatim 'close calls are allowed': a restaurant whose own text welcomes laptop work or working counts even when the text does not state ample space. Re-check every task 69 supersede under the relaxed rule and restore those that pass.",
+  "rule": "docs/extraction_guide.md, 'Restaurants and other food-first venues', close calls",
+  "drinks_half": "The owner's answer restores Citizens of Soho (582), whose text states no coffee or tea. So for a close call the work welcome in the venue's own text decides; the cafe-like drinks half is not required. A restaurant presented only for food, by a bare pin, or under a hook still fails.",
+  "sql": "supabase/loads/2026-12-02_task75_close_call_restore.sql",
+  "supersedes": "supabase/loads/2026-12-02_restaurant_rule_supersede.sql",
+  "decisions": [
+    {
+      "mention_id": 717,
+      "document_id": 36,
+      "raw_name": "Kiko",
+      "decision": "stays_superseded",
+      "reason": "Restaurant post (which NYC restaurant to feature, dinner plans); a bare pin with no word on work, laptops or study."
+    },
+    {
+      "mention_id": 718,
+      "document_id": 39,
+      "raw_name": "Norte New York",
+      "decision": "stays_superseded",
+      "reason": "Mexican steakhouse; a bare pin with no word on work, laptops or study."
+    },
+    {
+      "mention_id": 719,
+      "document_id": 54,
+      "raw_name": "JONGRO BBQ MARKET",
+      "decision": "stays_superseded",
+      "reason": "Korean BBQ presented only for its dishes; no word on work, laptops or study."
+    },
+    {
+      "mention_id": 720,
+      "document_id": 83,
+      "raw_name": "CHAAT DOG",
+      "decision": "stays_superseded",
+      "reason": "Food stall at Time Out Market; a bare pin with no word on work, laptops or study."
+    },
+    {
+      "mention_id": 721,
+      "document_id": 84,
+      "raw_name": "SEE JOY",
+      "decision": "stays_superseded",
+      "reason": "Hot pot restaurant; a bare pin with no word on work, laptops or study."
+    },
+    {
+      "mention_id": 236,
+      "document_id": 29,
+      "raw_name": "c as in charlie",
+      "decision": "stays_superseded",
+      "reason": "Widely known restaurant named as a bare pin; only the post's 'remote work spots' hook frames it, and a hook never supplies the work welcome."
+    },
+    {
+      "mention_id": 242,
+      "document_id": 29,
+      "raw_name": "kiki's",
+      "decision": "stays_superseded",
+      "reason": "Widely known restaurant named as a bare pin; only the post's 'remote work spots' hook frames it, and a hook never supplies the work welcome."
+    },
+    {
+      "mention_id": 120,
+      "document_id": 10,
+      "raw_name": "Café Maud",
+      "decision": "restored",
+      "reason": "Owner-named close call. 'All-day pizza bar' whose own caption offers coffee and wifi and calls it one of the 'pizza spots where you can open your laptop': it welcomes laptop work; space is not stated, which the relaxed rule no longer requires. Its cafes row 3695 is not flagged."
+    },
+    {
+      "mention_id": 273,
+      "document_id": 57,
+      "raw_name": "Majorelle",
+      "decision": "stays_superseded",
+      "reason": "Afternoon tea at a hotel restaurant, presented for madeleines and scones in a garden room; nothing on working, laptops or study."
+    },
+    {
+      "mention_id": 340,
+      "document_id": 189,
+      "raw_name": "McCarren Parkhouse",
+      "decision": "stays_superseded",
+      "reason": "Only a question ('Has anyone tried working at McCarren Parkhouse yet? I'm curious how good the wifi is') and the reply 'Not good. I had to hot spot': the text never welcomes working there."
+    },
+    {
+      "mention_id": 504,
+      "document_id": 203,
+      "raw_name": "Cafe Cluny",
+      "decision": "restored",
+      "reason": "Close call under the relaxed rule. 'A charming mix between a brunch spot and a cozy outdoor cafe' whose own paragraph says 'a place where you can truly relax and dig into your notes' and 'perfect for studying offline': it welcomes studying. It is 'the least laptop-friendly on this list' (no wifi or outlets), which its stored laptop_friendly 'limited' attribute already records."
+    },
+    {
+      "mention_id": 582,
+      "document_id": 208,
+      "raw_name": "Citizens of Soho",
+      "decision": "restored",
+      "reason": "Owner-named close call. 'More of a brunch restaurant than a coffee shop' with free wifi, plenty of outlets and 'weekday mornings are calm enough to work': it welcomes working. It states no coffee or tea, so restoring it on the owner's answer means a close call does not need the drinks half either (recorded in the guide)."
+    },
+    {
+      "mention_id": 661,
+      "document_id": 215,
+      "raw_name": "Queensboro",
+      "decision": "restored",
+      "reason": "Owner-named close call. Restaurant with drip coffee whose own comment says 'you can sit all day if you get some food in the morning. It's a great place to work.': it welcomes working; space is not stated, which the relaxed rule no longer requires."
+    },
+    {
+      "mention_id": 70,
+      "document_id": 24,
+      "raw_name": "daily provisions",
+      "decision": "restored",
+      "reason": "Close call under the relaxed rule. Its own reply in a thread asking for places to work at night says 'People are always working at daily provisions around 8pm': it presents the venue as a place where people work. No drinks or space stated, which a close call does not need (the owner restored Citizens of Soho, which states no drinks either)."
+    }
+  ],
+  "counts": {
+    "decided": 14,
+    "restored": 5,
+    "stays_superseded": 9,
+    "active_before": 508,
+    "active_after": 513,
+    "active_linked_before": 253,
+    "active_linked_after": 254
+  },
+  "verification": {
+    "active": [
+      70,
+      120,
+      504,
+      582,
+      661
+    ],
+    "rerun_updated": 0,
+    "active_mentions_linking_or_listing_not_a_cafe": 0,
+    "note": "Applied live 2026-12-02 after the food-first flags load. Queried after applying: the five restored ids are active; a second run of the SQL updated 0 rows; no active mention links or lists a not_a_cafe cafe (120 links 3695 Café Maud, which is not flagged; 70 lists five Daily Provisions rows, none flagged)."
+  }
+}
