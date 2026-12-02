@@ -50,8 +50,10 @@ other ``#hashtags`` are not words.
    ``cafe_id``, ``needs_review`` and the match fields are left alone on rows whose
    ``match_reasons->>'rule' = 'human'`` (set by a later review tool). On the other
    rows ``match_candidates`` keeps the stored entries whose ``reason`` is
-   ``legacy_link`` (task 35) first, then the fresh candidates, leaving out a fresh
-   entry for a cafe_id a kept ``legacy_link`` entry already names.
+   ``legacy_link`` (task 35) first, except an entry whose cafe is flagged
+   ``cafes.match_exclude = 'not_a_cafe'`` (task 75, as ``pipeline.extract.rematch``
+   does), then the fresh candidates, leaving out a fresh entry for a cafe_id a stored
+   ``legacy_link`` entry already names.
 2. ``update documents set processed_at = now() where id in (...)`` (``documents`` has
    no ``updated_at`` column), leaving out ``unprocessed_document_ids``.
 
@@ -76,7 +78,7 @@ from pipeline.extract.mentions import (
     strip_name,
     words_besides_name,
 )
-from pipeline.matching.cafe_match import ExistingCafe, handle_names
+from pipeline.matching.cafe_match import NOT_A_CAFE, ExistingCafe, handle_names
 from pipeline.matching.mention_match import build_index, match_mention
 from pipeline.places.sql import (
     MAX_STATEMENT_BYTES,
@@ -122,12 +124,15 @@ _ALWAYS_UPDATED = ("attributes", "sentiment", "evidence", "extractor_version")
 _MATCH_FIELDS = ("cafe_id", "match_score", "match_reasons", "match_candidates", "needs_review")
 _HUMAN_GUARD = f"cafe_mentions.match_reasons->>'rule' = '{HUMAN_RULE}'"
 LEGACY_LINK_REASON = "legacy_link"
-# Stored ``legacy_link`` candidates (task 35) first, then the fresh ones whose cafe_id
-# is not already among them. The where clauses hold no parentheses on purpose.
+# Stored ``legacy_link`` candidates (task 35) first, minus those whose cafe is flagged
+# not_a_cafe (task 75), then the fresh ones whose cafe_id is not already among them.
+# The where clauses hold no parentheses on purpose.
 _LEGACY_FIRST_CANDIDATES = (
     "coalesce((select jsonb_agg(s.e order by s.n)"
     " from jsonb_array_elements(cafe_mentions.match_candidates) with ordinality as s(e, n)"
-    f" where s.e->>'reason' = '{LEGACY_LINK_REASON}'), '[]'::jsonb)"
+    " left join cafes c on c.id::text = s.e->>'cafe_id'"
+    f" and c.match_exclude = '{NOT_A_CAFE}'"
+    f" where s.e->>'reason' = '{LEGACY_LINK_REASON}' and c.id is null), '[]'::jsonb)"
     " || coalesce((select jsonb_agg(x.f order by x.m)"
     " from jsonb_array_elements(excluded.match_candidates) with ordinality as x(f, m)"
     " left join jsonb_array_elements(cafe_mentions.match_candidates) as l(e)"
