@@ -38,9 +38,13 @@ def key_role(key: str) -> str:
     try:
         raw = base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
         payload = json.loads(raw.decode("utf-8"))
-    except (binascii.Error, ValueError):  # bad base64, bad UTF-8 or bad JSON
+    # Bad base64, bad UTF-8, bad JSON, or JSON nested deeply enough to hit the recursion limit.
+    except (binascii.Error, ValueError, RecursionError):
         return UNKNOWN_ROLE
     role = payload.get("role") if isinstance(payload, dict) else None
+    # "role in key" is deliberate: a role that also appears verbatim in the key (very short
+    # ones such as "a" almost always do) is reported as unknown, so the output can never
+    # carry a fragment of the key.
     if not isinstance(role, str) or not _ROLE_PATTERN.fullmatch(role) or role in key:
         return UNKNOWN_ROLE
     return role
