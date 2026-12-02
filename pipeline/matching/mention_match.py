@@ -98,7 +98,11 @@ candidates recorded, and a mention never creates a cafe.
    - names that differ only in a plural "s" ("The Cloisters" / "The Cloister Cafe") are
      not suggested on a borough-only hint with no street or address: nothing local
      corroborates them.
-4. ``candidates`` holds the best ``MAX_CANDIDATES``; ``reasons`` always has
+4. Flagged ``cafes`` rows (``ExistingCafe.match_exclude``, task 71): a ``not_a_cafe``
+   row is left out of the index, so it is never a candidate; a ``generic_name`` row is
+   never auto-matched: a rule that would choose it gives ``review_flagged_generic`` with
+   that cafe as the suggestion.
+5. ``candidates`` holds the best ``MAX_CANDIDATES``; ``reasons`` always has
    ``name_score``, ``hint``, ``resolved_area``, ``areas`` (every area named),
    ``distance_m``, ``chain`` and ``rule`` (plus ``name_hint``, ``street`` and
    ``street_gap`` when there is one), and both are strict-JSON serialisable.
@@ -114,7 +118,7 @@ from dataclasses import dataclass, field, replace
 from rapidfuzz import fuzz, process
 
 from pipeline.extract.mentions import ValidMention
-from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.cafe_match import GENERIC_NAME, NOT_A_CAFE, ExistingCafe
 from pipeline.matching.geo import GridIndex, haversine_m
 from pipeline.matching.neighborhoods import (
     MANHATTAN,
@@ -162,6 +166,7 @@ RULE_GENERIC_NAME = "review_generic_name"
 RULE_STREET = "street_match"
 RULE_DESCRIPTIVE_NAME = "review_descriptive_name"
 RULE_STREET_CONFLICT = "review_street_conflict"
+RULE_FLAGGED_GENERIC = "review_flagged_generic"
 
 # One ordinary word that many unrelated cafes are called ("Corner Cafe", "The Bean",
 # "Roast"): such a name only auto-matches at its address.
@@ -217,7 +222,10 @@ class MentionIndex:
     """Cafes with precomputed normalised names, chain counts and boroughs."""
 
     def __init__(self, cafes: Iterable[ExistingCafe]) -> None:
-        self.cafes: tuple[ExistingCafe, ...] = tuple(sorted(cafes, key=lambda c: c.id))
+        # A ``not_a_cafe`` row (task 71) is never a candidate, a branch or a chain member.
+        self.cafes: tuple[ExistingCafe, ...] = tuple(
+            sorted((c for c in cafes if c.match_exclude != NOT_A_CAFE), key=lambda c: c.id)
+        )
         self.names: dict[int, str] = {c.id: normalize_name(c.name) for c in self.cafes}
         self.forms: dict[int, str] = {i: _match_form(n) for i, n in self.names.items()}
         self.streets: dict[int, str | None] = {c.id: street_name(c.address) for c in self.cafes}
@@ -684,6 +692,9 @@ def match_mention(
         rule, chosen = RULE_NAME_IN_NEIGHBORHOOD, strong[0]
 
     needs_review = chosen is None
+    if chosen is not None and chosen.cafe.match_exclude == GENERIC_NAME:
+        # A generic-name row (task 71) is only ever a suggestion, whatever matched it.
+        needs_review, rule = True, RULE_FLAGGED_GENERIC
     if extra:
         # Every same-name branch is listed when a street hint may point outside the area.
         candidates = sorted([*candidates, *extra], key=_rank)

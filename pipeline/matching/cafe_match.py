@@ -15,6 +15,7 @@ one; an equal street key beyond 2 km is ignored.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -46,6 +47,15 @@ AMBIGUITY_MARGIN = 10
 
 Kind = Literal["accept", "review", "new"]
 
+# ``cafes.match_exclude`` (task 71). A ``not_a_cafe`` row (a clothing store, a gas
+# station, a corporate office, a restaurant) is left out of mention matching and never
+# names a venue by handle. A ``generic_name`` row ("Coffee Shop", "WORK CAFE", "The
+# Corner") never names a venue by handle and is never auto-matched to a mention; it may
+# still be suggested for review. Null: an ordinary cafe.
+NOT_A_CAFE = "not_a_cafe"
+GENERIC_NAME = "generic_name"
+MATCH_EXCLUDE_VALUES: frozenset[str] = frozenset({NOT_A_CAFE, GENERIC_NAME})
+
 
 @dataclass(frozen=True)
 class ExistingCafe:
@@ -65,6 +75,21 @@ class ExistingCafe:
     borough: str | None = None
     # Not used for matching; lets a loader skip fills of a value already set.
     opening_hours: str | None = None
+    # ``cafes.match_exclude``: None, ``NOT_A_CAFE`` or ``GENERIC_NAME`` (task 71).
+    match_exclude: str | None = None
+
+
+def handle_names(cafes: Iterable[ExistingCafe]) -> frozenset[str]:
+    """Names a cafe handle may match: every cafe whose ``match_exclude`` is null.
+
+    A flagged row's name is left out even when an unflagged row spells it in another
+    case, so flag every spelling of a generic name.
+    """
+    cafe_list = list(cafes)
+    flagged = {c.name.casefold() for c in cafe_list if c.match_exclude is not None}
+    return frozenset(
+        c.name for c in cafe_list if c.match_exclude is None and c.name.casefold() not in flagged
+    )
 
 
 @dataclass(frozen=True)
