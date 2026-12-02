@@ -741,6 +741,13 @@ linked 216 -> 232 ("linked" includes needs_review suggestions: filter `needs_rev
 for confirmed matches), needs_review 394 -> 391. Run it on the export taken before the
 update so the report keeps the old values. Re-run it after any matcher change.
 
+Task 73 (2026-12-02): `legacy_link` candidates for a `not_a_cafe` cafe are dropped too
+(`_legacy_first(..., excluded)`). Flag revision `supabase/loads/2026-12-02_cafes_flag_revision.sql`
+and `_manifest.json` (32 named rows decided, 22 changed: 4 cleared, 9 `not_a_cafe`, 9
+`generic_name`; 70 / 77 after; every `not_a_cafe` row has a `reason_kind` from an allowed
+list); the final flag state is task 71's manifest overlaid with its `decisions`. The re-match
+after it (`2026-12-02_task73_rematch_*`) changed 0 of 508 active rows.
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions
