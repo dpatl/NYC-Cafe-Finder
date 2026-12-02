@@ -34,7 +34,7 @@ lists ``"name_only"`` and/or ``"negated_positive"``; matching is unchanged.
 
 Handle-named venues (task 67): when a row's stored ``evidence`` (a venue-only row's
 line, or an attributed row's first quote) names the cafe only by an ``@handle`` or
-``#hashtag`` that also passes ``handle_is_cafe`` against the names of ``cafes``
+``#hashtag`` that also passes ``handle_is_cafe`` against the unflagged names of ``cafes``
 (``pipeline.extract.mentions.name_from_handle``),
 ``match_reasons["name_from_handle"]`` holds the handle exactly as the line writes it
 ("@partnerscoffee"). ``raw_name``, ``mention_key`` and the match still come from
@@ -76,7 +76,7 @@ from pipeline.extract.mentions import (
     strip_name,
     words_besides_name,
 )
-from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.cafe_match import ExistingCafe, handle_names
 from pipeline.matching.mention_match import build_index, match_mention
 from pipeline.places.sql import (
     MAX_STATEMENT_BYTES,
@@ -207,7 +207,7 @@ def build_mention_rows(
     known = document_cafes or {}
     cafe_list = list(cafes)
     index = build_index(cafe_list)
-    cafe_names = frozenset(c.name for c in cafe_list)
+    cafe_names = handle_names(cafe_list)  # flagged rows never name a venue (task 71)
     grouped: dict[tuple[int, str], tuple[ValidMention, dict[str, AttributeEntry], str]] = {}
     venue_lines: dict[tuple[int, str], str] = {}
     for mention in report.valid_mentions:

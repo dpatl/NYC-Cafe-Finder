@@ -1,0 +1,1017 @@
+{
+ "task_id": 71,
+ "factory_run_id": 397,
+ "date": "2026-12-02",
+ "purpose": "Flag cafes rows that are not cafes, or whose whole name is a generic phrase, so mention matching and handle naming skip them. Owner rule: never delete from cafes.",
+ "migration": "supabase/migrations/20261202031621_cafes_match_exclude.sql",
+ "sql": "supabase/loads/2026-12-02_cafes_match_exclude.sql",
+ "values": {
+  "not_a_cafe": "left out of pipeline.matching.mention_match (never a candidate) and of handle naming (pipeline.matching.cafe_match.handle_names). not_a_cafe is only for venues that could never pass the hotel, bar or public-space rules in docs/extraction_guide.md; a hotel, bar, food court, atrium or museum cafe stays unflagged",
+  "generic_name": "left out of handle naming; never auto-matched (rule review_flagged_generic), may still be suggested for review"
+ },
+ "counts": {
+  "not_a_cafe": 65,
+  "generic_name": 68,
+  "flagged": 133,
+  "unflagged_after": 4515,
+  "rerun_updated": 0
+ },
+ "search": "Names queried by keyword (brands, offices, retail, pharmacy, salon, hotel, club, bar, restaurant, deli, pizza, grill, diner, museum, gas station, atrium, food court); every overture row and every DOHMH row whose name holds no cafe word was read; generic names are rows whose every word is generic (coffee, cafe, shop, time, work, corner, gallery, bar, tea, the, ...) with no number token. category is null for every overture row and a drink category for every DOHMH row, so it did not separate non-cafes.",
+ "kept_as_cafes": "Chains (Starbucks, Dunkin, Panera, Tim Hortons, Paris Baguette); corporate barista bars with a cafe word (SPOTIFY - BARISTA BAR, MEZZE BARISTA BAR @ PFIZER); retail cafes named as cafes (A-OK CAFE BY ARITZIA, Uniqlo Coffee); cafeterias; hookah/cafe lounges, Jane Motorcycles, Zebulon, Nespresso Boutique and other unclear rows (left for the owner).",
+ "linked_active_mentions": "Before: 1 (mention 360 Gallery Cafe, a needs_review suggestion to 3565 The Gallery; superseded as a Chicago venue). After: 0. Flagged rows still appear only as listed match_candidates of 18 active mentions (no link); a later rematch drops not_a_cafe rows from those lists.",
+ "rows": [
+  {
+   "cafe_id": 37,
+   "name": "A BAR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 45,
+   "name": "ACCENTURE WATER ST.",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate office (consulting firm)"
+  },
+  {
+   "cafe_id": 49,
+   "name": "AIME LEON DORE SOHO",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "clothing retailer"
+  },
+  {
+   "cafe_id": 81,
+   "name": "AON",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate office (insurance broker)"
+  },
+  {
+   "cafe_id": 86,
+   "name": "ARAMARK SERVICES (CHUBB)",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate catering contractor"
+  },
+  {
+   "cafe_id": 90,
+   "name": "ARITZIA",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "clothing retailer; its in-store cafe is row 80 A-OK CAFE BY ARITZIA"
+  },
+  {
+   "cafe_id": 268,
+   "name": "BOBA TEA TIME",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 285,
+   "name": "BREW BAR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 373,
+   "name": "CAFE LOUNGE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 380,
+   "name": "CAFE NEW",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 386,
+   "name": "CAFE TO GO",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 396,
+   "name": "CAFFE CAFE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 475,
+   "name": "CIRCLE LINE LIBERTY (Sat and Sun in Fall)",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "sightseeing boat concession"
+  },
+  {
+   "cafe_id": 476,
+   "name": "CIRCLE LINE STATEN ISLAND",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "sightseeing boat concession"
+  },
+  {
+   "cafe_id": 498,
+   "name": "COFFEE & DONUTS",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 500,
+   "name": "COFFEE AT",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 502,
+   "name": "COFFEE BAR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 503,
+   "name": "COFFEE BAR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 504,
+   "name": "COFFEE BREAK CAFE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 615,
+   "name": "DICHTER PHARMACY",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "pharmacy"
+  },
+  {
+   "cafe_id": 720,
+   "name": "ERNST & YOUNG - 8TH FLOOR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate office (accounting firm)"
+  },
+  {
+   "cafe_id": 721,
+   "name": "ERNST AND YOUNG",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate office (accounting firm)"
+  },
+  {
+   "cafe_id": 731,
+   "name": "EXPRESS CAFFE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 735,
+   "name": "FAST TIMES AT BUCK MASON",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "clothing retailer"
+  },
+  {
+   "cafe_id": 753,
+   "name": "FISHS EDDY",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "housewares retailer"
+  },
+  {
+   "cafe_id": 888,
+   "name": "HEINEKEN 0.0 ULTIMATE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "beer brand pop-up"
+  },
+  {
+   "cafe_id": 1020,
+   "name": "JUST FUN FOR KIDS",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "children's play space"
+  },
+  {
+   "cafe_id": 1102,
+   "name": "LA NAZIONALE SOCCER CLUB",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "members' soccer club"
+  },
+  {
+   "cafe_id": 1173,
+   "name": "LOBBY COFFEE BAR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 1232,
+   "name": "MASTERCARD",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate office (payments company)"
+  },
+  {
+   "cafe_id": 1294,
+   "name": "MOELIS & COMPANY KITCHEN",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate staff kitchen (investment bank)"
+  },
+  {
+   "cafe_id": 1373,
+   "name": "NOVA SOCCER CLUB",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "members' soccer club"
+  },
+  {
+   "cafe_id": 1528,
+   "name": "RAPHA CYCLE CLUB",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "cycling apparel retailer"
+  },
+  {
+   "cafe_id": 1554,
+   "name": "RL HEALTH PHARMACY",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "pharmacy"
+  },
+  {
+   "cafe_id": 1569,
+   "name": "ROYAL BANK OF CANADA: FOR THE WORLD",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "bank"
+  },
+  {
+   "cafe_id": 1639,
+   "name": "SPORTS CLUB OF GLENDALE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "members' sports club"
+  },
+  {
+   "cafe_id": 1641,
+   "name": "SPYSCAPE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "museum (spy attraction)"
+  },
+  {
+   "cafe_id": 1920,
+   "name": "STILLWELL SOCCER SPORTS",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "members' soccer club"
+  },
+  {
+   "cafe_id": 1923,
+   "name": "STUDIO CAFE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 1928,
+   "name": "SUI YOGA",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "yoga studio"
+  },
+  {
+   "cafe_id": 1961,
+   "name": "TEA BAR",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 1964,
+   "name": "TEA SPOT",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2000,
+   "name": "THE CARNEGIE CIGAR CLUB AND LOUNGE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "cigar lounge"
+  },
+  {
+   "cafe_id": 2006,
+   "name": "THE COFFEE CLUB",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2008,
+   "name": "THE COFFEE SHOP",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2012,
+   "name": "THE CORNER",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2023,
+   "name": "THE HUB @ SHEPPARD MULLIN",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "corporate staff cafeteria (law firm)"
+  },
+  {
+   "cafe_id": 2024,
+   "name": "THE HUNTING CLUB",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "members' social club"
+  },
+  {
+   "cafe_id": 2078,
+   "name": "THUMA",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "furniture retailer"
+  },
+  {
+   "cafe_id": 2162,
+   "name": "WATCHES OF SWITZERLAND",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "not_a_cafe",
+   "reason": "watch retailer"
+  },
+  {
+   "cafe_id": 2175,
+   "name": "WORK CAFE",
+   "source": "nyc_dohmh_inspections",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2241,
+   "name": "New City Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2303,
+   "name": "Happy Hour",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2308,
+   "name": "Bistro Caterers",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "caterer"
+  },
+  {
+   "cafe_id": 2375,
+   "name": "Best Coffee Shop",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2402,
+   "name": "City Island",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "neighbourhood name, not a venue"
+  },
+  {
+   "cafe_id": 2412,
+   "name": "The Avenue Cafe Nyc",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2425,
+   "name": "City Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2506,
+   "name": "Tea Time",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2546,
+   "name": "Cafe Store",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2547,
+   "name": "Oriental Kitchen",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "restaurant"
+  },
+  {
+   "cafe_id": 2571,
+   "name": "Cafe One",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2579,
+   "name": "Supermario 12 Grill",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "grill restaurant"
+  },
+  {
+   "cafe_id": 2661,
+   "name": "Sunoco",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "gas station"
+  },
+  {
+   "cafe_id": 2683,
+   "name": "The Avenue Cafe NYC",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2700,
+   "name": "Corner Cafe & Bakery",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2732,
+   "name": "Sips Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2772,
+   "name": "Judy's Spanish Restaurant",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "restaurant"
+  },
+  {
+   "cafe_id": 2790,
+   "name": "The Spot Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2797,
+   "name": "Dean Street, Brooklyn NY",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "restaurant (Dean Street, Prospect Heights)"
+  },
+  {
+   "cafe_id": 2824,
+   "name": "Corner Cafe & Bakery",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2826,
+   "name": "Corner Spot Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2835,
+   "name": "McDonald's",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "fast-food restaurant"
+  },
+  {
+   "cafe_id": 2850,
+   "name": "Tasty Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2859,
+   "name": "International Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2883,
+   "name": "Boba Coffee",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2909,
+   "name": "MZ Deli Grocery",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "deli grocery"
+  },
+  {
+   "cafe_id": 2949,
+   "name": "Coffee Break",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 2962,
+   "name": "West Greenwich Village",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "neighbourhood name, not a venue"
+  },
+  {
+   "cafe_id": 2963,
+   "name": "Coffee Spot Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3025,
+   "name": "Coffee Pot",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3055,
+   "name": "Tea & Snacks",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3065,
+   "name": "Color Matrix Salon,Inc",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "hair salon"
+  },
+  {
+   "cafe_id": 3086,
+   "name": "The Station Café",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3094,
+   "name": "Val Pizza",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "pizzeria"
+  },
+  {
+   "cafe_id": 3104,
+   "name": "International Coffee Shop",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3160,
+   "name": "MATCHA HOUSE",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3293,
+   "name": "Market Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3313,
+   "name": "Ellens Stardust Diner",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "diner"
+  },
+  {
+   "cafe_id": 3319,
+   "name": "Coffee Pot",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3327,
+   "name": "Bayonne Deli & Grill",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "deli and grill"
+  },
+  {
+   "cafe_id": 3418,
+   "name": "American Coffee Shop",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3423,
+   "name": "Aviator Grill At Intrepid",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "museum grill restaurant"
+  },
+  {
+   "cafe_id": 3433,
+   "name": "Madison Ave",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "street name, not a venue"
+  },
+  {
+   "cafe_id": 3456,
+   "name": "Your House Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3459,
+   "name": "Chilpancingo Restaurant",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "restaurant"
+  },
+  {
+   "cafe_id": 3529,
+   "name": "Omnipak Import Enterprises Inc",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "import wholesaler"
+  },
+  {
+   "cafe_id": 3539,
+   "name": "Perista Restaurant",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "restaurant"
+  },
+  {
+   "cafe_id": 3550,
+   "name": "Cafe Studio NYC",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3565,
+   "name": "The Gallery",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3635,
+   "name": "McDonald's",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "fast-food restaurant"
+  },
+  {
+   "cafe_id": 3644,
+   "name": "Law & Order Special Victims Unit",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "television series, not a place"
+  },
+  {
+   "cafe_id": 3648,
+   "name": "Dumpling D'or",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "dumpling restaurant"
+  },
+  {
+   "cafe_id": 3660,
+   "name": "The Corner Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3683,
+   "name": "Studio Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3714,
+   "name": "Happy Coffee Shop INC.",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3717,
+   "name": "Coffee",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3758,
+   "name": "McDonald's",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "fast-food restaurant"
+  },
+  {
+   "cafe_id": 3759,
+   "name": "Central Cafe & Deli",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3800,
+   "name": "Cavendish Bridge Club",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "bridge (card game) club"
+  },
+  {
+   "cafe_id": 3822,
+   "name": "APlus at Sunoco",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "gas station convenience store"
+  },
+  {
+   "cafe_id": 3865,
+   "name": "Taqueria Los Carnales",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "taqueria"
+  },
+  {
+   "cafe_id": 3893,
+   "name": "D'barbaros Billiards Inc",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "billiards hall"
+  },
+  {
+   "cafe_id": 3924,
+   "name": "Corner Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 3934,
+   "name": "NA",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "placeholder name 'NA'"
+  },
+  {
+   "cafe_id": 3966,
+   "name": "Al Naimat Restaurant & Sweets",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "restaurant"
+  },
+  {
+   "cafe_id": 4010,
+   "name": "Coffee Time",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4028,
+   "name": "Coffee Shop",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4072,
+   "name": "T J Deli & Grill Corp",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "deli and grill"
+  },
+  {
+   "cafe_id": 4090,
+   "name": "Flowers for all Occasions",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "florist"
+  },
+  {
+   "cafe_id": 4258,
+   "name": "Cafe & Sweets",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4327,
+   "name": "Beecher's Handmade Cheese - LaGuardia Airport",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "cheese shop and restaurant"
+  },
+  {
+   "cafe_id": 4340,
+   "name": "Hot Tasty Bakery Coffee",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4394,
+   "name": "Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4413,
+   "name": "Market place Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4441,
+   "name": "Twins Dumpling King 孖宝饼屋",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "dumpling restaurant"
+  },
+  {
+   "cafe_id": 4446,
+   "name": "Rainbow Mix BBQ",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "barbecue restaurant"
+  },
+  {
+   "cafe_id": 4447,
+   "name": "Avenue Coffee House",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4488,
+   "name": "Coffee Ave",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4500,
+   "name": "Café",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4582,
+   "name": "Juice Bar Nyc",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4596,
+   "name": "Cafe Cafe",
+   "source": "overture",
+   "match_exclude": "generic_name",
+   "reason": "whole name is a generic phrase"
+  },
+  {
+   "cafe_id": 4609,
+   "name": "NYC Manhattan Chinatown -  紐約 華埠 唐人街",
+   "source": "overture",
+   "match_exclude": "not_a_cafe",
+   "reason": "neighbourhood name, not a venue"
+  }
+ ],
+ "unflagged_in_review": [
+  {
+   "cafe_id": 155,
+   "name": "BEST WESTERN PREMIER HOTEL",
+   "match_exclude": null,
+   "reason": "hotel: the hotel rule admits a hotel cafe, lobby or tea room presented as a place to sit with coffee"
+  },
+  {
+   "cafe_id": 942,
+   "name": "HYATT PLACE",
+   "match_exclude": null,
+   "reason": "hotel: admitted under the hotel rule when presented for coffee or work"
+  },
+  {
+   "cafe_id": 2039,
+   "name": "THE MOORE HOTEL",
+   "match_exclude": null,
+   "reason": "hotel: admitted under the hotel rule when presented for coffee or work"
+  },
+  {
+   "cafe_id": 1155,
+   "name": "LIBRARY BAR AT SHERATON NEW YORK TIMES SQUARE",
+   "match_exclude": null,
+   "reason": "hotel bar: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 1269,
+   "name": "MILAN SPORTS BAR",
+   "match_exclude": null,
+   "reason": "sports bar: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 701,
+   "name": "EATALY WINE BAR T8 (Gate 45)",
+   "match_exclude": null,
+   "reason": "airport wine bar: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 3895,
+   "name": "The Archway Bar & Grill",
+   "match_exclude": null,
+   "reason": "bar and grill: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 2988,
+   "name": "45 Broadway Atrium",
+   "match_exclude": null,
+   "reason": "public atrium (POPS): admitted under the public-space rule (a coffee bar inside, or seating presented for work)"
+  },
+  {
+   "cafe_id": 3593,
+   "name": "Port Authority Food Court",
+   "match_exclude": null,
+   "reason": "food court: admitted under the public-space rule (a coffee bar inside, or seating presented for work)"
+  },
+  {
+   "cafe_id": 64,
+   "name": "AMERICAN MUSEUM OF THE MOVING IMAGE",
+   "match_exclude": null,
+   "reason": "museum (DOHMH licence for its cafe): admitted under the public-space rule when its cafe is presented"
+  }
+ ]
+}

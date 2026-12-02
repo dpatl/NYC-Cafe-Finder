@@ -74,9 +74,14 @@ matcher.
     select coalesce(json_agg(json_build_object(
         'id', id, 'name', name, 'address', address, 'phone', phone,
         'website', website, 'latitude', latitude, 'longitude', longitude,
-        'borough', borough)
+        'borough', borough, 'match_exclude', match_exclude)
         order by id), '[]'::json)
     from cafes;
+
+``match_exclude`` (task 71) is optional: a ``not_a_cafe`` row is never matched and a
+``generic_name`` row never auto-matched (``pipeline.matching.mention_match``), and
+neither names a venue by handle (``pipeline.matching.cafe_match.handle_names``). An
+export without the column treats every row as a cafe.
 
 Keep inputs and output in a scratch directory outside the repo.
 """
@@ -106,7 +111,7 @@ from pipeline.extract.mentions import (
     ValidationReport,
     validate,
 )
-from pipeline.matching.cafe_match import ExistingCafe
+from pipeline.matching.cafe_match import MATCH_EXCLUDE_VALUES, ExistingCafe, handle_names
 from pipeline.matching.neighborhoods import resolve_hint
 
 EXIT_OK = 0
@@ -232,12 +237,15 @@ def read_review_cafes(data: object) -> dict[int, int]:
 
 
 def read_cafes(data: object) -> list[ExistingCafe]:
-    """``ExistingCafe`` rows (``borough`` optional) from the ``cafes`` export."""
+    """``ExistingCafe`` rows (``borough`` and ``match_exclude`` optional) from the export."""
     out: list[ExistingCafe] = []
     for row in _rows(data, "cafes"):
         name = _opt_str(row, "name")
         if name is None:
             raise InputError("cafes: cafe without a name")
+        exclude = row.get("match_exclude")
+        if exclude is not None and exclude not in MATCH_EXCLUDE_VALUES:
+            raise InputError("cafes: match_exclude must be null, not_a_cafe or generic_name")
         out.append(
             ExistingCafe(
                 id=_int(row.get("id"), "cafes"),
@@ -248,6 +256,7 @@ def read_cafes(data: object) -> list[ExistingCafe]:
                 latitude=_opt_float(row, "latitude"),
                 longitude=_opt_float(row, "longitude"),
                 borough=_opt_str(row, "borough"),
+                match_exclude=_opt_str(row, "match_exclude"),
             )
         )
     return out
@@ -366,8 +375,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except InputError as exc:
         return _fail(EXIT_USAGE, str(exc))
 
-    # Task 67 round 2: a handle names a venue only when it is a cafe of this list.
-    report = validate(file, bodies, [c.name for c in cafes])
+    # Task 67 round 2: a handle names a venue only when it is a cafe of this list; task 71
+    # leaves out flagged (non-cafe and generic-name) rows.
+    report = validate(file, bodies, handle_names(cafes))
     if args.extractor_version is not None and report.extractor_version is not None:
         report = dataclasses.replace(report, extractor_version=args.extractor_version)
     rows = build_mention_rows(report, documents, cafes, review_cafes)

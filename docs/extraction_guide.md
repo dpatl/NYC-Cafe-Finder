@@ -302,6 +302,57 @@ Invented examples:
 - "The Velvet Room Tea at the Larch Hotel, scones and clotted cream in the
   garden room": a tea room, so a cafe.
 
+**Bars re-checked in task 71.** Kept, each presented for work in its own comment:
+Lions Head Tavern, Baileys and Full Shilling (doc 216), Gold Star Beer Counter, South
+Street Beer, Sharlenes and Burp Castle (doc 213), Kings County Brewers Collective (doc
+206). Burp Castle's own comment says "you'll see people coworking quietly", so it passes
+the rule as written and its evidence quotes that line. The top reply under it disputes
+the claim ("bringing a laptop in there would be a definite misread of the vibe"); whether
+a reply can rebut a comment is an open owner question, so no rebuttal rule is applied.
+Superseded: Evil Twin (doc 216, "a shockingly good setup for this": "this" is only the
+thread's question).
+
+### Public spaces and food halls
+
+Piers, plazas, atriums, privately owned public spaces (POPS), museums, markets and
+food halls are not cafes either (task 71). Such a space gets a mention only when the
+space's own line, sentence or comment presents one of these:
+
+- a cafe or coffee bar inside it ("the coffee bar closes at 6pm", "a partially
+  outdoor cafe where one could sit and work"), or
+- the space itself as a place to work or study, **with its seating described**
+  ("a big area with lots of couches and tables where people do work").
+
+A bare name, a hook, or a line about food vendors, views or a rooftop alone is not
+enough, and neither is "you can study there" with no seating. A food-hall vendor that
+passes is judged as a restaurant (below) unless it is a cafe or coffee bar. Put the
+space's own name in `cafe_name` ("Pier 57"), or the cafe's name when the text names it.
+
+Invented examples:
+
+- "Harbor Pier 9 has a coffee bar on the ground floor and long tables by the
+  windows": counts (a coffee bar inside).
+- "The atrium at 10 Ferngrove Plaza has dozens of tables and chairs and people
+  working on laptops all day": counts (space for work, seating described).
+- "📍 Harbor Pier 9" under a "places to work" hook: skip.
+- "Ferngrove Market food hall, great tacos and a rooftop": skip.
+- "You can study at the Ferngrove Plaza atrium": skip (no seating, no cafe).
+
+Re-checked in task 71: Pier 57 in documents 214 (couches and tables where people
+work) and 217 (its coffee bar) and The Cloisters in document 214 (its cafe, "where
+one could sit and work") pass.
+
+### Venues outside New York City
+
+Only venues in the five boroughs get a mention. Threads drift: a Williamsburg thread
+can hold a reply listing someone's favourite cafes in another city. Skip a venue when
+the text places it outside NYC, or when it is widely known as a venue of another city
+and nothing in the text places it in NYC; a list of several such venues together is
+strong evidence. Outside knowledge works in one direction here too: it may show that a
+venue is elsewhere, never that a named place is in NYC. Task 71 superseded five
+Chicago cafes from one reply in document 191 (The Wormhole, Caffe Streets, Ipsento
+606, Goddess and the Grocer, Gallery Cafe).
+
 ### Restaurants and other food-first venues
 
 Owner decision (2026-12-02): restaurants are not cafes. The same goes for every
@@ -508,8 +559,15 @@ optional leading `the` and one optional trailing `cafe`, `coffee`, `nyc`, `co` o
   joined name without `@` or `#`, and a handle inside a URL
   (`instagram.com/@simpl_coffee`) or glued to more letters.
 - The handle must match a cafe of the `cafes` list prepare reads, and the
-  mention's `cafe_name` too. `@janedoe` or `#janedoe` is not a venue "Jane Doe"
-  unless the list has that cafe; another cafe's handle does not name this one.
+  mention's `cafe_name` too. Rows flagged in `cafes.match_exclude` (task 71) are left
+  out of that list: non-cafes such as ARITZIA, MASTERCARD or Sunoco, and rows whose
+  whole name is a generic phrase ("Coffee Shop", "Coffee Time", "WORK CAFE", "The
+  Corner"). So `@aritzia`, `#coffeeshop`, `#coffeetime` and `#workcafe` name no
+  venue. `not_a_cafe` is only for venues that could never pass the hotel, bar or
+  public-space rules; a hotel, a bar, a food court or atrium, or a museum's cafe
+  licence stays unflagged and each mention of it is judged by those rules.
+  `@janedoe` or `#janedoe` is not a venue "Jane Doe" unless the list has that cafe;
+  another cafe's handle does not name this one.
 - The loader stores the handle as written in `match_reasons.name_from_handle`, on
   a venue-only row and on an attributed row whose first quote names the cafe only
   by the handle; `raw_name` and the match come from `cafe_name`. A line that is
@@ -564,6 +622,8 @@ only emails (task 68). Keep it that way:
 - No attribute rests on a hook, a hedge or an inference.
 - Hotels, libraries, bars, bookstores, bakeries and donut shops have a mention
   only when their own text presents them for coffee, work or study.
+- Public spaces and food halls have a mention only for a cafe or coffee bar inside
+  them, or for work with seating described; venues outside NYC have none.
 - Every venue in a guide post has a mention; one with nothing quotable is
   venue-only, with its own line as `evidence`. No document without a named venue
   has one.

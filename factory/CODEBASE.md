@@ -393,6 +393,26 @@ scrapecreators list endpoints when tags matter.
   where body ~ '\[(?:user|name)\][._][A-Za-z0-9]|@[A-Za-z0-9_.]*[A-Za-z0-9][._]\[(?:user|name)\]|[A-Za-z0-9]_@?\[(?:user|name)\]';
   ```
 
+### Flagged cafes rows (task 71)
+
+`cafes.match_exclude` is null, `not_a_cafe` or `generic_name`, with
+`match_exclude_reason` (never delete from `cafes`). `ExistingCafe.match_exclude`
+carries it; `extract.prepare.read_cafes` reads it from the `--cafes` export (optional;
+unknown values exit 2) and `rematch.read_cafe_export` from a seventh array value.
+`cafe_match.handle_names(cafes)` is every unflagged name (a flagged name's other
+spellings, case-folded, are left out too); prepare's `validate` and
+`load.build_mention_rows` gate handles on it, so `#coffeeshop`, `#coffeetime`,
+`#workcafe` and `@aritzia` name no venue. `MentionIndex` drops `not_a_cafe` rows; a
+rule that would auto-match a `generic_name` row gives `review_flagged_generic` with that
+cafe as the suggestion (WORK CAFE is the Santander Work Cafe, THE COFFEE SHOP is a
+Greenpoint cafe). `cafe_match.match` (places dedupe) and the harvest
+`--cafes` names are unchanged. Live (run 397): 75 `not_a_cafe` and 68 `generic_name`
+rows, `supabase/loads/2026-12-02_cafes_match_exclude.sql` and `_manifest.json`; chains
+stay cafes. Same task: the guide's "Public spaces and food halls" and "Venues outside
+New York City" sections, and `2026-12-02_noncity_bar_supersede.sql` (5 Chicago cafes
+in doc 191, Burp Castle, Evil Twin; active mentions 514 -> 507, manifest
+`2026-12-02_noncity_bar_manifest.json`). Tests: `tests/test_task71_match_exclude.py`.
+
 ### Mention matcher hardening (task 44)
 
 `pipeline/matching/mention_match.py` (module docstring is the full rule list):
@@ -519,7 +539,8 @@ Product schema is committed under `supabase/migrations/`
 `baseline_product_tables` (the five product tables, a no-op on the live DB) and
 `cafe_sources_and_reviews` (`cafe_sources`, `cafe_match_reviews`, `cafes.website`,
 `cafes.opening_hours`, dohmh backfill) and `qualitative_harvest_schema` (the
-`documents` and `cafe_mentions` columns above, no row changes). Apply new migrations with the Supabase MCP
+`documents` and `cafe_mentions` columns above, no row changes) and `cafes_match_exclude`
+(task 71: `cafes.match_exclude`, `cafes.match_exclude_reason`, a check constraint). Apply new migrations with the Supabase MCP
 `apply_migration` and commit the same SQL byte for byte. Every statement must be
 re-runnable (`if not exists`, `on conflict`) and never drop, truncate or delete;
 `tests/test_migrations.py` enforces this. `factory_*` tables are not in these files.

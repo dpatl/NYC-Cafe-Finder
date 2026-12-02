@@ -61,9 +61,13 @@ Export the cafes (about 0.5 MB; add ``repeat('#', 70000)`` as a column so
 
     select md5(string_agg(id||'|'||name||'|'||coalesce(address,'')||'|'||
                           coalesce(borough,''), ';' order by id)),
-           json_agg(json_build_array(id, name, address, latitude, longitude, borough)
+           json_agg(json_build_array(id, name, address, latitude, longitude, borough,
+                                     match_exclude)
                     order by id)
     from cafes;
+
+The seventh value, ``match_exclude`` (task 71), may be left out (six-value arrays):
+every row then counts as a cafe.
 
 Exit codes: 0 written; 2 an input is missing or not in the shape described here.
 """
@@ -448,15 +452,26 @@ def build_report(plan: RematchPlan) -> dict[str, object]:
     }
 
 
-_CAFE_ARRAY_KEYS = ("id", "name", "address", "latitude", "longitude", "borough")
+_CAFE_ARRAY_KEYS = (
+    "id",
+    "name",
+    "address",
+    "latitude",
+    "longitude",
+    "borough",
+    "match_exclude",
+)
 
 
 def read_cafe_export(data: object) -> list[ExistingCafe]:
-    """Cafes from prepare's object export, or from the arrays of the md5 export query."""
+    """Cafes from prepare's object export, or from the arrays of the md5 export query.
+
+    The arrays hold six values, or seven with ``match_exclude`` (task 71).
+    """
     if isinstance(data, list) and data and all(isinstance(r, list) for r in data):
-        if any(len(r) != len(_CAFE_ARRAY_KEYS) for r in data):
-            raise InputError("cafes: expected arrays of six values")
-        data = [dict(zip(_CAFE_ARRAY_KEYS, r, strict=True)) for r in data]
+        if any(len(r) not in (6, 7) for r in data):
+            raise InputError("cafes: expected arrays of six or seven values")
+        data = [dict(zip(_CAFE_ARRAY_KEYS, r, strict=False)) for r in data]
     return read_cafes(data)
 
 
