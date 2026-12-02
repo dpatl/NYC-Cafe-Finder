@@ -500,3 +500,102 @@ def test_task18_temp_steps_are_not_left_registered() -> None:
 
     for name in T18_STEPS:
         assert name not in STEPS
+
+
+# ---------------------------------------------------------------------------------------
+# Round 2 (review findings).
+
+PIPE_SECRET = "sb_secret_ab|cd_0123456789xyz"
+PIPE_SECRET_ESCAPED = "sb_secret_ab\\|cd_0123456789xyz"
+PIPE_KEY_STEP = "_t18_pipe_key"
+NAN_STEP = "_t18_nan_data"
+ROUND2_STEPS = (PIPE_KEY_STEP, NAN_STEP)
+
+
+@pytest.fixture
+def round2_steps() -> Iterator[None]:
+    """Register the round 2 steps, then restore the global registry exactly."""
+    import pipeline.cli  # noqa: F401 - registers the built-in steps before the snapshot
+    from pipeline.steps import STEPS, StepResult, step
+
+    before = dict(STEPS)
+
+    @step(PIPE_KEY_STEP)
+    def _pipe_key(ctx: Any) -> StepResult:
+        key = ctx.settings.supabase_service_key
+        return StepResult(
+            ok=False,
+            summary=f"rejected key {key} | retry",
+            data={"counts": {f"tbl_{key}": 7}},
+        )
+
+    @step(NAN_STEP)
+    def _nan(ctx: Any) -> StepResult:
+        return StepResult(ok=True, summary="has NaN", data={"value": float("nan")})
+
+    try:
+        yield
+    finally:
+        STEPS.clear()
+        STEPS.update(before)
+
+
+def test_review_must_fix_key_with_pipe_never_leaks_into_step_summary(
+    capsys: pytest.CaptureFixture[str], round2_steps: None, tmp_path: Path
+) -> None:
+    """Redaction must happen before `|` escaping, or the escaped key leaks."""
+    summary_file = tmp_path / "summary.md"
+    code, _, _ = run_main(
+        ["run", PIPE_KEY_STEP],
+        capsys,
+        env=valid_env(key=PIPE_SECRET, GITHUB_STEP_SUMMARY=str(summary_file)),
+    )
+
+    text = summary_file.read_text(encoding="utf-8")
+    assert code == 1
+    assert "ab\\|cd" not in text, text
+    assert PIPE_SECRET_ESCAPED not in text, text
+    assert PIPE_SECRET not in text, text
+    assert "0123456789xyz" not in text, text
+    # Both the quoted summary and the table name show the marker instead.
+    lines = text.splitlines()
+    assert any(ln.startswith(">") and REDACTED in ln for ln in lines), text
+    assert any(ln.startswith("|") and REDACTED in ln for ln in lines), text
+
+
+def test_review_must_fix_key_with_pipe_never_leaks_into_stdout_or_stderr(
+    capsys: pytest.CaptureFixture[str], round2_steps: None, tmp_path: Path
+) -> None:
+    summary_file = tmp_path / "summary.md"
+    code, out, err = run_main(
+        ["run", PIPE_KEY_STEP],
+        capsys,
+        env=valid_env(key=PIPE_SECRET, GITHUB_STEP_SUMMARY=str(summary_file)),
+    )
+
+    assert code == 1
+    for blob in (out, err):
+        assert PIPE_SECRET not in blob, blob
+        assert PIPE_SECRET_ESCAPED not in blob, blob
+        assert "ab\\|cd" not in blob, blob
+        assert "0123456789xyz" not in blob, blob
+    assert err.splitlines() == [f"{PIPE_KEY_STEP} failed: rejected key {REDACTED} | retry"]
+
+
+def test_review_follow_up_json_encode_failure_prints_one_stderr_line(
+    capsys: pytest.CaptureFixture[str], round2_steps: None
+) -> None:
+    code, out, err = run_main(["run", NAN_STEP], capsys, env=valid_env())
+
+    assert code == 1
+    assert json_line(out)["ok"] is False
+    lines = err.splitlines()
+    assert len(lines) == 1, f"expected one stderr line, got {lines!r}"
+    assert lines[0].startswith(f"{NAN_STEP} failed: "), lines
+
+
+def test_round2_temp_steps_are_not_left_registered() -> None:
+    from pipeline.steps import STEPS
+
+    for name in ROUND2_STEPS:
+        assert name not in STEPS
