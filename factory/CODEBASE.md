@@ -361,6 +361,11 @@ scrapecreators list endpoints when tags matter.
   `@simpl_coffee`, `@simplnyc` name "SIMPL"; `@simpler`, `@simplcoffeeshop` do
   not). A handle made only of allowances (`@coffee`, `@thecoffee`) names nothing.
   Forms are cached per name set (`_handle_name_forms`).
+  Live data (run 392): of all 125 social bodies, the new rule adds handles on docs
+  70 (`#aritzia`, a clothing post), 80 (`#starbucks`, a home recipe), 173, 174, 178
+  and 184. The last four were re-extracted (SIMPL, Hungry Llama, La Colombe in
+  place of its `#lacolombe` hashtag-cloud row, Ten Thousand); active mentions 511 ->
+  514. See `supabase/loads/2026-12-02_any_cafe_handle_manifest.json`.
 - Review round 2: `validate(file, bodies, cafe_names)` gates a handle on the cafes
   list too (`prepare` passes every `cafes` name; the default None is no gate), since
   hashtags are never scrubbed. `_HANDLE_TOKEN` skips handles inside a URL or glued
