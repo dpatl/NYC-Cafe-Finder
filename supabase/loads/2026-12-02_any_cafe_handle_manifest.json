@@ -86,5 +86,34 @@
   "instagram_before": 9,
   "instagram_after": 12,
   "tiktok": 48
+ },
+ "review_round2": {
+  "factory_run_id": 395,
+  "rule_change": "One-word cafe names are named only by an @handle, never a #hashtag; a cafe name's leading 'The' is part of the name.",
+  "rescan": "603 @handles and #hashtags outside URLs in all 125 Instagram/TikTok bodies, whole cafes table (md5 1a5b0a2e8fb6f99af0f963935d5b047c), round 2 rule vs round 1 rule",
+  "dropped_vs_round1": {
+   "70": "#aritzia (never loaded)",
+   "80": "#starbucks (never loaded)"
+  },
+  "gained_vs_round1": [],
+  "active_name_from_handle_rows": {
+   "checked": [
+    705,
+    706,
+    707,
+    708,
+    709,
+    710,
+    724,
+    725,
+    726,
+    728
+   ],
+   "still_qualify": 10,
+   "superseded": []
+  },
+  "reprepare": "docs 173, 174, 178, 184 re-prepared with the round 2 code: 0001.sql and 0002.sql byte-identical to the loaded files (md5 a05d2ad5a529c048e0353d071e12fab2, 22f9b496a1e3c22aa8906bf361c4b8c0); no load needed",
+  "active_mentions": 514,
+  "note": "Generic multi-word hashtags (#coffeeshop, #coffeetime, #workcafe) still match generic cafe names, as under task 67; no active row uses one."
  }
 }

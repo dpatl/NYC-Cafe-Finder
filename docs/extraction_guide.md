@@ -459,8 +459,7 @@ it: "Blue Kettle", "Hollow Stool Coffee". The matcher links it to a row in
 - Never use a creator handle, account name or hashtag as a name ("@[user]",
   "#nyccafes"), even when the caption reads as if the account were the venue.
   A handle may still name the venue in the quote (tasks 67 and 70, below), but
-  `cafe_name` is always the cafe's real name, never the handle. (A test requires this bullet's
-  first sentence.)
+  `cafe_name` is always the cafe's real name, never the handle.
 - Fix obvious typos only when the intended name is clear. Otherwise copy it as
   written and let the matcher handle it.
 - A chain is one name. Put the branch detail in `location_hint` or `address_hint`.
@@ -477,26 +476,34 @@ Instagram and TikTok captions often name the venue only by its own account or
 hashtag ("Grabbed a cortado at @partnerscoffee before work", "Matcha break at
 @simpl_coffee"). Since task 68 (owner decision 2026-12-02) no handle is scrubbed
 from social text. Such a line may be that venue's line when the handle matches a
-cafe in the `cafes` list (task 70): after dropping `@` or `#`, splitting on `.`,
-`_`, `-` and camelCase, an optional leading `the` and one optional trailing `cafe`,
-`coffee`, `nyc`, `co` or `us`, it equals that cafe's name, spaced or joined:
+cafe in the `cafes` list (task 70, `privacy.handle_is_cafe`). The handle is read
+this way: drop `@` or `#`, split on `.`, `_`, `-` and camelCase, and allow an
+optional leading `the` and one optional trailing `cafe`, `coffee`, `nyc`, `co` or
+`us`. The trailing word may be glued on for `cafe`, `coffee` and `nyc`
+(`@hungryllamacafe`, `@simplnyc`), but `co` and `us` must be their own word
+(`@simpl.co`, `@tenthousand_us`). What is left, joined, must equal a cafe name:
 
 - Write the cafe's real name as `cafe_name` ("Partners Coffee"), not the handle,
   and quote the line with the handle verbatim as `evidence`.
-- `@partnerscoffee`, `@partners.coffee`, `@PartnersCoffee` and
-  `#conwellcoffeehall` name "Partners Coffee" and "Conwell Coffee Hall";
-  `@rhythmzeronyc` names "Rhythm Zero"; `@hungryllamacafe` and
-  `@thehungryllama` name "Hungry Llama"; `@lacolombecoffee` names "La Colombe
-  Coffee Roasters"; `@tenthousand_us` names "Ten Thousand".
-- A cafe name's own trailing venue words ("Coffee Roasters") may drop, but a
-  name of several words never shrinks to one: `@partners` does not name
-  "Partners Coffee".
-- A one-word cafe name needs an exact match after those allowances: `@simpl`,
-  `@simpl_coffee`, `@simplnyc` and `@simpl.co` name "SIMPL"; `@simpler` and
-  `@simplcoffeeshop` do not. A one-word name that is an ordinary word ("Matcha")
-  is never named by a handle.
+- A multi-word name matches whole or with its trailing venue words
+  (`coffee`, `cafe`, `roasters`, `bakery`, `tea`, `co`, `nyc`) dropped one at a
+  time while at least two words remain. `@partnerscoffee`, `@partners.coffee`,
+  `@PartnersCoffee` and `#conwellcoffeehall` name "Partners Coffee" and "Conwell
+  Coffee Hall"; `@rhythmzeronyc` names "Rhythm Zero"; `@hungryllamacafe` names
+  "Hungry Llama"; `@lacolombecoffee` names "La Colombe Coffee Roasters";
+  `@tenthousand_us` names "Ten Thousand". A several-word name never shrinks to
+  one word: `@partners` does not name "Partners Coffee".
+- A cafe name's leading "The" is part of the name and is kept: `@thewest`,
+  `@thewestnyc` and `@the_west` name "The West", but `@west` and `#west` do not.
+  The handle's own leading `the` may drop only where the name has none:
+  `@thehungryllama` names "Hungry Llama".
+- A one-word cafe name is named only by an `@handle`, never by a `#hashtag`, and
+  only by an exact match after the allowances above: `@simpl`, `@simpl_coffee`,
+  `@simplnyc` and `@simpl.co` name "SIMPL"; `#simpl`, `@simpler` and
+  `@simplcoffeeshop` do not, and `#toast` and `#dripcoffee` never name cafes called
+  "Toast" or "Drip". Hashtags are topics; business accounts are handles.
 - Rejected: a part of the name (`@partners`), a handle with other words in it
-  (`@ilovepartnerscoffee`), a handle made only of the allowed words (`@coffee`,
+  (`@ilovepartnerscoffee`), a handle made only of the allowances (`@coffee`,
   `@thecoffee`), a scrubbed `@[user]` (older Reddit, blog and review text), the
   joined name without `@` or `#`, and a handle inside a URL
   (`instagram.com/@simpl_coffee`) or glued to more letters.

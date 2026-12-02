@@ -355,17 +355,25 @@ scrapecreators list endpoints when tags matter.
   `-` and camelCase, an optional leading `the` and one optional trailing `cafe`,
   `coffee`, `nyc`, `co` or `us` (as its own word; `cafe`, `coffee`, `nyc` also glued,
   so `@campus` never names "Camp"), the handle's joined form equals a joined form
-  of a name: for a name of two or more words a `keep_name_forms` form that keeps
-  two or more words (`@partners` never names "Partners Coffee"), for a one-word
-  name the word itself unless it is a stopword or an allowance (`@simpl`,
-  `@simpl_coffee`, `@simplnyc` name "SIMPL"; `@simpler`, `@simplcoffeeshop` do
-  not). A handle made only of allowances (`@coffee`, `@thecoffee`) names nothing.
-  Forms are cached per name set (`_handle_name_forms`).
+  of a name (`_handle_name_forms`, cached per name set, returns `(multi, single)`):
+  - multi-word name: whole, or with trailing `_KEEP_TRIM` words dropped while at
+    least two words remain (`@partners` never names "Partners Coffee");
+  - review round 2 (run 395): a name's leading "The" is part of it (`@thewest`
+    names THE WEST, `@west`/`#west` do not; `@thehungryllama` still names Hungry
+    Llama), and a one-word name is matched exactly and only by an `@handle`
+    (`@simpl`, `@simpl_coffee` name SIMPL; `#simpl`, `#toast`, `#dripcoffee`,
+    `@simpler` do not).
+  A handle made only of allowances (`@coffee`, `@thecoffee`) names nothing.
+  `_cafe_account_forms` was removed (no other caller).
   Live data (run 392): of all 125 social bodies, the new rule adds handles on docs
   70 (`#aritzia`, a clothing post), 80 (`#starbucks`, a home recipe), 173, 174, 178
   and 184. The last four were re-extracted (SIMPL, Hungry Llama, La Colombe in
   place of its `#lacolombe` hashtag-cloud row, Ten Thousand); active mentions 511 ->
-  514. See `supabase/loads/2026-12-02_any_cafe_handle_manifest.json`.
+  514. Round 2 re-scan (603 handles and hashtags): only `#aritzia` and `#starbucks`
+  drop out (never loaded); all 10 active `name_from_handle` rows still qualify.
+  Generic multi-word hashtags still match generic cafe names (`#coffeeshop` ->
+  "Coffee Shop", `#coffeetime`, `#workcafe`), as under task 67; the extractor must
+  not take them as venues. See `supabase/loads/2026-12-02_any_cafe_handle_manifest.json`.
 - Review round 2: `validate(file, bodies, cafe_names)` gates a handle on the cafes
   list too (`prepare` passes every `cafes` name; the default None is no gate), since
   hashtags are never scrubbed. `_HANDLE_TOKEN` skips handles inside a URL or glued
