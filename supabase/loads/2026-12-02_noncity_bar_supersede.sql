@@ -20,17 +20,16 @@
 --
 -- Bars (Non-cafe venues: the bar's own line, sentence or comment must present it as a place
 -- to sit with coffee or tea, to work or to study; a thread's question never counts).
---   644 doc 213 "Burp Castle"  The comment's "you'll see people coworking quietly" is
---                              directly disputed by the reply under it (+36: five tiny
---                              tables, "bringing a laptop in there would be a definite
---                              misread of the vibe"); the stored row rests only on "It's a
---                              quiet bar". A judgment call; per-row decisions in
---                              2026-12-02_noncity_bar_manifest.json.
 --   664 doc 216 "Evil Twin"    "a shockingly good setup for this": "this" is the thread's
 --                              question (laptops at bars after 6pm), so the work reading
 --                              comes only from the question. Widely known brewery taproom.
--- Kept (each presents the bar for work in its own comment): 567, 646, 649, 650, 662, 665,
--- 668. Public spaces kept: 652 and 672 Pier 57, 653 The Cloisters.
+-- Kept (each presents the bar for work in its own comment): 567, 644, 646, 649, 650, 662,
+-- 665, 668. 644 Burp Castle (doc 213) is kept on review: its own comment l4ysnlq says
+-- "you'll see people coworking quietly", which passes the bar rule as written. The top reply
+-- (l4z6uju, +36) disputes it; whether a reply can rebut a comment is an open owner question.
+-- Round 1 superseded it; 2026-12-02_burp_castle_restore.sql restores it. Per-row decisions
+-- in 2026-12-02_noncity_bar_manifest.json. Public spaces kept: 652 and 672 Pier 57, 653 The
+-- Cloisters.
 with failed (old_id, document_id, old_key) as (
   values
     (370, 191, 'the wormhole|'),
@@ -38,7 +37,6 @@ with failed (old_id, document_id, old_key) as (
     (363, 191, 'ipsento 606|'),
     (361, 191, 'goddess and the grocer|'),
     (360, 191, 'gallery cafe|'),
-    (644, 213, 'burp castle|'),
     (664, 216, 'evil twin|dumbo')
 )
 update cafe_mentions m

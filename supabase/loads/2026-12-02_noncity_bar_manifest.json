@@ -5,11 +5,12 @@
  "sql": "supabase/loads/2026-12-02_noncity_bar_supersede.sql",
  "counts": {
   "active_before": 514,
-  "active_after": 507,
-  "superseded": 7,
+  "active_after": 508,
+  "superseded": 6,
   "rerun_updated": 0,
   "active_linked_before": 254,
-  "active_linked_after": 253
+  "active_linked_after": 253,
+  "restored_in_review": 1
  },
  "non_nyc_scan": "Active mentions searched for city names in location_hint and evidence (Chicago, Jersey, Hoboken, Boston, Philadelphia, LA, London, Paris, ...) and every unlinked active raw_name read; all hits are NYC (Seoul Sweets in Ktown, Paris Baguette, Long Island City, Washington Heights). Argo Tea (457, a 2016 r/Queens thread; the chain then had NYC stores), Caffe Paradiso (703, caption says NYC) and Fellini Coffee (706) kept.",
  "decisions": [
@@ -52,9 +53,10 @@
    "mention_id": 644,
    "document_id": 213,
    "raw_name": "Burp Castle",
-   "decision": "superseded",
-   "reason": "Coworking claim rebutted by the reply under it (+36: five tiny tables, a laptop would misread the vibe); the row rested only on 'It's a quiet bar'.",
-   "judgment_call": true
+   "decision": "kept",
+   "reason": "its own comment (l4ysnlq) says 'you'll see people coworking quietly', which passes the bar rule as written. The top reply (l4z6uju, +36) disputes it; whether a reply can rebut a comment is an open owner question. Superseded in round 1, restored by 2026-12-02_burp_castle_restore.sql, which also sets its evidence to the coworking line.",
+   "judgment_call": true,
+   "restore_sql": "supabase/loads/2026-12-02_burp_castle_restore.sql"
   },
   {
    "mention_id": 664,
