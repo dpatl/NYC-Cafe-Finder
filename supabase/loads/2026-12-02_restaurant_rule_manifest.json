@@ -1,0 +1,306 @@
+{
+ "task_id": 69,
+ "factory_run_id": 388,
+ "date": "2026-12-02",
+ "purpose": "Owner decision 2026-12-02: restaurants and other food-first venues are non-cafes unless the text presents both a cafe-like drinks offering and ample space where working is welcome or encouraged. Re-check every active mention against it.",
+ "rule": "docs/extraction_guide.md, 'Restaurants and other food-first venues'",
+ "sql": "supabase/loads/2026-12-02_restaurant_rule_supersede.sql",
+ "counts": {
+  "active_before": 525,
+  "active_after": 511,
+  "superseded": 14,
+  "rerun_updated": 0,
+  "restaurants_kept": 2
+ },
+ "search": "Every active mention's raw_name and linked cafes.category listed and judged; regex over raw_name and evidence for restaurant, bbq, barbecue, diner, grill, steak, ramen, pizza, taqueria, taco, burger, sushi, kitchen, tavern, bistro, noodle, dumpling, chaat, deli, halal, brunch, dinner, food stall, food hall, menu; bodies read for docs 10, 24, 29, 36, 39, 54, 57, 83, 84, 89, 189, 192, 203, 204, 208, 214, 215, 217.",
+ "superseded": [
+  {
+   "mention_id": 717,
+   "document_id": 36,
+   "raw_name": "Kiko",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Restaurant post (asks which NYC restaurant to feature, dinner plans); no drinks, no work."
+  },
+  {
+   "mention_id": 718,
+   "document_id": 39,
+   "raw_name": "Norte New York",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Mexican steakhouse; no drinks, no work."
+  },
+  {
+   "mention_id": 719,
+   "document_id": 54,
+   "raw_name": "JONGRO BBQ MARKET",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Korean BBQ (AYCE dinner, lunch special); no drinks, no work."
+  },
+  {
+   "mention_id": 720,
+   "document_id": 83,
+   "raw_name": "CHAAT DOG",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Food stall at Time Out Market; no drinks, no work."
+  },
+  {
+   "mention_id": 721,
+   "document_id": 84,
+   "raw_name": "SEE JOY",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Hot pot restaurant; no cafe drinks, no work."
+  },
+  {
+   "mention_id": 236,
+   "document_id": 29,
+   "raw_name": "c as in charlie",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Widely known restaurant; bare pin, only the remote-work hook frames it."
+  },
+  {
+   "mention_id": 242,
+   "document_id": 29,
+   "raw_name": "kiki's",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space_work"
+   ],
+   "reason": "Widely known restaurant; bare pin, only the remote-work hook frames it."
+  },
+  {
+   "mention_id": 120,
+   "document_id": 10,
+   "raw_name": "Café Maud",
+   "decision": "superseded",
+   "fails": [
+    "space"
+   ],
+   "reason": "Pizza bar: coffee, wifi and laptops stated, but nothing on space. Borderline."
+  },
+  {
+   "mention_id": 273,
+   "document_id": 57,
+   "raw_name": "Majorelle",
+   "decision": "superseded",
+   "fails": [
+    "space_work"
+   ],
+   "reason": "Restaurant in the Lowell Hotel; afternoon tea is the drinks half only, nothing on working."
+  },
+  {
+   "mention_id": 340,
+   "document_id": 189,
+   "raw_name": "McCarren Parkhouse",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space"
+   ],
+   "reason": "Restaurant and bar; only a question about its wifi (reply: had to hotspot)."
+  },
+  {
+   "mention_id": 504,
+   "document_id": 203,
+   "raw_name": "Cafe Cluny",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space"
+   ],
+   "reason": "'A charming mix between a brunch spot and a cozy outdoor cafe': a restaurant hybrid, judged by the restaurant rule. The space half fails (outdoor tables only, 'the least laptop-friendly on this list', no wifi or outlets) and no coffee or tea is stated."
+  },
+  {
+   "mention_id": 582,
+   "document_id": 208,
+   "raw_name": "Citizens of Soho",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space"
+   ],
+   "reason": "'More of a brunch restaurant than a coffee shop'; wifi, outlets and calm to work, but no coffee or space stated. Borderline."
+  },
+  {
+   "mention_id": 661,
+   "document_id": 215,
+   "raw_name": "Queensboro",
+   "decision": "superseded",
+   "fails": [
+    "space"
+   ],
+   "reason": "Restaurant; drip coffee and 'a great place to work', but nothing on space. Borderline."
+  },
+  {
+   "mention_id": 70,
+   "document_id": 24,
+   "raw_name": "daily provisions",
+   "decision": "superseded",
+   "fails": [
+    "drinks",
+    "space"
+   ],
+   "reason": "All-day restaurant and bakery; bare reply 'People are always working at daily provisions around 8pm', nothing on drinks or space. Added in review round 2."
+  }
+ ],
+ "kept_restaurants": [
+  {
+   "mention_id": 486,
+   "document_id": 202,
+   "raw_name": "Blank Slate Coffee",
+   "decision": "kept",
+   "reason": "Passes: 'a coffee shop mixed with a restaurant'; single and large communal tables with freelancers and students working."
+  },
+  {
+   "mention_id": 537,
+   "document_id": 204,
+   "raw_name": "K'Far",
+   "decision": "kept",
+   "reason": "Passes: Israeli restaurant whose coffee side has 'a ton of comfy chairs and some outlets', 'an upgraded WeWork', a fun place to hunker down with a Yemeni latte."
+  }
+ ],
+ "checked_not_restaurant": [
+  {
+   "mention_id": 100,
+   "document_id": 89,
+   "raw_name": "Salt Bread Ko",
+   "decision": "kept",
+   "reason": "Text calls it 'a Korean-style salt bread cafe': a bakery-cafe, so a cafe."
+  },
+  {
+   "mention_id": 536,
+   "document_id": 204,
+   "raw_name": "Fontainhas",
+   "decision": "kept",
+   "reason": "Listed under Coffee as a 'Goan all-day spot' with chai and work; text does not make it a restaurant."
+  },
+  {
+   "mention_id": 214,
+   "document_id": 24,
+   "raw_name": "dukaan",
+   "decision": "kept",
+   "reason": "Bare reply naming fontainhas/dukaan; not known as a restaurant, default cafe."
+  },
+  {
+   "mention_id": 215,
+   "document_id": 24,
+   "raw_name": "fontainhas",
+   "decision": "kept",
+   "reason": "As above."
+  },
+  {
+   "mention_id": 545,
+   "document_id": 204,
+   "raw_name": "Nhà Minh",
+   "decision": "kept",
+   "reason": "In a coffee-shop list, Vietnamese iced coffee and laptop work; text does not make it a restaurant."
+  },
+  {
+   "mention_id": 532,
+   "document_id": 204,
+   "raw_name": "Cordelia",
+   "decision": "kept",
+   "reason": "Text: cafe, wine bar and bookstore, unofficial co-working space."
+  },
+  {
+   "mention_id": 482,
+   "document_id": 201,
+   "raw_name": "Le Pain Quotidien",
+   "decision": "kept",
+   "reason": "Text presents it as a cafe for work (wifi, outlets, people working)."
+  },
+  {
+   "mention_id": 597,
+   "document_id": 209,
+   "raw_name": "Le Pain Quotidien",
+   "decision": "kept",
+   "reason": "Text calls it a fast-casual cafe chain."
+  },
+  {
+   "mention_id": 590,
+   "document_id": 209,
+   "raw_name": "Da Capo",
+   "decision": "kept",
+   "reason": "Coffee and pastries from 9am; cafe by text."
+  },
+  {
+   "mention_id": 591,
+   "document_id": 209,
+   "raw_name": "Fellini",
+   "decision": "kept",
+   "reason": "Coffee, tea, ample cafe tables; cafe by text."
+  },
+  {
+   "mention_id": 396,
+   "document_id": 193,
+   "raw_name": "Pier 1 Cafe",
+   "decision": "kept",
+   "reason": "Name and text present a cafe to work at."
+  },
+  {
+   "mention_id": 383,
+   "document_id": 192,
+   "raw_name": "Sweet fire",
+   "decision": "kept",
+   "reason": "Text says only 'a place that's plant based'; not shown to be a restaurant."
+  },
+  {
+   "mention_id": 361,
+   "document_id": 191,
+   "raw_name": "Goddess and the Grocer",
+   "decision": "kept",
+   "reason": "Bare name; deli-cafe, not shown to be a restaurant."
+  },
+  {
+   "mention_id": 627,
+   "document_id": 211,
+   "raw_name": "Brown Butter",
+   "decision": "kept",
+   "reason": "Biscuit sandwiches and a no-laptop policy; not shown to be a restaurant."
+  },
+  {
+   "mention_id": 219,
+   "document_id": 24,
+   "raw_name": "Seventh Heaven",
+   "decision": "kept",
+   "reason": "A karaoke bar, judged under the existing bar rule (coffee menu and people working), not a restaurant."
+  },
+  {
+   "mention_id": 652,
+   "document_id": 214,
+   "raw_name": "Pier 57",
+   "decision": "kept",
+   "reason": "Mixed-use public pier (common seating, food hall); not judged as a restaurant. See follow-up."
+  },
+  {
+   "mention_id": 672,
+   "document_id": 217,
+   "raw_name": "Pier 57",
+   "decision": "kept",
+   "reason": "As above; its own comment states a coffee bar and lots of space."
+  }
+ ]
+}
