@@ -1,0 +1,702 @@
+{
+  "task_id": 73,
+  "factory_run_id": 408,
+  "date": "2026-12-02",
+  "purpose": "Re-check task 71's borderline not_a_cafe rows and the possible missed non-cafes and generic names against docs/extraction_guide.md: not_a_cafe is only for venues that could never pass the hotel, bar or public-space rules. Rows are flagged only when the case is clear-cut. Owner rule: never delete from cafes.",
+  "sql": "supabase/loads/2026-12-02_cafes_flag_revision.sql",
+  "base_manifest": "supabase/loads/2026-12-02_cafes_match_exclude_manifest.json",
+  "final_state": "The task 71 manifest's rows overlaid with these decisions (an after of null clears the flag).",
+  "allowed_reason_kinds": [
+    "fast_food",
+    "gas_station",
+    "grocery_deli",
+    "members_club",
+    "not_a_venue",
+    "office",
+    "other_non_food",
+    "personal_service",
+    "restaurant",
+    "retail_shop",
+    "wholesale"
+  ],
+  "look_ups": "Stored category, source, address and website of each row read from cafes; quick web look-ups for 3423 (Intrepid Museum dining page), 1191 (listed as a convenience store) and 3893 (nothing found).",
+  "counts": {
+    "decided": 32,
+    "changed": 22,
+    "unflagged": 4,
+    "newly_not_a_cafe": 9,
+    "newly_generic_name": 9,
+    "not_a_cafe": 70,
+    "generic_name": 77
+  },
+  "decisions": [
+    {
+      "cafe_id": 1641,
+      "name": "SPYSCAPE",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": null,
+      "reason": "museum with a DOHMH licence for its cafe, the same kind as row 64; the public-space rule admits a museum's cafe when it is presented, so the guide sentence wins over the old spec wording",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 3423,
+      "name": "Aviator Grill At Intrepid",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": null,
+      "reason": "the Intrepid Museum's own dining outlet on Pier 86 (museum Welcome Center); a museum and a pier fall under the public-space rule, which can admit it (then judged by the restaurant rule), so it is not a venue that could never pass",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 4327,
+      "name": "Beecher's Handmade Cheese - LaGuardia Airport",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": "not_a_cafe",
+      "reason": "cheese shop and restaurant in an airport terminal, airside; not a hotel, a bar or a pier, plaza, atrium, POPS, museum, market or food hall, so no rule can admit it",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "cheese shop and restaurant"
+    },
+    {
+      "cafe_id": 2000,
+      "name": "THE CARNEGIE CIGAR CLUB AND LOUNGE",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": null,
+      "reason": "cigar lounge open to the public that serves drinks, i.e. a cigar bar; the bar rule can admit it when its own comment presents it for coffee or work",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 3893,
+      "name": "D'barbaros Billiards Inc",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": null,
+      "reason": "billiards hall; pool halls commonly run a bar and nothing shows this one does not, so the bar rule could admit it and the flag is not clear-cut",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 475,
+      "name": "CIRCLE LINE LIBERTY (Sat and Sun in Fall)",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": "not_a_cafe",
+      "reason": "food concession aboard a ticketed sightseeing cruise, reachable only by passengers; not a pier or other public space (the boat only departs from Pier 83), not a hotel and not a bar",
+      "reason_kind": "other_non_food",
+      "match_exclude_reason": "sightseeing boat concession"
+    },
+    {
+      "cafe_id": 476,
+      "name": "CIRCLE LINE STATEN ISLAND",
+      "group": "borderline",
+      "before": "not_a_cafe",
+      "after": "not_a_cafe",
+      "reason": "food concession aboard a ticketed sightseeing cruise, reachable only by passengers; not a pier or other public space (the boat only departs from Pier 83), not a hotel and not a bar",
+      "reason_kind": "other_non_food",
+      "match_exclude_reason": "sightseeing boat concession"
+    },
+    {
+      "cafe_id": 454,
+      "name": "CHEROKEE DELI",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "deli (DOHMH licence, Brooklyn); consistent with the delis already flagged (2909, 3327, 4072); no hotel, bar or public-space rule can admit a deli",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli"
+    },
+    {
+      "cafe_id": 894,
+      "name": "HERITAGE DELI",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "deli (DOHMH licence, Maspeth); consistent with the delis already flagged (2909, 3327, 4072)",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli"
+    },
+    {
+      "cafe_id": 4605,
+      "name": "Brooklyn Deli",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "deli on 8th Ave (Overture, Grubhub listing); consistent with the delis already flagged (2909, 3327, 4072)",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli"
+    },
+    {
+      "cafe_id": 4427,
+      "name": "Jassar Gourmet Deli",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "gourmet deli on Pitkin Ave (Overture); consistent with the delis already flagged (2909, 3327, 4072)",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli"
+    },
+    {
+      "cafe_id": 2354,
+      "name": "Abracadabra Magic Deli",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "deli on Knickerbocker Ave (Overture); consistent with the delis already flagged (2909, 3327, 4072)",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli"
+    },
+    {
+      "cafe_id": 979,
+      "name": "JASMIN LOUNGE",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "lounge on the Steinway Street hookah and cafe strip; a lounge may be a bar or a hookah cafe, so the bar rule could admit it and it stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 1452,
+      "name": "PELHAM BAY LOUNGE",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "lounge, which could be a bar; the bar rule could admit it, so it stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 1533,
+      "name": "RED BEAR LOUNGE",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "lounge, which could be a bar; the bar rule could admit it, so it stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 1574,
+      "name": "SABABA LOUNGE",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "lounge, which could be a bar or a cafe lounge; the bar rule could admit it, so it stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 4318,
+      "name": "Sir D's Lounge",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "listed on HappyCow, a vegetarian and vegan food guide, at 837 Union St; it may be a cafe or a bar, so it is not clear-cut, so it stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 3721,
+      "name": "Gem Spa",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "East Village newsstand and candy store (now a merchandise brand, gemspaut.com); a shop no hotel, bar or public-space rule can admit",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "newsstand and merchandise shop"
+    },
+    {
+      "cafe_id": 2263,
+      "name": "ReServe Inc.",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "nonprofit organisation's office at 1441 Broadway (reserveinc.org), not a venue serving coffee",
+      "reason_kind": "office",
+      "match_exclude_reason": "nonprofit office"
+    },
+    {
+      "cafe_id": 1191,
+      "name": "LUCKY 88 STORE INC.",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "convenience store on Sutter Ave, Ozone Park (listed as a convenience store); consistent with the deli groceries already flagged",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "convenience store"
+    },
+    {
+      "cafe_id": 2352,
+      "name": "Crown Fried Chicken & Coffee Shop",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": "not_a_cafe",
+      "reason": "Crown Fried Chicken fast-food outlet; the coffee in its name is a takeout counter of a fast-food chain, consistent with the McDonald's rows already flagged",
+      "reason_kind": "fast_food",
+      "match_exclude_reason": "fried chicken fast-food outlet"
+    },
+    {
+      "cafe_id": 2100,
+      "name": "TSAOCAA / BBQ CHICKEN",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "shared site of a TsaoCaa tea shop and a chicken restaurant; tea shops are cafes under the guide, so it is not clear-cut and stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 2995,
+      "name": "Chelsea Bagel & Pizzeria",
+      "group": "missed_non_cafe",
+      "before": null,
+      "after": null,
+      "reason": "bagel shop and pizzeria; a bagel shop with coffee is close to a cafe pin, so the pizzeria half alone does not make it clear-cut and it stays unflagged",
+      "match_exclude_reason": null
+    },
+    {
+      "cafe_id": 2282,
+      "name": "Office Hours",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is a generic phrase (#officehours is a common work hashtag); a venue at The Landing, 1 Penn Plaza, still suggested for review",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 2551,
+      "name": "Office Hours",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is a generic phrase (#officehours is a common work hashtag); duplicate listing of row 2282 at 1 Penn Plaza",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 2879,
+      "name": "Canteen",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is one generic word; the canteen of the Chelsea Piers Prospect Heights club",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 4409,
+      "name": "Green Cafe",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is an adjective plus cafe, like CAFE NEW and EXPRESS CAFFE already flagged; three branches share it, so it must never be auto-matched",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 4511,
+      "name": "Green Cafe",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is an adjective plus cafe, like CAFE NEW and EXPRESS CAFFE already flagged; three branches share it",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 4634,
+      "name": "Green Cafe",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is an adjective plus cafe, like CAFE NEW and EXPRESS CAFFE already flagged; three branches share it",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 2969,
+      "name": "Cafe Green",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is cafe plus an adjective, the same phrase as the Green Cafe rows; #cafegreen would name it",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 1379,
+      "name": "NY COFFEE BAR",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is a place abbreviation plus COFFEE BAR (rows 502 and 503 COFFEE BAR are already generic_name); #nycoffeebar is a generic hashtag",
+      "match_exclude_reason": "whole name is a generic phrase"
+    },
+    {
+      "cafe_id": 3564,
+      "name": "Fresh Kitchen",
+      "group": "missed_generic",
+      "before": null,
+      "after": "generic_name",
+      "reason": "whole name is a generic phrase (adjective plus kitchen), so a caption saying fresh kitchen would name it",
+      "match_exclude_reason": "whole name is a generic phrase"
+    }
+  ],
+  "reason_kinds": [
+    {
+      "cafe_id": 45,
+      "name": "ACCENTURE WATER ST.",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate office (consulting firm)"
+    },
+    {
+      "cafe_id": 49,
+      "name": "AIME LEON DORE SOHO",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "clothing retailer"
+    },
+    {
+      "cafe_id": 81,
+      "name": "AON",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate office (insurance broker)"
+    },
+    {
+      "cafe_id": 86,
+      "name": "ARAMARK SERVICES (CHUBB)",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate catering contractor"
+    },
+    {
+      "cafe_id": 90,
+      "name": "ARITZIA",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "clothing retailer; its in-store cafe is row 80 A-OK CAFE BY ARITZIA"
+    },
+    {
+      "cafe_id": 475,
+      "name": "CIRCLE LINE LIBERTY (Sat and Sun in Fall)",
+      "reason_kind": "other_non_food",
+      "match_exclude_reason": "sightseeing boat concession"
+    },
+    {
+      "cafe_id": 476,
+      "name": "CIRCLE LINE STATEN ISLAND",
+      "reason_kind": "other_non_food",
+      "match_exclude_reason": "sightseeing boat concession"
+    },
+    {
+      "cafe_id": 615,
+      "name": "DICHTER PHARMACY",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "pharmacy"
+    },
+    {
+      "cafe_id": 720,
+      "name": "ERNST & YOUNG - 8TH FLOOR",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate office (accounting firm)"
+    },
+    {
+      "cafe_id": 721,
+      "name": "ERNST AND YOUNG",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate office (accounting firm)"
+    },
+    {
+      "cafe_id": 735,
+      "name": "FAST TIMES AT BUCK MASON",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "clothing retailer"
+    },
+    {
+      "cafe_id": 753,
+      "name": "FISHS EDDY",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "housewares retailer"
+    },
+    {
+      "cafe_id": 888,
+      "name": "HEINEKEN 0.0 ULTIMATE",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "beer brand pop-up"
+    },
+    {
+      "cafe_id": 1020,
+      "name": "JUST FUN FOR KIDS",
+      "reason_kind": "personal_service",
+      "match_exclude_reason": "children's play space"
+    },
+    {
+      "cafe_id": 1102,
+      "name": "LA NAZIONALE SOCCER CLUB",
+      "reason_kind": "members_club",
+      "match_exclude_reason": "members' soccer club"
+    },
+    {
+      "cafe_id": 1232,
+      "name": "MASTERCARD",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate office (payments company)"
+    },
+    {
+      "cafe_id": 1294,
+      "name": "MOELIS & COMPANY KITCHEN",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate staff kitchen (investment bank)"
+    },
+    {
+      "cafe_id": 1373,
+      "name": "NOVA SOCCER CLUB",
+      "reason_kind": "members_club",
+      "match_exclude_reason": "members' soccer club"
+    },
+    {
+      "cafe_id": 1528,
+      "name": "RAPHA CYCLE CLUB",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "cycling apparel retailer"
+    },
+    {
+      "cafe_id": 1554,
+      "name": "RL HEALTH PHARMACY",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "pharmacy"
+    },
+    {
+      "cafe_id": 1569,
+      "name": "ROYAL BANK OF CANADA: FOR THE WORLD",
+      "reason_kind": "office",
+      "match_exclude_reason": "bank"
+    },
+    {
+      "cafe_id": 1639,
+      "name": "SPORTS CLUB OF GLENDALE",
+      "reason_kind": "members_club",
+      "match_exclude_reason": "members' sports club"
+    },
+    {
+      "cafe_id": 1920,
+      "name": "STILLWELL SOCCER SPORTS",
+      "reason_kind": "members_club",
+      "match_exclude_reason": "members' soccer club"
+    },
+    {
+      "cafe_id": 1928,
+      "name": "SUI YOGA",
+      "reason_kind": "personal_service",
+      "match_exclude_reason": "yoga studio"
+    },
+    {
+      "cafe_id": 2023,
+      "name": "THE HUB @ SHEPPARD MULLIN",
+      "reason_kind": "office",
+      "match_exclude_reason": "corporate staff cafeteria (law firm)"
+    },
+    {
+      "cafe_id": 2024,
+      "name": "THE HUNTING CLUB",
+      "reason_kind": "members_club",
+      "match_exclude_reason": "members' social club"
+    },
+    {
+      "cafe_id": 2078,
+      "name": "THUMA",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "furniture retailer"
+    },
+    {
+      "cafe_id": 2162,
+      "name": "WATCHES OF SWITZERLAND",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "watch retailer"
+    },
+    {
+      "cafe_id": 2308,
+      "name": "Bistro Caterers",
+      "reason_kind": "wholesale",
+      "match_exclude_reason": "caterer"
+    },
+    {
+      "cafe_id": 2402,
+      "name": "City Island",
+      "reason_kind": "not_a_venue",
+      "match_exclude_reason": "neighbourhood name, not a venue"
+    },
+    {
+      "cafe_id": 2547,
+      "name": "Oriental Kitchen",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "restaurant"
+    },
+    {
+      "cafe_id": 2579,
+      "name": "Supermario 12 Grill",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "grill restaurant"
+    },
+    {
+      "cafe_id": 2661,
+      "name": "Sunoco",
+      "reason_kind": "gas_station",
+      "match_exclude_reason": "gas station"
+    },
+    {
+      "cafe_id": 2772,
+      "name": "Judy's Spanish Restaurant",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "restaurant"
+    },
+    {
+      "cafe_id": 2797,
+      "name": "Dean Street, Brooklyn NY",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "restaurant (Dean Street, Prospect Heights)"
+    },
+    {
+      "cafe_id": 2835,
+      "name": "McDonald's",
+      "reason_kind": "fast_food",
+      "match_exclude_reason": "fast-food restaurant"
+    },
+    {
+      "cafe_id": 2909,
+      "name": "MZ Deli Grocery",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli grocery"
+    },
+    {
+      "cafe_id": 2962,
+      "name": "West Greenwich Village",
+      "reason_kind": "not_a_venue",
+      "match_exclude_reason": "neighbourhood name, not a venue"
+    },
+    {
+      "cafe_id": 3065,
+      "name": "Color Matrix Salon,Inc",
+      "reason_kind": "personal_service",
+      "match_exclude_reason": "hair salon"
+    },
+    {
+      "cafe_id": 3094,
+      "name": "Val Pizza",
+      "reason_kind": "fast_food",
+      "match_exclude_reason": "pizzeria"
+    },
+    {
+      "cafe_id": 3313,
+      "name": "Ellens Stardust Diner",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "diner"
+    },
+    {
+      "cafe_id": 3327,
+      "name": "Bayonne Deli & Grill",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli and grill"
+    },
+    {
+      "cafe_id": 3433,
+      "name": "Madison Ave",
+      "reason_kind": "not_a_venue",
+      "match_exclude_reason": "street name, not a venue"
+    },
+    {
+      "cafe_id": 3459,
+      "name": "Chilpancingo Restaurant",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "restaurant"
+    },
+    {
+      "cafe_id": 3529,
+      "name": "Omnipak Import Enterprises Inc",
+      "reason_kind": "wholesale",
+      "match_exclude_reason": "import wholesaler"
+    },
+    {
+      "cafe_id": 3539,
+      "name": "Perista Restaurant",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "restaurant"
+    },
+    {
+      "cafe_id": 3635,
+      "name": "McDonald's",
+      "reason_kind": "fast_food",
+      "match_exclude_reason": "fast-food restaurant"
+    },
+    {
+      "cafe_id": 3644,
+      "name": "Law & Order Special Victims Unit",
+      "reason_kind": "not_a_venue",
+      "match_exclude_reason": "television series, not a place"
+    },
+    {
+      "cafe_id": 3648,
+      "name": "Dumpling D'or",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "dumpling restaurant"
+    },
+    {
+      "cafe_id": 3758,
+      "name": "McDonald's",
+      "reason_kind": "fast_food",
+      "match_exclude_reason": "fast-food restaurant"
+    },
+    {
+      "cafe_id": 3800,
+      "name": "Cavendish Bridge Club",
+      "reason_kind": "members_club",
+      "match_exclude_reason": "bridge (card game) club"
+    },
+    {
+      "cafe_id": 3822,
+      "name": "APlus at Sunoco",
+      "reason_kind": "gas_station",
+      "match_exclude_reason": "gas station convenience store"
+    },
+    {
+      "cafe_id": 3865,
+      "name": "Taqueria Los Carnales",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "taqueria"
+    },
+    {
+      "cafe_id": 3934,
+      "name": "NA",
+      "reason_kind": "not_a_venue",
+      "match_exclude_reason": "placeholder name 'NA'"
+    },
+    {
+      "cafe_id": 3966,
+      "name": "Al Naimat Restaurant & Sweets",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "restaurant"
+    },
+    {
+      "cafe_id": 4072,
+      "name": "T J Deli & Grill Corp",
+      "reason_kind": "grocery_deli",
+      "match_exclude_reason": "deli and grill"
+    },
+    {
+      "cafe_id": 4090,
+      "name": "Flowers for all Occasions",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "florist"
+    },
+    {
+      "cafe_id": 4327,
+      "name": "Beecher's Handmade Cheese - LaGuardia Airport",
+      "reason_kind": "retail_shop",
+      "match_exclude_reason": "cheese shop and restaurant"
+    },
+    {
+      "cafe_id": 4441,
+      "name": "Twins Dumpling King 孖宝饼屋",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "dumpling restaurant"
+    },
+    {
+      "cafe_id": 4446,
+      "name": "Rainbow Mix BBQ",
+      "reason_kind": "restaurant",
+      "match_exclude_reason": "barbecue restaurant"
+    },
+    {
+      "cafe_id": 4609,
+      "name": "NYC Manhattan Chinatown -  紐約 華埠 唐人街",
+      "reason_kind": "not_a_venue",
+      "match_exclude_reason": "neighbourhood name, not a venue"
+    }
+  ]
+}
