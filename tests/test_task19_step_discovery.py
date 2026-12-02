@@ -97,7 +97,8 @@ def test_criterion1_new_step_module_runs_without_editing_cli(copy_root: Path) ->
     script = (
         "import sys\n"
         "from pipeline.cli import main\n"
-        "env = {'SUPABASE_URL': 'https://example.supabase.co', 'SUPABASE_SERVICE_KEY': 'k'}\n"
+        "env = {'SUPABASE_URL': 'https://example.supabase.co',\n"
+        "       'SUPABASE_SERVICE_KEY': 'sb_secret_fabricated_task19_0000'}\n"
         f"sys.exit(main(['run', {PROBE_STEP!r}], env=env, client_factory=lambda s: object()))\n"
     )
 
