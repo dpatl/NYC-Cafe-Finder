@@ -325,6 +325,12 @@ scrapecreators list endpoints when tags matter.
   `supabase/loads/2026-12-02_keep_tagged_accounts_revive.sql`. Active mentions:
   Instagram 8 -> 9, TikTok 51 -> 57. See
   `supabase/loads/2026-12-02_keep_tagged_accounts_manifest.json`.
+- Task 69 (run 388) added the restaurant rule to the guide (a food-first venue needs
+  cafe-like drinks AND ample space where working is welcome) and superseded 13 active
+  mentions that fail it, those five included, with
+  `supabase/loads/2026-12-02_restaurant_rule_supersede.sql` (re-runnable). Active
+  mentions 525 -> 512. Per-row decisions:
+  `supabase/loads/2026-12-02_restaurant_rule_manifest.json`.
 - Review round 2 (run 386): 0 of the 125 stored Instagram and TikTok bodies hold
   `[name]` (or `[user]`), and the 34 refetched payloads re-prepare to their stored
   hashes with the new code, so no body changed: no refetch (0 credits), load or

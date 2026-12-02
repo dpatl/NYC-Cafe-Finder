@@ -299,6 +299,54 @@ Invented examples:
 - "The Velvet Room Tea at the Larch Hotel, scones and clotted cream in the
   garden room": a tea room, so a cafe.
 
+### Restaurants and other food-first venues
+
+Owner decision (2026-12-02): restaurants are not cafes. The same goes for every
+food-first venue: steakhouses, diners, BBQ and hot pot places, pizza bars,
+brunch restaurants, food stalls and food-hall vendors. Such a venue gets a mention
+only when the text presents **both** of these for that venue:
+
+1. **A cafe-like drinks offering**: coffee, tea or espresso drinks (a coffee
+   counter, a coffee side, "drip coffee", "lattes", afternoon tea). Food alone, or
+   drinks that are only cocktails, beer, wine or soft drinks, is not enough.
+2. **Ample space where working or co-working is welcome or encouraged**: the
+   text says there is room to settle in (communal tables, lots of seating, a big
+   lounge, "a ton of comfy chairs") **and** that people work, study or bring
+   laptops there. Laptops being tolerated with no word on space, or space with no
+   word on working, is one half only and fails.
+
+Both halves must be in the venue's own line, sentence, paragraph or comment, as
+for any non-cafe venue; a "work spots" hook or a thread's question never supplies
+either half. Outside knowledge may confirm that a venue is a restaurant (Kiki's,
+C as in Charlie, Cafe Cluny), never that it qualifies; only the text can do that.
+Without such knowledge or a text that says so, the default stands: a bare name is
+a cafe pin, and a place the text calls a cafe, coffee shop, bakery-cafe or tea
+room is a cafe. Afternoon tea served by a restaurant does not make the restaurant
+a tea room: it supplies the drinks half only.
+
+Invented examples:
+
+- Counts: "Ember & Rye is a restaurant by night, but by day the front room is
+  an espresso bar with long communal tables full of people on laptops, and the
+  staff are happy to have you stay." (espresso drinks; long communal tables and
+  laptops welcome.)
+- Skip: "📍 Ember & Rye Steakhouse, get the dry-aged ribeye and the creamed
+  spinach" (food only), and also "Ember & Rye does a decent coffee and nobody
+  minds a laptop" (drinks and laptops, but nothing about room to work).
+
+Task 69 applied this rule to every active mention
+(`supabase/loads/2026-12-02_restaurant_rule_supersede.sql`, manifest
+`2026-12-02_restaurant_rule_manifest.json`): restaurant posts with no drinks or
+work at all (Kiko, Norte New York, JONGRO BBQ MARKET, CHAAT DOG, SEE JOY), bare
+restaurant pins under a "work spots" hook (kiki's, c as in charlie in doc 29),
+and restaurants with only one half (Café Maud, a pizza bar with coffee and
+laptops but no space; Queensboro and Citizens of Soho, the same; Cafe Cluny,
+brunch with no drinks and "the least laptop-friendly"; McCarren Parkhouse, only a
+question about its wifi; Afternoon Tea at Majorelle, tea but no work) were
+superseded. Blank Slate Coffee & Kitchen ("a coffee shop mixed with a
+restaurant", large communal tables with freelancers working) and K'Far (a coffee
+side with "a ton of comfy chairs and some outlets", "an upgraded WeWork") pass.
+
 **11 Howard (document 1), revisited.** Task 53 kept 11 Howard as a venue-only pin
 of a guide post. Its only line is "📍 11 Howard"; the only text calling it a
 place to work is the caption's opening framing ("where to work in nyc after 10pm
@@ -329,7 +377,9 @@ Task 60 re-extracted them under this rule
 - Kept in doc 29: land to sea, kiki's and c as in charlie. Their pins are bare too,
   but none of the three is a hotel, library, bar, bookstore, bakery or donut shop
   by its name, by the text or as a widely known bar, so the default (a cafe)
-  applies (land to sea matches a coffee shop in `cafes`).
+  applies (land to sea matches a coffee shop in `cafes`). Task 69 superseded
+  kiki's and c as in charlie: both are widely known restaurants, and a bare pin
+  under the hook passes neither half of the restaurant rule.
 
 ## Venue-only mentions
 
