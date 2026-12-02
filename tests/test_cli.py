@@ -434,6 +434,7 @@ def task17_steps() -> Iterator[None]:
     from pipeline.steps import STEPS, StepResult, step
 
     before = dict(STEPS)
+    snapshot = {k: id(v) for k, v in STEPS.items()}
 
     @step(NONE_STEP)
     def _returns_none(ctx: Any) -> Any:
@@ -482,15 +483,23 @@ def task17_steps() -> Iterator[None]:
     def _raise_bad_str(ctx: Any) -> StepResult:
         raise _UnprintableError
 
+    # Registration really changed the registry, so the restore below has work to do.
+    assert set(STEPS) == set(before) | set(TASK17_STEPS)
     try:
         yield
     finally:
         STEPS.clear()
         STEPS.update(before)
-        # Task 21 criterion 2: the registry is restored exactly on teardown.
-        assert STEPS == before
+        # Task 21 criterion 2: the registry is restored exactly on teardown. Compare
+        # against an independent snapshot (names and function identities taken before
+        # registration) through a fresh module lookup, so a rebound or mutated registry
+        # is caught instead of comparing ``before`` with itself.
+        import pipeline.steps
+
+        assert pipeline.steps.STEPS is STEPS
+        assert {k: id(v) for k, v in pipeline.steps.STEPS.items()} == snapshot
         for name in TASK17_STEPS:
-            assert name not in STEPS
+            assert name not in pipeline.steps.STEPS
 
 
 def _reject_constant(name: str) -> Any:
