@@ -1,0 +1,66 @@
+{
+  "task_id": 73,
+  "factory_run_id": 408,
+  "date": "2026-12-02",
+  "flag_manifest": "supabase/loads/2026-12-02_cafes_flag_revision_manifest.json",
+  "sql": "supabase/loads/2026-12-02_task73_rematch_mentions.sql",
+  "inputs": {
+    "mentions": "every active cafe_mentions row (508), exported after the flag revision and before the re-match, with the module docstring's query",
+    "cafes": "the whole cafes table as seven-value arrays with match_exclude, exported after the flag revision; md5 1a5b0a2e8fb6f99af0f963935d5b047c (4648 rows: 70 not_a_cafe, 77 generic_name), checked locally"
+  },
+  "note": "0 rows change: the stored matches already equal the matcher's output under the revised flags. Before the re-match no active mention linked or listed a not_a_cafe row (the 17 active mentions that list flagged rows list generic_name rows only, as review suggestions), and none linked a row this task flagged or cleared.",
+  "considered": 505,
+  "skipped_human_reviewed": 0,
+  "skipped_review_document": 3,
+  "changed": 0,
+  "changed_by_field": {},
+  "cafe_id_changed": 0,
+  "rule_changed": 0,
+  "transitions": {},
+  "before": {
+    "rows": 508,
+    "linked": 253,
+    "needs_review": 386,
+    "auto_matched": 122
+  },
+  "after": {
+    "rows": 508,
+    "linked": 253,
+    "needs_review": 386,
+    "auto_matched": 122
+  },
+  "changes": [],
+  "verification": {
+    "queried_at": "2026-12-02, after applying the flag revision and the re-match",
+    "active_not_a_cafe_cafe_id": 0,
+    "active_not_a_cafe_candidates": 0,
+    "active_generic_name_auto_linked": 0,
+    "protected_rows_changed": 0,
+    "protected_rows": 3,
+    "protected_md5_before": "d87fe8843f6d21c857af20ccaab7b04d",
+    "protected_md5_after": "d87fe8843f6d21c857af20ccaab7b04d",
+    "rerun_changed": 0,
+    "rerun": "flag revision SQL re-run returned 0 rows; the re-match SQL holds no statement",
+    "active_mentions": {
+      "before": 508,
+      "after": 508
+    },
+    "linked": {
+      "before": 253,
+      "after": 253
+    },
+    "needs_review": {
+      "before": 386,
+      "after": 386
+    },
+    "auto_matched": {
+      "before": 122,
+      "after": 122
+    },
+    "cafes": {
+      "rows": 4648,
+      "not_a_cafe": 70,
+      "generic_name": 77
+    }
+  }
+}
