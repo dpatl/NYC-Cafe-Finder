@@ -3,9 +3,10 @@
 -- from cafes, so the rows stay and only cafes.match_exclude / match_exclude_reason are set
 -- (migration 20261202031621_cafes_match_exclude).
 --
---   not_a_cafe   (75 rows): a store, office, gas station, hotel, club, museum, restaurant,
---                deli, public space or placeholder whose name names no cafe. Left out of
---                the mention matcher and of handle naming.
+--   not_a_cafe   (65 rows): a store, office, gas station, club, restaurant, deli or
+--                placeholder whose name names no cafe. Left out of the mention matcher and
+--                of handle naming. not_a_cafe is only for venues that could never pass the
+--                hotel, bar or public-space rules in docs/extraction_guide.md.
 --   generic_name (68 rows): the whole name is a generic phrase ("Coffee Shop", "Coffee
 --                Time", "WORK CAFE", "The Corner", "The Gallery", "The Coffee Shop"), so a
 --                hashtag such as #coffeeshop would name it. Never names a venue by handle and
@@ -18,16 +19,19 @@
 -- Data fix, not a migration. One statement, safe to re-run: a row is updated only when its
 -- id and name still match and its flag differs, so a second run updates 0 rows. No row is
 -- deleted and no other column changes.
+--
+-- Round 2 (review): hotels, bars, a food court, an atrium and a museum cafe licence can pass
+-- the guide's hotel, bar or public-space rules, so they are not not_a_cafe. The ten rows in
+-- `unflag` are cleared (match_exclude and match_exclude_reason set to null) when their id and
+-- name still match and either column is still set; a second run clears 0 rows.
 with flags (id, name, kind, reason) as (
   values
     (37, 'A BAR', 'generic_name', 'whole name is a generic phrase'),
     (45, 'ACCENTURE WATER ST.', 'not_a_cafe', 'corporate office (consulting firm)'),
     (49, 'AIME LEON DORE SOHO', 'not_a_cafe', 'clothing retailer'),
-    (64, 'AMERICAN MUSEUM OF THE MOVING IMAGE', 'not_a_cafe', 'museum'),
     (81, 'AON', 'not_a_cafe', 'corporate office (insurance broker)'),
     (86, 'ARAMARK SERVICES (CHUBB)', 'not_a_cafe', 'corporate catering contractor'),
     (90, 'ARITZIA', 'not_a_cafe', 'clothing retailer; its in-store cafe is row 80 A-OK CAFE BY ARITZIA'),
-    (155, 'BEST WESTERN PREMIER HOTEL', 'not_a_cafe', 'hotel'),
     (268, 'BOBA TEA TIME', 'generic_name', 'whole name is a generic phrase'),
     (285, 'BREW BAR', 'generic_name', 'whole name is a generic phrase'),
     (373, 'CAFE LOUNGE', 'generic_name', 'whole name is a generic phrase'),
@@ -42,20 +46,16 @@ with flags (id, name, kind, reason) as (
     (503, 'COFFEE BAR', 'generic_name', 'whole name is a generic phrase'),
     (504, 'COFFEE BREAK CAFE', 'generic_name', 'whole name is a generic phrase'),
     (615, 'DICHTER PHARMACY', 'not_a_cafe', 'pharmacy'),
-    (701, 'EATALY WINE BAR T8 (Gate 45)', 'not_a_cafe', 'airport wine bar'),
     (720, 'ERNST & YOUNG - 8TH FLOOR', 'not_a_cafe', 'corporate office (accounting firm)'),
     (721, 'ERNST AND YOUNG', 'not_a_cafe', 'corporate office (accounting firm)'),
     (731, 'EXPRESS CAFFE', 'generic_name', 'whole name is a generic phrase'),
     (735, 'FAST TIMES AT BUCK MASON', 'not_a_cafe', 'clothing retailer'),
     (753, 'FISHS EDDY', 'not_a_cafe', 'housewares retailer'),
     (888, 'HEINEKEN 0.0 ULTIMATE', 'not_a_cafe', 'beer brand pop-up'),
-    (942, 'HYATT PLACE', 'not_a_cafe', 'hotel'),
     (1020, 'JUST FUN FOR KIDS', 'not_a_cafe', 'children''s play space'),
     (1102, 'LA NAZIONALE SOCCER CLUB', 'not_a_cafe', 'members'' soccer club'),
-    (1155, 'LIBRARY BAR AT SHERATON NEW YORK TIMES SQUARE', 'not_a_cafe', 'hotel bar'),
     (1173, 'LOBBY COFFEE BAR', 'generic_name', 'whole name is a generic phrase'),
     (1232, 'MASTERCARD', 'not_a_cafe', 'corporate office (payments company)'),
-    (1269, 'MILAN SPORTS BAR', 'not_a_cafe', 'sports bar'),
     (1294, 'MOELIS & COMPANY KITCHEN', 'not_a_cafe', 'corporate staff kitchen (investment bank)'),
     (1373, 'NOVA SOCCER CLUB', 'not_a_cafe', 'members'' soccer club'),
     (1528, 'RAPHA CYCLE CLUB', 'not_a_cafe', 'cycling apparel retailer'),
@@ -74,7 +74,6 @@ with flags (id, name, kind, reason) as (
     (2012, 'THE CORNER', 'generic_name', 'whole name is a generic phrase'),
     (2023, 'THE HUB @ SHEPPARD MULLIN', 'not_a_cafe', 'corporate staff cafeteria (law firm)'),
     (2024, 'THE HUNTING CLUB', 'not_a_cafe', 'members'' social club'),
-    (2039, 'THE MOORE HOTEL', 'not_a_cafe', 'hotel'),
     (2078, 'THUMA', 'not_a_cafe', 'furniture retailer'),
     (2162, 'WATCHES OF SWITZERLAND', 'not_a_cafe', 'watch retailer'),
     (2175, 'WORK CAFE', 'generic_name', 'whole name is a generic phrase'),
@@ -107,7 +106,6 @@ with flags (id, name, kind, reason) as (
     (2949, 'Coffee Break', 'generic_name', 'whole name is a generic phrase'),
     (2962, 'West Greenwich Village', 'not_a_cafe', 'neighbourhood name, not a venue'),
     (2963, 'Coffee Spot Cafe', 'generic_name', 'whole name is a generic phrase'),
-    (2988, '45 Broadway Atrium', 'not_a_cafe', 'public atrium (POPS)'),
     (3025, 'Coffee Pot', 'generic_name', 'whole name is a generic phrase'),
     (3055, 'Tea & Snacks', 'generic_name', 'whole name is a generic phrase'),
     (3065, 'Color Matrix Salon,Inc', 'not_a_cafe', 'hair salon'),
@@ -128,7 +126,6 @@ with flags (id, name, kind, reason) as (
     (3539, 'Perista Restaurant', 'not_a_cafe', 'restaurant'),
     (3550, 'Cafe Studio NYC', 'generic_name', 'whole name is a generic phrase'),
     (3565, 'The Gallery', 'generic_name', 'whole name is a generic phrase'),
-    (3593, 'Port Authority Food Court', 'not_a_cafe', 'food court (public space)'),
     (3635, 'McDonald''s', 'not_a_cafe', 'fast-food restaurant'),
     (3644, 'Law & Order Special Victims Unit', 'not_a_cafe', 'television series, not a place'),
     (3648, 'Dumpling D''or', 'not_a_cafe', 'dumpling restaurant'),
@@ -142,7 +139,6 @@ with flags (id, name, kind, reason) as (
     (3822, 'APlus at Sunoco', 'not_a_cafe', 'gas station convenience store'),
     (3865, 'Taqueria Los Carnales', 'not_a_cafe', 'taqueria'),
     (3893, 'D''barbaros Billiards Inc', 'not_a_cafe', 'billiards hall'),
-    (3895, 'The Archway Bar & Grill', 'not_a_cafe', 'bar and grill'),
     (3924, 'Corner Cafe', 'generic_name', 'whole name is a generic phrase'),
     (3934, 'NA', 'not_a_cafe', 'placeholder name ''NA'''),
     (3966, 'Al Naimat Restaurant & Sweets', 'not_a_cafe', 'restaurant'),
@@ -163,14 +159,43 @@ with flags (id, name, kind, reason) as (
     (4582, 'Juice Bar Nyc', 'generic_name', 'whole name is a generic phrase'),
     (4596, 'Cafe Cafe', 'generic_name', 'whole name is a generic phrase'),
     (4609, 'NYC Manhattan Chinatown -  紐約 華埠 唐人街', 'not_a_cafe', 'neighbourhood name, not a venue')
+),
+unflag (id, name) as (
+  values
+    (155, 'BEST WESTERN PREMIER HOTEL'),
+    (942, 'HYATT PLACE'),
+    (2039, 'THE MOORE HOTEL'),
+    (1155, 'LIBRARY BAR AT SHERATON NEW YORK TIMES SQUARE'),
+    (1269, 'MILAN SPORTS BAR'),
+    (701, 'EATALY WINE BAR T8 (Gate 45)'),
+    (3895, 'The Archway Bar & Grill'),
+    (2988, '45 Broadway Atrium'),
+    (3593, 'Port Authority Food Court'),
+    (64, 'AMERICAN MUSEUM OF THE MOVING IMAGE')
+),
+flagged as (
+  update cafes c
+  set match_exclude = f.kind,
+      match_exclude_reason = f.reason,
+      updated_at = now()
+  from flags f
+  where c.id = f.id
+    and c.name = f.name
+    and (c.match_exclude is distinct from f.kind
+         or c.match_exclude_reason is distinct from f.reason)
+  returning c.id, c.name, c.match_exclude
+),
+cleared as (
+  update cafes c
+  set match_exclude = null,
+      match_exclude_reason = null,
+      updated_at = now()
+  from unflag u
+  where c.id = u.id
+    and c.name = u.name
+    and (c.match_exclude is not null or c.match_exclude_reason is not null)
+  returning c.id, c.name, c.match_exclude
 )
-update cafes c
-set match_exclude = f.kind,
-    match_exclude_reason = f.reason,
-    updated_at = now()
-from flags f
-where c.id = f.id
-  and c.name = f.name
-  and (c.match_exclude is distinct from f.kind
-       or c.match_exclude_reason is distinct from f.reason)
-returning c.id, c.name, c.match_exclude;
+select 'flagged' as action, id, name, match_exclude from flagged
+union all
+select 'cleared' as action, id, name, match_exclude from cleared;

@@ -6,14 +6,14 @@
  "migration": "supabase/migrations/20261202031621_cafes_match_exclude.sql",
  "sql": "supabase/loads/2026-12-02_cafes_match_exclude.sql",
  "values": {
-  "not_a_cafe": "left out of pipeline.matching.mention_match (never a candidate) and of handle naming (pipeline.matching.cafe_match.handle_names)",
+  "not_a_cafe": "left out of pipeline.matching.mention_match (never a candidate) and of handle naming (pipeline.matching.cafe_match.handle_names). not_a_cafe is only for venues that could never pass the hotel, bar or public-space rules in docs/extraction_guide.md; a hotel, bar, food court, atrium or museum cafe stays unflagged",
   "generic_name": "left out of handle naming; never auto-matched (rule review_flagged_generic), may still be suggested for review"
  },
  "counts": {
-  "not_a_cafe": 75,
+  "not_a_cafe": 65,
   "generic_name": 68,
-  "flagged": 143,
-  "unflagged_after": 4505,
+  "flagged": 133,
+  "unflagged_after": 4515,
   "rerun_updated": 0
  },
  "search": "Names queried by keyword (brands, offices, retail, pharmacy, salon, hotel, club, bar, restaurant, deli, pizza, grill, diner, museum, gas station, atrium, food court); every overture row and every DOHMH row whose name holds no cafe word was read; generic names are rows whose every word is generic (coffee, cafe, shop, time, work, corner, gallery, bar, tea, the, ...) with no number token. category is null for every overture row and a drink category for every DOHMH row, so it did not separate non-cafes.",
@@ -42,13 +42,6 @@
    "reason": "clothing retailer"
   },
   {
-   "cafe_id": 64,
-   "name": "AMERICAN MUSEUM OF THE MOVING IMAGE",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "museum"
-  },
-  {
    "cafe_id": 81,
    "name": "AON",
    "source": "nyc_dohmh_inspections",
@@ -68,13 +61,6 @@
    "source": "nyc_dohmh_inspections",
    "match_exclude": "not_a_cafe",
    "reason": "clothing retailer; its in-store cafe is row 80 A-OK CAFE BY ARITZIA"
-  },
-  {
-   "cafe_id": 155,
-   "name": "BEST WESTERN PREMIER HOTEL",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "hotel"
   },
   {
    "cafe_id": 268,
@@ -175,13 +161,6 @@
    "reason": "pharmacy"
   },
   {
-   "cafe_id": 701,
-   "name": "EATALY WINE BAR T8 (Gate 45)",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "airport wine bar"
-  },
-  {
    "cafe_id": 720,
    "name": "ERNST & YOUNG - 8TH FLOOR",
    "source": "nyc_dohmh_inspections",
@@ -224,13 +203,6 @@
    "reason": "beer brand pop-up"
   },
   {
-   "cafe_id": 942,
-   "name": "HYATT PLACE",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "hotel"
-  },
-  {
    "cafe_id": 1020,
    "name": "JUST FUN FOR KIDS",
    "source": "nyc_dohmh_inspections",
@@ -245,13 +217,6 @@
    "reason": "members' soccer club"
   },
   {
-   "cafe_id": 1155,
-   "name": "LIBRARY BAR AT SHERATON NEW YORK TIMES SQUARE",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "hotel bar"
-  },
-  {
    "cafe_id": 1173,
    "name": "LOBBY COFFEE BAR",
    "source": "nyc_dohmh_inspections",
@@ -264,13 +229,6 @@
    "source": "nyc_dohmh_inspections",
    "match_exclude": "not_a_cafe",
    "reason": "corporate office (payments company)"
-  },
-  {
-   "cafe_id": 1269,
-   "name": "MILAN SPORTS BAR",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "sports bar"
   },
   {
    "cafe_id": 1294,
@@ -397,13 +355,6 @@
    "source": "nyc_dohmh_inspections",
    "match_exclude": "not_a_cafe",
    "reason": "members' social club"
-  },
-  {
-   "cafe_id": 2039,
-   "name": "THE MOORE HOTEL",
-   "source": "nyc_dohmh_inspections",
-   "match_exclude": "not_a_cafe",
-   "reason": "hotel"
   },
   {
    "cafe_id": 2078,
@@ -630,13 +581,6 @@
    "reason": "whole name is a generic phrase"
   },
   {
-   "cafe_id": 2988,
-   "name": "45 Broadway Atrium",
-   "source": "overture",
-   "match_exclude": "not_a_cafe",
-   "reason": "public atrium (POPS)"
-  },
-  {
    "cafe_id": 3025,
    "name": "Coffee Pot",
    "source": "overture",
@@ -777,13 +721,6 @@
    "reason": "whole name is a generic phrase"
   },
   {
-   "cafe_id": 3593,
-   "name": "Port Authority Food Court",
-   "source": "overture",
-   "match_exclude": "not_a_cafe",
-   "reason": "food court (public space)"
-  },
-  {
    "cafe_id": 3635,
    "name": "McDonald's",
    "source": "overture",
@@ -873,13 +810,6 @@
    "source": "overture",
    "match_exclude": "not_a_cafe",
    "reason": "billiards hall"
-  },
-  {
-   "cafe_id": 3895,
-   "name": "The Archway Bar & Grill",
-   "source": "overture",
-   "match_exclude": "not_a_cafe",
-   "reason": "bar and grill"
   },
   {
    "cafe_id": 3924,
@@ -1020,6 +950,68 @@
    "source": "overture",
    "match_exclude": "not_a_cafe",
    "reason": "neighbourhood name, not a venue"
+  }
+ ],
+ "unflagged_in_review": [
+  {
+   "cafe_id": 155,
+   "name": "BEST WESTERN PREMIER HOTEL",
+   "match_exclude": null,
+   "reason": "hotel: the hotel rule admits a hotel cafe, lobby or tea room presented as a place to sit with coffee"
+  },
+  {
+   "cafe_id": 942,
+   "name": "HYATT PLACE",
+   "match_exclude": null,
+   "reason": "hotel: admitted under the hotel rule when presented for coffee or work"
+  },
+  {
+   "cafe_id": 2039,
+   "name": "THE MOORE HOTEL",
+   "match_exclude": null,
+   "reason": "hotel: admitted under the hotel rule when presented for coffee or work"
+  },
+  {
+   "cafe_id": 1155,
+   "name": "LIBRARY BAR AT SHERATON NEW YORK TIMES SQUARE",
+   "match_exclude": null,
+   "reason": "hotel bar: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 1269,
+   "name": "MILAN SPORTS BAR",
+   "match_exclude": null,
+   "reason": "sports bar: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 701,
+   "name": "EATALY WINE BAR T8 (Gate 45)",
+   "match_exclude": null,
+   "reason": "airport wine bar: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 3895,
+   "name": "The Archway Bar & Grill",
+   "match_exclude": null,
+   "reason": "bar and grill: admitted under the bar rule when its own comment presents it for coffee, work or study"
+  },
+  {
+   "cafe_id": 2988,
+   "name": "45 Broadway Atrium",
+   "match_exclude": null,
+   "reason": "public atrium (POPS): admitted under the public-space rule (a coffee bar inside, or seating presented for work)"
+  },
+  {
+   "cafe_id": 3593,
+   "name": "Port Authority Food Court",
+   "match_exclude": null,
+   "reason": "food court: admitted under the public-space rule (a coffee bar inside, or seating presented for work)"
+  },
+  {
+   "cafe_id": 64,
+   "name": "AMERICAN MUSEUM OF THE MOVING IMAGE",
+   "match_exclude": null,
+   "reason": "museum (DOHMH licence for its cafe): admitted under the public-space rule when its cafe is presented"
   }
  ]
 }
