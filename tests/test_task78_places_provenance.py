@@ -24,7 +24,7 @@ import pytest
 
 from pipeline.places.osm import OVERPASS_QUERY
 from tests import refresh_harness as h
-from tests.osm_support import FakeUrlopen, fixture_bytes, install_urlopen
+from tests.osm_support import FakeUrlopen, fixture_bytes, install_urlopen, overpass_module
 from tests.overture_support import FakeDB
 from tests.test_osm_refresh_step import SECRET, _run, _seeded_db
 from tests.test_overture_refresh_step import _offline  # noqa: F401 - autouse fixture
@@ -34,6 +34,9 @@ CAFE_FIELDS = ("name", "address", "phone", "website", "opening_hours")
 
 @pytest.fixture
 def overpass(monkeypatch: pytest.MonkeyPatch) -> FakeUrlopen:
+    # Import overpass BEFORE patching: its ``from urllib.request import urlopen`` would
+    # otherwise bind the fake for good on a first import here, leaking into later tests.
+    overpass_module()
     fake = FakeUrlopen([(200, fixture_bytes()), (200, fixture_bytes())])
     install_urlopen(monkeypatch, fake)
     return fake
