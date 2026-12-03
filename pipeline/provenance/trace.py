@@ -11,7 +11,9 @@ body), else from the document's request (``documents.harvest_request_id``).
 Cafe selection (``find_cafe``): an all-digit value is an id. Otherwise the name is
 matched case-insensitively with surrounding whitespace ignored and every internal
 whitespace run (NBSP included), in the input and in stored names, read as one space.
-``%``, ``_`` and ``\\`` in the input are literal characters (escaped for ``ilike``). Exact
+``%``, ``_`` and ``\\`` in the input are literal characters (escaped for ``ilike``); ``*``
+is sent as ``_`` (PostgREST reads ``*`` as ``%``) and only a literal ``*`` is kept by the
+name filter, and a name with nothing besides ``*`` is a ``TraceError``. Exact
 names are looked up first with an anchored pattern and read in full, page by page, so an
 exact name is found however many cafes merely contain it; several cafes with that exact
 name are a ``TraceError`` listing every candidate id. With no exact name, cafes whose
@@ -28,7 +30,9 @@ Each datapoint (``datapoints``) holds at least: ``attribute``, ``value``, ``quot
 as JSON with ``--json``. The CLI redacts the service key from every byte it writes.
 Task 80: every datapoint field goes through the shared provenance scrubber
 (``pipeline.provenance.scrub.scrub``), so no url token, bare secret assignment or
-secret-named key in a stored query, note, url or quote reaches the output.
+secret-named key in a stored query, note or url reaches the output. The ``quote`` is
+evidence, so it gets ``scrub_evidence`` (urls, emails, Google keys and HTTP credentials)
+and ordinary words such as ``Cookie: chocolate chip`` print as written.
 """
 
 from __future__ import annotations
@@ -37,7 +41,7 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-from pipeline.provenance.scrub import scrub
+from pipeline.provenance.scrub import scrub, scrub_evidence
 
 MAX_CANDIDATES = 50
 PAGE_SIZE = 1000
@@ -128,8 +132,12 @@ def find_cafe(client: Any, cafe: str) -> dict[str, Any]:
         if not rows:
             raise TraceError(f"no cafe with id {text}")
         return {"id": rows[0].get("id"), "name": rows[0].get("name")}
+    if not text.replace("*", "").replace(" ", ""):
+        raise TraceError(f"--cafe {text!r} has nothing to search for besides '*'")
     wanted = _fold(text)
-    words = [like_escape(w) for w in text.split(" ")]
+    # PostgREST turns every ``*`` into ``%``, so ``*`` is never sent: it becomes ``_``
+    # (one character) and the folded-name filter keeps only a literal ``*``.
+    words = [like_escape(w).replace("*", "_") for w in text.split(" ")]
     # Exact names first: anchored, any whitespace run between the words, read in full.
     exact = _search(client, "%".join(words), lambda r: _fold(r.get("name")) == wanted)
     if len(exact) > 1:
@@ -218,7 +226,7 @@ def datapoints(client: Any, cafe_id: object, attribute: str | None = None) -> li
             point.update({k: request.get(col) for k, col in HARVEST_FIELDS.items()})
             point["harvest_source"] = "section"
         point["harvest_request_key"] = key if isinstance(key, str) else None
-        points.append({k: scrub(v) for k, v in point.items()})
+        points.append({k: (scrub_evidence if k == "quote" else scrub)(v) for k, v in point.items()})
     return points
 
 

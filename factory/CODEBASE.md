@@ -563,7 +563,10 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   is kept), treats a url fragment like a query (`#access_token=`, `#/cb?id_token=`; a
   signed link loses query and fragment, and a value that is only a signed link is
   dropped), and redacts bare secret assignments anywhere in text (`access_token=...`,
-  `"client_secret": "..."`, `Authorization: Bearer ...`) to `name=[redacted]`. It is
+  `"client_secret": "..."`, `Authorization: Bearer ...`) to `name=[redacted]`; a
+  harmless `name:` / `name=` in front (`note: api_key=...`) never hides one. The trace
+  `quote` is evidence and gets only `scrub_evidence` (urls, emails, Google keys, HTTP
+  credentials), so `Cookie: chocolate chip` prints as written. It is
   idempotent and leaves real stored rows unchanged (corpus in
   `tests/test_task80_scrubber_trace_gaps.py`). Add new secret forms there, not in a
   second scrubber.
@@ -576,7 +579,8 @@ uv run python -m pipeline trace --cafe "MOKAFÉ" --json         # one JSON objec
 ```
 
 `--cafe` is an id or a name (exact name wins, found however many names contain it;
-whitespace runs collapse; `%`, `_` and `\` are literal; an ambiguous name lists ids,
+whitespace runs collapse; `%`, `_`, `\` and `*` are literal (`*` is sent as `_`, since
+PostgREST reads `*` as `%`; a name of only `*` is an error); an ambiguous name lists ids,
 exit 1);
 `--attr` keeps one attribute; `--json` prints `{"cafe", "datapoints"}`. The chain per
 datapoint: `cafe_mentions.attributes.<attr>` (value, verbatim `evidence`, `locator`
