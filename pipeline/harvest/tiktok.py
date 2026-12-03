@@ -1,6 +1,7 @@
 """One scrapecreators ``tiktok/user-videos`` item as a ``documents`` row.
 
-Body: the caption, then a ``Transcript:`` section when a transcript is given, then
+Body: the caption, then a ``Transcript:`` section when a transcript is given, then an
+``On-screen text:`` section when the post has sticker (TTS) text (task 78), then
 photo-post text (``image_post_info`` title and any per-image alt or OCR text). Posts
 with ``image_post_info`` (or, when that is missing, ``aweme_type`` 150) are
 ``photo``, the rest ``video``. ``raw_meta`` keeps the
@@ -13,14 +14,19 @@ longer read. The creator's own ``@handle`` and nickname stay too (review round 2
 become ``[email]`` and hidden characters are stripped. ``raw_meta`` still never
 holds the nickname.
 
-Transcripts (task 48). Two sources go under the one ``Transcript:`` section:
+Transcripts (task 48) and on-screen text (task 78). Two sources:
 
-- Text-to-speech (TTS) text, read from the item itself by ``tts_text``:
+- Text-to-speech (TTS) sticker text, read from the item itself by ``tts_text``:
   ``content_model.standard_biz.tts_voice_info.tts_voice_reuse_params[].text_str``.
   The 2026-12-02 probe found ``tts_voice_reuse_params`` sent as a string (``""`` when
-  the video has no TTS voice), so a JSON-encoded list is read as well as a list. A
-  TTS line already said in the given transcript (compared without case, punctuation
-  or spacing, since auto-captions transcribe the TTS voice) is not repeated.
+  the video has no TTS voice), so a JSON-encoded list is read as well as a list. Since
+  task 78 it goes under its own ``On-screen text:`` section, so a locator can say
+  ``on_screen_text``; a TTS line already said in the given transcript (compared
+  without case, punctuation or spacing, since auto-captions transcribe the TTS voice)
+  is not repeated there (``on_screen_lines``). A post with sticker text and no spoken
+  transcript has no ``Transcript:`` section, but ``raw_meta.has_transcript`` stays
+  ``true`` (as before task 78), so re-preparing a stored sticker-only post is not a
+  transcript downgrade.
 - The auto-caption WebVTT. Decision (orchestrator, 2026-12-02): fetch it as text
   only, immediately after each ``tiktok/video`` call, because its signed link
   (``video.cla_info.caption_infos[].url``, else ``url_list[0]``) expires
@@ -173,11 +179,26 @@ def merge_transcript(transcript: str | None, tts: str | None) -> str | None:
     return "\n".join(parts) or None
 
 
-def section_body(caption: str, transcript: str | None, extra: list[str]) -> str:
-    """Caption, ``Transcript:`` section, then extra text, separated by blank lines."""
+def on_screen_lines(transcript: str | None, tts: str | None) -> str | None:
+    """The TTS lines the spoken ``transcript`` does not already hold, one per line."""
+    merged = merge_transcript(transcript, tts)
+    if merged is None:
+        return None
+    spoken = transcript.strip() if transcript and transcript.strip() else ""
+    rest = merged[len(spoken) :].strip() if spoken else merged
+    return rest or None
+
+
+def section_body(
+    caption: str, transcript: str | None, extra: list[str], on_screen: str | None = None
+) -> str:
+    """Caption, ``Transcript:`` section, ``On-screen text:`` section, then extra text,
+    separated by blank lines."""
     parts = [caption]
     if transcript and transcript.strip():
         parts.append("Transcript:\n" + transcript.strip())
+    if on_screen and on_screen.strip():
+        parts.append("On-screen text:\n" + on_screen.strip())
     parts.extend(extra)
     return "\n\n".join(p for p in parts if p)
 
@@ -203,16 +224,15 @@ def from_tiktok(
     caption = scrub(_str(desc))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []
     tts = tts_text(item)
-    transcript = merge_transcript(
-        scrub(transcript) if transcript else None, scrub(tts) if tts else None
-    )
+    spoken = scrub(transcript) if transcript and transcript.strip() else None
+    on_screen = on_screen_lines(spoken, scrub(tts) if tts else None)
     stats = _map(item.get("statistics"))
     raw_meta: dict[str, object] = {
         "platform": "tiktok",
         "aweme_id": post_id,
         "handle": handle,
         "create_time": item.get("create_time"),
-        "has_transcript": bool(transcript and transcript.strip()),
+        "has_transcript": bool(spoken or on_screen),
         "statistics": {k: stats[k] for k in _STATS if isinstance(stats.get(k), int)},
     }
     if isinstance(info, Mapping):
@@ -227,7 +247,7 @@ def from_tiktok(
         url=canonical_url(f"https://www.tiktok.com/@{handle}/{kind}/{post_id}"),
         creator_id=creator_ids.get(handle),
         title=caption[:TITLE_CHARS] or None,
-        body=section_body(caption, transcript, extra),
+        body=section_body(caption, spoken, extra, on_screen),
         published_at=iso_from_epoch(item.get("create_time")),
         media_kind=kind,
         raw_meta=raw_meta,

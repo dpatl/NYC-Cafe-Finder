@@ -61,7 +61,16 @@ as JSON::
     from documents
     where processed_at is null;
 
-``source_type`` and ``raw_meta`` are optional. A row with ``source_type = 'review'``
+``source_type`` and ``raw_meta`` are optional; ``source_name`` may be added (task 78).
+
+Locators (task 78): every attribute of every rendered row gets
+``attributes.<attr>.locator`` as ``pipeline.provenance.locator.locate_quote`` computes
+it from the document body (``found``, ``section``, a Reddit comment's
+``comment_permalink``, and ``request_key`` from the document's
+``raw_meta.section_requests``). Value and evidence are left as they are; the upsert's
+update refreshes ``attributes``, so a re-extracted mention gets its locator too. Export
+``source_type`` (and ``source_name``) so the section rules know the layout; without
+them the body is read as a blog ``post``. A row with ``source_type = 'review'``
 and an integer ``raw_meta.cafe_id`` is a review document (task 38): its mentions are
 not matched but take that cafe (``pipeline.extract.load``, rule
 ``review_document``). A review row without an integer ``cafe_id`` exits 2, and so does a
@@ -95,7 +104,7 @@ import re
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from pipeline.extract.load import (
@@ -108,11 +117,13 @@ from pipeline.extract.mentions import (
     DUPLICATE_DOCUMENT_URL,
     INVALID_FILE,
     WRONG_VOCAB_VERSION,
+    AttributeEntry,
     ValidationReport,
     validate,
 )
 from pipeline.matching.cafe_match import MATCH_EXCLUDE_VALUES, ExistingCafe, handle_names
 from pipeline.matching.neighborhoods import resolve_hint
+from pipeline.provenance.locator import locate_quote
 
 EXIT_OK = 0
 EXIT_REJECTED = 1
@@ -218,6 +229,59 @@ def read_documents(data: object) -> tuple[dict[str, object], dict[str, tuple[int
         if isinstance(body, str):
             documents[url] = (doc_id, body)
     return bodies, documents
+
+
+@dataclass(frozen=True)
+class LocatorContext:
+    """What ``locate_quote`` needs about a document besides the quote."""
+
+    body: str
+    source_type: str
+    source_name: str
+    section_requests: Mapping[str, object]
+
+
+def read_locator_context(data: object) -> dict[int, LocatorContext]:
+    """Document id -> ``LocatorContext`` for the export's rows with a text body."""
+    out: dict[int, LocatorContext] = {}
+    for row in _rows(data, "documents"):
+        body = row.get("body")
+        if not isinstance(body, str):
+            continue
+        meta = row.get("raw_meta")
+        requests = meta.get("section_requests") if isinstance(meta, Mapping) else None
+        out[_int(row.get("id"), "documents")] = LocatorContext(
+            body=body,
+            source_type=_opt_str(row, "source_type") or "",
+            source_name=_opt_str(row, "source_name") or "",
+            section_requests=requests if isinstance(requests, Mapping) else {},
+        )
+    return out
+
+
+def add_locators(
+    rows: Sequence[MentionRow], contexts: Mapping[int, LocatorContext]
+) -> list[MentionRow]:
+    """``rows`` with ``locator`` set on every attribute (value and evidence untouched)."""
+    out: list[MentionRow] = []
+    for row in rows:
+        context = contexts.get(row.document_id)
+        if context is None or not row.attributes:
+            out.append(row)
+            continue
+        attributes: dict[str, AttributeEntry] = {}
+        for name, entry in row.attributes.items():
+            located = entry.copy()
+            located["locator"] = locate_quote(
+                body=context.body,
+                quote=entry["evidence"],
+                source_type=context.source_type,
+                source_name=context.source_name,
+                section_requests=context.section_requests,
+            )
+            attributes[name] = located
+        out.append(dataclasses.replace(row, attributes=attributes))
+    return out
 
 
 def read_review_cafes(data: object) -> dict[int, int]:
@@ -381,6 +445,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.extractor_version is not None and report.extractor_version is not None:
         report = dataclasses.replace(report, extractor_version=args.extractor_version)
     rows = build_mention_rows(report, documents, cafes, review_cafes)
+    rows = add_locators(rows, read_locator_context(documents_data))
     unprocessed = set(_unprocessed(file, report))
     processed = [
         documents[u][0] for u in report.document_urls if u in documents and u not in unprocessed

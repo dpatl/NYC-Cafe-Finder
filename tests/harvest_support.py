@@ -19,7 +19,8 @@ from typing import Any
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "firecrawl"
 
-# Columns of public.documents as queried from the live schema on 2026-11-29.
+# Columns of public.documents as queried from the live schema on 2026-11-29, plus the
+# task 77 provenance columns (harvest_request_id, account_handle, account_url).
 DOCUMENT_COLUMNS = frozenset(
     {
         "id",
@@ -35,6 +36,9 @@ DOCUMENT_COLUMNS = frozenset(
         "raw_meta",
         "media_kind",
         "content_hash",
+        "harvest_request_id",
+        "account_handle",
+        "account_url",
     }
 )
 

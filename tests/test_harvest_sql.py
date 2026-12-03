@@ -29,7 +29,7 @@ TRICKY_BODY = 'it\'s a "quote" test; $$ dollar $$ and $tag$ x $tag$ \\ backslash
 
 def render(rows: Any, batch_size: int = 50) -> list[str]:
     result: list[str] = module("pipeline.harvest.sql").render_documents_sql(
-        rows, batch_size=batch_size
+        rows, batch_size=batch_size, allow_legacy=True
     )
     return result
 

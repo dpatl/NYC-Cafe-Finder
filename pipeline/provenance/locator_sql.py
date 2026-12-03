@@ -10,6 +10,11 @@ The query reads a relation ``locator_input(mention_id, attribute, evidence, body
 source_type, source_name)`` (a CTE or view supplied by the caller) and returns
 ``mention_id, attribute, found, section, comment_permalink``. The quote is matched as a
 case-insensitive regular expression with every whitespace run widened to ``\\s+``.
+
+Task 78 added the ``On-screen text:`` block: the social section is decided by the last
+``Transcript:`` / ``On-screen text:`` header before the quote (the greedy leading ``.*``
+picks the last one), as in ``locate_quote``. ``request_key`` is not computed here: it
+comes from ``documents.raw_meta.section_requests``, which callers can join themselves.
 """
 
 from __future__ import annotations
@@ -49,7 +54,13 @@ mk as (
       ) with ordinality as m(match, ord)
       order by m.ord desc
       limit 1
-    ) as permalink
+    ) as permalink,
+    substring(
+      pre.prefix from '^.*(?:^|\n[ \t]*\n)(Transcript|On-screen text):[ \t]*\n'
+    ) as block,
+    substring(
+      pre.prefix from '^.*(?:^|\n[ \t]*\n)(?:Transcript|On-screen text):[ \t]*\n(.*)$'
+    ) as block_tail
   from pre
 )
 select
@@ -67,9 +78,10 @@ select
     when mk.st = 'review' then 'review'
     when mk.st = 'video' or mk.sn in ('tiktok', 'instagram') then
       case
-        when mk.prefix !~ '(^|\n[ \t]*\n)Transcript:[ \t]*\n' then 'caption'
-        when mk.prefix ~ '(^|\n[ \t]*\n)Transcript:[ \t]*\n.*\n[ \t]*\n' then 'description'
-        else 'transcript'
+        when mk.block is null then 'caption'
+        when mk.block_tail ~ '\n[ \t]*\n' then 'description'
+        when mk.block = 'Transcript' then 'transcript'
+        else 'on_screen_text'
       end
     else 'post'
   end as section,

@@ -208,6 +208,16 @@ def _reviews(c: Call) -> bool:
     return c.table == "cafe_match_reviews" and c.method != "select"
 
 
+def _harvest_request(c: Call) -> bool:
+    """Task 78: the run's ``harvest_requests`` row (its Overture release)."""
+    return c.table == "harvest_requests" and c.method != "select"
+
+
+def _field_sources(c: Call) -> bool:
+    """Task 78: ``cafe_field_sources`` rows for the fields a run writes on cafes."""
+    return c.table == "cafe_field_sources" and c.method != "select"
+
+
 @dataclass(frozen=True)
 class Stage:
     name: str
@@ -226,6 +236,9 @@ WRITE_STAGES: tuple[Stage, ...] = (
     Stage("source_update", _source_update),
     Stage("fills", _fills),
     Stage("reviews", _reviews),
+    # Task 78 provenance writes; optional so the convergence checks do not depend on them.
+    Stage("harvest_request", _harvest_request, required=False),
+    Stage("field_sources", _field_sources, required=False),
 )
 STAGES_BY_NAME: dict[str, Stage] = {s.name: s for s in WRITE_STAGES}
 FAIL_MODES = ("once", "every_other", "whole_run")

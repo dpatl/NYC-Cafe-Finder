@@ -188,12 +188,15 @@ def _from_tiktok(item: Any, transcript: str | None = None) -> Any:
 
 
 def test_task48_criterion_1_tts_text_appended_under_transcript_section() -> None:
+    # Task 78 (follow-up (d)): sticker (TTS) text has its own ``On-screen text:`` section,
+    # and a sticker-only post has no ``Transcript:`` block. The name is kept for history.
     row = _from_tiktok(_item())
     body = row.body
-    assert "Transcript:" in body
+    assert "Transcript:" not in body
+    assert "On-screen text:" in body
     caption = "Quiet laptop cafe in Greenpoint with big tables"
-    assert body.index(caption) < body.index("Transcript:")
-    assert body.index("Transcript:") < body.index(TTS_1) < body.index(TTS_2)
+    assert body.index(caption) < body.index("On-screen text:")
+    assert body.index("On-screen text:") < body.index(TTS_1) < body.index(TTS_2)
 
 
 def test_task48_criterion_1_tts_counts_as_transcript_in_raw_meta() -> None:
@@ -279,8 +282,10 @@ def test_task48_criterion_1_prepare_reads_tts_from_a_tiktok_video_response(
     )
     assert result.returncode == 0, result.stderr
     sql = [f.read_text(encoding="utf-8") for f in sorted(out.glob("*.sql"))]
-    bodies = [lit for lit in all_literals(sql) if "Transcript:" in lit]
+    # Task 78: sticker-only text lands under ``On-screen text:``, with no ``Transcript:``.
+    bodies = [lit for lit in all_literals(sql) if "On-screen text:" in lit]
     assert len(bodies) == 1
+    assert "Transcript:" not in bodies[0]
     assert TTS_1 in bodies[0] and TTS_2 in bodies[0]
     assert "x-signature" not in "\n".join(sql)
 

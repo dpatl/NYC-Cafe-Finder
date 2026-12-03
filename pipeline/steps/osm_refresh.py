@@ -17,13 +17,15 @@ the written state adds no cafes and no reviews.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Any
 
 from pipeline.places.candidate import CafeCandidate
 from pipeline.places.osm import OVERPASS_QUERY, from_osm
-from pipeline.places.overpass import OverpassError, fetch
-from pipeline.places.plan import build_plan
+from pipeline.places.overpass import OVERPASS_URL, OverpassError, fetch
+from pipeline.places.plan import NewCafe, build_plan
 from pipeline.places.prepare import check_candidate
+from pipeline.places.provenance import field_source_rows, record_field_sources, record_request
 from pipeline.places.writer import apply_plan
 from pipeline.steps import StepContext, StepResult, step
 from pipeline.steps._places_refresh import (
@@ -87,12 +89,28 @@ def osm_refresh(ctx: StepContext) -> StepResult:
     except Exception as exc:  # reported by type only
         return _failed("database read", exc)
 
+    fetched_at = datetime.now(UTC).isoformat()
+    try:
+        request_id = record_request(
+            ctx.client,
+            "overpass",
+            "interpreter",
+            {"url": OVERPASS_URL, "query": OVERPASS_QUERY},
+            fetched_at,
+        )
+    except Exception as exc:  # reported by type only; no provenance, no load
+        return _failed("harvest request", exc)
+
     unreviewed = {k for k, cafe_id in known.items() if cafe_id is None and k not in reviewed}
     known = {k: v for k, v in known.items() if k not in unreviewed}
     plan = build_plan(candidates, cafes, known, unreviewed)
     stats = {**plan.stats, "skipped_invalid": invalid}
     errors: list[str] = []
-    written = apply_plan(ctx.client, plan, errors)
+    created: list[tuple[NewCafe, int]] = []
+    filled: list[tuple[int, str, str]] = []
+    written = apply_plan(ctx.client, plan, errors, created, filled)
+    field_rows = field_source_rows(plan, created, filled, SOURCE, request_id, fetched_at)
+    field_sources = record_field_sources(ctx.client, field_rows, errors)
     to_link = {k for n in plan.new_cafes for k in n.source_keys}
     healed, remaining = heal_unreviewed(ctx.client, plan.reviews, errors, to_link, SOURCE)
     ok = not errors and remaining == 0
@@ -114,5 +132,6 @@ def osm_refresh(ctx: StepContext) -> StepResult:
             "unreviewed_healed": healed,
             "unreviewed_remaining": remaining,
             "errors": errors,
+            "provenance": {"harvest_request_id": request_id, "field_sources": field_sources},
         },
     )

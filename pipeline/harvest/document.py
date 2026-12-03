@@ -44,6 +44,12 @@ class DocumentRow:
     media_kind: str | None
     raw_meta: Mapping[str, object]
     content_hash: str
+    # Task 78: the ``harvest_requests.request_key`` of the request that produced this
+    # body (``render_documents_sql`` refuses a row without one unless ``allow_legacy``),
+    # and the account the document belongs to (``documents.account_handle`` / ``_url``).
+    harvest_request_key: str | None = None
+    account_handle: str | None = None
+    account_url: str | None = None
 
 
 def content_hash(body: str) -> str:
@@ -81,6 +87,7 @@ def make_row(
     published_at: str | None,
     media_kind: str | None,
     raw_meta: Mapping[str, object],
+    harvest_request_key: str | None = None,
 ) -> DocumentRow:
     """A ``DocumentRow`` with ``content_hash`` computed from ``body``.
 
@@ -100,6 +107,7 @@ def make_row(
         media_kind=media_kind,
         raw_meta=meta if isinstance(meta, dict) else {},
         content_hash=content_hash(clean_body),
+        harvest_request_key=harvest_request_key,
     )
 
 

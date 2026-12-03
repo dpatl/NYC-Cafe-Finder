@@ -47,6 +47,27 @@ To add a step, create a module in `pipeline/steps/` with a function decorated
 `@step("name")` that takes a `StepContext` and returns a `StepResult`, and import
 the module in `pipeline/cli.py` so it is registered.
 
+## How to audit a datapoint
+
+Every cafe fact can be traced back to the request that fetched it (task 78):
+
+```sh
+uv run python -m pipeline trace --cafe 3769                 # every datapoint of a cafe
+uv run python -m pipeline trace --cafe "Grumpy Cafe" --attr wifi
+uv run python -m pipeline trace --cafe 3769 --attr wifi --json
+```
+
+`--cafe` takes an id or a name (case and surrounding spaces ignored; an ambiguous
+name lists the candidate ids instead of guessing). For each datapoint it prints the
+value, the verbatim quote, its locator (section, a Reddit comment permalink) and a
+link, the account, published and collected dates, and the harvest request
+(`harvest_requests`: provider, capability, request id, provider request id, query),
+plus the mention id and its review status. When the locator carries a `request_key`,
+the harvest fields come from the request that produced that section (a TikTok
+caption from its feed fetch, the transcript from its video fetch). It needs the same
+settings as `run`, only reads, and redacts the key. Exit codes: `0` ok, `1` unknown
+or ambiguous cafe, `2` usage, `3` missing settings.
+
 ## Scheduled runs
 
 `.github/workflows/pipeline.yml` runs one pipeline step in GitHub Actions:

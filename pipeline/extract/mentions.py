@@ -207,6 +207,9 @@ class AttributeEntry(TypedDict):
     value: object
     evidence: str
     scope: NotRequired[str]
+    # Task 78: where the evidence sits (``pipeline.provenance.locator.locate_quote``);
+    # added by ``pipeline.extract.prepare``, never written by the agent.
+    locator: NotRequired[dict[str, object]]
 
 
 class MentionEntry(TypedDict):

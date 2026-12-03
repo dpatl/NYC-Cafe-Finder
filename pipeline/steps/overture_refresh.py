@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import os
 from collections.abc import Sequence, Set
+from dataclasses import asdict
+from datetime import UTC, datetime
 from typing import Any
 
 import duckdb
@@ -37,8 +39,9 @@ from pipeline.places.candidate import CafeCandidate
 from pipeline.places.nyc import NYC_BBOX
 from pipeline.places.overture import from_overture
 from pipeline.places.overture_parquet import enable_s3, query_places, release_from_env, release_url
-from pipeline.places.plan import Review, SourceKey, build_plan
+from pipeline.places.plan import NewCafe, Review, SourceKey, build_plan
 from pipeline.places.prepare import check_candidate
+from pipeline.places.provenance import field_source_rows, record_field_sources, record_request
 from pipeline.places.writer import apply_plan
 from pipeline.steps import StepContext, StepResult, step
 from pipeline.steps._places_refresh import (
@@ -105,12 +108,28 @@ def overture_refresh(ctx: StepContext) -> StepResult:
     except Exception as exc:  # reported by type only
         return _failed(release, "database read", exc)
 
+    fetched_at = datetime.now(UTC).isoformat()
+    try:
+        request_id = record_request(
+            ctx.client,
+            "overture",
+            "places_parquet",
+            {"release": release, "source": release_url(release), "bbox": asdict(NYC_BBOX)},
+            fetched_at,
+        )
+    except Exception as exc:  # reported by type only; no provenance, no load
+        return _failed(release, "harvest request", exc)
+
     unreviewed = {k for k, cafe_id in known.items() if cafe_id is None and k not in reviewed}
     known = {k: v for k, v in known.items() if k not in unreviewed}
     plan = build_plan(candidates, cafes, known, unreviewed)
     stats = {**plan.stats, "skipped_invalid": invalid}
     errors: list[str] = []
-    written = apply_plan(ctx.client, plan, errors)
+    created: list[tuple[NewCafe, int]] = []
+    filled: list[tuple[int, str, str]] = []
+    written = apply_plan(ctx.client, plan, errors, created, filled)
+    field_rows = field_source_rows(plan, created, filled, SOURCE, request_id, fetched_at)
+    field_sources = record_field_sources(ctx.client, field_rows, errors)
     # A new cafe's key left unlinked (its link failed) is matched again next run.
     to_link = {k for n in plan.new_cafes for k in n.source_keys}
     healed, remaining = _heal_unreviewed(ctx.client, plan.reviews, errors, to_link)
@@ -134,6 +153,7 @@ def overture_refresh(ctx: StepContext) -> StepResult:
             "unreviewed_healed": healed,
             "unreviewed_remaining": remaining,
             "errors": errors,
+            "provenance": {"harvest_request_id": request_id, "field_sources": field_sources},
         },
     )
 

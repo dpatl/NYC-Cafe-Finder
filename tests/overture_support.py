@@ -335,9 +335,14 @@ UNIQUE_KEYS: dict[str, tuple[str, ...]] = {
     "cafe_sources": ("source", "source_id"),
     # Real constraint is ``unique nulls not distinct``: None equals None here too.
     "cafe_match_reviews": ("source", "source_id", "candidate_cafe_id"),
+    # Task 77 provenance tables (task 78: the refresh steps record their fetch there).
+    "harvest_requests": ("request_key",),
+    "cafe_field_sources": ("cafe_id", "field", "source"),
 }
 # ``id`` is ``generated always as identity`` in these tables: a client may not send it.
-IDENTITY_ALWAYS = frozenset({"cafe_sources", "cafe_match_reviews"})
+IDENTITY_ALWAYS = frozenset(
+    {"cafe_sources", "cafe_match_reviews", "harvest_requests", "cafe_field_sources"}
+)
 
 
 MAX_ROWS_PER_RESPONSE = 1000
@@ -361,6 +366,8 @@ FOREIGN_KEYS: tuple[tuple[str, tuple[str, ...], str, tuple[str, ...]], ...] = (
     ("cafe_sources", ("cafe_id",), "cafes", ("id",)),
     ("cafe_match_reviews", ("source", "source_id"), "cafe_sources", ("source", "source_id")),
     ("cafe_match_reviews", ("candidate_cafe_id",), "cafes", ("id",)),
+    ("cafe_field_sources", ("cafe_id",), "cafes", ("id",)),
+    ("cafe_field_sources", ("harvest_request_id",), "harvest_requests", ("id",)),
 )
 
 
@@ -498,7 +505,13 @@ class FakeDB:
     """In-memory tables behind a fake ``supabase.Client``."""
 
     tables: dict[str, list[dict[str, Any]]] = field(
-        default_factory=lambda: {"cafes": [], "cafe_sources": [], "cafe_match_reviews": []}
+        default_factory=lambda: {
+            "cafes": [],
+            "cafe_sources": [],
+            "cafe_match_reviews": [],
+            "harvest_requests": [],
+            "cafe_field_sources": [],
+        }
     )
     calls: list[Call] = field(default_factory=list)
     fail_rules: list[FailRule] = field(default_factory=list)

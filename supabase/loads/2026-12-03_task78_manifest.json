@@ -1,0 +1,13 @@
+{
+  "task_id": 78,
+  "factory_run_id": 471,
+  "date": "2026-12-03",
+  "purpose": "Record provenance going forward (harvest_requests per item, documents.harvest_request_id on insert and rewrite, per-section request keys, mention locators, refresh-step cafe_field_sources) and the python -m pipeline trace command.",
+  "schema_change": "none: locators, raw_meta.section_requests and the provenance tables from task 77 hold everything",
+  "live_data_changes": "none: this task changes code only; new rows carry provenance when the next harvest, extraction or refresh runs",
+  "notes": {
+    "reddit_account_handle": "For Reddit documents, documents.account_handle is the subreddit (r/<sub>) and account_url its url, because author names are scrubbed from Reddit bodies and never stored; the subreddit is the only account-like context kept. New loads (pipeline.harvest.prepare) set it the same way as the task 77 backfill.",
+    "on_screen_text": "TikTok sticker (TTS) text now goes under its own On-screen text: block; stored bodies keep it inside Transcript: until the post is re-prepared and loaded, so their locators still say transcript.",
+    "section_request_backfill": "Not done here: per-section request keys for stored TikTok documents (review follow-up (c), runs 208, 247, 289, 372, 383) need the manifests' per-post call lists matched to documents; left as a follow-up load."
+  }
+}

@@ -188,8 +188,8 @@ def test_criterion_2_downgrade_guard_truth_table_on_postgres(
 ) -> None:
     stored = _row("stored body: Devocion has outlets", stored_meta)
     new = _row("refetched body: Devocion has outlets and wifi", new_meta)
-    _run(db, render_documents_sql([stored]))
-    _run(db, render_documents_sql([new]))
+    _run(db, render_documents_sql([stored], allow_legacy=True))
+    _run(db, render_documents_sql([new], allow_legacy=True))
     body, meta = _one(db, "select body, raw_meta from documents where url = %s", URL)
     assert (body == new.body) is lands
     assert meta == (new_meta if lands else stored_meta)
@@ -199,19 +199,19 @@ def test_criterion_2_downgrade_guard_truth_table_on_postgres(
 
 def test_criterion_2_guard_update_resets_processed_at_only_when_it_lands(db: Any) -> None:
     stored = _row("stored body", {"comments_kept": 5})
-    _run(db, render_documents_sql([stored]))
+    _run(db, render_documents_sql([stored], allow_legacy=True))
     db.execute("update documents set processed_at = now() where url = %s", (URL,))
-    _run(db, render_documents_sql([_row("smaller body", {"comments_kept": 1})]))
+    _run(db, render_documents_sql([_row("smaller body", {"comments_kept": 1})], allow_legacy=True))
     assert _one(db, "select processed_at from documents where url = %s", URL)[0] is not None
-    _run(db, render_documents_sql([_row("bigger body", {"comments_kept": 9})]))
+    _run(db, render_documents_sql([_row("bigger body", {"comments_kept": 9})], allow_legacy=True))
     assert _one(db, "select processed_at from documents where url = %s", URL)[0] is None
 
 
 def test_criterion_2_equal_hash_refetch_is_a_no_op_on_postgres(db: Any) -> None:
     stored = _row("same body", {"comments_kept": 5})
-    _run(db, render_documents_sql([stored]))
+    _run(db, render_documents_sql([stored], allow_legacy=True))
     db.execute("update documents set processed_at = now() where url = %s", (URL,))
-    _run(db, render_documents_sql([stored]))
+    _run(db, render_documents_sql([stored], allow_legacy=True))
     assert _one(db, "select processed_at from documents where url = %s", URL)[0] is not None
 
 
@@ -266,7 +266,7 @@ def _kept(db: Any, url: str) -> Any:
 
 def test_criterion_1_listed_downgrade_lands_on_postgres(db: Any, tmp_path: Path) -> None:
     stored = _reddit(POST, 5)
-    _run(db, render_documents_sql([stored]))
+    _run(db, render_documents_sql([stored], allow_legacy=True))
     _run(db, _prepare_statements(tmp_path, [(POST, 2)], [stored.url]))
     assert _kept(db, stored.url) == 2
     assert _one(db, "select body from documents where url = %s", stored.url)[0] == (
@@ -278,7 +278,7 @@ def test_criterion_1_unlisted_downgrade_is_still_refused_on_postgres(
     db: Any, tmp_path: Path
 ) -> None:
     listed, unlisted = _reddit(POST, 5), _reddit(OTHER, 5)
-    _run(db, render_documents_sql([listed, unlisted]))
+    _run(db, render_documents_sql([listed, unlisted], allow_legacy=True))
     _run(db, _prepare_statements(tmp_path, [(POST, 2), (OTHER, 2)], [listed.url]))
     assert _kept(db, listed.url) == 2
     assert _kept(db, unlisted.url) == 5
@@ -288,7 +288,7 @@ def test_criterion_1_listed_equal_refetch_keeps_the_content_hash_guard(
     db: Any, tmp_path: Path
 ) -> None:
     stored = _reddit(POST, 3)
-    _run(db, render_documents_sql([stored]))
+    _run(db, render_documents_sql([stored], allow_legacy=True))
     db.execute("update documents set processed_at = now() where url = %s", (stored.url,))
     _run(db, _prepare_statements(tmp_path, [(POST, 3)], [stored.url]))
     processed = _one(db, "select processed_at from documents where url = %s", stored.url)[0]

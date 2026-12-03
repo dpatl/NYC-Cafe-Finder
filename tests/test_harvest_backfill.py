@@ -242,7 +242,7 @@ def test_task42_criterion_3_backfilled_hash_equals_reharvested_row_hash() -> Non
 def test_task42_criterion_3_upsert_carries_the_backfilled_hash() -> None:
     row = _tiktok_rows()[0]
     backfilled = sql_literals(" ".join(render([(1, row.body)])))
-    upsert = module("pipeline.harvest.sql").render_documents_sql([row])
+    upsert = module("pipeline.harvest.sql").render_documents_sql([row], allow_legacy=True)
     upsert_literals = [lit for s in upsert for lit in sql_literals(s)]
     assert backfilled == [content_hash(row.body)]
     assert backfilled[0] in upsert_literals
