@@ -7,7 +7,8 @@ creator videos, Reddit, blogs and reviews. Data lives in Supabase project
 
 This repo is built by the **AI Factory** (https://github.com/dpatl/Software-Factory).
 Its agents and commands are installed in `.claude/`; settings are in
-`factory/config.json`. Do not edit the files in `.claude/agents` or
+`factory/config.json` (pipeline) and `factory/nyc-cafe-web/config.json` (front
+end). Do not edit the files in `.claude/agents` or
 `.claude/commands` here: change them in the factory repo and re-run its
 `install.sh`.
 
@@ -19,7 +20,11 @@ Its agents and commands are installed in `.claude/`; settings are in
 - Every stage logs one row to `factory_runs` when it starts and updates it when it
   ends (`passed`, `failed` or `blocked`) with a one or two sentence summary. The
   dashboard is built on this log, so an unlogged step is invisible.
-- `project` is always `nyc-cafe-finder` in this repo.
+- This repo holds two factory projects, and every command and agent works on
+  exactly one of them (rules in `factory/PROJECTS.md`):
+  - `nyc-cafe-finder`: the data pipeline. Settings in `factory/config.json`.
+  - `nyc-cafe-web`: the front end, in `web/`. Settings in
+    `factory/nyc-cafe-web/config.json`.
 - Schema changes go through `apply_migration`, never ad hoc `execute_sql` DDL, and
   a copy of the SQL is committed under `supabase/migrations/`.
 - Never delete rows from `cafes`, `content_creators`, `documents` or
