@@ -1,0 +1,2959 @@
+{
+"_comment": "Task 80: every documents.raw_meta (168 rows) and every harvest_requests.query_or_params, sampled read-only on 2026-12-03. Creator handles replaced by creatorN; comment_permalinks cut to 3 per row. None holds a secret.",
+"raw_meta": [
+{
+"handle": "creator1",
+"aweme_id": "7713296228619980046",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 50,
+"play_count": 912,
+"share_count": 5,
+"collect_count": 51,
+"comment_count": 0
+},
+"create_time": 1795891755,
+"image_count": 7,
+"has_transcript": false
+},
+{
+"score": 22,
+"post_id": "1uumqux",
+"platform": "reddit",
+"subreddit": "astoria",
+"num_comments": 48,
+"comments_kept": 25,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/astoria/comments/1uumqux/places_to_work_on_laptop/ox4npw2/",
+"https://www.reddit.com/r/astoria/comments/1uumqux/places_to_work_on_laptop/oxdcrgf/",
+"https://www.reddit.com/r/astoria/comments/1uumqux/places_to_work_on_laptop/ox4p9rx/"
+]
+},
+{
+"handle": "creator2",
+"aweme_id": "7702309387662216479",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 61,
+"play_count": 1277,
+"share_count": 4,
+"collect_count": 15,
+"comment_count": 3
+},
+"create_time": 1793333662,
+"duration_ms": 53134,
+"has_transcript": true
+},
+{
+"pk": "",
+"handle": "creator3",
+"platform": "instagram",
+"taken_at": 1795722630,
+"shortcode": "DgN5N7nO9YE",
+"like_count": 352,
+"media_type": 2,
+"play_count": 16295,
+"product_type": "clips",
+"comment_count": 3,
+"has_transcript": false
+},
+{
+"handle": "creator2",
+"aweme_id": "7568345630121135391",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 48001,
+"play_count": 424460,
+"share_count": 11336,
+"collect_count": 7797,
+"comment_count": 298
+},
+"create_time": 1762142801,
+"duration_ms": 45667,
+"has_transcript": true
+},
+{
+"score": 49,
+"post_id": "1uzer3w",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 20,
+"comments_kept": 18,
+"comments_seen": 19,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1uzer3w/chill_place_to_bring_a_laptop_on_a_friday_night/oy6vyit/",
+"https://www.reddit.com/r/AskNYC/comments/1uzer3w/chill_place_to_bring_a_laptop_on_a_friday_night/oy700yq/",
+"https://www.reddit.com/r/AskNYC/comments/1uzer3w/chill_place_to_bring_a_laptop_on_a_friday_night/oy7gbxa/"
+]
+},
+{
+"host": "www.ienyc.edu"
+},
+{
+"handle": "creator4",
+"aweme_id": "7699722458315738398",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 40,
+"play_count": 974,
+"share_count": 4,
+"collect_count": 9,
+"comment_count": 3
+},
+"create_time": 1792731371,
+"duration_ms": 34134,
+"has_transcript": true
+},
+{
+"score": 16,
+"post_id": "1d7ytcw",
+"platform": "reddit",
+"subreddit": "williamsburg",
+"num_comments": 47,
+"comments_kept": 18,
+"comments_seen": 23,
+"comment_permalinks": [
+"https://www.reddit.com/r/williamsburg/comments/1d7ytcw/cafes_to_work_from/l73hxez/",
+"https://www.reddit.com/r/williamsburg/comments/1d7ytcw/cafes_to_work_from/l73jt5u/",
+"https://www.reddit.com/r/williamsburg/comments/1d7ytcw/cafes_to_work_from/l77osbn/"
+]
+},
+{
+"score": 4,
+"post_id": "1y5jg21",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 25,
+"comments_kept": 21,
+"comments_seen": 21,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1y5jg21/is_there_anywhere_in_the_city_i_can_study_tomorrow/19t6rmabt56o3/",
+"https://www.reddit.com/r/AskNYC/comments/1y5jg21/is_there_anywhere_in_the_city_i_can_study_tomorrow/19t70c9tam0hx/",
+"https://www.reddit.com/r/AskNYC/comments/1y5jg21/is_there_anywhere_in_the_city_i_can_study_tomorrow/19t70l1cg49ok/"
+]
+},
+{
+"rating": 4.5,
+"cafe_id": 608,
+"place_id": "ChIJH1KZKilZwokRYwSxtHI3_N0",
+"platform": "google_maps",
+"feature_id": "0x89c259292a99521f:0xddfc3772b4b10463",
+"review_ids": [
+"be7e020b1ca9b4c5a7d46f0082a55fbe98d47464849a76697d030d17b6dcf1ca",
+"96ea21d63d20a666f4017a4c7cc3498a600b23608db7c5847d02b0703301264d",
+"ff972bafb41507bc45ee4fd768c17427b94f08a491676a63196bc6e168f1568c",
+"df15e595493856b4ec1b84ec82cb374c0c3c1fde17c4d6ae7da295aee6914624",
+"28429cffa167bcb5670da64e625c2ec08f894b4017a5b3b08a86d5cf10fbb33e",
+"95f518db789695865b7f7a422c3a1b0db2e006391fae7ec23e917e1eb47e982c",
+"e6a9a177b1bbb746af9ba61426ed29d5bd2addc80f43acbc60d3226370cf07ca",
+"2ee84e756e038f678b769c5779eb17c060178ed4da9fcd0aad498de1b0a99daa",
+"23a6b04acc8099da5f9bb0b44d0afd6f8c0e22b24dc8b30e087f6f9084c546bc",
+"f93d2176465d385d3059af96137030dbb33b0cd0313c5420415a378e6a58156a",
+"888791cf7eb0ce5f0ac2f960002447c936d6af32428b5551758877aad47a0d2d",
+"ff48f6f8f4588f52719bb5de6d026c2e1ef7b9fd36fc6b1d2812eb84cdac85b4",
+"5988dc0091c3f584fb79b7ffc8b33a9345f4194927a8d5bf2c13b69683c07027",
+"829368441c2f8cbe909321faa08276371e6324de26010b3dec70f04edeb68ce8",
+"cd1e29c673fbfa0970ba55984cf18e00ae96dd80dc8b56c76f8f1ca47b3015d5",
+"542110456046eec45bc53a68f3e33b3bafc03eed2a44f01c138a2cfd7d6dd4c6",
+"0ab4c0ab807394c1ac9494c9f1315a0549800769d424f5dc8249c823efc4d88d",
+"2d14a61647eaddf4aba3462eddcb085d1fe9ab83a2c92624646ec7166c9797ca",
+"635851a76d4b1b0e41068b651ec2c3084e46113fbcd0626b06efab76098421ca",
+"7aace98d8bb851e03ecbffde7d9708bd6a3fb19964d3d2e7e4c917b01a28c1a8",
+"822ca136301b25261f72acff614c366c7db5a7ae912ee64a030c2ebfde5f7cf0",
+"35f8bb74c91355a8c576644f9648153c90e1f880715b934815a52ba884576d87",
+"bcb5c5faaaf0c1feec3cf31f8d1fa53079664ba8f87538babc9a83b4bfb58855",
+"dc8038dcaada97590b920810ecd4041e34f614ab0154bc77fe70585f08e08f8c",
+"b680cb57f50fc2aed683a4c98ac49e06a8d1a1283cfa40d495c1ef9d4c66a1cd",
+"91be33672e99fb42f5d92b585981d7e571730fc35420b4728b925b1bca7fd833",
+"6b1543e9383e8be90238c849abed8e0ac4fbe9d22e18622cc4214b2c8d53ddd2",
+"b8e32a15b13a330e75a7698dd809460d8d3fb68d37e7b9cb5b4749c4c3d98db2",
+"01d2ba7b7fca79e72d3bbc6689805f1870b70da62b2a14a16dba6a3a1e0fd3f0",
+"f572c43972202f3224adf3c21e9187e4d2aa8bdd8e540270930fecedfce748cb",
+"64081d5408884954938ee9caca4e8cfc89fe3971d75fcd732e76bb406f57f21a",
+"ea2642c2fe8a8ca7fc5928046b8c173d3bf4b0b736c0f219aea434dfec71e7b4",
+"c48a18de8b28f8edec16a4bd77acf49e5a77a7c829dd7d7a828617aa0acb627c",
+"4426cf9cf56077d4fcc83628a2c79983f89b37925e22d8677e2e9ace76ec26dc",
+"8b3d6a0fecd844e3459e7d2b6e88dc4e003e508c92d278c7554a6e9fac1f8cfa",
+"91891715afd8b138fda123bac734d079571cdecf5cfc1b0893169a2b0b7651c6",
+"c6279bf8fb4e0aa99c966dc4a8937d39b7cfa6353c01e6bd41d34e59f0e1cf7a",
+"50f1c71262e3538147278668deddc0c96e79a7fa4f19258a5c3a5400a97c3cfe",
+"94000ad72fd34baf3cd10b85634545b36b22c9e87fb3cc97bb184f9f7b8710fe",
+"5cd43066671e23b4c125939f7fbd60e22dec8089face7c78f2d391fc4929f76c",
+"5ca306dbe774d11640651640d7ee9978d6e10a3f74274a75cb36647de4247c40",
+"9da61d1e6e7e9a4bf9cd81e4624aa4bbd7bd34ae0414fe2ad90c7e4e25fd11db",
+"8b174aa09104fa11fa3d081c1ffbbef04d2acfb3cc05c9f1eacc575ef72b3280"
+],
+"review_count": 1056,
+"reviews_kept": 43
+},
+{
+"rating": 4.5,
+"cafe_id": 1201,
+"place_id": "ChIJlwjJzyZZwokRG7ZHbpbpy34",
+"platform": "google_maps",
+"feature_id": "0x89c25926cfc90897:0x7ecbe9966e47b61b",
+"review_ids": [
+"6a626f5b9b39621bad6f08b75d90b252b9ed13e8ab95da11052dd7aac7f1a400",
+"5adb973e88041dd2db377030602f21a1769a49473cdc7a38ad38ac3326fb51d9",
+"7edce99e8299a4e79a892c4ad7f8fac64f2c07bd04c0dd4968bca28d28c7b841",
+"915d9d253424186a934d49d57398a675e26540bbcb55650979f378c9fe866b85",
+"9ece676b7fe6eb074f640bfb5d7807d23a76b26ba7a8faad9a68a2d5ab1dfa0f",
+"ef87fe3c2ffdbf38b950b2d2864677bc7b5d8aec38447b96e9c5ad1207c03cd1",
+"fffd45d6f3c528a6d71b8c7ae008a89cf97f4c7270a70191eab96ec2c12640b1",
+"bdadc6adb2fedfc06cbfd5683a7ae3f03eafaa30682e1792bc7e616977d92d44",
+"b380c6240ed32edab2e436936f72a31c5b4ef2de0e9495779e18a0ca79a50b88",
+"32c32de0623d25f3fd196fc1cb59deaa8244bc0bf43fa4122c7ec63080806383",
+"c6a139aeedb2152c03c418d508264cccc4350e3aba07e909f83a0418ed5cb395",
+"5358496e1d7828a6cc90ed793860d8d23661834b8a7686c1bd5978ca8506f012",
+"9a50e4a1488f32684b2a779e2fb05857306afc0f6f370fa5be81d9c548f1bbb9",
+"b747308f5d71eb97333407d32714bf59de13b39081048fdf6332738e94eeedbb",
+"1d6a429344302c858406323539807df3ecb34b649cd18ca9f7a6307793c564ba",
+"78ed29c95828a14f8c9dfa24f86d455a87bbfe82c2d184b033ed29d86566a269",
+"04ad76a4528d59c99fc6c3b7c773a6315a2de595c0435b39308c6cc33dd64468",
+"375ae5b90ba4a10641a1e7a0f82c643a3cc5af6f5a50f139ff0e00e2e763332a",
+"152e2e08a08b887874dd01098a944b45f342db9a1d58d9f69da1d2de436175d3",
+"de27eed71363da3fd74b74765b9979cad2aa2d0bd6b207366c30d7609b0f47d2",
+"9facfd6c24644fbdba941ef92edd10e080fc7dbd5aab844d8f5627b699ec7400",
+"88dded23335325d5d0c93d6a599e9d84c87f8221eb536ab020fffba4aeb531bf",
+"90ecd2ed4d16c190b804ddaff3139e5406cf3861caa23b9f2b8bfbd8163070e7",
+"8df20d5cd50a381f2dd604aa9ac31ee960ac9e2d7291dadec5bdc761f10e5764",
+"c2e9b278ecb951fa7cc98e9c987043e11a01f3d99ec4d0e2728b53721ec70865",
+"c12764bc53ee6d5879e641f58b2fbe07632bcbed3c75df65ace65ad413e01500",
+"ef8c46540f7bb868e5899c3881849ff2bd2530d510ee882045f0b3a5c86b651f",
+"628c4e441501ceff7737e0eeeeb3a48f4d01f3286350b0d8eeda2cd5040764c4",
+"f22db3f6d67ec501d53ce0c22ecfbc2a9c4c2dfe2e200b636a1639a02382f356",
+"3321f11ea06020255059b6e8d208feae3a7a2b9612927fbd949de198e0b49a45",
+"82f0d7c4cb287da35f64202ec601891bae5664d0eb6ea48cac63fe17de3de172",
+"b7729451d1826c3ad49b7aa13a25e54cea34674110999039d7775e6c260e1d80",
+"94e3b91232126c53b8313a5b186a130fa0f76c972fc8e000754470d93a8f19c4",
+"e0afbebb1c8c48a6e8cf482dee8e3daedbb71d41b3b8a9c316c55650cc385d05",
+"4ca2334f1c0a80ee7598b4f0ce1e70cfc3cae69960c5e4551ade8e106b637b88",
+"ebdcd201d1d506f4ef5a85e33e4c11901747ea3247c1f3ef5e95328727407149"
+],
+"review_count": 430,
+"reviews_kept": 36
+},
+{
+"handle": "creator2",
+"aweme_id": "7693029004265196831",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 75,
+"play_count": 1980,
+"share_count": 8,
+"collect_count": 4,
+"comment_count": 14
+},
+"create_time": 1791172911,
+"duration_ms": 84667,
+"has_transcript": true
+},
+{
+"score": 6,
+"post_id": "1bnvtpa",
+"platform": "reddit",
+"subreddit": "williamsburg",
+"num_comments": 20,
+"comments_kept": 17,
+"comments_seen": 17,
+"comment_permalinks": [
+"https://www.reddit.com/r/williamsburg/comments/1bnvtpa/coffee_shops_with_free_wifi_to_work_and_study/kwtdp38/",
+"https://www.reddit.com/r/williamsburg/comments/1bnvtpa/coffee_shops_with_free_wifi_to_work_and_study/kzevqms/",
+"https://www.reddit.com/r/williamsburg/comments/1bnvtpa/coffee_shops_with_free_wifi_to_work_and_study/kwlaihx/"
+]
+},
+{
+"handle": "creator1",
+"aweme_id": "7710766111305780494",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 53,
+"play_count": 1110,
+"share_count": 2,
+"collect_count": 34,
+"comment_count": 0
+},
+"create_time": 1795302657,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator5",
+"aweme_id": "7710782105583619342",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 26,
+"play_count": 513,
+"share_count": 0,
+"collect_count": 0,
+"comment_count": 3
+},
+"create_time": 1795306385,
+"duration_ms": 18100,
+"has_transcript": true
+},
+{
+"handle": "creator6",
+"aweme_id": "7709611153109814541",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 15,
+"play_count": 479,
+"share_count": 0,
+"collect_count": 12,
+"comment_count": 0
+},
+"create_time": 1795033753,
+"duration_ms": 35300,
+"has_transcript": false
+},
+{
+"handle": "creator6",
+"aweme_id": "7707033947464781070",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 12,
+"play_count": 545,
+"share_count": 1,
+"collect_count": 4,
+"comment_count": 0
+},
+"create_time": 1794433699,
+"duration_ms": 27236,
+"has_transcript": true
+},
+{
+"handle": "creator6",
+"aweme_id": "7707367324419919117",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 21,
+"play_count": 678,
+"share_count": 2,
+"collect_count": 9,
+"comment_count": 2
+},
+"create_time": 1794511308,
+"duration_ms": 30167,
+"has_transcript": true
+},
+{
+"score": 37,
+"post_id": "1gwlvb0",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 37,
+"comments_kept": 19,
+"comments_seen": 20,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lyauor2/",
+"https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lybjbjx/",
+"https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lyaaznz/"
+]
+},
+{
+"score": 42,
+"post_id": "1rijyqu",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 19,
+"comments_kept": 10,
+"comments_seen": 10,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1rijyqu/in_search_of_a_bar_or_night_cafe_for_doing_work_on/o86magc/",
+"https://www.reddit.com/r/AskNYC/comments/1rijyqu/in_search_of_a_bar_or_night_cafe_for_doing_work_on/o88gw9a/",
+"https://www.reddit.com/r/AskNYC/comments/1rijyqu/in_search_of_a_bar_or_night_cafe_for_doing_work_on/o87sx8t/"
+]
+},
+{
+"pk": "",
+"handle": "creator7",
+"platform": "instagram",
+"taken_at": 1767479850,
+"shortcode": "DTEMT8IEhid",
+"like_count": 2,
+"media_type": 2,
+"play_count": 26,
+"product_type": "clips",
+"comment_count": 1,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7711745271322955022",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 27,
+"play_count": 687,
+"share_count": 0,
+"collect_count": 2,
+"comment_count": 10
+},
+"create_time": 1795530658,
+"duration_ms": 85767,
+"has_transcript": true
+},
+{
+"handle": "creator9",
+"aweme_id": "7710775303403998477",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 34,
+"play_count": 417,
+"share_count": 4,
+"collect_count": 2,
+"comment_count": 6
+},
+"create_time": 1795304791,
+"duration_ms": 64766,
+"has_transcript": true
+},
+{
+"host": "www.theinfatuation.com"
+},
+{
+"handle": "creator4",
+"aweme_id": "7670666711007366430",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 3385,
+"play_count": 42377,
+"share_count": 365,
+"collect_count": 2933,
+"comment_count": 10
+},
+"create_time": 1785966278,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator10",
+"aweme_id": "7708946646935047437",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 42,
+"play_count": 1278,
+"share_count": 2,
+"collect_count": 4,
+"comment_count": 1
+},
+"create_time": 1794879025,
+"duration_ms": 21667,
+"has_transcript": true
+},
+{
+"handle": "creator11",
+"aweme_id": "7708561694238313741",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 96,
+"play_count": 1256,
+"share_count": 7,
+"collect_count": 28,
+"comment_count": 2
+},
+"create_time": 1794789405,
+"duration_ms": 40100,
+"has_transcript": true
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1693327199,
+"shortcode": "CwiPIb7PgSR",
+"like_count": 3,
+"media_type": 2,
+"play_count": 4241,
+"product_type": "clips",
+"comment_count": 3,
+"has_transcript": false
+},
+{
+"handle": "creator2",
+"aweme_id": "7696719290598313246",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 37,
+"play_count": 841,
+"share_count": 2,
+"collect_count": 5,
+"comment_count": 8
+},
+"create_time": 1792032125,
+"duration_ms": 62167,
+"has_transcript": true
+},
+{
+"handle": "creator10",
+"aweme_id": "7712118796768562445",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 48,
+"play_count": 1064,
+"share_count": 4,
+"collect_count": 3,
+"comment_count": 2
+},
+"create_time": 1795617595,
+"duration_ms": 7834,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7713016148765281566",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 48,
+"play_count": 1036,
+"share_count": 4,
+"collect_count": 53,
+"comment_count": 0
+},
+"create_time": 1795826538,
+"image_count": 7,
+"has_transcript": false
+},
+{
+"handle": "creator5",
+"aweme_id": "7671653325124685070",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 4770,
+"play_count": 73959,
+"share_count": 603,
+"collect_count": 4037,
+"comment_count": 15
+},
+"create_time": 1786196014,
+"image_count": 8,
+"has_transcript": false
+},
+{
+"handle": "creator6",
+"aweme_id": "7711842107731774734",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 54,
+"play_count": 1389,
+"share_count": 5,
+"collect_count": 13,
+"comment_count": 2
+},
+"create_time": 1795553184,
+"duration_ms": 26734,
+"has_transcript": true
+},
+{
+"handle": "creator10",
+"aweme_id": "7708083712482741518",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 13008,
+"play_count": 78479,
+"share_count": 2453,
+"collect_count": 3798,
+"comment_count": 22
+},
+"create_time": 1794678123,
+"duration_ms": 11800,
+"has_transcript": true
+},
+{
+"host": "brewatlas.co"
+},
+{
+"score": 0,
+"post_id": "1w6bhoy",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 20,
+"comments_kept": 9,
+"comments_seen": 9,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1w6bhoy/nice_coffee_place_to_work_with_your_computer/p7mnsad/",
+"https://www.reddit.com/r/AskNYC/comments/1w6bhoy/nice_coffee_place_to_work_with_your_computer/p7lpt1a/",
+"https://www.reddit.com/r/AskNYC/comments/1w6bhoy/nice_coffee_place_to_work_with_your_computer/p7lwfj8/"
+]
+},
+{
+"handle": "creator13",
+"aweme_id": "7711461899971333407",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 201,
+"play_count": 4779,
+"share_count": 15,
+"collect_count": 140,
+"comment_count": 1
+},
+"create_time": 1795464652,
+"image_count": 13,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator14",
+"platform": "instagram",
+"taken_at": 1765291500,
+"shortcode": "DSC-q6aDugZ",
+"like_count": 7,
+"media_type": 2,
+"play_count": 450,
+"product_type": "clips",
+"comment_count": 0,
+"has_transcript": false
+},
+{
+"handle": "creator13",
+"aweme_id": "7713328816797551902",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 140,
+"play_count": 4142,
+"share_count": 3,
+"collect_count": 41,
+"comment_count": 0
+},
+"create_time": 1795899334,
+"duration_ms": 43700,
+"has_transcript": true
+},
+{
+"score": 12,
+"post_id": "1qimfeo",
+"platform": "reddit",
+"subreddit": "jacksonheights",
+"num_comments": 21,
+"comments_kept": 21,
+"comments_seen": 21,
+"comment_permalinks": [
+"https://www.reddit.com/r/jacksonheights/comments/1qimfeo/caf_s_that_allow_laptops/o0shb5m/",
+"https://www.reddit.com/r/jacksonheights/comments/1qimfeo/caf_s_that_allow_laptops/o0uvveo/",
+"https://www.reddit.com/r/jacksonheights/comments/1qimfeo/caf_s_that_allow_laptops/o123f7g/"
+]
+},
+{
+"score": 13,
+"post_id": "1t467il",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 30,
+"comments_kept": 18,
+"comments_seen": 18,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1t467il/what_s_an_appropriate_amount_of_time_to_spend/ok158n4/",
+"https://www.reddit.com/r/AskNYC/comments/1t467il/what_s_an_appropriate_amount_of_time_to_spend/ok1mu6f/",
+"https://www.reddit.com/r/AskNYC/comments/1t467il/what_s_an_appropriate_amount_of_time_to_spend/ok09w6m/"
+]
+},
+{
+"handle": "creator11",
+"aweme_id": "7710803694480002317",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 106,
+"play_count": 1450,
+"share_count": 3,
+"collect_count": 34,
+"comment_count": 1
+},
+"create_time": 1795311404,
+"duration_ms": 23637,
+"has_transcript": true
+},
+{
+"handle": "creator11",
+"aweme_id": "7384194475356179754",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 41860,
+"play_count": 418326,
+"share_count": 9945,
+"collect_count": 6053,
+"comment_count": 142
+},
+"create_time": 1719266761,
+"duration_ms": 8267,
+"has_transcript": true
+},
+{
+"handle": "creator2",
+"aweme_id": "7545324123602357535",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 7465,
+"play_count": 117635,
+"share_count": 298,
+"collect_count": 1100,
+"comment_count": 49
+},
+"create_time": 1756782690,
+"duration_ms": 106000,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7710000365902515469",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 110,
+"play_count": 1819,
+"share_count": 8,
+"collect_count": 86,
+"comment_count": 0
+},
+"create_time": 1795124360,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"score": 27,
+"post_id": "1s81col",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 44,
+"comments_kept": 22,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1s81col/bars_that_allow_laptops_after_6pm/oddi0va/",
+"https://www.reddit.com/r/AskNYC/comments/1s81col/bars_that_allow_laptops_after_6pm/oddq5zv/",
+"https://www.reddit.com/r/AskNYC/comments/1s81col/bars_that_allow_laptops_after_6pm/oddtq9q/"
+]
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1777301346,
+"shortcode": "DXo4csbkSrj",
+"like_count": 3,
+"media_type": 2,
+"play_count": 1588,
+"product_type": "clips",
+"comment_count": 2,
+"has_transcript": false
+},
+{
+"handle": "creator1",
+"aweme_id": "7713373989761993998",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 0,
+"play_count": 84,
+"share_count": 0,
+"collect_count": 1,
+"comment_count": 0
+},
+"create_time": 1795909853,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7584997586671619341",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 963,
+"play_count": 21338,
+"share_count": 37,
+"collect_count": 529,
+"comment_count": 23
+},
+"create_time": 1766019905,
+"image_count": 8,
+"has_transcript": false
+},
+{
+"score": 6,
+"post_id": "1i3hj43",
+"platform": "reddit",
+"subreddit": "williamsburg",
+"num_comments": 22,
+"comments_kept": 22,
+"comments_seen": 22,
+"comment_permalinks": [
+"https://www.reddit.com/r/williamsburg/comments/1i3hj43/caf_s_work_spaces/m7msn1p/",
+"https://www.reddit.com/r/williamsburg/comments/1i3hj43/caf_s_work_spaces/m7pa0nf/",
+"https://www.reddit.com/r/williamsburg/comments/1i3hj43/caf_s_work_spaces/m7n6su4/"
+]
+},
+{
+"handle": "creator9",
+"aweme_id": "7710754671194803486",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 58,
+"play_count": 608,
+"share_count": 2,
+"collect_count": 3,
+"comment_count": 7
+},
+"create_time": 1795299998,
+"duration_ms": 24500,
+"has_transcript": false
+},
+{
+"handle": "creator6",
+"aweme_id": "7710000274097704205",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 24,
+"play_count": 519,
+"share_count": 1,
+"collect_count": 5,
+"comment_count": 0
+},
+"create_time": 1795124339,
+"duration_ms": 36408,
+"has_transcript": true
+},
+{
+"score": 0,
+"post_id": "1vhm333",
+"platform": "reddit",
+"subreddit": "FoodNYC",
+"num_comments": 17,
+"comments_kept": 14,
+"comments_seen": 16,
+"comment_permalinks": [
+"https://www.reddit.com/r/FoodNYC/comments/1vhm333/best_study_cafe_that_doesnt_close_at_4pm_in_nyc/p26b9ps/",
+"https://www.reddit.com/r/FoodNYC/comments/1vhm333/best_study_cafe_that_doesnt_close_at_4pm_in_nyc/p2j868z/",
+"https://www.reddit.com/r/FoodNYC/comments/1vhm333/best_study_cafe_that_doesnt_close_at_4pm_in_nyc/p26hi2i/"
+]
+},
+{
+"handle": "creator5",
+"aweme_id": "7699698834892475661",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 45,
+"play_count": 631,
+"share_count": 0,
+"collect_count": 1,
+"comment_count": 6
+},
+"create_time": 1792725861,
+"duration_ms": 11818,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7709599443225480461",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 70,
+"play_count": 1475,
+"share_count": 2,
+"collect_count": 67,
+"comment_count": 0
+},
+"create_time": 1795031037,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator9",
+"aweme_id": "7649874386442308877",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 27811,
+"play_count": 195153,
+"share_count": 5175,
+"collect_count": 11719,
+"comment_count": 219
+},
+"create_time": 1781125203,
+"duration_ms": 83967,
+"has_transcript": true
+},
+{
+"handle": "creator4",
+"aweme_id": "7701517743215987999",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 23,
+"play_count": 483,
+"share_count": 4,
+"collect_count": 6,
+"comment_count": 2
+},
+"create_time": 1793149352,
+"duration_ms": 11800,
+"has_transcript": true
+},
+{
+"handle": "creator5",
+"aweme_id": "7703771952757984525",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 336,
+"play_count": 5494,
+"share_count": 32,
+"collect_count": 250,
+"comment_count": 2
+},
+"create_time": 1793674205,
+"image_count": 10,
+"has_transcript": false
+},
+{
+"handle": "creator11",
+"aweme_id": "7711587246352223501",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 4062,
+"play_count": 46150,
+"share_count": 933,
+"collect_count": 1702,
+"comment_count": 19
+},
+"create_time": 1795493847,
+"duration_ms": 49800,
+"has_transcript": true
+},
+{
+"handle": "creator13",
+"aweme_id": "7711897904226635039",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 62,
+"play_count": 1560,
+"share_count": 2,
+"collect_count": 18,
+"comment_count": 0
+},
+"create_time": 1795566172,
+"duration_ms": 110899,
+"has_transcript": true
+},
+{
+"handle": "creator9",
+"aweme_id": "7710337544075939086",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 4542,
+"play_count": 40943,
+"share_count": 1479,
+"collect_count": 1106,
+"comment_count": 38
+},
+"create_time": 1795202864,
+"duration_ms": 13034,
+"has_transcript": true
+},
+{
+"host": "nyunews.com"
+},
+{
+"handle": "creator5",
+"aweme_id": "7705268330529131789",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 29,
+"play_count": 646,
+"share_count": 0,
+"collect_count": 0,
+"comment_count": 15
+},
+"create_time": 1794022610,
+"duration_ms": 9519,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1708646084,
+"shortcode": "C3qz4YJsIjl",
+"like_count": 3,
+"media_type": 2,
+"play_count": 5077,
+"product_type": "clips",
+"comment_count": 2,
+"has_transcript": false
+},
+{
+"handle": "creator1",
+"aweme_id": "7712933413308730637",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 5,
+"play_count": 505,
+"share_count": 0,
+"collect_count": 3,
+"comment_count": 1
+},
+"create_time": 1795807281,
+"image_count": 5,
+"has_transcript": false
+},
+{
+"host": "www.theglobalcircle.com"
+},
+{
+"score": 73,
+"post_id": "1paqfwp",
+"platform": "reddit",
+"subreddit": "NYCbitcheswithtaste",
+"num_comments": 39,
+"comments_kept": 16,
+"comments_seen": 16,
+"comment_permalinks": [
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1paqfwp/what_are_your_favorite_cafes_to_chill_and_work_on/nrlxeq8/",
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1paqfwp/what_are_your_favorite_cafes_to_chill_and_work_on/nrlebzo/",
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1paqfwp/what_are_your_favorite_cafes_to_chill_and_work_on/nrlhfwc/"
+]
+},
+{
+"score": 70,
+"post_id": "1vxmri6",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 47,
+"comments_kept": 20,
+"comments_seen": 20,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1vxmri6/is_there_any_24_hour_coffee_shops_where_i_can_just/p5q3vce/",
+"https://www.reddit.com/r/AskNYC/comments/1vxmri6/is_there_any_24_hour_coffee_shops_where_i_can_just/p5q2etk/",
+"https://www.reddit.com/r/AskNYC/comments/1vxmri6/is_there_any_24_hour_coffee_shops_where_i_can_just/p5q5mpd/"
+]
+},
+{
+"handle": "creator4",
+"aweme_id": "7702572397622332702",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 2564,
+"play_count": 33517,
+"share_count": 447,
+"collect_count": 2183,
+"comment_count": 6
+},
+"create_time": 1793394904,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator2",
+"aweme_id": "7695947323125386527",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 2418,
+"play_count": 15834,
+"share_count": 185,
+"collect_count": 793,
+"comment_count": 21
+},
+"create_time": 1791852382,
+"duration_ms": 63534,
+"has_transcript": true
+},
+{
+"host": "theworkingline.com"
+},
+{
+"handle": "creator11",
+"aweme_id": "7707112958609952030",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 244,
+"play_count": 2920,
+"share_count": 26,
+"collect_count": 92,
+"comment_count": 7
+},
+"create_time": 1794452088,
+"duration_ms": 50410,
+"has_transcript": true
+},
+{
+"handle": "creator10",
+"aweme_id": "7712845256626326797",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 11,
+"play_count": 631,
+"share_count": 0,
+"collect_count": 2,
+"comment_count": 0
+},
+"create_time": 1795786796,
+"image_count": 10,
+"has_transcript": false
+},
+{
+"host": "www.newyorkeatsguide.com"
+},
+{
+"handle": "creator13",
+"aweme_id": "7712929664309726494",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 255,
+"play_count": 9122,
+"share_count": 24,
+"collect_count": 56,
+"comment_count": 3
+},
+"create_time": 1795806394,
+"duration_ms": 108322,
+"has_transcript": true
+},
+{
+"handle": "creator2",
+"aweme_id": "7544581694079143199",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 10142,
+"play_count": 121471,
+"share_count": 514,
+"collect_count": 1920,
+"comment_count": 142
+},
+"create_time": 1756609824,
+"duration_ms": 32500,
+"has_transcript": true
+},
+{
+"handle": "creator9",
+"aweme_id": "7708894923830955278",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 80,
+"play_count": 934,
+"share_count": 9,
+"collect_count": 6,
+"comment_count": 7
+},
+"create_time": 1794866981,
+"duration_ms": 23800,
+"has_transcript": true
+},
+{
+"handle": "creator8",
+"aweme_id": "7711752888111893774",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 539,
+"play_count": 8494,
+"share_count": 100,
+"collect_count": 256,
+"comment_count": 12
+},
+"create_time": 1795532413,
+"image_count": 11,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator14",
+"platform": "instagram",
+"taken_at": 1777493391,
+"shortcode": "DXunmHKjMW6",
+"like_count": 3,
+"media_type": 2,
+"play_count": 440,
+"product_type": "clips",
+"comment_count": 0,
+"has_transcript": false
+},
+{
+"score": 10,
+"post_id": "4s0hll",
+"platform": "reddit",
+"subreddit": "Queens",
+"num_comments": 29,
+"comments_kept": 18,
+"comments_seen": 24,
+"comment_permalinks": [
+"https://www.reddit.com/r/Queens/comments/4s0hll/cafes_to_study_in/d55kqx3/",
+"https://www.reddit.com/r/Queens/comments/4s0hll/cafes_to_study_in/d55nxqg/",
+"https://www.reddit.com/r/Queens/comments/4s0hll/cafes_to_study_in/d55nzqc/"
+]
+},
+{
+"host": "theworkingline.com"
+},
+{
+"score": 11,
+"post_id": "1x6q9rt",
+"platform": "reddit",
+"subreddit": "Greenpoint",
+"num_comments": 42,
+"comments_kept": 25,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/Greenpoint/comments/1x6q9rt/working_coffee_shops_greenpoint_or_williamsburg/ph0fik9/",
+"https://www.reddit.com/r/Greenpoint/comments/1x6q9rt/working_coffee_shops_greenpoint_or_williamsburg/19rfqui7aaxxh/",
+"https://www.reddit.com/r/Greenpoint/comments/1x6q9rt/working_coffee_shops_greenpoint_or_williamsburg/pgydn7s/"
+]
+},
+{
+"handle": "creator8",
+"aweme_id": "7641055682787052814",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 1746,
+"play_count": 52007,
+"share_count": 60,
+"collect_count": 653,
+"comment_count": 248
+},
+"create_time": 1779071937,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator9",
+"aweme_id": "7712289250519059725",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 58,
+"play_count": 697,
+"share_count": 3,
+"collect_count": 11,
+"comment_count": 3
+},
+"create_time": 1795657297,
+"duration_ms": 45300,
+"has_transcript": true
+},
+{
+"score": 17,
+"post_id": "1hh1wo9",
+"platform": "reddit",
+"subreddit": "NYCbitcheswithtaste",
+"num_comments": 16,
+"comments_kept": 9,
+"comments_seen": 9,
+"comment_permalinks": [
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1hh1wo9/anyone_have_favorite_coffee_shops_bars_where_you/m2nupwa/",
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1hh1wo9/anyone_have_favorite_coffee_shops_bars_where_you/m2o2zdb/",
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1hh1wo9/anyone_have_favorite_coffee_shops_bars_where_you/m2ol97q/"
+]
+},
+{
+"handle": "creator1",
+"aweme_id": "7710718668749016333",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 23,
+"play_count": 775,
+"share_count": 0,
+"collect_count": 9,
+"comment_count": 0
+},
+"create_time": 1795291616,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator3",
+"platform": "instagram",
+"taken_at": 1786126114,
+"shortcode": "Dbv5Oa3u1pG",
+"like_count": 11269,
+"media_type": 2,
+"play_count": 438991,
+"product_type": "clips",
+"comment_count": 54,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator14",
+"platform": "instagram",
+"taken_at": 1717252442,
+"shortcode": "C7rSbSusvkQ",
+"like_count": 17,
+"media_type": 2,
+"play_count": 426,
+"product_type": "clips",
+"comment_count": 0,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7547789757074525454",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 8160,
+"play_count": 116472,
+"share_count": 1185,
+"collect_count": 5463,
+"comment_count": 22
+},
+"create_time": 1757356800,
+"image_count": 9,
+"has_transcript": false
+},
+{
+"handle": "creator11",
+"aweme_id": "7710489022975528222",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 419,
+"play_count": 4854,
+"share_count": 30,
+"collect_count": 147,
+"comment_count": 9
+},
+"create_time": 1795238134,
+"duration_ms": 44567,
+"has_transcript": true
+},
+{
+"pk": "",
+"handle": "creator14",
+"platform": "instagram",
+"taken_at": 1762546647,
+"shortcode": "DQxKI0fEvMq",
+"like_count": 6,
+"media_type": 2,
+"play_count": 355,
+"product_type": "clips",
+"comment_count": 1,
+"has_transcript": false
+},
+{
+"handle": "creator11",
+"aweme_id": "7366615742176824618",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 219560,
+"play_count": 2074065,
+"share_count": 30186,
+"collect_count": 17342,
+"comment_count": 480
+},
+"create_time": 1715173904,
+"duration_ms": 5267,
+"has_transcript": true
+},
+{
+"score": 44,
+"post_id": "1cwth13",
+"platform": "reddit",
+"subreddit": "Brooklyn",
+"num_comments": 47,
+"comments_kept": 24,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/Brooklyn/comments/1cwth13/bars_where_i_can_work_on_a_laptop_at_night/l59293z/",
+"https://www.reddit.com/r/Brooklyn/comments/1cwth13/bars_where_i_can_work_on_a_laptop_at_night/l5715p9/",
+"https://www.reddit.com/r/Brooklyn/comments/1cwth13/bars_where_i_can_work_on_a_laptop_at_night/l522goq/"
+]
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1693847964,
+"shortcode": "CwxyfTXLSvi",
+"like_count": 3,
+"media_type": 2,
+"play_count": 8169,
+"product_type": "clips",
+"comment_count": 12,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7713304090654133517",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 18,
+"play_count": 504,
+"share_count": 0,
+"collect_count": 1,
+"comment_count": 2
+},
+"create_time": 1795893587,
+"image_count": 14,
+"has_transcript": false
+},
+{
+"score": 50,
+"post_id": "1enfpi7",
+"platform": "reddit",
+"subreddit": "NYCbitcheswithtaste",
+"num_comments": 30,
+"comments_kept": 12,
+"comments_seen": 14,
+"comment_permalinks": [
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1enfpi7/laptop_working_friendly_spaces_that_aren_t/lh6m4gw/",
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1enfpi7/laptop_working_friendly_spaces_that_aren_t/lh6i1bx/",
+"https://www.reddit.com/r/NYCbitcheswithtaste/comments/1enfpi7/laptop_working_friendly_spaces_that_aren_t/lh68z9m/"
+]
+},
+{
+"handle": "creator4",
+"aweme_id": "7614368180701564190",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 1148,
+"play_count": 35771,
+"share_count": 555,
+"collect_count": 268,
+"comment_count": 5
+},
+"create_time": 1772858255,
+"duration_ms": 34504,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1693233909,
+"shortcode": "Cwfdzk3u93T",
+"like_count": 3,
+"media_type": 2,
+"play_count": 6606,
+"product_type": "clips",
+"comment_count": 10,
+"has_transcript": false
+},
+{
+"handle": "creator4",
+"aweme_id": "7707544333049793822",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 28,
+"play_count": 552,
+"share_count": 7,
+"collect_count": 5,
+"comment_count": 1
+},
+"create_time": 1794552558,
+"duration_ms": 41911,
+"has_transcript": true
+},
+{
+"handle": "creator5",
+"aweme_id": "7713010960419556621",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 25,
+"play_count": 471,
+"share_count": 0,
+"collect_count": 1,
+"comment_count": 2
+},
+"create_time": 1795825330,
+"image_count": 10,
+"has_transcript": false
+},
+{
+"score": 34,
+"post_id": "175fct6",
+"platform": "reddit",
+"subreddit": "Greenpoint",
+"num_comments": 37,
+"comments_kept": 24,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/Greenpoint/comments/175fct6/working_cafes_in_the_area/k4hl1gj/",
+"https://www.reddit.com/r/Greenpoint/comments/175fct6/working_cafes_in_the_area/k4i9cic/",
+"https://www.reddit.com/r/Greenpoint/comments/175fct6/working_cafes_in_the_area/k4lnob6/"
+]
+},
+{
+"handle": "creator9",
+"aweme_id": "7713027043725724942",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 67,
+"play_count": 748,
+"share_count": 4,
+"collect_count": 9,
+"comment_count": 8
+},
+"create_time": 1795829073,
+"duration_ms": 5700,
+"has_transcript": true
+},
+{
+"handle": "creator2",
+"aweme_id": "7693377759271308575",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 62,
+"play_count": 782,
+"share_count": 2,
+"collect_count": 2,
+"comment_count": 2
+},
+"create_time": 1791254109,
+"duration_ms": 26100,
+"has_transcript": false
+},
+{
+"handle": "creator6",
+"aweme_id": "7705114402877361422",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 51,
+"play_count": 2899,
+"share_count": 17,
+"collect_count": 24,
+"comment_count": 4
+},
+"create_time": 1793986781,
+"duration_ms": 34667,
+"has_transcript": true
+},
+{
+"score": 4,
+"post_id": "1o9zpqe",
+"platform": "reddit",
+"subreddit": "williamsburg",
+"num_comments": 31,
+"comments_kept": 24,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/williamsburg/comments/1o9zpqe/work_cafes_williamsburg/nk66nl6/",
+"https://www.reddit.com/r/williamsburg/comments/1o9zpqe/work_cafes_williamsburg/nkbbucq/",
+"https://www.reddit.com/r/williamsburg/comments/1o9zpqe/work_cafes_williamsburg/nk8ggel/"
+]
+},
+{
+"handle": "creator6",
+"aweme_id": "7706658506807545101",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 78,
+"play_count": 2055,
+"share_count": 5,
+"collect_count": 34,
+"comment_count": 2
+},
+"create_time": 1794346287,
+"duration_ms": 46867,
+"has_transcript": true
+},
+{
+"handle": "creator4",
+"aweme_id": "7711244472528522526",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 34,
+"play_count": 711,
+"share_count": 1,
+"collect_count": 6,
+"comment_count": 1
+},
+"create_time": 1795414041,
+"duration_ms": 32700,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7711531104364236045",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 7,
+"play_count": 400,
+"share_count": 0,
+"collect_count": 3,
+"comment_count": 0
+},
+"create_time": 1795480764,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator13",
+"aweme_id": "7712272764396129549",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 270,
+"play_count": 8627,
+"share_count": 31,
+"collect_count": 91,
+"comment_count": 3
+},
+"create_time": 1795653441,
+"duration_ms": 105734,
+"has_transcript": true
+},
+{
+"handle": "creator9",
+"aweme_id": "7713367934948658446",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 25,
+"play_count": 604,
+"share_count": 1,
+"collect_count": 3,
+"comment_count": 4
+},
+"create_time": 1795908449,
+"duration_ms": 13667,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7708906413216599310",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 22,
+"play_count": 742,
+"share_count": 6,
+"collect_count": 21,
+"comment_count": 0
+},
+"create_time": 1794869655,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7707402545832021261",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 220,
+"play_count": 4898,
+"share_count": 23,
+"collect_count": 78,
+"comment_count": 6
+},
+"create_time": 1794519509,
+"image_count": 5,
+"has_transcript": false
+},
+{
+"handle": "creator10",
+"aweme_id": "7711478198311144717",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 126,
+"play_count": 1833,
+"share_count": 1,
+"collect_count": 4,
+"comment_count": 1
+},
+"create_time": 1795468453,
+"duration_ms": 9100,
+"has_transcript": true
+},
+{
+"host": "www.westsiderag.com"
+},
+{
+"handle": "creator13",
+"aweme_id": "7711208657769303309",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 292,
+"play_count": 4678,
+"share_count": 50,
+"collect_count": 248,
+"comment_count": 7
+},
+"create_time": 1795405687,
+"duration_ms": 82129,
+"has_transcript": true
+},
+{
+"handle": "creator4",
+"aweme_id": "7709268617581333791",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 43,
+"play_count": 627,
+"share_count": 4,
+"collect_count": 28,
+"comment_count": 1
+},
+"create_time": 1794953989,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"score": 0,
+"post_id": "1vycyb8",
+"platform": "reddit",
+"subreddit": "FoodNYC",
+"num_comments": 22,
+"comments_kept": 8,
+"comments_seen": 9,
+"comment_permalinks": [
+"https://www.reddit.com/r/FoodNYC/comments/1vycyb8/coffee_shops_where_you_can_work_in_manhattan_and/p5w0b3w/",
+"https://www.reddit.com/r/FoodNYC/comments/1vycyb8/coffee_shops_where_you_can_work_in_manhattan_and/p5wags7/",
+"https://www.reddit.com/r/FoodNYC/comments/1vycyb8/coffee_shops_where_you_can_work_in_manhattan_and/p5w14ki/"
+]
+},
+{
+"handle": "creator13",
+"aweme_id": "7686864075124526367",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 9041,
+"play_count": 113753,
+"share_count": 683,
+"collect_count": 2166,
+"comment_count": 69
+},
+"create_time": 1789737525,
+"duration_ms": 94067,
+"has_transcript": true
+},
+{
+"rating": 3.9,
+"cafe_id": 417,
+"place_id": "ChIJeyuJWgBZwokRPMC43YuR4iY",
+"platform": "google_maps",
+"feature_id": "0x89c259005a892b7b:0x26e2918bddb8c03c",
+"review_ids": [
+"47c826b132baf27e3d6ad40de46a08aa1a07082e93d76d3021c0d92a48f7e42a",
+"38f2705183db2979afe815aa12d5e8007f6ff53fbdc8795e6be3a613a77b37f7",
+"a585a9a92fc85836a9127bd689a334199da831180f08678bb8a3e0b56beeacee",
+"20f2d29d14a9093d1687dbe757b4eb691aa559497750f9fad0130f138c2e6259",
+"681f3c37ca4df6684c11b8f3fa60a37748f0564b7385944e57f4c2734c52b25c",
+"254dce17f2e4c47c373da80e6b4a1dcf2bdd8240e52b35cf7e6d881bed7e9d82",
+"4cc410aad90c36e8474c7c8623c6fffeed172a22943e0d134ece0215d0201c83",
+"5c6aa9f5518f4b23edc40c26063da0299d60360a3d8ecdfd88179cf0b67fdb99",
+"7f0dd0ffb807ac08ac7303c748cdec1a400f6021b595a61a19a3406452a806ad",
+"513fdca28fbea02a70b51191e3bebc78d88439638666373bfaba7968a9c5559c",
+"85480090bac9a1644f5f03963039787e5f867231536104c8cc436a7a8c4a30dd",
+"6dbc2b06f978a0fa2575de6edcedb001268cb9adeade60bfae3e6866a44e006b",
+"110c5f0369fd5ddb6d87e6ba5681ec02862804aa0729c03193d849c7b90bf190",
+"5847c9bbacb13480eb31f975afd986f7615cbf69e025ff67f17f7c3c45ab300b",
+"02e3c38e296b831dd885d863aa5391d2354d77f94b8bc00b6643d31ca5fc7ae5",
+"d91e009e75446bb0442050506286fabdc94fd5d6bab4fe49e0a55d5cccc772b6",
+"d0c35e195ea904ebcb8060ec0fa474ca223777236d28104136d3690e3734b3d6",
+"03a56404aacbf2674fff032abac2a6c1c17c178ac7825facb5f068370fb9e7cc",
+"d978dbb7752b8ec8081a5717fad1647ec262be7396ed77809ffaa3b1ac72ce66",
+"5c1d4c1c1f05e0be53663f5387fa9f1cf15e4543e08bd5dd8aec4cf81ccc0395",
+"61ddaa4aef711ee5ee8393b14c21cf1ffcb14ca7eefaa5340f3abf63f255ed33",
+"71cd2c0f35cc89ee5a5ad17b1b3b7e974c985ad2792173e9b911612075877ffa",
+"9646bfdf906d97e217e6f07135ce696be229d73231e2eed5a363028e144bfe0f",
+"f42692aaceeb2851e061ad15ce4b48c4893c0896a4b2c580b09bc494b32f926b",
+"2cd84a5a2c11d238a5782d16f315bbc998f75ab1f66b986963bd8f45b6ef518c",
+"a3ba96f4ca1beafe0f919a0f03741be7853861b5748283c08da5f355a179c0ff",
+"9e995961395c3efbd8f7474cb289ac4150f333a4d0b02d9ce2ded572bfe580f1",
+"494266b4e1304c1427cdfce4abff1eb35ac46d6c83bab6cebe65bb587610ae1f",
+"8e8365c8abf3dcbbb7386c708b2047cbb1b4957b03d81419e5b99ea241eb27d2",
+"a4bdfe19e951eae553223ab1b4662ba86304e18fed40fe879c906524a13877a8",
+"f2e1701e5e1751bc5aae4e31b04633dc503911058104270923199af0638eb7cd",
+"5f9a1482c960a012f697d0afe87a4b4828d571b487ab617f9557f7913e4f3380",
+"21ed0d64118f3f7336159dc944a537e6147f2598d764327eeeb42541e97223ee",
+"48e44851c24af1e5b788255aa5ae02e3cc8266e2f7cb3788464951d1f48b0dc2",
+"04dff6808690fbddaac9e0890e4dcaaacafbaf357d3c91dafdd76e848f10fb6d",
+"7a1c36c8112eff5552fdb18c088f8861443a2c49a38c69d56a90dea7891706a4",
+"a84810306edc69e76fa13f4415f311471fc2f51c46d1649de5801360b5b5a1d3",
+"f8c9203d83386d0d12019bd5d8e66f45d462549e33730edfa59602a2b1c3df42",
+"fbfed13d4c034c00aa4ad782986fed117bb82ca6d1c6d6d9c8c437c189502fee",
+"ce0935d6c021d5ee695e761b7b2ebbf8f21150bf22eea5b16e9dfdb11f47ab31",
+"36392d5dd7d35ba0cdd0458d981ecfd6aad3670980563a75aeb4f5ef7ca3aa66",
+"4461cb7b32f0f569e9e8b0c58ae1f8b46940e89b39f0a2fd2efc29e6d93cbfd2",
+"00ca16e6be0774769aff57bacb883d62dda57a98a67bb77392265ec7fc5404cd",
+"5290ba87114a16aef778b912f40876b3b57c3d58a6650cc6073df0cd00c86733",
+"a1e3a5f7cea7bd814649a57345a4b955a6259799109f804b739b5df506c661c6",
+"0b6748475b1326045e6cb71d7de573c018eb8b357ac5433f935596457f225e86"
+],
+"review_count": 215,
+"reviews_kept": 46
+},
+{
+"score": 31,
+"post_id": "1m0tdj9",
+"platform": "reddit",
+"subreddit": "Upperwestside",
+"num_comments": 34,
+"comments_kept": 25,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/Upperwestside/comments/1m0tdj9/where_do_you_go_to_work_on_your_laptop/n3c2noy/",
+"https://www.reddit.com/r/Upperwestside/comments/1m0tdj9/where_do_you_go_to_work_on_your_laptop/n3c0yde/",
+"https://www.reddit.com/r/Upperwestside/comments/1m0tdj9/where_do_you_go_to_work_on_your_laptop/n3lw110/"
+]
+},
+{
+"pk": "",
+"handle": "creator14",
+"platform": "instagram",
+"taken_at": 1777834537,
+"shortcode": "DX4yftQsxkJ",
+"like_count": 6,
+"media_type": 2,
+"play_count": 362,
+"product_type": "clips",
+"comment_count": 1,
+"has_transcript": false
+},
+{
+"handle": "creator4",
+"aweme_id": "7681774736434531615",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 3029,
+"play_count": 70244,
+"share_count": 752,
+"collect_count": 1940,
+"comment_count": 19
+},
+"create_time": 1788552575,
+"image_count": 5,
+"has_transcript": false
+},
+{
+"score": 87,
+"post_id": "o6ox37",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 35,
+"comments_kept": 21,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/o6ox37/good_places_for_getting_dinner_drinks_while/h2u1ho2/",
+"https://www.reddit.com/r/AskNYC/comments/o6ox37/good_places_for_getting_dinner_drinks_while/h2u55cr/",
+"https://www.reddit.com/r/AskNYC/comments/o6ox37/good_places_for_getting_dinner_drinks_while/h2up30a/"
+]
+},
+{
+"handle": "creator6",
+"aweme_id": "7711473975607561503",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 48,
+"play_count": 3048,
+"share_count": 12,
+"collect_count": 9,
+"comment_count": 2
+},
+"create_time": 1795467479,
+"duration_ms": 62867,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7709276400682945806",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 82,
+"play_count": 1699,
+"share_count": 9,
+"collect_count": 69,
+"comment_count": 1
+},
+"create_time": 1794955810,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator1",
+"aweme_id": "7712591503838776589",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 101,
+"play_count": 1116,
+"share_count": 12,
+"collect_count": 91,
+"comment_count": 0
+},
+"create_time": 1795727656,
+"image_count": 7,
+"has_transcript": false
+},
+{
+"handle": "creator1",
+"aweme_id": "7709222174371941646",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 288,
+"play_count": 3703,
+"share_count": 25,
+"collect_count": 240,
+"comment_count": 1
+},
+"create_time": 1794943210,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"score": 13,
+"post_id": "1l36cvt",
+"platform": "reddit",
+"subreddit": "Brooklyn",
+"num_comments": 57,
+"comments_kept": 12,
+"comments_seen": 13,
+"comment_permalinks": [
+"https://www.reddit.com/r/Brooklyn/comments/1l36cvt/laptop_friendly_coffee_shops/nq11n9h/",
+"https://www.reddit.com/r/Brooklyn/comments/1l36cvt/laptop_friendly_coffee_shops/nju9iir/",
+"https://www.reddit.com/r/Brooklyn/comments/1l36cvt/laptop_friendly_coffee_shops/n4yu8r1/"
+]
+},
+{
+"handle": "creator11",
+"aweme_id": "7708855541019331854",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 139,
+"play_count": 2758,
+"share_count": 21,
+"collect_count": 93,
+"comment_count": 0
+},
+"create_time": 1794857810,
+"image_count": 9,
+"has_transcript": false
+},
+{
+"handle": "creator1",
+"aweme_id": "7711886795927047438",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 119,
+"play_count": 1605,
+"share_count": 6,
+"collect_count": 104,
+"comment_count": 0
+},
+"create_time": 1795563595,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator9",
+"aweme_id": "7665500623080541453",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 160,
+"play_count": 2067,
+"share_count": 8,
+"collect_count": 57,
+"comment_count": 10
+},
+"create_time": 1784763473,
+"duration_ms": 42867,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7710346407667911950",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 69,
+"play_count": 1435,
+"share_count": 5,
+"collect_count": 69,
+"comment_count": 0
+},
+"create_time": 1795204931,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"score": 62,
+"post_id": "1kudim8",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 39,
+"comments_kept": 22,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/1kudim8/any_free_places_to_study_in_manhattan_this_weekend/mu0opb2/",
+"https://www.reddit.com/r/AskNYC/comments/1kudim8/any_free_places_to_study_in_manhattan_this_weekend/mu81471/",
+"https://www.reddit.com/r/AskNYC/comments/1kudim8/any_free_places_to_study_in_manhattan_this_weekend/mu0ods0/"
+]
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1726669648,
+"shortcode": "DAD84FzxCOs",
+"like_count": 3,
+"media_type": 2,
+"play_count": 5077,
+"product_type": "clips",
+"comment_count": 1,
+"has_transcript": false
+},
+{
+"score": 25,
+"post_id": "18t3qyl",
+"platform": "reddit",
+"subreddit": "Greenpoint",
+"num_comments": 25,
+"comments_kept": 23,
+"comments_seen": 24,
+"comment_permalinks": [
+"https://www.reddit.com/r/Greenpoint/comments/18t3qyl/best_wfh_places/kfbfin8/",
+"https://www.reddit.com/r/Greenpoint/comments/18t3qyl/best_wfh_places/kfbij95/",
+"https://www.reddit.com/r/Greenpoint/comments/18t3qyl/best_wfh_places/kfbzho0/"
+]
+},
+{
+"handle": "creator10",
+"aweme_id": "7710096689729719566",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 4429,
+"play_count": 26521,
+"share_count": 507,
+"collect_count": 880,
+"comment_count": 5
+},
+"create_time": 1795146802,
+"duration_ms": 8167,
+"has_transcript": true
+},
+{
+"handle": "creator10",
+"aweme_id": "7707690001605201165",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 103,
+"play_count": 1992,
+"share_count": 9,
+"collect_count": 14,
+"comment_count": 3
+},
+"create_time": 1794586478,
+"duration_ms": 37734,
+"has_transcript": true
+},
+{
+"handle": "creator10",
+"aweme_id": "7711759405716491533",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 179,
+"play_count": 2054,
+"share_count": 7,
+"collect_count": 11,
+"comment_count": 4
+},
+"create_time": 1795533952,
+"duration_ms": 43967,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7709653377285639438",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 34,
+"play_count": 646,
+"share_count": 1,
+"collect_count": 14,
+"comment_count": 0
+},
+"create_time": 1795043583,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator5",
+"aweme_id": "7665504260318072077",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 66274,
+"play_count": 1121753,
+"share_count": 807,
+"collect_count": 1055,
+"comment_count": 181
+},
+"create_time": 1784764314,
+"duration_ms": 27468,
+"has_transcript": false
+},
+{
+"handle": "creator6",
+"aweme_id": "7704451464885783822",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 226,
+"play_count": 5592,
+"share_count": 116,
+"collect_count": 102,
+"comment_count": 1
+},
+"create_time": 1793832410,
+"duration_ms": 28049,
+"has_transcript": true
+},
+{
+"handle": "creator4",
+"aweme_id": "7713365798865177887",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 19,
+"play_count": 392,
+"share_count": 0,
+"collect_count": 18,
+"comment_count": 0
+},
+"create_time": 1795907941,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator5",
+"aweme_id": "7704885665485425934",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 31,
+"play_count": 544,
+"share_count": 0,
+"collect_count": 0,
+"comment_count": 5
+},
+"create_time": 1793933511,
+"duration_ms": 11005,
+"has_transcript": false
+},
+{
+"host": "theworkingline.com"
+},
+{
+"handle": "creator10",
+"aweme_id": "7712594018697366798",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 104,
+"play_count": 1392,
+"share_count": 1,
+"collect_count": 11,
+"comment_count": 1
+},
+"create_time": 1795728249,
+"duration_ms": 56967,
+"has_transcript": true
+},
+{
+"handle": "creator8",
+"aweme_id": "7709631447161670926",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 46,
+"play_count": 1423,
+"share_count": 4,
+"collect_count": 3,
+"comment_count": 9
+},
+"create_time": 1795038483,
+"duration_ms": 73034,
+"has_transcript": true
+},
+{
+"handle": "creator6",
+"aweme_id": "7708862408814497038",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 89,
+"play_count": 1877,
+"share_count": 20,
+"collect_count": 100,
+"comment_count": 1
+},
+"create_time": 1794859407,
+"duration_ms": 41679,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7711461637621959949",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 22,
+"play_count": 594,
+"share_count": 1,
+"collect_count": 15,
+"comment_count": 0
+},
+"create_time": 1795464606,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"score": 88,
+"post_id": "8xupd5",
+"platform": "reddit",
+"subreddit": "AskNYC",
+"num_comments": 46,
+"comments_kept": 23,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/AskNYC/comments/8xupd5/what_s_everyone_s_favorite_coffee_shop_for/e262hbg/",
+"https://www.reddit.com/r/AskNYC/comments/8xupd5/what_s_everyone_s_favorite_coffee_shop_for/e268nu1/",
+"https://www.reddit.com/r/AskNYC/comments/8xupd5/what_s_everyone_s_favorite_coffee_shop_for/e25zqve/"
+]
+},
+{
+"handle": "creator2",
+"aweme_id": "7701546952822934814",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 37,
+"play_count": 746,
+"share_count": 1,
+"collect_count": 2,
+"comment_count": 1
+},
+"create_time": 1793156141,
+"duration_ms": 95967,
+"has_transcript": true
+},
+{
+"score": 9,
+"post_id": "10obpc0",
+"platform": "reddit",
+"subreddit": "Brooklyn",
+"num_comments": 32,
+"comments_kept": 22,
+"comments_seen": 25,
+"comment_permalinks": [
+"https://www.reddit.com/r/Brooklyn/comments/10obpc0/laptop_friendly_coffee_shop/j6gibqu/",
+"https://www.reddit.com/r/Brooklyn/comments/10obpc0/laptop_friendly_coffee_shop/j6gd5im/",
+"https://www.reddit.com/r/Brooklyn/comments/10obpc0/laptop_friendly_coffee_shop/j6fzash/"
+]
+},
+{
+"handle": "creator13",
+"aweme_id": "7712565115287096606",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 62,
+"play_count": 1612,
+"share_count": 3,
+"collect_count": 16,
+"comment_count": 1
+},
+"create_time": 1795721510,
+"duration_ms": 84150,
+"has_transcript": true
+},
+{
+"handle": "creator1",
+"aweme_id": "7711802804376997134",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 88,
+"play_count": 1601,
+"share_count": 6,
+"collect_count": 91,
+"comment_count": 0
+},
+"create_time": 1795544048,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7709288515221081375",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 49,
+"play_count": 1581,
+"share_count": 1,
+"collect_count": 3,
+"comment_count": 1
+},
+"create_time": 1794958635,
+"image_count": 5,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator12",
+"platform": "instagram",
+"taken_at": 1694879281,
+"shortcode": "CxQhaiSrJdj",
+"like_count": 3,
+"media_type": 2,
+"play_count": 6135,
+"product_type": "clips",
+"comment_count": 10,
+"has_transcript": false
+},
+{
+"handle": "creator11",
+"aweme_id": "7419396024202054942",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 76194,
+"play_count": 1471026,
+"share_count": 1916,
+"collect_count": 9725,
+"comment_count": 181
+},
+"create_time": 1727462762,
+"duration_ms": 11900,
+"has_transcript": true
+},
+{
+"handle": "creator9",
+"aweme_id": "7597502505446116622",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 2463,
+"play_count": 87842,
+"share_count": 490,
+"collect_count": 1959,
+"comment_count": 27
+},
+"create_time": 1768931440,
+"duration_ms": 32134,
+"has_transcript": true
+},
+{
+"handle": "creator13",
+"aweme_id": "7689473593058626847",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 9848,
+"play_count": 102079,
+"share_count": 859,
+"collect_count": 2071,
+"comment_count": 63
+},
+"create_time": 1790345111,
+"duration_ms": 90603,
+"has_transcript": true
+},
+{
+"handle": "creator5",
+"aweme_id": "7697368475181829389",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 1934,
+"play_count": 30409,
+"share_count": 211,
+"collect_count": 1914,
+"comment_count": 9
+},
+"create_time": 1792183278,
+"image_count": 12,
+"has_transcript": false
+},
+{
+"handle": "creator8",
+"aweme_id": "7711906074609061133",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 98,
+"play_count": 2333,
+"share_count": 10,
+"collect_count": 68,
+"comment_count": 0
+},
+"create_time": 1795568074,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"handle": "creator5",
+"aweme_id": "7706350390685535501",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 262,
+"play_count": 5031,
+"share_count": 9,
+"collect_count": 203,
+"comment_count": 4
+},
+"create_time": 1794274543,
+"image_count": 6,
+"has_transcript": false
+},
+{
+"pk": "",
+"handle": "creator14",
+"platform": "instagram",
+"taken_at": 1779292508,
+"shortcode": "DYkPCd3Mmou",
+"like_count": 4,
+"media_type": 2,
+"play_count": 293,
+"product_type": "clips",
+"comment_count": 0,
+"has_transcript": false
+},
+{
+"handle": "creator13",
+"aweme_id": "7583407294742793502",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 41005,
+"play_count": 538454,
+"share_count": 1582,
+"collect_count": 7118,
+"comment_count": 123
+},
+"create_time": 1765649622,
+"duration_ms": 36134,
+"has_transcript": true
+},
+{
+"handle": "creator10",
+"aweme_id": "7709725731948989709",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 53,
+"play_count": 1052,
+"share_count": 1,
+"collect_count": 3,
+"comment_count": 2
+},
+"create_time": 1795060439,
+"duration_ms": 7567,
+"has_transcript": true
+},
+{
+"pk": "",
+"handle": "creator3",
+"platform": "instagram",
+"taken_at": 1795489207,
+"shortcode": "DgG8KsAvlZr",
+"like_count": 144,
+"media_type": 2,
+"play_count": 12078,
+"product_type": "clips",
+"comment_count": 1,
+"has_transcript": false
+},
+{
+"handle": "creator2",
+"aweme_id": "7697472075304340767",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 356,
+"play_count": 3635,
+"share_count": 28,
+"collect_count": 109,
+"comment_count": 6
+},
+"create_time": 1792207391,
+"duration_ms": 49734,
+"has_transcript": true
+},
+{
+"handle": "creator11",
+"aweme_id": "7713085638802672909",
+"platform": "tiktok",
+"statistics": {
+"digg_count": 394,
+"play_count": 5290,
+"share_count": 130,
+"collect_count": 180,
+"comment_count": 5
+},
+"create_time": 1795842715,
+"duration_ms": 38767,
+"has_transcript": true
+}
+],
+"query_or_params": [
+{
+"post_id": "1l36cvt",
+"subreddit": "Brooklyn",
+"comment_pages": "first page"
+},
+{
+"post_id": "1vxmri6",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1paqfwp",
+"subreddit": "NYCbitcheswithtaste",
+"comment_pages": "first page"
+},
+{
+"post_id": "1gwlvb0",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1enfpi7",
+"subreddit": "NYCbitcheswithtaste",
+"comment_pages": "first page"
+},
+{
+"post_id": "1t467il",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1vycyb8",
+"subreddit": "FoodNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1w6bhoy",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1rijyqu",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1hh1wo9",
+"subreddit": "NYCbitcheswithtaste",
+"comment_pages": "first page"
+},
+{
+"pages": 1,
+"handle": "creator1"
+},
+{
+"pages": 1,
+"handle": "creator6"
+},
+{
+"pages": 1,
+"handle": "creator5"
+},
+{
+"pages": 1,
+"handle": "creator4"
+},
+{
+"pages": 1,
+"handle": "creator2"
+},
+{
+"pages": 1,
+"handle": "creator10"
+},
+{
+"pages": 1,
+"handle": "creator11"
+},
+{
+"pages": 1,
+"handle": "creator8"
+},
+{
+"pages": 1,
+"handle": "creator13"
+},
+{
+"pages": 1,
+"handle": "creator9"
+},
+{
+"calls": 3
+},
+{
+"calls": 3
+},
+{
+"pages": 1,
+"tiles": [
+"NYC_BBOX"
+],
+"categories": [
+"coffee_shop"
+]
+},
+{
+"calls": 14,
+"document_ids": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14
+]
+},
+{
+"handle": "creator6"
+},
+{
+"handle": "creator4"
+},
+{
+"handle": "creator10"
+},
+{
+"handle": "creator11"
+},
+{
+"handle": "creator9"
+},
+{
+"handle": "creator13"
+},
+{
+"aweme_id": "7686864075124526367"
+},
+{
+"calls": 4
+},
+{
+"calls": 3
+},
+{
+"handle": "creator6"
+},
+{
+"handle": "creator10"
+},
+{
+"handle": "creator11"
+},
+{
+"post_id": "175fct6",
+"subreddit": "Greenpoint",
+"comment_pages": "first page"
+},
+{
+"post_id": "18t3qyl",
+"subreddit": "Greenpoint",
+"comment_pages": "first page"
+},
+{
+"post_id": "1d7ytcw",
+"subreddit": "williamsburg",
+"comment_pages": "first page"
+},
+{
+"post_id": "1i3hj43",
+"subreddit": "williamsburg",
+"comment_pages": "first page"
+},
+{
+"post_id": "1m0tdj9",
+"subreddit": "Upperwestside",
+"comment_pages": "first page"
+},
+{
+"post_id": "1o9zpqe",
+"subreddit": "williamsburg",
+"comment_pages": "first page"
+},
+{
+"post_id": "1uumqux",
+"subreddit": "astoria",
+"comment_pages": "first page"
+},
+{
+"post_id": "1uzer3w",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1x6q9rt",
+"subreddit": "Greenpoint",
+"comment_pages": "first page"
+},
+{
+"post_id": "1y5jg21",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "4s0hll",
+"subreddit": "Queens",
+"comment_pages": "first page"
+},
+{
+"post_id": "10obpc0",
+"subreddit": "Brooklyn",
+"comment_pages": "first page"
+},
+{
+"post_id": "1bnvtpa",
+"subreddit": "williamsburg",
+"comment_pages": "first page"
+},
+{
+"post_id": "1cwth13",
+"subreddit": "Brooklyn",
+"comment_pages": "first page"
+},
+{
+"post_id": "1kudim8",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1qimfeo",
+"subreddit": "jacksonheights",
+"comment_pages": "first page"
+},
+{
+"post_id": "1s81col",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1vhm333",
+"subreddit": "FoodNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "8xupd5",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "o6ox37",
+"subreddit": "AskNYC",
+"comment_pages": "first page"
+},
+{
+"post_id": "1f7hbwp",
+"subreddit": "williamsburg",
+"comment_pages": "first page"
+},
+{
+"post_id": "173wbrz",
+"subreddit": "uppereastside",
+"comment_pages": "first page"
+},
+{
+"calls": 6
+},
+{
+"pages": 1,
+"handle": "creator7"
+},
+{
+"pages": 1,
+"handle": "creator14"
+},
+{
+"pages": 1,
+"handle": "creator15"
+},
+{
+"pages": 1,
+"handle": "creator16"
+},
+{
+"pages": 1,
+"handle": "creator3"
+},
+{
+"pages": 1,
+"handle": "creator17"
+},
+{
+"cafe_id": 61
+},
+{
+"pages": 1,
+"handle": "creator12"
+},
+{
+"pages": 1,
+"handle": "creator18"
+},
+{
+"pages": 1,
+"handle": "creator19"
+},
+{
+"calls": 1
+},
+{
+"calls": 6
+},
+{
+"url": "https://brewatlas.co/blog/best-coffee-shops-to-work-from-new-york",
+"batch": 1
+},
+{
+"url": "https://theworkingline.com/best-cafes-to-work-upper-east-side-nyc-wifi",
+"batch": 1
+},
+{
+"url": "https://theworkingline.com/best-cafes-to-work-in-nyc-midtown-laptop-wifi",
+"batch": 1
+},
+{
+"url": "https://theworkingline.com/best-cafes-to-work-in-manhattan-laptop-wifi",
+"batch": 1
+},
+{
+"url": "https://www.theinfatuation.com/new-york/guides/coffee-shops-nyc-for-doing-work",
+"batch": 1
+},
+{
+"url": "https://www.newyorkeatsguide.com/blog/best-coffee-shops-bushwick",
+"batch": 2
+},
+{
+"url": "https://nyunews.com/culture/2025/03/06/manhattan-dining-study-cafes",
+"batch": 2
+},
+{
+"url": "https://www.ienyc.edu/the-blueprint/best-cafes-soho-study-work",
+"batch": 2
+},
+{
+"url": "https://www.westsiderag.com/2025/11/13/perk-up-the-buzz-on-upper-west-side-coffee-spots",
+"batch": 2
+},
+{
+"url": "https://www.theglobalcircle.com/8-of-the-best-laptop-friendly-work-cafes-in-new-york-city-usa",
+"batch": 2
+},
+{
+"cafe_id": 417
+},
+{
+"cafe_id": 608
+},
+{
+"cafe_id": 1201
+},
+{
+"sort": "newest",
+"count": 60,
+"place_id": "ChIJeyuJWgBZwokRPMC43YuR4iY",
+"feature_id": "0x89c259005a892b7b:0x26e2918bddb8c03c"
+},
+{
+"sort": "newest",
+"count": 60,
+"place_id": "ChIJH1KZKilZwokRYwSxtHI3_N0",
+"feature_id": "0x89c259292a99521f:0xddfc3772b4b10463"
+},
+{
+"sort": "newest",
+"count": 60,
+"place_id": "ChIJlwjJzyZZwokRG7ZHbpbpy34",
+"feature_id": "0x89c25926cfc90897:0x7ecbe9966e47b61b"
+},
+{
+"document_ids": [
+149,
+69
+]
+},
+{
+"pages": 1,
+"handle": "creator7"
+},
+{
+"pages": 1,
+"handle": "creator14"
+},
+{
+"pages": 1,
+"handle": "creator3"
+},
+{
+"pages": 1,
+"handle": "creator12"
+},
+{
+"handle": "creator1"
+},
+{
+"handle": "creator6"
+},
+{
+"handle": "creator5"
+},
+{
+"handle": "creator4"
+},
+{
+"handle": "creator2"
+},
+{
+"handle": "creator10"
+},
+{
+"handle": "creator11"
+},
+{
+"handle": "creator8"
+},
+{
+"handle": "creator13"
+},
+{
+"handle": "creator9"
+},
+{
+"calls": 10,
+"creators": 10
+},
+{
+"pages": 2,
+"handle": "creator13"
+},
+{
+"pages": 2,
+"handle": "creator10"
+},
+{
+"pages": 1,
+"handle": "creator4"
+},
+{
+"pages": 2,
+"handle": "creator9"
+},
+{
+"pages": 2,
+"handle": "creator6"
+},
+{
+"pages": 2,
+"handle": "creator11"
+},
+{
+"pages": 1,
+"handle": "creator14"
+},
+{
+"pages": 1,
+"handle": "creator12"
+},
+{
+"calls": 69,
+"batches": "2 single calls, then 7 batches of 8-10",
+"selection": "documents where source_name = 'tiktok' and media_kind = 'video'"
+},
+{
+"rows": 2209,
+"fields": [
+"dba",
+"nta",
+"boro",
+"camis",
+"phone",
+"street",
+"zipcode",
+"building",
+"latitude",
+"longitude",
+"inspection_date"
+],
+"staged_in": "_cafes_raw"
+},
+{
+"bbox": "NYC",
+"release": "2026-11-18.0",
+"actions_run_ids": [
+46214103526,
+46214633288
+]
+}
+]
+}

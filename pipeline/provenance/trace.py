@@ -9,10 +9,17 @@ quote shows its ``tiktok/user-videos`` fetch even after ``tiktok/video`` rewrote
 body), else from the document's request (``documents.harvest_request_id``).
 
 Cafe selection (``find_cafe``): an all-digit value is an id. Otherwise the name is
-matched case-insensitively with surrounding whitespace ignored; an exact name wins over
-longer names that contain it, several cafes with that exact name (or, with no exact
-name, several containing it) are a ``TraceError`` listing every candidate id, and no
-match is a ``TraceError``. Nothing is guessed.
+matched case-insensitively with surrounding whitespace ignored and every internal
+whitespace run (NBSP included), in the input and in stored names, read as one space.
+``%``, ``_`` and ``\\`` in the input are literal characters (escaped for ``ilike``); ``*``
+is sent as ``_`` (PostgREST reads ``*`` as ``%``) and only a literal ``*`` is kept by the
+name filter, and a name with nothing besides ``*`` is a ``TraceError``. Exact
+names are looked up first with an anchored pattern and read in full, page by page, so an
+exact name is found however many cafes merely contain it; several cafes with that exact
+name are a ``TraceError`` listing every candidate id. With no exact name, cafes whose
+name contains it are read (stopping past ``MAX_CANDIDATES``): one is the pick, several
+are a ``TraceError`` listing up to ``MAX_CANDIDATES`` ids, none is a ``TraceError``.
+Nothing is guessed.
 
 Each datapoint (``datapoints``) holds at least: ``attribute``, ``value``, ``quote``,
 ``locator``, ``link`` (a Reddit comment's permalink, else the document url with
@@ -21,15 +28,23 @@ Each datapoint (``datapoints``) holds at least: ``attribute``, ``value``, ``quot
 ``external_request_id``, ``harvest_query``, ``mention_id`` and ``needs_review``.
 ``render_text`` prints them for a person; the CLI prints ``{"cafe", "datapoints"}``
 as JSON with ``--json``. The CLI redacts the service key from every byte it writes.
+Task 80: every datapoint field goes through the shared provenance scrubber
+(``pipeline.provenance.scrub.scrub``), so no url token, bare secret assignment or
+secret-named key in a stored query, note or url reaches the output. The ``quote`` is
+evidence, so it gets ``scrub_evidence`` (urls, emails, Google keys and HTTP credentials)
+and ordinary words such as ``Cookie: chocolate chip`` print as written.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+from pipeline.provenance.scrub import scrub, scrub_evidence
+
 MAX_CANDIDATES = 50
+PAGE_SIZE = 1000
 EVIDENCE_FIELDS = (
     "account_url",
     "creator_name",
@@ -71,9 +86,45 @@ def _candidates(rows: Sequence[Mapping[str, Any]]) -> str:
     return ", ".join(f"{r.get('id')} ({r.get('name')})" for r in rows)
 
 
+def like_escape(text: str) -> str:
+    """``text`` with LIKE's ``\\``, ``%`` and ``_`` escaped (Postgres' default escape)."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _search(
+    client: Any,
+    pattern: str,
+    keep: Callable[[Mapping[str, Any]], bool],
+    stop_after: int | None = None,
+) -> list[Mapping[str, Any]]:
+    """Every ``cafes`` row whose name ilike-matches ``pattern`` and passes ``keep``, in id
+    order, read in pages of ``PAGE_SIZE`` (so no server row limit hides one). Stops once
+    more than ``stop_after`` rows are kept."""
+    kept: list[Mapping[str, Any]] = []
+    start = 0
+    while True:
+        result = (
+            client.table("cafes")
+            .select("id,name", count="exact")
+            .ilike("name", pattern)
+            .order("id")
+            .range(start, start + PAGE_SIZE - 1)
+            .execute()
+        )
+        page = _rows(result)
+        kept += [r for r in page if keep(r)]
+        start += len(page)
+        if stop_after is not None and len(kept) > stop_after:
+            return kept
+        total = getattr(result, "count", None)
+        done = start >= total if isinstance(total, int) else len(page) < PAGE_SIZE
+        if not page or done:
+            return kept
+
+
 def find_cafe(client: Any, cafe: str) -> dict[str, Any]:
     """``{"id", "name"}`` of the cafe ``cafe`` names (see the module docstring)."""
-    text = cafe.strip()
+    text = " ".join(cafe.split())
     if not text:
         raise TraceError("--cafe is empty")
     if text.isdigit():
@@ -81,27 +132,37 @@ def find_cafe(client: Any, cafe: str) -> dict[str, Any]:
         if not rows:
             raise TraceError(f"no cafe with id {text}")
         return {"id": rows[0].get("id"), "name": rows[0].get("name")}
-    pattern = "%" + text + "%"
-    rows = _rows(
-        client.table("cafes")
-        .select("id,name")
-        .ilike("name", pattern)
-        .order("id")
-        .limit(MAX_CANDIDATES)
-        .execute()
-    )
+    if not text.replace("*", "").replace(" ", ""):
+        raise TraceError(f"--cafe {text!r} has nothing to search for besides '*'")
     wanted = _fold(text)
-    exact = [r for r in rows if _fold(r.get("name")) == wanted]
-    partial = [r for r in rows if wanted in _fold(r.get("name"))]
-    pick = exact or partial
-    if not pick:
-        raise TraceError(f"no cafe named {text!r}")
-    if len(pick) > 1:
-        kind = "named" if exact else "whose name contains"
+    # PostgREST turns every ``*`` into ``%``, so ``*`` is never sent: it becomes ``_``
+    # (one character) and the folded-name filter keeps only a literal ``*``.
+    words = [like_escape(w).replace("*", "_") for w in text.split(" ")]
+    # Exact names first: anchored, any whitespace run between the words, read in full.
+    exact = _search(client, "%".join(words), lambda r: _fold(r.get("name")) == wanted)
+    if len(exact) > 1:
         raise TraceError(
-            f"{len(pick)} cafes {kind} {text!r}; pass one id with --cafe: {_candidates(pick)}"
+            f"{len(exact)} cafes named {text!r}; pass one id with --cafe: {_candidates(exact)}"
         )
-    return {"id": pick[0].get("id"), "name": pick[0].get("name")}
+    if exact:
+        return {"id": exact[0].get("id"), "name": exact[0].get("name")}
+    partial = _search(
+        client,
+        "%" + "%".join(words) + "%",
+        lambda r: wanted in _fold(r.get("name")),
+        stop_after=MAX_CANDIDATES,
+    )
+    if not partial:
+        raise TraceError(f"no cafe named {text!r}")
+    if len(partial) > 1:
+        shown = partial[:MAX_CANDIDATES]
+        more = len(partial) > MAX_CANDIDATES
+        count = f"more than {MAX_CANDIDATES}" if more else str(len(partial))
+        raise TraceError(
+            f"{count} cafes whose name contains {text!r}; pass one id with --cafe:"
+            f" {_candidates(shown)}{', ...' if more else ''}"
+        )
+    return {"id": partial[0].get("id"), "name": partial[0].get("name")}
 
 
 def _request_keys(rows: Sequence[Mapping[str, Any]]) -> list[str]:
@@ -165,7 +226,7 @@ def datapoints(client: Any, cafe_id: object, attribute: str | None = None) -> li
             point.update({k: request.get(col) for k, col in HARVEST_FIELDS.items()})
             point["harvest_source"] = "section"
         point["harvest_request_key"] = key if isinstance(key, str) else None
-        points.append(point)
+        points.append({k: (scrub_evidence if k == "quote" else scrub)(v) for k, v in point.items()})
     return points
 
 

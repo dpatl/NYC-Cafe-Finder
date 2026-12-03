@@ -504,8 +504,8 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
 (`supabase/loads/2026-12-03_task77_*`). Task 78 makes new work record it; no schema change.
 
 - `pipeline/provenance/requests.py`: `RequestRecord`, `PROVIDERS` (the check values
-  minus `legacy_unknown`), `clean_params` (drops secret-named keys and signed/bearer
-  values at any depth), `fingerprint`, `request_key` (lower case
+  minus `legacy_unknown`), `clean_params` (is `pipeline.provenance.scrub.scrub`, task
+  80), `fingerprint`, `request_key` (lower case
   `<provider>:<capability>:<item id>:<digest>`; same raw file gives the same key, a
   later fetch a new one), `render_requests_sql` (`on conflict (request_key) do nothing`).
 - `pipeline.harvest.prepare` (every kind): one request per item (aweme_id, shortcode,
@@ -525,7 +525,8 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   `ValueError` naming the url for a row without `DocumentRow.harvest_request_key`; sets
   `harvest_request_id` by `request_key` on insert and in the guarded update (a rewritten
   body points at its new request; an unchanged body or refused downgrade keeps the old
-  one; a legacy row never clears it); accounts fill only while both are empty.
+  one; task 80: a legacy row that rewrites the body sets it to NULL, since no recorded
+  request wrote that body); accounts fill only while both are empty.
 - TikTok sticker (TTS) text has its own `On-screen text:` block after `Transcript:`
   (lines already said in the transcript are dropped there); a sticker-only post has no
   `Transcript:` block but keeps `has_transcript = true`, so re-preparing a stored body
@@ -555,6 +556,20 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   never the raw page url. A `request_key` with no `harvest_requests` row fails the
   documents statement (`invalid input syntax for type bigint: "missing harvest_request
   <key>"`), so nothing is written, on insert and on a rewrite.
+- Task 80: `pipeline/provenance/scrub.py` `scrub(value)` is the one scrubber, applied to
+  `query_or_params` (`clean_params = scrub`), `documents.raw_meta` (`make_row` and
+  `render_documents_sql`) and every `trace` datapoint. Beyond the round 3 forms it cleans
+  every url found inside text (not only values that start with `http`; text around it
+  is kept), treats a url fragment like a query (`#access_token=`, `#/cb?id_token=`; a
+  signed link loses query and fragment, and a value that is only a signed link is
+  dropped), and redacts bare secret assignments anywhere in text (`access_token=...`,
+  `"client_secret": "..."`, `Authorization: Bearer ...`) to `name=[redacted]`; a
+  harmless `name:` / `name=` in front (`note: api_key=...`) never hides one. The trace
+  `quote` is evidence and gets only `scrub_evidence` (urls, emails, Google keys, HTTP
+  credentials), so `Cookie: chocolate chip` prints as written. It is
+  idempotent and leaves real stored rows unchanged (corpus in
+  `tests/test_task80_scrubber_trace_gaps.py`). Add new secret forms there, not in a
+  second scrubber.
 
 ### Per-section provenance backfill and field-source heal (task 79)
 
@@ -583,7 +598,10 @@ uv run python -m pipeline trace --cafe 3769 --attr wifi        # text
 uv run python -m pipeline trace --cafe "MOKAFÉ" --json         # one JSON object
 ```
 
-`--cafe` is an id or a name (exact name wins; an ambiguous name lists ids, exit 1);
+`--cafe` is an id or a name (exact name wins, found however many names contain it;
+whitespace runs collapse; `%`, `_`, `\` and `*` are literal (`*` is sent as `_`, since
+PostgREST reads `*` as `%`; a name of only `*` is an error); an ambiguous name lists ids,
+exit 1);
 `--attr` keeps one attribute; `--json` prints `{"cafe", "datapoints"}`. The chain per
 datapoint: `cafe_mentions.attributes.<attr>` (value, verbatim `evidence`, `locator`
 with `section`, Reddit `comment_permalink` and, for new loads, `request_key`) ->
