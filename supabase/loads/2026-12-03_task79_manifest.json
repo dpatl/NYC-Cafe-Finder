@@ -1255,5 +1255,17 @@
   "documents_with_active_attributes": 29,
   "note": "attributes are the active TikTok mention attributes (live snapshot 2026-12-03); every document's every stored section was recoverable, so no unrecoverable reason is recorded"
  },
+ "applied": {
+  "factory_run_id": 484,
+  "with": "execute_sql, the two statements of the committed load in order",
+  "documents_with_section_requests": 108,
+  "section_requests_md5": "d9f9b9bfeeef989bba3ad181a5d0a129 (md5 of string_agg(id|section|request_key) ordered by id, section; equal to this manifest)",
+  "active_tiktok_attributes": 84,
+  "with_request_key": 84,
+  "dangling_request_keys": 0,
+  "unchanged": "md5 of every cafe_mentions row with locator.request_key removed (ccc09ee32cf9a8c8e444b5cf61aefcc5) and of every documents row with raw_meta.section_requests removed (927b81ae2403d59413177deae781ed46) equal before and after; row counts 605 mentions, 168 documents, 114 harvest_requests unchanged",
+  "second_run": "0 rows: md5 of id:xmin over documents and cafe_mentions identical before and after re-running the load",
+  "sample_chain": "mention 100 (doc 89, Salt Bread Ko, not linked to a cafe) what_to_order caption quote -> locator.request_key t68:r383:scrapecreators:tiktok/user-videos:sweeterfoods -> harvest_requests 109 (tiktok/user-videos, task 68, run 383, handle sweeterfoods), while documents.harvest_request_id stays the run 461 tiktok/video call; seen in attribute_evidence (trace_cafe needs a cafe id, and this mention has none)"
+ },
  "deleted_rows": 0
 }
