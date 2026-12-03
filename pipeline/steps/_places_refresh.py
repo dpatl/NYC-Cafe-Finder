@@ -148,8 +148,14 @@ def _int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+def _missing_fields(cafe: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> bool:
+    """True when ``cafe`` has a non-null base field with no ``cafe_field_sources`` row."""
+    have = {r.get("field") for r in rows}
+    return any(cafe.get(f) not in (None, "") and f not in have for f in FIELDS)
+
+
 def heal_field_sources(client: Any, source: str, request_id: int, errors: list[str]) -> int:
-    """Write the field sources of ``source`` cafes that have none; returns rows written.
+    """Write the missing field sources of ``source`` cafes, per field; returns rows written.
 
     Runs after the refresh's own ``cafe_field_sources`` upsert. Reads every cafe of
     ``source`` (paged past the response cap), their ``cafe_field_sources`` rows and
@@ -159,7 +165,8 @@ def heal_field_sources(client: Any, source: str, request_id: int, errors: list[s
     """
     try:
         cafes = fetch_all(client, "cafes", "id,source," + ",".join(FIELDS), {"source": source})
-        ids = sorted({i for c in cafes if (i := _int(c.get("id"))) is not None})
+        by_id = {i: c for c in cafes if (i := _int(c.get("id"))) is not None}
+        ids = sorted(by_id)
         rows_by_cafe: dict[int, list[Mapping[str, Any]]] = {}
         for chunk in _chunks(ids):
             for row in fetch_all(
@@ -170,11 +177,7 @@ def heal_field_sources(client: Any, source: str, request_id: int, errors: list[s
             ):
                 if (cafe_id := _int(row.get("cafe_id"))) is not None:
                     rows_by_cafe.setdefault(cafe_id, []).append(row)
-        bare = [
-            i
-            for i in ids
-            if all(r.get("harvest_request_id") == request_id for r in rows_by_cafe.get(i, ()))
-        ]
+        bare = [i for i in ids if _missing_fields(by_id[i], rows_by_cafe.get(i, ()))]
         linked_by_cafe: dict[int, list[SourceRow]] = {}
         for chunk in _chunks(bare):
             for row in fetch_all(
