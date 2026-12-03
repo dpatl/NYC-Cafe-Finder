@@ -23,8 +23,15 @@ Found in the task 78 review. Pinned here:
    body. An unchanged body or a refused downgrade keeps its link. ``postgres``-marked;
    skipped without ``TEST_DATABASE_URL``.
 
+Round 2 (review findings): a harmless ``name:`` / ``name=`` prefix must not hide a secret
+assignment behind it (``note: api_key=...``, ``Location: host/o?X-Goog-Signature=...``,
+``Pro tip: password=matcha``); the trace ``quote`` is evidence, so it gets only the url,
+email and HTTP credential passes and ordinary words such as ``Cookie: chocolate chip``
+print unchanged; ``*`` in a name search is never sent to ``ilike`` (PostgREST turns every
+``*`` into ``%``), and a name of only ``*`` does not page through every cafe.
+
 The trace fakes here honour ``order("id")``, ``limit``/``range`` and Postgres LIKE
-escaping (backslash; PostgREST also reads ``*`` as ``%``), and report ``count``.
+escaping (backslash; PostgREST first turns every ``*`` into ``%``), and report ``count``.
 """
 
 from __future__ import annotations
@@ -205,6 +212,43 @@ NEW_FORMS: list[tuple[str, Any, tuple[str, ...], tuple[str, ...]]] = [
         ("me@mail.example.org",),
         (" end",),
     ),
+    # Round 2 (review must-fix): a harmless ``name:`` / ``name=`` in front of a secret
+    # assignment must not hide it.
+    ("r2 note prefix", {"note": "note: api_key=R2KEY01"}, ("R2KEY01",), ("note: ",)),
+    (
+        "r2 params prefix",
+        {"note": "params: access_token=R2TOK02&x=1"},
+        ("R2TOK02",),
+        ("params: ", "x=1"),
+    ),
+    ("r2 q= prefix", {"note": "q=access_token=R2TOK03"}, ("R2TOK03",), ("q=",)),
+    ("r2 error prefix", {"note": "error: client_secret=R2SEC04"}, ("R2SEC04",), ("error: ",)),
+    (
+        "r2 headers prefix",
+        {"note": "headers: Authorization=R2AUTH05"},
+        ("R2AUTH05",),
+        ("headers: ",),
+    ),
+    ("r2 debug prefix in q", {"q": "debug: token=R2TOK06"}, ("R2TOK06",), ("debug: ",)),
+    (
+        "r2 Location schemeless token url",
+        {"note": "Location: x.com/cb?access_token=R2TOK07"},
+        ("R2TOK07",),
+        ("Location: ", "x.com/cb"),
+    ),
+    (
+        "r2 Location schemeless signed url",
+        {"note": "Location: host/o?X-Goog-Signature=R2SIG08"},
+        ("R2SIG08",),
+        ("Location: ",),
+    ),
+    (
+        "r2 Pro tip password",
+        {"note": "Pro tip: password=matcha"},
+        ("matcha",),
+        ("Pro tip: ",),
+    ),
+    ("r2 top-level Pro tip password", "Pro tip: password=matcha", ("matcha",), ("Pro tip: ",)),
 ]
 
 FORM_IDS = [f[0] for f in NEW_FORMS]
@@ -476,6 +520,92 @@ def test_criterion_1_trace_datapoints_apply_the_shared_scrubber() -> None:
             assert leak not in text, f"{leak} in datapoint {point['attribute']}"
 
 
+# --- 1d. round 2: the trace quote is evidence, not a parameter ------------------------
+#
+# A quote is what a creator or commenter said. Ordinary cafe words that look like
+# ``name: value`` stay as written; only the url, email and HTTP credential passes apply
+# to it. Bare-assignment redaction keeps applying to params, notes, urls and raw_meta.
+
+QUOTES_KEPT = [
+    "Cookie: chocolate chip",
+    "Key: $ cheap",
+    "Work session: 3 hours",
+    "token: 1 free drink",
+    "Pro tip: password=matcha",
+]
+# (quote, text that must not survive, text that must survive)
+QUOTES_SCRUBBED = [
+    ("see https://s3.x/o?X-Amz-Signature=QSIG01 for file", "QSIG01", "for file"),
+    ("menu at https://cafe.example.com/m#access_token=QTOK02 ok", "QTOK02", "cafe.example.com/m"),
+    ("write to owner@mail.example.org for wifi", "owner@mail.example.org", "for wifi"),
+    ("they sent Bearer QBEARER03 lol", "QBEARER03", "lol"),
+]
+
+
+def _quote_factory() -> tuple[Any, Any]:
+    t78 = importlib.import_module("tests.test_task78_trace_cli")
+    factory = t78.Factory()
+    base = next(r for r in factory.db.evidence if r["mention_id"] == 5002)
+    quotes = QUOTES_KEPT + [q for q, _leak, _keep in QUOTES_SCRUBBED]
+    for i, quote in enumerate(quotes):
+        row = copy.deepcopy(base)
+        row["attribute"] = f"q{i:02d}"
+        row["mention_id"] = 8000 + i
+        row["quote"] = quote
+        row["harvest_notes"] = "imported with token=R2NOTE09"
+        factory.db.evidence.append(row)
+    return t78, factory
+
+
+@pytest.mark.parametrize("as_json", [True, False], ids=["json", "text"])
+def test_criterion_1_r2_trace_quote_keeps_ordinary_cafe_words(
+    capsys: pytest.CaptureFixture[str], as_json: bool
+) -> None:
+    t78, factory = _quote_factory()
+    args = ["--cafe", str(t78.GRUMPY)] + (["--json"] if as_json else [])
+    code, out, err = t78.trace(capsys, *args, factory=factory)
+    assert code == 0, err
+    if as_json:
+        quotes = {p["quote"] for p in json.loads(out)["datapoints"]}
+        for quote in QUOTES_KEPT:
+            assert quote in quotes, f"quote changed: {quote!r}"
+    else:
+        for quote in QUOTES_KEPT:
+            assert json.dumps(quote, ensure_ascii=False) in out, f"quote changed: {quote!r}"
+
+
+@pytest.mark.parametrize("as_json", [True, False], ids=["json", "text"])
+def test_criterion_1_r2_trace_quote_still_gets_url_email_and_credential_passes(
+    capsys: pytest.CaptureFixture[str], as_json: bool
+) -> None:
+    t78, factory = _quote_factory()
+    args = ["--cafe", str(t78.GRUMPY)] + (["--json"] if as_json else [])
+    code, out, err = t78.trace(capsys, *args, factory=factory)
+    assert code == 0, err
+    for _quote, leak, keep in QUOTES_SCRUBBED:
+        assert leak not in out, f"{leak} reached the trace quote"
+        assert keep in out, f"harmless {keep!r} lost from the quote"
+    assert "R2NOTE09" not in out, "bare assignment in harvest_notes was not redacted"
+
+
+def test_criterion_1_r2_datapoint_quote_is_not_bare_assignment_redacted() -> None:
+    from pipeline.provenance.trace import datapoints
+
+    t78, factory = _quote_factory()
+    points = {p["mention_id"]: p for p in datapoints(factory.db, t78.GRUMPY)}
+    for i, quote in enumerate(QUOTES_KEPT):
+        assert points[8000 + i]["quote"] == quote
+    for point in points.values():
+        assert "R2NOTE09" not in _text(point.get("harvest_notes"))
+
+
+def test_criterion_1_r2_ordinary_words_still_redacted_outside_quotes() -> None:
+    """Consistent handling: the same text in a param or raw_meta value is scrubbed."""
+    cleaned = _text(_scrub()({"note": "Pro tip: password=matcha", "q": "token: 1 free drink"}))
+    assert "matcha" not in cleaned
+    assert "Pro tip: " in cleaned
+
+
 # --- 2. trace --cafe name search ------------------------------------------------------
 
 
@@ -486,10 +616,10 @@ class Response:
 
 
 def _like_regex(pattern: str, *, fold: bool) -> re.Pattern[str]:
-    """Postgres LIKE: ``%`` any run, ``_`` one char, ``\\x`` a literal x. PostgREST reads
-    ``*`` as ``%`` too."""
+    """Postgres LIKE: ``%`` any run, ``_`` one char, ``\\x`` a literal x. PostgREST first
+    replaces every ``*`` with ``%`` (so ``\\*`` reaches Postgres as a literal ``%``)."""
     out: list[str] = []
-    chars = iter(pattern)
+    chars = iter(pattern.replace("*", "%"))
     for ch in chars:
         if ch == "\\":
             nxt = next(chars, "")
@@ -586,6 +716,7 @@ class CafeQuery:
             cols = [c.strip() for c in self.columns.split(",") if c.strip()]
             rows = [{c: r.get(c) for c in cols} for r in rows]
         rows = copy.deepcopy(rows)
+        self.db.rows_served += len(rows)
         if self.one:
             return Response(rows[0] if rows else None, count)
         return Response(rows, count)
@@ -597,6 +728,7 @@ class CafeDB:
 
     cafes: list[dict[str, Any]]
     patterns: list[str] = field(default_factory=list)
+    rows_served: int = 0
 
     def __post_init__(self) -> None:
         self.cafes = sorted(self.cafes, key=lambda r: -int(r["id"]))
@@ -712,6 +844,51 @@ def test_criterion_2_backslash_is_literal() -> None:
     ]
     assert _find(cafes, "Back\\Slash Cafe")["id"] == 901
     assert _find(cafes, "back\\")["id"] == 901
+
+
+STAR_CAFES = [
+    *_distractors("Plain Coffee {i}", 3000),
+    {"id": 9001, "name": "Star*Bar"},
+    {"id": 9002, "name": "StarXBar"},
+    {"id": 9003, "name": "Star Big Bar"},
+]
+
+
+def _unescaped_star(pattern: str) -> bool:
+    """PostgREST turns EVERY ``*`` into ``%`` before Postgres sees it, so ``\\*`` is no
+    escape (it becomes a literal ``%``): a safe pattern holds no ``*`` at all."""
+    return "*" in pattern
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("Star*Bar", 9001), ("star*bar", 9001), ("*bar", 9001), ("Star**Bar", None)],
+)
+def test_criterion_2_r2_star_is_literal_not_a_wildcard(text: str, expected: int | None) -> None:
+    """PostgREST reads ``*`` in a like pattern as ``%``: a ``*`` typed in a name must
+    match only a ``*``."""
+    from pipeline.provenance.trace import TraceError, find_cafe
+
+    db = CafeDB(copy.deepcopy(STAR_CAFES))
+    if expected is None:
+        with pytest.raises(TraceError):
+            find_cafe(db, text)
+    else:
+        assert find_cafe(db, text)["id"] == expected
+    for pattern in db.patterns:
+        assert not _unescaped_star(pattern), f"unescaped * in ilike pattern {pattern!r}"
+
+
+@pytest.mark.parametrize("text", ["*", "**", "* *"])
+def test_criterion_2_r2_star_input_does_not_page_through_every_cafe(text: str) -> None:
+    from pipeline.provenance.trace import TraceError, find_cafe
+
+    db = CafeDB(_distractors("Plain Coffee {i}", 3000))
+    with pytest.raises(TraceError):
+        find_cafe(db, text)
+    assert db.rows_served <= 100, f"{text!r} read {db.rows_served} cafes"
+    for pattern in db.patterns:
+        assert not _unescaped_star(pattern), f"unescaped * in ilike pattern {pattern!r}"
 
 
 def test_criterion_2_ilike_patterns_escape_wildcards() -> None:
