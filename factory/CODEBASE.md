@@ -496,6 +496,72 @@ Suggestions only (`needs_review` rows); no auto-match rule changed. In
   needs_review and auto-matched unchanged). The 3 `review_document` rows (task 38
   `PROTECTED_RULES`) are skipped.
 
+### Provenance going forward and `trace` (task 78)
+
+Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
+`account_handle` / `account_url`, `cafe_field_sources`, the `attribute_evidence` and
+`cafe_field_provenance` views, `trace_cafe(p_cafe_id, p_attribute)`) and backfilled it
+(`supabase/loads/2026-12-03_task77_*`). Task 78 makes new work record it; no schema change.
+
+- `pipeline/provenance/requests.py`: `RequestRecord`, `PROVIDERS` (the check values
+  minus `legacy_unknown`), `clean_params` (drops secret-named keys and signed/bearer
+  values at any depth), `fingerprint`, `request_key` (lower case
+  `<provider>:<capability>:<item id>:<digest>`; same raw file gives the same key, a
+  later fetch a new one), `render_requests_sql` (`on conflict (request_key) do nothing`).
+- `pipeline.harvest.prepare` (every kind): one request per item (aweme_id, shortcode,
+  Reddit post, blog url, place) with the item id in `query_or_params` (`post_id`,
+  `shortcode`, `url`, `place_id`; never `aweme_id`/`platform` keys). Defaults from the
+  response shape; an optional top-level `"harvest"` object in a raw file sets
+  `provider`, `capability`, `params`, `fetched_at`, `request_id`, `credits`,
+  `factory_task_id`, `factory_run_id` and `transcripts` (`{<item id>: {...}}`, the
+  `tiktok/video` fetch that produced a feed post's transcript). A provider outside
+  `PROVIDERS` exits 1. Provider request id: `harvest.request_id`, else the response's
+  `requestId`, else a scrape's `metadata.scrapeId`. Writes `harvest_requests.json`,
+  counts `stats.harvest_requests`, and leads each numbered SQL file with the insert of
+  the requests its documents link. Each row gets `raw_meta.section_requests`
+  (`{section: request_key}`) and `account_handle` / `account_url` (creator; `r/<sub>`
+  for Reddit because authors are scrubbed; the blog host).
+- `pipeline.harvest.sql.render_documents_sql(..., allow_legacy=False)`: raises
+  `ValueError` naming the url for a row without `DocumentRow.harvest_request_key`; sets
+  `harvest_request_id` by `request_key` on insert and in the guarded update (a rewritten
+  body points at its new request; an unchanged body or refused downgrade keeps the old
+  one; a legacy row never clears it); accounts fill only while both are empty.
+- TikTok sticker (TTS) text has its own `On-screen text:` block after `Transcript:`
+  (lines already said in the transcript are dropped there); a sticker-only post has no
+  `Transcript:` block but keeps `has_transcript = true`, so re-preparing a stored body
+  is not a downgrade. `locate_quote` and `LOCATOR_SQL` read the last block header before
+  the quote (`transcript`, `on_screen_text`, then `description` after its blank line);
+  stored pre-task-78 bodies still locate sticker quotes as `transcript`.
+  `locate_quote(..., section_requests=...)` adds `request_key`.
+- `pipeline.extract.prepare` stores `attributes.<attr>.locator` on every attribute it
+  renders (export `source_type`, `source_name`, `raw_meta` with the documents).
+- `osm_refresh` / `overture_refresh` insert one `harvest_requests` row per run
+  (`overpass` + query, `overture` + release; a failed insert writes nothing) and
+  upsert `cafe_field_sources` (`ignore_duplicates` on `cafe_id,field,source`) for every
+  field of a new cafe and every fill that landed (`pipeline/places/provenance.py`;
+  `apply_plan(..., created=, filled=)` reports them). `data.provenance` holds the
+  request id and the field rows sent.
+- `python -m pipeline trace` (`pipeline/provenance/trace.py`, wired in `cli.py`).
+
+### How to audit a datapoint
+
+```sh
+uv run python -m pipeline trace --cafe 3769 --attr wifi        # text
+uv run python -m pipeline trace --cafe "MOKAFÉ" --json         # one JSON object
+```
+
+`--cafe` is an id or a name (exact name wins; an ambiguous name lists ids, exit 1);
+`--attr` keeps one attribute; `--json` prints `{"cafe", "datapoints"}`. The chain per
+datapoint: `cafe_mentions.attributes.<attr>` (value, verbatim `evidence`, `locator`
+with `section`, Reddit `comment_permalink` and, for new loads, `request_key`) ->
+`documents` (url, account, published/collected) -> `harvest_requests` (provider,
+capability, `id`, `external_request_id`, `query_or_params`, factory task and run). With
+a locator `request_key` the request is that section's (`harvest_requests.request_key`),
+else `documents.harvest_request_id`. Same in SQL: `select * from trace_cafe(3769,
+'wifi')`, then `select * from harvest_requests where request_key = '<locator
+request_key>'`. Base fields: `select * from cafe_field_provenance where cafe_id = 3769`.
+Needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`; read-only; output redacted.
+
 ## 5. How to add a step
 
 1. Create `pipeline/steps/<name>.py` with
