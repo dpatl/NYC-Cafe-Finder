@@ -1,0 +1,147 @@
+{
+  "task_id": 77,
+  "factory_run_id": 467,
+  "date": "2026-12-03",
+  "purpose": "Datapoint provenance (opportunity 20): harvest_requests and cafe_field_sources tables, documents.harvest_request_id / account_handle / account_url, per-quote locators on every active mention attribute, and the attribute_evidence / cafe_field_provenance views and trace_cafe function.",
+  "migration": {
+    "file": "supabase/migrations/20261203021503_provenance_schema.sql",
+    "version": "20261203021503",
+    "applied_with": "apply_migration; md5 of the committed file equals md5 of supabase_migrations.schema_migrations.statements (84e792c05418494ccaf71be086fe1917)",
+    "rls_and_grants": "RLS enabled on both new tables with no policies and the default Supabase grants, the same as every existing product table; both views use security_invoker = true; trace_cafe is security invoker with a pinned search_path",
+    "security_advisors_after": "only rls_enabled_no_policy (INFO), now listing harvest_requests and cafe_field_sources beside the 12 existing tables; no security definer view, mutable search_path or other new finding"
+  },
+  "loads": {
+    "harvest_requests": "supabase/loads/2026-12-03_task77_harvest_requests_backfill.sql",
+    "cafe_field_sources": "supabase/loads/2026-12-03_task77_cafe_field_sources_backfill.sql",
+    "locators": "supabase/loads/2026-12-03_task77_attribute_locators.sql",
+    "applied_order": ["harvest_requests", "cafe_field_sources", "locators"],
+    "rows_identical_to_files": "harvest_requests: md5 of (request_key, provider, capability, query, external id, fetched_at, credits, task, run, notes) ordered by request_key collate C is b3a849ea66c0d8fdfa52298ca1f5801b both live and after running the committed loads on a local Postgres 16",
+    "generator": "pipeline.provenance.loads (render helpers) fed with the manifests, events and live id/url list; docs id|url list md5 0793c406f340f87c7fd4e29c8b026b0a matched the live table before generation"
+  },
+  "harvest_requests_by_provider": {
+    "scrapecreators": 92,
+    "firecrawl": 13,
+    "places": 7,
+    "overture": 1,
+    "dohmh": 1
+  },
+  "harvest_requests_total": 114,
+  "harvest_requests_linked_to_documents": 64,
+  "harvest_requests_notes": {
+    "providers_with_no_rows": {
+      "reddit_json": "Reddit was always fetched through scrapecreators reddit/post-comments",
+      "blog_fetch": "blogs were fetched with firecrawl_scrape",
+      "overpass": "no OSM (Overpass) load was ever run: cafe_sources holds no osm rows"
+    },
+    "legacy_unknown": "the fallback created no request: every document has a recorded acquisition",
+    "external_request_ids": "1 (task 66 uncertain tiktok/user-videos batch 1839b833-583e-4a4b-bcb7-ed170fdfafb8, the only provider request id ever logged; no document links to it)",
+    "credits_recorded_on_rows": 248,
+    "credits_note": "credits are set only where a manifest or event gives them for that exact row; per-item rows whose run total cannot be split (reddit post-comments, instagram user-reels in run 336, blog scrapes) carry null and say so in notes",
+    "unlinked_requests": "search, probe and discovery calls (reddit/search-posts, firecrawl_search, instagram/post, tiktok/video probes, places businesses/search, firecrawl bash reads, the task 27 Overture attempt, skipped threads 1f7hbwp and 173wbrz, superseded re-fetches) are recorded without document links"
+  },
+  "documents_by_provider": {
+    "scrapecreators": 155,
+    "firecrawl": 10,
+    "places": 3
+  },
+  "documents_by_source_and_capability": {
+    "video/scrapecreators/tiktok/video": 76,
+    "video/scrapecreators/tiktok/user-videos": 32,
+    "video/scrapecreators/instagram/user-reels": 17,
+    "reddit/scrapecreators/reddit/post-comments": 30,
+    "blog/firecrawl/firecrawl_scrape": 10,
+    "review/places/firecrawl-maps businesses/reviews": 3
+  },
+  "documents_by_run_and_capability": {
+    "run 208 (task 34) reddit/post-comments": 10,
+    "run 208 (task 34) tiktok/user-videos": 30,
+    "run 247 (task 35) tiktok/video": 14,
+    "run 336 (task 37) reddit/post-comments": 20,
+    "run 336 (task 37) instagram/user-reels": 4,
+    "run 336 (task 37) firecrawl_scrape": 10,
+    "run 358 (task 38) businesses/reviews": 3,
+    "run 362 (task 64) instagram/user-reels": 6,
+    "run 383 (task 68) tiktok/user-videos": 2,
+    "run 383 (task 68) instagram/user-reels": 7,
+    "run 461 (task 76) tiktok/video": 62
+  },
+  "documents": {
+    "total": 168,
+    "without_harvest_request": 0,
+    "legacy_unknown": 0,
+    "with_account": 165,
+    "without_account": "3 Google Maps review documents (no account; the place is in the harvest query)",
+    "link_rule": "latest recorded request that wrote the stored body (later re-fetches and the task 76 transcript append replace earlier ones)"
+  },
+  "locator_coverage": {
+    "active_mentions": 541,
+    "active_attributes": 969,
+    "with_locator": 969,
+    "found": 969,
+    "by_source_type": {
+      "blog": {"attributes": 567, "with_locator": 567, "sections": {"post": 567}},
+      "reddit": {"attributes": 294, "with_locator": 294, "sections": {"comment": 290, "post": 4}},
+      "review": {"attributes": 18, "with_locator": 18, "sections": {"review": 18}},
+      "video": {"attributes": 90, "with_locator": 90, "sections": {"caption": 66, "transcript": 24}}
+    },
+    "agrees_with_fresh_locator_sql_run": 969,
+    "method": "LOCATOR_SQL (pipeline.provenance.locator_sql, the locate_quote rules; parity test tests/test_task77_locator_sql_parity.py) run on the live bodies, results written as literal rows; the load re-checks that each quote is still found and reads Reddit permalinks from the body markers",
+    "limitation": "a TikTok photo post or Instagram post without a Transcript block cannot tell photo text from the caption, so such quotes are reported as caption"
+  },
+  "reddit_permalink_coverage": {
+    "reddit_attributes": 294,
+    "with_comment_permalink": 290,
+    "in_post_selftext": 4,
+    "not_located": 0,
+    "share": 0.986
+  },
+  "cafe_field_sources_coverage": {
+    "rows": 30508,
+    "rows_matching_current_cafes_value": 30508,
+    "name": {"cafes_with_value": 4648, "with_source": 4648, "by_source": {"dohmh": 2209, "overture": 2439}},
+    "address": {"cafes_with_value": 4635, "with_source": 4635, "by_source": {"dohmh": 2209, "overture": 2426}},
+    "borough": {"cafes_with_value": 4643, "with_source": 4643, "by_source": {"dohmh": 2204, "overture": 2439}},
+    "phone": {"cafes_with_value": 4449, "with_source": 4449, "by_source": {"dohmh": 2209, "overture": 2240}},
+    "website": {"cafes_with_value": 2921, "with_source": 2921, "by_source": {"overture": 2921}},
+    "opening_hours": {"cafes_with_value": 0, "with_source": 0, "by_source": {}, "note": "no cafes row has opening hours yet"},
+    "latitude": {"cafes_with_value": 4606, "with_source": 4606, "by_source": {"dohmh": 2167, "overture": 2439}},
+    "longitude": {"cafes_with_value": 4606, "with_source": 4606, "by_source": {"dohmh": 2167, "overture": 2439}},
+    "source_record_id": "camis for dohmh, the linked Overture id for overture (the record whose raw data holds the value when a cafe has several)",
+    "not_present": "osm (never loaded) and places (Places lookups set no cafe field)"
+  },
+  "privacy": {
+    "secret_scan_live": "0 harvest_requests or documents account values match email, signed-url, CDN, JWT or Firecrawl-key patterns",
+    "secret_scan_files": "tests/test_task77_provenance_files.py criterion 3 over every committed task 77 file"
+  },
+  "sample_chain": {
+    "query": "select * from trace_cafe(3769, 'wifi')",
+    "cafe_id": 3769,
+    "cafe_name": "MOKAFÉ",
+    "attribute": "wifi",
+    "value": "good",
+    "quote": "they've got a bathroom, good wifi, and lots of seating and outlets",
+    "locator": {
+      "found": true,
+      "section": "comment",
+      "comment_permalink": "https://www.reddit.com/r/AskNYC/comments/1vxmri6/is_there_any_24_hour_coffee_shops_where_i_can_just/pdadroo/"
+    },
+    "document_url": "https://www.reddit.com/r/AskNYC/comments/1vxmri6/",
+    "source_type": "reddit",
+    "platform": "reddit",
+    "account_handle": "r/AskNYC",
+    "account_url": "https://www.reddit.com/r/AskNYC/",
+    "published_at": "2026-08-25T02:06:28Z",
+    "collected_at": "2026-11-29T05:16:57Z",
+    "harvest_provider": "scrapecreators",
+    "harvest_capability": "reddit/post-comments",
+    "harvest_query": {"subreddit": "AskNYC", "post_id": "1vxmri6", "comment_pages": "first page"},
+    "harvest_factory_task_id": 34,
+    "harvest_factory_run_id": 208,
+    "external_request_id": null,
+    "mention_id": 37,
+    "match_rule": "name_in_neighborhood",
+    "needs_review": false
+  },
+  "idempotency": "every insert uses on conflict do nothing, document links and accounts are set only while empty, locators only where they differ; the postgres-marked tests re-run the harvest and field loads and see no change",
+  "deleted_rows": 0
+}
