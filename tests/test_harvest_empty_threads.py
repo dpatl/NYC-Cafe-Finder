@@ -146,7 +146,7 @@ def test_task47_render_refuses_an_empty_or_whitespace_body() -> None:
     for body in ("", "  \n\t "):
         row = from_blog("https://example.com/empty", body, None, None)
         with pytest.raises(ValueError, match="empty body"):
-            render_documents_sql([row])
+            render_documents_sql([row], allow_legacy=True)
 
 
 def test_task47_split_empty_bodies_counts_dropped_rows() -> None:

@@ -32,7 +32,7 @@ def _row() -> DocumentRow:
 
 
 def _where() -> str:
-    (statement,) = render_documents_sql([_row()])
+    (statement,) = render_documents_sql([_row()], allow_legacy=True)
     text = norm(statement)
     return text[text.rindex(" where ") + len(" where ") :].strip()
 
