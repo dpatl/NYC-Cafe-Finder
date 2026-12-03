@@ -44,10 +44,25 @@ from pipeline.harvest.sql import render_documents_sql, should_replace
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = ROOT / "supabase" / "migrations"
+
+
+def _versioned(name: str) -> str:
+    """The committed ``<14-digit version>_<name>.sql``; the version is the one
+    ``apply_migration`` gave, so it is looked up. A missing file keeps a placeholder
+    name, so the fixture fails loudly instead of building a partial schema."""
+    found = sorted(p.name for p in MIGRATIONS.glob(f"*_{name}.sql"))
+    return found[-1] if found else f"<missing>_{name}.sql"
+
+
 SCHEMA_MIGRATIONS = (
     "20261129001739_baseline_product_tables.sql",
+    # cafes.website / cafes.opening_hours and cafe_sources (task 77 reads them).
+    "20261129001750_cafe_sources_and_reviews.sql",
     "20261129002723_qualitative_harvest_schema.sql",
     "20261202031621_cafes_match_exclude.sql",
+    # Task 77: harvest_requests, documents provenance columns, cafe_field_sources,
+    # attribute_evidence, cafe_field_provenance, trace_cafe.
+    _versioned("provenance_schema"),
 )
 ENV_VAR = "TEST_DATABASE_URL"
 DATABASE_URL = os.environ.get(ENV_VAR, "")
