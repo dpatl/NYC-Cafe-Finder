@@ -407,8 +407,12 @@ def test_criterion_2_sweep_every_recovered_datapoint_traces_to_its_section_reque
     points = _points(db)
     assert points
     by_quote = {(d, s): k for d, e in docs.items() for s, k in e["section_requests"].items()}
-    for p in points:
-        doc = next(d for d in docs if p["quote"] in (_caption(d), _spoken(d)))
+    tiktok = [p for p in points if p["document_id"] in docs]  # the Reddit mention is not swept
+    seeded = sum(len(_attributes(d)) for d in docs)
+    assert len(tiktok) == seeded, f"{len(tiktok)} TikTok datapoints, {seeded} seeded"
+    for p in tiktok:
+        doc = p["document_id"]
+        assert p["quote"] in (_caption(doc), _spoken(doc)), p
         key = by_quote.get((doc, p["section"]))
         if key is None:
             assert p["harvest_source"] == "document", p
