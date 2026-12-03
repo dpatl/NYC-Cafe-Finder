@@ -94,6 +94,31 @@ When two inputs give the same url, the later file wins. One JSON summary line go
 to stdout. Exit codes: 0 ok, 1 invalid input content, 2 usage error or missing input
 (nothing is written).
 
+Provenance (task 78). Every rendered row gets one ``harvest_requests`` record per item
+(``pipeline.provenance.requests``), written to ``<out>/harvest_requests.json`` and
+counted in ``stats.json`` as ``harvest_requests``; each numbered SQL file starts with
+the insert of the requests its documents link (``on conflict (request_key) do
+nothing``), and every document sets ``harvest_request_id`` from its ``request_key``.
+Defaults come from the response shape (scrapecreators ``tiktok/user-videos``,
+``tiktok/video``, ``instagram/user-reels``, ``instagram/post``,
+``reddit/post-comments``; firecrawl ``firecrawl_scrape``; places
+``firecrawl-maps businesses/reviews``). An optional top-level ``"harvest"`` object in a
+raw file overrides and adds to them::
+
+    "harvest": {"provider", "capability", "params": {...}, "fetched_at", "request_id",
+                "credits", "factory_task_id", "factory_run_id",
+                "transcripts": {<post id or shortcode>: {provider, capability, params,
+                                                         request_id, fetched_at}}}
+
+``params`` merge into each item's ``query_or_params`` (secret-named keys and signed
+urls are dropped); a provider outside the ``harvest_requests`` check list exits 1. The
+provider request id is ``harvest.request_id``, else the response's ``requestId``, else
+a scrape's ``metadata.scrapeId``; none is invented. Each row also gets
+``raw_meta.section_requests`` (``{section: request_key}``: a transcript named in
+``harvest.transcripts`` maps to that fetch, every other section to the item's own
+request) and ``account_handle`` / ``account_url`` (the creator; ``r/<sub>`` for Reddit,
+whose authors are scrubbed; the blog host).
+
 Legacy rows: ``documents`` rows loaded before task 32 may have a null
 ``content_hash``. ``null is distinct from <hash>`` is true, so the first load that
 reaches such a url overwrites its content and sets ``processed_at = null`` (it is
@@ -112,18 +137,27 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from pipeline.harvest.blog import from_blog
-from pipeline.harvest.document import DocumentRow, canonical_url
+from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch
 from pipeline.harvest.instagram import from_instagram
 from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit_response
 from pipeline.harvest.reviews import from_reviews
 from pipeline.harvest.sql import render_documents_sql, should_replace, split_empty_bodies
 from pipeline.harvest.tiktok import from_tiktok, normalize_handle
+from pipeline.provenance.requests import (
+    PROVIDERS,
+    RequestRecord,
+    clean_params,
+    fingerprint,
+    render_requests_sql,
+    request_key,
+)
 
 EXIT_OK = 0
 EXIT_BAD_INPUT = 1
@@ -378,6 +412,255 @@ def _reviews(page: Mapping[str, object], _: Creators, __: Names) -> list[Documen
     return [from_reviews(place, reviews, cafe_id, fetched_at_ms=fetched, extra_names=extra)]
 
 
+# --- provenance (task 78) ---------------------------------------------------------------
+
+SOCIAL_SECTIONS = ("caption", "description", "on_screen_text")
+SECTIONS_BY_KIND: dict[str, tuple[str, ...]] = {
+    "reddit": ("title", "post", "comment"),
+    "blog": ("post",),
+    "reviews": ("review",),
+}
+_TRANSCRIPT_BLOCK = "Transcript:\n"
+
+
+def _opt_int(value: object, name: str) -> int | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise InputError(f"harvest.{name} must be an integer")
+    return value
+
+
+def _opt_credits(value: object) -> float | int | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int | float) or value != value:
+        raise InputError("harvest.credits must be a number")
+    return value
+
+
+def _opt_time(value: object, name: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise InputError(f"harvest.{name} must be an ISO 8601 timestamp")
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise InputError(f"harvest.{name} must be an ISO 8601 timestamp") from exc
+    return value
+
+
+def _provider(value: object, default: str) -> str:
+    provider = default if value is None else value
+    if not isinstance(provider, str) or provider not in PROVIDERS:
+        raise InputError(
+            f"harvest.provider {provider!r} is not one of {', '.join(sorted(PROVIDERS))}"
+        )
+    return provider
+
+
+def _params(value: object) -> dict[str, object]:
+    if value is None:
+        return {}
+    if not isinstance(value, Mapping):
+        raise InputError("harvest.params must be a JSON object")
+    cleaned = clean_params(value)
+    assert isinstance(cleaned, dict)
+    return cleaned
+
+
+@dataclass(frozen=True)
+class _Fetch:
+    """What a raw file (or a transcript fetch named in it) says about its request."""
+
+    provider: str
+    capability: str | None
+    params: dict[str, object]
+    external_request_id: str | None
+    fetched_at: str | None
+    credits: float | int | None
+    factory_task_id: int | None
+    factory_run_id: int | None
+
+    def record(self, item_id: str, item_params: Mapping[str, object], digest: str) -> RequestRecord:
+        query = {**self.params, **item_params}
+        key = request_key(
+            self.provider,
+            self.capability,
+            item_id,
+            fingerprint(
+                self.provider,
+                self.capability,
+                query,
+                self.external_request_id,
+                self.fetched_at,
+                self.factory_run_id,
+                digest,
+            ),
+        )
+        return RequestRecord(
+            request_key=key,
+            provider=self.provider,
+            capability=self.capability,
+            query_or_params=query,
+            external_request_id=self.external_request_id,
+            fetched_at=self.fetched_at,
+            credits=self.credits,
+            factory_task_id=self.factory_task_id,
+            factory_run_id=self.factory_run_id,
+        )
+
+
+def _fetch(
+    block: Mapping[str, object],
+    default_provider: str,
+    default_capability: str | None,
+    request_id: str | None = None,
+    fetched_at: str | None = None,
+    parent: _Fetch | None = None,
+) -> _Fetch:
+    capability = block.get("capability", default_capability)
+    if capability is not None and not isinstance(capability, str):
+        raise InputError("harvest.capability must be a string")
+    own_id = block.get("request_id")
+    if own_id is not None and not isinstance(own_id, str):
+        raise InputError("harvest.request_id must be a string")
+    task = _opt_int(block.get("factory_task_id"), "factory_task_id")
+    run = _opt_int(block.get("factory_run_id"), "factory_run_id")
+    return _Fetch(
+        provider=_provider(block.get("provider"), default_provider),
+        capability=capability,
+        params=_params(block.get("params")),
+        external_request_id=own_id or request_id,
+        fetched_at=_opt_time(block.get("fetched_at"), "fetched_at") or fetched_at,
+        credits=_opt_credits(block.get("credits")),
+        factory_task_id=task if task is not None or parent is None else parent.factory_task_id,
+        factory_run_id=run if run is not None or parent is None else parent.factory_run_id,
+    )
+
+
+def _default_fetch(kind: str, page: Mapping[str, object]) -> tuple[str, str]:
+    if kind == "tiktok":
+        return "scrapecreators", (
+            "tiktok/video" if "aweme_detail" in page else "tiktok/user-videos"
+        )
+    if kind == "instagram":
+        return "scrapecreators", (
+            "instagram/user-reels" if isinstance(page.get("items"), list) else "instagram/post"
+        )
+    if kind == "reddit":
+        return "scrapecreators", "reddit/post-comments"
+    if kind == "blog":
+        return "firecrawl", "firecrawl_scrape"
+    return "places", "firecrawl-maps businesses/reviews"
+
+
+def _reviews_fetched_at(page: Mapping[str, object]) -> str | None:
+    response = page.get("reviews")
+    observed = response.get("observed_at_ms") if isinstance(response, Mapping) else None
+    if isinstance(observed, bool) or not isinstance(observed, int):
+        return None
+    return iso_from_epoch(observed / 1000)
+
+
+def _item(kind: str, page: Mapping[str, object], row: DocumentRow) -> tuple[str, dict[str, object]]:
+    """``(item id, item parameters)`` of one converted row. Never ``aweme_id`` or
+    ``platform`` keys: those name a documents ``raw_meta``."""
+    meta = row.raw_meta
+    if kind == "tiktok":
+        post = str(meta.get("aweme_id") or "")
+        params: dict[str, object] = {"post_id": post, "handle": meta.get("handle")}
+        if "aweme_detail" in page:
+            params["url"] = row.url
+        return post, params
+    if kind == "instagram":
+        code = str(meta.get("shortcode") or "")
+        return code, {"shortcode": code, "handle": meta.get("handle")}
+    if kind == "reddit":
+        post = str(meta.get("post_id") or "")
+        return post, {"post_id": post, "subreddit": meta.get("subreddit"), "url": row.url}
+    if kind == "blog":
+        source = _opt_map(page.get("metadata"))
+        url = _str(page.get("url")) or _str(source.get("sourceURL")) or _str(source.get("url"))
+        return row.url, {"url": url or row.url}
+    place = str(meta.get("place_id") or meta.get("feature_id") or row.url)
+    params = {"place_id": meta.get("place_id"), "feature_id": meta.get("feature_id")}
+    params["cafe_id"] = meta.get("cafe_id")
+    return place, {k: v for k, v in params.items() if v is not None}
+
+
+def _account(kind: str, row: DocumentRow) -> tuple[str | None, str | None]:
+    """``documents.account_handle`` / ``account_url``: the creator, the subreddit (Reddit
+    authors are scrubbed, so the subreddit is the account) or the blog host."""
+    meta = row.raw_meta
+    handle = meta.get("handle")
+    if kind == "tiktok" and isinstance(handle, str) and handle:
+        return handle, f"https://www.tiktok.com/@{handle}"
+    if kind == "instagram" and isinstance(handle, str) and handle:
+        return handle, f"https://www.instagram.com/{handle}/"
+    sub = meta.get("subreddit")
+    if kind == "reddit" and isinstance(sub, str) and sub:
+        return f"r/{sub}", f"https://www.reddit.com/r/{sub}/"
+    if kind == "blog" and row.source_name:
+        return row.source_name, f"https://{row.source_name}/"
+    return None, None
+
+
+def _sections(kind: str, row: DocumentRow) -> tuple[str, ...]:
+    if kind in ("tiktok", "instagram"):
+        body = row.body
+        has_transcript = body.startswith(_TRANSCRIPT_BLOCK) or f"\n\n{_TRANSCRIPT_BLOCK}" in body
+        return SOCIAL_SECTIONS + (("transcript",) if has_transcript else ())
+    return SECTIONS_BY_KIND[kind]
+
+
+def with_provenance(
+    kind: str, page: Mapping[str, object], rows: Sequence[DocumentRow]
+) -> list[tuple[DocumentRow, list[RequestRecord]]]:
+    """Each row with its ``harvest_request_key``, account and ``raw_meta.section_requests``,
+    plus the request records it needs (its own item request first, then a transcript
+    fetch named in ``harvest.transcripts``)."""
+    raw_block = page.get("harvest")
+    if raw_block is not None and not isinstance(raw_block, Mapping):
+        raise InputError("harvest must be a JSON object")
+    block: Mapping[str, object] = raw_block or {}
+    provider, capability = _default_fetch(kind, page)
+    request_id = _str(page.get("requestId")) or _str(_opt_map(page.get("metadata")).get("scrapeId"))
+    fetched = _reviews_fetched_at(page) if kind == "reviews" else None
+    fetch = _fetch(block, provider, capability, request_id, fetched)
+    transcripts = block.get("transcripts")
+    if transcripts is not None and not isinstance(transcripts, Mapping):
+        raise InputError("harvest.transcripts must be a JSON object")
+    digest = fingerprint(page)
+    out: list[tuple[DocumentRow, list[RequestRecord]]] = []
+    for row in rows:
+        item_id, item_params = _item(kind, page, row)
+        own = fetch.record(item_id, item_params, digest)
+        records = [own]
+        sections = _sections(kind, row)
+        mapping = {s: own.request_key for s in sections}
+        spec = (transcripts or {}).get(item_id)
+        if spec is not None and "transcript" in sections:
+            if not isinstance(spec, Mapping):
+                raise InputError("harvest.transcripts entries must be JSON objects")
+            id_key = "shortcode" if kind == "instagram" else "post_id"
+            video = _fetch(spec, "scrapecreators", "tiktok/video", parent=fetch)
+            extra = video.record(item_id, {id_key: item_id}, fingerprint(digest, dict(spec)))
+            records.append(extra)
+            mapping["transcript"] = extra.request_key
+        handle, url = _account(kind, row)
+        new = replace(
+            row,
+            raw_meta={**row.raw_meta, "section_requests": mapping},
+            harvest_request_key=own.request_key,
+            account_handle=handle,
+            account_url=url,
+        )
+        out.append((new, records))
+    return out
+
+
 CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators, Names], list[DocumentRow]]] = {
     "reddit": _reddit,
     "tiktok": _tiktok,
@@ -396,6 +679,8 @@ class ReadResult:
     duplicates: int
     skipped_profile_posts: int
     skipped_empty_threads: int = 0
+    # Task 78: the harvest_requests records of each row, by url.
+    requests: dict[str, list[RequestRecord]] = field(default_factory=dict)
 
 
 def read_rows(
@@ -410,11 +695,12 @@ def read_rows(
     convert = CONVERTERS[kind]
     files = sorted(p for p in raw_dir.iterdir() if p.suffix == ".json" and p.is_file())
     by_url: dict[str, DocumentRow] = {}
+    requests: dict[str, list[RequestRecord]] = {}
     duplicates = skipped = empty = 0
     for path in files:
         page = _obj(_load_json(path), path.name)
         try:
-            rows = convert(page, creators, cafe_names)
+            rows_with_requests = with_provenance(kind, page, convert(page, creators, cafe_names))
         except ProfilePostError:
             skipped += 1
             continue
@@ -423,12 +709,48 @@ def read_rows(
             continue
         except (InputError, ValueError) as exc:
             raise InputError(f"{path.name}: {exc}") from exc
-        for row in rows:
+        for row, records in rows_with_requests:
             if row.url in by_url:
                 duplicates += 1
                 del by_url[row.url]
             by_url[row.url] = row
-    return ReadResult(list(by_url.values()), len(files), duplicates, skipped, empty)
+            requests[row.url] = records
+    return ReadResult(list(by_url.values()), len(files), duplicates, skipped, empty, requests)
+
+
+def _unique_records(records: Iterable[RequestRecord]) -> list[RequestRecord]:
+    """``records`` without repeats of a ``request_key`` (first kept), in order."""
+    seen: dict[str, RequestRecord] = {}
+    for record in records:
+        seen.setdefault(record.request_key, record)
+    return list(seen.values())
+
+
+def _with_requests(
+    rows: Sequence[DocumentRow],
+    requests: Mapping[str, Sequence[RequestRecord]],
+    sent: set[str],
+    batch_size: int,
+    guard_downgrades: bool,
+) -> list[str]:
+    """Documents statements, each led by the ``harvest_requests`` insert of the requests
+    its rows link (task 78), so every numbered file inserts its requests before the
+    documents that look them up, and no file names urls of another file. ``sent`` holds
+    the keys already rendered, so a key shared by several rows is inserted once."""
+    statements: list[str] = []
+    for i in range(0, len(rows), batch_size):
+        chunk = rows[i : i + batch_size]
+        records = _unique_records(
+            r for row in chunk for r in requests.get(row.url, []) if r.request_key not in sent
+        )
+        sent.update(r.request_key for r in records)
+        documents = render_documents_sql(
+            chunk, batch_size=batch_size, guard_downgrades=guard_downgrades
+        )
+        head = "".join(render_requests_sql(records))
+        statements.append(head + "\n" + documents[0] if head else documents[0])
+        statements.extend(documents[1:])
+    return statements
 
 
 def _fail(code: int, message: str) -> int:
@@ -475,10 +797,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows, refused_downgrades = split_downgrades(rows, stored, allowed)
         guarded = [r for r in rows if r.url not in allowed]
         unguarded = [r for r in rows if r.url in allowed]
-        statements = render_documents_sql(guarded, batch_size=args.batch_size)
-        statements += render_documents_sql(
-            unguarded, batch_size=args.batch_size, guard_downgrades=False
-        )
+        records = _unique_records(r for row in rows for r in result.requests.get(row.url, []))
+        sent: set[str] = set()
+        statements = _with_requests(guarded, result.requests, sent, args.batch_size, True)
+        statements += _with_requests(unguarded, result.requests, sent, args.batch_size, False)
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))
 
@@ -488,6 +810,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "body_chars": sum(len(r.body) for r in rows),
         "documents": len(rows),
         "duplicate_urls": result.duplicates,
+        "harvest_requests": len(records),
         "raw_files": result.files,
         "refused_downgrades": refused_downgrades,
         "skipped_empty_bodies": skipped_empty_bodies,
@@ -502,6 +825,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         old.unlink()
     for i, statement in enumerate(statements, start=1):
         (args.out / f"{i:04d}.sql").write_text(statement, encoding="utf-8")
+    (args.out / "harvest_requests.json").write_text(
+        json.dumps([r.as_json() for r in records], indent=2, sort_keys=True, ensure_ascii=False)
+        + "\n",
+        encoding="utf-8",
+    )
     (args.out / "stats.json").write_text(
         json.dumps(stats, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

@@ -40,6 +40,17 @@ No "materially shorter body" rule: body length moves for legitimate reasons (an
 edited caption, privacy scrubbing, a thread whose kept comments were replaced by
 better-scored ones), so any threshold would either refuse real updates or let real
 downgrades through. The ``raw_meta`` signals say what was lost directly.
+
+Provenance (task 78). Every row names the ``harvest_requests`` row that produced its
+body by ``DocumentRow.harvest_request_key``; ``render_documents_sql`` raises
+``ValueError`` (naming the url) for a row without one, unless called with
+``allow_legacy=True`` (only for re-renders of rows whose acquisition was never
+recorded). The insert sets ``harvest_request_id`` from ``harvest_requests.request_key``
+(the request row must be inserted first: ``pipeline.harvest.prepare`` writes it as the
+first statement), and the guarded update sets it again, so a rewritten body always
+points at the request that wrote it; an unchanged body or a refused downgrade keeps its
+link, and a legacy row (no key) never clears one. ``account_handle`` / ``account_url``
+are filled only while both are empty, so a value set by hand or a backfill is kept.
 """
 
 from __future__ import annotations
@@ -63,6 +74,9 @@ COLUMNS = (
     "media_kind",
     "raw_meta",
     "content_hash",
+    "harvest_request_id",
+    "account_handle",
+    "account_url",
 )
 _HEAD = f"insert into documents ({', '.join(COLUMNS)})\nvalues\n"
 _TAIL = (
@@ -76,6 +90,13 @@ _TAIL = (
     " media_kind = excluded.media_kind,"
     " raw_meta = excluded.raw_meta,"
     " content_hash = excluded.content_hash,"
+    " harvest_request_id = coalesce(excluded.harvest_request_id, documents.harvest_request_id),"
+    " account_handle = case when documents.account_handle is null"
+    " and documents.account_url is null then excluded.account_handle"
+    " else documents.account_handle end,"
+    " account_url = case when documents.account_handle is null"
+    " and documents.account_url is null then excluded.account_url"
+    " else documents.account_url end,"
     " processed_at = null\n"
     "where documents.content_hash is distinct from excluded.content_hash"
 )
@@ -97,6 +118,13 @@ _TAIL += f"\n  and {DOWNGRADE_GUARD};\n"
 _OVERHEAD = len(_HEAD.encode("utf-8")) + len(_TAIL.encode("utf-8"))
 
 
+def _request_id(key: str | None) -> str:
+    """The ``harvest_request_id`` value: a lookup by ``request_key``, or a typed null."""
+    if key is None:
+        return "null::bigint"
+    return f"(select r.id from harvest_requests r where r.request_key = {text_literal(key)})"
+
+
 def _values(row: DocumentRow) -> str:
     if content_hash(row.body) != row.content_hash:
         raise ValueError(f"content_hash does not match body for {row.url}")
@@ -106,7 +134,9 @@ def _values(row: DocumentRow) -> str:
         f" {text_literal(row.url)}, {int_literal(row.creator_id)}::bigint,"
         f" {text_literal(row.title)}, {text_literal(row.body)},"
         f" {published}::timestamptz, {text_literal(row.media_kind)},"
-        f" {jsonb_literal(row.raw_meta)}, {text_literal(row.content_hash)})"
+        f" {jsonb_literal(row.raw_meta)}, {text_literal(row.content_hash)},"
+        f" {_request_id(row.harvest_request_key)}, {text_literal(row.account_handle)},"
+        f" {text_literal(row.account_url)})"
     )
 
 
@@ -161,13 +191,19 @@ def split_empty_bodies(rows: Sequence[DocumentRow]) -> tuple[list[DocumentRow], 
 
 
 def render_documents_sql(
-    rows: Sequence[DocumentRow], batch_size: int = 50, *, guard_downgrades: bool = True
+    rows: Sequence[DocumentRow],
+    batch_size: int = 50,
+    *,
+    guard_downgrades: bool = True,
+    allow_legacy: bool = False,
 ) -> list[str]:
     """``rows`` as upsert statements, in input order (see the module docstring).
 
     ``guard_downgrades=False`` renders the unguarded variant: the update keeps the
     content-hash guard but not ``DOWNGRADE_GUARD``. Only for urls an operator has
     listed in ``prepare --allow-downgrade-urls``; never mix them with other urls.
+    A row without ``harvest_request_key`` raises ``ValueError`` unless
+    ``allow_legacy=True`` (task 78: the loader refuses a document without provenance).
     """
     tail = _TAIL if guard_downgrades else _UNGUARDED_TAIL
     if batch_size < 1:
@@ -178,6 +214,11 @@ def render_documents_sql(
             raise ValueError(f"empty body for {row.url}; refusing to overwrite it")
         if row.url in seen:
             raise ValueError(f"duplicate url {row.url}")
+        if row.harvest_request_key is None and not allow_legacy:
+            raise ValueError(
+                f"no harvest_request_key for {row.url}; every document must name the"
+                " harvest request that produced it (allow_legacy=True only for legacy rows)"
+            )
         seen.add(row.url)
     statements: list[str] = []
     batch: list[str] = []
