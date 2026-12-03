@@ -484,7 +484,12 @@ class _Fetch:
     factory_run_id: int | None
 
     def record(self, item_id: str, item_params: Mapping[str, object], digest: str) -> RequestRecord:
-        query = {**self.params, **item_params}
+        # The operator's (already cleaned) url names the fetch; every value is cleaned
+        # again, so nothing taken from a raw page can carry a secret or an email.
+        item = {k: v for k, v in item_params.items() if not (k == "url" and "url" in self.params)}
+        cleaned = clean_params({**self.params, **item})
+        assert isinstance(cleaned, dict)
+        query: dict[str, object] = cleaned
         key = request_key(
             self.provider,
             self.capability,
@@ -581,9 +586,9 @@ def _item(kind: str, page: Mapping[str, object], row: DocumentRow) -> tuple[str,
         post = str(meta.get("post_id") or "")
         return post, {"post_id": post, "subreddit": meta.get("subreddit"), "url": row.url}
     if kind == "blog":
-        source = _opt_map(page.get("metadata"))
-        url = _str(page.get("url")) or _str(source.get("sourceURL")) or _str(source.get("url"))
-        return row.url, {"url": url or row.url}
+        # The canonical url (no query string or fragment): the raw page url may carry
+        # tracking, token or email parameters (review round 3).
+        return row.url, {"url": row.url}
     place = str(meta.get("place_id") or meta.get("feature_id") or row.url)
     params = {"place_id": meta.get("place_id"), "feature_id": meta.get("feature_id")}
     params["cafe_id"] = meta.get("cafe_id")
