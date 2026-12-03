@@ -1,4 +1,10 @@
-"""Command line entry point: ``python -m pipeline list`` and ``python -m pipeline run <step>``.
+"""Command line entry point: ``python -m pipeline list``, ``run <step>`` and ``trace``.
+
+``trace --cafe <id|name> [--attr <attribute>] [--json]`` (task 78) prints the
+provenance chain of every datapoint of one cafe (``pipeline.provenance.trace``). It
+needs the same settings as ``run`` and only reads. Exit codes: 0 ok (also for a cafe
+with no datapoints), 1 the cafe is unknown or ambiguous or a read failed, 2 usage, 3
+missing settings.
 
 Exit codes for ``run``: 0 step ok; 1 step returned ``ok=False``, raised, or returned a
 result with a wrong field type; 2 unknown step or bad usage; 3 missing settings. ``run``
@@ -21,6 +27,7 @@ from supabase import Client
 
 from pipeline.db import get_client
 from pipeline.healthcheck import PRODUCT_TABLES
+from pipeline.provenance.trace import TraceError, datapoints, find_cafe, render_text
 from pipeline.settings import MissingSettingError, Settings, load_settings
 from pipeline.steps import (
     STEPS,
@@ -33,7 +40,11 @@ from pipeline.steps import (
 
 discover_steps()  # registers every step module in pipeline/steps (task 19)
 
-USAGE = "usage: python -m pipeline {list | run <step>}"
+USAGE = (
+    "usage: python -m pipeline {list | run <step> |"
+    " trace --cafe <id|name> [--attr <attribute>] [--json]}"
+)
+TRACE_USAGE = "usage: python -m pipeline trace --cafe <id|name> [--attr <attribute>] [--json]"
 REDACTED = "[REDACTED]"
 
 EXIT_OK = 0
@@ -46,10 +57,15 @@ HELP = f"""{USAGE}
 commands:
   list        print the registered step names
   run <step>  run one step; prints one JSON line on stdout
+  trace       print where each datapoint of a cafe came from (read-only):
+              --cafe <id|name>  the cafe (an id, or its name; ambiguous names list ids)
+              --attr <name>     only this attribute (wifi, outlets, ...)
+              --json            one JSON object instead of text
 
 exit codes:
   {EXIT_OK}  ok: the step passed (or list/--help succeeded)
-  {EXIT_STEP_FAILED}  step failed: returned ok=false, raised, or returned an invalid result
+  {EXIT_STEP_FAILED}  step failed: returned ok=false, raised, or returned an invalid result;
+     trace: unknown or ambiguous cafe, or a failed read
   {EXIT_USAGE}  usage error: unknown step or bad arguments
   {EXIT_MISSING_SETTINGS}  missing settings: SUPABASE_URL or SUPABASE_SERVICE_KEY not set"""
 
@@ -202,6 +218,70 @@ def _run(
     return EXIT_OK if result.ok else EXIT_STEP_FAILED
 
 
+def _trace_args(args: list[str]) -> tuple[str, str | None, bool] | str:
+    """``(cafe, attribute, as_json)`` from ``trace`` arguments, or a usage message."""
+    values: dict[str, str] = {}
+    as_json = False
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        name, eq, inline = arg.partition("=")
+        if arg == "--json":
+            as_json = True
+        elif name in ("--cafe", "--attr"):
+            if eq:
+                values[name] = inline
+            elif i + 1 < len(args):
+                i += 1
+                values[name] = args[i]
+            else:
+                return f"{name} needs a value"
+        else:
+            return f"unknown argument {arg!r}"
+        i += 1
+    cafe = values.get("--cafe", "").strip()
+    if not cafe:
+        return "--cafe is required"
+    attribute = values.get("--attr")
+    return cafe, (attribute.strip() or None) if attribute is not None else None, as_json
+
+
+def _trace(
+    args: list[str],
+    env: Mapping[str, str],
+    client_factory: Callable[[Settings], Client],
+) -> int:
+    parsed = _trace_args(args)
+    if isinstance(parsed, str):
+        print(f"{parsed}\n{TRACE_USAGE}", file=sys.stderr)
+        return EXIT_USAGE
+    cafe_arg, attribute, as_json = parsed
+    try:
+        settings = load_settings(env)
+    except MissingSettingError as exc:
+        print(f"{exc}. {SETTINGS_HINT}", file=sys.stderr)
+        return EXIT_MISSING_SETTINGS
+    secret = settings.supabase_service_key
+    try:
+        client = client_factory(settings)
+        cafe = find_cafe(client, cafe_arg)
+        points = datapoints(client, cafe["id"], attribute)
+    except TraceError as exc:
+        print(_redact(f"trace: {exc}", secret), file=sys.stderr)
+        return EXIT_STEP_FAILED
+    except Exception as exc:  # a failed read: the type only, never response text
+        print(_redact(f"trace failed: {type(exc).__name__}", secret), file=sys.stderr)
+        return EXIT_STEP_FAILED
+    if as_json:
+        text = json.dumps(
+            {"cafe": cafe, "datapoints": points}, ensure_ascii=False, sort_keys=True, default=str
+        )
+    else:
+        text = render_text(cafe, points)
+    print(_redact(text, secret))
+    return EXIT_OK
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -219,6 +299,8 @@ def main(
         for name in sorted(STEPS):
             print(name)
         return EXIT_OK
+    if args and args[0] == "trace":
+        return _trace(args[1:], source, client_factory)
     if len(args) == 2 and args[0] == "run":
         return _run(args[1], source, client_factory)
 
