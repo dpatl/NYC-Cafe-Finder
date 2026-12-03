@@ -1,0 +1,1271 @@
+{
+ "task_id": 79,
+ "factory_run_id": 481,
+ "date": "2026-12-03",
+ "purpose": "Per-section provenance for the stored TikTok documents: raw_meta.section_requests on every document and locator.request_key on the attributes of their active mentions, from recorded facts only, so a caption quote traces to the tiktok/user-videos fetch that produced the caption and a transcript quote to the run 461 tiktok/video call.",
+ "loads": {
+  "section_requests": "supabase/loads/2026-12-03_task79_section_requests_backfill.sql"
+ },
+ "source_runs": [
+  208,
+  247,
+  289,
+  372,
+  383,
+  461
+ ],
+ "method": {
+  "sources": [
+   "supabase/loads/2026-12-03_task77_harvest_requests_backfill.sql (request keys and each document's latest body request)",
+   "supabase/loads/2026-11-29_pilot_harvest_manifest.json (run 208 created documents 16-112, 87 TikTok)",
+   "factory_events 765-776 (run 247: documents 1-14 refreshed by tiktok/video; venue_tag_changed_ids 38, 54, 89, 106, 108, 111; held_back_new_ids 147, 149-153)",
+   "factory_events 906, 915 (run 289: documents 36, 39, 77, 83 re-rendered from feed re-fetches)",
+   "supabase/loads/2026-11-29_tiktok_byparts_manifest.json (run 372: per-document old/new hash, changed)",
+   "supabase/loads/2026-12-02_keep_tagged_accounts_manifest.json (run 383: per-document old/new hash, changed)",
+   "supabase/loads/2026-12-02_task76_tiktok_transcripts_manifest.json (run 461: transcript appended, caption part asserted unchanged)"
+  ],
+  "rule": "caption: the latest recorded fetch that changed the body before any transcript append (a re-fetch that left the body unchanged did not write it, the task 77 link rule); transcript: the run 461 tiktok/video call wherever it appended a Transcript section",
+  "hash_chain": "for every document, byparts new_hash = keep_tagged old_hash (where listed) and the previous hash = task 76 old_hash (where listed); the last hash equals the live content_hash (read-only query 2026-12-03, 108 of 108: md5 of string_agg(id || ' ' || url || ' ' || content_hash || ' ' || (body has a Transcript section), ',' order by id) over source_name = 'tiktok' is 76d3790781764e0f43167f926d27a5e9 both live and from the manifests)",
+  "not_used": {
+   "t66:r372:scrapecreators:tiktok/user-videos:uncertain-batch": "outcome uncertain; no body comes from it",
+   "t49:r263:scrapecreators:tiktok/video": "loaded document 160, but run 383 later rewrote that body, so no stored section comes from it"
+  }
+ },
+ "documents": [
+  {
+   "document_id": 1,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7712591503838776589",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 2,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711886795927047438",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 3,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711802804376997134",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 4,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711531104364236045",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 5,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711461637621959949",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 6,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710766111305780494",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 7,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710718668749016333",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 8,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710346407667911950",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 9,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7710000365902515469",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 10,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709653377285639438",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 11,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709599443225480461",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 12,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709276400682945806",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 13,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7709222174371941646",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 14,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7708906413216599310",
+   "section_requests": {
+    "caption": "t35:r247:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "run 247 tiktok/video refreshed legacy documents 1-14 (factory_events 765-776); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 26,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713373989761993998",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:wheretoworknyc"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 27,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713296228619980046",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:wheretoworknyc"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 28,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713016148765281566",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:wheretoworknyc"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 29,
+   "url": "https://www.tiktok.com/@wheretoworknyc/photo/7712933413308730637",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:wheretoworknyc"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 30,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7711842107731774734",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 31,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7711473975607561503",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 32,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7710000274097704205",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 33,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7709611153109814541",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 34,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7708862408814497038",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 35,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7707367324419919117",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 36,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7707033947464781070",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 37,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7706658506807545101",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 38,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7705114402877361422",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 39,
+   "url": "https://www.tiktok.com/@stamped.by.ana/video/7704451464885783822",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:stamped.by.ana",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 40,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7665504260318072077",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 41,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7671653325124685070",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 42,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7713010960419556621",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 43,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7710782105583619342",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 44,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7706350390685535501",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 45,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7705268330529131789",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 46,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7704885665485425934",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 47,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7703771952757984525",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 48,
+   "url": "https://www.tiktok.com/@lickthatplateclean/video/7699698834892475661",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 49,
+   "url": "https://www.tiktok.com/@lickthatplateclean/photo/7697368475181829389",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lickthatplateclean"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 50,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7681774736434531615",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 51,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7670666711007366430",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 52,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7614368180701564190",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:liveyoungy"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 53,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7713365798865177887",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 54,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7711244472528522526",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:liveyoungy",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 55,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7709268617581333791",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 56,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7707544333049793822",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 57,
+   "url": "https://www.tiktok.com/@liveyoungy/photo/7702572397622332702",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 58,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7701517743215987999",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 59,
+   "url": "https://www.tiktok.com/@liveyoungy/video/7699722458315738398",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:liveyoungy",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 60,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7568345630121135391",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 61,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7544581694079143199",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 62,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7545324123602357535",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 63,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7702309387662216479",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 64,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7701546952822934814",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 65,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7697472075304340767",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 66,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7696719290598313246",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 67,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7695947323125386527",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 68,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7693377759271308575",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 69,
+   "url": "https://www.tiktok.com/@miriyumnyc/video/7693029004265196831",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:miriyumnyc",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 70,
+   "url": "https://www.tiktok.com/@lilbabychlo/photo/7712845256626326797",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 71,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7712594018697366798",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 72,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7712118796768562445",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 73,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7711759405716491533",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 74,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7711478198311144717",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 75,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7710096689729719566",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 76,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7709725731948989709",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 77,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7708946646935047437",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 78,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7708083712482741518",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 79,
+   "url": "https://www.tiktok.com/@lilbabychlo/video/7707690001605201165",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:lilbabychlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 80,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7419396024202054942",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 81,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7384194475356179754",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 82,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7366615742176824618",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 83,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7713085638802672909",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 84,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7711587246352223501",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 85,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7710803694480002317",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 86,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7710489022975528222",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 87,
+   "url": "https://www.tiktok.com/@sweeterfoods/photo/7708855541019331854",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 88,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7708561694238313741",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 89,
+   "url": "https://www.tiktok.com/@sweeterfoods/video/7707112958609952030",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:sweeterfoods",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 90,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7641055682787052814",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 91,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7584997586671619341",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 92,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7547789757074525454",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 93,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7713304090654133517",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 94,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7711906074609061133",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 95,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7711752888111893774",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 96,
+   "url": "https://www.tiktok.com/@nicolekotlo/video/7711745271322955022",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 97,
+   "url": "https://www.tiktok.com/@nicolekotlo/video/7709631447161670926",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 98,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7709288515221081375",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 99,
+   "url": "https://www.tiktok.com/@nicolekotlo/photo/7707402545832021261",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:nicolekotlo"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 100,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7583407294742793502",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 101,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7713328816797551902",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 102,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712565115287096606",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 103,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7711897904226635039",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 104,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7665500623080541453",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 105,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7649874386442308877",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 106,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7597502505446116622",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 107,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7713367934948658446",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 108,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7713027043725724942",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 109,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710775303403998477",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 110,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710754671194803486",
+   "section_requests": {
+    "caption": "t34:r208:scrapecreators:tiktok/user-videos:rabiassweetlife"
+   },
+   "basis": {
+    "caption": "created by the run 208 pilot feed fetch (pilot manifest new_ids 16-112); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 111,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7710337544075939086",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 112,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7708894923830955278",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 147,
+   "url": "https://www.tiktok.com/@rabiassweetlife/video/7712289250519059725",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:rabiassweetlife",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 149,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7689473593058626847",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 150,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712929664309726494",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 151,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7712272764396129549",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 152,
+   "url": "https://www.tiktok.com/@allegrasbeli/photo/7711461899971333407",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:allegrasbeli"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption"
+   }
+  },
+  {
+   "document_id": 153,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7711208657769303309",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  },
+  {
+   "document_id": 160,
+   "url": "https://www.tiktok.com/@allegrasbeli/video/7686864075124526367",
+   "section_requests": {
+    "caption": "t68:r383:scrapecreators:tiktok/user-videos:allegrasbeli",
+    "transcript": "t76:r461:scrapecreators:tiktok/video"
+   },
+   "basis": {
+    "caption": "body changed by the run 383 re-fetch (keep_tagged_accounts manifest changed: true); no later recorded fetch changed the caption",
+    "transcript": "appended by the run 461 tiktok/video transcript backfill (task 76 manifest transcript_loaded: true; the caption part was asserted unchanged)"
+   }
+  }
+ ],
+ "coverage": {
+  "attributes": 84,
+  "with_request_key": 84,
+  "unrecoverable": 0,
+  "by_section": {
+   "caption": {
+    "attributes": 60,
+    "with_request_key": 60
+   },
+   "transcript": {
+    "attributes": 24,
+    "with_request_key": 24
+   }
+  },
+  "documents": 108,
+  "documents_with_active_attributes": 29,
+  "note": "attributes are the active TikTok mention attributes (live snapshot 2026-12-03); every document's every stored section was recoverable, so no unrecoverable reason is recorded"
+ },
+ "applied": {
+  "factory_run_id": 484,
+  "with": "execute_sql, the two statements of the committed load in order",
+  "documents_with_section_requests": 108,
+  "section_requests_md5": "d9f9b9bfeeef989bba3ad181a5d0a129 (md5 of string_agg(id|section|request_key) ordered by id, section; equal to this manifest)",
+  "active_tiktok_attributes": 84,
+  "with_request_key": 84,
+  "dangling_request_keys": 0,
+  "unchanged": "md5 of every cafe_mentions row with locator.request_key removed (ccc09ee32cf9a8c8e444b5cf61aefcc5) and of every documents row with raw_meta.section_requests removed (927b81ae2403d59413177deae781ed46) equal before and after; row counts 605 mentions, 168 documents, 114 harvest_requests unchanged",
+  "second_run": "0 rows: md5 of id:xmin over documents and cafe_mentions identical before and after re-running the load",
+  "sample_chain": "mention 100 (doc 89, Salt Bread Ko, not linked to a cafe) what_to_order caption quote -> locator.request_key t68:r383:scrapecreators:tiktok/user-videos:sweeterfoods -> harvest_requests 109 (tiktok/user-videos, task 68, run 383, handle sweeterfoods), while documents.harvest_request_id stays the run 461 tiktok/video call; seen in attribute_evidence (trace_cafe needs a cafe id, and this mention has none)"
+ },
+ "deleted_rows": 0
+}

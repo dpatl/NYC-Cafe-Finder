@@ -3,7 +3,9 @@
 ``fetch_all`` reads every matching row past PostgREST's 1000-row cap;
 ``existing``, ``linked`` and ``keys`` turn rows into ``ExistingCafe`` values,
 ``(source, source_id) -> cafe_id`` and key sets; ``heal_unreviewed`` queues a
-pending review for every unlinked ``cafe_sources`` key of a source that has none.
+pending review for every unlinked ``cafe_sources`` key of a source that has none;
+``heal_field_sources`` (task 79) writes the ``cafe_field_sources`` rows of cafes of a
+source that have none (created by a run whose field-source upsert failed).
 """
 
 from __future__ import annotations
@@ -12,19 +14,27 @@ from collections.abc import Mapping, Sequence, Set
 from typing import Any
 
 from pipeline.matching.cafe_match import ExistingCafe
-from pipeline.places.plan import Review, SourceKey
+from pipeline.places.plan import Review, SourceKey, SourceRow
+from pipeline.places.provenance import FIELDS, heal_field_source_rows, record_field_sources
 from pipeline.places.writer import queue_missing_reviews
 
 PAGE_SIZE = 1000
+IN_CHUNK = 200
 CAFE_COLUMNS = "id,name,address,phone,website,latitude,longitude,opening_hours"
 SOURCE_COLUMNS = "source,source_id,cafe_id"
 REVIEW_COLUMNS = "source,source_id"
 
 
 def fetch_all(
-    client: Any, table: str, columns: str, eq: Mapping[str, str] | None = None, null: str = ""
+    client: Any,
+    table: str,
+    columns: str,
+    eq: Mapping[str, str] | None = None,
+    null: str = "",
+    within: tuple[str, Sequence[Any]] | None = None,
 ) -> list[Mapping[str, Any]]:
-    """Every row of ``table`` matching ``eq`` (and ``null`` is null), ordered by id.
+    """Every row of ``table`` matching ``eq`` (and ``null`` is null, and ``within``'s
+    column in its values), ordered by id.
 
     Reads ``PAGE_SIZE`` ranges until a page comes back empty, so a server cap below
     ``PAGE_SIZE`` cannot end the read early.
@@ -37,6 +47,8 @@ def fetch_all(
             query = query.eq(column, value)
         if null:
             query = query.is_(null, "null")
+        if within is not None:
+            query = query.in_(within[0], list(within[1]))
         page = query.order("id").range(start, start + PAGE_SIZE - 1).execute()
         data = list(page.data or [])
         if not data:
@@ -128,6 +140,78 @@ def heal_unreviewed(
     return healed, len(missing) - healed
 
 
+def _chunks(ids: Sequence[int]) -> list[Sequence[int]]:
+    return [ids[i : i + IN_CHUNK] for i in range(0, len(ids), IN_CHUNK)]
+
+
+def _int(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def heal_field_sources(client: Any, source: str, request_id: int, errors: list[str]) -> int:
+    """Write the field sources of ``source`` cafes that have none; returns rows written.
+
+    Runs after the refresh's own ``cafe_field_sources`` upsert. Reads every cafe of
+    ``source`` (paged past the response cap), their ``cafe_field_sources`` rows and
+    linked ``cafe_sources`` records in chunks, and upserts what
+    ``heal_field_source_rows`` lists with ``ignore_duplicates``, so a re-run writes
+    nothing. A failed read or write is recorded in ``errors`` by type only.
+    """
+    try:
+        cafes = fetch_all(client, "cafes", "id,source," + ",".join(FIELDS), {"source": source})
+        ids = sorted({i for c in cafes if (i := _int(c.get("id"))) is not None})
+        rows_by_cafe: dict[int, list[Mapping[str, Any]]] = {}
+        for chunk in _chunks(ids):
+            for row in fetch_all(
+                client,
+                "cafe_field_sources",
+                "id,cafe_id,field,harvest_request_id",
+                within=("cafe_id", chunk),
+            ):
+                if (cafe_id := _int(row.get("cafe_id"))) is not None:
+                    rows_by_cafe.setdefault(cafe_id, []).append(row)
+        bare = [
+            i
+            for i in ids
+            if all(r.get("harvest_request_id") == request_id for r in rows_by_cafe.get(i, ()))
+        ]
+        linked_by_cafe: dict[int, list[SourceRow]] = {}
+        for chunk in _chunks(bare):
+            for row in fetch_all(
+                client,
+                "cafe_sources",
+                "id,source,source_id,cafe_id,name,raw",
+                {"source": source},
+                within=("cafe_id", chunk),
+            ):
+                cafe_id, source_id = _int(row.get("cafe_id")), row.get("source_id")
+                if cafe_id is None or not isinstance(source_id, str):
+                    continue
+                raw = row.get("raw")
+                linked_by_cafe.setdefault(cafe_id, []).append(
+                    SourceRow(
+                        source=source,
+                        source_id=source_id,
+                        cafe_id=cafe_id,
+                        name=str(row.get("name") or ""),
+                        confidence=None,
+                        raw=raw if isinstance(raw, Mapping) else {},
+                    )
+                )
+    except Exception as exc:  # reported by type only
+        errors.append(f"field source heal read: {type(exc).__name__}")
+        return 0
+    wanted = set(bare)
+    rows = heal_field_source_rows(
+        [c for c in cafes if _int(c.get("id")) in wanted],
+        rows_by_cafe,
+        linked_by_cafe,
+        source,
+        request_id,
+    )
+    return record_field_sources(client, rows, errors)
+
+
 __all__ = [
     "CAFE_COLUMNS",
     "PAGE_SIZE",
@@ -135,6 +219,7 @@ __all__ = [
     "SOURCE_COLUMNS",
     "existing",
     "fetch_all",
+    "heal_field_sources",
     "heal_unreviewed",
     "keys",
     "linked",
