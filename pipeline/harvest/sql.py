@@ -46,8 +46,9 @@ body by ``DocumentRow.harvest_request_key``; ``render_documents_sql`` raises
 ``ValueError`` (naming the url) for a row without one, unless called with
 ``allow_legacy=True`` (only for re-renders of rows whose acquisition was never
 recorded). The insert sets ``harvest_request_id`` from ``harvest_requests.request_key``
-(the request row must be inserted first: ``pipeline.harvest.prepare`` writes it as the
-first statement), and the guarded update sets it again, so a rewritten body always
+(the request row must be inserted first: ``pipeline.harvest.prepare`` leads each file
+with it; a key with no row makes the statement fail with an error naming the key, so
+nothing is written), and the guarded update sets it again, so a rewritten body always
 points at the request that wrote it; an unchanged body or a refused downgrade keeps its
 link, and a legacy row (no key) never clears one. ``account_handle`` / ``account_url``
 are filled only while both are empty, so a value set by hand or a backfill is kept.
@@ -119,10 +120,18 @@ _OVERHEAD = len(_HEAD.encode("utf-8")) + len(_TAIL.encode("utf-8"))
 
 
 def _request_id(key: str | None) -> str:
-    """The ``harvest_request_id`` value: a lookup by ``request_key``, or a typed null."""
+    """The ``harvest_request_id`` value: a lookup by ``request_key``, or a typed null.
+
+    A key with no ``harvest_requests`` row fails the whole statement (insert or rewrite)
+    with ``invalid input syntax for type bigint: "missing harvest_request <key>"``, so a
+    document is never written without its request.
+    """
     if key is None:
         return "null::bigint"
-    return f"(select r.id from harvest_requests r where r.request_key = {text_literal(key)})"
+    lookup = (
+        f"(select r.id::text from harvest_requests r where r.request_key = {text_literal(key)})"
+    )
+    return f"coalesce({lookup}, {text_literal('missing harvest_request ' + key)})::bigint"
 
 
 def _values(row: DocumentRow) -> str:
