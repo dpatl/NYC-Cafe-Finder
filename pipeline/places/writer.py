@@ -184,7 +184,11 @@ def _same_cafe(sent: Mapping[str, Any], got: object) -> bool:
 
 
 def _insert_new_cafes(
-    client: Any, writer: _Writer, cafes: Sequence[NewCafe], now: str
+    client: Any,
+    writer: _Writer,
+    cafes: Sequence[NewCafe],
+    now: str,
+    created_ids: list[tuple[NewCafe, int]] | None = None,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Insert ``cafes``; return how many were created and the link rows for them."""
     created = 0
@@ -205,6 +209,8 @@ def _insert_new_cafes(
             continue
         for cafe, row in zip(batch, returned, strict=True):
             created += 1
+            if created_ids is not None:
+                created_ids.append((cafe, int(row["id"])))
             links.extend(_source_payload(s, int(row["id"]), now) for s in cafe.sources)
     return created, links
 
@@ -232,7 +238,13 @@ def _relink(
     return linked
 
 
-def _fill_cafes(client: Any, writer: _Writer, plan: LoadPlan, now: str) -> int:
+def _fill_cafes(
+    client: Any,
+    writer: _Writer,
+    plan: LoadPlan,
+    now: str,
+    filled_values: list[tuple[int, str, str]] | None = None,
+) -> int:
     filled = 0
     for update in plan.cafe_updates:
         for column in FILL_COLUMNS:
@@ -248,6 +260,8 @@ def _fill_cafes(client: Any, writer: _Writer, plan: LoadPlan, now: str) -> int:
             )
             if result is not None:
                 filled += 1
+                if filled_values is not None and getattr(result, "data", None):
+                    filled_values.append((update.cafe_id, column, value))
     return filled
 
 
@@ -270,8 +284,18 @@ def _insert_reviews(client: Any, writer: _Writer, reviews: Sequence[Review]) -> 
     return written
 
 
-def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> dict[str, int]:
+def apply_plan(
+    client: Any,
+    plan: LoadPlan,
+    errors: list[str] | None = None,
+    created: list[tuple[NewCafe, int]] | None = None,
+    filled: list[tuple[int, str, str]] | None = None,
+) -> dict[str, int]:
     """Write ``plan`` through ``client``; return counts of rows sent in successful batches.
+
+    ``created`` (if given) receives ``(new cafe, its id)`` for every cafe inserted with a
+    trusted id, and ``filled`` ``(cafe_id, column, value)`` for every fill that changed a
+    row (task 78: the refresh steps record their ``cafe_field_sources`` from them).
 
     Keys: ``source_rows``, ``new_cafes``, ``cafe_fills``, ``relinked`` (existing
     unlinked ``plan.relink`` rows linked to their new cafe), ``reviews``,
@@ -285,15 +309,15 @@ def apply_plan(client: Any, plan: LoadPlan, errors: list[str] | None = None) -> 
     sources, failed_keys = _upsert_sources(
         client, writer, [_source_payload(r, r.cafe_id, now) for r in plan.source_rows]
     )
-    created, links = _insert_new_cafes(client, writer, plan.new_cafes, now)
+    created_count, links = _insert_new_cafes(client, writer, plan.new_cafes, now, created)
     link_rows, _ = _upsert_sources(client, writer, links, ignore_duplicates=True)
     relinked = _relink(client, writer, plan, links, now)
-    fills = _fill_cafes(client, writer, plan, now)
+    fills = _fill_cafes(client, writer, plan, now, filled)
     sendable = [r for r in plan.reviews if (r.source, r.source_id) not in failed_keys]
     reviews = _insert_reviews(client, writer, sendable)
     return {
         "source_rows": sources + link_rows,
-        "new_cafes": created,
+        "new_cafes": created_count,
         "cafe_fills": fills,
         "relinked": relinked,
         "reviews": len(reviews),
