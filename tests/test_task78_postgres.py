@@ -12,7 +12,8 @@ Covered:
 - ``render_documents_sql`` sets ``documents.harvest_request_id`` on insert and UPDATES it
   when a changed body is written by another request (follow-up (a)); an unchanged body
   or a refused downgrade keeps the link of the request that produced the stored body; a
-  legacy row (``allow_legacy=True``) never clears a stored link.
+  legacy row (``allow_legacy=True``) that rewrites the body clears the stale link (task 80;
+  task 78 kept it).
 - ``LOCATOR_SQL`` reports ``on_screen_text`` as ``locate_quote`` does for the new body
   layout, and still ``transcript`` for a stored (pre task 78) body.
 - ``extract.prepare`` SQL stores the locators on the loaded mentions.
@@ -189,11 +190,13 @@ def test_criterion_1_refused_downgrade_keeps_the_link(db: Any) -> None:
     assert _link(db) == a
 
 
-def test_criterion_1_legacy_rewrite_never_clears_the_link(db: Any) -> None:
-    a = _request(db, KEY_A)
+def test_criterion_1_legacy_rewrite_clears_the_stale_link(db: Any) -> None:
+    # Task 80 changed this rule: a body no recorded request wrote must not keep the old
+    # request's link (task 78 asserted the link was kept).
+    _request(db, KEY_A)
     _load(db, _row("first body", KEY_A))
     _load(db, _row("legacy rewrite", None, kept=5), allow_legacy=True)
-    assert _link(db) == a
+    assert _link(db) is None
 
 
 # --- on_screen_text in LOCATOR_SQL ---------------------------------------------------------
