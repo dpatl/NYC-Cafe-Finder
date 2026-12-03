@@ -542,6 +542,19 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   `apply_plan(..., created=, filled=)` reports them). `data.provenance` holds the
   request id and the field rows sent.
 - `python -m pipeline trace` (`pipeline/provenance/trace.py`, wired in `cli.py`).
+- `python -m pipeline.places.prepare` is retired (review round 3): its SQL loads
+  recorded no provenance, so it now refuses to run, prints that places load with
+  `python -m pipeline run overture_refresh` (or `osm_refresh`), exits 2 and writes
+  nothing. `check_candidate` stays in that module for the refresh steps.
+- Review round 3 also: `clean_params` strips secret-named query parameters inside url
+  values (`token`, `key`, `sig`, `auth`, `expires`, `credential`, `session`,
+  `password`, `x-goog-*`; email values, plain or `%40`), keeping host, path and
+  harmless parameters, drops a signed url (`signature`/`expires` parameters) whole, and
+  masks `AIza...` keys, `Basic`/`Bearer` credentials and emails in plain values. A blog
+  request records the canonical url (or the operator's cleaned `harvest.params.url`),
+  never the raw page url. A `request_key` with no `harvest_requests` row fails the
+  documents statement (`invalid input syntax for type bigint: "missing harvest_request
+  <key>"`), so nothing is written, on insert and on a rewrite.
 
 ### How to audit a datapoint
 
