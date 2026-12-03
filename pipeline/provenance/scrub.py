@@ -3,7 +3,9 @@
 Applied to ``harvest_requests.query_or_params`` (``pipeline.provenance.requests.clean_params``
 is this function), to ``documents.raw_meta`` (``pipeline.harvest.document.make_row``, and
 again in ``pipeline.harvest.sql.render_documents_sql``) and to every datapoint the
-``trace`` command prints. Pure, offline and idempotent: ``scrub(scrub(v)) == scrub(v)``.
+``trace`` command prints, except the evidence ``quote``, which gets ``scrub_evidence``
+(urls, emails, Google keys and HTTP credentials only). Pure, offline and idempotent:
+``scrub(scrub(v)) == scrub(v)``.
 
 It works at any depth (dicts, lists, tuples, strings; other values pass through):
 
@@ -22,7 +24,9 @@ It works at any depth (dicts, lists, tuples, strings; other values pass through)
 - A bare secret assignment anywhere in text (``access_token=...``, ``api_key = ...``,
   ``"client_secret": "..."``, ``Authorization: Bearer ...``, a schemeless
   ``host/o?X-Goog-Signature=...``) keeps its name and loses its value, which becomes
-  ``[redacted]``.
+  ``[redacted]``. A harmless ``name:`` / ``name=`` in front (``note: api_key=...``,
+  ``Location: host/o?X-Goog-Signature=...``, ``Pro tip: password=...``) is kept and never
+  hides the assignment behind it.
 - Emails (plain or ``%40``) become ``[email]``, ``AIza`` keys ``[redacted]`` and
   ``Basic`` / ``Bearer`` credentials ``Basic [redacted]``.
 """
@@ -45,21 +49,28 @@ SECRET_QUERY_NAME = re.compile(
 )
 # A url carrying one of these is a signed link: its query and fragment are dropped.
 SIGNED_QUERY_NAME = re.compile(r"signature|^sig$|expires|^policy$", re.IGNORECASE)
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# The lookbehind starts a match only at the start of a run (linear on long runs).
+EMAIL = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
+)
 GOOGLE_KEY = re.compile(r"AIza[0-9A-Za-z_-]{8,}")
 HTTP_CREDENTIAL = re.compile(r"\b(Basic|Bearer)\s+[A-Za-z0-9._~+/=-]+", re.IGNORECASE)
 REDACTED = "[redacted]"
 
 URL = re.compile(r"https?://[^\s<>\"'()\[\]{}]+", re.IGNORECASE)
 _URL_TRAIL = ".,;:!?"
-# name, separator, value. The name must not continue a longer word; the value is a
-# quoted string, an already redacted value, or a run of characters up to a delimiter,
-# optionally after a ``Basic`` / ``Bearer`` scheme word.
+# An assignment head: a name that does not continue a longer word, then ``:`` or ``=``.
+# The value is matched separately, and only after a secret name, so a harmless head costs
+# only its own length (no rescanning of the rest of the text).
 BARE_ASSIGNMENT = re.compile(
     r"(?<![A-Za-z0-9_.\-])(?P<q>[\"']?)(?P<name>[A-Za-z_][A-Za-z0-9_.\-]*)(?P=q)"
-    r"(?P<sep>[ \t]*[:=][ \t]*)"
-    r"(?P<scheme>(?:Basic|Bearer)[ \t]+)?"
-    r"(?P<value>\[redacted\]|\"[^\"]*\"|'[^']*'|[^\s&;,\"'#()\[\]{}<>]+)",
+    r"(?P<sep>[ \t]*[:=][ \t]*)",
+)
+# A quoted string, an already redacted value, or a run of characters up to a delimiter,
+# optionally after a ``Basic`` / ``Bearer`` scheme word.
+ASSIGNED_VALUE = re.compile(
+    r"(?:(?:Basic|Bearer)[ \t]+)?"
+    r"(?P<value>\[redacted\]|\"[^\"\n]*\"|'[^'\n]*'|[^\s&;,\"'#()\[\]{}<>]+)",
     re.IGNORECASE,
 )
 
@@ -138,13 +149,49 @@ def _replace_url(match: re.Match[str]) -> str:
     return _clean_url(url)[0] + trail
 
 
-def _redact_assignment(match: re.Match[str]) -> str:
-    if not SECRET_NAME.search(match.group("name")):
-        return match.group(0)
-    value = match.group("value")
-    quote = value[0] if value[:1] in ("'", '"') and value[-1:] == value[0] else ""
-    head = match.group("q") + match.group("name") + match.group("q") + match.group("sep")
-    return head + quote + REDACTED + quote
+def _redact_assignments(text: str) -> str:
+    """Every secret assignment's value redacted. A harmless ``name:`` / ``name=`` is kept
+    and scanning resumes right after its separator, so it never hides a secret assignment
+    behind it (``note: api_key=...``, ``q=access_token=...``). One left-to-right pass:
+    each match either ends at a redacted value or moves past a separator."""
+    out: list[str] = []
+    pos = 0
+    while True:
+        head = BARE_ASSIGNMENT.search(text, pos)
+        if head is None:
+            break
+        value = (
+            ASSIGNED_VALUE.match(text, head.end())
+            if SECRET_NAME.search(head.group("name"))
+            else None
+        )
+        if value is None:
+            out.append(text[pos : head.end()])
+            pos = head.end()
+            continue
+        raw = value.group("value")
+        quote = raw[0] if raw[:1] in ("'", '"') else ""
+        out.append(text[pos : head.end()] + quote + REDACTED + quote)
+        pos = value.end()
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def _evidence_passes(text: str) -> str:
+    text = URL.sub(_replace_url, text)
+    text = HTTP_CREDENTIAL.sub(lambda m: f"{m.group(1)} {REDACTED}", text)
+    text = GOOGLE_KEY.sub(REDACTED, text)
+    return EMAIL.sub("[email]", text)
+
+
+def scrub_evidence(value: object) -> object:
+    """A quote as evidence: only the url, email, Google key and HTTP credential passes.
+
+    A quote is what a creator or commenter said, so ordinary words shaped like
+    ``name: value`` (``Cookie: chocolate chip``, ``Pro tip: password=matcha``) are kept;
+    bare-assignment redaction and secret-named keys apply only through ``scrub``.
+    """
+    return _evidence_passes(value) if isinstance(value, str) else value
 
 
 def _scrub_text(text: str) -> object:
@@ -153,7 +200,4 @@ def _scrub_text(text: str) -> object:
     if whole and _clean_url(stripped)[1]:
         return _DROP
     text = URL.sub(_replace_url, text)
-    text = BARE_ASSIGNMENT.sub(_redact_assignment, text)
-    text = HTTP_CREDENTIAL.sub(lambda m: f"{m.group(1)} {REDACTED}", text)
-    text = GOOGLE_KEY.sub(REDACTED, text)
-    return EMAIL.sub("[email]", text)
+    return _evidence_passes(_redact_assignments(text))
