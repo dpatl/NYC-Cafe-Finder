@@ -63,8 +63,10 @@ QUERY = {"handle": "t77creator", "amount": 10}
 
 
 def test_task77_harness_includes_the_provenance_migration() -> None:
-    assert SCHEMA_MIGRATIONS[-1].endswith("_provenance_schema.sql")
-    assert (MIGRATIONS / SCHEMA_MIGRATIONS[-1]).is_file(), "provenance migration not committed"
+    # Task 83 appended ``*_section_request_view.sql`` after it.
+    found = [n for n in SCHEMA_MIGRATIONS if n.endswith("_provenance_schema.sql")]
+    assert len(found) == 1, SCHEMA_MIGRATIONS
+    assert (MIGRATIONS / found[0]).is_file(), "provenance migration not committed"
 
 
 @pytest.fixture()

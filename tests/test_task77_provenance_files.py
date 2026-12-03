@@ -113,7 +113,9 @@ def _code(sql: str) -> str:
 
 def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
     path = _migration_path()
-    others = [p.name for p in MIGRATIONS.glob("*.sql") if p != path]
+    # Later tasks' migrations (task 83: ``*_section_request_view.sql``) come after it.
+    later = ("_section_request_view.sql",)
+    others = [p.name for p in MIGRATIONS.glob("*.sql") if p != path and not p.name.endswith(later)]
     assert all(path.name > other for other in others), "must be the newest migration"
 
 
