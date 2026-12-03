@@ -571,6 +571,26 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   `tests/test_task80_scrubber_trace_gaps.py`). Add new secret forms there, not in a
   second scrubber.
 
+### Per-section provenance backfill and field-source heal (task 79)
+
+- `supabase/loads/2026-12-03_task79_section_requests_backfill.sql` (applied live 2026-12-03,
+  run 484) sets `raw_meta.section_requests` on all 108 stored TikTok documents and adds
+  `locator.request_key` to the 84 active TikTok attributes (84/84 recovered, 0
+  unrecoverable). Caption = the latest recorded fetch that changed the body (run 208 pilot
+  feed, run 247, 289, 372 or 383 feeds, or the run 247 `tiktok/video` refresh of docs
+  1-14); transcript = the run 461 `tiktok/video` call. Guarded by id and url, keeps newer
+  keys, update-only; a re-run changes 0 rows. Per-document basis and the hash chain in
+  `2026-12-03_task79_manifest.json`. `documents.harvest_request_id` still names the latest
+  body request; the locator key is the section's.
+- `osm_refresh` / `overture_refresh` run `heal_field_sources`
+  (`pipeline/steps/_places_refresh.py`, rows from
+  `pipeline.places.provenance.heal_field_source_rows`) after their own field-source upsert:
+  a cafe of the refresh's source whose only `cafe_field_sources` rows (if any) are this
+  run's gets one row per missing non-null base field, `source_record_id` a linked record of
+  that source, this run's request and a `notes` line saying it was healed. Reads page past
+  the 1000-row cap (`fetch_all(..., within=)` in chunks of 200 ids); `ignore_duplicates`
+  upsert; failures by type only. `data.provenance.field_sources_healed` counts rows written.
+
 ### How to audit a datapoint
 
 ```sh

@@ -17,6 +17,14 @@ Written through the supabase-py client, like ``pipeline.places.writer``:
 - ``record_field_sources`` upserts them on ``(cafe_id, field, source)`` with
   ``ignore_duplicates``, so a re-run adds nothing and the first recorded source is
   kept. Failures are recorded by exception type only, as the writer does.
+- ``heal_field_source_rows`` (task 79) lists the rows a refresh writes for cafes of its
+  own source that have no ``cafe_field_sources`` row from an earlier run (a cafe created
+  by a run whose field-source upsert failed): one row per non-null base field the cafe
+  does not have yet, the value its column as text, ``source_record_id`` a linked record
+  of that source (the representative one, the record named like the cafe, for name,
+  borough and coordinates; else the first, representative first, whose raw data holds
+  the value), and this
+  run's request with a note saying the row was healed.
 """
 
 from __future__ import annotations
@@ -124,6 +132,70 @@ def field_source_rows(
         linked = [r for r in plan.source_rows if r.cafe_id == cafe_id and r.source == source]
         add(cafe_id, name, value, _donor(linked, value, linked[0].source_id if linked else None))
     return rows
+
+
+HEAL_NOTE = (
+    "healed: the cafe was created by an earlier run whose cafe_field_sources write failed;"
+    " harvest_request_id is the run that healed it"
+)
+
+
+def _representative(cafe: Mapping[str, Any], linked: Sequence[SourceRow]) -> str:
+    name = cafe.get("name")
+    for source in linked:
+        if source.name == name:
+            return source.source_id
+    return linked[0].source_id
+
+
+def heal_field_source_rows(
+    cafes: Sequence[Mapping[str, Any]],
+    rows_by_cafe: Mapping[int, Sequence[Mapping[str, Any]]],
+    linked_by_cafe: Mapping[int, Sequence[SourceRow]],
+    source: str,
+    request_id: int,
+) -> list[dict[str, Any]]:
+    """Rows that heal ``cafes`` of ``source`` whose only field rows (if any) are this run's.
+
+    ``rows_by_cafe`` holds each cafe's existing ``cafe_field_sources`` rows; a cafe with a
+    row from any other request already has its provenance and is left alone. A cafe with
+    no linked record of ``source`` is never attributed to it.
+    """
+    out: list[dict[str, Any]] = []
+    for cafe in cafes:
+        cafe_id = cafe.get("id")
+        if isinstance(cafe_id, bool) or not isinstance(cafe_id, int):
+            continue
+        if cafe.get("source") != source:
+            continue
+        existing = rows_by_cafe.get(cafe_id, ())
+        if any(r.get("harvest_request_id") != request_id for r in existing):
+            continue
+        linked = linked_by_cafe.get(cafe_id, ())
+        if not linked:
+            continue
+        have = {r.get("field") for r in existing}
+        head = _representative(cafe, linked)
+        # The representative record first, as in ``NewCafe.sources``.
+        ordered = sorted(linked, key=lambda r: r.source_id != head)
+        for name in FIELDS:
+            value = _text(cafe.get(name))
+            if value is None or name in have:
+                continue
+            record = head if name in HEAD_FIELDS else _donor(ordered, value, head)
+            out.append(
+                {
+                    "cafe_id": cafe_id,
+                    "field": name,
+                    "value": value,
+                    "source": source,
+                    "source_record_id": record,
+                    "fetched_at": None,
+                    "harvest_request_id": request_id,
+                    "notes": HEAL_NOTE,
+                }
+            )
+    return out
 
 
 def record_field_sources(client: Any, rows: Sequence[Mapping[str, Any]], errors: list[str]) -> int:

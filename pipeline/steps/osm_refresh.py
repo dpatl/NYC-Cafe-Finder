@@ -34,6 +34,7 @@ from pipeline.steps._places_refresh import (
     SOURCE_COLUMNS,
     existing,
     fetch_all,
+    heal_field_sources,
     heal_unreviewed,
     keys,
     linked,
@@ -111,13 +112,14 @@ def osm_refresh(ctx: StepContext) -> StepResult:
     written = apply_plan(ctx.client, plan, errors, created, filled)
     field_rows = field_source_rows(plan, created, filled, SOURCE, request_id, fetched_at)
     field_sources = record_field_sources(ctx.client, field_rows, errors)
+    field_sources_healed = heal_field_sources(ctx.client, SOURCE, request_id, errors)
     to_link = {k for n in plan.new_cafes for k in n.source_keys}
     healed, remaining = heal_unreviewed(ctx.client, plan.reviews, errors, to_link, SOURCE)
     ok = not errors and remaining == 0
     summary = (
         f"OSM: {len(candidates)} candidates, {written['new_cafes']} new cafes, "
         f"{written['source_rows']} source rows, {written['reviews']} reviews written, "
-        f"{healed} missing reviews healed."
+        f"{healed} missing reviews healed, {field_sources_healed} missing field sources healed."
     )
     if remaining:
         summary += f" {remaining} unlinked source row(s) still without a review."
@@ -132,6 +134,10 @@ def osm_refresh(ctx: StepContext) -> StepResult:
             "unreviewed_healed": healed,
             "unreviewed_remaining": remaining,
             "errors": errors,
-            "provenance": {"harvest_request_id": request_id, "field_sources": field_sources},
+            "provenance": {
+                "harvest_request_id": request_id,
+                "field_sources": field_sources,
+                "field_sources_healed": field_sources_healed,
+            },
         },
     )
