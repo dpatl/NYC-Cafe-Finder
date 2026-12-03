@@ -63,6 +63,9 @@ SCHEMA_MIGRATIONS = (
     # Task 77: harvest_requests, documents provenance columns, cafe_field_sources,
     # attribute_evidence, cafe_field_provenance, trace_cafe.
     _versioned("provenance_schema"),
+    # Task 83: attribute_evidence / trace_cafe prefer the locator's section request and
+    # expose harvest_source ('section' | 'document').
+    _versioned("section_request_view"),
 )
 ENV_VAR = "TEST_DATABASE_URL"
 DATABASE_URL = os.environ.get(ENV_VAR, "")

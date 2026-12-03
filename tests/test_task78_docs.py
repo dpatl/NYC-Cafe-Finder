@@ -83,6 +83,9 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
     newer = [
         p.name
         for p in migrations.glob("*.sql")
-        if p.name > "20261203021503_provenance_schema.sql" and p.name not in forward
+        if p.name > "20261203021503_provenance_schema.sql"
+        and p.name not in forward
+        # Task 83 adds the section request view after task 78.
+        and not p.name.endswith("_section_request_view.sql")
     ]
     assert newer == [], f"unexpected new migrations: {newer}"

@@ -135,7 +135,7 @@ def field_source_rows(
 
 
 HEAL_NOTE = (
-    "healed: the cafe was created by an earlier run whose cafe_field_sources write failed;"
+    "healed: this field had no cafe_field_sources row when the heal pass ran;"
     " harvest_request_id is the run that healed it"
 )
 
@@ -155,11 +155,12 @@ def heal_field_source_rows(
     source: str,
     request_id: int,
 ) -> list[dict[str, Any]]:
-    """Rows that heal ``cafes`` of ``source`` whose only field rows (if any) are this run's.
+    """Rows that heal each non-null field of ``cafes`` of ``source`` that has no row yet.
 
-    ``rows_by_cafe`` holds each cafe's existing ``cafe_field_sources`` rows; a cafe with a
-    row from any other request already has its provenance and is left alone. A cafe with
-    no linked record of ``source`` is never attributed to it.
+    ``rows_by_cafe`` holds each cafe's existing ``cafe_field_sources`` rows; a field with
+    a row (whatever request or source wrote it) is never written again, and the cafe's
+    other fields are healed per field. A cafe with no linked record of ``source`` is never
+    attributed to it.
     """
     out: list[dict[str, Any]] = []
     for cafe in cafes:
@@ -169,8 +170,6 @@ def heal_field_source_rows(
         if cafe.get("source") != source:
             continue
         existing = rows_by_cafe.get(cafe_id, ())
-        if any(r.get("harvest_request_id") != request_id for r in existing):
-            continue
         linked = linked_by_cafe.get(cafe_id, ())
         if not linked:
             continue
