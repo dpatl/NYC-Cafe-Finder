@@ -23,6 +23,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import urlsplit, urlunsplit
 
+from pipeline.provenance.scrub import scrub
+
 _TIKTOK = re.compile(r"/@([^/]+)/(video|photo)/(\d+)")
 _INSTAGRAM = re.compile(r"/(p|reel|reels|tv)/([A-Za-z0-9_-]+)")
 _REDDIT = re.compile(r"/r/([A-Za-z0-9_]+)/comments/([A-Za-z0-9]+)")
@@ -92,10 +94,12 @@ def make_row(
     """A ``DocumentRow`` with ``content_hash`` computed from ``body``.
 
     NUL characters and lone surrogates are stripped from every text field (and every
-    string in ``raw_meta``) first, so one odd character never fails a whole run.
+    string in ``raw_meta``) first, so one odd character never fails a whole run. Task 80:
+    ``raw_meta`` then goes through the shared provenance scrubber
+    (``pipeline.provenance.scrub.scrub``), so no secret reaches ``documents.raw_meta``.
     """
     clean_body = clean_text(body)
-    meta = _clean_json(raw_meta)
+    meta = scrub(_clean_json(raw_meta))
     return DocumentRow(
         source_type=source_type,
         source_name=_opt_clean(source_name),
