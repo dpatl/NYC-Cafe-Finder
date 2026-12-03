@@ -1,32 +1,42 @@
 """Where a verbatim evidence quote sits in its document body.
 
-``locate_quote(body=..., quote=..., source_type=..., source_name=...)`` returns a
-json-ready dict stored as ``cafe_mentions.attributes.<attr>.locator``:
+``locate_quote(body=..., quote=..., source_type=..., source_name=...,
+section_requests=None)`` returns a json-ready dict stored as
+``cafe_mentions.attributes.<attr>.locator``:
 
 - ``found``: whether the quote is in the body, folding case and runs of whitespace
   (the extraction guide checks quotes the same way).
 - ``section``: one of ``SECTIONS`` when found, else ``None``.
 - ``comment_permalink``: only for a Reddit quote inside a comment, the permalink from
   that comment's ``[c <permalink>] (+<score>)`` marker.
+- ``request_key`` (task 78): only when ``section_requests`` (``{section: request_key}``,
+  stored by ``pipeline.harvest.prepare`` as ``documents.raw_meta.section_requests``)
+  names the found section: the ``harvest_requests.request_key`` of the request that
+  produced that section (a TikTok caption's ``tiktok/user-videos`` fetch, its
+  transcript's ``tiktok/video`` fetch).
 
 Body layouts come from the harvest converters:
 
 - TikTok / Instagram (``pipeline.harvest.tiktok.section_body``): caption, then an
-  optional ``Transcript:`` block (up to the next blank line), then photo-post text.
-  Text after the transcript block is ``description``. Without a transcript block the
-  photo-post text cannot be told from the caption, so everything is ``caption``.
+  optional ``Transcript:`` block, then an optional ``On-screen text:`` block (task 78:
+  TikTok sticker text), each up to the next blank line, then photo-post text. The
+  section is decided by the last block header before the quote: none means
+  ``caption``; inside the block it is ``transcript`` or ``on_screen_text``; after the
+  block's first blank line it is ``description``. Without any block the photo-post
+  text cannot be told from the caption, so everything is ``caption``.
 - Reddit (``pipeline.harvest.reddit``): the title (first paragraph), the selftext
   (``post``), then ``[c ...]`` comment entries; a comment runs until the next entry.
 - Reviews: ``[r<n>] ...`` entries, all ``review``. Blogs: ``post``.
 
-``on_screen_text`` is in the vocabulary for later sources; today's TikTok on-screen
-text (TTS stickers) is merged into the ``Transcript:`` block by the converter, so it
-is reported as ``transcript``.
+Bodies written before task 78 carry TikTok sticker text inside the ``Transcript:``
+block, so those quotes still locate as ``transcript`` until the post is re-prepared.
+``pipeline.provenance.locator_sql.LOCATOR_SQL`` implements the same section rules.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 
 SECTIONS: tuple[str, ...] = (
     "title",
@@ -41,7 +51,8 @@ SECTIONS: tuple[str, ...] = (
 
 _COMMENT_MARKER = re.compile(r"(?:^|\n[ \t]*\n)(\[c (\S+)\] \(\+?-?\d+\))")
 _BLANK_LINE = re.compile(r"\n[ \t]*\n")
-_TRANSCRIPT_HEADER = re.compile(r"(?:^|\n[ \t]*\n)Transcript:[ \t]*\n")
+_BLOCK_HEADER = re.compile(r"(?:^|\n[ \t]*\n)(Transcript|On-screen text):[ \t]*\n")
+_BLOCK_SECTIONS = {"Transcript": "transcript", "On-screen text": "on_screen_text"}
 
 
 def _normalise(text: str) -> tuple[str, list[int]]:
@@ -80,17 +91,15 @@ def find_quote(body: str, quote: str) -> int | None:
 
 
 def _social_section(body: str, start: int) -> str:
-    header = _TRANSCRIPT_HEADER.search(body)
-    if header is None:
+    prefix = body[:start]
+    last: re.Match[str] | None = None
+    for header in _BLOCK_HEADER.finditer(prefix):
+        last = header
+    if last is None:
         return "caption"
-    if start < header.start():
-        return "caption"
-    if start < header.end():
-        return "transcript"
-    end = _BLANK_LINE.search(body, header.end())
-    if end is None or start < end.start():
-        return "transcript"
-    return "description"
+    if _BLANK_LINE.search(prefix, last.end()):
+        return "description"
+    return _BLOCK_SECTIONS[last.group(1)]
 
 
 def _reddit_section(body: str, start: int) -> tuple[str, str | None]:
@@ -120,13 +129,23 @@ def _section(body: str, start: int, source_type: str, source_name: str) -> tuple
     return "post", None
 
 
-def locate_quote(*, body: str, quote: str, source_type: str, source_name: str) -> dict[str, object]:
+def locate_quote(
+    *,
+    body: str,
+    quote: str,
+    source_type: str,
+    source_name: str,
+    section_requests: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """The locator of ``quote`` in ``body`` (see the module docstring)."""
     start = find_quote(body or "", quote or "")
     if start is None:
         return {"found": False, "section": None}
-    section, permalink = _section(body, start, source_type, source_name)
+    section, permalink = _section(body, start, source_type or "", source_name or "")
     locator: dict[str, object] = {"found": True, "section": section}
     if permalink:
         locator["comment_permalink"] = permalink
+    key = (section_requests or {}).get(section)
+    if isinstance(key, str) and key:
+        locator["request_key"] = key
     return locator
