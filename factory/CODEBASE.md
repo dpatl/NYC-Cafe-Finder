@@ -585,9 +585,10 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
 - `osm_refresh` / `overture_refresh` run `heal_field_sources`
   (`pipeline/steps/_places_refresh.py`, rows from
   `pipeline.places.provenance.heal_field_source_rows`) after their own field-source upsert:
-  a cafe of the refresh's source whose only `cafe_field_sources` rows (if any) are this
-  run's gets one row per missing non-null base field, `source_record_id` a linked record of
-  that source, this run's request and a `notes` line saying it was healed. Reads page past
+  each cafe of the refresh's source with a linked record of that source gets one row per
+  non-null base field that has no `cafe_field_sources` row yet (task 83: per field; a field
+  with a row from any request or source is never rewritten), `source_record_id` a linked
+  record of that source, this run's request and the neutral `HEAL_NOTE`. Reads page past
   the 1000-row cap (`fetch_all(..., within=)` in chunks of 200 ids); `ignore_duplicates`
   upsert; failures by type only. `data.provenance.field_sources_healed` counts rows written.
 
@@ -608,9 +609,10 @@ with `section`, Reddit `comment_permalink` and, for new loads, `request_key`) ->
 `documents` (url, account, published/collected) -> `harvest_requests` (provider,
 capability, `id`, `external_request_id`, `query_or_params`, factory task and run). With
 a locator `request_key` the request is that section's (`harvest_requests.request_key`),
-else `documents.harvest_request_id`. Same in SQL: `select * from trace_cafe(3769,
-'wifi')`, then `select * from harvest_requests where request_key = '<locator
-request_key>'`. Base fields: `select * from cafe_field_provenance where cafe_id = 3769`.
+else `documents.harvest_request_id`. Same in SQL (task 83,
+`*_section_request_view.sql`): `select * from trace_cafe(3769, 'wifi')`; its
+`harvest_*` columns come from the locator's request when its `request_key` resolves,
+else the document's, and `harvest_source` says which (`section`, `document`, or null). Base fields: `select * from cafe_field_provenance where cafe_id = 3769`.
 Needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`; read-only; output redacted.
 
 ## 5. How to add a step
