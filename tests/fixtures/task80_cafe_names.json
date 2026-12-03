@@ -1,0 +1,1419 @@
+{
+"_comment": "Task 80: real cafes rows (id, name) sampled read-only on 2026-12-03 from project uxyvxepuscjnqdboptzg: 300 by md5(id), the 10 longest and shortest names, non-ASCII names, names with %, _, backslash or repeated whitespace, and exact names that have more than 50 partial matches. Business names only; no personal data.",
+"partial_counts": {
+"Cafe": 946,
+"Coffee": 943,
+"Coffee Shop": 113,
+"NA": 99,
+"ROAST": 91,
+"Café": 58,
+"CHE": 55,
+"Starbucks": 349
+},
+"cafes": [
+{
+"id": 7,
+"name": "260‘S NEW YORK"
+},
+{
+"id": 27,
+"name": "787 COFFEE"
+},
+{
+"id": 59,
+"name": "AMADEUS COFFEE"
+},
+{
+"id": 60,
+"name": "AMANO BROOKLYN"
+},
+{
+"id": 63,
+"name": "AMELIE CAFE"
+},
+{
+"id": 81,
+"name": "AON"
+},
+{
+"id": 83,
+"name": "% Arabica"
+},
+{
+"id": 119,
+"name": "AVENUE S CAFE"
+},
+{
+"id": 126,
+"name": "BAKER'S RECOVERY"
+},
+{
+"id": 134,
+"name": "BARNARD COLLEGE - MILSTEIN CENTER PEETS COFFEE"
+},
+{
+"id": 138,
+"name": "BARNES & NOBLE CAFE"
+},
+{
+"id": 141,
+"name": "BAZU! BY SUPERWOW COFFEE"
+},
+{
+"id": 144,
+"name": "BEAN & BEAN COFFEE"
+},
+{
+"id": 158,
+"name": "BIBIMBAP HOUSE"
+},
+{
+"id": 163,
+"name": "BIRCH COFFEE"
+},
+{
+"id": 168,
+"name": "BIRCH COFFEE"
+},
+{
+"id": 180,
+"name": "BK CAMPUS EATS"
+},
+{
+"id": 191,
+"name": "BLACK PRESS COFFEE"
+},
+{
+"id": 195,
+"name": "BLACK STAR VINYL"
+},
+{
+"id": 196,
+"name": "BLANK STREET COFFEE"
+},
+{
+"id": 198,
+"name": "BLANK STREET COFFEE"
+},
+{
+"id": 208,
+"name": "BLANK STREET"
+},
+{
+"id": 221,
+"name": "BLANK STREET"
+},
+{
+"id": 236,
+"name": "Bloom Cafe"
+},
+{
+"id": 245,
+"name": "BLUE BOTTLE COFFEE"
+},
+{
+"id": 249,
+"name": "BLUE BOTTLE COFFEE"
+},
+{
+"id": 252,
+"name": "BLUE BOTTLE COFFEE"
+},
+{
+"id": 269,
+"name": "BOBA WHALE"
+},
+{
+"id": 278,
+"name": "BONTREE"
+},
+{
+"id": 283,
+"name": "BREADS BAKERY"
+},
+{
+"id": 285,
+"name": "BREW BAR"
+},
+{
+"id": 310,
+"name": "BUSY BEE COFFEE"
+},
+{
+"id": 339,
+"name": "CAFE BOSSA"
+},
+{
+"id": 348,
+"name": "CAFE COLMADO"
+},
+{
+"id": 349,
+"name": "CAFE CON LIBROS"
+},
+{
+"id": 363,
+"name": "CAFE HERE"
+},
+{
+"id": 367,
+"name": "CAFE JOYEUX"
+},
+{
+"id": 369,
+"name": "CAFE LA FE"
+},
+{
+"id": 381,
+"name": "CAFE NUBE"
+},
+{
+"id": 384,
+"name": "CAFE SUSANNE"
+},
+{
+"id": 408,
+"name": "CAFFETTO"
+},
+{
+"id": 413,
+"name": "CANTO CAFE"
+},
+{
+"id": 433,
+"name": "CHA &"
+},
+{
+"id": 434,
+"name": "CHA CHA MATCHA (LOCATED INSIDE MOYNIHAN TRAIN HALL)"
+},
+{
+"id": 452,
+"name": "CHE"
+},
+{
+"id": 461,
+"name": "CHOCK FULL O' NUTS"
+},
+{
+"id": 498,
+"name": "COFFEE & DONUTS"
+},
+{
+"id": 510,
+"name": "COFFEE PRINCESS"
+},
+{
+"id": 521,
+"name": "COFFEE RX ROASTERS"
+},
+{
+"id": 531,
+"name": "COLOMBA COFFEE + BAKERY"
+},
+{
+"id": 532,
+"name": "COLUMBIA UNIVERSITY BAKER ATHLETICS COMPLEX, STAND #3"
+},
+{
+"id": 550,
+"name": "COTTI COFFEE"
+},
+{
+"id": 580,
+"name": "CYPRESS CAFE & BAR"
+},
+{
+"id": 590,
+"name": "DANIEL'S COFFEE AND MORE"
+},
+{
+"id": 593,
+"name": "DAWN’S TIL DUSK"
+},
+{
+"id": 594,
+"name": "DAY DRINKS CHELSEA"
+},
+{
+"id": 595,
+"name": "DAYGLOW / NITEGLOW"
+},
+{
+"id": 597,
+"name": "DEAR COFFEE"
+},
+{
+"id": 610,
+"name": "DEVOCION"
+},
+{
+"id": 629,
+"name": "DUNKIN DONUTS"
+},
+{
+"id": 639,
+"name": "DUNKIN"
+},
+{
+"id": 674,
+"name": "DUNKIN'"
+},
+{
+"id": 682,
+"name": "DUNKIN PC 364658"
+},
+{
+"id": 689,
+"name": "DUNKIN DONUTS"
+},
+{
+"id": 695,
+"name": "E&A’S BAKE N BREW"
+},
+{
+"id": 696,
+"name": "EARLY"
+},
+{
+"id": 713,
+"name": "EMBRIAGO COFFEE"
+},
+{
+"id": 715,
+"name": "ENLY"
+},
+{
+"id": 723,
+"name": "ESPRESSO ME"
+},
+{
+"id": 726,
+"name": "ETTO ESPRESSO BAR"
+},
+{
+"id": 744,
+"name": "FIFTH SQUARE"
+},
+{
+"id": 762,
+"name": "FORDHAM POD EXPRESS AT KEATING HALL"
+},
+{
+"id": 763,
+"name": "FORDHAM U - SALT & SESAME AT FACULTY MEMORIAL HALL"
+},
+{
+"id": 833,
+"name": "GREENHILL COFFEE"
+},
+{
+"id": 841,
+"name": "GREGORY'S COFFEE"
+},
+{
+"id": 885,
+"name": "HE HE CHA"
+},
+{
+"id": 888,
+"name": "HEINEKEN 0.0 ULTIMATE"
+},
+{
+"id": 889,
+"name": "HEKATE'S CAFE & ELIXIR LOUNGE"
+},
+{
+"id": 890,
+"name": "HENRY'S LOCAL"
+},
+{
+"id": 896,
+"name": "HEYTEA"
+},
+{
+"id": 899,
+"name": "HEYTEA"
+},
+{
+"id": 929,
+"name": "HUDSON 34"
+},
+{
+"id": 933,
+"name": "HUNGRY GHOST"
+},
+{
+"id": 959,
+"name": "INFINITEA NY"
+},
+{
+"id": 996,
+"name": "JOE COFFEE"
+},
+{
+"id": 1016,
+"name": "JULIEAT'S BUBBLE TEA & DESSERT CAFE"
+},
+{
+"id": 1019,
+"name": "JUN'S MACARON & GELATO CAFE"
+},
+{
+"id": 1021,
+"name": "KAFFE ARE"
+},
+{
+"id": 1024,
+"name": "KAIGO COFFEE ROOM"
+},
+{
+"id": 1035,
+"name": "KINGSBREW COFFEE COMPANY (KINGSBOURGH COMMUNITY COLLEGE)"
+},
+{
+"id": 1077,
+"name": "KUNGFU TEA"
+},
+{
+"id": 1086,
+"name": "KYO"
+},
+{
+"id": 1089,
+"name": "LA BURDICK CHOCOLATE"
+},
+{
+"id": 1116,
+"name": "L'AVION CAFÉ"
+},
+{
+"id": 1117,
+"name": "LAZY BULLDOG"
+},
+{
+"id": 1149,
+"name": "LENFEST CAFE - JEROME GREEN HALL"
+},
+{
+"id": 1156,
+"name": "LICENSE TO CHILL / JOE MERCHANT'S COFFEE & PROVISIONS"
+},
+{
+"id": 1158,
+"name": "LIL M BUBBLE TEA HOUSE"
+},
+{
+"id": 1164,
+"name": "LITTLE FLOWER CAFE"
+},
+{
+"id": 1166,
+"name": "LITTLE ROY COFFEE CO."
+},
+{
+"id": 1173,
+"name": "LOBBY COFFEE BAR"
+},
+{
+"id": 1183,
+"name": "LUCID CAFE"
+},
+{
+"id": 1195,
+"name": "LULU'S BAKERY"
+},
+{
+"id": 1265,
+"name": "MICCO CAFE"
+},
+{
+"id": 1283,
+"name": "MISS DU'S TEA SHOP"
+},
+{
+"id": 1288,
+"name": "MOA COFFEE"
+},
+{
+"id": 1289,
+"name": "MOA COFFEE"
+},
+{
+"id": 1307,
+"name": "MOLLY’S COFFEE HOUSE"
+},
+{
+"id": 1329,
+"name": "MR. WISH"
+},
+{
+"id": 1335,
+"name": "N25"
+},
+{
+"id": 1338,
+"name": "NAISNOW TEA & BAKERY"
+},
+{
+"id": 1347,
+"name": "NERD BE COOL ESPRESSO LAB"
+},
+{
+"id": 1369,
+"name": "NOSTRAND COFFEE ROASTERS"
+},
+{
+"id": 1388,
+"name": "ODD FOX COFEE"
+},
+{
+"id": 1396,
+"name": "OLD MILL CAFE"
+},
+{
+"id": 1402,
+"name": "ONETWOONE CAFÉ"
+},
+{
+"id": 1412,
+"name": "OSLO COFFEE ROASTERS"
+},
+{
+"id": 1422,
+"name": "PABADE BAKERY & CAFE"
+},
+{
+"id": 1428,
+"name": "PALOMA COFFEE & BAKERY"
+},
+{
+"id": 1455,
+"name": "PEP BAKE HOUSE & COFFEE SHOP"
+},
+{
+"id": 1457,
+"name": "Perista Cafe"
+},
+{
+"id": 1460,
+"name": "PETEE'S CAFE"
+},
+{
+"id": 1467,
+"name": "PHYSICAL GRAFFITEA"
+},
+{
+"id": 1503,
+"name": "PRINCE TEA HOUSE"
+},
+{
+"id": 1505,
+"name": "PRINCE TEA HOUSE"
+},
+{
+"id": 1512,
+"name": "PULLEY COFFEE BAR"
+},
+{
+"id": 1532,
+"name": "RED & BLACK CAFE"
+},
+{
+"id": 1547,
+"name": "REX"
+},
+{
+"id": 1555,
+"name": "ROAST"
+},
+{
+"id": 1559,
+"name": "Rockaway Roasters"
+},
+{
+"id": 1574,
+"name": "SABABA LOUNGE"
+},
+{
+"id": 1583,
+"name": "SANTUARIO CAFE"
+},
+{
+"id": 1593,
+"name": "SEMICOLON"
+},
+{
+"id": 1594,
+"name": "SEMICOLON CAFE"
+},
+{
+"id": 1632,
+"name": "SOJOURNER COFFEE"
+},
+{
+"id": 1644,
+"name": "ST JOHN'S UNIVERSITY LIBRARY CAFE (St.Augustine Hall)"
+},
+{
+"id": 1677,
+"name": "STARBUCKS COFFEE #48170"
+},
+{
+"id": 1700,
+"name": "STARBUCKS"
+},
+{
+"id": 1707,
+"name": "STARBUCKS (Fordham University)"
+},
+{
+"id": 1715,
+"name": "STARBUCKS COFFEE #49450"
+},
+{
+"id": 1792,
+"name": "STARBUCKS"
+},
+{
+"id": 1795,
+"name": "STARBUCKS COFFEE COMPANY"
+},
+{
+"id": 1799,
+"name": "STARBUCKS"
+},
+{
+"id": 1811,
+"name": "STARBUCKS"
+},
+{
+"id": 1822,
+"name": "STARBUCKS"
+},
+{
+"id": 1830,
+"name": "STARBUCKS #7358"
+},
+{
+"id": 1844,
+"name": "STARBUCKS COFFEE #29719"
+},
+{
+"id": 1863,
+"name": "STARBUCKS"
+},
+{
+"id": 1895,
+"name": "STARBUCKS"
+},
+{
+"id": 1909,
+"name": "STARBUCKS COFFEE COMPANY"
+},
+{
+"id": 1911,
+"name": "STARBUCKS"
+},
+{
+"id": 1914,
+"name": "STARBUCKS"
+},
+{
+"id": 1925,
+"name": "STUMPTOWN COFFEE ROASTERS"
+},
+{
+"id": 1935,
+"name": "SUNY MARITIME NEXT TO THE LIBRARY (NEAR PARKING LOT 11)"
+},
+{
+"id": 1950,
+"name": "SWEETLEAF COFFEE ROASTERS"
+},
+{
+"id": 1970,
+"name": "TEAMAKERS"
+},
+{
+"id": 1994,
+"name": "THE BLACK FLAMINGO"
+},
+{
+"id": 1997,
+"name": "THE CAFE AT ARTSHACK"
+},
+{
+"id": 2000,
+"name": "THE CARNEGIE CIGAR CLUB AND LOUNGE"
+},
+{
+"id": 2021,
+"name": "THE HIDEOUT"
+},
+{
+"id": 2024,
+"name": "THE HUNTING CLUB"
+},
+{
+"id": 2029,
+"name": "THE KOVA"
+},
+{
+"id": 2045,
+"name": "THE OMA"
+},
+{
+"id": 2048,
+"name": "THE PASTRY BOX"
+},
+{
+"id": 2049,
+"name": "THE PLUG"
+},
+{
+"id": 2065,
+"name": "THINK COFFEE"
+},
+{
+"id": 2072,
+"name": "THINK COFFEE"
+},
+{
+"id": 2081,
+"name": "TIGER SUGAR"
+},
+{
+"id": 2091,
+"name": "TIPSY BEAN"
+},
+{
+"id": 2109,
+"name": "UNDER PRESSURE"
+},
+{
+"id": 2113,
+"name": "URBAN BACKYARD"
+},
+{
+"id": 2121,
+"name": "VANILLA GORILLA CAFE"
+},
+{
+"id": 2147,
+"name": "VIVI BUBBLE TEA"
+},
+{
+"id": 2176,
+"name": "WORLD BEAN"
+},
+{
+"id": 2184,
+"name": "XING FU TANG"
+},
+{
+"id": 2190,
+"name": "YAFA CAFE"
+},
+{
+"id": 2205,
+"name": "ZELMA'S CAFFE"
+},
+{
+"id": 2212,
+"name": "Little Canal"
+},
+{
+"id": 2213,
+"name": "Angry Amah Bubble Tea"
+},
+{
+"id": 2215,
+"name": "The Fourth"
+},
+{
+"id": 2217,
+"name": "BAMcafé"
+},
+{
+"id": 2219,
+"name": "The Trie Café"
+},
+{
+"id": 2223,
+"name": "Dunkin'"
+},
+{
+"id": 2226,
+"name": "Starbucks"
+},
+{
+"id": 2245,
+"name": "33 Captains’ Cafe"
+},
+{
+"id": 2259,
+"name": "Dunkin'"
+},
+{
+"id": 2262,
+"name": "Starbucks"
+},
+{
+"id": 2273,
+"name": "Café Brume"
+},
+{
+"id": 2275,
+"name": "Bartleby’s Cafe"
+},
+{
+"id": 2281,
+"name": "Demitasse Coffee and Tea"
+},
+{
+"id": 2296,
+"name": "Café Grumpy"
+},
+{
+"id": 2311,
+"name": "The Coffee Bean & Tea Leaf"
+},
+{
+"id": 2327,
+"name": "Cafe Dada"
+},
+{
+"id": 2351,
+"name": "Dunkin Donuts"
+},
+{
+"id": 2371,
+"name": "Dunkin'"
+},
+{
+"id": 2389,
+"name": "Brooklyn Tea"
+},
+{
+"id": 2390,
+"name": "Willburg Café"
+},
+{
+"id": 2391,
+"name": "Outpost Café and Bar"
+},
+{
+"id": 2400,
+"name": "Isadora’s Cafe"
+},
+{
+"id": 2419,
+"name": "Starbucks"
+},
+{
+"id": 2439,
+"name": "Eataly Caffè - Rockefeller Center"
+},
+{
+"id": 2448,
+"name": "MEC Cafe"
+},
+{
+"id": 2454,
+"name": "Dunkin'"
+},
+{
+"id": 2459,
+"name": "秦記桂林米粉 & In Cha印茶"
+},
+{
+"id": 2474,
+"name": "Swick2"
+},
+{
+"id": 2491,
+"name": "Grand Central Star Cafe"
+},
+{
+"id": 2510,
+"name": "Central Perk ᴿᴾ"
+},
+{
+"id": 2520,
+"name": "Grind Espresso Bar"
+},
+{
+"id": 2522,
+"name": "Milk Tea House"
+},
+{
+"id": 2526,
+"name": "The Thinkubator Café"
+},
+{
+"id": 2529,
+"name": "Green House Café"
+},
+{
+"id": 2534,
+"name": "Yu Lin Tea 御麟茶"
+},
+{
+"id": 2535,
+"name": "Dunkin Donuts"
+},
+{
+"id": 2541,
+"name": "Cheesecake Diva Dessert l Delicious Pastries, Freshly Made Coffee & Catering"
+},
+{
+"id": 2548,
+"name": "Kingsbridge Coffee Shop"
+},
+{
+"id": 2549,
+"name": "Ginjan Café"
+},
+{
+"id": 2562,
+"name": "Café Miguel"
+},
+{
+"id": 2569,
+"name": "Dunkin'"
+},
+{
+"id": 2574,
+"name": "Salsa Soul Café"
+},
+{
+"id": 2593,
+"name": "Financier Patisserie"
+},
+{
+"id": 2600,
+"name": "Möge Tee"
+},
+{
+"id": 2615,
+"name": "茶水站"
+},
+{
+"id": 2622,
+"name": "Fiat Cafe"
+},
+{
+"id": 2638,
+"name": "Dunkin'"
+},
+{
+"id": 2639,
+"name": "Starbucks Reserve"
+},
+{
+"id": 2647,
+"name": "Toastique"
+},
+{
+"id": 2652,
+"name": "Devoción"
+},
+{
+"id": 2669,
+"name": "Amaretto Espresso Bar"
+},
+{
+"id": 2670,
+"name": "Billy's Cafe, Deli, & Pub"
+},
+{
+"id": 2672,
+"name": "Slimak Cafe"
+},
+{
+"id": 2699,
+"name": "Dunkin'"
+},
+{
+"id": 2708,
+"name": "Kahve"
+},
+{
+"id": 2717,
+"name": "LifeHouse Cafe"
+},
+{
+"id": 2731,
+"name": "Iddy's Bubble Tea"
+},
+{
+"id": 2751,
+"name": "Cafe miomio / Bar Mutsumi"
+},
+{
+"id": 2754,
+"name": "Lin Mini Cafe"
+},
+{
+"id": 2766,
+"name": "Kung Fu Tea"
+},
+{
+"id": 2799,
+"name": "Cafe Bravo"
+},
+{
+"id": 2800,
+"name": "Cafe Lanotte"
+},
+{
+"id": 2822,
+"name": "Dunkin'"
+},
+{
+"id": 2827,
+"name": "Rose Cafe"
+},
+{
+"id": 2830,
+"name": "Deploy Coffee"
+},
+{
+"id": 2944,
+"name": "Little Chef Little Cafe"
+},
+{
+"id": 2951,
+"name": "Roxy Café"
+},
+{
+"id": 2972,
+"name": "Central Perk"
+},
+{
+"id": 3023,
+"name": "roamlic"
+},
+{
+"id": 3026,
+"name": "Feliz Tea House"
+},
+{
+"id": 3031,
+"name": "Park Cafe"
+},
+{
+"id": 3035,
+"name": "Mila Cafe"
+},
+{
+"id": 3045,
+"name": "Cafetería La Mejor"
+},
+{
+"id": 3060,
+"name": "Ortine"
+},
+{
+"id": 3091,
+"name": "Red Rock Tea House"
+},
+{
+"id": 3121,
+"name": "Dunkin'"
+},
+{
+"id": 3125,
+"name": "Milk Bar"
+},
+{
+"id": 3143,
+"name": "Tropical Coffee Shop"
+},
+{
+"id": 3164,
+"name": "Rex"
+},
+{
+"id": 3190,
+"name": "Angelica's Coffee Shop"
+},
+{
+"id": 3212,
+"name": "Java Day Cafe"
+},
+{
+"id": 3224,
+"name": "Möge Tee"
+},
+{
+"id": 3228,
+"name": "Pura Vida Miami"
+},
+{
+"id": 3242,
+"name": "Dunkin'"
+},
+{
+"id": 3245,
+"name": "Lincoln Station"
+},
+{
+"id": 3249,
+"name": "Starbucks"
+},
+{
+"id": 3267,
+"name": "Dunkin Donuts"
+},
+{
+"id": 3304,
+"name": "Caffe Reggio"
+},
+{
+"id": 3313,
+"name": "Ellens Stardust Diner"
+},
+{
+"id": 3331,
+"name": "Dunkin'"
+},
+{
+"id": 3336,
+"name": "Royal Delight Cafe - Coffee Shop, Catering & Events"
+},
+{
+"id": 3346,
+"name": "Lexpress Coffee Shop-mini Mart"
+},
+{
+"id": 3351,
+"name": "Breakfast by Salt's Cure"
+},
+{
+"id": 3352,
+"name": "Dunkin'"
+},
+{
+"id": 3357,
+"name": "Blue Dog Kitchen"
+},
+{
+"id": 3366,
+"name": "Dunkin'"
+},
+{
+"id": 3367,
+"name": "Dunkin'"
+},
+{
+"id": 3373,
+"name": "First Level Cafe"
+},
+{
+"id": 3383,
+"name": "Debutea Mini"
+},
+{
+"id": 3425,
+"name": "Oxford Cafe"
+},
+{
+"id": 3445,
+"name": "Lattente"
+},
+{
+"id": 3492,
+"name": "Blank Street Coffee"
+},
+{
+"id": 3496,
+"name": "Rotana Coffee Corporation"
+},
+{
+"id": 3507,
+"name": "Olas Coffee"
+},
+{
+"id": 3509,
+"name": "Dunkin'"
+},
+{
+"id": 3512,
+"name": "Norman Café"
+},
+{
+"id": 3526,
+"name": "WFM Coffee Bar"
+},
+{
+"id": 3545,
+"name": "Dunkin'"
+},
+{
+"id": 3550,
+"name": "Cafe Studio NYC"
+},
+{
+"id": 3560,
+"name": "Mottley Kitchen"
+},
+{
+"id": 3564,
+"name": "Fresh Kitchen"
+},
+{
+"id": 3579,
+"name": "Savannah Spiced"
+},
+{
+"id": 3626,
+"name": "Café Angelique"
+},
+{
+"id": 3647,
+"name": "Dunkin'"
+},
+{
+"id": 3659,
+"name": "Formosa"
+},
+{
+"id": 3697,
+"name": "Dunkin'"
+},
+{
+"id": 3717,
+"name": "Coffee"
+},
+{
+"id": 3743,
+"name": "Dunkin'"
+},
+{
+"id": 3761,
+"name": "Konditori"
+},
+{
+"id": 3810,
+"name": "Dunkin'"
+},
+{
+"id": 3813,
+"name": "Lamb's Bread Cafe and Infused Bakery"
+},
+{
+"id": 3822,
+"name": "APlus at Sunoco"
+},
+{
+"id": 3880,
+"name": "Zaca Cafe"
+},
+{
+"id": 3934,
+"name": "NA"
+},
+{
+"id": 3956,
+"name": "Dancing Crane Cafe"
+},
+{
+"id": 3968,
+"name": "Dunkin'"
+},
+{
+"id": 3985,
+"name": "Broadway Coffee Shop Chicken and Pizza"
+},
+{
+"id": 3992,
+"name": "Pachas Coffee Shop"
+},
+{
+"id": 4028,
+"name": "Coffee Shop"
+},
+{
+"id": 4029,
+"name": "Dunkin'"
+},
+{
+"id": 4030,
+"name": "Weekends"
+},
+{
+"id": 4074,
+"name": "Bagladeshi Cafe & Mart"
+},
+{
+"id": 4082,
+"name": "Vivi Bubble Tea"
+},
+{
+"id": 4091,
+"name": "Cup of Brooklyn"
+},
+{
+"id": 4116,
+"name": "Amiras_cafe"
+},
+{
+"id": 4131,
+"name": "Dunkin'"
+},
+{
+"id": 4142,
+"name": "Dunkin'"
+},
+{
+"id": 4186,
+"name": "Kung Fu Tea"
+},
+{
+"id": 4189,
+"name": "Victor Coffee Shop Restaurant"
+},
+{
+"id": 4198,
+"name": "Le Cafe Coffee"
+},
+{
+"id": 4201,
+"name": "Blue Dish Cafe"
+},
+{
+"id": 4222,
+"name": "Dunkin'"
+},
+{
+"id": 4244,
+"name": "DAE"
+},
+{
+"id": 4259,
+"name": "Break Away Cafe"
+},
+{
+"id": 4266,
+"name": "Appletree Gourmet"
+},
+{
+"id": 4271,
+"name": "Antique Cafe"
+},
+{
+"id": 4330,
+"name": "Creative Juice"
+},
+{
+"id": 4389,
+"name": "Dunkin'"
+},
+{
+"id": 4392,
+"name": "Julia's"
+},
+{
+"id": 4393,
+"name": "Effy's Café"
+},
+{
+"id": 4394,
+"name": "Cafe"
+},
+{
+"id": 4407,
+"name": "RIO Kitchen & Wine"
+},
+{
+"id": 4429,
+"name": "Kávé Espresso Bar"
+},
+{
+"id": 4446,
+"name": "Rainbow Mix BBQ"
+},
+{
+"id": 4458,
+"name": "El Rincón  Naranjaleño"
+},
+{
+"id": 4462,
+"name": "Dunkin'"
+},
+{
+"id": 4463,
+"name": "Dunkin'"
+},
+{
+"id": 4474,
+"name": "Tartinery Cafe Bar"
+},
+{
+"id": 4497,
+"name": "Barnes & Noble Cafe"
+},
+{
+"id": 4500,
+"name": "Café"
+},
+{
+"id": 4503,
+"name": "Tacoffee"
+},
+{
+"id": 4506,
+"name": "Nili"
+},
+{
+"id": 4527,
+"name": "Mocha Pride"
+},
+{
+"id": 4540,
+"name": "Peet's Coffee"
+},
+{
+"id": 4546,
+"name": "Timothy's Coffees of the World"
+},
+{
+"id": 4573,
+"name": "Dunkin'"
+},
+{
+"id": 4588,
+"name": "Cafe Istanbul Mediterranean Restaurant and Hookah Lounge"
+},
+{
+"id": 4609,
+"name": "NYC Manhattan Chinatown -  紐約 華埠 唐人街"
+},
+{
+"id": 4612,
+"name": "The Roasting Room by Buunni"
+},
+{
+"id": 4614,
+"name": "Vivi Bubble Tea"
+},
+{
+"id": 4617,
+"name": "Double Drinks"
+},
+{
+"id": 4627,
+"name": "Two Hands"
+},
+{
+"id": 4630,
+"name": "Wai Cafe"
+},
+{
+"id": 4640,
+"name": "Everyman Espresso"
+}
+]
+}

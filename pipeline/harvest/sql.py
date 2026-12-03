@@ -50,8 +50,12 @@ recorded). The insert sets ``harvest_request_id`` from ``harvest_requests.reques
 with it; a key with no row makes the statement fail with an error naming the key, so
 nothing is written), and the guarded update sets it again, so a rewritten body always
 points at the request that wrote it; an unchanged body or a refused downgrade keeps its
-link, and a legacy row (no key) never clears one. ``account_handle`` / ``account_url``
-are filled only while both are empty, so a value set by hand or a backfill is kept.
+link. Task 80: a legacy row (no key, ``allow_legacy=True``) that rewrites the body sets
+``harvest_request_id`` to NULL, since no recorded request produced the new body (task 78
+kept the old, now stale, link). ``raw_meta`` is rendered through the shared provenance
+scrubber (``pipeline.provenance.scrub.scrub``), as ``make_row`` already applies it.
+``account_handle`` / ``account_url`` are filled only while both are empty, so a value set
+by hand or a backfill is kept.
 """
 
 from __future__ import annotations
@@ -61,6 +65,7 @@ from collections.abc import Mapping, Sequence
 
 from pipeline.harvest.document import DocumentRow, content_hash
 from pipeline.places.sql import int_literal, jsonb_literal, text_literal
+from pipeline.provenance.scrub import scrub
 
 # Hard limit is 1.5 MB per statement; stay well below it.
 MAX_STATEMENT_BYTES = 1_000_000
@@ -91,7 +96,7 @@ _TAIL = (
     " media_kind = excluded.media_kind,"
     " raw_meta = excluded.raw_meta,"
     " content_hash = excluded.content_hash,"
-    " harvest_request_id = coalesce(excluded.harvest_request_id, documents.harvest_request_id),"
+    " harvest_request_id = excluded.harvest_request_id,"
     " account_handle = case when documents.account_handle is null"
     " and documents.account_url is null then excluded.account_handle"
     " else documents.account_handle end,"
@@ -134,6 +139,12 @@ def _request_id(key: str | None) -> str:
     return f"coalesce({lookup}, {text_literal('missing harvest_request ' + key)})::bigint"
 
 
+def _raw_meta(row: DocumentRow) -> Mapping[str, object]:
+    """``row.raw_meta`` through the shared provenance scrubber (task 80)."""
+    meta = scrub(row.raw_meta)
+    return meta if isinstance(meta, Mapping) else {}
+
+
 def _values(row: DocumentRow) -> str:
     if content_hash(row.body) != row.content_hash:
         raise ValueError(f"content_hash does not match body for {row.url}")
@@ -143,7 +154,7 @@ def _values(row: DocumentRow) -> str:
         f" {text_literal(row.url)}, {int_literal(row.creator_id)}::bigint,"
         f" {text_literal(row.title)}, {text_literal(row.body)},"
         f" {published}::timestamptz, {text_literal(row.media_kind)},"
-        f" {jsonb_literal(row.raw_meta)}, {text_literal(row.content_hash)},"
+        f" {jsonb_literal(_raw_meta(row))}, {text_literal(row.content_hash)},"
         f" {_request_id(row.harvest_request_key)}, {text_literal(row.account_handle)},"
         f" {text_literal(row.account_url)})"
     )
