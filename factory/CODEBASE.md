@@ -942,9 +942,9 @@ after it (`2026-12-02_task73_rematch_*`) changed 0 of 508 active rows.
 
 ### Match evaluation: label files and `pipeline.matching.evaluate` (task 116)
 
-Tooling to measure both matchers against hand-labelled pairs. Code only: no label file
-of real pairs is committed yet (the next task of opportunity 15 samples and labels
-them), and nothing here reads or writes Supabase. `pipeline/matching/evalset.py` holds
+Tooling to measure both matchers against hand-labelled pairs. Code only; the labelled
+real pairs and the numbers are in "Measured thresholds" below. Nothing here reads or
+writes Supabase. `pipeline/matching/evalset.py` holds
 the label-file types, the samplers and the checker as pure functions;
 `python -m pipeline.matching.evaluate <subcommand>` is the command (every input is a
 JSON file; the module docstring has the four read-only export queries). Tests:
@@ -1020,6 +1020,42 @@ output is one table per set):
   back even when the run fails, and the overrides are echoed. `SOFT_SUBSET_SCORE`
   moves with `AUTO_MATCH_NAME_SCORE` (`evaluate.DERIVED`): a new module-level constant
   computed from an overridable one must be added there.
+
+### Measured thresholds (task 117, 2026-12-08)
+
+Both matchers measured on labelled real pairs; full write-up and per-rule tables in
+`docs/quality/2026-12-08_match_thresholds.md`. No constant changed.
+
+- Files in `tests/fixtures/match_labels/`: `mention_pairs.json` (223 pairs, 209
+  decided, 14 `unsure`; extra top-level key `stratum_rule_counts` = export rows per
+  stratum and stored rule), `place_pairs.json` (140 Overture pairs, 136 decided: 106
+  review, 30 accepted, all accepted one-token) and `cafes_snapshot.json` (object
+  `{description, exported, md5, cafes}`: the whole table, 4,648 rows, md5
+  `1a5b0a2e8fb6f99af0f963935d5b047c`; `report --cafes` wants the `cafes` array in its
+  own file). Sampled with seed 15; the quotas were raised (mentions 116/68/44,
+  review places 110) because `unsure` pairs do not count toward the minimums, and a
+  larger quota returns the earlier pairs plus more.
+- Mention auto-accept precision: 0.991 on all pairs (107 of 108, Wilson lower bound
+  0.949) and 0.982 on `holdout` (54 of 55, lower bound 0.904). One wrong link,
+  `m58-c1201`: the post names a cross street, the brand has two branches in the
+  neighbourhood and `cafes` holds one. Suggestions: 64 of 65.
+- Overture one-token false-accept rate: 0.033 (1 of 30), multi-token 0.000 (1
+  accept). The false accept is a live accepted merge (a Starbucks place at 600 8th
+  Ave on the cafe row at 625 8 Avenue).
+- Pending Overture reviews, measured on 106 decided pairs (recommendation only,
+  nothing cleared): name score >= 90 with an equal street address was `same` 21 of
+  21; name score < 70 with no equal phone was `different` 39 of 40; more than 500 m
+  apart was `different` 15 of 15.
+- `tests/test_task117_match_labels.py` re-runs `report` on these files in CI and
+  fails under 0.95 (all pairs or `holdout`), so a matcher change that breaks a
+  labelled pair is seen. It pins every numeric matcher constant (`MAIN_CONSTANTS`,
+  `MAIN_OTHER_CONSTANTS`): a task that changes one on purpose updates those
+  dictionaries and the doc's `<name> = <value>  kept` lines.
+- Label conventions: `same` = this cafe row (for places: one shop at one location);
+  another branch of the brand is `different`; a brand with several branches and no
+  street or area in the text is `unsure`. `label_evidence` must not name a matcher
+  rule or score. The owner spot-check sheet is
+  `docs/quality/2026-12-08_match_labels_spotcheck.md` (20 pairs, not filled in yet).
 
 ## 9. Known gaps and fragile points
 
