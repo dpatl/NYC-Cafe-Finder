@@ -1,0 +1,172 @@
+// @vitest-environment jsdom
+//
+// Task 102, criterion 3: a component test renders the app shell and finds nav
+// links with hrefs /cafes, /conflicts, /explore; / redirects to /cafes.
+import { cleanup, render, within } from "@testing-library/react";
+import { createElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const navigation = vi.hoisted(() => ({
+  redirect: vi.fn((url: string): never => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  }),
+  permanentRedirect: vi.fn((url: string): never => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  }),
+}));
+
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return { ...actual, ...navigation };
+});
+
+type Component<P> = (props: P) => ReactElement | Promise<ReactElement>;
+
+/** Turns a sync or async (server) component into an element to render. */
+async function toElement<P extends object>(
+  component: Component<P>,
+  props: P,
+): Promise<ReactElement> {
+  if (component.constructor.name === "AsyncFunction") {
+    return await component(props);
+  }
+  return createElement(component as (props: P) => ReactElement, props);
+}
+
+/**
+ * Renders the root layout. It owns <html> and <body>, so it is rendered to
+ * markup and its body is placed in the test document.
+ */
+async function renderShell(children: ReactNode): Promise<HTMLElement> {
+  const layout = (await import("../src/app/layout")).default as unknown;
+  const element = await toElement(
+    layout as Component<{ children: ReactNode }>,
+    { children },
+  );
+  const parsed = new DOMParser().parseFromString(
+    renderToStaticMarkup(element),
+    "text/html",
+  );
+  document.body.innerHTML = parsed.body.innerHTML;
+  return document.body;
+}
+
+const ROUTES = ["/cafes", "/conflicts", "/explore"] as const;
+
+const PAGES = {
+  "/cafes": () => import("../src/app/cafes/page"),
+  "/conflicts": () => import("../src/app/conflicts/page"),
+  "/explore": () => import("../src/app/explore/page"),
+} satisfies Record<
+  (typeof ROUTES)[number],
+  () => Promise<{ default: unknown }>
+>;
+
+beforeEach(() => {
+  navigation.redirect.mockClear();
+  navigation.permanentRedirect.mockClear();
+});
+
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = "";
+});
+
+describe("criterion 3: app shell renders with nav links", () => {
+  it("shows the product name in the header", async () => {
+    const body = await renderShell("page content");
+    const header = within(body).getByRole("banner");
+    expect(header.textContent).toMatch(/NYC\s+Cafe\s+Finder/i);
+  });
+
+  it.each(ROUTES)("has exactly one nav link with href %s", async (route) => {
+    const body = await renderShell("page content");
+    const nav = within(within(body).getByRole("banner")).getByRole(
+      "navigation",
+    );
+    const matching = within(nav)
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href") === route);
+    expect(matching).toHaveLength(1);
+    expect(matching[0]?.textContent?.trim()).not.toBe("");
+  });
+
+  it("gives the three nav links different labels", async () => {
+    const body = await renderShell("page content");
+    const nav = within(body).getByRole("navigation");
+    const labels = within(nav)
+      .getAllByRole("link")
+      .filter((link) =>
+        (ROUTES as readonly string[]).includes(link.getAttribute("href") ?? ""),
+      )
+      .map((link) => link.textContent?.trim().toLowerCase());
+    expect(new Set(labels).size).toBe(ROUTES.length);
+  });
+
+  it("sweep: every link in the shell points at a route that exists", async () => {
+    const body = await renderShell("page content");
+    const hrefs = within(body)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs.length).toBeGreaterThanOrEqual(ROUTES.length);
+    const allowed: readonly (string | null)[] = ["/", ...ROUTES];
+    expect(hrefs.filter((href) => !allowed.includes(href))).toEqual([]);
+  });
+
+  it("renders the page inside the shell and outside the header", async () => {
+    const body = await renderShell(
+      createElement("p", { "data-testid": "child" }, "Zażółć café ☕ content"),
+    );
+    const child = within(body).getByTestId("child");
+    expect(child.textContent).toBe("Zażółć café ☕ content");
+    expect(within(body).getByRole("banner").contains(child)).toBe(false);
+  });
+
+  it("renders with no page content at all", async () => {
+    const body = await renderShell(null);
+    expect(within(body).getByRole("banner")).toBeTruthy();
+    expect(within(body).getAllByRole("link").length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("criterion 3: placeholder pages behind the nav links", () => {
+  it.each(ROUTES)("%s renders a heading", async (route) => {
+    const page = (await PAGES[route]()).default as Component<object>;
+    const view = render(await toElement(page, {}));
+    const headings = view.getAllByRole("heading");
+    expect(headings.length).toBeGreaterThanOrEqual(1);
+    expect(headings[0]?.textContent?.trim()).not.toBe("");
+  });
+
+  it("gives each placeholder page its own heading", async () => {
+    const titles: string[] = [];
+    for (const route of ROUTES) {
+      const page = (await PAGES[route]()).default as Component<object>;
+      const view = render(await toElement(page, {}));
+      titles.push(view.getAllByRole("heading")[0]?.textContent?.trim() ?? "");
+      cleanup();
+    }
+    expect(new Set(titles).size).toBe(ROUTES.length);
+  });
+});
+
+describe("criterion 3: / redirects to /cafes", () => {
+  it("redirects to exactly /cafes", async () => {
+    const home = (await import("../src/app/page")).default as (
+      props: object,
+    ) => unknown;
+    let thrown: unknown;
+    try {
+      await home({});
+    } catch (error) {
+      thrown = error;
+    }
+    const targets = [
+      ...navigation.redirect.mock.calls,
+      ...navigation.permanentRedirect.mock.calls,
+    ].map((call) => call[0]);
+    expect(targets).toEqual(["/cafes"]);
+    expect(String(thrown)).toContain("NEXT_REDIRECT:/cafes");
+  });
+});
