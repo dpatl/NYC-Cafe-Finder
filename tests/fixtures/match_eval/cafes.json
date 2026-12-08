@@ -1,0 +1,178 @@
+[
+  {
+    "id": 101,
+    "name": "LUMEN COFFEE",
+    "address": "12 AVENUE A",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7262,
+    "longitude": -73.983,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 102,
+    "name": "TANGERINE ROOM",
+    "address": "200 EAST 7 STREET",
+    "phone": null,
+    "website": null,
+    "latitude": 40.725,
+    "longitude": -73.98,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 103,
+    "name": "KETTLE & QUILL",
+    "address": "88 EAST 4 STREET",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7262,
+    "longitude": -73.989,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 104,
+    "name": "PAPER LANTERN CAFE",
+    "address": "45 ST MARKS PLACE",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7281,
+    "longitude": -73.987,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 105,
+    "name": "PAPER LANTERN CAFE",
+    "address": "310 BEDFORD AVENUE",
+    "phone": null,
+    "website": null,
+    "latitude": 40.713,
+    "longitude": -73.962,
+    "borough": "Brooklyn",
+    "match_exclude": null
+  },
+  {
+    "id": 106,
+    "name": "SALTWATER HEARTH",
+    "address": "501 EAST 12 STREET",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7285,
+    "longitude": -73.979,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 107,
+    "name": "MOSS & EMBER BAKERY",
+    "address": "77 AVENUE B",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7245,
+    "longitude": -73.9825,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 108,
+    "name": "GOLDEN PERCH COFFEE",
+    "address": "640 5 AVENUE",
+    "phone": null,
+    "website": null,
+    "latitude": 40.666,
+    "longitude": -73.989,
+    "borough": "Brooklyn",
+    "match_exclude": null
+  },
+  {
+    "id": 109,
+    "name": "INKWELL ESPRESSO",
+    "address": "150 EAST 10 STREET",
+    "phone": "(212) 555-0109",
+    "website": "inkwell.example",
+    "latitude": 40.73,
+    "longitude": -73.987,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 110,
+    "name": "COPPER FINCH",
+    "address": "30-12 30 AVENUE",
+    "phone": null,
+    "website": null,
+    "latitude": 40.766,
+    "longitude": -73.921,
+    "borough": "Queens",
+    "match_exclude": null
+  },
+  {
+    "id": 111,
+    "name": "HOLLOW OAK CAFE",
+    "address": "18 AVENUE C",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7225,
+    "longitude": -73.9805,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 112,
+    "name": "VELVET SPARROW",
+    "address": "410 EAST 9 STREET",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7275,
+    "longitude": -73.9835,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 113,
+    "name": "HEARTH CAFE",
+    "address": "220 AVENUE B",
+    "phone": null,
+    "website": null,
+    "latitude": 40.729,
+    "longitude": -73.978,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 114,
+    "name": "STARBUCKS COFFEE",
+    "address": "13 ASTOR PLACE",
+    "phone": null,
+    "website": null,
+    "latitude": 40.73,
+    "longitude": -73.991,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 115,
+    "name": "CAFÉ NUÉE",
+    "address": "9 AVENUE D",
+    "phone": null,
+    "website": null,
+    "latitude": 40.7232,
+    "longitude": -73.977,
+    "borough": "Manhattan",
+    "match_exclude": null
+  },
+  {
+    "id": 116,
+    "name": "NO COORDINATES TEA",
+    "address": "1 UNKNOWN ROAD",
+    "phone": null,
+    "website": null,
+    "latitude": null,
+    "longitude": null,
+    "borough": null,
+    "match_exclude": null
+  }
+]

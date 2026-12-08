@@ -1,0 +1,217 @@
+{
+  "description": "Invented place pairs for the task 116 report tests.",
+  "created": "2026-12-08",
+  "seed": 7,
+  "pairs": [
+    {
+      "pair_id": "overture:0a1f-lumen-c101",
+      "source": "overture",
+      "source_id": "0a1f-lumen",
+      "place": {
+        "name": "Lumen",
+        "address": "12 Avenue A",
+        "phone": null,
+        "website": null,
+        "latitude": 40.72628,
+        "longitude": -73.98295,
+        "category": "coffee_shop",
+        "operating_status": "open"
+      },
+      "cafe": {
+        "id": 101,
+        "name": "LUMEN COFFEE",
+        "address": "12 AVENUE A",
+        "phone": null,
+        "website": null,
+        "latitude": 40.7262,
+        "longitude": -73.983,
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "kind": "accepted",
+        "rule": null,
+        "review_id": null
+      },
+      "one_token": true,
+      "split": "holdout",
+      "label": "same",
+      "label_evidence": "Street view shows the same awning and door.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "overture:0b2e-hearth-c113",
+      "source": "overture",
+      "source_id": "0b2e-hearth",
+      "place": {
+        "name": "Hearth",
+        "address": null,
+        "phone": null,
+        "website": null,
+        "latitude": 40.72905,
+        "longitude": -73.97805,
+        "category": "coffee_shop",
+        "operating_status": "open"
+      },
+      "cafe": {
+        "id": 113,
+        "name": "HEARTH CAFE",
+        "address": "220 AVENUE B",
+        "phone": null,
+        "website": null,
+        "latitude": 40.729,
+        "longitude": -73.978,
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "kind": "accepted",
+        "rule": null,
+        "review_id": null
+      },
+      "one_token": true,
+      "split": "holdout",
+      "label": "different",
+      "label_evidence": "Street view shows the same awning and door.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "overture:0c3d-tangerine-c102",
+      "source": "overture",
+      "source_id": "0c3d-tangerine",
+      "place": {
+        "name": "Tangerine Room",
+        "address": "200 E 7th St",
+        "phone": null,
+        "website": null,
+        "latitude": 40.72505,
+        "longitude": -73.98005,
+        "category": "coffee_shop",
+        "operating_status": "open"
+      },
+      "cafe": {
+        "id": 102,
+        "name": "TANGERINE ROOM",
+        "address": "200 EAST 7 STREET",
+        "phone": null,
+        "website": null,
+        "latitude": 40.725,
+        "longitude": -73.98,
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "kind": "accepted",
+        "rule": null,
+        "review_id": null
+      },
+      "one_token": false,
+      "split": "tune",
+      "label": "same",
+      "label_evidence": "Street view shows the same awning and door.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "overture:0d4c-kettle-c103",
+      "source": "overture",
+      "source_id": "0d4c-kettle",
+      "place": {
+        "name": "Kettle & Quill",
+        "address": null,
+        "phone": null,
+        "website": null,
+        "latitude": 40.72625,
+        "longitude": -73.98905,
+        "category": "coffee_shop",
+        "operating_status": "open"
+      },
+      "cafe": {
+        "id": 103,
+        "name": "KETTLE & QUILL",
+        "address": "88 EAST 4 STREET",
+        "phone": null,
+        "website": null,
+        "latitude": 40.7262,
+        "longitude": -73.989,
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "kind": "accepted",
+        "rule": null,
+        "review_id": null
+      },
+      "one_token": false,
+      "split": "holdout",
+      "label": "same",
+      "label_evidence": "Street view shows the same awning and door.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "overture:0e5b-finch-c110",
+      "source": "overture",
+      "source_id": "0e5b-finch",
+      "place": {
+        "name": "Copper Finch Bakery",
+        "address": null,
+        "phone": null,
+        "website": null,
+        "latitude": 40.76605,
+        "longitude": -73.92105,
+        "category": "coffee_shop",
+        "operating_status": "open"
+      },
+      "cafe": {
+        "id": 110,
+        "name": "COPPER FINCH",
+        "address": "30-12 30 AVENUE",
+        "phone": null,
+        "website": null,
+        "latitude": 40.766,
+        "longitude": -73.921,
+        "borough": "Queens"
+      },
+      "stored": {
+        "kind": "review",
+        "rule": "review_name_distance",
+        "review_id": 7001
+      },
+      "one_token": false,
+      "split": "tune",
+      "label": "same",
+      "label_evidence": "Street view shows the same awning and door.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "overture:0f6a-inkwel-c109",
+      "source": "overture",
+      "source_id": "0f6a-inkwel",
+      "place": {
+        "name": "Inkwel Espresso",
+        "address": null,
+        "phone": "212-555-0109",
+        "website": null,
+        "latitude": 40.73005,
+        "longitude": -73.98705,
+        "category": "coffee_shop",
+        "operating_status": "open"
+      },
+      "cafe": {
+        "id": 109,
+        "name": "INKWELL ESPRESSO",
+        "address": "150 EAST 10 STREET",
+        "phone": "(212) 555-0109",
+        "website": "inkwell.example",
+        "latitude": 40.73,
+        "longitude": -73.987,
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "kind": "accepted",
+        "rule": null,
+        "review_id": null
+      },
+      "one_token": false,
+      "split": "holdout",
+      "label": "same",
+      "label_evidence": "Street view shows the same awning and door.",
+      "labeller": "factory-test"
+    }
+  ]
+}

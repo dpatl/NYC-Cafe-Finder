@@ -1,0 +1,906 @@
+[
+  {
+    "review_id": 7001,
+    "source": "overture",
+    "source_id": "1000-one",
+    "candidate_cafe_id": 300,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Starbucks",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 300,
+      "name": "STARBUCKS COFFEE",
+      "address": "10 AVENUE A",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7002,
+    "source": "overture",
+    "source_id": "1001-one",
+    "candidate_cafe_id": 301,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Hearth",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 301,
+      "name": "HEARTH CAFE",
+      "address": "11 AVENUE A",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7003,
+    "source": "overture",
+    "source_id": "1002-one",
+    "candidate_cafe_id": 302,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Lumen",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 302,
+      "name": "LUMEN COFFEE",
+      "address": "12 AVENUE A",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7004,
+    "source": "overture",
+    "source_id": "1003-one",
+    "candidate_cafe_id": 303,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Brûlée",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 303,
+      "name": "BRULEE CAFE",
+      "address": "13 AVENUE A",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7005,
+    "source": "overture",
+    "source_id": "1004-one",
+    "candidate_cafe_id": 304,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Fable Room",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 304,
+      "name": "FABLE",
+      "address": "14 AVENUE A",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7006,
+    "source": "overture",
+    "source_id": "2000-multi",
+    "candidate_cafe_id": 400,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Amber Lantern Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 400,
+      "name": "AMBER LANTERN COFFEE",
+      "address": "100 EAST 1 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7007,
+    "source": "overture",
+    "source_id": "2001-multi",
+    "candidate_cafe_id": 401,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Quiet Orchard",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 401,
+      "name": "QUIET ORCHARD COFFEE",
+      "address": "101 EAST 2 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7008,
+    "source": "overture",
+    "source_id": "2002-multi",
+    "candidate_cafe_id": 402,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_phone_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Cobalt Kettle",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 402,
+      "name": "COBALT KETTLE COFFEE",
+      "address": "102 EAST 3 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7009,
+    "source": "overture",
+    "source_id": "2003-multi",
+    "candidate_cafe_id": 403,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_ambiguous_accept",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Paper Canopy Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 403,
+      "name": "PAPER CANOPY COFFEE",
+      "address": "103 EAST 4 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7010,
+    "source": "overture",
+    "source_id": "2004-multi",
+    "candidate_cafe_id": 404,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Velvet Anchor",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 404,
+      "name": "VELVET ANCHOR COFFEE",
+      "address": "104 EAST 5 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7011,
+    "source": "overture",
+    "source_id": "2005-multi",
+    "candidate_cafe_id": 405,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Harbor Meadow",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 405,
+      "name": "HARBOR MEADOW COFFEE",
+      "address": "105 EAST 6 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7012,
+    "source": "overture",
+    "source_id": "2006-multi",
+    "candidate_cafe_id": 406,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_phone_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Juniper Beacon Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 406,
+      "name": "JUNIPER BEACON COFFEE",
+      "address": "106 EAST 7 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7013,
+    "source": "overture",
+    "source_id": "2007-multi",
+    "candidate_cafe_id": 407,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_ambiguous_accept",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Marble Sparrow",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 407,
+      "name": "MARBLE SPARROW COFFEE",
+      "address": "107 EAST 8 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7014,
+    "source": "overture",
+    "source_id": "2008-multi",
+    "candidate_cafe_id": 408,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Saffron Compass",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 408,
+      "name": "SAFFRON COMPASS COFFEE",
+      "address": "108 EAST 9 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7015,
+    "source": "overture",
+    "source_id": "2009-multi",
+    "candidate_cafe_id": 409,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Tidal Thimble Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 409,
+      "name": "TIDAL THIMBLE COFFEE",
+      "address": "109 EAST 10 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7016,
+    "source": "overture",
+    "source_id": "2010-multi",
+    "candidate_cafe_id": 410,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_phone_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Amber Sparrow",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 410,
+      "name": "AMBER SPARROW COFFEE",
+      "address": "110 EAST 11 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7017,
+    "source": "overture",
+    "source_id": "2011-multi",
+    "candidate_cafe_id": 411,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_ambiguous_accept",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Quiet Compass",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 411,
+      "name": "QUIET COMPASS COFFEE",
+      "address": "111 EAST 12 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7018,
+    "source": "overture",
+    "source_id": "2012-multi",
+    "candidate_cafe_id": 412,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Cobalt Thimble Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 412,
+      "name": "COBALT THIMBLE COFFEE",
+      "address": "112 EAST 13 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7019,
+    "source": "overture",
+    "source_id": "2013-multi",
+    "candidate_cafe_id": 413,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Paper Lantern",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 413,
+      "name": "PAPER LANTERN COFFEE",
+      "address": "113 EAST 14 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7020,
+    "source": "overture",
+    "source_id": "2014-multi",
+    "candidate_cafe_id": 414,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_phone_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Velvet Orchard",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 414,
+      "name": "VELVET ORCHARD COFFEE",
+      "address": "114 EAST 15 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7021,
+    "source": "overture",
+    "source_id": "2015-multi",
+    "candidate_cafe_id": 415,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_ambiguous_accept",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Harbor Kettle Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 415,
+      "name": "HARBOR KETTLE COFFEE",
+      "address": "115 EAST 16 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7022,
+    "source": "overture",
+    "source_id": "2016-multi",
+    "candidate_cafe_id": 416,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Juniper Canopy",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 416,
+      "name": "JUNIPER CANOPY COFFEE",
+      "address": "116 EAST 17 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7023,
+    "source": "overture",
+    "source_id": "2017-multi",
+    "candidate_cafe_id": 417,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_address",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Marble Anchor",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 417,
+      "name": "MARBLE ANCHOR COFFEE",
+      "address": "117 EAST 18 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7024,
+    "source": "overture",
+    "source_id": "2018-multi",
+    "candidate_cafe_id": 418,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_phone_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Saffron Meadow Cafe",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 418,
+      "name": "SAFFRON MEADOW COFFEE",
+      "address": "118 EAST 19 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7025,
+    "source": "overture",
+    "source_id": "2019-multi",
+    "candidate_cafe_id": 419,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_ambiguous_accept",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Tidal Beacon",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 419,
+      "name": "TIDAL BEACON COFFEE",
+      "address": "119 EAST 20 STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "review_id": 7026,
+    "source": "overture",
+    "source_id": "3000-nocand",
+    "candidate_cafe_id": null,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_low_confidence",
+      "name_score": 100.0,
+      "distance_m": 17.7,
+      "best_cafe_id": 400
+    },
+    "place": {
+      "name": "Solo",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": null
+  },
+  {
+    "review_id": 7027,
+    "source": "overture",
+    "source_id": "3001-nocand",
+    "candidate_cafe_id": null,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_new_twin",
+      "name_score": 100.0,
+      "distance_m": 17.7,
+      "best_cafe_id": 400
+    },
+    "place": {
+      "name": "Twin Fern",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": null
+  },
+  {
+    "review_id": 7028,
+    "source": "overture",
+    "source_id": "3002-nocand",
+    "candidate_cafe_id": null,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_low_confidence",
+      "name_score": 100.0,
+      "distance_m": 17.7,
+      "best_cafe_id": 400
+    },
+    "place": {
+      "name": "Drift",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": null
+  },
+  {
+    "review_id": 7029,
+    "source": "osm",
+    "source_id": "node/4412",
+    "candidate_cafe_id": 430,
+    "status": "pending",
+    "reasons": {
+      "rule": "review_name_distance",
+      "name_score": 100.0,
+      "distance_m": 17.7
+    },
+    "place": {
+      "name": "Plum & Rye",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7201,
+      "longitude": -73.9801,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 430,
+      "name": "PLUM AND RYE",
+      "address": "5 COURT STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Brooklyn"
+    }
+  }
+]
