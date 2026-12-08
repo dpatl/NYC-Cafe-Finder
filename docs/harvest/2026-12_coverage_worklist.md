@@ -36,7 +36,9 @@ and coalesce(is_airport, false) = false`): 3836. With a mention: 156. Without:
   ZIP code is not a neighbourhood, so the names are search terms, not borders.
 - The JSON holds all 207 areas. 8 cafes have no ZIP code (borough kept, `zipcode` null) and
   4 have no borough (`borough` null; their ZIP codes are outside the five boroughs
-  or not a street ZIP), so the sums equal the database counts.
+  or not a street ZIP), so the sums equal the database counts. Those null-key areas
+  and Staten Island 10311 are deliberately left without neighbourhood names (10311 is
+  a single-cafe area with no common neighbourhood name).
 
 ## Per-borough totals
 
