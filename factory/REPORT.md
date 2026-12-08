@@ -1,73 +1,77 @@
 # Factory report: NYC Cafe Finder (project `nyc-cafe-finder`)
 
-Dated 2026-12-08. Covers everything merged since the last report (PR #65):
-20 tasks, PRs #66 to #89, ending with task 117. Numbers were read live from
-Supabase at about 11:50 UTC. The front end is now a separate factory project,
-`nyc-cafe-web`, with its own report in `factory/nyc-cafe-web/REPORT.md`.
+Dated 2026-12-08, second report of the day. It covers one unattended pass
+(14:18 to 14:45 UTC) that merged one task, 122 (PR #91), and accepted two new
+opportunities. Numbers were read live from Supabase at about 14:50 UTC. The
+front end is a separate factory project, `nyc-cafe-web`, with its own report in
+`factory/nyc-cafe-web/REPORT.md`.
 
 ## 1. Where the product stands
 
 **There is still no user-facing app.** Nobody can search for a cafe yet. This
 project is the data pipeline only. What exists today: a list of 4,648 NYC
 cafes, 541 sourced claims about them, a way to trace any claim back to the post
-and the fetch it came from, and, new today, a measured error rate for the
-matcher (the code that decides which cafe a post is talking about).
+and the fetch it came from, and a measured error rate for the matcher (the code
+that decides which cafe a post is talking about).
 
-| What | Last report (12-02) | Now |
+**What changed since this morning:** no data. The one merged task removed a
+test that stopped the front end project from starting. Every number in the
+table is the same as in this morning's report.
+
+| What | 12-02 | Now |
 | --- | --- | --- |
-| Cafes | 4,648 (0 with opening hours) | 4,648 (0 with opening hours) |
+| Cafes | 4,648 | 4,648 (0 with opening hours) |
 | - flagged "not a cafe" / "generic name" | 65 / 68 | 71 / 77 |
-| Documents (posts, threads, articles) | 168 | 168 (62 videos now have a transcript) |
+| Documents (posts, threads, articles) | 168 | 168 |
 | Active cafe mentions | 508 | 541 |
 | - with at least one attribute | 350 | 372 |
-| - venue-only (names a cafe, no claim) | 158 | 169 |
 | - linked to a cafe (confirmed + suggested) | 253 | 266 |
 | - confirmed match (no review needed) | 122 | 126 |
 | - flagged for review | 386 | 415 (77%) |
-| - from Reddit / blogs / reviews | 292 / 153 / 3 | 294 / 155 / 3 |
-| - from Instagram / TikTok | 12 / 48 | 12 / 77 |
+| - from Reddit / blogs / reviews / video | 292 / 153 / 3 / 60 | 294 / 155 / 3 / 89 |
 | Cafes with at least one confirmed mention | 100 | 104 |
 | Cafes with any linked mention | 174 | 184 |
 | Superseded mentions (kept, not deleted) | 69 | 64 |
-| Evidence quotes traceable to their fetch | not built | 969 of 969 |
+| Place records by source | not reported | Overture 8,107, health dept 2,209, OpenStreetMap 0 |
 | Overture place pairs waiting for review | not reported | 4,868 (1,339 have a candidate cafe) |
 
 A "mention" is one post saying something about one cafe, with the exact quote
-kept as evidence. "Superseded" means a rule change retired the row; it fell by
-5 because an owner decision restored 5 rows. No mention or document has
-changed since 2026-12-02; today's work measured the data and wrote no row.
+kept as evidence. "Superseded" means a rule change retired the row without
+deleting it. The last change to any mention was on 2026-12-02; the last new
+document was collected on 2026-11-29.
 
 ### Data quality status
 
-- **Matcher accuracy is now measured, not assumed.** On 209 hand-judged
-  mention pairs, the links the matcher makes without review were right 107
-  times out of 108 (99.1%). On the half held back from tuning: 54 of 55
-  (98.2%). The target was 95%.
-- **The sample is small.** With 95% confidence the true rate is only known to
-  be at least 94.9% (all pairs) and 90.4% (held-back half). An agent made the
-  labels; your spot-check (section 2) is the independent check.
-- **Two wrong links are live** and untouched: mention 58 points at the wrong
-  branch of a two-branch brand, and one Starbucks place is merged onto a
-  different Starbucks 95 m away. Fixing them is draft task 119.
+- **Matcher accuracy is measured.** On 209 hand-judged mention pairs, links
+  made without review were right 107 times out of 108 (99.1%); on the half
+  held back from tuning, 54 of 55 (98.2%). The target was 95%.
+- **The sample is small and agent-labelled.** With 95% confidence the true
+  rate is only known to be at least 94.9% (all pairs) and 90.4% (held-back
+  half). Your spot-check (section 2) is the independent check.
+- **Two wrong links are still live:** mention 58 points at the wrong branch of
+  a two-branch brand, and one Starbucks place is merged onto a different
+  Starbucks 95 m away. The fix is draft task 119.
 - **Coverage is thin.** 184 of 4,648 cafes have any linked mention. Counted on
-  12-06: 156 of 3,836 independent cafes have evidence, and 99 cafes have a
-  laptop or wifi fact.
+  12-06: 156 of 3,836 independent cafes have evidence; 99 have a laptop or
+  wifi fact.
 - **Still open:** 415 mentions wait for a human review that has no screen.
-  Opening hours are 0; the OpenStreetMap source has never run for real.
+  Opening hours are 0 because the OpenStreetMap source has never run for real.
+  Nothing new has been harvested since 12-02.
 
 ## 2. Needs the owner
 
-**No task is blocked.** Four things wait for you.
+**No task is blocked.** Five draft tasks and one opportunity wait for you.
+Items 1 to 4 are unchanged from this morning.
 
 1. **Spot-check 20 match labels.** Open
    `docs/quality/2026-12-08_match_labels_spotcheck.md` and write `y` or `n` in
-   the last column of each row. It passes with 2 or fewer `n`. This is the last
-   unmet criterion of opportunity 15. Reply "spot-check: all agree" or
-   "spot-check: disagree on <pair ids>".
-2. **Opportunity 15 is over its budget cap:** about $20 spent against $15
-   (list price, not a bill), 2 of 4 tasks done. Its follow-ups 118, 120 and 121
-   stay draft. Reply "raise 15 to $30 and approve 118, 120, 121" (any subset),
-   or "close 15 after the spot-check".
+   the last column of each row (it is still empty). It passes with 2 or fewer
+   `n`. This is the last unmet criterion of opportunity 15. Reply "spot-check:
+   all agree" or "spot-check: disagree on <pair ids>".
+2. **Opportunity 15 is over its budget cap:** $20.21 spent against $15 (list
+   price, not a bill), 2 of 6 tasks done. Its follow-ups 118, 120 and 121 stay
+   draft. Reply "raise 15 to $30 and approve 118, 120, 121" (any subset), or
+   "close 15 after the spot-check".
    - 118: measure merged place pairs against the cafe as it was before the merge.
    - 120: send a mention to review when its numbered street is far from the cafe.
    - 121: label 15 more one-token place pairs so the rate has headroom.
@@ -76,194 +80,114 @@ changed since 2026-12-02; today's work measured the data and wrote no row.
    to keep them for the review queue.
 4. **Draft task 82** (opportunity 20): harden the secret scrubber against rare
    encodings; none is likely in today's inputs. Reply "approve 82" or "drop 82".
+5. **Opportunity 13 needs one real OpenStreetMap run.** The step `osm_refresh`
+   is built and tested but has never run: 0 OpenStreetMap rows, 0 cafes with
+   opening hours. Agent sessions cannot reach the OpenStreetMap server, so the
+   run has to start from GitHub Actions (the "pipeline" workflow, run by hand
+   with step `osm_refresh`). It writes to `cafes`. No task covers it, and this
+   pass did not plan one. Reply "I ran osm_refresh" after starting it, or
+   "plan 13" to have the factory write a task for the run and its checks.
 
-For information, no reply needed: the merged branches for tasks 116 and 117
-could not be deleted from the session (permission denied) and remain on the
-remote. Opportunities 26 (missing-branch detection) and 27 (clear pending
-Overture reviews with measured rules) are proposed and will be evaluated on
-the next pass.
+Decisions that are coming, no reply needed yet:
+
+- **Opportunity 27 (accepted today)** will ask for a go-ahead before it merges
+  about 270 Overture places onto existing cafe rows. That write is hard to
+  undo. Its labelling, rules and dry run need no decision and can be planned.
+- **Opportunity 21 (harvest at scale)** is next in rank. The evaluator
+  suggests 1,500 Firecrawl credits for its first checkpoint; today's limit is
+  300 per run.
+- The merged branches for tasks 116, 117 and 122 could not be deleted from the
+  session and remain on the remote.
 
 ## 3. Recent changes (newest first)
 
-### Task 117, labelled match set and measured thresholds ([PR #89](https://github.com/dpatl/NYC-Cafe-Finder/pull/89))
+### Task 122, the pipeline tests no longer forbid a `web/` folder ([PR #91](https://github.com/dpatl/NYC-Cafe-Finder/pull/91))
 
-- **What changed.** 223 mention-to-cafe pairs (209 decided, 14 "unsure") and
-  140 Overture place pairs (136 decided) were labelled and committed, with a
-  doc of the measured numbers and the spot-check sheet. No code changed.
-- **Why.** Opportunity 15: later work (creating cafes from mentions, loosening
-  auto-accept) is unsafe without a measured error rate.
-- **How it was tested.** 54 tests: files well formed, precision at least 0.95
-  on all pairs and on the held-back half, doc numbers equal the report command.
-  Result 0.991 and 0.982. One-token names (such as "Joe"): 1 wrong merge in 30
-  (3.3%; could be as high as 16.7%). All eight matcher constants kept. A test
-  now fails CI if a matcher change drops below the floor. 3,883 tests pass.
-  One review round, PASS: the reviewer re-judged every pair and flipped none.
-- **Effect on data.** None; row counts were identical before and after.
-  16 Firecrawl credits.
-- **Known gaps.** Drafts 119, 120, 121; proposed opportunities 26 and 27. The
-  95% floor holds on the point estimate, not with 95% confidence.
+- **What changed.** One old test said the repo must not contain a `web/`
+  folder. It is deleted. In its place, a new test checks that no file in
+  `pipeline/` imports code from `web`, so the two projects stay separate. Two
+  lines of the code map were corrected. No pipeline code changed.
+- **Why.** Opportunity 25. The old rule dates from task 1, before the front
+  end project existed. It failed the automatic checks on the front end's first
+  pull request (#86), so the front end could not start.
+- **How it was tested.** 9 criteria. 89 new tests: 29 import lines that must
+  be caught, 42 lookalikes that must not (for example `webbrowser`), and runs
+  of the test file with and without a `web/` folder. The scaffold test file
+  went from 40 to 128 tests; the full suite is 3,971 passed (3,883 before).
+  One review round, PASS, nothing to fix: the reviewer re-ran criteria 1 to 8,
+  and added a bad file to `pipeline/` to see the test fail and name it. Only
+  two files changed, as the task required.
+- **Effect on data.** None. No table was read or written.
+- **Known gaps.** The last criterion of opportunity 25 (the checks pass on a
+  branch that contains `web/`) was verified by merging pull request 86's
+  branch with main locally: 3,971 passed, 0 failed. It has not yet run in
+  GitHub's checks; that happens when `nyc-cafe-web` updates pull request 86,
+  which is still open on its old commit. Four small ideas were logged and not
+  made into tasks (for example extending the import check to `tests/` and
+  `scripts/`); none is a defect.
 
-### Task 116, match evaluation tooling ([PR #88](https://github.com/dpatl/NYC-Cafe-Finder/pull/88))
+### Also in this pass (no code)
 
-- **What changed.** A new command, `python -m pipeline.matching.evaluate`,
-  samples pairs for labelling, checks label files, and reports precision and
-  recall (how often right, how many found) per matcher rule. It reads files
-  only: no network, no database.
-- **Why.** Opportunity 15 needs one repeatable command behind every number.
-- **How it was tested.** 117 tests across 11 criteria: the same seed gives a
-  byte-identical sample, rows a person confirmed are never sampled, and known
-  inputs give known precision. 3,805 tests pass. One review round, PASS. One
-  older privacy test (task 45) was narrowed for the two new files only, and a
-  new test bars them from the harvest code and Google review fields; the
-  reviewer judged the rule not weakened.
-- **Effect on data.** None.
-- **Known gaps.** Draft 118. A first run of this task was abandoned after 3.9
-  hours with its branch never pushed; the work was redone in this pass.
+- **Opportunity 26 accepted, rank 10:** find missing branches of multi-branch
+  brands. About 9% of one kind of automatic link in the labelled set is
+  doubtful because the brand has a branch the cafe list lacks. Cap: 15 tasks,
+  $40. To be planned after draft task 120.
+- **Opportunity 27 accepted, rank 11:** clear pending Overture reviews with
+  the measured rules. Three rules would settle 907 of the 1,339 pending pairs
+  that have a candidate, adding roughly 650 missing cafes and enriching about
+  270. Cap: 15 tasks, $40.
+- **Opportunity 25 closed as done** with task 122. It cost $5.17 of its $15
+  cap (list price).
 
-### Task 83, trace uses the right fetch per section ([PR #84](https://github.com/dpatl/NYC-Cafe-Finder/pull/84))
+### Earlier, merged 12-02 to 12-08 (full entries in this morning's report, PR #90)
 
-- **What changed.** The database trace now shows the fetch that produced the
-  quoted section (caption or transcript), not just the document's latest fetch.
-- **Why.** Defect from the task 79 review. Finishes opportunity 20.
-- **How it was tested.** Live: 969 attribute rows, 84 traced by section and
-  885 by document, each matching its recorded request. 112 database tests.
-  One review round, approved.
-- **Effect on data.** One migration (a view and a function); no product row.
-- **Known gaps.** None open.
+| Task | What changed | Effect on data | PR |
+| --- | --- | --- | --- |
+| 117 | 209 mention pairs and 136 place pairs labelled; matcher measured at 99.1%; CI now fails if a change drops below 95% | None | [#89](https://github.com/dpatl/NYC-Cafe-Finder/pull/89) |
+| 116 | One command that samples pairs and reports precision and recall per matcher rule | None | [#88](https://github.com/dpatl/NYC-Cafe-Finder/pull/88) |
+| 83 | The trace shows the fetch behind the quoted section, not just the latest fetch | One view and one function | [#84](https://github.com/dpatl/NYC-Cafe-Finder/pull/84) |
+| 80 | One shared scrubber removes secrets, signed links and emails from stored details | None | [#83](https://github.com/dpatl/NYC-Cafe-Finder/pull/83) |
+| 79 | 108 TikTok documents record which fetch produced caption and transcript | Bookkeeping fields only | [#82](https://github.com/dpatl/NYC-Cafe-Finder/pull/82) |
+| 78 | Every fetch is recorded before its documents load; new `trace` command | None | [#81](https://github.com/dpatl/NYC-Cafe-Finder/pull/81) |
+| 77 | Tables for fetch records and field sources; every quote got a locator | 114 fetch records, 30,508 field-source rows | [#79](https://github.com/dpatl/NYC-Cafe-Finder/pull/79) |
+| 76 | 69 TikTok videos re-fetched for captions as text; 62 gained a transcript | 28 mentions added, 3 updated | [#78](https://github.com/dpatl/NYC-Cafe-Finder/pull/78) |
+| 75 | Your 12-02 answers applied (food-first venues, close calls, chains) | 5 mentions restored | [#69](https://github.com/dpatl/NYC-Cafe-Finder/pull/69) |
+| 73 | Suggestion lists drop flagged non-cafes; 22 borderline flags revised | 22 cafes re-flagged | [#66](https://github.com/dpatl/NYC-Cafe-Finder/pull/66) |
+| 48 | TikTok converter reads auto-captions; refuses to fetch video files | None | [#67](https://github.com/dpatl/NYC-Cafe-Finder/pull/67) |
+| 7, 8, 9, 10, 14, 15, 18, 19, 22 | Nine small tooling fixes from early reviews | None | #68, #70 to #77 |
 
-### Task 80, one shared secret scrubber and trace search fixes ([PR #83](https://github.com/dpatl/NYC-Cafe-Finder/pull/83))
-
-- **What changed.** One scrubber removes secrets, signed links and emails from
-  stored request details and trace output. Name search in `trace` was fixed.
-- **Why.** Defects from the task 78 review.
-- **How it was tested.** 279 new tests on real cafe names and samples. Two
-  review rounds; round 1 caught that a harmless prefix could hide a secret.
-- **Effect on data.** None.
-- **Known gaps.** Draft 82 (rare encodings).
-
-### Task 79, per-section provenance for stored TikTok posts ([PR #82](https://github.com/dpatl/NYC-Cafe-Finder/pull/82))
-
-- **What changed.** All 108 stored TikTok documents and their 84 active
-  attributes now record which fetch produced the caption and the transcript.
-- **Why.** Follow-up from task 78: one document can come from two fetches.
-- **How it was tested.** The reviewer re-derived all 108 documents' keys from
-  the run records: 0 mismatches. A re-run changes 0 rows. One review round.
-- **Effect on data.** Two bookkeeping fields updated; nothing added or deleted.
-- **Known gaps.** The database view lagged the Python command; fixed in task 83.
-
-### Task 78, record provenance going forward, and a `trace` command ([PR #81](https://github.com/dpatl/NYC-Cafe-Finder/pull/81))
-
-- **What changed.** Every fetch now writes a record before its documents load,
-  and the loader refuses a document without one.
-  `python -m pipeline trace --cafe <name> --attr wifi` prints the chain: value,
-  quote, link, account, fetch.
-- **Why.** Opportunity 20, your request to trace "wifi" back to its source.
-- **How it was tested.** Full checks and database tests. Three review rounds;
-  round 1 caught secret leaks through a blog URL and a places loader with no
-  provenance. All fixed.
-- **Effect on data.** None.
-- **Known gaps.** Became tasks 79 and 80.
-
-### Task 77, provenance schema and backfill ([PR #79](https://github.com/dpatl/NYC-Cafe-Finder/pull/79))
-
-- **What changed.** New tables record each fetch and the source of each cafe
-  field. Every stored quote got a locator (which section, and for Reddit the
-  exact comment link).
-- **Why.** Opportunity 20.
-- **How it was tested.** 168 of 168 documents linked to a real recorded fetch;
-  969 of 969 quotes located; 290 of 294 Reddit quotes have a comment link (the
-  other 4 are in the post text). 3,194 tests. One review round, after the
-  reviewer replayed the loads and checked all 290 links.
-- **Effect on data.** 114 fetch records and 30,508 field-source rows added;
-  three bookkeeping columns on documents. No secrets, emails or signed links.
-- **Known gaps.** Became task 78.
-
-### Task 76, TikTok transcripts and new mentions ([PR #78](https://github.com/dpatl/NYC-Cafe-Finder/pull/78))
-
-- **What changed.** All 69 stored TikTok videos were re-fetched for captions
-  as text. 62 gained a transcript; 7 have none. No video was downloaded.
-- **Why.** You approved the backfill on 12-02. Spoken text holds claims the
-  caption does not.
-- **How it was tested.** Every quote appears word for word in its post. Two
-  review rounds; round 1 found three real cafes wrongly skipped as "garbled"
-  (park at Kim's, verse, the Mandarin), all added. 3,083 tests.
-- **Effect on data.** 28 mentions added and 3 updated (513 to 541 active;
-  linked 254 to 266; TikTok 49 to 77). 69 Firecrawl credits (cap 160). No
-  transcript stated wifi, outlets or noise.
-- **Known gaps.** 18 of the new rows still need a rematch or a human look, and
-  an automatic check of transcript names is wanted. Neither has a task yet.
-
-### Task 75, owner decisions of 12-02, round 2 ([PR #69](https://github.com/dpatl/NYC-Cafe-Finder/pull/69))
-
-- **What changed.** Applied your answers: food-first venues stay "not a cafe",
-  close calls are allowed, Burp Castle is kept for now, chains stay unflagged.
-- **Why.** These answered all three questions in the last report.
-- **How it was tested.** 26 tests. Two review rounds; round 1 found the
-  food-first rule contradicted the Café Maud exception; fixed.
-- **Effect on data.** 5 mentions restored (508 to 513 active), among them
-  Queensboro, Café Maud and Citizens of Soho. 71 cafes flagged "not a cafe".
-- **Known gaps.** None open.
-
-### Task 73, rematch after the flags ([PR #66](https://github.com/dpatl/NYC-Cafe-Finder/pull/66))
-
-- **What changed.** Old suggestion lists drop flagged non-cafes, and 22
-  borderline flags were revised (4 removed, 18 added).
-- **Why.** Follow-up from task 71: suggestions must never point at a non-cafe.
-- **How it was tested.** 24 tests. The rematch changed 0 of 508 active
-  mentions; the reviewer reproduced that and matched all 147 flag rows. One
-  review round.
-- **Effect on data.** 22 cafes rows re-flagged; none deleted.
-- **Known gaps.** Its owner question was answered in task 75.
-
-### Task 48, TikTok transcript support ([PR #67](https://github.com/dpatl/NYC-Cafe-Finder/pull/67))
-
-- **What changed.** The TikTok converter can read auto-captions and
-  text-to-speech text as a transcript. It refuses to fetch video files.
-- **Why.** Opportunity 14: get spoken text without downloading video.
-- **How it was tested.** 84 offline tests; a 2-credit live probe on two
-  videos. One review round, approved.
-- **Effect on data.** None; task 76 ran the backfill.
-- **Known gaps.** None open.
-
-### Nine small tooling tasks (all merged 12-02)
-
-Each fixed a point raised in an early review. None changed product data.
-
-| Task | What changed and how it was tested | PR |
-| --- | --- | --- |
-| 19 | Pipeline steps are found automatically, so a forgotten import cannot hide one. 6 tests on a copy of the package. | [#77](https://github.com/dpatl/NYC-Cafe-Finder/pull/77) |
-| 18 | Clearer command-line errors and help. 27 tests. Two review rounds; round 1 caught a way the database key could leak, now fixed. | [#76](https://github.com/dpatl/NYC-Cafe-Finder/pull/76) |
-| 7 | Decision recorded: the pipeline runs from the repo, not as an installed package. 8 tests. | [#75](https://github.com/dpatl/NYC-Cafe-Finder/pull/75) |
-| 8 | Lower and upper version limits on every development tool. 16 tests. | [#74](https://github.com/dpatl/NYC-Cafe-Finder/pull/74) |
-| 14 | The health check says which kind of key is in use, never the key. 37 tests. Two review rounds; round 1 caught a crash on odd input. | [#73](https://github.com/dpatl/NYC-Cafe-Finder/pull/73) |
-| 22 | A step that returns a malformed result fails with one clear line. 25 tests. One review round. | [#72](https://github.com/dpatl/NYC-Cafe-Finder/pull/72) |
-| 10 | Config guard tests accept ordinary edits and still reject 15 malformed configs. Test-only. | [#71](https://github.com/dpatl/NYC-Cafe-Finder/pull/71) |
-| 9 | The linter skips the factory's own files in `.claude/`. 7 tests. | [#70](https://github.com/dpatl/NYC-Cafe-Finder/pull/70) |
-| 15 | One test now expects the exact error. Test-only, one line. | [#68](https://github.com/dpatl/NYC-Cafe-Finder/pull/68) |
-
-Known gaps from task 18, with no task yet: a key split across two lines, or
-passed through `sys.exit`, is not redacted.
+Gaps from those entries that still have no task: 18 mentions from task 76 need
+a rematch or a human look; a key split across two lines, or passed through
+`sys.exit`, is not redacted (task 18).
 
 ## 4. Up next
 
-**No task is approved**, so nothing builds until the next pass plans one.
-These two opportunities are accepted, have no tasks, and are planned next.
+**No task is approved**, so nothing builds until the next pass plans one. The
+planner takes the best-ranked accepted opportunity that has no tasks.
 
-- **Opportunity 13, coverage from OpenStreetMap (rank 1, in progress).** Why:
-  opening hours are 0 and users ask for them. Done when: at least 1,000
-  OpenStreetMap source rows (0 today), at least 800 cafes with opening hours,
-  a 50-cafe spot-check finds at most 5% duplicates or non-cafes, and a re-run
-  changes 0 rows. $37.80 of its $50 cap is spent.
-- **Opportunity 25, drop the test that forbids a `web/` folder (rank 3).**
-  Why: that one old test fails CI on the front end's first pull request (#86),
-  so the front end project cannot start. Done when: the assertion is gone, the
-  scaffold tests pass with and without `web/`, and only the test file and the
-  code map change.
+- **Opportunity 21, evidence for most independent cafes (rank 4, next to be
+  planned).** Why: it is the only route to the product goal; 156 of 3,836
+  independent cafes have any evidence. Done when: at least 1,500 independent
+  cafes have a linked mention, 600 have mentions from two or more source
+  types (27 today), 1,000 have a laptop or wifi fact with a word-for-word
+  quote (99 today), and at most 25% of mentions wait for review (77% today).
+  Cap: 15 tasks, $40 for the first checkpoint. Plan is to lead with blogs,
+  neighbourhood guides and Reddit, because video cost 151 credits for 26
+  cafes.
+- **Opportunity 19, separate "weak evidence" from "uncertain match"
+  (rank 5).** Why: 146 of the 415 flagged mentions only name a cafe and say
+  nothing about it, which swells the review queue. Done when: those rows
+  carry their own marker, no confidently matched mention is still flagged
+  (12 today), and a rematch changes 0 rows a person confirmed.
+- **Opportunity 5, matching and new cafes (rank 6).** Done when: at most 40%
+  of mentions are flagged (77% today), unlinked mentions with no candidate
+  fall from 134 to 40 or fewer by creating cafe rows, and precision stays at
+  95% or more on the labelled set.
 
-Opportunity 15 (rank 2) waits on section 2. After these, by rank:
-21 (harvest at scale; the evaluator suggests a 1,500 Firecrawl credit budget
-for its first checkpoint), 19 (separate weak-evidence flag), 5 (matching and
-new cafes), 6 (cafe profiles), 10 (freshness), 9 (review queue).
+Then by rank: 6 (cafe profiles), 10 (freshness), 9 (review queue), 26 and 27
+(accepted today). Opportunities 13 (rank 1) and 15 (rank 2) are in progress
+and wait on section 2. Opportunities 4, 7, 2 and 3 (ranks 12 to 15) are judged
+already met by earlier work and are candidates to close.
 
 ## 5. Cost and effort
 
@@ -273,21 +197,17 @@ orchestrator's own tokens are not captured. From `factory_run_facts`.
 
 | Run (date, UTC) | Wall time | Subagent tokens | Hypothetical cost |
 | --- | --- | --- | --- |
-| All runs in earlier reports (through 12-02 03:46) | 18 h 27 min | 33,830,124 | $194.14 |
-| /factory-run, continuous, part 3 (12-02 03:46 to 12-03 05:12) | about 6 h active | 6,308,715 | $18.69 |
-| /factory-evaluate (12-06) | 9 min | 271,997 | $1.53 |
-| /factory-plan, opportunity 15 (12-08) | 4 min | 127,921 | $1.43 |
-| /factory-run, abandoned (12-08 06:23 to 10:17) | 3 h 55 min | 237,904 | $2.66 |
-| /factory-evaluate, opportunity 25 (12-08) | 1 min | 64,657 | $0.72 |
-| This pass, tasks 116 and 117 (12-08 10:18 to 11:44) | 1 h 25 min | 1,438,407 | $16.11 |
-| **Total** | | **42,279,725** | **$235.30** |
+| All runs in earlier reports (through 12-08 11:44) | | 42,279,725 | $235.30 |
+| This morning's report (12-08 11:44) | 8 min | 160,716 | $1.80 |
+| /factory-evaluate, opportunities 26 and 27 (12-08 14:18) | 3 min | 172,640 | $1.93 |
+| /factory-plan, opportunity 25 (12-08 14:21) | 1 min | 73,564 | $0.82 |
+| /factory-run, task 122 (12-08 14:23 to 14:45) | 22 min | 323,758 | $3.63 |
+| **Total** | | **43,010,403** | **$243.48** |
 
-This pass by task: 116 $7.38 (plus $2.66 lost in the abandoned run), 117
-$8.73. This report's own cost is not yet recorded.
+This pass in all: 27 minutes, 569,962 tokens, $6.38. Task 122 by stage: tests
+$1.38, implementation $1.44 (two passes), review $0.81. This report's own cost
+is not yet recorded.
 
-The figures are a floor. In part 3, 57 of 89 spans report no tokens, and
-2,973,631 tokens (tasks 14, 22, 79, 80, 83) have no cost recorded. By task
-where recorded: 77 $5.04, 78 $4.33, 73 $2.72, 76 $2.39, 75 $1.77, 48 $1.57.
-
-Firecrawl credits: 87 in this period (task 76: 69, task 117: 16, task 48: 2).
-346 logged in all, plus up to 20 uncertain from one task 66 batch.
+The total is a floor: in the 12-02 to 12-03 run, 57 of 89 spans report no
+tokens. Spent against caps on the open opportunities: 13 $37.80 of $50; 15
+$20.21 of $15 (over). No Firecrawl credits were logged in this pass.
