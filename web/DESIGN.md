@@ -1,0 +1,84 @@
+# Design
+
+> **Placeholder.** The owner's reference sites are not yet supplied. Every
+> token below is a placeholder for a "playful and bold" look and will be
+> replaced once those sites arrive. Replace the values in
+> `src/app/globals.css`; components should not need to change.
+
+## How tokens work
+
+Tokens are CSS variables in `src/app/globals.css` (`:root`), wired into
+Tailwind in the `@theme inline` block of the same file. Components use the
+resulting classes (`bg-primary`, `text-muted-foreground`, `rounded-lg`) and
+never a literal colour. Tailwind's built-in palette is switched off
+(`--color-*: initial`), so `bg-red-500` or `text-white` produce nothing, and
+`tests/design-tokens.test.ts` fails on any hard-coded colour in
+`src/components` or `src/app/**/*.tsx`.
+
+## Colours
+
+Each surface colour has a `-foreground` partner for text placed on it.
+
+| Token                    | Class example              | Use                                         |
+| ------------------------ | -------------------------- | ------------------------------------------- |
+| `--background`           | `bg-background`            | Page background (warm cream)                |
+| `--foreground`           | `text-foreground`          | Body text (ink)                             |
+| `--card`, `--popover`    | `bg-card`, `bg-popover`    | Raised surfaces and menus                   |
+| `--primary`              | `bg-primary`               | Main action, active tab (hot coral)         |
+| `--secondary`            | `bg-secondary`             | Header, secondary action (sunny yellow)     |
+| `--accent`               | `bg-accent`                | Hover and selected states (aqua)            |
+| `--muted`                | `bg-muted`                 | Quiet surfaces; `text-muted-foreground` for |
+|                          |                            | secondary text                              |
+| `--destructive`          | `bg-destructive`           | Errors and negative marks                   |
+| `--warning`, `--success` | `bg-warning`, `bg-success` | Conflict flags and confirmed marks          |
+| `--border`, `--input`    | `border-border`            | Outlines (ink, drawn 2px thick)             |
+| `--ring`                 | `ring-ring`                | Keyboard focus ring                         |
+
+There is no dark theme yet.
+
+## Type scale
+
+System fonts only (no web font download): a rounded sans stack for everything
+(`font-sans`) and a monospace stack for ids and raw values (`font-mono`).
+
+| Class       | Size     | Use                         |
+| ----------- | -------- | --------------------------- |
+| `text-xs`   | 0.75rem  | Badges, labels              |
+| `text-sm`   | 0.875rem | Tables, controls            |
+| `text-base` | 1rem     | Body text                   |
+| `text-lg`   | 1.25rem  | Card titles                 |
+| `text-xl`   | 1.5rem   | Product name, section heads |
+| `text-2xl`  | 2rem     | Page heading (`h1`)         |
+| `text-3xl`  | 2.75rem  | Big numbers                 |
+
+Headings are `font-extrabold tracking-tight`; controls and badges are
+`font-bold`.
+
+## Spacing
+
+One unit, `--spacing` = 0.25rem; every `p-*`, `m-*` and `gap-*` step is a
+multiple of it. Use 2 (inside controls), 4 (between related items), 6 (card and
+page padding) and 8 (between sections). Page content sits in
+`mx-auto max-w-7xl px-6`.
+
+## Radius
+
+`--radius` = 0.75rem is the base. `rounded-sm` (badges), `rounded-md`
+(buttons, inputs), `rounded-lg` (cards, tab lists) and `rounded-xl` are derived
+from it.
+
+## Component rules
+
+- Use the primitives in `src/components/ui/` (button, badge, table, input,
+  select, card, tabs) before writing new markup. Add further shadcn/ui
+  components there and restyle them to token classes.
+- Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
+  no Tailwind palette class, no inline colour styles.
+- "Bold" means a 2px `border-border` outline on controls and cards, plus the
+  hard `shadow-pop` offset shadow on raised things (cards, filled buttons).
+- One `bg-primary` action per view; everything else is `secondary`, `outline`
+  or `ghost`.
+- Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
+- Status is never colour alone: a badge always carries a text label.
+- The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
+  only their own content, starting with one `h1`.
