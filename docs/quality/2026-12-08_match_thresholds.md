@@ -66,6 +66,16 @@ Place accepts: one-token 30 with 1 false, multi-token 1 with 0 false.
   Labeller: `agent-claude-fable-5-2`. Eight web searches (16 Firecrawl credits)
   checked branch addresses; the pairs they decided cite the page in
   `label_evidence`.
+- **Templated evidence.** Many `label_evidence` strings are a fixed sentence
+  pattern filled from the pair's own fields, not a sentence written from a fresh read
+  of the document. Mention pairs: 97 of the 223 are one of three patterns (69
+  "Document gives ...: the same street address.", 16 "Post places ... in ..., in that
+  neighbourhood.", 12 "Post puts ... on ..."). Place pairs: 102 of the 140 are one of
+  three patterns (55 '"..." at ... and the row "..." at ...: same name and street
+  address, ...', 34 "Two businesses at one address: ...", 13 "Same brand, another
+  branch: ..."). The facts in these strings are true of the pair's fields, but each
+  such label rests on comparing those fields, not on reading the source again. The
+  other 126 mention strings and 38 place strings were written pair by pair.
 
 ## 3. Mention matcher
 
@@ -287,6 +297,12 @@ later matcher change that drops under 0.95 on these pairs fails CI.
   the holdout precision by 0.018. The Wilson lower bounds (0.949 all, 0.904
   holdout) are under 0.95: the set shows the floor is met, not that it is met with
   95% confidence. 30 one-token accepts; one error is 0.033.
+- **The one-token rate is measured only on merges already made.** All 30 labelled
+  one-token accepts come from the `accepted` stratum; none of the 60 one-token review
+  pairs is accepted by the matcher today. So 0.033 says how often an existing merge
+  is wrong, not how the accept rules behave on new one-token places. With 1 wrong in
+  30 the 95% Wilson upper bound of the rate is 0.167: the set does not show the rate
+  is under 0.05, only that it was not measured above it.
 - **One labeller**, an agent, in one pass. The owner spot-check of 20 pairs is in
   `docs/quality/2026-12-08_match_labels_spotcheck.md` and is not filled in yet.
 - **Pairs task 65 had seen.** 105 of the 223 mention rows are in
