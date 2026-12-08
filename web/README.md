@@ -56,8 +56,9 @@ value.
 |                       | to the browser                                              |
 
 `CAFE_DATA_SOURCE` is read by the data layer (`src/lib/data/`). `supabase` is not
-built yet and shows an error page saying so; the two Supabase variables are not
-read yet.
+built yet: `getDataset()` rejects with a message saying so. No page calls
+`getDataset()` yet; once pages read data (a later task), the error page will
+show that message. The two Supabase variables are not read yet.
 
 ## Layout
 
