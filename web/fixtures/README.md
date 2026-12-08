@@ -169,9 +169,25 @@ from documents d
 where d.id in (select document_id from chosen);
 ```
 
-Creators of those documents:
+Creators of those documents. The list is derived from the same chosen mentions,
+so it follows them when the mention ids change (on 2026-12-08 it returned
+creators 4, 11, 12, 15 and 19):
 
 ```sql
+with chosen as (
+  select m.document_id
+  from cafe_mentions m
+  where m.superseded_at is null
+    and (
+      m.cafe_id in (417, 568, 608, 739, 1049, 1201, 1599, 3194)
+      or m.id in (153, 176, 198, 208, 243, 423, 654, 757, 759, 763)
+      or m.id in (
+        52, 60, 78, 80, 82, 84, 86, 87, 92, 104, 107, 108, 159, 170, 201, 206,
+        207, 224, 337, 384, 418, 480, 542, 551, 567, 586, 588, 594, 603, 644,
+        741, 760
+      )
+    )
+)
 select jsonb_agg(jsonb_build_object(
     'id', k.id, 'name', k.name, 'niche', k.niche,
     'tiktok_handle', k.tiktok_handle,
@@ -179,7 +195,11 @@ select jsonb_agg(jsonb_build_object(
     'youtube_handle', k.youtube_handle
   ) order by k.id) as creators
 from content_creators k
-where k.id in (4, 11, 12, 15, 19);
+where k.id in (
+  select d.creator_id
+  from documents d
+  where d.id in (select document_id from chosen)
+);
 ```
 
 Pending match reviews:
