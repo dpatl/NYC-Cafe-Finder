@@ -5,6 +5,9 @@ from __future__ import annotations
 import copy
 import json
 import re
+import shutil
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -388,3 +391,347 @@ def test_criteria_3_mypy_strict_on_pipeline_and_tests() -> None:
 def test_criteria_4_pytest_testpaths() -> None:
     pytest_cfg = _load_pyproject()["tool"]["pytest"]["ini_options"]
     assert pytest_cfg["testpaths"] == ["tests"]
+
+
+# Task 122: task 1's "no web/ folder" rule is replaced by a guard that no Python file
+# under pipeline/ imports the top-level module `web` (nyc-cafe-web owns web/). The guard
+# is the pure helper `_web_imports(source) -> list[str]` (static absolute imports only)
+# plus a sweep over pipeline/. These tests never read, list or require anything under
+# the repo's own web/.
+
+
+def _pipeline_web_importers(package_dir: Path) -> list[str]:
+    """Return `<file>: <modules>` for every `*.py` under `package_dir` that imports `web`."""
+    offenders: list[str] = []
+    for path in sorted(package_dir.rglob("*.py")):
+        found = _web_imports(path.read_text(encoding="utf-8"))
+        if found:
+            rel = path.relative_to(package_dir.parent).as_posix()
+            offenders.append(f"{rel}: {', '.join(found)}")
+    return offenders
+
+
+def _write(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+# Criterion 4 inputs, then the same imports in the places a reviewer would look next.
+WEB_IMPORT_SOURCES = {
+    "import_web": "import web",
+    "import_web_submodule": "import web.api",
+    "import_web_as": "import web as w",
+    "from_web_import": "from web import x",
+    "from_web_submodule_import": "from web.api import x",
+    "after_other_imports": "import os\nimport json\nfrom pathlib import Path\n\nimport web\n",
+    "after_other_imports_from_form": (
+        '"""Docstring."""\n\nfrom __future__ import annotations\n\n'
+        "import os\n\nfrom web.api import x\n\nVALUE = os.sep\n"
+    ),
+    "deep_submodule": "import web.api.v1.routes",
+    "submodule_as": "import web.api as api",
+    "from_import_as": "from web import x as y",
+    "from_import_star": "from web import *",
+    "from_import_parenthesised": "from web.api import (\n    a,\n    b,\n)\n",
+    "second_in_one_statement": "import os, web",
+    "first_in_one_statement": "import web, os",
+    "after_semicolon": "import os; import web",
+    "backslash_continuation": "import \\\n    web\n",
+    "trailing_comment": "import web  # the front end",
+    "crlf_line_endings": "import os\r\nimport web\r\n",
+    "leading_blank_lines": "\n\n\nimport web\n",
+    "inside_function": "def load() -> None:\n    import web\n",
+    "inside_async_function": "async def load() -> None:\n    from web import x\n",
+    "inside_class_body": "class Loader:\n    import web.api\n",
+    "inside_type_checking_block": (
+        "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from web.types import Cafe\n"
+    ),
+    "inside_try_except": "try:\n    import web\nexcept ImportError:\n    web = None\n",
+    "inside_else_branch": "import sys\n\nif sys.platform == 'x':\n    pass\nelse:\n    import web\n",
+    "nested_two_deep": "def outer() -> None:\n    def inner() -> None:\n        import web\n",
+    "next_to_lookalikes": "import webbrowser\nimport websockets\nfrom . import web\nimport web\n",
+    "next_to_relative_twin": "from .web import x\nfrom web import x as real\n",
+    # Python NFKC-normalises identifiers, so this really imports `web`.
+    "fullwidth_identifier": "import ｗｅｂ",
+}
+
+# Criterion 5 inputs, then near misses: lookalike names, relative forms, aliases and
+# the word in text.
+NOT_WEB_IMPORT_SOURCES = {
+    "webbrowser": "import webbrowser",
+    "websockets": "import websockets",
+    "from_pipeline_web": "from pipeline.web import x",
+    "import_pipeline_web": "import pipeline.web",
+    "relative_from_dot_web": "from .web import x",
+    "relative_from_dot_import_web": "from . import web",
+    "string_literal": 'x = "import web"',
+    "comment": "# import web",
+    "empty": "",
+    "whitespace_only": "   \n\t\n",
+    "newline_only": "\n",
+    "comments_only": "# import web\n# from web import x\n",
+    "relative_two_dots": "from .. import web",
+    "relative_two_dots_module": "from ..web import x",
+    "relative_submodule": "from .web.api import x",
+    "relative_three_dots": "from ...web import x",
+    "web3": "import web3",
+    "web_underscore": "import web_utils",
+    "webvtt_real_pipeline_import": "from pipeline.harvest.webvtt import HttpGet",
+    "from_webbrowser": "from webbrowser import open",
+    "from_websockets_submodule": "from websockets.client import connect",
+    "prefix_of_longer_dotted": "import webapp.web",
+    "suffix_web": "import myweb",
+    "web_as_last_part": "import os.web",
+    "from_other_import_web": "from pipeline import web",
+    "from_third_party_import_web": "from flask import web",
+    "alias_named_web": "import json as web",
+    "pipeline_web_alias_named_web": "import pipeline.web as web",
+    "from_alias_named_web": "from pipeline.harvest import webvtt as web",
+    "cyrillic_lookalike": "import wеb",
+    "docstring": '"""Usage:\n\nimport web\nfrom web import x\n"""\n',
+    "multiline_string": "TEXT = '''\nimport web\n'''\n",
+    "f_string": 'name = "web"\nline = f"import {name}"\n',
+    "bytes_literal": 'x = b"import web"',
+    "variable_named_web": "web = 1\nprint(web)\n",
+    "function_named_web": "def web() -> None:\n    return None\n",
+    "attribute_use": "import pipeline\n\npipeline.web.run()\n",
+    "inline_comment": "import os  # import web",
+    "website_field": 'website = "https://example.com/web"\n',
+    # Out of scope by the spec: dynamic imports are not static imports of `web`.
+    "importlib_dynamic": 'import importlib\n\nmod = importlib.import_module("web")\n',
+    "dunder_import_dynamic": 'mod = __import__("web")\n',
+    "many_lookalikes_together": (
+        "import webbrowser\nimport websockets\nimport pipeline.web\n"
+        "from pipeline.web import x\nfrom .web import y\nfrom . import web\n"
+        '# import web\nz = "import web"\n'
+    ),
+}
+
+
+def test_task122_criterion_1_no_web_folder_test_is_gone() -> None:
+    source = Path(__file__).read_text(encoding="utf-8")
+    absent_assert = 'assert not (REPO_ROOT / "web")' + ".exists()"
+    old_test = "def test_criterion_8_" + "no_web_folder"
+    assert source.count(absent_assert) == 0, "the web/-is-absent assertion is still here"
+    assert source.count(old_test) == 0, "test_criterion_8_no_web_folder is still here"
+
+
+def test_task122_criterion_1_section_comment_no_longer_says_no_web_folder() -> None:
+    source = Path(__file__).read_text(encoding="utf-8")
+    assert "; no web/" + " folder;" not in source
+
+
+@pytest.mark.parametrize("name", sorted(WEB_IMPORT_SOURCES))
+def test_task122_criterion_4_absolute_import_of_web_is_flagged(name: str) -> None:
+    found = _web_imports(WEB_IMPORT_SOURCES[name])
+    assert isinstance(found, list)
+    assert found, f"not flagged: {WEB_IMPORT_SOURCES[name]!r}"
+    for module in found:
+        assert isinstance(module, str)
+        assert module == "web" or module.startswith("web."), f"{module!r} is not `web`"
+
+
+@pytest.mark.parametrize("name", sorted(NOT_WEB_IMPORT_SOURCES))
+def test_task122_criterion_5_other_source_is_not_flagged(name: str) -> None:
+    assert _web_imports(NOT_WEB_IMPORT_SOURCES[name]) == []
+
+
+def test_task122_criterion_4_and_5_snippets_do_not_overlap() -> None:
+    assert not set(WEB_IMPORT_SOURCES.values()) & set(NOT_WEB_IMPORT_SOURCES.values())
+
+
+def test_task122_criterion_5_every_clean_snippet_joined_is_still_clean() -> None:
+    # Sweep: no combination effect across the not-flagged snippets in one module.
+    joined = "\n".join(source for _, source in sorted(NOT_WEB_IMPORT_SOURCES.items()))
+    assert _web_imports(joined) == []
+
+
+def test_task122_criterion_4_each_flagged_snippet_bites_after_the_clean_ones() -> None:
+    # Sweep: every flagged form is still caught when it follows all the lookalikes.
+    clean = NOT_WEB_IMPORT_SOURCES["many_lookalikes_together"]
+    missed = [
+        name
+        for name, source in sorted(WEB_IMPORT_SOURCES.items())
+        if not _web_imports(f"{clean}\n{source}")
+    ]
+    assert missed == []
+
+
+def test_task122_criterion_4_helper_gives_the_same_answer_twice() -> None:
+    source = WEB_IMPORT_SOURCES["after_other_imports"]
+    assert _web_imports(source) == _web_imports(source)
+
+
+def test_task122_criterion_6_no_pipeline_file_imports_web() -> None:
+    package_dir = REPO_ROOT / "pipeline"
+    files = sorted(package_dir.rglob("*.py"))
+    # The sweep must really cover the package, including modules whose own name
+    # starts with "web" (pipeline/harvest/webvtt.py is imported by its siblings).
+    assert package_dir / "__init__.py" in files
+    assert package_dir / "harvest" / "webvtt.py" in files
+    assert len(files) > 20
+    offenders = _pipeline_web_importers(package_dir)
+    assert offenders == [], f"pipeline/ must not import from web: {offenders}"
+
+
+def test_task122_criterion_6_sweep_names_the_offending_file(tmp_path: Path) -> None:
+    package_dir = tmp_path / "pipeline"
+    _write(package_dir / "__init__.py", '__version__ = "0.1.0"\n')
+    _write(package_dir / "clean.py", "import webbrowser\nfrom . import web\n")
+    _write(package_dir / "_tmp_guard_check.py", "import web\n")
+    offenders = _pipeline_web_importers(package_dir)
+    assert len(offenders) == 1
+    assert "pipeline/_tmp_guard_check.py" in offenders[0]
+
+
+def test_task122_criterion_6_sweep_reaches_nested_packages(tmp_path: Path) -> None:
+    package_dir = tmp_path / "pipeline"
+    _write(package_dir / "__init__.py", "")
+    _write(package_dir / "steps" / "deep" / "bad.py", "def run() -> None:\n    import web\n")
+    _write(package_dir / "steps" / "other.py", "from web import y\n")
+    _write(package_dir / "notes.txt", "import web\n")
+    offenders = _pipeline_web_importers(package_dir)
+    assert len(offenders) == 2
+    assert "pipeline/steps/deep/bad.py" in offenders[0]
+    assert "pipeline/steps/other.py" in offenders[1]
+
+
+def test_task122_criterion_6_sweep_on_a_copy_of_the_real_package(tmp_path: Path) -> None:
+    # The acceptance check itself: the real pipeline/ plus one bad file, in a temp copy.
+    package_dir = tmp_path / "pipeline"
+    ignore = shutil.ignore_patterns("__pycache__")
+    shutil.copytree(REPO_ROOT / "pipeline", package_dir, ignore=ignore)
+    assert _pipeline_web_importers(package_dir) == []
+    _write(package_dir / "_tmp_guard_check.py", "import web\n")
+    offenders = _pipeline_web_importers(package_dir)
+    assert len(offenders) == 1
+    assert "pipeline/_tmp_guard_check.py" in offenders[0]
+    assert not (REPO_ROOT / "pipeline" / "_tmp_guard_check.py").exists()
+
+
+def test_task122_criterion_3_sweep_ignores_a_sibling_web_folder(tmp_path: Path) -> None:
+    # web/ is another project's folder: whatever is in it, the guard looks only at pipeline/.
+    package_dir = tmp_path / "pipeline"
+    _write(package_dir / "__init__.py", "")
+    _write(package_dir / "web" / "__init__.py", "from . import web\n")
+    _write(tmp_path / "web" / "package.json", "{}\n")
+    _write(tmp_path / "web" / "app.py", "import pipeline\nimport web\nfrom web.api import x\n")
+    _write(tmp_path / "web" / "broken.py", "this is not python (\n")
+    assert _pipeline_web_importers(package_dir) == []
+
+
+# Criteria 2, 3 and 6 end to end: this file, run by pytest in a throwaway copy of the
+# files it reads, with and without a web/ folder. The repo's own tree is never touched.
+
+_COPIED_FOR_SCAFFOLD_RUN = (
+    ".gitignore",
+    ".python-version",
+    "pyproject.toml",
+    "uv.lock",
+    "factory/config.json",
+    "factory/CODEBASE.md",
+    "tests/__init__.py",
+    "tests/test_scaffold.py",
+)
+
+
+def _copy_scaffold_inputs(target: Path) -> Path:
+    for name in _COPIED_FOR_SCAFFOLD_RUN:
+        destination = target / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / name, destination)
+    ignore = shutil.ignore_patterns("__pycache__")
+    shutil.copytree(REPO_ROOT / "pipeline", target / "pipeline", ignore=ignore)
+    shutil.copytree(REPO_ROOT / "supabase" / "migrations", target / "supabase" / "migrations")
+    if (REPO_ROOT / ".github").is_dir():
+        shutil.copytree(REPO_ROOT / ".github", target / ".github")
+    return target
+
+
+def _run_scaffold_tests(root: Path) -> subprocess.CompletedProcess[str]:
+    # `-k` leaves out the tests that start this run, so the copy never recurses.
+    command = [sys.executable, "-m", "pytest", "tests/test_scaffold.py", "-q"]
+    command += ["-p", "no:cacheprovider", "-k", "not in_a_copy"]
+    return subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=300)
+
+
+def _failed_count(result: subprocess.CompletedProcess[str]) -> int:
+    lines = result.stdout.strip().splitlines()
+    found = re.search(r"\b(\d+) failed\b", lines[-1] if lines else "")
+    return int(found.group(1)) if found else 0
+
+
+def test_task122_criterion_2_scaffold_tests_pass_in_a_copy_without_web(tmp_path: Path) -> None:
+    root = _copy_scaffold_inputs(tmp_path / "repo")
+    assert not (root / "web").exists()
+    result = _run_scaffold_tests(root)
+    assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-1000:]
+
+
+def test_task122_criterion_3_scaffold_tests_pass_in_a_copy_with_web_package_json(
+    tmp_path: Path,
+) -> None:
+    root = _copy_scaffold_inputs(tmp_path / "repo")
+    _write(root / "web" / "package.json", "")
+    result = _run_scaffold_tests(root)
+    assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-1000:]
+
+
+def test_task122_criterion_3_scaffold_tests_pass_in_a_copy_with_web_app_py(tmp_path: Path) -> None:
+    root = _copy_scaffold_inputs(tmp_path / "repo")
+    _write(root / "web" / "package.json", "")
+    _write(root / "web" / "app.py", "import pipeline\n")
+    result = _run_scaffold_tests(root)
+    assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-1000:]
+
+
+def test_task122_criterion_6_scaffold_tests_fail_in_a_copy_with_a_bad_pipeline_file(
+    tmp_path: Path,
+) -> None:
+    root = _copy_scaffold_inputs(tmp_path / "repo")
+    _write(root / "pipeline" / "_tmp_guard_check.py", "import web\n")
+    result = _run_scaffold_tests(root)
+    assert result.returncode == 1, result.stdout[-3000:] + result.stderr[-1000:]
+    assert "_tmp_guard_check.py" in result.stdout
+    # Only the sweep over the real pipeline/ fails, not the rest of the file.
+    assert 1 <= _failed_count(result) <= 3, result.stdout[-3000:]
+
+
+# Criterion 7: CODEBASE.md describes the new guard and who owns web/.
+
+
+def _codebase_text() -> str:
+    return (REPO_ROOT / "factory" / "CODEBASE.md").read_text(encoding="utf-8")
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def test_task122_criterion_7_codebase_drops_the_old_web_statements() -> None:
+    text = _codebase_text()
+    assert text.count("that `web/` does not " + "exist") == 0
+    assert _flat(text).count("that `web/` does not " + "exist") == 0
+    assert [line for line in text.splitlines() if line.startswith("Not present: `web/`")] == []
+
+
+def test_task122_criterion_7_codebase_says_scaffold_test_guards_imports_from_web() -> None:
+    # The bullet on what test_scaffold.py guards (section 6, Conventions) names the new check.
+    bullets = [
+        _flat(bullet)
+        for bullet in re.split(r"\n(?=- |#)", _codebase_text())
+        if "`test_scaffold.py` checks" in _flat(bullet)
+    ]
+    assert len(bullets) == 1, "expected one bullet saying what `test_scaffold.py` checks"
+    sentence = bullets[0].split("`test_pipeline_workflow.py`")[0]
+    assert "`pipeline/`" in sentence
+    assert "`web`" in sentence
+    assert "import" in sentence
+
+
+def test_task122_criterion_7_codebase_says_web_belongs_to_nyc_cafe_web() -> None:
+    paragraphs = [_flat(part) for part in re.split(r"\n\s*\n", _codebase_text())]
+    owned = [part for part in paragraphs if "`web/`" in part and "nyc-cafe-web" in part]
+    assert owned, "no paragraph of CODEBASE.md says `web/` belongs to nyc-cafe-web"
+    assert any("factory/PROJECTS.md" in part for part in owned)
