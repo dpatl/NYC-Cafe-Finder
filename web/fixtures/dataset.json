@@ -1,0 +1,4851 @@
+{
+  "meta": {
+    "generated_at": "2026-12-08T16:41:35Z",
+    "origin": "fixture",
+    "counts": {
+      "cafes": 43,
+      "mentions": 65,
+      "documents": 35,
+      "creators": 5,
+      "matchReviews": 9
+    }
+  },
+  "cafes": [
+    {
+      "id": 20,
+      "name": "787 COFFEE",
+      "chain": "787 Coffee",
+      "category": "coffee",
+      "work_friendly": true,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "101 2 AVENUE",
+      "borough": "Manhattan",
+      "zipcode": "10003",
+      "source": "nyc_dohmh_inspections",
+      "website": "coffeeshops.787coffee.com",
+      "is_airport": false
+    },
+    {
+      "id": 22,
+      "name": "787 COFFEE",
+      "chain": "787 Coffee",
+      "category": "coffee",
+      "work_friendly": true,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "2430 3 AVENUE",
+      "borough": "Bronx",
+      "zipcode": "10454",
+      "source": "nyc_dohmh_inspections",
+      "website": "nytimes.com/2016/06/01/dining/coffee-shops-south-bronx.html",
+      "is_airport": false
+    },
+    {
+      "id": 24,
+      "name": "787 COFFEE",
+      "chain": "787 Coffee",
+      "category": "coffee",
+      "work_friendly": true,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "100 LEXINGTON AVENUE",
+      "borough": "Manhattan",
+      "zipcode": "10016",
+      "source": "nyc_dohmh_inspections",
+      "website": "787coffee.com",
+      "is_airport": false
+    },
+    {
+      "id": 37,
+      "name": "A BAR",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": "generic_name",
+      "match_exclude_reason": "whole name is a generic phrase",
+      "address": "2001 STILLWELL AVENUE",
+      "borough": "Brooklyn",
+      "zipcode": "11223",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 45,
+      "name": "ACCENTURE WATER ST.",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": "not_a_cafe",
+      "match_exclude_reason": "corporate office (consulting firm)",
+      "address": "55 WATER STREET",
+      "borough": "Manhattan",
+      "zipcode": "10041",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 49,
+      "name": "AIME LEON DORE SOHO",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": "not_a_cafe",
+      "match_exclude_reason": "clothing retailer",
+      "address": "214 MULBERRY STREET",
+      "borough": "Manhattan",
+      "zipcode": "10012",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 54,
+      "name": "ALICE TEA CUP",
+      "chain": null,
+      "category": "tea",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "102 WEST 73 STREET",
+      "borough": "Manhattan",
+      "zipcode": "10023",
+      "source": "nyc_dohmh_inspections",
+      "website": "alicesteacup.com",
+      "is_airport": false
+    },
+    {
+      "id": 58,
+      "name": "ALL AMERICAN BAGEL BARISTA II",
+      "chain": null,
+      "category": "bagel_donut",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "20-10 CROSS BAY BOULEVARD",
+      "borough": "Queens",
+      "zipcode": "11693",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 72,
+      "name": "ANDA BOBA TEA/RED MANGO",
+      "chain": null,
+      "category": "bubble_tea",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "61-15 SPRINGFIELD BOULEVARD",
+      "borough": "Queens",
+      "zipcode": "11364",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 73,
+      "name": "ANDO PATISSERIE",
+      "chain": null,
+      "category": "bakery",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "174 CONSELYEA STREET",
+      "borough": "Brooklyn",
+      "zipcode": "11211",
+      "source": "nyc_dohmh_inspections",
+      "website": "andopatisserie-official.com",
+      "is_airport": false
+    },
+    {
+      "id": 142,
+      "name": "B-CUP CAFE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "204 AVENUE B",
+      "borough": "Manhattan",
+      "zipcode": "10009",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 163,
+      "name": "BIRCH COFFEE",
+      "chain": "Birch Coffee",
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "8 SPRUCE ST",
+      "borough": null,
+      "zipcode": "07074",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 179,
+      "name": "BK BAGELS",
+      "chain": null,
+      "category": "bagel_donut",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "1120 BROADWAY",
+      "borough": "Brooklyn",
+      "zipcode": "11221",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 268,
+      "name": "BOBA TEA TIME",
+      "chain": null,
+      "category": "bubble_tea",
+      "work_friendly": null,
+      "match_exclude": "generic_name",
+      "match_exclude_reason": "whole name is a generic phrase",
+      "address": "436 EAST 149 STREET",
+      "borough": "Bronx",
+      "zipcode": "10455",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 417,
+      "name": "CAPITAL ONE CAFE",
+      "chain": "Capital One Cafe",
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "1843 BROADWAY",
+      "borough": "Manhattan",
+      "zipcode": "10023",
+      "source": "nyc_dohmh_inspections",
+      "website": "capitalone.com/local/columbus-circle/?utm_source=PowerListings&utm_medium=Local&utm_campaign=Yext",
+      "is_airport": false
+    },
+    {
+      "id": 434,
+      "name": "CHA CHA MATCHA (LOCATED INSIDE MOYNIHAN TRAIN HALL)",
+      "chain": null,
+      "category": "matcha",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "421 8 AVENUE",
+      "borough": "Manhattan",
+      "zipcode": "10001",
+      "source": "nyc_dohmh_inspections",
+      "website": "chachamatcha.com",
+      "is_airport": false
+    },
+    {
+      "id": 463,
+      "name": "CHOJI",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "46 EAST 8 STREET",
+      "borough": "Manhattan",
+      "zipcode": "10003",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 478,
+      "name": "CITY LEAGUE COFFEE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "6808 4 AVENUE",
+      "borough": "Brooklyn",
+      "zipcode": "11220",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 568,
+      "name": "CULTURE ESPRESSO",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "72 WEST 38 STREET",
+      "borough": "Manhattan",
+      "zipcode": "10018",
+      "source": "nyc_dohmh_inspections",
+      "website": "cultureespresso.com",
+      "is_airport": false
+    },
+    {
+      "id": 608,
+      "name": "DEVOCION",
+      "chain": "Devocion",
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "25 EAST 20 STREET",
+      "borough": "Manhattan",
+      "zipcode": "10003",
+      "source": "nyc_dohmh_inspections",
+      "website": "devocion.com/pages/devocion-cafe-flatiron-district-new-york-ny",
+      "is_airport": false
+    },
+    {
+      "id": 648,
+      "name": "DUNKIN DONUTS BASKIN ROBBINS",
+      "chain": "Dunkin",
+      "category": "bagel_donut",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "508 WEST 259 STREET",
+      "borough": "Bronx",
+      "zipcode": "10471",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 739,
+      "name": "FELIX ROASTING CO.",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "450 PARK AVENUE SOUTH",
+      "borough": "Manhattan",
+      "zipcode": "10016",
+      "source": "nyc_dohmh_inspections",
+      "website": "felixroastingco.com",
+      "is_airport": false
+    },
+    {
+      "id": 798,
+      "name": "GONG CHA",
+      "chain": "Gong Cha",
+      "category": "bubble_tea",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "136-20 ROOSEVELT AVENUE",
+      "borough": "Queens",
+      "zipcode": "11354",
+      "source": "nyc_dohmh_inspections",
+      "website": "gongchausa.com",
+      "is_airport": false
+    },
+    {
+      "id": 809,
+      "name": "GONG CHA",
+      "chain": "Gong Cha",
+      "category": "bubble_tea",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "2655 RICHMOND AVENUE",
+      "borough": "Staten Island",
+      "zipcode": "10314",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 980,
+      "name": "JAVA GIRL",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "348 EAST 66 STREET",
+      "borough": "Manhattan",
+      "zipcode": "10065",
+      "source": "nyc_dohmh_inspections",
+      "website": "javagirlinc.com/store.php",
+      "is_airport": false
+    },
+    {
+      "id": 985,
+      "name": "JOE & THE JUICE",
+      "chain": "Joe & The Juice",
+      "category": "juice",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "295 GREENWICH STREET",
+      "borough": "Manhattan",
+      "zipcode": "10007",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1049,
+      "name": "KONA COFFEE ROASTERS",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "57 2 AVENUE",
+      "borough": "Manhattan",
+      "zipcode": "10003",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1109,
+      "name": "LAND TO SEA",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "402 GRAHAM AVENUE",
+      "borough": "Brooklyn",
+      "zipcode": "11211",
+      "source": "nyc_dohmh_inspections",
+      "website": "landtoseanyc.com",
+      "is_airport": false
+    },
+    {
+      "id": 1181,
+      "name": "LOVELESS COFFEE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "86 CENTRAL AVENUE",
+      "borough": "Brooklyn",
+      "zipcode": "11206",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1201,
+      "name": "MADAME BONTE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "1834 2 AVENUE",
+      "borough": "Manhattan",
+      "zipcode": "10128",
+      "source": "nyc_dohmh_inspections",
+      "website": "madamebonte.com",
+      "is_airport": false
+    },
+    {
+      "id": 1234,
+      "name": "MATCHAFUL",
+      "chain": null,
+      "category": "matcha",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "92 BERRY STREET",
+      "borough": "Brooklyn",
+      "zipcode": "11249",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1449,
+      "name": "PEARL DYNASTEA",
+      "chain": null,
+      "category": "tea",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "3702 RIVERDALE AVENUE",
+      "borough": "Bronx",
+      "zipcode": "10463",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1516,
+      "name": "QAHWAH HOUSE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "22-37 31 STREET",
+      "borough": "Queens",
+      "zipcode": "11105",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1551,
+      "name": "RISPOLI BAKERY",
+      "chain": null,
+      "category": "bakery",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "29 HYATT STREET",
+      "borough": "Staten Island",
+      "zipcode": "10301",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 1599,
+      "name": "SEY COFFEE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "18 GRATTAN STREET",
+      "borough": "Brooklyn",
+      "zipcode": "11206",
+      "source": "nyc_dohmh_inspections",
+      "website": "sey.coffee",
+      "is_airport": false
+    },
+    {
+      "id": 1987,
+      "name": "THAYER",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "99 AVENUE B",
+      "borough": "Manhattan",
+      "zipcode": "10009",
+      "source": "nyc_dohmh_inspections",
+      "website": "thayer.press",
+      "is_airport": false
+    },
+    {
+      "id": 2037,
+      "name": "THE MANDARIN",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "113 MADISON STREET",
+      "borough": "Manhattan",
+      "zipcode": "10002",
+      "source": "nyc_dohmh_inspections",
+      "website": "themandarinnyc.com",
+      "is_airport": false
+    },
+    {
+      "id": 2210,
+      "name": "Puerh Brooklyn teashop",
+      "chain": null,
+      "category": null,
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "174 Grand St",
+      "borough": "Brooklyn",
+      "zipcode": "11211",
+      "source": "overture",
+      "website": "puerhbrooklyn.com",
+      "is_airport": false
+    },
+    {
+      "id": 2211,
+      "name": "Jenavies Cafe",
+      "chain": null,
+      "category": null,
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "2920 Bruckner Blvd",
+      "borough": "Bronx",
+      "zipcode": "10465-2101",
+      "source": "overture",
+      "website": "grubhub.com/restaurant/Jenavies-Cafe-2920-Bruckner-Blvd-Bronx/337416",
+      "is_airport": false
+    },
+    {
+      "id": 2368,
+      "name": "Dunkin Donuts",
+      "chain": null,
+      "category": null,
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "7316 Amboy Rd",
+      "borough": "Staten Island",
+      "zipcode": "10307-1401",
+      "source": "overture",
+      "website": "locations.dunkindonuts.com/en/ny/staten-island/7316-amboy-road/353897?y_source=1_MTA5MjE4NzA4NC01NTktbG9jYXRpb24ud2Vic2l0ZQ%3D%3D",
+      "is_airport": false
+    },
+    {
+      "id": 2435,
+      "name": "Cafe Catmandoo",
+      "chain": null,
+      "category": null,
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "71-32 Roosevelt Ave",
+      "borough": "Queens",
+      "zipcode": "11377",
+      "source": "overture",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 3194,
+      "name": "Black Cat LES",
+      "chain": null,
+      "category": null,
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "172 Rivington St",
+      "borough": "Manhattan",
+      "zipcode": "10002",
+      "source": "overture",
+      "website": null,
+      "is_airport": false
+    },
+    {
+      "id": 3438,
+      "name": "Cafe Aroma",
+      "chain": null,
+      "category": null,
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "502 9th Ave",
+      "borough": "Manhattan",
+      "zipcode": "10018-2818",
+      "source": "overture",
+      "website": "cafearomanyc.com",
+      "is_airport": false
+    }
+  ],
+  "mentions": [
+    {
+      "id": 52,
+      "document_id": 19,
+      "cafe_id": null,
+      "raw_name": "Cafe Kitsune",
+      "location_hint": "West Village",
+      "attributes": {
+        "laptop_policy": {
+          "value": "no_laptops",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lybjbjx/"
+          },
+          "evidence": "Cafe Kitsune is a no-laptop zone"
+        }
+      },
+      "sentiment": "neutral",
+      "evidence": "Cafe Kitsune is a no-laptop zone",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "West Village"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "West Village",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "West Village",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 58,
+      "document_id": 19,
+      "cafe_id": 1201,
+      "raw_name": "Madame Bonte Cafe",
+      "location_hint": "Upper East Side",
+      "attributes": {
+        "laptop_friendly": {
+          "value": "limited",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lybi62i/"
+          },
+          "evidence": "Madame Bonte Cafe on 84th UES doesn't allow laptops downstairs."
+        }
+      },
+      "sentiment": "neutral",
+      "evidence": "Madame Bonte Cafe on 84th UES doesn't allow laptops downstairs.",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "84th St",
+          "location_hint": "Upper East Side"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper East Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "street": "84 st",
+        "distance_m": 1319,
+        "name_score": 100,
+        "street_gap": 10.4,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper East Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "MADAME BONTE",
+          "cafe_id": 1201,
+          "distance_m": 1319,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "document_id": 19,
+      "cafe_id": 1599,
+      "raw_name": "Sey Coffee",
+      "location_hint": null,
+      "attributes": {
+        "laptop_policy": {
+          "value": "no_laptops",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lyg58dj/"
+          },
+          "evidence": "Sey Coffee is no laptops, and their coffee is incredible."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Sey Coffee is no laptops, and their coffee is incredible.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "SEY COFFEE",
+          "cafe_id": 1599,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "document_id": 19,
+      "cafe_id": null,
+      "raw_name": "The Well coffee",
+      "location_hint": "Flushing",
+      "attributes": {
+        "laptop_policy": {
+          "value": "weekends_no_laptops",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/AskNYC/comments/1gwlvb0/any_laptop_free_coffee_shops/lyaaznz/"
+          },
+          "evidence": "no laptop during weekends like The Well coffee in Flushing"
+        }
+      },
+      "sentiment": "neutral",
+      "evidence": "no laptop during weekends like The Well coffee in Flushing",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Queens",
+          "address_hint": null,
+          "location_hint": "Flushing"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Flushing",
+            "borough": "Queens"
+          },
+          {
+            "kind": "borough",
+            "name": "Queens"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Flushing",
+          "borough": "Queens"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 75,
+      "document_id": 25,
+      "cafe_id": 1201,
+      "raw_name": "Madame Bonte",
+      "location_hint": "Upper East Side",
+      "attributes": {
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/NYCbitcheswithtaste/comments/1hh1wo9/anyone_have_favorite_coffee_shops_bars_where_you/m2ol97q/"
+          },
+          "evidence": "Madame Bonte let's you use your laptop and has good drinks"
+        }
+      },
+      "sentiment": "mixed",
+      "evidence": "Madame Bonte let's you use your laptop and has good drinks",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "Upper East Side"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper East Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 1319,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper East Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "MADAME BONTE",
+          "cafe_id": 1201,
+          "distance_m": 1319,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "document_id": 26,
+      "cafe_id": null,
+      "raw_name": "bibliotheque",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 bibliotheque",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 80,
+      "document_id": 26,
+      "cafe_id": null,
+      "raw_name": "georgie's cafe & bar",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 georgie's cafe & bar",
+      "match_score": 31.58,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 31.58,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "COFFEE BAR",
+          "cafe_id": 502,
+          "distance_m": null,
+          "name_score": 31.58
+        },
+        {
+          "name": "COFFEE BAR",
+          "cafe_id": 503,
+          "distance_m": null,
+          "name_score": 31.58
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "document_id": 27,
+      "cafe_id": null,
+      "raw_name": "Georgie's Cafe & Bar",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 Georgie's Cafe & Bar",
+      "match_score": 31.58,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 31.58,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "COFFEE BAR",
+          "cafe_id": 502,
+          "distance_m": null,
+          "name_score": 31.58
+        },
+        {
+          "name": "COFFEE BAR",
+          "cafe_id": 503,
+          "distance_m": null,
+          "name_score": 31.58
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "document_id": 27,
+      "cafe_id": null,
+      "raw_name": "SEMM",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 SEMM",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 86,
+      "document_id": 28,
+      "cafe_id": null,
+      "raw_name": "Coffee Cloud LLC",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 Coffee Cloud LLC",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "COFFEE CLOUD",
+          "cafe_id": 506,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "Coffee Cloud",
+          "cafe_id": 3977,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CLOUD TEA",
+          "cafe_id": 486,
+          "distance_m": null,
+          "name_score": 71.43
+        },
+        {
+          "name": "Cloud 9 Crepes",
+          "cafe_id": 3102,
+          "distance_m": null,
+          "name_score": 52.63
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "document_id": 28,
+      "cafe_id": null,
+      "raw_name": "Georgie's Cafe & Bar",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 Georgie's Cafe & Bar",
+      "match_score": 31.58,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 31.58,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "COFFEE BAR",
+          "cafe_id": 502,
+          "distance_m": null,
+          "name_score": 31.58
+        },
+        {
+          "name": "COFFEE BAR",
+          "cafe_id": 503,
+          "distance_m": null,
+          "name_score": 31.58
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "document_id": 29,
+      "cafe_id": null,
+      "raw_name": "georgie's",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 georgie's",
+      "match_score": 82.35,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 82.35,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "St. George Coffee",
+          "cafe_id": 2901,
+          "distance_m": null,
+          "name_score": 82.35
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "document_id": 30,
+      "cafe_id": 568,
+      "raw_name": "Culture Espresso",
+      "location_hint": "Midtown",
+      "attributes": {
+        "what_to_order": {
+          "value": ["chocolate chip cookie"],
+          "locator": {
+            "found": true,
+            "section": "transcript",
+            "request_key": "t76:r461:scrapecreators:tiktok/video"
+          },
+          "evidence": "This chocolate chip cookie has perfectly crisp edges"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "This chocolate chip cookie has perfectly crisp edges",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "Midtown"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Midtown",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 347.5,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Midtown",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "CULTURE ESPRESSO",
+          "cafe_id": 568,
+          "distance_m": 347.5,
+          "name_score": 100
+        },
+        {
+          "name": "CULTURE 36",
+          "cafe_id": 567,
+          "distance_m": 635.6,
+          "name_score": 82.35
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "document_id": 1,
+      "cafe_id": null,
+      "raw_name": "Qahwah House",
+      "location_hint": "West Village",
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 Qahwah House coffee - W Village",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "West Village"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "West Village",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "West Village",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 107,
+      "document_id": 2,
+      "cafe_id": null,
+      "raw_name": "PlantShed",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 PlantShed",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "PLANTSHED",
+          "cafe_id": 1477,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "PLANTSHED",
+          "cafe_id": 1478,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "PLANTSHED",
+          "cafe_id": 1479,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "PLANTSHED CAFE",
+          "cafe_id": 1480,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "PLANTSHED COFFEE BAR",
+          "cafe_id": 1481,
+          "distance_m": null,
+          "name_score": 91
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "document_id": 2,
+      "cafe_id": null,
+      "raw_name": "The Concrete Jungle - Coffee & Plant Shop",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 The Concrete Jungle - Coffee & Plant Shop",
+      "match_score": 87.5,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 87.5,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "THE CONCRETE JUNGLE",
+          "reason": "legacy_link",
+          "cafe_id": 2010,
+          "legacy_mention_id": 5
+        },
+        {
+          "name": "Mae Mae Café & Plant Shop",
+          "cafe_id": 4534,
+          "distance_m": null,
+          "name_score": 87.5
+        },
+        {
+          "name": "T Shop",
+          "cafe_id": 2238,
+          "distance_m": null,
+          "name_score": 80
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "document_id": 16,
+      "cafe_id": 478,
+      "raw_name": "CityLeague",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "Also used to go to CityLeague a lot.",
+      "match_score": 95.24,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_borough_only",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 95.24,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "CITY LEAGUE COFFEE",
+          "cafe_id": 478,
+          "distance_m": null,
+          "name_score": 95.24
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "document_id": 16,
+      "cafe_id": null,
+      "raw_name": "Steam'r",
+      "location_hint": "Lincoln Terrace Park",
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Steam'r near Lincoln Terrace Park",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Lincoln Terrace Park"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Brooklyn"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 170,
+      "document_id": 18,
+      "cafe_id": null,
+      "raw_name": "Charlotte Cafe",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Charlotte Cafe",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "CHARLOTTE CAFE",
+          "cafe_id": 446,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "Charlotte Cafe",
+          "cafe_id": 2366,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "Charlotte Cafe",
+          "cafe_id": 3672,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CHARLOTTE PATISSERIE",
+          "cafe_id": 447,
+          "distance_m": null,
+          "name_score": 62.07
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "document_id": 18,
+      "cafe_id": 980,
+      "raw_name": "java girl",
+      "location_hint": "Lenox Hill",
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "java girl (lenox hill) (this spot is my #1 hidden gem in the city",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "Lenox Hill"
+        },
+        "rule": "review_borough_only",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "JAVA GIRL",
+          "cafe_id": 980,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 198,
+      "document_id": 20,
+      "cafe_id": 142,
+      "raw_name": "Bcup cafe",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Pause Cafe Thayer Black cat 9th st espresso (need hotspot) Bcup cafe",
+      "match_score": 88.89,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 88.89,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "B-CUP CAFE",
+          "cafe_id": 142,
+          "distance_m": null,
+          "name_score": 88.89
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "document_id": 20,
+      "cafe_id": null,
+      "raw_name": "Capital One",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Any of the Capital One cafes.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 415,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 416,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 417,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 419,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "Capital Grab & Go",
+          "cafe_id": 4002,
+          "distance_m": null,
+          "name_score": 87.5
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "document_id": 20,
+      "cafe_id": null,
+      "raw_name": "Smør Bakery",
+      "location_hint": null,
+      "attributes": {
+        "best_times": {
+          "value": "early morning, before 10 AM",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/NYCbitcheswithtaste/comments/1enfpi7/laptop_working_friendly_spaces_that_aren_t/lh63sna/"
+          },
+          "evidence": "Early in the morning, try Smør Bakery (gets to be a little packed past 10 AM)"
+        }
+      },
+      "sentiment": "neutral",
+      "evidence": "Early in the morning, try Smør Bakery (gets to be a little packed past 10 AM)",
+      "match_score": 81.82,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 81.82,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "SMOR BAKERY",
+          "cafe_id": 1626,
+          "distance_m": null,
+          "name_score": 81.82
+        }
+      ]
+    },
+    {
+      "id": 207,
+      "document_id": 20,
+      "cafe_id": null,
+      "raw_name": "Stumptown Coffee",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Also Stumptown Coffee is connected to the lobby.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "STUMPTOWN COFFEE ROASTERS",
+          "cafe_id": 1924,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "STUMPTOWN COFFEE ROASTERS",
+          "cafe_id": 1925,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "STUMPTOWN COFFEE",
+          "cafe_id": 1926,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "Stumptown Coffee Roasters",
+          "cafe_id": 3405,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 208,
+      "document_id": 20,
+      "cafe_id": 1987,
+      "raw_name": "Thayer",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Pause Cafe Thayer Black cat 9th st espresso (need hotspot) Bcup cafe",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "THAYER",
+          "cafe_id": 1987,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 224,
+      "document_id": 27,
+      "cafe_id": null,
+      "raw_name": "Frame Cafe",
+      "location_hint": "Soho",
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 Frame Cafe Soho",
+      "match_score": 83.33,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "Soho"
+        },
+        "rule": "review_chain",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "SoHo",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 494.2,
+        "name_score": 83.33,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "SoHo",
+          "borough": "Manhattan"
+        },
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "A-FRAME CAFE (ARC'TERYX)",
+          "cafe_id": 47,
+          "distance_m": 494.2,
+          "name_score": 83.33
+        }
+      ]
+    },
+    {
+      "id": 243,
+      "document_id": 29,
+      "cafe_id": 1109,
+      "raw_name": "land to sea",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "📍 land to sea",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null,
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "LAND TO SEA",
+          "cafe_id": 1109,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "COFFEE LAND",
+          "cafe_id": 507,
+          "distance_m": null,
+          "name_score": 53.33
+        },
+        {
+          "name": "COFFEE LAND",
+          "cafe_id": 508,
+          "distance_m": null,
+          "name_score": 53.33
+        }
+      ]
+    },
+    {
+      "id": 337,
+      "document_id": 189,
+      "cafe_id": null,
+      "raw_name": "Jungle Cafe",
+      "location_hint": "Greenpoint",
+      "attributes": {},
+      "sentiment": "mixed",
+      "evidence": "Jungle Cafe: It seems like you should be able to work all day here, but for various reasons, you cannot.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Greenpoint"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Greenpoint",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Greenpoint",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 384,
+      "document_id": 192,
+      "cafe_id": null,
+      "raw_name": "Talea",
+      "location_hint": "Williamsburg",
+      "attributes": {},
+      "sentiment": "mixed",
+      "evidence": "Talea can be great, love all the milks and syrups are free with coffee. But, a lot of Mom/Baby groups meet there during the day and the crying can be distracting, even with headphones in.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Williamsburg"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 418,
+      "document_id": 195,
+      "cafe_id": null,
+      "raw_name": "Moka",
+      "location_hint": "Astoria",
+      "attributes": {
+        "bathroom": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "I really like Moka but I hate their bathroom situation."
+        }
+      },
+      "sentiment": "mixed",
+      "evidence": "I really like Moka but I hate their bathroom situation.",
+      "match_score": 91,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Queens",
+          "address_hint": null,
+          "location_hint": "Astoria"
+        },
+        "rule": "review_chain",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Astoria",
+            "borough": "Queens"
+          },
+          {
+            "kind": "borough",
+            "name": "Queens"
+          }
+        ],
+        "chain": true,
+        "distance_m": 729,
+        "name_score": 91,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Astoria",
+          "borough": "Queens"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Moka & Co",
+          "cafe_id": 3528,
+          "distance_m": 729,
+          "name_score": 91
+        },
+        {
+          "name": "MOA COFFEE",
+          "cafe_id": 1288,
+          "distance_m": 538,
+          "name_score": 85.71
+        },
+        {
+          "name": "MOA COFFEE",
+          "cafe_id": 1287,
+          "distance_m": 949.1,
+          "name_score": 85.71
+        }
+      ]
+    },
+    {
+      "id": 423,
+      "document_id": 195,
+      "cafe_id": 1516,
+      "raw_name": "Qahwah House",
+      "location_hint": "Astoria",
+      "attributes": {},
+      "sentiment": "mixed",
+      "evidence": "My other go to is Qahwah House but their chairs aren't super comfy for long periods of time.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Queens",
+          "address_hint": null,
+          "location_hint": "Astoria"
+        },
+        "rule": "review_chain",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Astoria",
+            "borough": "Queens"
+          },
+          {
+            "kind": "borough",
+            "name": "Queens"
+          }
+        ],
+        "chain": true,
+        "distance_m": 1566.1,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Astoria",
+          "borough": "Queens"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "QAHWAH HOUSE",
+          "cafe_id": 1516,
+          "distance_m": 1566.1,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 434,
+      "document_id": 196,
+      "cafe_id": 1201,
+      "raw_name": "Madame Bontè",
+      "location_hint": "Upper East Side",
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "Asano, American Wing Cafe at the Met (grab a coffee but skip the food), Madame Bontè, Lobby Bar at the Mark. Cafe Sabarsky was my fave but it's temporarily closed!",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "Upper East Side"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper East Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 1319,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper East Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "MADAME BONTE",
+          "cafe_id": 1201,
+          "distance_m": 1319,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 480,
+      "document_id": 201,
+      "cafe_id": null,
+      "raw_name": "Innocent Yesterday",
+      "location_hint": "Upper East Side",
+      "attributes": {},
+      "sentiment": "neutral",
+      "evidence": "Innocent Yesterday, located on 77th at the limit between the Upper East Side and Yorkville, is one of the most laptop friendly cafes in the area.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "252 E 77th St",
+          "location_hint": "Upper East Side"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper East Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper East Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 489,
+      "document_id": 202,
+      "cafe_id": 608,
+      "raw_name": "Devocion",
+      "location_hint": "Flatiron",
+      "attributes": {
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Super laptop friendly with free WiFi, delicious coffee imported overnight to New York City from Colombia"
+        },
+        "crowding": {
+          "value": "packed",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "a place packed so early you’re going to want to come as soon as Devocion opens"
+        },
+        "best_times": {
+          "value": "right at opening",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "a place packed so early you’re going to want to come as soon as Devocion opens"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Super laptop friendly with free WiFi, delicious coffee imported overnight to New York City from Colombia"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Super laptop friendly with free WiFi, delicious coffee imported overnight to New York City from Colombia",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "25 East 20th Street",
+          "location_hint": "Flatiron"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Flatiron",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 226.6,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Flatiron",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "DEVOCION",
+          "cafe_id": 608,
+          "distance_m": 226.6,
+          "name_score": 100
+        },
+        {
+          "name": "DEVOCION",
+          "cafe_id": 613,
+          "distance_m": 287.8,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 490,
+      "document_id": 202,
+      "cafe_id": 739,
+      "raw_name": "Felix Roasting",
+      "location_hint": "Midtown East",
+      "attributes": {
+        "vibe": {
+          "value": ["aesthetic"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "The decor is uppity chic, and really instagrammable"
+        },
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "you’ve got free WiFi which will allow you to work for a few hours"
+        },
+        "opens": {
+          "value": "08:00",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "since Felix Roasting closes at 5 pm, I’d also recommend coming from the opening at 8 am"
+        },
+        "closes": {
+          "value": "17:00",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "since Felix Roasting closes at 5 pm, I’d also recommend coming from the opening at 8 am"
+        },
+        "outlets": {
+          "value": "none",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "However, this coffee shop does not have power outlets"
+        },
+        "open_late": {
+          "value": false,
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "since Felix Roasting closes at 5 pm, I’d also recommend coming from the opening at 8 am"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "The decor is uppity chic, and really instagrammable",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "450 Park Ave S",
+          "location_hint": "Midtown East"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Midtown East",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Midtown East",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "FELIX ROASTING CO.",
+          "cafe_id": 738,
+          "distance_m": 464.6,
+          "name_score": 100
+        },
+        {
+          "name": "FELIX ROASTING CO.",
+          "cafe_id": 739,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 501,
+      "document_id": 203,
+      "cafe_id": 3194,
+      "raw_name": "Black Cat Coffee",
+      "location_hint": "Lower East Side",
+      "attributes": {
+        "vibe": {
+          "value": ["cozy", "dim"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "With plush seats, dimmed lights, and dark decor"
+        },
+        "wifi": {
+          "value": "good",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "The free WiFi is reliable, and drinks are good without breaking the bank."
+        },
+        "outlets": {
+          "value": "few",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "power outlets are limited, so make sure your laptop is charged before you come"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "With plush seats, dimmed lights, and dark decor",
+      "match_score": 81.82,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "172 Rivington St",
+          "location_hint": "Lower East Side"
+        },
+        "rule": "review_ambiguous",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Lower East Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 444,
+        "name_score": 81.82,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Lower East Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Black Cat LES",
+          "cafe_id": 3194,
+          "distance_m": 444,
+          "name_score": 81.82
+        }
+      ]
+    },
+    {
+      "id": 507,
+      "document_id": 203,
+      "cafe_id": 608,
+      "raw_name": "Devocion",
+      "location_hint": "Flatiron",
+      "attributes": {
+        "opens": {
+          "value": "07:30",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Open from 7:30 am to 6 pm most days, it’s a beautiful spot to study, write, or just get some serious work done."
+        },
+        "closes": {
+          "value": "18:00",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Open from 7:30 am to 6 pm most days, it’s a beautiful spot to study, write, or just get some serious work done."
+        },
+        "open_late": {
+          "value": false,
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Open from 7:30 am to 6 pm most days, it’s a beautiful spot to study, write, or just get some serious work done."
+        },
+        "best_times": {
+          "value": "weekdays",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "weekends can get pretty busy, so I’d avoid those if you need peace and quiet"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Open from 7:30 am to 6 pm most days, it’s a beautiful spot to study, write, or just get some serious work done."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Open from 7:30 am to 6 pm most days, it’s a beautiful spot to study, write, or just get some serious work done.",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "25 E 20th St",
+          "location_hint": "Flatiron"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Flatiron",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 226.6,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Flatiron",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "DEVOCION",
+          "cafe_id": 608,
+          "distance_m": 226.6,
+          "name_score": 100
+        },
+        {
+          "name": "DEVOCION",
+          "cafe_id": 613,
+          "distance_m": 287.8,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 508,
+      "document_id": 203,
+      "cafe_id": 739,
+      "raw_name": "Felix Roasting",
+      "location_hint": "NoMad",
+      "attributes": {
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "There’s free WiFi, though power outlets are a bit scarce."
+        },
+        "opens": {
+          "value": "08:00",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Felix Roasting is perfect for getting stuff done, open from 8 am to 5 pm every day."
+        },
+        "closes": {
+          "value": "17:00",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Felix Roasting is perfect for getting stuff done, open from 8 am to 5 pm every day."
+        },
+        "outlets": {
+          "value": "few",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "There’s free WiFi, though power outlets are a bit scarce."
+        },
+        "open_late": {
+          "value": false,
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Felix Roasting is perfect for getting stuff done, open from 8 am to 5 pm every day."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Felix Roasting is perfect for getting stuff done, open from 8 am to 5 pm every day.",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "450 Park Ave S",
+          "location_hint": "NoMad"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "NoMad",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 423.5,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "NoMad",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "FELIX ROASTING CO.",
+          "cafe_id": 739,
+          "distance_m": 423.5,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 512,
+      "document_id": 203,
+      "cafe_id": 1049,
+      "raw_name": "Kona Coffee",
+      "location_hint": "East Village",
+      "attributes": {
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "They offer free WiFi, plenty of power outlets, and lots of space to settle in and get to work."
+        },
+        "outlets": {
+          "value": "many",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "They offer free WiFi, plenty of power outlets, and lots of space to settle in and get to work."
+        },
+        "seating": {
+          "value": "ample",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "They offer free WiFi, plenty of power outlets, and lots of space to settle in and get to work."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "They offer free WiFi, plenty of power outlets, and lots of space to settle in and get to work.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "57 2nd Avenue",
+          "location_hint": "East Village"
+        },
+        "rule": "review_chain",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "East Village",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 697.5,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "KONA COFFEE ROASTERS",
+          "cafe_id": 1049,
+          "distance_m": 697.5,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 542,
+      "document_id": 204,
+      "cafe_id": null,
+      "raw_name": "Mushtari Cafe",
+      "location_hint": "Harlem",
+      "attributes": {
+        "vibe": {
+          "value": ["music"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "the wifi is good and the playlists are killer"
+        },
+        "wifi": {
+          "value": "good",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "the wifi is good and the playlists are killer"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "the wifi is good and the playlists are killer",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "31 W 125th St",
+          "location_hint": "Harlem"
+        },
+        "rule": "review_address_conflict",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Harlem",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 535.9,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Harlem",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "MUSHTARI CAFE",
+          "cafe_id": 1333,
+          "distance_m": 535.9,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 551,
+      "document_id": 204,
+      "cafe_id": null,
+      "raw_name": "Slate Cafe",
+      "location_hint": "NoMad",
+      "attributes": {
+        "what_to_order": {
+          "value": ["sandwich", "s’mores dip"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "maybe get a sandwich or some s’mores dip"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "maybe get a sandwich or some s’mores dip",
+      "match_score": 91,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "121 Madison Ave",
+          "location_hint": "NoMad"
+        },
+        "rule": "review_ambiguous",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "NoMad",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 284.3,
+        "name_score": 91,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "NoMad",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Slate Cafe NoMad",
+          "cafe_id": 3716,
+          "distance_m": 284.3,
+          "name_score": 91
+        }
+      ]
+    },
+    {
+      "id": 567,
+      "document_id": 206,
+      "cafe_id": null,
+      "raw_name": "Kings County Brewers Collective",
+      "location_hint": "Bushwick",
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "Some breweries — Kings County Brewers Collective, for instance — will let you work from a corner during off hours if you buy a drink.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Bushwick"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Bushwick",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Bushwick",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 571,
+      "document_id": 206,
+      "cafe_id": 1599,
+      "raw_name": "SEY Coffee",
+      "location_hint": "Bushwick",
+      "attributes": {
+        "seating": {
+          "value": "limited",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "It’s not the place to spread out a laptop for six hours (the room is small and the vibe is more sit-and-drink than work)"
+        },
+        "laptop_friendly": {
+          "value": "limited",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "It’s not the place to spread out a laptop for six hours (the room is small and the vibe is more sit-and-drink than work)"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "It’s not the place to spread out a laptop for six hours (the room is small and the vibe is more sit-and-drink than work)",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": "Meserole St",
+          "location_hint": "Bushwick"
+        },
+        "rule": "review_street_conflict",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Bushwick",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "street": "meserole st",
+        "distance_m": 1557,
+        "name_score": 100,
+        "street_gap": null,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Bushwick",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "SEY COFFEE",
+          "cafe_id": 1599,
+          "distance_m": 1557,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 575,
+      "document_id": 207,
+      "cafe_id": 1049,
+      "raw_name": "Kona Coffee Roasters",
+      "location_hint": "East Village",
+      "attributes": {
+        "vibe": {
+          "value": ["bright", "minimal"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Complete with tons of windows for natural light and minimalist decor, the cafe is both pretty and practical."
+        },
+        "wifi": {
+          "value": "weekdays_only",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "this spot is best for weekday studying, as the cafe limits Wi-Fi use over the weekends"
+        },
+        "outlets": {
+          "value": "many",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "There’s a substantial number of power outlets sprinkled throughout the space as well."
+        },
+        "seating": {
+          "value": "ample",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "the cafe is packed with tables, some ideal for group work and others fit for a study date"
+        },
+        "best_times": {
+          "value": "weekdays",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "this spot is best for weekday studying, as the cafe limits Wi-Fi use over the weekends"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Kona Coffee Roasters is a peaceful paradise to sip coffee while catching up on emails or writing that paper you’ve been avoiding"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Kona Coffee Roasters is a peaceful paradise to sip coffee while catching up on emails or writing that paper you’ve been avoiding",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "57 2nd Ave",
+          "location_hint": "East Village"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "East Village",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 697.5,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "KONA COFFEE ROASTERS",
+          "cafe_id": 1049,
+          "distance_m": 697.5,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 586,
+      "document_id": 209,
+      "cafe_id": null,
+      "raw_name": "Cafe Aroma",
+      "location_hint": "Upper West Side",
+      "attributes": {
+        "food": {
+          "value": "light_menu",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Cafe Aroma serves hot and cold coffee and other drinks, pastries, bowls, and sandwiches"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Cafe Aroma serves hot and cold coffee and other drinks, pastries, bowls, and sandwiches",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "1873 Broadway",
+          "location_hint": "Upper West Side"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper West Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper West Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 587,
+      "document_id": 209,
+      "cafe_id": 417,
+      "raw_name": "Capital One Cafe",
+      "location_hint": "Upper West Side",
+      "attributes": {
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "They’ve got free WiFi and plenty of outlets for plugging in your electronics."
+        },
+        "outlets": {
+          "value": "many",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "They’ve got free WiFi and plenty of outlets for plugging in your electronics."
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "the space was designed with co-working in mind, so bring your laptop"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "the space was designed with co-working in mind, so bring your laptop",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "1843 Broadway",
+          "location_hint": "Upper West Side"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper West Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper West Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 417,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 588,
+      "document_id": 209,
+      "cafe_id": null,
+      "raw_name": "Casasalvo",
+      "location_hint": "Upper West Side",
+      "attributes": {
+        "what_to_order": {
+          "value": ["cornetti", "cannoli"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Italian dolci, like cornetti (Italian croissants) and cannoli, have become local favorites."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Italian dolci, like cornetti (Italian croissants) and cannoli, have become local favorites.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "473 Amsterdam Ave",
+          "location_hint": "Upper West Side"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper West Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper West Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 594,
+      "document_id": 209,
+      "cafe_id": null,
+      "raw_name": "Hex & Co.",
+      "location_hint": "Upper West Side",
+      "attributes": {
+        "best_times": {
+          "value": "during the day",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "During the day, when most if not all the tables are free from gamers, you can have an uninterrupted cuppa and conversation."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "During the day, when most if not all the tables are free from gamers, you can have an uninterrupted cuppa and conversation.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "2911 Broadway",
+          "location_hint": "Upper West Side"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper West Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper West Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 603,
+      "document_id": 209,
+      "cafe_id": null,
+      "raw_name": "Sote Coffee Roasters",
+      "location_hint": "Upper West Side",
+      "attributes": {
+        "vibe": {
+          "value": ["cozy"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Opened in 2024, this cozy spot has been adopted by Upper West Side Run Club as their hub for post-run coffee, chats, and hangouts."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Opened in 2024, this cozy spot has been adopted by Upper West Side Run Club as their hub for post-run coffee, chats, and hangouts.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "329 Amsterdam Ave",
+          "location_hint": "Upper West Side"
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Upper West Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Upper West Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 607,
+      "document_id": 210,
+      "cafe_id": 3194,
+      "raw_name": "Black Cat LES",
+      "location_hint": "Lower East Side",
+      "attributes": {
+        "vibe": {
+          "value": ["cozy"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "is a cozy tea and coffee house on the Lower East Side"
+        },
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Looking for a comfy place to work? You’ll find it here surrounded by vintage furniture, free WIFI and even access to a printer should the need arise!"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Looking for a comfy place to work? You’ll find it here surrounded by vintage furniture, free WIFI and even access to a printer should the need arise!"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "is a cozy tea and coffee house on the Lower East Side",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "Lower East Side"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Lower East Side",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": 444,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Lower East Side",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Black Cat LES",
+          "cafe_id": 3194,
+          "distance_m": 444,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 611,
+      "document_id": 210,
+      "cafe_id": 417,
+      "raw_name": "Capital One Café",
+      "location_hint": "Lincoln Square",
+      "attributes": {
+        "outlets": {
+          "value": "many",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Capital One Café unlike regular cafes is designed for business and has provided seating/work areas as well as plenty of power outlets."
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Capital One Café unlike regular cafes is designed for business and has provided seating/work areas as well as plenty of power outlets."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "Capital One Café unlike regular cafes is designed for business and has provided seating/work areas as well as plenty of power outlets.",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "1843 Broadway",
+          "location_hint": "Lincoln Square"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 415,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 416,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 417,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CAPITAL ONE CAFE",
+          "cafe_id": 419,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "Capital Grab & Go",
+          "cafe_id": 4002,
+          "distance_m": null,
+          "name_score": 87.5
+        }
+      ]
+    },
+    {
+      "id": 615,
+      "document_id": 210,
+      "cafe_id": 1049,
+      "raw_name": "Kona Coffee Roasters",
+      "location_hint": "East Village",
+      "attributes": {
+        "vibe": {
+          "value": ["cozy"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "this cosy cafe has a relaxed atmosphere that makes it perfect for work and getting the creative juices flowing"
+        },
+        "wifi": {
+          "value": "weekdays_only",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "Please note that free WiFi is available Monday through Friday from 7am until 12pm (midday). There is no free WiFi available on weekends."
+        },
+        "noise": {
+          "value": "quiet",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "With ample seating and a relatively quiet environment, Kona is a solid choice for those needing a nice work spot in the East Village."
+        },
+        "seating": {
+          "value": "ample",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "With ample seating and a relatively quiet environment, Kona is a solid choice for those needing a nice work spot in the East Village."
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "With ample seating and a relatively quiet environment, Kona is a solid choice for those needing a nice work spot in the East Village."
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "this cosy cafe has a relaxed atmosphere that makes it perfect for work and getting the creative juices flowing",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": "East Village"
+        },
+        "rule": "review_chain",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "East Village",
+            "borough": "Manhattan"
+          },
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": true,
+        "distance_m": 697.5,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "KONA COFFEE ROASTERS",
+          "cafe_id": 1049,
+          "distance_m": 697.5,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 631,
+      "document_id": 211,
+      "cafe_id": 1599,
+      "raw_name": "SEY",
+      "location_hint": "Bushwick",
+      "attributes": {
+        "laptop_policy": {
+          "value": "time_limit",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/Brooklyn/comments/10obpc0/laptop_friendly_coffee_shop/j8fea4n/"
+          },
+          "evidence": "it does but only on weekdays, only for 2 hours, and only at specific stand with chairs"
+        },
+        "laptop_friendly": {
+          "value": "limited",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/Brooklyn/comments/10obpc0/laptop_friendly_coffee_shop/j8fea4n/"
+          },
+          "evidence": "it does but only on weekdays, only for 2 hours, and only at specific stand with chairs"
+        },
+        "time_limit_minutes": {
+          "value": 120,
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/Brooklyn/comments/10obpc0/laptop_friendly_coffee_shop/j8fea4n/"
+          },
+          "evidence": "it does but only on weekdays, only for 2 hours, and only at specific stand with chairs"
+        }
+      },
+      "sentiment": "mixed",
+      "evidence": "it does but only on weekdays, only for 2 hours, and only at specific stand with chairs",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Bushwick"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Bushwick",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": 1557,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Bushwick",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "SEY COFFEE",
+          "cafe_id": 1599,
+          "distance_m": 1557,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 644,
+      "document_id": 213,
+      "cafe_id": null,
+      "raw_name": "Burp Castle",
+      "location_hint": null,
+      "attributes": {
+        "noise": {
+          "value": "quiet",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/Brooklyn/comments/1cwth13/bars_where_i_can_work_on_a_laptop_at_night/l4ysnlq/"
+          },
+          "evidence": "It's a quiet bar where people shush each other and it's generally quiet."
+        }
+      },
+      "sentiment": "mixed",
+      "evidence": "It's a quiet bar where people shush each other and it's generally quiet. you'll see people coworking quietly, reading, etc.",
+      "match_score": 0,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_candidates",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 0,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Manhattan"
+        }
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 654,
+      "document_id": 215,
+      "cafe_id": 2435,
+      "raw_name": "Cafe Catmandoo",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "Cafe Catmandoo! Great spot",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Queens",
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_borough_only",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Queens"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Queens"
+        },
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "Cafe Catmandoo",
+          "cafe_id": 2435,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 697,
+      "document_id": 222,
+      "cafe_id": 417,
+      "raw_name": "Capital One Café",
+      "location_hint": "Columbus Circle",
+      "attributes": {
+        "vibe": {
+          "value": ["bright"],
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "It's super bright, and the service is excellent and fast"
+        },
+        "wifi": {
+          "value": "good",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "with plenty of seating, fast Wi-Fi, and even a restroom available"
+        },
+        "outlets": {
+          "value": "many",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "It also has plenty of power outlets for charging your devices"
+        },
+        "seating": {
+          "value": "ample",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "The café is huge, with plenty of tables and chairs"
+        },
+        "bathroom": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "fast Wi-Fi, and even a restroom available"
+        },
+        "crowding": {
+          "value": "busy",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "This a very busy cafe"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "if you want to bring your laptop to study or work"
+        }
+      },
+      "sentiment": "mixed",
+      "evidence": "if you want to bring your laptop to study or work",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "rule": "review_document"
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 698,
+      "document_id": 223,
+      "cafe_id": 608,
+      "raw_name": "Devoción",
+      "location_hint": "Flatiron",
+      "attributes": {
+        "vibe": {
+          "value": ["bright", "plants"],
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "It's really pretty inside with lots of natural light and plants"
+        },
+        "wifi": {
+          "value": "available",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "They have wifi available if you put it receipt number for an hour"
+        },
+        "seating": {
+          "value": "limited",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "these cafes have so little seating"
+        },
+        "bathroom": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "Clean bathroom. Line was long"
+        },
+        "crowding": {
+          "value": "busy",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "Very busy but coffee was great"
+        },
+        "seating_types": {
+          "value": ["couches"],
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "Love the environment and the old leather couches"
+        },
+        "what_to_order": {
+          "value": ["guava croissant"],
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "The guava croissant at Café Devoción is the perfect treat"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "everyone's on their computer for hours without buying anything"
+        },
+        "wifi_password_required": {
+          "value": true,
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "They have wifi available if you put it receipt number for an hour"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "everyone's on their computer for hours without buying anything",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "rule": "review_document"
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 699,
+      "document_id": 224,
+      "cafe_id": 1201,
+      "raw_name": "Madame Bonte",
+      "location_hint": "Upper East Side",
+      "attributes": {
+        "noise": {
+          "value": "quiet",
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "the ambiance simple but quiet and calm"
+        },
+        "what_to_order": {
+          "value": ["Honey Oat Latte"],
+          "locator": {
+            "found": true,
+            "section": "review"
+          },
+          "evidence": "My personal favorite is the Honey Oat Latte"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "the ambiance simple but quiet and calm",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "rule": "review_document"
+      },
+      "match_candidates": []
+    },
+    {
+      "id": 710,
+      "document_id": 188,
+      "cafe_id": 568,
+      "raw_name": "Culture Espresso",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "@cultureespresso 📍72 W 38th St, New York, NY 10018",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Manhattan",
+          "address_hint": "72 W 38th St",
+          "location_hint": null
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "borough",
+            "name": "Manhattan"
+          }
+        ],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "borough",
+          "name": "Manhattan"
+        },
+        "name_from_handle": "@cultureespresso"
+      },
+      "match_candidates": [
+        {
+          "name": "CULTURE ESPRESSO",
+          "cafe_id": 568,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "CULTURE 36",
+          "cafe_id": 567,
+          "distance_m": null,
+          "name_score": 82.35
+        }
+      ]
+    },
+    {
+      "id": 735,
+      "document_id": 34,
+      "cafe_id": 568,
+      "raw_name": "Culture Espresso",
+      "location_hint": null,
+      "attributes": {
+        "what_to_order": {
+          "value": ["chocolate chip cookies"],
+          "locator": {
+            "found": true,
+            "section": "transcript",
+            "request_key": "t76:r461:scrapecreators:tiktok/video"
+          },
+          "evidence": "grab one of the city's best chocolate chip cookies at Culture Espresso"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "grab one of the city's best chocolate chip cookies at Culture Espresso",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "CULTURE ESPRESSO",
+          "cafe_id": 568,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "ESPRESSO ME",
+          "cafe_id": 723,
+          "distance_m": null,
+          "name_score": 84.21
+        },
+        {
+          "name": "Espresso 77",
+          "cafe_id": 2875,
+          "distance_m": null,
+          "name_score": 84.21
+        },
+        {
+          "name": "CULTURE 36",
+          "cafe_id": 567,
+          "distance_m": null,
+          "name_score": 82.35
+        }
+      ]
+    },
+    {
+      "id": 741,
+      "document_id": 69,
+      "cafe_id": null,
+      "raw_name": "Dunkin",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "negative",
+      "evidence": "we have the extremely unfortunate Dunkin' Spice Latte",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "DUNKIN'",
+          "cafe_id": 626,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "DUNKIN",
+          "cafe_id": 628,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "DUNKIN",
+          "cafe_id": 630,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "DUNKIN",
+          "cafe_id": 633,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "DUNKIN'",
+          "cafe_id": 634,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 757,
+      "document_id": 149,
+      "cafe_id": 1181,
+      "raw_name": "Loveless",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "but shout out to Loveless cause that's where the coffee people go",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "LOVELESS COFFEE",
+          "cafe_id": 1181,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 759,
+      "document_id": 160,
+      "cafe_id": 463,
+      "raw_name": "Choji",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "I like Choji's flavors more.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "CHOJI",
+          "cafe_id": 463,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 760,
+      "document_id": 160,
+      "cafe_id": null,
+      "raw_name": "Rhythm Zero",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "negative",
+      "evidence": "Rhythm Zero is a little bit too sweet for me.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": true,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "RHYTHM ZERO",
+          "cafe_id": 1548,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "RHYTHM ZERO",
+          "cafe_id": 1549,
+          "distance_m": null,
+          "name_score": 100
+        },
+        {
+          "name": "RHYTHM ZERO",
+          "cafe_id": 1550,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 763,
+      "document_id": 160,
+      "cafe_id": 2037,
+      "raw_name": "the Mandarin",
+      "location_hint": null,
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "The Mandarin's a fun sit down vibe, though.",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": null,
+          "address_hint": null,
+          "location_hint": null
+        },
+        "rule": "review_no_hint",
+        "areas": [],
+        "chain": false,
+        "distance_m": null,
+        "name_score": 100,
+        "resolved_area": null
+      },
+      "match_candidates": [
+        {
+          "name": "THE MANDARIN",
+          "cafe_id": 2037,
+          "distance_m": null,
+          "name_score": 100
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": 1,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@wheretoworknyc/photo/7712591503838776589",
+      "creator_id": 11,
+      "title": "late night cafes in nyc where you can actually get work done on a laptop. caffe reggio stays open til 3am and the west brooklyn has free wifi until 2am.\nwhere to work in nyc after 10pm without a bar t",
+      "published_at": "2026-11-26T21:14:16+00:00",
+      "collected_at": "2026-11-27T00:55:51.674976+00:00",
+      "media_kind": "photo",
+      "account_handle": "wheretoworknyc",
+      "account_url": "https://www.tiktok.com/@wheretoworknyc"
+    },
+    {
+      "id": 2,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@wheretoworknyc/photo/7711886795927047438",
+      "creator_id": 11,
+      "title": "quiet cafes with plants in nyc where you can actually open a laptop and stay a while. these have swing chairs, a big communal table and a sandwich with chili oil.\n\n📍 The Concrete Jungle - Coffee & Pla",
+      "published_at": "2026-11-24T23:39:55+00:00",
+      "collected_at": "2026-11-27T00:55:51.674976+00:00",
+      "media_kind": "photo",
+      "account_handle": "wheretoworknyc",
+      "account_url": "https://www.tiktok.com/@wheretoworknyc"
+    },
+    {
+      "id": 16,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/1l36cvt/",
+      "creator_id": null,
+      "title": "Laptop friendly coffee shops",
+      "published_at": "2025-06-04T14:02:01+00:00",
+      "collected_at": "2026-11-29T05:16:57.044198+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 18,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/NYCbitcheswithtaste/comments/1paqfwp/",
+      "creator_id": null,
+      "title": "what are your favorite cafes to chill and work on your laptop?",
+      "published_at": "2025-11-30T19:04:43+00:00",
+      "collected_at": "2026-11-29T05:17:49.924435+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 19,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/AskNYC/comments/1gwlvb0/",
+      "creator_id": null,
+      "title": "Any laptop free coffee shops?",
+      "published_at": "2024-11-21T18:06:47+00:00",
+      "collected_at": "2026-11-29T05:17:49.924435+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 20,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/NYCbitcheswithtaste/comments/1enfpi7/",
+      "creator_id": null,
+      "title": "Laptop/working-friendly spaces that aren't Starbucks?",
+      "published_at": "2024-08-08T19:59:14+00:00",
+      "collected_at": "2026-11-29T05:18:37.251965+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 25,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/NYCbitcheswithtaste/comments/1hh1wo9/",
+      "creator_id": null,
+      "title": "Anyone have favorite coffee shops/bars where you can use your laptop?",
+      "published_at": "2024-12-18T13:46:17+00:00",
+      "collected_at": "2026-11-29T05:19:39.344696+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 26,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713373989761993998",
+      "creator_id": 11,
+      "title": "nyc spots to work from that feel like a christmas movie, with bookshop cafes in alphabet city, soho and fort greene. remote work in nyc gets easier when the laptop table sits under a wall of shelves.\n",
+      "published_at": "2026-11-28T23:50:53+00:00",
+      "collected_at": "2026-11-29T05:20:51.41335+00:00",
+      "media_kind": "photo",
+      "account_handle": "wheretoworknyc",
+      "account_url": "https://www.tiktok.com/@wheretoworknyc"
+    },
+    {
+      "id": 27,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713296228619980046",
+      "creator_id": 11,
+      "title": "nyc cafes where you can work all afternoon, and these five have a dedicated laptop room or tables built for it. for a weekday wfh spot in soho, nolita and the lower east side, most of them are laptop ",
+      "published_at": "2026-11-28T18:49:15+00:00",
+      "collected_at": "2026-11-29T05:20:51.41335+00:00",
+      "media_kind": "photo",
+      "account_handle": "wheretoworknyc",
+      "account_url": "https://www.tiktok.com/@wheretoworknyc"
+    },
+    {
+      "id": 28,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@wheretoworknyc/photo/7713016148765281566",
+      "creator_id": 11,
+      "title": "nyc cafes to work from all day, with laptop rooms, floor outlets and booths in the lower east side, west village and little italy. work cafes in nyc for a full day at your laptop, from greenpoint to a",
+      "published_at": "2026-11-28T00:42:18+00:00",
+      "collected_at": "2026-11-29T05:20:51.41335+00:00",
+      "media_kind": "photo",
+      "account_handle": "wheretoworknyc",
+      "account_url": "https://www.tiktok.com/@wheretoworknyc"
+    },
+    {
+      "id": 29,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@wheretoworknyc/photo/7712933413308730637",
+      "creator_id": 11,
+      "title": "remote work spots in nyc where you can post up with wifi and outlets, minus the starbucks reserve line. holiday season in nyc is easier when you skip times square and work from the lower east side or ",
+      "published_at": "2026-11-27T19:21:21+00:00",
+      "collected_at": "2026-11-29T05:20:51.41335+00:00",
+      "media_kind": "photo",
+      "account_handle": "wheretoworknyc",
+      "account_url": "https://www.tiktok.com/@wheretoworknyc"
+    },
+    {
+      "id": 30,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@stamped.by.ana/video/7711842107731774734",
+      "creator_id": 12,
+      "title": "I've shared this cookie before, and I'll probably share it again because it's still one of my favorite desserts in NYC 🍪\n\n📍 Culture Espresso\nMidtown\n9.9 on my Beli ✨\n\nCan't make it in person? You can ",
+      "published_at": "2026-11-24T20:46:24+00:00",
+      "collected_at": "2026-11-29T05:20:51.41335+00:00",
+      "media_kind": "video",
+      "account_handle": "stamped.by.ana",
+      "account_url": "https://www.tiktok.com/@stamped.by.ana"
+    },
+    {
+      "id": 34,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@stamped.by.ana/video/7708862408814497038",
+      "creator_id": 12,
+      "title": "Two days. Eight food stops. Not a single meal wasted 🗽\n\nFrom iconic NYC bites to easier alternatives to the reservations and lines everyone is chasing, this is exactly how I'd eat through the city in ",
+      "published_at": "2026-11-16T20:03:27+00:00",
+      "collected_at": "2026-11-29T05:20:51.41335+00:00",
+      "media_kind": "video",
+      "account_handle": "stamped.by.ana",
+      "account_url": "https://www.tiktok.com/@stamped.by.ana"
+    },
+    {
+      "id": 69,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@miriyumnyc/video/7693029004265196831",
+      "creator_id": 15,
+      "title": "I tried seven different pumpkin spiced lattes...and here they are in order from the absolute WORST to best\n\nspoiler alert: avoid Dunkin's like the plague\n\n#nyccoffee #pumpkinspicelatte #psl #pumpkinsp",
+      "published_at": "2026-10-05T04:01:51+00:00",
+      "collected_at": "2026-11-29T05:23:16.067179+00:00",
+      "media_kind": "video",
+      "account_handle": "miriyumnyc",
+      "account_url": "https://www.tiktok.com/@miriyumnyc"
+    },
+    {
+      "id": 149,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@allegrasbeli/video/7689473593058626847",
+      "creator_id": 19,
+      "title": "This is @ aryamanarora on Beli, with his best coffee shop in NYC!☕️ Do you agree with his takes?\n\n#nyccoffee #coffeshop #nyccafe #cafehopping #bestcoffee",
+      "published_at": "2026-09-25T14:05:11+00:00",
+      "collected_at": "2026-11-29T07:12:33.357879+00:00",
+      "media_kind": "video",
+      "account_handle": "allegrasbeli",
+      "account_url": "https://www.tiktok.com/@allegrasbeli"
+    },
+    {
+      "id": 160,
+      "source_type": "video",
+      "source_name": "tiktok",
+      "url": "https://www.tiktok.com/@allegrasbeli/video/7686864075124526367",
+      "creator_id": 19,
+      "title": "This is @/nckryn on Beli, with his best matcha spot in NYC!🍵 Do you agree with his takes? @nick ryan \n\n#matcha #nycmatcha #matchanyc #nyc #matchalover",
+      "published_at": "2026-09-18T13:18:45+00:00",
+      "collected_at": "2026-11-29T07:44:11.994932+00:00",
+      "media_kind": "video",
+      "account_handle": "allegrasbeli",
+      "account_url": "https://www.tiktok.com/@allegrasbeli"
+    },
+    {
+      "id": 188,
+      "source_type": "video",
+      "source_name": "instagram",
+      "url": "https://www.instagram.com/reel/Cwfdzk3u93T/",
+      "creator_id": 4,
+      "title": "🍪 Coffee + Cookies = Happiness\n\nIndulge in your coffee cravings and satisfy your sweet tooth all in one place! ☕🍪 \n\n@cultureespresso \n📍72 W 38th St, New York, NY 10018\n_\n\n#newyorkcoffeeshops #nyccoffe",
+      "published_at": "2023-08-28T14:45:09+00:00",
+      "collected_at": "2026-11-29T11:16:49.918349+00:00",
+      "media_kind": "video",
+      "account_handle": "newyorkcoffeeshops",
+      "account_url": "https://www.instagram.com/newyorkcoffeeshops/"
+    },
+    {
+      "id": 189,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/Greenpoint/comments/175fct6/",
+      "creator_id": null,
+      "title": "Working cafes in the area",
+      "published_at": "2023-10-11T14:29:45+00:00",
+      "collected_at": "2026-11-29T11:18:53.965848+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 192,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/williamsburg/comments/1i3hj43/",
+      "creator_id": null,
+      "title": "Cafés / Work Spaces",
+      "published_at": "2025-01-17T14:28:09+00:00",
+      "collected_at": "2026-11-29T11:18:53.965848+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 195,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/astoria/comments/1uumqux/",
+      "creator_id": null,
+      "title": "Places to work on laptop",
+      "published_at": "2026-07-12T18:04:50+00:00",
+      "collected_at": "2026-11-29T11:20:46.353437+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 196,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/AskNYC/comments/1uzer3w/",
+      "creator_id": null,
+      "title": "Chill place to bring a laptop on a Friday night?",
+      "published_at": "2026-07-17T22:50:06+00:00",
+      "collected_at": "2026-11-29T11:20:46.353437+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 201,
+      "source_type": "blog",
+      "source_name": "theworkingline.com",
+      "url": "https://theworkingline.com/best-cafes-to-work-upper-east-side-nyc-wifi",
+      "creator_id": null,
+      "title": "Upper East Side NYC: The Best Cafes to Work and Study (WiFi)",
+      "published_at": "2026-04-19T11:44:10+00:00",
+      "collected_at": "2026-11-29T11:24:28.72626+00:00",
+      "media_kind": "text",
+      "account_handle": "theworkingline.com",
+      "account_url": "https://theworkingline.com/"
+    },
+    {
+      "id": 202,
+      "source_type": "blog",
+      "source_name": "theworkingline.com",
+      "url": "https://theworkingline.com/best-cafes-to-work-in-nyc-midtown-laptop-wifi",
+      "creator_id": null,
+      "title": "14 Best Cafes to Work in NYC Midtown (Laptop Friendly)",
+      "published_at": "2025-08-22T17:27:24+00:00",
+      "collected_at": "2026-11-29T11:27:14.051995+00:00",
+      "media_kind": "text",
+      "account_handle": "theworkingline.com",
+      "account_url": "https://theworkingline.com/"
+    },
+    {
+      "id": 203,
+      "source_type": "blog",
+      "source_name": "theworkingline.com",
+      "url": "https://theworkingline.com/best-cafes-to-work-in-manhattan-laptop-wifi",
+      "creator_id": null,
+      "title": "Manhattan's 26 Best Cafes to Work & Study (Laptop Friendly)",
+      "published_at": "2025-06-27T10:38:17+00:00",
+      "collected_at": "2026-11-29T11:30:35.406822+00:00",
+      "media_kind": "text",
+      "account_handle": "theworkingline.com",
+      "account_url": "https://theworkingline.com/"
+    },
+    {
+      "id": 204,
+      "source_type": "blog",
+      "source_name": "www.theinfatuation.com",
+      "url": "https://www.theinfatuation.com/new-york/guides/coffee-shops-nyc-for-doing-work",
+      "creator_id": null,
+      "title": "The Best NYC Coffee Shops With Wifi For Getting Work Done - New York - The Infatuation",
+      "published_at": "2022-01-21T01:27:56.698+00:00",
+      "collected_at": "2026-11-29T11:34:07.652796+00:00",
+      "media_kind": "text",
+      "account_handle": "www.theinfatuation.com",
+      "account_url": "https://www.theinfatuation.com/"
+    },
+    {
+      "id": 206,
+      "source_type": "blog",
+      "source_name": "www.newyorkeatsguide.com",
+      "url": "https://www.newyorkeatsguide.com/blog/best-coffee-shops-bushwick",
+      "creator_id": null,
+      "title": "Best Coffee Shops in Bushwick for Working Remotely",
+      "published_at": "2026-06-06T00:00:00+00:00",
+      "collected_at": "2026-11-29T12:16:05.222598+00:00",
+      "media_kind": "text",
+      "account_handle": "www.newyorkeatsguide.com",
+      "account_url": "https://www.newyorkeatsguide.com/"
+    },
+    {
+      "id": 207,
+      "source_type": "blog",
+      "source_name": "nyunews.com",
+      "url": "https://nyunews.com/culture/2025/03/06/manhattan-dining-study-cafes",
+      "creator_id": null,
+      "title": "5 Manhattan cafes where you can actually study - Washington Square News",
+      "published_at": "2025-03-06T13:00:03+00:00",
+      "collected_at": "2026-11-29T12:16:35.372248+00:00",
+      "media_kind": "text",
+      "account_handle": "nyunews.com",
+      "account_url": "https://nyunews.com/"
+    },
+    {
+      "id": 209,
+      "source_type": "blog",
+      "source_name": "www.westsiderag.com",
+      "url": "https://www.westsiderag.com/2025/11/13/perk-up-the-buzz-on-upper-west-side-coffee-spots",
+      "creator_id": null,
+      "title": "Perk Up! The Buzz on Upper West Side Coffee Spots",
+      "published_at": "2025-11-13T18:17:37+00:00",
+      "collected_at": "2026-11-29T12:17:54.838064+00:00",
+      "media_kind": "text",
+      "account_handle": "www.westsiderag.com",
+      "account_url": "https://www.westsiderag.com/"
+    },
+    {
+      "id": 210,
+      "source_type": "blog",
+      "source_name": "www.theglobalcircle.com",
+      "url": "https://www.theglobalcircle.com/8-of-the-best-laptop-friendly-work-cafes-in-new-york-city-usa",
+      "creator_id": null,
+      "title": "17 laptop-friendly cafes/coffee shops to work in New York City with free wifi 2025 - The Global Circle",
+      "published_at": "2024-07-31T16:12:38+00:00",
+      "collected_at": "2026-11-29T12:20:18.502781+00:00",
+      "media_kind": "text",
+      "account_handle": "www.theglobalcircle.com",
+      "account_url": "https://www.theglobalcircle.com/"
+    },
+    {
+      "id": 211,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/10obpc0/",
+      "creator_id": null,
+      "title": "Laptop Friendly Coffee Shop?",
+      "published_at": "2023-01-29T16:30:27+00:00",
+      "collected_at": "2026-11-29T12:49:35.813743+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 213,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/1cwth13/",
+      "creator_id": null,
+      "title": "Bars where I can work on a laptop at night?",
+      "published_at": "2024-05-20T23:18:43+00:00",
+      "collected_at": "2026-11-29T12:51:04.365754+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 215,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/jacksonheights/comments/1qimfeo/",
+      "creator_id": null,
+      "title": "Cafés that allow laptops?",
+      "published_at": "2026-01-21T03:08:51+00:00",
+      "collected_at": "2026-11-29T12:52:15.401254+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 222,
+      "source_type": "review",
+      "source_name": "google_maps",
+      "url": "https://maps.firecrawl.dev/place/0x89c259005a892b7b%3A0x26e2918bddb8c03c#reviews-2026-11",
+      "creator_id": null,
+      "title": "Google Maps reviews: Capital One Café",
+      "published_at": "2026-11-21T17:31:12.665+00:00",
+      "collected_at": "2026-11-29T14:01:48.479661+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 223,
+      "source_type": "review",
+      "source_name": "google_maps",
+      "url": "https://maps.firecrawl.dev/place/0x89c259292a99521f%3A0xddfc3772b4b10463#reviews-2026-11",
+      "creator_id": null,
+      "title": "Google Maps reviews: Devoción",
+      "published_at": "2026-11-13T20:20:12.024+00:00",
+      "collected_at": "2026-11-29T14:01:48.479661+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 224,
+      "source_type": "review",
+      "source_name": "google_maps",
+      "url": "https://maps.firecrawl.dev/place/0x89c25926cfc90897%3A0x7ecbe9966e47b61b#reviews-2026-11",
+      "creator_id": null,
+      "title": "Google Maps reviews: Madame Bonté Café",
+      "published_at": "2026-11-21T20:50:44.27+00:00",
+      "collected_at": "2026-11-29T14:01:48.479661+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    }
+  ],
+  "creators": [
+    {
+      "id": 4,
+      "name": "New York Coffeeshops",
+      "niche": "cafes",
+      "tiktok_handle": null,
+      "instagram_handle": "newyorkcoffeeshops",
+      "youtube_handle": null
+    },
+    {
+      "id": 11,
+      "name": "Where To Work NYC",
+      "niche": "cafes",
+      "tiktok_handle": "wheretoworknyc",
+      "instagram_handle": null,
+      "youtube_handle": null
+    },
+    {
+      "id": 12,
+      "name": "Ana",
+      "niche": "cafes",
+      "tiktok_handle": "stamped.by.ana",
+      "instagram_handle": null,
+      "youtube_handle": null
+    },
+    {
+      "id": 15,
+      "name": "Miri Yum NYC",
+      "niche": "cafes",
+      "tiktok_handle": "miriyumnyc",
+      "instagram_handle": null,
+      "youtube_handle": null
+    },
+    {
+      "id": 19,
+      "name": "Allegra Sbeli",
+      "niche": "cafes",
+      "tiktok_handle": "allegrasbeli",
+      "instagram_handle": null,
+      "youtube_handle": null
+    }
+  ],
+  "matchReviews": [
+    {
+      "id": 702,
+      "source": "overture",
+      "source_id": "268e2470-f7b1-4818-8fe6-498bda5dab3c",
+      "candidate_cafe_id": 568,
+      "score": 100,
+      "reasons": {
+        "rule": "review_name_distance",
+        "distance_m": 31.6,
+        "name_score": 100,
+        "name_subset": true,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 52.63,
+        "other_review_ids": [568],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 715,
+      "source": "overture",
+      "source_id": "27169b4c-c8ed-41fb-88af-7696b0030940",
+      "candidate_cafe_id": 142,
+      "score": 100,
+      "reasons": {
+        "rule": "review_address",
+        "distance_m": 418.3,
+        "name_score": 100,
+        "name_subset": false,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 100,
+        "other_review_ids": [],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 786,
+      "source": "overture",
+      "source_id": "2b2eaf1b-25d2-4c46-98e5-054af613cad6",
+      "candidate_cafe_id": 1181,
+      "score": 100,
+      "reasons": {
+        "rule": "review_name_distance",
+        "distance_m": 25.7,
+        "name_score": 100,
+        "name_subset": true,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 66.67,
+        "other_review_ids": [],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 1492,
+      "source": "overture",
+      "source_id": "52ee2826-a20e-4228-8353-964271193b2a",
+      "candidate_cafe_id": 142,
+      "score": 100,
+      "reasons": {
+        "rule": "review_name_distance",
+        "distance_m": 17,
+        "name_score": 100,
+        "name_subset": false,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": false,
+        "address_too_far": false,
+        "name_sort_score": 100,
+        "other_review_ids": [],
+        "street_keys_differ": true
+      },
+      "status": "pending"
+    },
+    {
+      "id": 1688,
+      "source": "overture",
+      "source_id": "5e197795-5525-4f22-b3f7-dc665960d685",
+      "candidate_cafe_id": 1049,
+      "score": 48.2759,
+      "reasons": {
+        "rule": "review_phone_distance",
+        "distance_m": 9,
+        "name_score": 48.28,
+        "name_subset": false,
+        "phone_equal": true,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 34.48,
+        "other_review_ids": [],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 3896,
+      "source": "overture",
+      "source_id": "d220996d-80e8-4d1b-adfb-dc281f153857",
+      "candidate_cafe_id": 798,
+      "score": 23.5294,
+      "reasons": {
+        "rule": "review_address",
+        "distance_m": 70.2,
+        "name_score": 23.53,
+        "name_subset": false,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 23.53,
+        "other_review_ids": [798],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 4278,
+      "source": "overture",
+      "source_id": "e62889d0-b1a0-4b5e-bb6b-72da6218c8ef",
+      "candidate_cafe_id": 478,
+      "score": 100,
+      "reasons": {
+        "rule": "review_name_distance",
+        "distance_m": 11.5,
+        "name_score": 100,
+        "name_subset": true,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 70.97,
+        "other_review_ids": [],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 4329,
+      "source": "overture",
+      "source_id": "e826ad5d-bccb-478f-9b4f-6ed1bdccc756",
+      "candidate_cafe_id": 417,
+      "score": 38.4615,
+      "reasons": {
+        "rule": "review_address",
+        "distance_m": 52.8,
+        "name_score": 38.46,
+        "name_subset": false,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 38.46,
+        "other_review_ids": [],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    },
+    {
+      "id": 4870,
+      "source": "overture",
+      "source_id": "f76d0fb5-ac70-40d3-a13c-15d1a4d2782b",
+      "candidate_cafe_id": 3438,
+      "score": 16.6667,
+      "reasons": {
+        "rule": "review_address",
+        "distance_m": 11.8,
+        "name_score": 16.67,
+        "name_subset": false,
+        "phone_equal": false,
+        "shared_phone": false,
+        "address_equal": true,
+        "address_too_far": false,
+        "name_sort_score": 16.67,
+        "other_review_ids": [],
+        "street_keys_differ": false
+      },
+      "status": "pending"
+    }
+  ]
+}
