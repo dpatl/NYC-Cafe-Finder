@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { MarkBadges } from "@/components/cafes/mark-badges";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { NONE_VALUE, type CafeListRow } from "@/lib/cafes/query";
+
+/** A missing borough or address, in the same words the filters use. */
+function TextOrNone({ value }: { value: string | null }) {
+  if (value === null) {
+    return <span className="text-muted-foreground">{NONE_VALUE}</span>;
+  }
+  return value;
+}
+
+/** One page of the cafe list. `rows` come from `filterCafes`, already sorted. */
+export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
+  return (
+    <div className="rounded-lg border-2 border-border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Borough</TableHead>
+            <TableHead>Address</TableHead>
+            <TableHead>Category</TableHead>
+            <TableHead>Work friendly</TableHead>
+            <TableHead>Match exclude</TableHead>
+            <TableHead className="text-right">Mentions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={7}
+                className="py-8 text-center text-muted-foreground"
+              >
+                No cafes match. Change the search or a filter to see more.
+              </TableCell>
+            </TableRow>
+          ) : null}
+          {rows.map(({ cafe, mentionCount }) => (
+            <TableRow key={cafe.id}>
+              <TableCell className="font-bold">
+                <Link
+                  href={`/cafes/${cafe.id}`}
+                  className="rounded-sm underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {cafe.name}
+                </Link>
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
+                <TextOrNone value={cafe.borough} />
+              </TableCell>
+              <TableCell>
+                <TextOrNone value={cafe.address} />
+              </TableCell>
+              <TableCell>
+                <MarkBadges cafe={cafe} mark="category" />
+              </TableCell>
+              <TableCell>
+                <MarkBadges cafe={cafe} mark="work_friendly" />
+              </TableCell>
+              <TableCell>
+                <MarkBadges cafe={cafe} mark="match_exclude" />
+              </TableCell>
+              <TableCell className="text-right font-mono">
+                {mentionCount}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

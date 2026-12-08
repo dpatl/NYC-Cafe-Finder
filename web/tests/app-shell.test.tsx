@@ -7,14 +7,33 @@ import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const navigation = vi.hoisted(() => ({
-  redirect: vi.fn((url: string): never => {
-    throw new Error(`NEXT_REDIRECT:${url}`);
-  }),
-  permanentRedirect: vi.fn((url: string): never => {
-    throw new Error(`NEXT_REDIRECT:${url}`);
-  }),
-}));
+// Task 106 made /cafes a server component that reads the data layer and takes
+// `searchParams`, with client filter controls that use the router. So this
+// file lets `server-only` load, gives the router hooks something to return,
+// and passes each page an empty query string. The assertions are unchanged.
+vi.mock("server-only", () => ({}));
+
+const navigation = vi.hoisted(() => {
+  const router = {
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+  };
+  return {
+    redirect: vi.fn((url: string): never => {
+      throw new Error(`NEXT_REDIRECT:${url}`);
+    }),
+    permanentRedirect: vi.fn((url: string): never => {
+      throw new Error(`NEXT_REDIRECT:${url}`);
+    }),
+    useRouter: () => router,
+    usePathname: () => "/cafes",
+    useSearchParams: () => new URLSearchParams(),
+  };
+});
 
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
@@ -62,6 +81,11 @@ const PAGES = {
   (typeof ROUTES)[number],
   () => Promise<{ default: unknown }>
 >;
+
+/** The props Next gives a page that was opened with no query string. */
+function emptyQuery(): object {
+  return { searchParams: Promise.resolve({}) };
+}
 
 beforeEach(() => {
   navigation.redirect.mockClear();
@@ -130,10 +154,10 @@ describe("criterion 3: app shell renders with nav links", () => {
   });
 });
 
-describe("criterion 3: placeholder pages behind the nav links", () => {
+describe("criterion 3: pages behind the nav links", () => {
   it.each(ROUTES)("%s renders a heading", async (route) => {
     const page = (await PAGES[route]()).default as Component<object>;
-    const view = render(await toElement(page, {}));
+    const view = render(await toElement(page, emptyQuery()));
     const headings = view.getAllByRole("heading");
     expect(headings.length).toBeGreaterThanOrEqual(1);
     expect(headings[0]?.textContent?.trim()).not.toBe("");
@@ -143,7 +167,7 @@ describe("criterion 3: placeholder pages behind the nav links", () => {
     const titles: string[] = [];
     for (const route of ROUTES) {
       const page = (await PAGES[route]()).default as Component<object>;
-      const view = render(await toElement(page, {}));
+      const view = render(await toElement(page, emptyQuery()));
       titles.push(view.getAllByRole("heading")[0]?.textContent?.trim() ?? "");
       cleanup();
     }

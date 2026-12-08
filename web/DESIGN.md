@@ -70,7 +70,8 @@ from it.
 ## Component rules
 
 - Use the primitives in `src/components/ui/` (button, badge, table, input,
-  select, card, tabs) before writing new markup. Add further shadcn/ui
+  select, native-select, card, tabs) before writing new markup. Filter menus
+  use `NativeSelect` (a browser `<select>`); `Select` is for custom content. Add further shadcn/ui
   components there and restyle them to token classes.
 - Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
   no Tailwind palette class, no inline colour styles.
@@ -80,5 +81,8 @@ from it.
   or `ghost`.
 - Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
 - Status is never colour alone: a badge always carries a text label.
+- A mark that is null is shown, not left blank: a dashed, muted badge reading
+  "not set". Set marks are filled (`accent` for a category, `success` for work
+  friendly, `destructive` for a match exclusion).
 - The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
   only their own content, starting with one `h1`.
