@@ -6,7 +6,7 @@ the database) and **local only** (it runs on your machine; it is not deployed
 and has no login).
 
 Stack: Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui.
-Needs Node 22 and npm 10.
+Built and checked with Node 22 and npm 10.
 
 ## Run the viewer
 
