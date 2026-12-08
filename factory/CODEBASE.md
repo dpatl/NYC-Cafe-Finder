@@ -53,7 +53,8 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `README.md`, `CLAUDE.md`, `.gitignore` | Docs, rules; ignore blocks `.env*`, caches, video/audio |
 | `.github/workflows/` | `ci.yml` (checks) and `pipeline.yml` (scheduled step runner) |
 
-Not present: `web/`.
+`web/` belongs to the project nyc-cafe-web (see `factory/PROJECTS.md`): it may or may not be
+present in a checkout, and this project never changes it or imports from it.
 
 ### Packaging decision (task 7)
 
@@ -639,7 +640,8 @@ Needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`; read-only; output redacted.
   clears Supabase env vars. Temporary steps are registered in fixtures and
   removed afterwards, with a test that checks the registry is clean.
 - Tests also guard config: `test_scaffold.py` checks `factory/config.json`
-  checks, `.gitignore` entries, that `web/` does not exist, and that `.github/`
+  checks, `.gitignore` entries, that no Python file under `pipeline/` imports the top-level module `web`
+  (`_web_imports`, task 122; `web/` itself may exist or not), and that `.github/`
   holds only `ci.yml` and `pipeline.yml`
   (`test_criterion_8_github_folder_holds_only_ci_and_pipeline_workflows`; a new
   workflow must update it). `test_pipeline_workflow.py` parses `pipeline.yml`. `test_tooling.py` checks ruff isort config

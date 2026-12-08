@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import re
@@ -9,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -324,15 +326,14 @@ def test_criterion_7_gitignore_has_caches_and_env_variants() -> None:
         assert entry in lines, f"{entry!r} missing from .gitignore"
 
 
-# Criterion 8: supabase/migrations/ exists; no web/ folder; .github/ holds only the CI workflow.
+# Criterion 8: supabase/migrations/ exists; .github/ holds only the CI workflow.
+# Task 1's rule that the repo has no web folder was dropped by task 122, because the
+# project nyc-cafe-web owns `web/`. It is replaced by the guard further down that no
+# Python file under pipeline/ imports the top-level module `web`.
 
 
 def test_criterion_8_supabase_migrations_dir_exists() -> None:
     assert (REPO_ROOT / "supabase" / "migrations").is_dir()
-
-
-def test_criterion_8_no_web_folder() -> None:
-    assert not (REPO_ROOT / "web").exists()
 
 
 def test_criterion_8_github_folder_holds_only_ci_and_pipeline_workflows() -> None:
@@ -400,6 +401,29 @@ def test_criteria_4_pytest_testpaths() -> None:
 # the repo's own web/.
 
 
+def _web_imports(source: str) -> list[str]:
+    """Return the modules `source` imports that are `web` or `web.<something>`.
+
+    Static absolute imports only, anywhere in the module (functions, classes, `if`
+    and `try` blocks). Relative imports, lookalike names, `from x import web`,
+    aliases named `web` and dynamic imports are not flagged.
+    """
+    modules: list[str] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names = [node.module]
+        else:
+            continue
+        for name in names:
+            # Python NFKC-normalises identifiers, so full-width letters still mean `web`.
+            module = unicodedata.normalize("NFKC", name)
+            if module == "web" or module.startswith("web."):
+                modules.append(module)
+    return modules
+
+
 def _pipeline_web_importers(package_dir: Path) -> list[str]:
     """Return `<file>: <modules>` for every `*.py` under `package_dir` that imports `web`."""
     offenders: list[str] = []
@@ -448,7 +472,9 @@ WEB_IMPORT_SOURCES = {
         "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from web.types import Cafe\n"
     ),
     "inside_try_except": "try:\n    import web\nexcept ImportError:\n    web = None\n",
-    "inside_else_branch": "import sys\n\nif sys.platform == 'x':\n    pass\nelse:\n    import web\n",
+    "inside_else_branch": (
+        "import sys\n\nif sys.platform == 'x':\n    pass\nelse:\n    import web\n"
+    ),
     "nested_two_deep": "def outer() -> None:\n    def inner() -> None:\n        import web\n",
     "next_to_lookalikes": "import webbrowser\nimport websockets\nfrom . import web\nimport web\n",
     "next_to_relative_twin": "from .web import x\nfrom web import x as real\n",
