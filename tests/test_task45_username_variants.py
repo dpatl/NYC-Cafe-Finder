@@ -19,6 +19,7 @@ All handles, names and ids are invented.
 
 from __future__ import annotations
 
+import ast
 import dataclasses
 import json
 import re
@@ -194,12 +195,82 @@ def test_task45_criterion_2_long_realistic_review_ids_do_not_survive() -> None:
     assert not leaked, leaked
 
 
-def test_task45_criterion_2_nothing_reads_raw_review_ids() -> None:
-    # The only pipeline code that may touch the Google review_id field is the
-    # converter that hashes (or drops) it.
-    readers = [
+# Files where the quoted key ``review_id`` is NOT a Google review id. Task 116 (match
+# evaluation tooling) added both: its spec pins the label-file field
+# ``stored {kind, rule, review_id}``, where ``review_id`` is a ``cafe_match_reviews.id``
+# (our own integer row id of a place-match review, nothing to do with Google reviews).
+# This is a list of exactly these files, not a general exemption: every other pipeline
+# file stays under the original rule, and the test below keeps these two away from the
+# Google review data.
+_MATCH_REVIEW_ROW_ID_FILES = (
+    "pipeline/matching/evalset.py",
+    "pipeline/matching/evaluate.py",
+)
+_GOOGLE_REVIEW_CONVERTER = "pipeline/harvest/reviews.py"
+# What the converter reads from a Google review batch (and the hashed key it writes),
+# plus the ways to reach the harvest package at all.
+_GOOGLE_REVIEW_TOKENS = (
+    "review_ids",
+    "review_url",
+    "reviewer",
+    "author_name",
+    "owner_response",
+    "published_at_ms",
+    "maps_url",
+    "hash_review_id",
+    "from_reviews",
+    "google",
+    "harvest",
+    "importlib",
+    "__import__",
+)
+
+
+def _quoted_review_id_files() -> list[str]:
+    return sorted(
         p.relative_to(ROOT).as_posix()
         for p in (ROOT / "pipeline").rglob("*.py")
         if re.search(r"""["']review_id["']""", p.read_text(encoding="utf-8"))
-    ]
-    assert readers in ([], ["pipeline/harvest/reviews.py"]), readers
+    )
+
+
+def _imported_modules(source: str) -> set[str]:
+    modules: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            modules.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = "." * node.level + (node.module or "")
+            modules.add(base)
+            modules.update(f"{base}.{alias.name}" for alias in node.names)
+    return modules
+
+
+def test_task45_criterion_2_nothing_reads_raw_review_ids() -> None:
+    # The only pipeline code that may touch the Google review_id field is the
+    # converter that hashes (or drops) it. The two task 116 files use the same key
+    # name for a cafe_match_reviews row id and are checked separately below.
+    readers = [p for p in _quoted_review_id_files() if p not in _MATCH_REVIEW_ROW_ID_FILES]
+    assert readers in ([], [_GOOGLE_REVIEW_CONVERTER]), readers
+
+
+def test_task45_criterion_2_match_review_id_files_cannot_reach_google_review_ids() -> None:
+    # Keeps the two named files honest: they must not import the reviews converter or
+    # anything else under pipeline.harvest (no relative imports either, so the check
+    # cannot be sidestepped), and must not mention any Google review field.
+    assert len(_MATCH_REVIEW_ROW_ID_FILES) == 2
+    assert _GOOGLE_REVIEW_CONVERTER not in _MATCH_REVIEW_ROW_ID_FILES
+    for rel in _MATCH_REVIEW_ROW_ID_FILES:
+        path = ROOT / rel
+        assert path.is_file(), f"{rel} is gone: remove it from the list"
+        source = path.read_text(encoding="utf-8")
+        imports = _imported_modules(source)
+        relative = sorted(m for m in imports if m.startswith("."))
+        assert not relative, f"{rel} uses relative imports: {relative}"
+        harvest = sorted(
+            m for m in imports if m == "pipeline.harvest" or m.startswith("pipeline.harvest.")
+        )
+        assert not harvest, f"{rel} imports the harvest package: {harvest}"
+        lowered = source.lower()
+        mentioned = [token for token in _GOOGLE_REVIEW_TOKENS if token in lowered]
+        assert not mentioned, f"{rel} mentions Google review fields: {mentioned}"

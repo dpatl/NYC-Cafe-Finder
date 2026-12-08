@@ -1,0 +1,978 @@
+[
+  {
+    "id": 1,
+    "document_id": 901,
+    "document_url": "https://www.example.com/posts/901",
+    "raw_name": "Lumen Coffee",
+    "location_hint": "East Village",
+    "evidence": "Lumen Coffee has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 101,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 130.7,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 101,
+        "name": "LUMEN COFFEE",
+        "name_score": 100.0,
+        "distance_m": 130.7
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "document_id": 902,
+    "document_url": "https://www.example.com/posts/902",
+    "raw_name": "LUMEN COFFEE",
+    "location_hint": "East Village",
+    "evidence": "LUMEN COFFEE has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 101,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 130.7,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 101,
+        "name": "LUMEN COFFEE",
+        "name_score": 100.0,
+        "distance_m": 130.7
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "document_id": 903,
+    "document_url": "https://www.example.com/posts/903",
+    "raw_name": "Tangerine Room",
+    "location_hint": "East Village",
+    "evidence": "Tangerine Room has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 102,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 209.3,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 102,
+        "name": "TANGERINE ROOM",
+        "name_score": 100.0,
+        "distance_m": 209.3
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "document_id": 904,
+    "document_url": "https://www.example.com/posts/904",
+    "raw_name": "Kettle and Quill",
+    "location_hint": "East Village",
+    "evidence": "Kettle and Quill has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 103,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 632.9,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 103,
+        "name": "KETTLE & QUILL",
+        "name_score": 100.0,
+        "distance_m": 632.9
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "document_id": 905,
+    "document_url": "https://www.example.com/posts/905",
+    "raw_name": "Paper Lantern Cafe",
+    "location_hint": "East Village",
+    "evidence": "Paper Lantern Cafe has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 104,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": "45 St Marks Pl"
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 496.4,
+      "chain": false,
+      "rule": "address_match"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 104,
+        "name": "PAPER LANTERN CAFE",
+        "name_score": 100.0,
+        "distance_m": 496.4
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "document_id": 906,
+    "document_url": "https://www.example.com/posts/906",
+    "raw_name": "Paper Lantern Cafe",
+    "location_hint": "Williamsburg",
+    "evidence": "Paper Lantern Cafe has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 105,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "Williamsburg",
+        "borough": null,
+        "address_hint": "310 Bedford Ave"
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "Williamsburg",
+        "borough": "Brooklyn"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      ],
+      "distance_m": 683.7,
+      "chain": false,
+      "rule": "address_match"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 105,
+        "name": "PAPER LANTERN CAFE",
+        "name_score": 100.0,
+        "distance_m": 683.7
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "document_id": 900,
+    "document_url": "https://www.example.com/posts/900",
+    "raw_name": "Inkwell Espresso",
+    "location_hint": "E 10th St, East Village",
+    "evidence": "Inkwell Espresso has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 109,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "E 10th St, East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 605.2,
+      "chain": false,
+      "rule": "street_match",
+      "street": "10 st",
+      "street_gap": 0.3
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 109,
+        "name": "INKWELL ESPRESSO",
+        "name_score": 100.0,
+        "distance_m": 605.2
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "document_id": 901,
+    "document_url": "https://www.example.com/posts/901",
+    "raw_name": "Copper Finch",
+    "location_hint": "Astoria",
+    "evidence": "Copper Finch has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 110,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "Astoria",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "Astoria",
+        "borough": "Queens"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "Astoria",
+          "borough": "Queens"
+        }
+      ],
+      "distance_m": 275.6,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 110,
+        "name": "COPPER FINCH",
+        "name_score": 100.0,
+        "distance_m": 275.6
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "document_id": 902,
+    "document_url": "https://www.example.com/posts/902",
+    "raw_name": "Hollow Oak",
+    "location_hint": "East Village",
+    "evidence": "Hollow Oak has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 111,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 452.7,
+      "chain": false,
+      "rule": "human"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 111,
+        "name": "HOLLOW OAK CAFE",
+        "name_score": 100.0,
+        "distance_m": 452.7
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "document_id": 903,
+    "document_url": "https://www.example.com/posts/903",
+    "raw_name": "Velvet Sparrow",
+    "location_hint": "East Village",
+    "evidence": "Velvet Sparrow has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 112,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 201.9,
+      "chain": false,
+      "rule": "review_document"
+    },
+    "match_candidates": []
+  },
+  {
+    "id": 12,
+    "document_id": 905,
+    "document_url": "https://www.example.com/posts/905",
+    "raw_name": "Golden Perch",
+    "location_hint": null,
+    "evidence": "Golden Perch has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 108,
+    "needs_review": true,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": null,
+        "borough": "Brooklyn",
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "borough",
+        "name": "Brooklyn"
+      },
+      "areas": [
+        {
+          "kind": "borough",
+          "name": "Brooklyn"
+        }
+      ],
+      "distance_m": null,
+      "chain": false,
+      "rule": "review_borough_only"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 108,
+        "name": "GOLDEN PERCH COFFEE",
+        "name_score": 100.0,
+        "distance_m": null
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "document_id": 906,
+    "document_url": "https://www.example.com/posts/906",
+    "raw_name": "Velvet Sparrow",
+    "location_hint": null,
+    "evidence": "Velvet Sparrow has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 112,
+    "needs_review": true,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": null,
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": null,
+      "areas": [],
+      "distance_m": null,
+      "chain": false,
+      "rule": "review_no_hint"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 112,
+        "name": "VELVET SPARROW",
+        "name_score": 100.0,
+        "distance_m": null
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "document_id": 900,
+    "document_url": "https://www.example.com/posts/900",
+    "raw_name": "Hollow Oak Cafe",
+    "location_hint": "East Village",
+    "evidence": "Hollow Oak Cafe has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 111,
+    "needs_review": true,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 452.7,
+      "chain": false,
+      "rule": "name_in_neighborhood",
+      "negation_nearby": "not"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 111,
+        "name": "HOLLOW OAK CAFE",
+        "name_score": 100.0,
+        "distance_m": 452.7
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "document_id": 901,
+    "document_url": "https://www.example.com/posts/901",
+    "raw_name": "Moss & Ember",
+    "location_hint": "East Village",
+    "evidence": "Moss & Ember has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 107,
+    "needs_review": true,
+    "match_score": 91.0,
+    "match_reasons": {
+      "name_score": 91.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 237.8,
+      "chain": false,
+      "rule": "review_ambiguous"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 107,
+        "name": "MOSS & EMBER BAKERY",
+        "name_score": 91.0,
+        "distance_m": 237.8
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "document_id": 902,
+    "document_url": "https://www.example.com/posts/902",
+    "raw_name": "moss & ember",
+    "location_hint": "East Village",
+    "evidence": "moss & ember has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 107,
+    "needs_review": true,
+    "match_score": 91.0,
+    "match_reasons": {
+      "name_score": 91.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 237.8,
+      "chain": false,
+      "rule": "review_ambiguous"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 107,
+        "name": "MOSS & EMBER BAKERY",
+        "name_score": 91.0,
+        "distance_m": 237.8
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "document_id": 903,
+    "document_url": "https://www.example.com/posts/903",
+    "raw_name": "Saltwater",
+    "location_hint": "East Village",
+    "evidence": "Saltwater has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": null,
+    "needs_review": true,
+    "match_score": 72.0,
+    "match_reasons": {
+      "name_score": 72.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 306.3,
+      "chain": false,
+      "rule": "review_ambiguous"
+    },
+    "match_candidates": [
+      {
+        "name": "VELVET SPARROW",
+        "reason": "legacy_link",
+        "cafe_id": 112,
+        "legacy_mention_id": 5
+      },
+      {
+        "cafe_id": 106,
+        "name": "SALTWATER HEARTH",
+        "name_score": 91.0,
+        "distance_m": null
+      },
+      {
+        "cafe_id": 113,
+        "name": "HEARTH CAFE",
+        "name_score": 80.0,
+        "distance_m": null
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "document_id": 904,
+    "document_url": "https://www.example.com/posts/904",
+    "raw_name": "Hearth",
+    "location_hint": null,
+    "evidence": "Hearth has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": null,
+    "needs_review": true,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": null,
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": null,
+      "areas": [],
+      "distance_m": null,
+      "chain": false,
+      "rule": "review_no_hint"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 113,
+        "name": "HEARTH CAFE",
+        "name_score": 100.0,
+        "distance_m": null
+      },
+      {
+        "cafe_id": 106,
+        "name": "SALTWATER HEARTH",
+        "name_score": 80.0,
+        "distance_m": null
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "document_id": 905,
+    "document_url": "https://www.example.com/posts/905",
+    "raw_name": "Nonexistent Place",
+    "location_hint": "East Village",
+    "evidence": "Nonexistent Place has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": null,
+    "needs_review": true,
+    "match_score": 0.0,
+    "match_reasons": {
+      "name_score": 0.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": null,
+      "chain": false,
+      "rule": "review_no_candidates"
+    },
+    "match_candidates": []
+  },
+  {
+    "id": 20,
+    "document_id": 906,
+    "document_url": "https://www.example.com/posts/906",
+    "raw_name": "The Concrete Fern",
+    "location_hint": null,
+    "evidence": "The Concrete Fern has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": null,
+    "needs_review": true,
+    "match_score": 0.0,
+    "match_reasons": {
+      "name_score": 0.0,
+      "hint": {
+        "location_hint": null,
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": null,
+      "areas": [],
+      "distance_m": null,
+      "chain": false,
+      "rule": "review_no_hint"
+    },
+    "match_candidates": [
+      {
+        "name": "COPPER FINCH",
+        "reason": "legacy_link",
+        "cafe_id": 110,
+        "legacy_mention_id": 9
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "document_id": 900,
+    "document_url": "https://www.example.com/posts/900",
+    "raw_name": "Perch",
+    "location_hint": null,
+    "evidence": "Perch has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": null,
+    "needs_review": true,
+    "match_score": 58.82,
+    "match_reasons": {
+      "name_score": 58.82,
+      "hint": {
+        "location_hint": null,
+        "borough": "Brooklyn",
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "borough",
+        "name": "Brooklyn"
+      },
+      "areas": [
+        {
+          "kind": "borough",
+          "name": "Brooklyn"
+        }
+      ],
+      "distance_m": null,
+      "chain": false,
+      "rule": "review_borough_only"
+    },
+    "match_candidates": [
+      {
+        "name": "PERCH HOUSE",
+        "name_score": 90.0,
+        "distance_m": null
+      },
+      {
+        "cafe_id": 108,
+        "name": "GOLDEN PERCH COFFEE",
+        "name_score": 86.0,
+        "distance_m": null
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "document_id": 901,
+    "document_url": "https://www.example.com/posts/901",
+    "raw_name": "Driftwood",
+    "location_hint": null,
+    "evidence": "Driftwood has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": null,
+    "needs_review": false,
+    "match_score": 0.0,
+    "match_reasons": {
+      "name_score": 0.0,
+      "hint": {
+        "location_hint": null,
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": null,
+      "areas": [],
+      "distance_m": null,
+      "chain": false,
+      "rule": "human"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 104,
+        "name": "PAPER LANTERN CAFE",
+        "name_score": 81.0,
+        "distance_m": null
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "document_id": 902,
+    "document_url": "https://www.example.com/posts/902",
+    "raw_name": "Paper Lantern",
+    "location_hint": "Williamsburg",
+    "evidence": "Paper Lantern has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 105,
+    "needs_review": true,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "Williamsburg",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "Williamsburg",
+        "borough": "Brooklyn"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      ],
+      "distance_m": 683.7,
+      "chain": false,
+      "rule": "human"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 105,
+        "name": "PAPER LANTERN CAFE",
+        "name_score": 100.0,
+        "distance_m": 683.7
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "document_id": 903,
+    "document_url": "https://www.example.com/posts/903",
+    "raw_name": "Café Nuée",
+    "location_hint": "East Village",
+    "evidence": "Café Nuée has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 115,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 527.7,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 115,
+        "name": "CAFÉ NUÉE",
+        "name_score": 100.0,
+        "distance_m": 527.7
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "document_id": 904,
+    "document_url": "https://www.example.com/posts/904",
+    "raw_name": "CAFÉ NUÉE",
+    "location_hint": "East Village",
+    "evidence": "CAFÉ NUÉE has plenty of outlets and quiet tables for laptops.",
+    "cafe_id": 115,
+    "needs_review": false,
+    "match_score": 100.0,
+    "match_reasons": {
+      "name_score": 100.0,
+      "hint": {
+        "location_hint": "East Village",
+        "borough": null,
+        "address_hint": null
+      },
+      "resolved_area": {
+        "kind": "neighborhood",
+        "name": "East Village",
+        "borough": "Manhattan"
+      },
+      "areas": [
+        {
+          "kind": "neighborhood",
+          "name": "East Village",
+          "borough": "Manhattan"
+        }
+      ],
+      "distance_m": 527.7,
+      "chain": false,
+      "rule": "name_in_neighborhood"
+    },
+    "match_candidates": [
+      {
+        "cafe_id": 115,
+        "name": "CAFÉ NUÉE",
+        "name_score": 100.0,
+        "distance_m": 527.7
+      }
+    ]
+  }
+]

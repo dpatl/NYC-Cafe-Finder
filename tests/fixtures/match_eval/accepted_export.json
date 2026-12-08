@@ -1,0 +1,314 @@
+[
+  {
+    "source": "overture",
+    "source_id": "5000-acc",
+    "cafe_id": 500,
+    "rule": null,
+    "place": {
+      "name": "Smør",
+      "address": null,
+      "phone": "212-555-0100",
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 500,
+      "name": "SMOR BAKERY",
+      "address": "1 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5001-acc",
+    "cafe_id": 501,
+    "rule": null,
+    "place": {
+      "name": "☕",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 501,
+      "name": "MOON CUP CAFE",
+      "address": "2 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5002-acc",
+    "cafe_id": 502,
+    "rule": null,
+    "place": {
+      "name": "B-Cup",
+      "address": null,
+      "phone": "212-555-0102",
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 502,
+      "name": "B CUP",
+      "address": "3 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "osm",
+    "source_id": "node/5503",
+    "cafe_id": 503,
+    "rule": null,
+    "place": {
+      "name": "The Coffee",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 503,
+      "name": "THE COFFEE SHOP",
+      "address": "4 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5004-acc",
+    "cafe_id": 504,
+    "rule": null,
+    "place": {
+      "name": "Sey​ Roast",
+      "address": null,
+      "phone": "212-555-0104",
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 504,
+      "name": "SEY ROAST",
+      "address": "5 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5005-acc",
+    "cafe_id": 505,
+    "rule": null,
+    "place": {
+      "name": "Joe’s",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 505,
+      "name": "JOES COFFEE NYC",
+      "address": "6 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5006-acc",
+    "cafe_id": 506,
+    "rule": null,
+    "place": {
+      "name": "Café Olé",
+      "address": null,
+      "phone": "212-555-0106",
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 506,
+      "name": "CAFE OLE",
+      "address": "7 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "osm",
+    "source_id": "node/5507",
+    "cafe_id": 507,
+    "rule": null,
+    "place": {
+      "name": "Tangerine Room",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 507,
+      "name": "TANGERINE ROOM",
+      "address": "8 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5008-acc",
+    "cafe_id": 508,
+    "rule": null,
+    "place": {
+      "name": "Kettle & Quill",
+      "address": null,
+      "phone": "212-555-0108",
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 508,
+      "name": "KETTLE & QUILL",
+      "address": "9 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5009-acc",
+    "cafe_id": 509,
+    "rule": null,
+    "place": {
+      "name": "Mya",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 509,
+      "name": "MYA TEA HOUSE",
+      "address": "10 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "overture",
+    "source_id": "5010-acc",
+    "cafe_id": 510,
+    "rule": null,
+    "place": {
+      "name": "Nhà Minh",
+      "address": null,
+      "phone": "212-555-0110",
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 510,
+      "name": "NHA MINH",
+      "address": "11 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  },
+  {
+    "source": "osm",
+    "source_id": "node/5511",
+    "cafe_id": 511,
+    "rule": null,
+    "place": {
+      "name": "Harbor Thimble",
+      "address": null,
+      "phone": null,
+      "website": null,
+      "latitude": 40.7301,
+      "longitude": -73.9901,
+      "category": "coffee_shop",
+      "operating_status": "open"
+    },
+    "cafe": {
+      "id": 511,
+      "name": "HARBOR THIMBLE COFFEE",
+      "address": "12 BOND STREET",
+      "phone": null,
+      "website": null,
+      "latitude": 40.72,
+      "longitude": -73.98,
+      "borough": "Manhattan"
+    }
+  }
+]
