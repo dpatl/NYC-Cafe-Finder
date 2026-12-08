@@ -1,6 +1,8 @@
 # Front end brief: data viewer (owner interview, 2026-12-02)
 
-Status: owner decisions recorded; setup items below are NOT yet approved or done.
+Status (2026-12-08): owner decisions recorded. The front end is factory project
+`nyc-cafe-web`; this brief is opportunity 24 there. The setup items marked open
+below are not yet decided.
 
 ## Decisions
 
@@ -17,18 +19,20 @@ Status: owner decisions recorded; setup items below are NOT yet approved or done
   - older evidence contradicted by newer evidence, showing which is newer.
 - Stack: Next.js, TypeScript, Tailwind, shadcn/ui, in `web/` in this repo.
 - Look: playful and bold, steered by reference sites the owner will supply.
-- Factory: same repo and same `factory_*` tables, with a separate project tag
-  for the front end so two factory runs do not pick up each other's tasks.
+- Factory: same repo and same `factory_*` tables, as the separate project
+  `nyc-cafe-web`, which owns `web/`.
 
-## Setup needed before the front end factory runs
+## Setup
 
-1. Factory supports only one project today: `factory/config.json` has one
-   project name and one set of checks (Python), and `CLAUDE.md` says project is
-   always `nyc-cafe-finder`. Add a front end project tag with its own lint,
-   type-check and test commands. Change this in the Software-Factory repo and
-   re-install.
-2. Opportunity 8 "Front end" already exists (accepted, no tasks). Re-scope it to
-   this viewer and move it to the new project tag instead of adding a duplicate.
+Done:
+
+1. The factory supports several projects per repo. `nyc-cafe-web` is installed
+   with settings in `factory/nyc-cafe-web/config.json` and `paths: ["web/"]`.
+2. Opportunities on `nyc-cafe-web`: 24 is this read-only viewer (first); 8 is
+   the public map (later, scope unchanged).
+
+Open, to settle in planning:
+
 3. Data contract: the viewer reads only from a few database views (cafe summary,
    evidence, conflicts), so pipeline table changes do not break the UI.
 4. Read path: row-level security is on for every table, so a local app still
@@ -44,5 +48,6 @@ Status: owner decisions recorded; setup items below are NOT yet approved or done
   1-2 they dislike.
 - The first five questions the viewer must answer (these become acceptance
   criteria).
-- Go-ahead on setup items 1-3.
+- A decision on setup item 3 (views are outside `web/`, so they are work for
+  `nyc-cafe-finder`).
 - Confirm the local key approach in item 4, or ask for a read-only database role.
