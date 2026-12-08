@@ -96,22 +96,57 @@ bookmarked. Unknown parameters and values are ignored.
 Each name links to `/cafes/<id>`. That detail page is a later task; until it is
 built the link shows "not found".
 
+## Conflicts (`src/lib/conflicts/`)
+
+`computeConflicts(dataset)` is a pure function that finds three kinds of
+conflict. No page shows them yet. The lists and thresholds it uses are in
+`config.ts`.
+
+| Kind                      | Meaning                                                 |
+| ------------------------- | ------------------------------------------------------- |
+| `attribute_disagreement`  | The matched mentions of one cafe give two or more       |
+|                           | values for a comparable attribute                       |
+| `newer_contradicts_older` | In such a disagreement, one value has the most recent   |
+|                           | source                                                  |
+| `identity_doubt`          | A mention's match is doubtful (`low_score`,             |
+|                           | `close_candidates`, `sources_disagree`), or the cafe is |
+|                           | the candidate of a pending match review                 |
+
+Values are compared literally after trimming and lower-casing (booleans as
+"yes"/"no", numbers as text), so near synonyms such as "available" and "good"
+are reported for the owner to judge. A blank value is ignored. Attributes
+outside `COMPARABLE_ATTRIBUTES` are never compared.
+
+Each value is dated by the latest `published_at` among the sources that say
+it. Three cases the rule had to settle:
+
+- **One value dated, the other undated: no newer/older result.** An undated
+  source could be from any time. When two dated values do differ, a further
+  undated value is still listed as older, with no date.
+- **Two values tied for the latest date beside an older third: no newer/older
+  result.** No single value is the newest. The disagreement is still reported.
+- **Dates are compared as exact instants.** The same moment written with two
+  UTC offsets is an equal date; two different times on the same day are not,
+  and the later one is newer. A timestamp with no offset is read as UTC, and a
+  date that cannot be read counts as missing.
+
 ## Layout
 
-| Path                  | What                                                   |
-| --------------------- | ------------------------------------------------------ |
-| `src/app/layout.tsx`  | App shell: header, product name, nav                   |
-| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore` |
-| `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind      |
-| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem |
-| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows      |
-| `src/lib/cafes/`      | Cafe list query: URL parsing, filtering, paging        |
-| `src/components/`     | `cafes/` (table, badges, filters, paging) and shared   |
-|                       | pieces such as `DataSourceProblem`                     |
-| `fixtures/`           | Committed snapshot the viewer reads by default         |
-| `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens       |
-| `DESIGN.md`           | What the tokens mean and the rules for using them      |
-| `tests/`              | Vitest tests                                           |
+| Path                  | What                                                    |
+| --------------------- | ------------------------------------------------------- |
+| `src/app/layout.tsx`  | App shell: header, product name, nav                    |
+| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`  |
+| `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind       |
+| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem  |
+| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows       |
+| `src/lib/cafes/`      | Cafe list query: URL parsing, filtering, paging         |
+| `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds |
+| `src/components/`     | `cafes/` (table, badges, filters, paging) and shared    |
+|                       | pieces such as `DataSourceProblem`                      |
+| `fixtures/`           | Committed snapshot the viewer reads by default          |
+| `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens        |
+| `DESIGN.md`           | What the tokens mean and the rules for using them       |
+| `tests/`              | Vitest tests                                            |
 
 Colours come from tokens only. A test fails on a hex literal, a literal
 `rgb()`/`hsl()`/`oklch()` or a Tailwind palette class in `src/components` or
