@@ -64,8 +64,8 @@ variables are not read yet.
 `/cafes` is the first page that calls `getDataset()`. Two choices were made on
 purpose, and later data pages should follow them:
 
-- **Rendered on each request, not at build time** (`export const dynamic =
-"force-dynamic"` in the page). The build never reads the data, so
+- **Rendered on each request, not at build time.** The page sets
+  `export const dynamic = "force-dynamic"`. The build never reads the data, so
   `npm run build` passes whatever `CAFE_DATA_SOURCE` holds, including a wrong
   value, and the dataset is not frozen into the build. The running server loads
   the dataset on the first request and keeps it until it stops; restart the
