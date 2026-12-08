@@ -92,6 +92,8 @@ from it.
   `https` address.
 - Parts that sit side by side are also separated as text (a space between
   them), so copied text and screen readers do not run words together.
+- The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
+  only their own content, starting with one `h1`.
 
 ## Page layouts
 
@@ -103,5 +105,3 @@ from it.
   key, two columns on wide screens) and "Mentions" (one card per mention, with
   its candidates table). A quote is a `blockquote` with a left rule; its value
   sits in a small outlined `font-mono` chip next to the attribute name.
-- The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
-  only their own content, starting with one `h1`.
