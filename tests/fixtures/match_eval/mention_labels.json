@@ -1,0 +1,175 @@
+{
+  "description": "Invented mention pairs for the task 116 report tests.",
+  "created": "2026-12-08",
+  "seed": 7,
+  "pairs": [
+    {
+      "pair_id": "m1-c101",
+      "mention_id": 1,
+      "document_id": 901,
+      "document_url": "https://www.example.com/posts/901",
+      "raw_name": "Lumen Coffee",
+      "location_hint": "East Village",
+      "borough": null,
+      "address_hint": null,
+      "evidence": "Lumen Coffee has plenty of outlets and quiet tables for laptops.",
+      "forced_review": false,
+      "cafe": {
+        "id": 101,
+        "name": "LUMEN COFFEE",
+        "address": "12 AVENUE A",
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "rule": "name_in_neighborhood",
+        "needs_review": false,
+        "cafe_id": 101
+      },
+      "stratum": "auto",
+      "split": "holdout",
+      "label": "same",
+      "label_evidence": "Checked the address on the venue's own site.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "m3-c102",
+      "mention_id": 3,
+      "document_id": 903,
+      "document_url": "https://www.example.com/posts/903",
+      "raw_name": "Tangerine Room",
+      "location_hint": "East Village",
+      "borough": null,
+      "address_hint": null,
+      "evidence": "Tangerine Room has plenty of outlets and quiet tables for laptops.",
+      "forced_review": false,
+      "cafe": {
+        "id": 102,
+        "name": "TANGERINE ROOM",
+        "address": "200 EAST 7 STREET",
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "rule": "name_in_neighborhood",
+        "needs_review": false,
+        "cafe_id": 102
+      },
+      "stratum": "auto",
+      "split": "tune",
+      "label": "same",
+      "label_evidence": "Checked the address on the venue's own site.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "m8-c110",
+      "mention_id": 8,
+      "document_id": 901,
+      "document_url": "https://www.example.com/posts/901",
+      "raw_name": "Copper Finch",
+      "location_hint": "Astoria",
+      "borough": null,
+      "address_hint": null,
+      "evidence": "Copper Finch has plenty of outlets and quiet tables for laptops.",
+      "forced_review": false,
+      "cafe": {
+        "id": 110,
+        "name": "COPPER FINCH",
+        "address": "30-12 30 AVENUE",
+        "borough": "Queens"
+      },
+      "stored": {
+        "rule": "name_in_neighborhood",
+        "needs_review": false,
+        "cafe_id": 110
+      },
+      "stratum": "auto",
+      "split": "holdout",
+      "label": "same",
+      "label_evidence": "Checked the address on the venue's own site.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "m5-c104",
+      "mention_id": 5,
+      "document_id": 905,
+      "document_url": "https://www.example.com/posts/905",
+      "raw_name": "Paper Lantern Cafe",
+      "location_hint": "East Village",
+      "borough": null,
+      "address_hint": "45 St Marks Pl",
+      "evidence": "Paper Lantern Cafe has plenty of outlets and quiet tables for laptops.",
+      "forced_review": false,
+      "cafe": {
+        "id": 104,
+        "name": "PAPER LANTERN CAFE",
+        "address": "45 ST MARKS PLACE",
+        "borough": "Manhattan"
+      },
+      "stored": {
+        "rule": "address_match",
+        "needs_review": false,
+        "cafe_id": 104
+      },
+      "stratum": "auto",
+      "split": "holdout",
+      "label": "different",
+      "label_evidence": "Checked the address on the venue's own site.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "m5-c105",
+      "mention_id": 5,
+      "document_id": 905,
+      "document_url": "https://www.example.com/posts/905",
+      "raw_name": "Paper Lantern Cafe",
+      "location_hint": "East Village",
+      "borough": null,
+      "address_hint": "45 St Marks Pl",
+      "evidence": "Paper Lantern Cafe has plenty of outlets and quiet tables for laptops.",
+      "forced_review": false,
+      "cafe": {
+        "id": 105,
+        "name": "PAPER LANTERN CAFE",
+        "address": "310 BEDFORD AVENUE",
+        "borough": "Brooklyn"
+      },
+      "stored": {
+        "rule": "address_match",
+        "needs_review": false,
+        "cafe_id": 104
+      },
+      "stratum": "auto",
+      "split": "holdout",
+      "label": "same",
+      "label_evidence": "Checked the address on the venue's own site.",
+      "labeller": "factory-test"
+    },
+    {
+      "pair_id": "m12-c108",
+      "mention_id": 12,
+      "document_id": 905,
+      "document_url": "https://www.example.com/posts/905",
+      "raw_name": "Golden Perch",
+      "location_hint": null,
+      "borough": "Brooklyn",
+      "address_hint": null,
+      "evidence": "Golden Perch has plenty of outlets and quiet tables for laptops.",
+      "forced_review": false,
+      "cafe": {
+        "id": 108,
+        "name": "GOLDEN PERCH COFFEE",
+        "address": "640 5 AVENUE",
+        "borough": "Brooklyn"
+      },
+      "stored": {
+        "rule": "review_borough_only",
+        "needs_review": true,
+        "cafe_id": 108
+      },
+      "stratum": "review_suggested",
+      "split": "tune",
+      "label": "same",
+      "label_evidence": "Checked the address on the venue's own site.",
+      "labeller": "factory-test"
+    }
+  ]
+}
