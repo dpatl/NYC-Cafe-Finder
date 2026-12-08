@@ -56,9 +56,45 @@ value.
 |                       | to the browser                                              |
 
 `CAFE_DATA_SOURCE` is read by the data layer (`src/lib/data/`). `supabase` is not
-built yet: `getDataset()` rejects with a message saying so. No page calls
-`getDataset()` yet; once pages read data (a later task), the error page will
-show that message. The two Supabase variables are not read yet.
+built yet: `getDataset()` rejects with a message saying so. The two Supabase
+variables are not read yet.
+
+## How pages read data
+
+`/cafes` is the first page that calls `getDataset()`. Two choices were made on
+purpose, and later data pages should follow them:
+
+- **Rendered on each request, not at build time** (`export const dynamic =
+"force-dynamic"` in the page). The build never reads the data, so
+  `npm run build` passes whatever `CAFE_DATA_SOURCE` holds, including a wrong
+  value, and the dataset is not frozen into the build. The running server loads
+  the dataset on the first request and keeps it until it stops; restart the
+  viewer to pick up a new fixture or setting.
+- **A data source problem is shown by the page itself.** The page catches
+  `DataSourceError` and renders its message (`DataSourceProblem`), so the owner
+  reads the real message under `next dev` and under `next build` + `next start`
+  alike. A production server hides the message of any error that reaches
+  `src/app/error.tsx`, so that page is only the fallback for unexpected
+  failures, which the cafe page does not catch.
+
+## The cafe list (`/cafes`)
+
+Everything the list shows is decided by the URL, so any view can be linked or
+bookmarked. Unknown parameters and values are ignored.
+
+| Parameter       | Values                                                    |
+| --------------- | --------------------------------------------------------- |
+| `q`             | Text found in the name or address, ignoring case          |
+| `borough`       | An exact borough, or `(none)` for cafes without one       |
+| `category`      | An exact category, or `(none)` for cafes without one      |
+| `work_friendly` | `yes` or `unset`                                          |
+| `match_exclude` | `generic_name`, `not_a_cafe` or `none`                    |
+| `evidence`      | `with` or `without` (at least one matched live mention)   |
+| `sort`          | `mentions` (the default: most first, then name) or `name` |
+| `page`          | 1-based, 50 cafes a page; a bad value shows a valid page  |
+
+Each name links to `/cafes/<id>`. That detail page is a later task; until it is
+built the link shows "not found".
 
 ## Layout
 
@@ -69,6 +105,9 @@ show that message. The two Supabase variables are not read yet.
 | `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind      |
 | `src/app/error.tsx`   | Shown when a page fails, such as a data source problem |
 | `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows      |
+| `src/lib/cafes/`      | Cafe list query: URL parsing, filtering, paging        |
+| `src/components/`     | `cafes/` (table, badges, filters, paging) and shared   |
+|                       | pieces such as `DataSourceProblem`                     |
 | `fixtures/`           | Committed snapshot the viewer reads by default         |
 | `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens       |
 | `DESIGN.md`           | What the tokens mean and the rules for using them      |
