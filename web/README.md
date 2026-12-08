@@ -55,7 +55,10 @@ value.
 | `SUPABASE_SERVER_KEY` | Server-side key; only for the `supabase` source, never sent |
 |                       | to the browser                                              |
 
-Nothing reads these yet: this scaffold has no data layer.
+`CAFE_DATA_SOURCE` is read by the data layer (`src/lib/data/`). `supabase` is not
+built yet: `getDataset()` rejects with a message saying so. No page calls
+`getDataset()` yet; once pages read data (a later task), the error page will
+show that message. The two Supabase variables are not read yet.
 
 ## Layout
 
@@ -64,6 +67,9 @@ Nothing reads these yet: this scaffold has no data layer.
 | `src/app/layout.tsx`  | App shell: header, product name, nav                   |
 | `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore` |
 | `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind      |
+| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem |
+| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows      |
+| `fixtures/`           | Committed snapshot the viewer reads by default         |
 | `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens       |
 | `DESIGN.md`           | What the tokens mean and the rules for using them      |
 | `tests/`              | Vitest tests                                           |
