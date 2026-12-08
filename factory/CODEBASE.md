@@ -940,6 +940,87 @@ and `_manifest.json` (32 named rows decided, 22 changed: 4 cleared, 9 `not_a_caf
 list); the final flag state is task 71's manifest overlaid with its `decisions`. The re-match
 after it (`2026-12-02_task73_rematch_*`) changed 0 of 508 active rows.
 
+### Match evaluation: label files and `pipeline.matching.evaluate` (task 116)
+
+Tooling to measure both matchers against hand-labelled pairs. Code only: no label file
+of real pairs is committed yet (the next task of opportunity 15 samples and labels
+them), and nothing here reads or writes Supabase. `pipeline/matching/evalset.py` holds
+the label-file types, the samplers and the checker as pure functions;
+`python -m pipeline.matching.evaluate <subcommand>` is the command (every input is a
+JSON file; the module docstring has the four read-only export queries). Tests:
+`tests/test_task116_match_evaluate.py`, `tests/test_task116_match_evaluate_report.py`,
+invented fixtures in `tests/fixtures/match_eval/`.
+
+Label file: one JSON object `{description, created, seed, pairs}`, mention pairs or
+place pairs. Every pair ends with `split` (`tune` | `holdout`, from
+`sha256(seed, pair_id)`, about half each, unchanged when other pairs are added),
+`label` (null | `same` | `different` | `unsure`), `label_evidence` and `labeller`.
+
+- Mention pair: `pair_id` (`m<mention id>-c<cafe id>`), `mention_id`, `document_id`,
+  `document_url`, `raw_name`, `location_hint`, `borough`, `address_hint` (both from
+  `match_reasons.hint`), `evidence`, `forced_review` (the stored `match_reasons` has
+  `negation_nearby` or `weak_venue_line`), `cafe` {id, name, address, borough},
+  `stored` {rule, needs_review, cafe_id}, `stratum` (`auto` | `review_suggested` |
+  `review_candidate`).
+- Place pair: `pair_id` (`<source>:<source_id>-c<cafe id>`), `source`, `source_id`,
+  `place` {name, address, phone, website, latitude, longitude, category,
+  operating_status}, `cafe` {id, name, address, phone, website, latitude, longitude,
+  borough}, `stored` {kind: `review` | `accepted`, rule, review_id}, `one_token` (the
+  place name or the cafe name is one token after `normalize_name`).
+
+Subcommands (exit 0 done, 1 `check` found a problem, 2 usage or a bad input; a sampler
+that exits 2 leaves `--out` untouched):
+
+- `sample-mentions --mentions <export> --cafes <export> --out <file> [--seed N]
+  [--created DATE] [--quota auto=110,review_suggested=60,review_candidate=40]`.
+  `auto` = not needs_review with a cafe; `review_suggested` = needs_review with a
+  cafe (so an auto rule held back by `forced_review` lands here); `review_candidate`
+  = no cafe, paired with the first `match_candidates` entry that has a cafe and is not
+  a `legacy_link`. Never a `PROTECTED_RULES` row. One pair per (lower-cased raw_name,
+  location_hint, cafe), the lowest mention id.
+- `sample-places --reviews <export> --accepted <export> --out <file> [--seed N]
+  [--created DATE] [--quota review=100,accepted=30]
+  [--min-one-token review=30,accepted=30]`. A review needs a `candidate_cafe_id`. Per
+  kind the `one_token` minimum is taken first, then the rest of the quota.
+- Both samplers: no random generator and no clock (`created` is null unless
+  `--created` is given), so the same inputs and seed give a byte-identical file. Pairs
+  are picked round-robin across the stored rule, in seeded-hash order; a `--quota`
+  names only the values it changes; a short stratum gives all it has and the
+  shortfall goes to stderr.
+- `check <file>... [--require-labels] [--min-pairs N]`: lists each problem by
+  `pair_id`: duplicate id, unknown label, a `same` / `different` label with a
+  `label_evidence` under 20 characters (stripped) or a blank `labeller`, a missing
+  field (a null value is not missing). `--require-labels` fails on a null label
+  (`unsure` is a label). `--min-pairs` counts `same` and `different` over all the
+  files together.
+- `report --cafes <cafes export> [--mentions <labels>] [--places <labels>] [--json]
+  [--set NAME=VALUE ...]`. Re-runs the matchers; the `stored` fields are not read. A
+  label file that fails `check` is refused (exit 2).
+
+Metric definitions (`report --json` prints `{overrides, mentions, places}`; the text
+output is one table per set):
+
+- Counts per rule and per total: `n`, `correct` (the returned cafe's pair is labelled
+  `same`), `wrong` (`different`), `unlabelled` (no pair for the returned cafe, or
+  `unsure` / null), `no_cafe` (the matcher returned none); `precision` = correct /
+  (correct + wrong); null when the denominator is 0.
+- Mentions: each `mention_id` is matched once (`pipeline.extract.rematch.rematch`,
+  input and `split` from its first pair). `recall` = correct / mentions with a `same`
+  pair. `auto_accept` = a cafe, no review and no `forced_review`; `suggested` = every
+  other result with a cafe. Both carry `precision_wilson_lower` (95% Wilson lower
+  bound, z = 1.96) and a `holdout` block with the same numbers.
+- Places: each pair is one unit (`cafe_match.match` against a `GridIndex` of the
+  whole cafes export); a result for another cafe is `unlabelled`; `recall` = correct /
+  pairs labelled `same`. `one_token` and `multi_token`: `accepts`, `false_accepts`,
+  `false_accept_rate` = false_accepts / accepts of the pair's cafe labelled `same` or
+  `different`.
+- `--set` takes only the eight names in `evaluate.OVERRIDABLE`
+  (`mention_match.AUTO_MATCH_NAME_SCORE`, `SUGGEST_NAME_SCORE`, and `cafe_match`'s
+  six `ACCEPT_*` constants), each once, for that run only: the module values are put
+  back even when the run fails, and the overrides are echoed. `SOFT_SUBSET_SCORE`
+  moves with `AUTO_MATCH_NAME_SCORE` (`evaluate.DERIVED`): a new module-level constant
+  computed from an overridable one must be added there.
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions
