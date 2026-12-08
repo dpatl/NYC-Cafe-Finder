@@ -62,7 +62,7 @@ variables are not read yet.
 ## How pages read data
 
 `/cafes` is the first page that calls `getDataset()`. Two choices were made on
-purpose, and later data pages should follow them:
+purpose, and later data pages should follow them (`/cafes/<id>` does):
 
 - **Rendered on each request, not at build time.** The page sets
   `export const dynamic = "force-dynamic"`. The build never reads the data, so
@@ -93,8 +93,49 @@ bookmarked. Unknown parameters and values are ignored.
 | `sort`          | `mentions` (the default: most first, then name) or `name` |
 | `page`          | 1-based, 50 cafes a page; a bad value shows a valid page  |
 
-Each name links to `/cafes/<id>`. That detail page is a later task; until it is
-built the link shows "not found".
+Each name links to `/cafes/<id>`, the cafe's detail page.
+
+## The cafe detail page (`/cafes/<id>`)
+
+One cafe: its three marks and what stands behind each, then every quote
+collected about it with a link to the source. It follows the two rules of
+"How pages read data". `cafeDetail(dataset, id)` in `src/lib/cafes/detail.ts`
+is the pure function behind it.
+
+| Part              | What it shows                                              |
+| ----------------- | ---------------------------------------------------------- |
+| Marks             | Category, work friendly and match exclude; a null mark     |
+|                   | reads "not set". The exclusion reason sits under its mark. |
+|                   | Beside the category: "no recorded evidence; from place     |
+|                   | data (`<source>`)", because the data holds no per-field    |
+|                   | provenance for it                                          |
+| Why work friendly | The quotes for the work attributes (`WORK_ATTRIBUTES`:     |
+|                   | laptop friendly, wifi, outlets, seating, noise, laptop     |
+|                   | policy, time limit)                                        |
+| Other attributes  | Every other attribute, one card per attribute key          |
+| Mentions          | Each matched mention: the name as written, match status,   |
+|                   | score as "NN / 100" (as stored, never rescaled), the rule, |
+|                   | and a table of candidates (name, name score, distance)     |
+
+Each quote shows the attribute, its value (`true` as "yes", a list as
+"cozy, dim"), the source type, the creator (else the account), the published
+date in UTC, the sentiment and an "Open source" link that opens in a new tab.
+Only an `http` or `https` address becomes a link; anything else reads "no
+usable source link". A missing date, creator or sentiment is said in words
+rather than left blank.
+
+Choices made where the task left room:
+
+- **A cafe with no mentions** shows its marks and "No evidence collected for
+  this cafe yet", with no Mentions section.
+- **A cafe whose mentions carry no attributes** is not that empty state: the
+  cafe was mentioned, there is just nothing to quote. It shows "No quotes to
+  show" and the Mentions section.
+- **A null category** has no mark to explain, so the note reads "no category
+  in place data (`<source>`)" instead of the "no recorded evidence" wording.
+- **Only the canonical id is an address.** `/cafes/739` opens the cafe;
+  `/cafes/0739`, `/cafes/739.0`, `/cafes/+739` and anything else that is not
+  plain digits without a leading zero show "not found", as an unknown id does.
 
 ## Conflicts (`src/lib/conflicts/`)
 
@@ -136,13 +177,16 @@ it. Three cases the rule had to settle:
 | --------------------- | ------------------------------------------------------- |
 | `src/app/layout.tsx`  | App shell: header, product name, nav                    |
 | `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`  |
+| `src/app/cafes/[id]/` | The cafe detail page, `/cafes/<id>`                     |
 | `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind       |
 | `src/app/error.tsx`   | Shown when a page fails, such as a data source problem  |
 | `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows       |
-| `src/lib/cafes/`      | Cafe list query: URL parsing, filtering, paging         |
+| `src/lib/cafes/`      | Cafe list query (`query.ts`: URL parsing, filtering,    |
+|                       | paging) and cafe detail (`detail.ts`: `cafeDetail()`)   |
 | `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds |
-| `src/components/`     | `cafes/` (table, badges, filters, paging) and shared    |
-|                       | pieces such as `DataSourceProblem`                      |
+| `src/components/`     | `cafes/` (table, badges, filters, paging, and the       |
+|                       | detail page's `EvidenceList` and `MentionMatchInfo`)    |
+|                       | and shared pieces such as `DataSourceProblem`           |
 | `fixtures/`           | Committed snapshot the viewer reads by default          |
 | `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens        |
 | `DESIGN.md`           | What the tokens mean and the rules for using them       |

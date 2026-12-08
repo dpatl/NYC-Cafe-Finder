@@ -84,5 +84,24 @@ from it.
 - A mark that is null is shown, not left blank: a dashed, muted badge reading
   "not set". Set marks are filled (`accent` for a category, `success` for work
   friendly, `destructive` for a match exclusion).
+- A fact a source did not give (date, creator, sentiment, source link, score)
+  is said in words in `text-muted-foreground` ("no date", "no usable source
+  link", "not recorded"), never left blank or shown as a dash.
+- A link that leaves the viewer opens in a new tab, carries the external-link
+  icon and `rel="noopener noreferrer"`, and is only made from an `http` or
+  `https` address.
+- Parts that sit side by side are also separated as text (a space between
+  them), so copied text and screen readers do not run words together.
+
+## Page layouts
+
+- **Cafe detail (`/cafes/<id>`).** Top to bottom: a link back to the list, the
+  `h1` (cafe name) with the address under it, one card with the three marks in
+  columns (each mark's note beside or under its badge), then sections headed
+  by an `h2`: "Why work friendly" (one card with a `border-success` outline,
+  so it reads apart from the rest), "Other attributes" (one card per attribute
+  key, two columns on wide screens) and "Mentions" (one card per mention, with
+  its candidates table). A quote is a `blockquote` with a left rule; its value
+  sits in a small outlined `font-mono` chip next to the attribute name.
 - The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
   only their own content, starting with one `h1`.
