@@ -1059,6 +1059,30 @@ Both matchers measured on labelled real pairs; full write-up and per-rule tables
   rule or score. The owner spot-check sheet is
   `docs/quality/2026-12-08_match_labels_spotcheck.md` (20 pairs, not filled in yet).
 
+### Coverage worklist (opportunity 21)
+
+Which independent cafes have no evidence yet, by area (task 128, read 2026-12-08;
+read-only, no Firecrawl). Harvest tasks start from it instead of from whatever turns up.
+
+- `docs/harvest/coverage_queries.sql`: the criteria query (five integers: 156, 27,
+  99, 415, 541 on 2026-12-08) and the worklist export query (one row per independent
+  eligible cafe with `zip5` and `has_mention`). Re-run the first to measure progress.
+- `docs/harvest/2026-12_coverage_worklist.md`: baseline, per-borough totals, the table
+  of the 98 areas with 10 or more independent cafes, and three target lists
+  (Manhattan; Brooklyn; Queens, Bronx and Staten Island).
+- `docs/harvest/2026-12_coverage_worklist.json`: all 207 areas with every cafe that
+  has no mention (`id`, `name`, `address`); 3,836 independent cafes, 156 covered.
+- An area is `(borough, five-digit ZIP)`. `cafes.zipcode` holds ZIP+4 on 793 of these
+  cafes, so group on the query's `zip5`, never on the raw column; 8 cafes have no ZIP
+  and 4 no borough (null key in the JSON). Neighbourhood names per ZIP were assigned
+  by hand (names from `pipeline/matching/neighborhoods.py` where one fits); they are
+  search terms, not borders.
+- The export query repairs one double-encoded name (cafe 3474, stored as
+  `Caonabo CafÃ©`, source `overture`); the row in `cafes` is unchanged.
+- The files are a snapshot. To rebuild: run the export query through the padded
+  `execute_sql` path ("Moving large inputs"), group the saved rows, and write a new
+  dated pair of files; the build script was a throwaway and is not committed.
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions
