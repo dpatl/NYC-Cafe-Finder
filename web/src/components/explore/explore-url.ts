@@ -71,8 +71,11 @@ export function exploreHref(
   return `/explore?${params.toString()}`;
 }
 
-/** `data-testid` of a bar's link in the chart. */
+/** `data-testid` of a bar's link in the chart, for the tests. */
 export const BAR_TEST_ID = "bucket-bar";
+
+/** Matches a bar's link in the chart, which carries `data-explore-bar`. */
+export const BAR_SELECTOR = "[data-explore-bar]";
 
 /** `exploreHref` of a chosen bar, landing on its rows rather than the top. */
 export function rowsHref(query: BreakdownQuery, bar: string, page = 1): string {

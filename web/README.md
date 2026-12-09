@@ -246,12 +246,13 @@ reloaded or shared:
   included) or Enter on the focused row goes to the same address.
 - **Rows.** Choosing a bar adds `bar=<value>` and lists the rows under the
   chart under the heading "<value>: N rows". The bar's link ends in `#rows`,
-  so the page scrolls to that heading and the focus moves to it; beside the
-  chart title a link "<value>: N rows below" goes to the same place. Cafes use the cafe list's table
-  and its default order (most mentions first). Mentions show raw name, matched
-  cafe or "unmatched", source type, sentiment, match status, score as stored
-  ("47.06 / 100"), a quote (the attribute's own quote behind an attribute bar)
-  and the source link.
+  so the page scrolls to that heading; the focus moves to it only when it is
+  on a bar link (a newly chosen bar). Beside the chart title a link
+  "<value>: N rows below" goes to the same place. Cafes use the cafe list's
+  table and its default order (most mentions first). Mentions show raw name,
+  matched cafe or "unmatched", source type, sentiment, match status, score as
+  stored ("47.06 / 100"), a quote (the attribute's own quote behind an
+  attribute bar) and the source link.
 - **What changes keep.** A filter change keeps the chosen bar and returns to
   page 1. A new grouping drops the bar. A new row set drops the bar and the
   filters, and keeps the grouping only if both row sets have it.

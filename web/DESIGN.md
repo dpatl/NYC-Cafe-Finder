@@ -122,8 +122,8 @@ from it.
   behind the chosen bar under an `h2` "<value>: N rows". With a bar chosen,
   the chart title is followed by an underlined bold link "<value>: N rows
   below" (text, not a heading) to that `h2`. Changing a control never scrolls
-  the page; choosing a bar scrolls to the rows and puts the focus on their
-  heading.
+  the page; choosing a bar scrolls to the rows, and the focus moves to their
+  heading only when it is on a bar link (a newly chosen bar).
 
 ## Charts
 

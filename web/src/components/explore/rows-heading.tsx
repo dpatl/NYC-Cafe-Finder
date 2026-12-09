@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BAR_TEST_ID, ROWS_ANCHOR } from "./explore-url";
+import { BAR_SELECTOR, ROWS_ANCHOR } from "./explore-url";
 
 /**
  * The heading of the rows behind the chosen bar. It carries the rows anchor
@@ -26,10 +26,7 @@ export function RowsHeading({
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const active = document.activeElement;
-    if (
-      active instanceof HTMLElement &&
-      active.dataset.testid === BAR_TEST_ID
-    ) {
+    if (active instanceof HTMLElement && active.matches(BAR_SELECTOR)) {
       // The router does the scrolling, to the rows anchor.
       heading.current?.focus({ preventScroll: true });
     }

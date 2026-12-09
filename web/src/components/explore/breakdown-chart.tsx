@@ -29,8 +29,9 @@ export interface ChartBar {
 // exactly on the SVG bars: with both axes hidden and no vertical margin,
 // Recharts gives each bar a band of `height / bars.length` = ROW_HEIGHT.
 // This holds only while the container is wider than LABEL_WIDTH + COUNT_WIDTH
-// (296px), which leaves the plot some width; a 390px phone's container is
-// not, so there the links and the bars are not guaranteed to line up.
+// (296px), which leaves the plot some width. Below a page width of about
+// 414px the container is no wider than that: the plot has no room and no
+// bars are drawn, only the row links with the bucket names.
 const ROW_HEIGHT = 32;
 const BAR_SIZE = 18;
 /** Left of the plot: the bucket names, as HTML so long ones can be cut. */
@@ -42,12 +43,13 @@ const COUNT_WIDTH = 72;
  * Horizontal bar chart of the buckets, one bar each with its count.
  *
  * Recharts draws the bars and the counts. Over each bar's row lies a link
- * (`data-testid="bucket-bar"`, named "<value>: <count>") that also shows the
- * bucket name. So a click anywhere on a row, the bar included, and Enter on
- * the focused row go to the same address, and the SVG itself is hidden from
- * assistive technology. That address ends in the rows anchor, so the rows
- * scroll into view, and the focus follows to their heading (`RowsHeading`). Each bar is labelled directly, so there is no axis
- * and no tooltip.
+ * (`data-explore-bar`, `data-testid="bucket-bar"`, named "<value>: <count>")
+ * that also shows the bucket name. So a click anywhere on a row, the bar
+ * included, and Enter on the focused row go to the same address, and the SVG
+ * itself is hidden from assistive technology. That address ends in the rows
+ * anchor, so the rows scroll into view, and if the focus is on a bar link (a
+ * newly chosen bar) it follows to their heading (`RowsHeading`). Each bar is
+ * labelled directly, so there is no axis and no tooltip.
  *
  * Colours are design tokens: `--accent` bars with a `--border` outline, the
  * chosen bar in `--primary`, placeholder buckets in `--muted` with a dashed
@@ -127,6 +129,7 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
           {bars.map((bar) => (
             <li key={bar.value} style={{ height: ROW_HEIGHT }}>
               <Link
+                data-explore-bar=""
                 data-testid={BAR_TEST_ID}
                 href={bar.href}
                 aria-label={`${bar.value}: ${bar.count}`}
