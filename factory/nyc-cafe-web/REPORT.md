@@ -40,7 +40,7 @@ public key read rows (its opportunity 52): today the public key reads zero.
 | Tasks blocked | 0 | 0 |
 | Automated tests in `web/` (plus the 7-page smoke run) | 2,182 | 2,117 |
 | Cost of opportunity 8 so far (list price, not a bill) | $9.74 of $40 cap | $6.99 |
-| Opportunity 8 tasks used | 13 of a 12-task cap | 12 of 12 |
+| Opportunity 8 tasks worked (cap counts these) | 4 of 12 (13 planned incl. drafts) | 3 of 12 |
 
 What the map would show on today's live data: 4,500 eligible cafes, 4,458
 with a position; 269 of those are work-friendly (the default view).
@@ -77,9 +77,10 @@ or **"173: Leaflet + OSM"**.
   limit it to the columns the public page uses. Reply **"52: public columns
   only"** or **"52: whole tables are fine"**.
 
-**3. Opportunity 8 is over its task cap.** It has 13 tasks against a cap of
-12, and 9 of them are drafts (173 to 181). To approve the follow-ups below,
-also reply **"raise the task cap on opportunity 8 to 16"**.
+**3. Heads-up on opportunity 8's task cap (no action needed yet).** 4 of
+its 12-task cap are worked; it has 13 tasks in all, 9 of them drafts (173 to
+181). If you approve every draft, the factory will stop at 12 and ask; to
+avoid that, you can also reply **"raise the task cap on opportunity 8 to 16"**.
 
 **4. One decision on the new follow-ups from task 172:**
 - **179**: when a post has no quote for a specific attribute, the panel
@@ -206,8 +207,7 @@ $0.41. Checks and merge are run by the orchestrator and not counted.
 Per opportunity so far:
 
 - **Public map (8), in progress: $9.74** of its $40 cap (mapping and
-  planning $1.08, 4 tasks $7.96, report $0.70); 13 tasks against a cap of
-  12.
+  planning $1.08, 4 tasks $7.96, report $0.70); 4 of 12 tasks worked, 13 planned.
 - **Data viewer (24), closed: $66.80** of its $100 cap.
 - **By-source view (37), closed: $5.79** of its $25 cap.
 - **Unlinked mention filters (39), closed: $7.03** of its $25 cap.
