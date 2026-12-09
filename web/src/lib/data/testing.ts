@@ -48,6 +48,8 @@ function makeCafes(count: number): Cafe[] {
       source: "nyc_dohmh_inspections",
       website: null,
       is_airport: false,
+      latitude: null,
+      longitude: null,
     };
   });
 }
