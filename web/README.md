@@ -90,6 +90,8 @@ bookmarked. Unknown parameters and values are ignored.
 | `work_friendly` | `yes` or `unset`                                          |
 | `match_exclude` | `generic_name`, `not_a_cafe` or `none`                    |
 | `evidence`      | `with` or `without` (at least one matched live mention)   |
+| `conflict`      | `any` (has a conflict), `attribute_disagreement`,         |
+|                 | `identity_doubt`, `newer_contradicts_older` or `none`     |
 | `sort`          | `mentions` (the default: most first, then name) or `name` |
 | `page`          | 1-based, 50 cafes a page; a bad value shows a valid page  |
 
@@ -140,8 +142,8 @@ Choices made where the task left room:
 ## Conflicts (`src/lib/conflicts/`)
 
 `computeConflicts(dataset)` is a pure function that finds three kinds of
-conflict. No page shows them yet. The lists and thresholds it uses are in
-`config.ts`.
+conflict. The lists and thresholds it uses are in `config.ts`. Where the
+viewer shows them is under "Where conflicts are shown" below.
 
 | Kind                      | Meaning                                                 |
 | ------------------------- | ------------------------------------------------------- |
@@ -171,6 +173,48 @@ it. Three cases the rule had to settle:
   and the later one is newer. A timestamp with no offset is read as UTC, and a
   date that cannot be read counts as missing.
 
+## Where conflicts are shown
+
+The rules above are only read here, never restated; the wording lives in
+`src/components/conflicts/wording.ts`.
+
+- **`/cafes`** has a "Conflicts" column with one badge per kind (a cafe with
+  none reads "none") and the `conflict` filter. In its menu "All cafes" clears
+  the filter and "Any conflict" keeps the cafes that have one.
+- **`/cafes/<id>`** shows a "Conflicts" panel above the evidence when the cafe
+  has a conflict, and nothing otherwise. Each attribute in dispute lists its
+  values side by side with their quotes, dates and source links. With a
+  newer/older result the sides are labelled "Newer" and "Older" with the date
+  of their latest source, newer first. Identity doubt is worded per mention
+  ("Low match score 54.55 / 100", "2 candidates within 10 name-score points")
+  and per cafe ("3 pending source match reviews").
+- **`/conflicts`** has a tab per kind with the number of cafes, the cafes of
+  the open tab with a one-line summary, on the identity-doubt tab the mentions
+  matched to no cafe (50 a page), and "How conflicts are decided", which is
+  rendered from `config.ts`.
+
+| `/conflicts` parameter | Values                                         |
+| ---------------------- | ---------------------------------------------- |
+| `tab`                  | `attribute_disagreement` (the default),        |
+|                        | `identity_doubt` or `newer_contradicts_older`  |
+| `page`                 | Page of the unmatched mentions, 1-based; a bad |
+|                        | value shows a valid page                       |
+
+Choices made where the task left room:
+
+- **Many pending reviews.** One live cafe has 3,529. The panel always shows
+  the full count and lists the first 20, with a line saying so.
+- **An undated value beside a newer one** is shown and marked "Undated", not
+  "Older": its source could be from any time.
+- **Sources that disagree on the place** are described by what they disagree
+  on ("Sources give different addresses for this place"), not by a rule name.
+- **A cafe that mentions or reviews point at but that is not in the loaded
+  data** is counted on its `/conflicts` tab and listed there by id, without a
+  link, so a tab's count always equals the length of its list. `/cafes` lists
+  only cafes in the data, so its filter can show fewer.
+- **The Conflicts column** sits after the three marks, before the mention
+  count.
+
 ## Layout
 
 | Path                  | What                                                    |
@@ -185,8 +229,10 @@ it. Three cases the rule had to settle:
 |                       | paging) and cafe detail (`detail.ts`: `cafeDetail()`)   |
 | `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds |
 | `src/components/`     | `cafes/` (table, badges, filters, paging, and the       |
-|                       | detail page's `EvidenceList` and `MentionMatchInfo`)    |
-|                       | and shared pieces such as `DataSourceProblem`           |
+|                       | detail page's `EvidenceList` and `MentionMatchInfo`),   |
+|                       | `conflicts/` (badges, the detail panel, the parts of    |
+|                       | `/conflicts`) and shared pieces such as                 |
+|                       | `DataSourceProblem`                                     |
 | `fixtures/`           | Committed snapshot the viewer reads by default          |
 | `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens        |
 | `DESIGN.md`           | What the tokens mean and the rules for using them       |

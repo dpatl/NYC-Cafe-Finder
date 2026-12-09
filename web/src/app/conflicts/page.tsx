@@ -1,3 +1,126 @@
-export default function ConflictsPage() {
-  return <h1 className="text-2xl font-extrabold tracking-tight">Conflicts</h1>;
+import { ConflictCafeList } from "@/components/conflicts/conflict-cafe-list";
+import {
+  ConflictTabs,
+  TAB_PANEL_ID,
+  tabId,
+} from "@/components/conflicts/conflict-tabs";
+import {
+  UNMATCHED_ANCHOR,
+  pageOf,
+  parseConflictsQuery,
+  type ConflictsSearchParams,
+} from "@/components/conflicts/conflicts-url";
+import { HowDecided } from "@/components/conflicts/how-decided";
+import {
+  UnmatchedMentions,
+  type UnmatchedRow,
+} from "@/components/conflicts/unmatched-mentions";
+import { plural } from "@/components/conflicts/wording";
+import { DataSourceProblem } from "@/components/data-source-problem";
+import { computeConflicts, type ConflictKind } from "@/lib/conflicts";
+import { getDataset } from "@/lib/data";
+import { documentById } from "@/lib/data/derive";
+import type { Dataset } from "@/lib/data/types";
+
+// Rendered on each request, never at build time, as `/cafes` is: the page
+// depends on the query string and on the running server's CAFE_DATA_SOURCE.
+export const dynamic = "force-dynamic";
+
+/**
+ * The dataset, or the message of a data source problem. The check is on
+ * `name`, as in `error.tsx`. Any other failure is not caught.
+ */
+async function loadDataset(): Promise<Dataset | { problem: string }> {
+  try {
+    return await getDataset();
+  } catch (error) {
+    if (error instanceof Error && error.name === "DataSourceError") {
+      return { problem: error.message };
+    }
+    throw error;
+  }
+}
+
+interface ConflictsPageProps {
+  searchParams: Promise<ConflictsSearchParams>;
+}
+
+export default async function ConflictsPage({
+  searchParams,
+}: ConflictsPageProps) {
+  const [params, dataset] = await Promise.all([searchParams, loadDataset()]);
+  if ("problem" in dataset) {
+    return <DataSourceProblem message={dataset.problem} />;
+  }
+
+  const query = parseConflictsQuery(params);
+  const { byCafe, unmatchedMentions } = computeConflicts(dataset);
+  const all = [...byCafe.values()];
+  const having = (kind: ConflictKind) =>
+    all.filter((cafe) => cafe.kinds.includes(kind));
+  // A tab's count and its list are the same array, so they cannot disagree.
+  const entries = having(query.tab);
+  const counts: Record<ConflictKind, number> = {
+    attribute_disagreement: having("attribute_disagreement").length,
+    identity_doubt: having("identity_doubt").length,
+    newer_contradicts_older: having("newer_contradicts_older").length,
+  };
+  const cafes = new Map(dataset.cafes.map((cafe) => [cafe.id, cafe]));
+
+  let unmatched = null;
+  if (query.tab === "identity_doubt") {
+    const mentions = new Map(dataset.mentions.map((each) => [each.id, each]));
+    const documents = documentById(dataset);
+    const shown = pageOf(unmatchedMentions, query.page);
+    const rows = shown.rows.flatMap((doubt): UnmatchedRow[] => {
+      const mention = mentions.get(doubt.mention_id);
+      if (mention === undefined) return [];
+      return [{ doubt, mention, document: documents.get(mention.document_id) }];
+    });
+    unmatched = (
+      <UnmatchedMentions
+        rows={rows}
+        total={unmatchedMentions.length}
+        start={shown.start}
+        page={shown.page}
+        pageCount={shown.pageCount}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-extrabold tracking-tight">Conflicts</h1>
+        <ConflictTabs active={query.tab} counts={counts} />
+      </div>
+      <div
+        role="tabpanel"
+        id={TAB_PANEL_ID}
+        aria-labelledby={tabId(query.tab)}
+        className="flex flex-col gap-8"
+      >
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 className="text-xl font-extrabold tracking-tight">Cafes</h2>
+            <p className="text-sm text-muted-foreground">
+              {plural(entries.length, "cafe", "cafes")} with this kind of
+              conflict
+            </p>
+            {unmatched === null || unmatchedMentions.length === 0 ? null : (
+              <a
+                href={`#${UNMATCHED_ANCHOR}`}
+                className="rounded-sm text-sm font-bold underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Skip to the mentions matched to no cafe
+              </a>
+            )}
+          </div>
+          <ConflictCafeList kind={query.tab} entries={entries} cafes={cafes} />
+        </section>
+        {unmatched}
+      </div>
+      <HowDecided />
+    </div>
+  );
 }
