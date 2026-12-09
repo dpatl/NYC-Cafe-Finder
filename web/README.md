@@ -20,6 +20,30 @@ npm --prefix web run viewer
 It installs the dependencies and starts the app at http://localhost:3000.
 No key or environment variable is needed.
 
+## What each page answers
+
+| Page          | The question it answers                                        |
+| ------------- | -------------------------------------------------------------- |
+| `/`           | Nothing of its own: it sends you to `/cafes`                   |
+| `/cafes`      | What is each cafe marked as, and which cafes match a filter?   |
+| `/cafes/<id>` | Why is this cafe marked the way it is: which quotes, which     |
+|               | sources, which mentions?                                       |
+| `/conflicts`  | Where does the evidence disagree, doubt a match, or contradict |
+|               | older evidence?                                                |
+| `/explore`    | How do cafes or mentions break down by a field, and which      |
+|               | rows sit behind a bar?                                         |
+
+Each page is described in detail further down.
+
+## The app never writes
+
+The viewer is read-only: no code under `src/` or `scripts/` inserts, updates,
+upserts, deletes or calls a database function, and none hard-codes the
+service role. A guard in `npm test` (`src/guards.test.ts`) fails if such a
+call appears, and a second guard fails if a tracked file under `web/` holds
+something shaped like a key, a token or a Supabase project host, or if any
+`.env*` file other than `.env.example` is tracked.
+
 ## Checks
 
 Set up once, from the repository root:
@@ -38,10 +62,41 @@ npm --prefix web test
 
 - `lint`: ESLint with zero warnings allowed, then `prettier --check .`.
 - `typecheck`: `tsc --noEmit`.
-- `test`: Vitest with React Testing Library (jsdom), run once.
+- `test`: Vitest with React Testing Library (jsdom), run once, then the smoke
+  run below.
 
 `npm --prefix web run build` makes a production build; it also needs no
 environment variables. `npm --prefix web run format` applies Prettier.
+
+These checks run only in factory runs for now: there is no CI job for `web/`
+yet (CI under `.github/` belongs to the pipeline project). Until one exists,
+run them yourself before relying on a change.
+
+## Smoke run
+
+```sh
+npm --prefix web run smoke
+```
+
+`scripts/smoke.mjs` runs `next build`, starts `next start` on a free port with
+`CAFE_DATA_SOURCE=fixture` and with `SUPABASE_URL` and `SUPABASE_SERVER_KEY`
+removed from its environment, then fetches each page and checks its status
+and one expected text:
+
+| Page                                                  | Must                                          |
+| ----------------------------------------------------- | --------------------------------------------- |
+| `/`                                                   | end at `/cafes`                               |
+| `/cafes`                                              | be 200 and contain "cafes"                    |
+| `/cafes/739`                                          | be 200 and contain the cafe's name, "outlets" |
+| `/cafes/999999`                                       | be 404                                        |
+| `/conflicts`                                          | be 200 and contain the three tab labels       |
+| `/explore`                                            | be 200                                        |
+| `/explore?rowSet=mentions&groupBy=attribute&bar=wifi` | be 200 and contain "wifi:"                    |
+
+It prints the address it used, stops the server whether the pages pass or
+not, and exits non-zero if any page fails. No browser is needed. The UX check
+starts from this run. A `.env.local` is still read by Next.js, but the forced
+`CAFE_DATA_SOURCE=fixture` wins over it.
 
 ## Settings
 
@@ -56,9 +111,22 @@ value.
 | `SUPABASE_SERVER_KEY` | Server-side key; only for the `supabase` source, never sent |
 |                       | to the browser                                              |
 
-`CAFE_DATA_SOURCE` is read by the data layer (`src/lib/data/`). `supabase` is not
-built yet: `getDataset()` rejects with a message saying so. The two Supabase
-variables are not read yet.
+`CAFE_DATA_SOURCE` is read by the data layer (`src/lib/data/`) and chooses the
+mode.
+
+### Fixture mode
+
+The default: `CAFE_DATA_SOURCE` unset, empty or `fixture`. The viewer reads
+the committed snapshot `fixtures/dataset.json`, so no key is needed; the
+checks, the smoke run and the UX check all use it. How the snapshot was taken,
+and how to regenerate it, is in [fixtures/README.md](fixtures/README.md).
+
+### Live mode
+
+`CAFE_DATA_SOURCE=supabase`, set in `.env.local`, reads the live database with
+`SUPABASE_URL` and `SUPABASE_SERVER_KEY` on the server. It is not built yet:
+`getDataset()` rejects with a message saying so, and the two Supabase variables
+are not read yet. Live mode will stay read-only like the rest of the viewer.
 
 ## How pages read data
 
