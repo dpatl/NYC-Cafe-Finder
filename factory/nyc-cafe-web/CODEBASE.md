@@ -1,10 +1,9 @@
 # CODEBASE: nyc-cafe-web
 
-Map of `web/` at cc003b8 (2026-12-09), after tasks 102-112, 157 (evidence by
-source, PR #110) and 158 (view toggle, PR #111). Rules: `CLAUDE.md`,
-`factory/PROJECTS.md`; owner decisions: `docs/frontend_brief.md`. Every URL
-parameter and wording choice is in `web/README.md`; read it before changing a
-page. Row counts queried 2026-12-09.
+Map of `web/` at 25b680e (2026-12-09), after tasks 102-112, 157-158 and
+163-165 (PRs #114-#116). Rules: `CLAUDE.md`, `factory/PROJECTS.md`; owner
+decisions: `docs/frontend_brief.md`. Every URL parameter and wording choice is
+in `web/README.md`; read it before changing a page. Counts queried 2026-12-09.
 
 ## 1. What it is
 
@@ -33,9 +32,8 @@ Vitest 5 + jsdom + Testing Library. Node 22, npm 10. Alias `@/` = `web/src/`.
 | Smoke only | `npm --prefix web run smoke` (build, `next start` on a free port, fetch 7 URLs) |
 | Build / format | `npm --prefix web run build` / `npm --prefix web run format` |
 
-On cc003b8: lint and typecheck clean; Vitest 45 files, 1,655 tests pass
-(~31 s); smoke adds a `next build` (~1 min). `checks` in `config.json` are still
-**null**; they should be the lint, typecheck and test commands above.
+On 25b680e: lint, typecheck clean; Vitest 51 files, 1,924 tests (~40 s); smoke
+adds `next build` (~1 min). `checks` in config are null: owner's call (REPORT).
 
 ## 4. Layout (`web/`)
 
@@ -44,7 +42,7 @@ On cc003b8: lint and typecheck clean; Vitest 45 files, 1,655 tests pass
 | `src/app/` | Routes: `/` (redirects to `/cafes`), `/cafes`, `/cafes/[id]`, `/conflicts`, `/explore`; `layout.tsx` shell (header shows "fixture" or "live" + load time); `error.tsx` fallback; `globals.css` tokens |
 | `src/lib/data/` | Data layer: `getDataset()`, sources, zod schema, types, derived rows |
 | `src/lib/cafes/` | `query.ts` (cafe list URL parse, filter, sort, 50/page); `detail.ts` (`cafeDetail`, `parseCafeId`, `WORK_ATTRIBUTES`, `safeSourceUrl`); `by-source.ts` (`evidenceBySource`, `parseEvidenceView`, task 157) |
-| `src/lib/conflicts/` | `computeConflicts(dataset)`; rules in `rules.ts`; lists and thresholds in `config.ts` |
+| `src/lib/conflicts/` | `computeConflicts(dataset)`; rules in `rules.ts`; lists and thresholds in `config.ts`; `unmatched.ts` (join, filter, sort, facets; task 163) |
 | `src/lib/breakdown/` | `breakdown()`, `rowsBehind()`, `mentionRows()`, URL parse/serialise; dimensions in `dimensions.ts` |
 | `src/components/` | `cafes/` (incl. `evidence-by-source.tsx`), `conflicts/` (section 6a), `explore/` (Recharts chart, controls, rows), `ui/` (shadcn primitives on tokens), `data-source-problem.tsx` |
 | `src/guards.test.ts` | No-write and no-secret guards (see section 7) |
@@ -100,58 +98,30 @@ Not read: `cafe_sources`, `cafe_field_sources`, `harvest_requests`,
   latest source; ties or an undated side give no newer/older result.
 - **Breakdown** (`breakdown/dimensions.ts`): cafe and mention dimensions;
   `(none)` and `(unmatched)` sort last. Components never restate `config.ts`.
-- **Cafe detail evidence views** (tasks 157, 158): `?view=source` (first value,
-  exactly) picks "By source", anything else "By attribute" (`parseEvidenceView`).
-  `ViewToggle` in `app/cafes/[id]/page.tsx` is two plain `Link`s with
-  `aria-current="page"`, inside `nav aria-label="Evidence layout"`. By source:
-  `evidenceBySource(evidenceRows({...dataset, mentions}))` gives one card per
-  `document_id` (newest `published_at` first, undated last, ties by id), quotes
-  grouped by whitespace-collapsed exact text (blank = one `quote: null` group),
-  each with its `supports` (mention, attribute, value) and distinct sentiments;
-  author = `creator_name`, else `account_handle`. Rendered by
-  `EvidenceBySource`, reusing `Missing`, `PublishedDate`, `SourceLink` from
-  `EvidenceList.tsx`. Marks, conflicts panel and Mentions are the same in both.
+- **Cafe detail evidence views** (tasks 157, 158): `?view=source` picks "By
+  source" (`parseEvidenceView`), else "By attribute"; `ViewToggle` (two `Link`s,
+  `aria-current`) is local to `app/cafes/[id]/page.tsx`. `evidenceBySource`
+  gives one card per document (newest first), quotes grouped by collapsed exact
+  text with their `supports` and sentiments; rendered by `EvidenceBySource`
+  reusing `Missing`, `PublishedDate`, `SourceLink` from `EvidenceList.tsx`.
 
 ### 6a. `/conflicts`, identity doubt and unmatched mentions
 
-- **Page** `src/app/conflicts/page.tsx`: `parseConflictsQuery` ->
-  `computeConflicts(dataset)` -> `{ byCafe, unmatchedMentions }`; tabs with cafe
-  counts (`conflict-tabs.tsx`), `conflict-cafe-list.tsx`, `how-decided.tsx`.
-- **URL** `src/components/conflicts/conflicts-url.ts`: `tab` (one of
-  `CONFLICT_KINDS`, default `attribute_disagreement`) and `page` (digits only,
-  >= 1, else 1). Unknown params are ignored. `conflictsHref(tab, page)` drops
-  defaults; `pageOf(items, page)` slices `UNMATCHED_PAGE_SIZE = 50` and clamps
-  past-the-end to the last page. `UNMATCHED_ANCHOR = "unmatched-mentions"`.
-  `page` applies only to the unmatched list; no filter or sort params exist yet.
-- **Which mentions** (`lib/conflicts/index.ts` + `rules.ts`):
-  `unmatchedMentions` = every mention with `cafe_id === null` and at least one
-  `mentionDoubtReasons` reason, as `MentionDoubt { mention_id, cafe_id,
-  reasons }`, in dataset order (live: ordered by mention id). Reasons:
-  `low_score` (score null or < 80), `close_candidates` (top two numeric
-  `name_score`s within 10), `sources_disagree` (`match_reasons.rule` in
-  `SOURCE_CONFLICT_RULES`). Unmatched mentions with no reason are left out.
-  Unmatched mentions never feed `byCafe`.
-- **Rows**: only on the `identity_doubt` tab, the page pages the doubts first,
-  then joins each to its `Mention` and `SourceDocument` (`documentById`) as
-  `UnmatchedRow { doubt, mention, document? }`; a doubt whose mention is
-  missing is dropped. Any future filter/sort must run on the full list BEFORE
-  `pageOf`, and `total` must be the filtered length.
-- **Render** `unmatched-mentions.tsx` (`UnmatchedMentions`): heading
-  "Unmatched mentions", count line ("N mentions matched to no cafe, showing a
-  to b"), one `li[data-testid=unmatched-mention]` per row with
-  `mentionName`, `mention #id`, match score "x / 100" or "not recorded",
-  `match_reasons.rule`, "Why in doubt" (`reasonText` from `wording.ts`),
-  candidates with name scores, source type and `SourceLink`. Previous/Next
-  `PageLink`s go to `conflictsHref("identity_doubt", p)#unmatched-mentions`
-  (so they would drop any new params unless extended). A "Skip to the mentions
-  matched to no cafe" link sits in the Cafes header.
-- **Fields available for filter/sort** without new reads: mention
-  `match_score`, `match_reasons.rule`, `match_candidates`, `raw_name`,
-  `location_hint`, `sentiment`, `document_id`; document `source_type`,
-  `published_at`, `account_handle`; plus `doubt.reasons`.
-- **Sizes**: fixture 28 (one page); live 275 unmatched, >= 169 in doubt (4+ pages).
-- **Tests**: `tests/conflicts-page.test.tsx` ("criterion 7", `walkUnmatchedPages`),
-  `src/lib/conflicts/*.test.ts`; builders in `tests/helpers/conflicts.ts`.
+- **Page** `app/conflicts/page.tsx`: `parseConflictsQuery` ->
+  `computeConflicts(dataset)` -> `{ byCafe, unmatchedMentions }`. Unmatched =
+  `cafe_id === null` plus a `mentionDoubtReasons` reason (`low_score`,
+  `close_candidates`, `sources_disagree`), as `MentionDoubt`, in dataset order.
+- **List pipeline** (tasks 163-165, identity-doubt tab): `joinUnmatched` ->
+  `unmatchedFacets` (whole list) -> `filterUnmatched` (rule, source,
+  hide `review_no_candidates`; AND) -> `sortUnmatched` (`as_listed`|`score`) ->
+  `pageOf` (50, clamps). A rule/source not in the facets is dropped.
+- **URL** `conflicts-url.ts`: `tab`, `page`, `rule`, `source`
+  (`^[a-z0-9_]{1,64}$`), `hide=no_candidates`, `sort=score`; bad values read as
+  defaults. `conflictsHref(tab, page, list)` drops defaults and keeps the list
+  params; `tests/conflicts-readme-params.test.ts` checks the README table.
+- **Render**: `unmatched-filters.tsx` (plain GET `<form>`, `NativeSelect`),
+  `unmatched-mentions.tsx` (score, rule label from `wording.ts`, reasons,
+  candidates, `SourceLink`). Builders: `tests/helpers/{conflicts,unmatched-filters}.ts`.
 
 ## 7. Conventions
 
@@ -181,19 +151,49 @@ Not read: `cafe_sources`, `cafe_field_sources`, `harvest_requests`,
 
 - **`app/cafes/[id]/page.tsx` has grown** (~340 lines with `AttributeSections`,
   `ViewToggle`, `Evidence`); the toggle is local to the page, not a reusable
-  component. `/conflicts` paging helpers are named for one list only.
-- **`checks` are null** in `config.json` though the commands pass (section 3).
+  component. `pageOf` lives in `conflicts-url.ts`, `/cafes` has its own paging.
 - **No CI for `web/`** (workflows run only Python); a `nyc-cafe-finder` need.
-- **Live mode is untested against the real database** (no key for agents; fake
-  client only). Mismatches would surface as a `DataSourceError`.
-- **Live mode loads everything into memory** once per process; won't scale.
+- **Live mode is untested against the real database** (fake client only) and
+  loads everything into memory once per process.
 - **Wrong "3,529 pending reviews on one cafe" claim** in `web/README.md`,
   `conflicts-panel.tsx`, `tests/helpers/conflicts.ts`: those reviews have a
   null `candidate_cafe_id` (filtered out); the most on one cafe is 11.
 - **Fixture is a frozen 2026-12-08 snapshot**; no regeneration script, only
   the SQL in `fixtures/README.md`. Schema drift shows only in live mode.
 - **Design tokens are placeholders** until the owner supplies reference sites.
-- **Large test files** (700 to 1,100 lines, e.g. `tests/cafe-detail-by-source.test.tsx`);
-  change a rule and expect many fixture assertions to move.
+- **Large test files** (700 to 1,100 lines); a rule change moves many assertions.
 - **Open owner decisions** (brief): reference sites; first five questions;
   key or read-only role for live mode; data-contract views on `nyc-cafe-finder`.
+
+## 9. For the public map (opportunity 8)
+
+Facts the planner needs, checked 2026-12-09 against the live database.
+
+- **All routes are owner-only** (scores, conflicts, data-source header); a
+  public page wants its own route group and layout.
+- **Data loading (task 112):** one `getDataset()`, fixture by default;
+  `CAFE_DATA_SOURCE=supabase` uses `SUPABASE_URL` + `SUPABASE_SERVER_KEY`,
+  server side only (`server-only`). Smoke and cloud agents use the fixture.
+- **No coordinates in the app yet.** `cafes.latitude`/`longitude` exist in the
+  database (double precision; 4,606 of 4,648 rows set) but are not in
+  `cafeSchema`, `supabase-source.ts` or the fixture; a map must add them to
+  all three (fixture SQL in `fixtures/README.md`). `opening_hours` is unread too.
+- **Work-friendly default:** live `work_friendly` true 272, null 4,376, false 0
+  (fixture: 3 true); 184 cafes have a live mention; `match_exclude` set on 148,
+  `is_airport` on 20. What counts as "eligible" is a planning decision.
+- **Anon / publishable key reads nothing.** RLS is on for every data table
+  (`cafes`, `cafe_mentions`, `documents`, `content_creators`, reviews, sources,
+  raw) with **zero policies**; `anon` has SELECT grants but gets no rows. Views
+  `attribute_evidence`, `cafe_field_provenance` are `security_invoker`, so also
+  empty. An anon-key map needs `nyc-cafe-finder` to add SELECT policies or
+  public views by migration (blocker or proposed opportunity there, not a
+  `web/` edit), choosing public columns (never `phone`, `body`, `raw_meta`).
+- **Reusable:** `getDataset()`/`Dataset`; `cafeDetail`, `WORK_ATTRIBUTES`,
+  `attributeLabel`, `formatValue` (detail panel); `evidenceRows`,
+  `evidenceBySource` (quotes with source, date, author); `PublishedDate`,
+  `SourceLink` (keeps `safeSourceUrl`), `Missing`; `mark-badges.tsx`;
+  `parseCafeQuery`'s `work_friendly` filter as a model for a URL show-all
+  toggle; `ui/` primitives and (placeholder) tokens.
+- **Not present:** no map library (needs free tiles with no API key, per
+  CLAUDE.md), no client-side Supabase, no `NEXT_PUBLIC_*` vars, no deployment
+  target, no CI for `web/`. `src/guards.test.ts` flags key-shaped text.
