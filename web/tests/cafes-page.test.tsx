@@ -11,7 +11,8 @@
 // - The components it renders are synchronous (server or client), so the
 //   element the page returns can be rendered by React Testing Library.
 // - One `<table>`: a header row, then one `<tr>` per cafe, with the columns
-//   name, borough, address, category, work friendly, match exclude, mentions.
+//   name, borough, address, category, work friendly, match exclude, mentions
+//   (and, since task 109, a "Conflicts" column, which never says "not set").
 // - A null mark shows the words "not set" in its cell. The exclude reason is
 //   the `title` of an element in the match-exclude cell (or text in it).
 // - Filters are native controls with accessible names: a text or search input
@@ -532,7 +533,10 @@ describe("criterion 5: mark badges in a table row", () => {
 });
 
 describe("criterion 6: name links, columns and the count line", () => {
-  it("has the seven columns, in the order the spec lists them", async () => {
+  // Amended by task 109, which adds a "Conflicts" column: the seven columns
+  // of task 106 keep their order, and the new one may sit anywhere after the
+  // name. (Its content is tested in `cafes-page-conflicts.test.tsx`.)
+  it("has the seven columns, in the order the spec lists them, and the Conflicts column of task 109", async () => {
     await openPage(loadFixture());
     const headers = headerCells().map((cell) => cell.textContent ?? "");
     const positions = [
@@ -544,7 +548,14 @@ describe("criterion 6: name links, columns and the count line", () => {
       COLUMNS.matchExclude,
       COLUMNS.mentions,
     ].map((column) => headers.findIndex((header) => column.test(header)));
-    expect(positions).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(positions[0]).toBe(0);
+    expect(positions).not.toContain(-1);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(new Set(positions).size).toBe(7);
+    const conflicts = headers.findIndex((header) => /conflict/i.test(header));
+    expect(conflicts).toBeGreaterThan(0);
+    expect(positions).not.toContain(conflicts);
+    expect(headers).toHaveLength(8);
   });
 
   it("each name cell is a link to /cafes/<id> showing the cafe's name", async () => {
