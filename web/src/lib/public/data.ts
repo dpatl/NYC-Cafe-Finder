@@ -188,7 +188,7 @@ async function loadLive(): Promise<PublicDataset> {
     throw new DataSourceError(
       "The public read of the cafes table returned no rows. The likely cause " +
         "is row-level security: the anon key has no SELECT policy on the " +
-        "data tables yet (nyc-cafe-finder opportunity 52). Until that lands, " +
+        "cafes table yet (nyc-cafe-finder opportunity 52). Until that lands, " +
         'leave CAFE_DATA_SOURCE empty or set it to "fixture".',
     );
   }

@@ -6,8 +6,7 @@
 //
 // Surface assumed (spec): `web/src/lib/data/readonly-client.ts` is the only
 // module that imports `@supabase/supabase-js`, and the only function it
-// exports is `selectAll(table, columns, filters)` (task 170 allows other
-// read-only exports). `supabase-source.ts` and
+// exports is `selectAll(table, columns, filters)`. `supabase-source.ts` and
 // `readonly-client.ts` are server code: no "use client" file reaches them.
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
@@ -125,10 +124,7 @@ describe("criterion 6: @supabase/supabase-js only in readonly-client.ts, which c
     expect(scanWrites()).toEqual([]);
   });
 
-  // Amended by task 170: its spec extends readonly-client.ts "so it can build
-  // a client from a given URL and key", so another read-only export is
-  // allowed. selectAll must stay, and no export may be named like a write.
-  it("readonly-client.ts exports selectAll, and no function named like a write", async () => {
+  it("readonly-client.ts exports selectAll and no other function", async () => {
     // Imported by path so the type-check (and the smoke build) does not need
     // the file before the implementer writes it.
     const mod = (await import(
@@ -137,7 +133,7 @@ describe("criterion 6: @supabase/supabase-js only in readonly-client.ts, which c
     const functions = Object.entries(mod)
       .filter(([, value]) => typeof value === "function")
       .map(([name]) => name);
-    expect(functions).toContain("selectAll");
+    expect(functions).toEqual(["selectAll"]);
     expect(
       functions.filter((name) =>
         /insert|update|upsert|delete|remove|rpc|write|save|create/i.test(name),
