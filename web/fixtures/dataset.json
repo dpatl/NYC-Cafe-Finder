@@ -24,7 +24,9 @@
       "zipcode": "10003",
       "source": "nyc_dohmh_inspections",
       "website": "coffeeshops.787coffee.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.727304852292,
+      "longitude": -73.988616941783
     },
     {
       "id": 22,
@@ -39,7 +41,9 @@
       "zipcode": "10454",
       "source": "nyc_dohmh_inspections",
       "website": "nytimes.com/2016/06/01/dining/coffee-shops-south-bronx.html",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.808751350819,
+      "longitude": -73.930255880112
     },
     {
       "id": 24,
@@ -54,7 +58,9 @@
       "zipcode": "10016",
       "source": "nyc_dohmh_inspections",
       "website": "787coffee.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.742205496564,
+      "longitude": -73.983089386167
     },
     {
       "id": 37,
@@ -69,7 +75,9 @@
       "zipcode": "11223",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.597701578467,
+      "longitude": -73.985437910738
     },
     {
       "id": 45,
@@ -84,7 +92,9 @@
       "zipcode": "10041",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.703590200178,
+      "longitude": -74.009781245549
     },
     {
       "id": 49,
@@ -99,7 +109,9 @@
       "zipcode": "10012",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.722153426537,
+      "longitude": -73.996175877837
     },
     {
       "id": 54,
@@ -114,7 +126,9 @@
       "zipcode": "10023",
       "source": "nyc_dohmh_inspections",
       "website": "alicesteacup.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.77827913835,
+      "longitude": -73.978765385286
     },
     {
       "id": 58,
@@ -129,7 +143,9 @@
       "zipcode": "11693",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.59864082413,
+      "longitude": -73.82071872338
     },
     {
       "id": 72,
@@ -144,7 +160,9 @@
       "zipcode": "11364",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.748802136727,
+      "longitude": -73.756547093789
     },
     {
       "id": 73,
@@ -159,7 +177,9 @@
       "zipcode": "11211",
       "source": "nyc_dohmh_inspections",
       "website": "andopatisserie-official.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.715272343525,
+      "longitude": -73.943866979297
     },
     {
       "id": 142,
@@ -174,7 +194,9 @@
       "zipcode": "10009",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.728398618804,
+      "longitude": -73.978795773103
     },
     {
       "id": 163,
@@ -189,7 +211,9 @@
       "zipcode": "07074",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": null,
+      "longitude": null
     },
     {
       "id": 179,
@@ -204,7 +228,9 @@
       "zipcode": "11221",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.693726188934,
+      "longitude": -73.929500379251
     },
     {
       "id": 268,
@@ -219,7 +245,9 @@
       "zipcode": "10455",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.815450126114,
+      "longitude": -73.91621694758
     },
     {
       "id": 417,
@@ -234,7 +262,9 @@
       "zipcode": "10023",
       "source": "nyc_dohmh_inspections",
       "website": "capitalone.com/local/columbus-circle/?utm_source=PowerListings&utm_medium=Local&utm_campaign=Yext",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.769211038156,
+      "longitude": -73.982114963099
     },
     {
       "id": 434,
@@ -249,7 +279,9 @@
       "zipcode": "10001",
       "source": "nyc_dohmh_inspections",
       "website": "chachamatcha.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.750608332464,
+      "longitude": -73.994622278067
     },
     {
       "id": 463,
@@ -264,7 +296,9 @@
       "zipcode": "10003",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.731178116199,
+      "longitude": -73.993844491157
     },
     {
       "id": 478,
@@ -279,7 +313,9 @@
       "zipcode": "11220",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.635169191412,
+      "longitude": -74.023303827893
     },
     {
       "id": 568,
@@ -294,7 +330,9 @@
       "zipcode": "10018",
       "source": "nyc_dohmh_inspections",
       "website": "cultureespresso.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.751842601337,
+      "longitude": -73.984855475817
     },
     {
       "id": 608,
@@ -309,7 +347,9 @@
       "zipcode": "10003",
       "source": "nyc_dohmh_inspections",
       "website": "devocion.com/pages/devocion-cafe-flatiron-district-new-york-ny",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.738983892759,
+      "longitude": -73.989307785631
     },
     {
       "id": 648,
@@ -324,7 +364,9 @@
       "zipcode": "10471",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.906889816312,
+      "longitude": -73.904365307527
     },
     {
       "id": 739,
@@ -339,7 +381,9 @@
       "zipcode": "10016",
       "source": "nyc_dohmh_inspections",
       "website": "felixroastingco.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.744843196627,
+      "longitude": -73.982976838292
     },
     {
       "id": 798,
@@ -354,7 +398,9 @@
       "zipcode": "11354",
       "source": "nyc_dohmh_inspections",
       "website": "gongchausa.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.759777908235,
+      "longitude": -73.829235428489
     },
     {
       "id": 809,
@@ -369,7 +415,9 @@
       "zipcode": "10314",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.582297419955,
+      "longitude": -74.169052592685
     },
     {
       "id": 980,
@@ -384,7 +432,9 @@
       "zipcode": "10065",
       "source": "nyc_dohmh_inspections",
       "website": "javagirlinc.com/store.php",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.764481730058,
+      "longitude": -73.959987157074
     },
     {
       "id": 985,
@@ -399,7 +449,9 @@
       "zipcode": "10007",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.716001936603,
+      "longitude": -74.011016780261
     },
     {
       "id": 1049,
@@ -414,7 +466,9 @@
       "zipcode": "10003",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.725792590717,
+      "longitude": -73.989724814174
     },
     {
       "id": 1109,
@@ -429,7 +483,9 @@
       "zipcode": "11211",
       "source": "nyc_dohmh_inspections",
       "website": "landtoseanyc.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.716812589198,
+      "longitude": -73.944753090851
     },
     {
       "id": 1181,
@@ -444,7 +500,9 @@
       "zipcode": "11206",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.700769526195,
+      "longitude": -73.929907649995
     },
     {
       "id": 1201,
@@ -459,7 +517,9 @@
       "zipcode": "10128",
       "source": "nyc_dohmh_inspections",
       "website": "madamebonte.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.783366200096,
+      "longitude": -73.947709223793
     },
     {
       "id": 1234,
@@ -474,7 +534,9 @@
       "zipcode": "11249",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.719379153929,
+      "longitude": -73.958217798281
     },
     {
       "id": 1449,
@@ -489,7 +551,9 @@
       "zipcode": "10463",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.886748521061,
+      "longitude": -73.907045384544
     },
     {
       "id": 1516,
@@ -504,7 +568,9 @@
       "zipcode": "11105",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.775288297574,
+      "longitude": -73.911703932435
     },
     {
       "id": 1551,
@@ -519,7 +585,9 @@
       "zipcode": "10301",
       "source": "nyc_dohmh_inspections",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.641872974779,
+      "longitude": -74.077251269852
     },
     {
       "id": 1599,
@@ -534,7 +602,9 @@
       "zipcode": "11206",
       "source": "nyc_dohmh_inspections",
       "website": "sey.coffee",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.7055030998,
+      "longitude": -73.932553621499
     },
     {
       "id": 1987,
@@ -549,7 +619,9 @@
       "zipcode": "10009",
       "source": "nyc_dohmh_inspections",
       "website": "thayer.press",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.724721091797,
+      "longitude": -73.981448682224
     },
     {
       "id": 2037,
@@ -564,7 +636,9 @@
       "zipcode": "10002",
       "source": "nyc_dohmh_inspections",
       "website": "themandarinnyc.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.712261232643,
+      "longitude": -73.994903132449
     },
     {
       "id": 2210,
@@ -579,7 +653,9 @@
       "zipcode": "11211",
       "source": "overture",
       "website": "puerhbrooklyn.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.7143840789795,
+      "longitude": -73.9611625671387
     },
     {
       "id": 2211,
@@ -594,7 +670,9 @@
       "zipcode": "10465-2101",
       "source": "overture",
       "website": "grubhub.com/restaurant/Jenavies-Cafe-2920-Bruckner-Blvd-Bronx/337416",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.8332748413086,
+      "longitude": -73.8274078369141
     },
     {
       "id": 2368,
@@ -609,7 +687,9 @@
       "zipcode": "10307-1401",
       "source": "overture",
       "website": "locations.dunkindonuts.com/en/ny/staten-island/7316-amboy-road/353897?y_source=1_MTA5MjE4NzA4NC01NTktbG9jYXRpb24ud2Vic2l0ZQ%3D%3D",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.5109748840332,
+      "longitude": -74.2409553527832
     },
     {
       "id": 2435,
@@ -624,7 +704,9 @@
       "zipcode": "11377",
       "source": "overture",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.7463932037354,
+      "longitude": -73.8937797546387
     },
     {
       "id": 3194,
@@ -639,7 +721,9 @@
       "zipcode": "10002",
       "source": "overture",
       "website": null,
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.7189865112305,
+      "longitude": -73.9846076965332
     },
     {
       "id": 3438,
@@ -654,7 +738,9 @@
       "zipcode": "10018-2818",
       "source": "overture",
       "website": "cafearomanyc.com",
-      "is_airport": false
+      "is_airport": false,
+      "latitude": 40.7559413909912,
+      "longitude": -73.9943161010742
     }
   ],
   "mentions": [

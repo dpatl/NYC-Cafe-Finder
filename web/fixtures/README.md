@@ -6,7 +6,8 @@ a database key. Its shape is the `Dataset` type in `src/lib/data/types.ts`,
 validated by `datasetSchema` in `src/lib/data/schema.ts`; the tests are in
 `src/lib/data/fixture.test.ts`.
 
-Snapshot taken on 2026-12-08.
+Snapshot taken on 2026-12-08. Cafe coordinates (`latitude`, `longitude`) were
+added on 2026-12-09 (task 169); no other value changed.
 
 | Section        | Rows | Table                |
 | -------------- | ---- | -------------------- |
@@ -34,6 +35,11 @@ with an md5 of the same row rebuilt from the file. All 157 rows matched. The API
 prints a number such as `100.0` as `100`, so numbers were compared after that
 trailing `.0` was removed on both sides; no value differs numerically.
 
+On 2026-12-09 (task 169) the 43 cafe rows were checked again after `latitude`
+and `longitude` were added: each file row, as `jsonb` with all 15 keys, was
+compared by md5 with the same `jsonb_build_object` built from the live row, in
+one read-only statement. All 43 matched; none differed or was missing.
+
 ## What is in it, and why
 
 - The 8 cafes whose mentions disagree on an attribute (417, 568, 608, 739, 1049,
@@ -41,6 +47,10 @@ trailing `.0` was removed on both sides; no value differs numerically.
 - 10 more cafes that each have one matched mention needing review (142, 463,
   478, 980, 1109, 1181, 1516, 1987, 2037, 2435). With cafes 568, 1049, 1599 and
   3194 that makes 14 cafes with a matched mention needing review.
+- Every cafe's `latitude` and `longitude` (map coordinates) as stored, both
+  null for cafe 163, which has no coordinates in the database (42 live cafes
+  have none). All others lie inside New York City; at least three
+  `work_friendly` cafes (20, 22, 24) have coordinates.
 - 25 cafes with no mention at all. Together with the others they cover the five
   boroughs and a cafe with no borough (163), the 7 categories and no category,
   `work_friendly` true and null, and both `match_exclude` values with their
@@ -98,7 +108,8 @@ select jsonb_agg(jsonb_build_object(
     'work_friendly', c.work_friendly, 'match_exclude', c.match_exclude,
     'match_exclude_reason', c.match_exclude_reason, 'address', c.address,
     'borough', c.borough, 'zipcode', c.zipcode, 'source', c.source,
-    'website', c.website, 'is_airport', c.is_airport
+    'website', c.website, 'is_airport', c.is_airport,
+    'latitude', c.latitude, 'longitude', c.longitude
   ) order by c.id) as cafes
 from cafes c
 where c.id in (
