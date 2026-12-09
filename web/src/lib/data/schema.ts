@@ -29,7 +29,8 @@ export const cafeSchema = z.object({
   address: optionalText,
   borough: optionalText,
   zipcode: optionalText,
-  source: text,
+  /** Nullable in the database (no null rows when this was written). */
+  source: optionalText,
   website: optionalText,
   is_airport: z.boolean(),
 });

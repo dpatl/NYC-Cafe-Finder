@@ -128,16 +128,23 @@ describe("criterion 2: getDataset() rejects other settings with DataSourceError"
     expect((error as Error).message).toContain("supabase");
   });
 
-  it("CAFE_DATA_SOURCE=supabase rejects with DataSourceError saying the live source is not built yet", async () => {
+  // Amended by task 112: the live source is built. With no Supabase settings
+  // it now rejects naming the missing variables (task 112 criterion 4).
+  it("CAFE_DATA_SOURCE=supabase with no Supabase settings rejects with DataSourceError naming them and web/.env.local", async () => {
     vi.stubEnv("CAFE_DATA_SOURCE", "supabase");
+    vi.stubEnv("SUPABASE_URL", undefined);
+    vi.stubEnv("SUPABASE_SERVER_KEY", undefined);
     const { getDataset, DataSourceError } = await freshModules();
     const error = await failure(getDataset);
     expect(error).toBeInstanceOf(DataSourceError);
-    expect((error as Error).message).toMatch(/live source not built yet/i);
+    expect((error as Error).message).toContain("SUPABASE_SERVER_KEY");
+    expect((error as Error).message).toContain("web/.env.local");
   });
 
   it("rejects the same way on every call, not only the first", async () => {
     vi.stubEnv("CAFE_DATA_SOURCE", "supabase");
+    vi.stubEnv("SUPABASE_URL", undefined);
+    vi.stubEnv("SUPABASE_SERVER_KEY", undefined);
     const { getDataset, DataSourceError } = await freshModules();
     expect(await failure(getDataset)).toBeInstanceOf(DataSourceError);
     expect(await failure(getDataset)).toBeInstanceOf(DataSourceError);
@@ -187,6 +194,8 @@ describe("criterion 2: getDataset() rejects other settings with DataSourceError"
     "CAFE_DATA_SOURCE=%j is either read as %s or refused with DataSourceError naming the allowed values",
     async (value, reading) => {
       vi.stubEnv("CAFE_DATA_SOURCE", value);
+      vi.stubEnv("SUPABASE_URL", undefined);
+      vi.stubEnv("SUPABASE_SERVER_KEY", undefined);
       const { getDataset, DataSourceError } = await freshModules();
       let dataset: Dataset | undefined;
       let error: unknown;
@@ -204,10 +213,12 @@ describe("criterion 2: getDataset() rejects other settings with DataSourceError"
       const message = (error as Error).message;
       const namesAllowedValues =
         message.includes("fixture") && message.includes("supabase");
-      const notBuiltYet = /live source not built yet/i.test(message);
+      // Amended by task 112: "supabase" read as the live source now fails
+      // on the missing settings (stubbed away below) rather than "not built".
+      const missingSettings = /SUPABASE_(URL|SERVER_KEY)/.test(message);
       expect(
         reading === "supabase"
-          ? namesAllowedValues || notBuiltYet
+          ? namesAllowedValues || missingSettings
           : namesAllowedValues,
       ).toBe(true);
     },

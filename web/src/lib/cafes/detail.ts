@@ -75,7 +75,7 @@ export function cafeDetail(dataset: Dataset, id: number): CafeDetail | null {
     sections: {
       work_friendly: { evidence: work },
       match_exclude: { reason: cafe.match_exclude_reason ?? null },
-      category: { source: cafe.source },
+      category: { source: cafe.source ?? "source not recorded" },
       other,
     },
   };

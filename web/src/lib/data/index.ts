@@ -3,18 +3,14 @@ import "server-only";
 import { assertNotEmpty } from "./empty";
 import { fixtureSource } from "./fixture-source";
 import { DataSourceError, type DataSource } from "./source";
+import { supabaseSource } from "./supabase-source";
 import type { Dataset } from "./types";
 
 /** Picks the source named by CAFE_DATA_SOURCE; unset or empty means fixture. */
 function chooseSource(): DataSource {
   const setting = (process.env.CAFE_DATA_SOURCE ?? "").trim();
   if (setting === "" || setting === "fixture") return fixtureSource;
-  if (setting === "supabase") {
-    throw new DataSourceError(
-      'CAFE_DATA_SOURCE is "supabase": live source not built yet. Set it ' +
-        'to "fixture", or leave it empty, to read the committed snapshot.',
-    );
-  }
+  if (setting === "supabase") return supabaseSource;
   throw new DataSourceError(
     `CAFE_DATA_SOURCE is ${JSON.stringify(setting)}, which is not a known ` +
       'source. Use "fixture" or "supabase", or leave it empty for the fixture.',
