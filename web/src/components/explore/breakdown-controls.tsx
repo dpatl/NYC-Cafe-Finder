@@ -1,0 +1,171 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import {
+  ROW_SETS,
+  type DimensionKey,
+  type RowSet,
+} from "@/lib/breakdown/dimensions";
+import { cn } from "@/lib/utils";
+import {
+  displayValue,
+  exploreHref,
+  isPlaceholder,
+  withFilterToggled,
+  withRowSet,
+  type ExploreQuery,
+} from "./explore-url";
+
+export interface DimensionChoice {
+  key: DimensionKey;
+  label: string;
+  /** Every value to offer as a filter, in display order. */
+  values: readonly string[];
+}
+
+interface BreakdownControlsProps {
+  /** The query on screen, as parsed from the URL. */
+  query: ExploreQuery;
+  /** The chosen bar, kept when a filter changes. */
+  bar: string | null;
+  /** The dimensions of the query's row set, in display order. */
+  dimensions: readonly DimensionChoice[];
+  /** Rows in each row set, unfiltered. */
+  counts: Record<RowSet, number>;
+}
+
+const ROW_SET_LABELS: Record<RowSet, string> = {
+  cafes: "Cafes",
+  mentions: "Mentions",
+};
+
+// A fixed id, not `useId`: there is one group-by menu on the page.
+const GROUP_BY_ID = "explore-group-by";
+
+/**
+ * Row set, grouping and filters of the explore page. Nothing is kept here: a
+ * change goes to the URL, and the server renders the chart that URL describes.
+ */
+export function BreakdownControls({
+  query,
+  bar,
+  dimensions,
+  counts,
+}: BreakdownControlsProps) {
+  const router = useRouter();
+  const filtered = dimensions.some(
+    (dimension) => (query.filters[dimension.key] ?? []).length > 0,
+  );
+
+  return (
+    <section aria-label="Chart controls" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end gap-6">
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-bold">Rows</span>
+          <nav
+            aria-label="Row set"
+            className="inline-flex w-fit items-center gap-1 rounded-lg border-2 border-border bg-muted p-1 text-muted-foreground"
+          >
+            {ROW_SETS.map((rowSet) => {
+              const current = rowSet === query.rowSet;
+              return (
+                <Link
+                  key={rowSet}
+                  href={exploreHref(
+                    current ? query : withRowSet(query, rowSet),
+                  )}
+                  aria-current={current ? "true" : undefined}
+                  className={cn(
+                    "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-bold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    current && "bg-primary text-primary-foreground",
+                  )}
+                >
+                  {ROW_SET_LABELS[rowSet]}{" "}
+                  <span className="font-mono">
+                    {counts[rowSet].toLocaleString("en-US")}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={GROUP_BY_ID} className="text-xs font-bold">
+            Group by
+          </label>
+          <NativeSelect
+            id={GROUP_BY_ID}
+            className="w-48"
+            value={query.groupBy}
+            onChange={(event) => {
+              const chosen = dimensions.find(
+                (dimension) => dimension.key === event.target.value,
+              );
+              if (chosen === undefined) return;
+              router.push(exploreHref({ ...query, groupBy: chosen.key }));
+            }}
+          >
+            {dimensions.map((dimension) => (
+              <option key={dimension.key} value={dimension.key}>
+                {dimension.label}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        {filtered ? (
+          <Button variant="outline" asChild>
+            <Link href={exploreHref({ ...query, filters: {} }, bar)}>
+              Clear filters
+            </Link>
+          </Button>
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-3">
+        {dimensions.map((dimension) => {
+          const wanted = query.filters[dimension.key] ?? [];
+          return (
+            <fieldset key={dimension.key} className="text-sm">
+              {/* The legend floats so the values wrap in a column beside it. */}
+              <legend className="float-left w-32 pt-0.5 text-xs font-bold">
+                {dimension.label}
+              </legend>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {dimension.values.map((value) => (
+                  // The box ticks at once and the page follows; the key puts
+                  // it back in step with the URL after every navigation.
+                  <label
+                    key={`${wanted.includes(value) ? "on" : "off"}:${value}`}
+                    className={cn(
+                      "inline-flex items-center gap-1.5",
+                      isPlaceholder(query, dimension.key, value) &&
+                        "text-muted-foreground italic",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      value={value}
+                      defaultChecked={wanted.includes(value)}
+                      onChange={() =>
+                        router.push(
+                          exploreHref(
+                            withFilterToggled(query, dimension.key, value),
+                            bar,
+                          ),
+                        )
+                      }
+                      className="size-4 rounded-sm accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                    {displayValue(value)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
