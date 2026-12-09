@@ -10,6 +10,8 @@
 // - An attribute with no quote is left out: the page never shows an unbacked
 //   claim. At most 3 quotes per attribute, newest first, undated last.
 // - `WORK_ATTRIBUTES` come first in their order, then other keys sorted.
+// - An attribute's `values` are only those behind its (at most 3) shown
+//   quotes, not every value its mentions give.
 import {
   attributeLabel,
   safeSourceUrl,
