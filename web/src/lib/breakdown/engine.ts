@@ -259,7 +259,9 @@ export function parseBreakdownQuery(
 /**
  * The query as URL parameters. `parseBreakdownQuery` of the result gives the
  * query back, except that filters `breakdown` ignores anyway (an empty list,
- * or a key that is not a dimension of the row set) are left out.
+ * or a key that is not a dimension of the row set) are left out, and that a
+ * query with no `filters` key comes back with `filters: {}`: the parser
+ * always returns a `filters` object.
  */
 export function toSearchParams(query: BreakdownQuery): URLSearchParams {
   const params = new URLSearchParams();
