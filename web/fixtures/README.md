@@ -40,6 +40,13 @@ and `longitude` were added: each file row, as `jsonb` with all 15 keys, was
 compared by md5 with the same `jsonb_build_object` built from the live row, in
 one read-only statement. All 43 matched; none differed or was missing.
 
+Coordinates are double precision. The MCP session prints them with
+`extra_float_digits = 0` (15 significant digits), which rounds some values, so
+any future copy must run `set extra_float_digits = 3;` in the same read-only
+`execute_sql` call as the select. The coordinates in the file were copied that
+way, and a further read-only check found all 43 equal to the live
+`double precision` values.
+
 ## What is in it, and why
 
 - The 8 cafes whose mentions disagree on an attribute (417, 568, 608, 739, 1049,

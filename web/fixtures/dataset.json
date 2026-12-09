@@ -654,8 +654,8 @@
       "source": "overture",
       "website": "puerhbrooklyn.com",
       "is_airport": false,
-      "latitude": 40.7143840789795,
-      "longitude": -73.9611625671387
+      "latitude": 40.71438407897949,
+      "longitude": -73.96116256713867
     },
     {
       "id": 2211,
@@ -671,8 +671,8 @@
       "source": "overture",
       "website": "grubhub.com/restaurant/Jenavies-Cafe-2920-Bruckner-Blvd-Bronx/337416",
       "is_airport": false,
-      "latitude": 40.8332748413086,
-      "longitude": -73.8274078369141
+      "latitude": 40.833274841308594,
+      "longitude": -73.82740783691406
     },
     {
       "id": 2368,
@@ -705,8 +705,8 @@
       "source": "overture",
       "website": null,
       "is_airport": false,
-      "latitude": 40.7463932037354,
-      "longitude": -73.8937797546387
+      "latitude": 40.74639320373535,
+      "longitude": -73.89377975463867
     },
     {
       "id": 3194,
@@ -722,7 +722,7 @@
       "source": "overture",
       "website": null,
       "is_airport": false,
-      "latitude": 40.7189865112305,
+      "latitude": 40.71898651123047,
       "longitude": -73.9846076965332
     },
     {
@@ -739,8 +739,8 @@
       "source": "overture",
       "website": "cafearomanyc.com",
       "is_airport": false,
-      "latitude": 40.7559413909912,
-      "longitude": -73.9943161010742
+      "latitude": 40.75594139099121,
+      "longitude": -73.99431610107422
     }
   ],
   "mentions": [
