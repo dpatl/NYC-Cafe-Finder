@@ -261,6 +261,27 @@ export function filterCafes(
   };
 }
 
+/**
+ * The given cafes as rows of the cafe list, in the list's default order (most
+ * mentions first, then name). The mention count and the conflict kinds are
+ * each cafe's own over the whole dataset, exactly as `filterCafes` gives
+ * them, so another page can show the same row for a cafe it picked itself.
+ */
+export function cafeListRows(
+  dataset: Dataset,
+  cafes: readonly Cafe[],
+): CafeListRow[] {
+  const counts = countMentions(dataset);
+  const { byCafe } = computeConflicts(dataset);
+  return cafes
+    .map((cafe) => ({
+      cafe,
+      mentionCount: counts.get(cafe.id) ?? 0,
+      conflictKinds: byCafe.get(cafe.id)?.kinds ?? [],
+    }))
+    .sort(byMentions);
+}
+
 export interface CafeFilterOptions {
   /** Every borough in the data, sorted. */
   boroughs: string[];

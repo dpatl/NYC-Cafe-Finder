@@ -87,7 +87,18 @@ function emptyQuery(): object {
   return { searchParams: Promise.resolve({}) };
 }
 
+// Task 110 made /explore a real page with a Recharts chart. Recharts measures
+// its container with `ResizeObserver`, which jsdom does not have, so a stand-in
+// is installed here. The assertions are unchanged: /explore still renders a
+// heading of its own first.
+class ResizeObserverStub {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
 beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", ResizeObserverStub);
   navigation.redirect.mockClear();
   navigation.permanentRedirect.mockClear();
 });
@@ -95,6 +106,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
 });
 
 describe("criterion 3: app shell renders with nav links", () => {
