@@ -11,15 +11,18 @@ import {
   type ConflictsSearchParams,
 } from "@/components/conflicts/conflicts-url";
 import { HowDecided } from "@/components/conflicts/how-decided";
-import {
-  UnmatchedMentions,
-  type UnmatchedRow,
-} from "@/components/conflicts/unmatched-mentions";
+import { UnmatchedMentions } from "@/components/conflicts/unmatched-mentions";
 import { plural } from "@/components/conflicts/wording";
 import { DataSourceProblem } from "@/components/data-source-problem";
 import { computeConflicts, type ConflictKind } from "@/lib/conflicts";
+import {
+  filterUnmatched,
+  joinUnmatched,
+  sortUnmatched,
+  unmatchedFacets,
+  type Facet,
+} from "@/lib/conflicts/unmatched";
 import { getDataset } from "@/lib/data";
-import { documentById } from "@/lib/data/derive";
 import type { Dataset } from "@/lib/data/types";
 
 // Rendered on each request, never at build time, as `/cafes` is: the page
@@ -69,21 +72,33 @@ export default async function ConflictsPage({
 
   let unmatched = null;
   if (query.tab === "identity_doubt") {
-    const mentions = new Map(dataset.mentions.map((each) => [each.id, each]));
-    const documents = documentById(dataset);
-    const shown = pageOf(unmatchedMentions, query.page);
-    const rows = shown.rows.flatMap((doubt): UnmatchedRow[] => {
-      const mention = mentions.get(doubt.mention_id);
-      if (mention === undefined) return [];
-      return [{ doubt, mention, document: documents.get(mention.document_id) }];
-    });
+    // Join, count facets over the whole list, filter, sort, then page, so
+    // `total` and the pages are those of the filtered list.
+    const joined = joinUnmatched(dataset, unmatchedMentions);
+    const facets = unmatchedFacets(joined);
+    // A rule or source not offered (a stale link) is ignored, never an empty list.
+    const offered = (list: readonly Facet[], value: string | null) =>
+      value !== null && list.some((facet) => facet.value === value)
+        ? value
+        : null;
+    const choice = {
+      rule: offered(facets.rules, query.rule),
+      source: offered(facets.sources, query.source),
+      hideNoCandidates: query.hideNoCandidates,
+      sort: query.sort,
+    };
+    const listed = sortUnmatched(filterUnmatched(joined, choice), choice.sort);
+    const shown = pageOf(listed, query.page);
     unmatched = (
       <UnmatchedMentions
-        rows={rows}
-        total={unmatchedMentions.length}
+        rows={shown.rows}
+        total={listed.length}
+        unfilteredTotal={joined.length}
         start={shown.start}
         page={shown.page}
         pageCount={shown.pageCount}
+        facets={facets}
+        choice={choice}
       />
     );
   }

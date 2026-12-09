@@ -2,8 +2,13 @@ import Link from "next/link";
 import { Missing, SourceLink } from "@/components/cafes/EvidenceList";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { UnmatchedRow } from "@/lib/conflicts/unmatched";
-import { UNMATCHED_ANCHOR, conflictsHref } from "./conflicts-url";
+import type { UnmatchedFacets, UnmatchedRow } from "@/lib/conflicts/unmatched";
+import {
+  UNMATCHED_ANCHOR,
+  conflictsHref,
+  type ConflictsListParams,
+} from "./conflicts-url";
+import { UnmatchedFilters, type UnmatchedChoice } from "./unmatched-filters";
 import { mentionName, plural, reasonText } from "./wording";
 
 // Moved to `src/lib/conflicts/unmatched.ts` (task 163); re-exported here.
@@ -85,10 +90,12 @@ function Item({ row }: { row: UnmatchedRow }) {
 
 function PageLink({
   page,
+  list,
   enabled,
   children,
 }: {
   page: number;
+  list: ConflictsListParams;
   enabled: boolean;
   children: string;
 }) {
@@ -103,7 +110,7 @@ function PageLink({
   return (
     <Button variant="outline" size="sm" asChild>
       <Link
-        href={`${conflictsHref("identity_doubt", page)}#${UNMATCHED_ANCHOR}`}
+        href={`${conflictsHref("identity_doubt", page, list)}#${UNMATCHED_ANCHOR}`}
       >
         {children}
       </Link>
@@ -111,24 +118,66 @@ function PageLink({
   );
 }
 
+/** The count line: plain with no filter, "N of M ... match these filters" with one. */
+function countText({
+  total,
+  unfilteredTotal,
+  filtered,
+  start,
+  shown,
+  pageCount,
+}: {
+  total: number;
+  unfilteredTotal: number;
+  filtered: boolean;
+  start: number;
+  shown: number;
+  pageCount: number;
+}): string {
+  if (unfilteredTotal === 0) {
+    return "No mention is left without a cafe and in doubt.";
+  }
+  if (total === 0) return "No mention matches these filters.";
+  const showing =
+    pageCount > 1
+      ? `, showing ${(start + 1).toLocaleString("en-US")} to ${(start + shown).toLocaleString("en-US")}`
+      : "";
+  const what = filtered
+    ? `${total.toLocaleString("en-US")} of ${plural(unfilteredTotal, "mention", "mentions")} matched to no cafe match these filters`
+    : `${plural(total, "mention", "mentions")} matched to no cafe`;
+  return what + showing;
+}
+
 /**
  * The second list of the identity-doubt tab: mentions matched to no cafe that
- * have a doubt reason, one page of them. `total` is the length of the whole
- * list and `start` the 0-based position of the first row shown.
+ * have a doubt reason, filtered, sorted and one page of them. `total` is the
+ * length of the filtered list, `unfilteredTotal` that of the whole list,
+ * `start` the 0-based position of the first row shown. `choice` holds only
+ * values taken from the URL and found in `facets`, so the paging links write
+ * nothing that does not parse back.
  */
 export function UnmatchedMentions({
   rows,
   total,
+  unfilteredTotal,
   start,
   page,
   pageCount,
+  facets,
+  choice,
 }: {
   rows: readonly UnmatchedRow[];
   total: number;
+  unfilteredTotal: number;
   start: number;
   page: number;
   pageCount: number;
+  facets: UnmatchedFacets;
+  choice: UnmatchedChoice;
 }) {
+  // Sorting alone is not a filter: the count line stays plain.
+  const filtered =
+    choice.rule !== null || choice.source !== null || choice.hideNoCandidates;
   return (
     <section id={UNMATCHED_ANCHOR} className="flex scroll-mt-4 flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3">
@@ -136,14 +185,29 @@ export function UnmatchedMentions({
           Unmatched mentions
         </h2>
         <p className="text-sm text-muted-foreground">
-          {total === 0
-            ? "No mention is left without a cafe and in doubt."
-            : `${plural(total, "mention", "mentions")} matched to no cafe` +
-              (pageCount > 1
-                ? `, showing ${(start + 1).toLocaleString("en-US")} to ${(start + rows.length).toLocaleString("en-US")}`
-                : "")}
+          {countText({
+            total,
+            unfilteredTotal,
+            filtered,
+            start,
+            shown: rows.length,
+            pageCount,
+          })}
         </p>
       </div>
+      {unfilteredTotal === 0 ? null : (
+        <UnmatchedFilters facets={facets} choice={choice} />
+      )}
+      {unfilteredTotal > 0 && total === 0 ? (
+        <p className="text-sm">
+          <a
+            href={`${conflictsHref("identity_doubt")}#${UNMATCHED_ANCHOR}`}
+            className="rounded-sm font-bold underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Clear filters
+          </a>
+        </p>
+      ) : null}
       {rows.length === 0 ? null : (
         <Card>
           <CardContent>
@@ -160,13 +224,13 @@ export function UnmatchedMentions({
           aria-label="Pages of unmatched mentions"
           className="flex items-center gap-4"
         >
-          <PageLink page={page - 1} enabled={page > 1}>
+          <PageLink page={page - 1} list={choice} enabled={page > 1}>
             Previous
           </PageLink>
           <span className="text-sm font-bold">
             Page {page} of {pageCount}
           </span>
-          <PageLink page={page + 1} enabled={page < pageCount}>
+          <PageLink page={page + 1} list={choice} enabled={page < pageCount}>
             Next
           </PageLink>
         </nav>
