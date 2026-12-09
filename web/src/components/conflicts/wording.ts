@@ -69,6 +69,9 @@ export function reasonText(reason: DoubtReason, mention: Mention): string {
       : `Low match score ${mention.match_score} / 100`;
   }
   if (reason === "close_candidates") {
+    // The number counts every candidate within the gap of the best one. The
+    // rule that raises this reason (and the "How conflicts are decided" note)
+    // compares only the best two, so the count can be higher than two.
     return `${closeCandidates(mention).length} candidates within ${CLOSE_CANDIDATE_GAP} name-score points`;
   }
   return (

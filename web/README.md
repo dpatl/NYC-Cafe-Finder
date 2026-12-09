@@ -212,8 +212,8 @@ Choices made where the task left room:
   data** is counted on its `/conflicts` tab and listed there by id, without a
   link, so a tab's count always equals the length of its list. `/cafes` lists
   only cafes in the data, so its filter can show fewer.
-- **The Conflicts column** sits after the three marks, before the mention
-  count.
+- **The Conflicts column** sits after the two mark columns (Work friendly, Match
+  exclude), before the mention count.
 
 ## Layout
 

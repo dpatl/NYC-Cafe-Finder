@@ -32,8 +32,9 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
             <TableHead>Category</TableHead>
             <TableHead>Work friendly</TableHead>
             <TableHead>Match exclude</TableHead>
-            {/* Task 109 leaves the position open: after the three marks, so
-                the badge columns sit together and the count stays last. */}
+            {/* Task 109 leaves the position open: after the two mark columns
+                (Work friendly, Match exclude), so the badge columns sit
+                together and the count stays last. */}
             <TableHead>Conflicts</TableHead>
             <TableHead className="text-right">Mentions</TableHead>
           </TableRow>
