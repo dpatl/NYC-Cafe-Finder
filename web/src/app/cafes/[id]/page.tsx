@@ -2,12 +2,18 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { EvidenceBySource } from "@/components/cafes/evidence-by-source";
 import { EvidenceList } from "@/components/cafes/EvidenceList";
 import { MarkBadges } from "@/components/cafes/mark-badges";
 import { MentionMatchInfo } from "@/components/cafes/MentionMatchInfo";
 import { ConflictsPanel } from "@/components/conflicts/conflicts-panel";
 import { DataSourceProblem } from "@/components/data-source-problem";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  evidenceBySource,
+  parseEvidenceView,
+  type EvidenceView,
+} from "@/lib/cafes/by-source";
 import {
   attributeLabel,
   cafeDetail,
@@ -16,6 +22,7 @@ import {
 } from "@/lib/cafes/detail";
 import { computeConflicts } from "@/lib/conflicts";
 import { getDataset } from "@/lib/data";
+import { evidenceRows } from "@/lib/data/derive";
 import type { Dataset } from "@/lib/data/types";
 
 // Rendered on each request, never at build time, as `/cafes` is: the data
@@ -115,7 +122,97 @@ function Section({
   );
 }
 
-function Evidence({ detail }: { detail: CafeDetail }) {
+/** The evidence by attribute: the work-friendly quotes, then the rest. */
+function AttributeSections({ detail }: { detail: CafeDetail }) {
+  const { sections } = detail;
+  const work = sections.work_friendly.evidence;
+  return (
+    <>
+      <Section
+        title="Why work friendly"
+        aside="What sources say about working here"
+      >
+        <Card className="border-success">
+          <CardContent>
+            {work.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No source says anything about working here.
+              </p>
+            ) : (
+              <EvidenceList rows={work} />
+            )}
+          </CardContent>
+        </Card>
+      </Section>
+      {sections.other.length === 0 ? null : (
+        <Section
+          title="Other attributes"
+          aside="Everything else sources say, by attribute"
+        >
+          <div className="grid gap-6 lg:grid-cols-2">
+            {sections.other.map((group) => (
+              <Card key={group.attribute}>
+                <CardHeader>
+                  <h3 className="text-lg leading-none font-extrabold">
+                    {attributeLabel(group.attribute)}
+                  </h3>
+                </CardHeader>
+                <CardContent>
+                  <EvidenceList rows={group.evidence} />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Section>
+      )}
+    </>
+  );
+}
+
+const TOGGLE_LINK =
+  "rounded-sm px-3 py-1 text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
+
+/**
+ * How the evidence is laid out: plain links that keep the choice in the URL.
+ * "By attribute" is the page without `view`; "By source" adds `view=source`.
+ */
+function ViewToggle({ cafeId, view }: { cafeId: number; view: EvidenceView }) {
+  const options = [
+    { label: "By attribute", href: `/cafes/${cafeId}`, value: "attribute" },
+    {
+      label: "By source",
+      href: `/cafes/${cafeId}?view=source`,
+      value: "source",
+    },
+  ] as const;
+  return (
+    <nav aria-label="Evidence layout">
+      <ul className="flex w-fit gap-1 rounded-lg border-2 border-border p-1">
+        {options.map((option) => (
+          <li key={option.value}>
+            <Link
+              href={option.href}
+              aria-current={option.value === view ? "page" : undefined}
+              className={TOGGLE_LINK}
+            >
+              {option.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Evidence({
+  detail,
+  dataset,
+  view,
+}: {
+  detail: CafeDetail;
+  dataset: Dataset;
+  view: EvidenceView;
+}) {
   const { mentions, sections } = detail;
   const work = sections.work_friendly.evidence;
 
@@ -151,42 +248,18 @@ function Evidence({ detail }: { detail: CafeDetail }) {
         </Card>
       ) : (
         <>
-          <Section
-            title="Why work friendly"
-            aside="What sources say about working here"
-          >
-            <Card className="border-success">
-              <CardContent>
-                {work.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No source says anything about working here.
-                  </p>
-                ) : (
-                  <EvidenceList rows={work} />
-                )}
-              </CardContent>
-            </Card>
-          </Section>
-          {sections.other.length === 0 ? null : (
+          <ViewToggle cafeId={detail.cafe.id} view={view} />
+          {view === "source" ? (
             <Section
-              title="Other attributes"
-              aside="Everything else sources say, by attribute"
+              title="Evidence by source"
+              aside="Each source once, with what it says"
             >
-              <div className="grid gap-6 lg:grid-cols-2">
-                {sections.other.map((group) => (
-                  <Card key={group.attribute}>
-                    <CardHeader>
-                      <h3 className="text-lg leading-none font-extrabold">
-                        {attributeLabel(group.attribute)}
-                      </h3>
-                    </CardHeader>
-                    <CardContent>
-                      <EvidenceList rows={group.evidence} />
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+              <EvidenceBySource
+                cards={evidenceBySource(evidenceRows({ ...dataset, mentions }))}
+              />
             </Section>
+          ) : (
+            <AttributeSections detail={detail} />
           )}
         </>
       )}
@@ -212,10 +285,16 @@ function Evidence({ detail }: { detail: CafeDetail }) {
 
 interface CafeDetailPageProps {
   params: Promise<{ id: string }>;
+  /** Missing (as in tests that pass only `params`) means the attribute view. */
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function CafeDetailPage({ params }: CafeDetailPageProps) {
+export default async function CafeDetailPage({
+  params,
+  searchParams,
+}: CafeDetailPageProps) {
   const { id: segment } = await params;
+  const view = parseEvidenceView((await searchParams)?.view);
   const id = parseCafeId(segment);
   if (id === null) notFound();
 
@@ -256,7 +335,7 @@ export default async function CafeDetailPage({ params }: CafeDetailPageProps) {
       {conflicts === undefined ? null : (
         <ConflictsPanel conflicts={conflicts} mentions={detail.mentions} />
       )}
-      <Evidence detail={detail} />
+      <Evidence detail={detail} dataset={dataset} view={view} />
     </div>
   );
 }
