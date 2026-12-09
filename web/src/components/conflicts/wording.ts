@@ -84,3 +84,12 @@ export function reasonText(reason: DoubtReason, mention: Mention): string {
 export function mentionName(mention: Mention): string {
   return mention.raw_name.trim() === "" ? "(no name)" : mention.raw_name;
 }
+
+/**
+ * How a `match_reasons.rule` is named on screen. For now the raw rule name;
+ * opportunity 43 (plain-words rule names) changes only this function. Added
+ * by task 165 for the rule filter's options.
+ */
+export function ruleLabel(rule: string): string {
+  return rule;
+}

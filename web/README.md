@@ -307,6 +307,22 @@ The rules above are only read here, never restated; the wording lives in
 |                        | `identity_doubt` or `newer_contradicts_older`  |
 | `page`                 | Page of the unmatched mentions, 1-based; a bad |
 |                        | value shows a valid page                       |
+| `rule`                 | Keep unmatched mentions with this match rule   |
+|                        | (`match_reasons.rule`); one not in the list is |
+|                        | ignored                                        |
+| `source`               | Keep unmatched mentions from this source type  |
+|                        | (`video`, `reddit`, `blog`); one not in the    |
+|                        | list is ignored                                |
+| `hide`                 | `no_candidates` hides mentions whose rule is   |
+|                        | `review_no_candidates`; other values are       |
+|                        | ignored                                        |
+| `sort`                 | `as_listed` (the default) or `score` (match    |
+|                        | score, highest first, unscored last)           |
+
+`rule`, `source`, `hide` and `sort` apply only to the unmatched mentions of the
+identity-doubt tab. The form above that list sets them and returns to page 1;
+Previous and Next keep them. The menus count over the whole list, so a count
+never changes with the filters chosen.
 
 Choices made where the task left room:
 
