@@ -114,11 +114,15 @@ describe("spec: a bad CAFE_DATA_SOURCE reaches the owner as a message", () => {
     expect(text).not.toMatch(/\s+at .+\(.+:\d+:\d+\)/);
   });
 
-  it("the supabase source says it is not built yet", async () => {
+  // Amended by task 112: the live source is built, so with no key the page
+  // names the missing variable instead of saying "not built yet".
+  it("the supabase source with no key names the missing variable and web/.env.local", async () => {
     vi.stubEnv("CAFE_DATA_SOURCE", "supabase");
+    vi.stubEnv("SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("SUPABASE_SERVER_KEY", undefined);
     const text = await open({ borough: "Brooklyn" });
-    expect(text).toContain("CAFE_DATA_SOURCE");
-    expect(text).toMatch(/supabase/i);
+    expect(text).toContain("SUPABASE_SERVER_KEY");
+    expect(text).toContain("web/.env.local");
     expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
   });
 

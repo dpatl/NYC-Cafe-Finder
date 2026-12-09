@@ -122,11 +122,16 @@ describe("spec: a data source problem is shown by the page itself", () => {
     expect(state.notFound).not.toHaveBeenCalled();
   });
 
-  it("the supabase source says it is not built yet", async () => {
+  // Amended by task 112: the live source is built, so with no key the page
+  // names the missing variable instead of saying "not built yet".
+  it("the supabase source with no key names the missing variable and web/.env.local", async () => {
     vi.stubEnv("CAFE_DATA_SOURCE", "supabase");
+    vi.stubEnv("SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("SUPABASE_SERVER_KEY", undefined);
     const text = await open("739");
-    expect(text).toContain("CAFE_DATA_SOURCE");
-    expect(text).toMatch(/supabase/i);
+    expect(text).toContain("SUPABASE_SERVER_KEY");
+    expect(text).toContain("web/.env.local");
+    expect(text).not.toContain("FELIX ROASTING CO.");
   });
 
   it("recovers once the setting is fixed", async () => {
