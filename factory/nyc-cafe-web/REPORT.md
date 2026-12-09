@@ -1,277 +1,244 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-09. It covers the unattended pass that ran from 00:18 to 02:13
-UTC: six ideas were scored and three tasks were built and merged. Numbers were
-read live from Supabase at about 02:20 UTC.
+Dated 2026-12-09 (second report today). It covers the unattended pass from
+04:18 to 05:47 UTC: 11 ideas were scored, and the last two tasks of the data
+viewer were built and merged. Numbers were read live from Supabase at about
+05:50 UTC.
 
 ## 1. Where the product stands
 
-**The data viewer now has all four of its pages, for you only, on sample
-data.** Start it with `npm --prefix web run viewer`. You can:
+**The data viewer is finished, and it can now read your live database.** It
+is for you only and runs on your own computer. Start it with
+`npm --prefix web run viewer`. It has four pages:
 
-- **Browse the cafe list.** Marks, search, filters, sort, pages of 50. New: a
-  Conflicts column with a badge per kind of conflict, and a conflict filter.
-- **Open a cafe.** Marks, quotes, source links, match details. New: a
-  Conflicts panel that puts the disagreeing values side by side, each with its
-  quote, date and link, labelled "Newer" and "Older".
-- **Open the Conflicts page (new).** Three tabs with counts: posts that
-  disagree, doubt about which cafe is meant, newer contradicts older. It also
-  lists the mentions not linked to any cafe and explains the rules in words.
-- **Open the Explore page (new).** A bar chart of counts. Group cafes by
-  borough, category, work friendly or skip mark; group mentions by borough,
-  category, source, sentiment, attribute or match status. Tick filters, click
-  a bar, and the rows behind it appear. The address bar holds the whole view.
+- **Cafe list** (`/cafes`): marks, search, filters, sort, conflict badges,
+  pages of 50.
+- **Cafe page** (`/cafes/<id>`): marks, quotes, source links, match details
+  and a Conflicts panel.
+- **Conflicts** (`/conflicts`): three tabs (posts disagree, doubt about which
+  cafe is meant, newer contradicts older) and the mentions not linked to any
+  cafe.
+- **Explore** (`/explore`): a bar chart of counts by a chosen field; click a
+  bar to see the rows behind it.
+
+New this pass:
+
+- **Live mode (task 112).** With a private key in `web/.env.local` the app
+  reads your 4,648 cafes instead of the 43-cafe sample. Without it, the app
+  still uses the sample. The header now says "fixture" or "live" with a time.
+  **Nobody has run live mode against the real database yet**: the factory
+  never holds your key. See section 2.
+- **Safety run (task 111).** `npm --prefix web test` now also starts the app
+  on the sample, opens 7 pages and checks each one. Two guards fail the tests
+  if any code could write to the database or if anything shaped like a key is
+  committed.
+
+All five "done" conditions of the data viewer (opportunity 24) were checked
+on the main branch and hold, so the opportunity was closed as done.
 
 What is not built yet:
 
-- **Live data.** The app still shows the committed sample ("fixture") of 43
-  cafes and 65 mentions, not your 4,648 cafes. Task 112 fixes this and waits
-  on your decision.
-- **The final safety run.** One command that opens every page and proves the
-  app never writes and holds no secrets (task 111). It is approved but
-  stopped by the budget cap; see section 2.
-- **Phone layout.** The viewer is built for desktop. Below about 414px wide
-  the Explore chart shows names but no bars (task 148, draft).
-- **Anything public.** The public map (opportunity 8) comes after the viewer.
+- **Anything public.** The public map (opportunity 8, rank 2) comes after the
+  viewer improvements. Before anything is public, the pipeline project needs
+  a read-only database role (proposed there as opportunity 52).
+- **Phone layout.** The viewer is built for desktop. Explore draws no bars
+  below about 414px wide (task 148, draft).
+- **A loading message and a fast failure on a bad connection.** A live load
+  takes a few seconds with no feedback (task 156), and an unreachable
+  database makes each page wait about 7.6 seconds (task 154). Both are drafts.
 
-Of the viewer's five "done" conditions, 1 (list and evidence), 2 (conflicts)
-and 3 (breakdowns and chart) are now on screen. Conditions 4 (one command, no
-writes, no secrets) and 5 (everything runs on the sample) are finished by
-task 111.
-
-| What | Now | Previous report (2026-12-08 21:40 UTC) |
+| What | Now | Previous report (2026-12-09 02:20 UTC) |
 | --- | --- | --- |
-| Front end tasks merged | 9 of 33 | 6 of 27 |
-| Tasks approved and waiting | 1 (task 111, held by the cap) | 4 |
-| Tasks waiting for your approval | 23 | 17 |
+| Front end tasks merged | 11 | 9 |
+| Tasks approved and waiting | 0 | 1 |
+| Tasks waiting for your approval | 28 | 23 |
 | Tasks blocked | 0 | 0 |
-| Automated tests in `web/` | 1,383 | 811 |
-| Tasks worked on the data viewer | 9 of a 20 task cap | 6 |
-| Cost tagged to the data viewer (list price, not a bill) | $60.93 of a $60 cap | $36.43 |
+| Automated tests in `web/` (plus the 7-page smoke run) | 1,547 | 1,383 |
+| Data viewer tasks worked, of a 20 task cap | 11 | 9 |
+| Cost tagged to the data viewer (list price, not a bill) | $66.80 of a $100 cap | $60.93 of $60 |
 
 The live data (maintained by the pipeline project, `nyc-cafe-finder`) has not
 changed since the previous report:
 
-- **Cafes:** 4,648. 272 marked work friendly, 148 flagged to skip in
-  matching, 184 with at least one linked mention.
+- **Cafes:** 4,648. 272 marked work friendly, 184 with at least one linked
+  mention.
 - **Sources:** 20 creators, 168 documents (posts, threads, articles).
 - **Mentions:** 541 live (plus 64 retired rows). 266 linked to a cafe, 275
-  not linked, 415 flagged for review.
+  not linked.
 - **Cafe identity checks waiting for a person:** 4,868, of which 3,529 name
-  no candidate cafe.
+  no candidate cafe. Live mode leaves those 3,529 out by design.
 
 A "mention" is one post saying something about one cafe, with the exact quote
 kept as evidence. "Retired" means a newer extraction replaced the row.
 
-Still true: **a public key reads nothing.** Every product table is locked, so
-the app sees zero rows without a private server-side key. That is why
-everything runs on the fixture.
-
 ## 2. Needs the owner
 
-**Blocked tasks:** none. But the factory has stopped work on the data viewer
-until you answer the first item.
+**Blocked tasks:** none.
 
-**1. The data viewer hit its budget cap.** Opportunity 24 has $60.93 tagged
-to it against a $60.00 cap (list price, not a bill). Task 111, the last
-planned task on sample data, is approved and ready but cannot start. Your
-options:
+**1. Do the first live run.** This is the one step only you can take.
 
-- **Raise the cap.** The nine tasks so far cost between $3.23 and $11.32
-  each. Reply **"raise the budget on opportunity 24 to $80"** to cover tasks
-  111 and 112, or a higher figure if you also approve follow-ups below.
-- **Close it as it stands.** Reply **"close opportunity 24"**. Conditions 4
-  and 5 would stay unproven and live data would not be connected.
-- **Re-plan.** Reply **"re-plan opportunity 24"** to have the remaining work
-  cut down.
+1. Copy `web/.env.example` to `web/.env.local` (git ignores it).
+2. Fill in `SUPABASE_URL` and `SUPABASE_SERVER_KEY` (a server-side key; a
+   public key reads zero rows because every table is locked).
+3. In the same file set `CAFE_DATA_SOURCE=supabase`.
+4. Run `npm --prefix web run viewer` and open the cafe list.
 
-**2. Task 112, live data for the viewer (draft, needs a decision).** Until
-this is done the viewer shows only the 43-cafe sample. Choose how the local
-app reads live data: (a) a private key you put in `web/.env.local`, never
-committed, or (b) a read-only database role built by the pipeline project
-first. The plan recommends (a) now and (b) before anything is public, and no
-dedicated database views for now. Option (a) needs you to supply the key
-yourself. Reply **"approve 112 as recommended"**, or say which option.
+You should see "live" in the header and 4,648 cafes. If something fails,
+reply with the one-line message on screen (it never shows the key).
 
-**3. Two more drafts need a decision** (carried over):
+**2. Two drafts need a decision** (carried over):
 
-- **Task 123, Reddit comment links in the fixture.** The sample holds 10
-  links to individual Reddit comments. No username is in the file, but each
-  link is one click from a named author. Reply **"123: keep the links"** or
-  **"123: strip the links"**.
-- **Task 140, two posts tied for the newest date.** Today a tie gives no
-  newer or older label, even against a third, older value. The plan
-  recommends showing the tie and still marking the third as older. Reply
+- **Task 123, Reddit comment links in the sample.** 10 links to individual
+  Reddit comments; no username in the file, but each is one click from a
+  named author. Reply **"123: keep the links"** or **"123: strip the
+  links"**.
+- **Task 140, two posts tied for the newest date.** The plan recommends
+  showing the tie and still marking a third, older value as older. Reply
   **"140: option b"** or **"140: keep as is"**.
 
-**4. Twenty plain approvals wait** (23 drafts in all). None was approved by
-the unattended pass. New this pass; reply **"approve 145, 146, 147, 148, 149,
-150"** to take them:
+**3. Twenty-six plain approvals wait.** The unattended pass approved none.
+All belong to opportunity 24, which is now closed, so they are a backlog of
+polish and fixes. Only 9 more fit under its 20 task cap; to approve more,
+also reply **"raise the task cap on opportunity 24 to 40"**.
 
-- **145** page and sort the Conflicts lists (live data would put about 900
-  cafes in one unpaged tab).
-- **146** conflict badges become links to the cafe's Conflicts panel.
-- **147 (fix)** a long name with no spaces makes the Conflicts page scroll
-  sideways; 40 candidates print as one 17-line paragraph.
-- **148 (fix)** Explore draws no bars below about 414px wide.
-- **149 (fix)** only the bar is clickable, not its row; a chosen bar cannot
-  be un-chosen.
-- **150 (fix)** long quotes stretch the Explore table; pager only at the
-  bottom; "Clear filters" jumps to the top.
+New this pass, from the two tasks just merged. Reply **"approve 151, 152,
+153, 154, 155, 156"**:
 
-Carried over, described in earlier reports. Reply **"approve 137, 138, 139,
-141, 142, 143, 144"** (search ignores accents; better paging; skip reason
-without hovering; list values in any order; tell candidate cafes apart; name
-the source links; neutral heading) and **"approve 113, 114, 115, 124, 125,
-126, 127"** (two fixes to the error page, the type check, a fixture rebuild
-script, test clean-ups, menu and "not found" polish).
+- **151 (fix)** a stalled page can hang the smoke run forever; add a 30 s
+  limit per page.
+- **152** on a fresh checkout the smoke run fails with a raw error; print
+  "run npm --prefix web ci" instead, and add a quick start to the README.
+- **153** `npm test` builds the app twice; about 30 s wasted per check run.
+- **154 (fix)** an unreachable database makes each page wait about 7.6 s,
+  and the error page answers "OK" (HTTP 200) instead of an error code.
+- **155** the header says "loaded" for the sample, which was really a
+  snapshot; show New York time.
+- **156** show "Loading cafe data..." during the few-second live load.
 
-**The 20 task cap will not fit everything either.** 9 tasks are worked and 1
-is approved; all 23 drafts would make 33. Raise it (**"raise the task cap on
-opportunity 24 to 35"**) or approve only the drafts you care about.
+Carried over, described in earlier reports: **"approve 145, 146, 147, 148,
+149, 150"** (page the Conflicts lists; badges link to the panel; long names
+overflow; Explore at phone width; bigger bar targets; long quotes in the
+Explore table), **"approve 137, 138, 139, 141, 142, 143, 144"** (accents in
+search; better paging; skip reason without hovering; list values in any
+order; tell candidate cafes apart; name the source links; neutral heading)
+and **"approve 113, 114, 115, 124, 125, 126, 127"** (test clean-ups, a guard
+that must not skip, menu and "not found" polish, a fixture rebuild script,
+two error page fixes, the type check).
 
-**5. A setting only you change.** `checks` in
-`factory/nyc-cafe-web/config.json` is still empty, so the factory runs lint,
-type check and tests by hand each time. Proposed: `npm --prefix web run lint`,
+**4. A setting only you change.** `checks` in
+`factory/nyc-cafe-web/config.json` is still empty, so the factory runs the
+checks by hand each time. Proposed: `npm --prefix web run lint`,
 `npm --prefix web run typecheck`, `npm --prefix web test`. Reply **"set the
 checks as proposed"**.
 
-**Still missing from the front end brief** (not blocking): websites whose
-look you like or dislike; the first five questions the viewer must answer.
-
 **For information, no reply needed.**
 
-- **Opportunity 37 was accepted, rank 3:** a by-source view of a cafe's
-  evidence, capped at 10 tasks and $25. Reason: 308 of the 529 evidence rows
-  linked to a cafe (58%) are one quote repeated under another attribute, so
-  today's view makes the evidence look thicker than it is. Not planned yet.
-- **Opportunity 28** (identity checks with no candidate cafe) is now rank 4.
-- **Five ideas were rejected** as shortcuts to things the list already does:
-  33 to 36 and 38 (clickable badges, same-name hints, counts in menus,
-  sortable headers, previous/next cafe).
-- **Eleven new ideas were logged** as proposed opportunities 39 to 49, from
-  the reviews and usability checks. They will be scored on a later pass.
+- **Scored this pass:** 39 (filter and sort the unmatched mentions), 43
+  (plain words for match rule names) and 44 (a real-browser test suite) were
+  accepted. Eight were rejected (40 to 42, 45 to 49) as shortcuts to things
+  the viewer already does, or as premature. A tie-break raised 37 and 39.
+- **Ranking now:** 37, 8, 43, 39, 28, 44.
+- **New proposals:** 51 here (live data status: reload, row counts, a
+  connection check). On the pipeline project: 50 (a CI job for `web/`) and
+  52 (a read-only database role for the viewer). They will be scored on a
+  later pass.
+- **Still missing from the front end brief** (not blocking): websites whose
+  look you like or dislike; the first five questions the viewer must answer.
 
 ## 3. Recent changes
 
-Newest first. All three merged on 2026-12-09 between 00:42 and 02:13 UTC.
-Tasks 102 to 107 merged on 2026-12-08 and are described in the earlier
-reports (PRs #87, #95 and #101).
+Newest first. Both merged on 2026-12-09. Tasks 108 to 110 are described in
+the earlier report of today (PR #105), tasks 102 to 107 in the reports of
+2026-12-08.
 
-### Task 110: Explore page
+### Task 112: live data for the viewer
 
-- **What changed.** The `/explore` placeholder became a real page: a toggle
-  between cafes and mentions, a "group by" menu, tick-box filters, a
-  horizontal bar chart with counts, and a table of the rows behind the chosen
-  bar, 50 per page. It adds one charting library (Recharts, free).
-  [PR #104](https://github.com/dpatl/NYC-Cafe-Finder/pull/104), 17 files.
-- **Why.** Opportunity 24, condition 3: see a chart of counts and click a bar
-  to see the rows behind it.
-- **How it was tested.** 8 acceptance criteria, in brief: bars equal the
-  engine's counts for all ten groupings; choosing a bar by click or keyboard
-  shows exactly its rows under a heading "X: N rows"; filters apply to both
-  bars and rows; filters that match nothing say so; a link reopens the same
-  view; bar colours come from the design tokens.
-  - 1,383 automated tests pass (144 new).
-  - Code review: PASS on the first round, no must-fix. Bar counts on the
-    built app matched an independent count.
-  - Usability check, round 1: **changes asked.** Everything worked, but (1)
-    ticking a filter jumped the page to the top and lost keyboard focus, and
-    (2) after choosing a bar the rows appeared below the visible screen with
-    nothing saying so. The automated tests could not see either problem.
-  - Fix: filters now keep scroll and focus; choosing a bar jumps to the rows
-    heading, and a "rows below" link sits by the chart title. New tests
-    reproduce the two problems (6 of 8 failed before the fix). Re-review:
-    PASS.
-  - Usability check, round 2, in a real browser: both problems confirmed
-    fixed. **Its formal verdict was still "changes"**, for a different issue:
-    no bars below about 414px wide. That issue predates the fix and no
-    criterion covers phones (the viewer is for desktop), so the factory
-    merged and recorded it as task 148. Say so if you want it treated as a
-    defect.
+- **What changed.** A new data source reads the five tables the viewer needs
+  (cafes, live mentions, documents, creators, identity checks that name a
+  candidate) 1,000 rows at a time, using a key in `web/.env.local`. One small
+  module is the only code that talks to the database, and it can only read.
+  The header shows "fixture" or "live" with a time; the README explains live
+  mode. [PR #107](https://github.com/dpatl/NYC-Cafe-Finder/pull/107), 18
+  files.
+- **Why.** Opportunity 24, condition 4: you run the viewer on live data with
+  one command, with no writes and no secret in the repo. You chose the
+  approach on 2026-12-09: a local private key now, no database views.
+- **How it was tested.** 8 acceptance criteria, in brief: 2,500 fake cafes
+  load in three pages of 1,000 and stop at the short page; only named columns
+  are read (never post bodies or phone numbers); an empty result says the key
+  is likely wrong; a missing key names the variable and file; an error never
+  shows the key; the database library is used in one place only; no key in
+  the change.
+  - 1,547 automated tests pass, plus the 7-page smoke run. Tests use a fake
+    database, never the network.
+  - Code review: PASS on the first round. The reviewer checked the real
+    request shape and that every column read exists in the live tables.
+  - Usability check, round 1: **changes asked.** At phone width the new
+    header label pushed the page to 430-507px and cut off the menu; a bad
+    database address showed a doubled message with program internals.
+  - Fix: the header wraps; each bad address shows one plain line.
+    Re-check: PASS at 320, 375 and 768px wide; no key and no internals shown.
+  - **Not verified against the real database**, by design: that is your
+    first live run (section 2).
+- **Effect on data.** None. The viewer only reads.
+- **Known gaps.**
+  - Slow failure on an unreachable database: task 154 (draft).
+  - "Loaded" wording for the sample; time zone: task 155 (draft).
+  - No loading message: task 156 (draft).
+  - Logged but not given a task (three-per-task limit): reading in pages
+    without a fixed snapshot can miss or repeat a row if data changes during
+    a load (matters before anything is public); header fit at 768px; a real
+    phone-width check (covered by opportunity 44).
+
+### Task 111: safety run and guards
+
+- **What changed.** A smoke run builds the app, starts it on the sample with
+  no database settings, opens 7 pages, checks each one, and always stops the
+  server. A no-write guard and a no-secret guard run in the tests. The web
+  README was finished.
+  [PR #106](https://github.com/dpatl/NYC-Cafe-Finder/pull/106), 10 files.
+- **Why.** Opportunity 24, conditions 4 and 5: one documented command, no
+  writes, no secrets, and the whole app works on the sample.
+- **How it was tested.** 7 acceptance criteria, in brief: the run passes with
+  no key present and fails if a page errors; each page shows its expected
+  text (a known cafe shows "outlets", a bad id gives "not found"); no server
+  is left running; each guard passes on the repo and fails on a planted
+  example; the factory settings file is unchanged.
+  - Checks from a clean build: tests, then 7 of 7 pages OK.
+  - Code review: PASS on the first round. The reviewer forced a page error on
+    the real app: the run failed and the server stopped.
+  - Usability check: PASS on the first round, following the README from a
+    fresh copy of the repo.
 - **Effect on data.** None.
 - **Known gaps.**
-  - No bars at phone width: task 148 (draft).
-  - Small click target; no way to un-choose a bar: task 149 (draft).
-  - Long quotes stretch the table; pager only below; "Clear filters" still
-    jumps to the top: task 150 (draft).
-  - Row paging could not be clicked through in round 2: no sample group has
-    more than 50 rows. It was checked on an enlarged copy in round 1.
-  - Not given a task (three-per-task limit): four small wording and focus
-    points. Larger ideas became proposed opportunities 44 to 49.
-
-### Task 109: conflict flags in the viewer
-
-- **What changed.** The conflict rules from task 105 are now on screen: a
-  Conflicts column and filter on the cafe list, a Conflicts panel on the cafe
-  page, and a real `/conflicts` page with three tabs, an unmatched-mentions
-  list and a "How conflicts are decided" note.
-  [PR #103](https://github.com/dpatl/NYC-Cafe-Finder/pull/103), 24 files.
-- **Why.** Opportunity 24, condition 2: conflicts flagged and filterable for
-  all three kinds, showing which evidence is newer.
-- **How it was tested.** 8 acceptance criteria, in brief: the "posts
-  disagree" filter returns exactly the 7 known sample cafes; one known cafe
-  shows "outlets" with both values ("few" and "none"), quotes, links and
-  dates, newer first; same-date values get no newer/older label; a low score
-  reads "Low match score 54.55 / 100"; tab counts equal the rules' counts;
-  the note shows the thresholds (80 and 10) read from the settings.
-  - 1,239 automated tests passed at merge (221 new). Two older tests were
-    adjusted; the reviewer confirmed they were not weakened.
-  - Code review: 1 round, PASS, no must-fix. On the built app: 7 cafes behind
-    the filter, tabs showing 7 / 11 / 7, 28 unmatched mentions. Two wording
-    nits, fixed.
-  - Usability check: 1 round, PASS, in a real browser at desktop and phone
-    width. Paging was checked on a scratch copy with 141 unmatched mentions.
-- **Effect on data.** None.
-- **Known gaps.**
-  - Conflicts lists are unpaged and in id order: task 145 (draft).
-  - Badges are not links: task 146 (draft).
-  - Long unbroken names overflow; long candidate lists: task 147 (draft).
-  - One cafe has 3,529 pending identity checks in live data, so the panel
-    caps what it lists. This is one of seven points the spec left open; the
-    builder's choices are written in the code and README.
-  - Larger ideas became proposed opportunities 39 to 43.
-
-### Task 108: breakdown engine
-
-- **What changed.** The counting logic behind the Explore page: filter and
-  group cafes or mentions by any listed field, return the rows behind a
-  group, and store the view in the address. No page of its own.
-  [PR #102](https://github.com/dpatl/NYC-Cafe-Finder/pull/102), 7 files.
-- **Why.** Opportunity 24, condition 3. Task 110 draws its chart from it.
-- **How it was tested.** 8 acceptance criteria, in brief: counts add up to
-  the total; a mention with two attributes counts in both groups; the rows
-  behind every group equal its count, for every field; filters combine (AND
-  across fields, OR within one); a link reproduces the same view; a bad
-  grouping falls back to cafes by borough.
-  - 1,018 automated tests passed at merge (207 new).
-  - Code review: 1 round, PASS, no must-fix. The reviewer re-counted all 10
-    groupings independently on the sample (43 cafes, 65 mentions). One
-    comment nit, fixed.
-  - No usability check: nothing a user sees changed.
-- **Effect on data.** None.
-- **Known gaps.** Six points the spec left open were chosen by the builder
-  and pinned by tests. No follow-up tasks; five notes were passed to task
-  110.
+  - No time limit per page: task 151 (draft).
+  - Raw error on a fresh checkout before install: task 152 (draft).
+  - App built twice per test run: task 153 (draft).
+  - The secret guard can skip when no base branch is found: noted on task
+    114 (draft).
+  - Logged but not given a task: the smoke run should ignore values in
+    `.env.local`; the no-write guard could be narrower.
 
 ## 4. Up next
 
-Nothing can start until the budget question in section 2 is answered.
+No approved task is waiting, so the next pass plans before it builds.
 
-1. **Task 111, full run and guards** (approved, all dependencies merged, held
-   by the cap). It matters because it finishes conditions 4 and 5. Tested by:
-   one command builds the app, opens every page on the sample with no
-   database settings present and checks each for the expected text; a bad id
-   gives "not found"; no server is left running; a guard fails if any write
-   call or anything shaped like a key appears under `web/`.
-2. **Task 112, live data** (draft, waits on your decision). It matters
-   because it turns the 43-cafe sample into your 4,648 cafes. Tested with a
-   fake database client; you check the live run yourself, since the factory
-   never holds your key.
-3. **Opportunity 37, by-source evidence view** (accepted, not planned). It
-   will get its own task plan for your approval.
-4. **Opportunity 28, identity checks with no candidate** (accepted, not
-   planned).
+1. **Opportunity 37, by-source view of a cafe's evidence** (rank 1, next to
+   plan; cap 10 tasks, $25). Why: 308 of the 529 evidence rows linked to a
+   cafe (58%) are one quote repeated under another attribute, so today's page
+   makes the evidence look thicker than it is. It will be tested by: a
+   switch between "By attribute" and "By source" kept in the address; on
+   sample cafe 739 exactly 2 source cards, each with title, type, creator,
+   date and one link (today 11 links to the same 2 posts); each quote shown
+   once with all the attributes it supports. The plan comes to you as drafts.
+2. **Opportunity 8, the public map** (rank 2). Waits on a read-only database
+   role from the pipeline project.
+3. **Opportunity 43, plain words for match rule names** (rank 3). 19 of 22
+   rule codes show raw today. Tested by one label per code, all 22 covered.
+4. **Opportunity 39, filter and sort the unmatched mentions** (rank 4). 148
+   of the 275 unmatched mentions have a candidate cafe but are mixed in with
+   127 that do not. Tested by filters kept in the address and a score sort
+   whose first page has no zero-score row on live data.
 
 ## 5. Cost and effort
 
@@ -290,26 +257,30 @@ tokens are not captured.
 | 12-08 20:17 Evaluate opportunity 28 | 1 min 26 s | 79,760 | $0.89 |
 | 12-08 20:19 Build 106, 105 and 107, report | 85 min 19 s | 1,535,933 | $17.20 |
 | 12-09 00:18 Evaluate opportunities 33 to 38 | 5 min 41 s | 451,196 | $5.05 |
-| 12-09 00:23 Build 108, 109 and 110 | about 110 min | 2,187,487 | $24.50 |
-| **Total** | about 5 h 3 min | 6,333,498 | **$70.94** |
+| 12-09 00:23 Build 108, 109 and 110, report | 117 min | 2,343,702 | $26.25 |
+| 12-09 04:18 Evaluate opportunities 39 to 49 | 13 min 46 s | 871,481 | $4.88 |
+| 12-09 04:32 Build 111 and 112 | 75 min | 1,049,135 | $5.88 |
+| **Total** | about 6 h 40 min | 8,410,329 | **$83.44** |
 
-The 12-08 20:19 figure now includes its report ($1.35). The 12-09 00:23
+The 12-09 00:23 figure now includes its report ($1.75). The 12-09 04:32
 figure excludes this report, which is still being written.
 
-Inside the 12-09 00:23 run:
+Inside the 12-09 04:32 run:
 
 | Task | Time | Tokens | Cost (list price) | Largest steps |
 | --- | --- | --- | --- | --- |
-| 108 breakdown engine | 18 min 30 s | 400,897 | $4.49 | build $1.94, writing tests $1.57, review $0.97 |
-| 109 conflict flags | 37 min 53 s | 776,110 | $8.69 | build $3.18, writing tests $3.01, usability check $1.25 |
-| 110 Explore page | 52 min 47 s | 1,010,480 | $11.32 | build $4.89, usability checks $2.28, writing tests $2.27 |
+| 111 safety run and guards | 29 min 50 s | 375,174 | $2.10 | writing tests $0.69, build $0.54, review $0.46 |
+| 112 live data | 43 min 56 s | 673,961 | $3.77 | build and fix $1.17, writing tests $1.04, two usability checks $1.00 |
 
-Task 110 is the most expensive task so far. Its round of usability changes
-(fix, re-review and re-check) cost about $3.88 of the $11.32.
+Why this pass looks cheap: from this pass on, the work was done by a model
+whose list price is half the earlier one ($4 in / $20 out per million tokens,
+against $8 / $40). Token use per task was also at the low end (375,174 and
+673,961, against 400,897 to 1,010,480 for tasks 108 to 110). Task 112's
+usability round (fix and re-check) cost about $0.99 of its $3.77.
 
 Per opportunity so far:
 
-- **Data viewer (24): $60.93.** $58.05 is its nine tasks (between $3.23 and
-  $11.32 each); $2.88 is evaluating and planning.
-- **Scoring ideas 28 and 33 to 38: $5.95**, between $0.74 and $0.93 each.
-- **Reports: $4.06**, not tagged to an opportunity.
+- **Data viewer (24), closed: $66.80** of its $100 cap, for 11 tasks plus
+  evaluating and planning.
+- **Scoring ideas 28 and 33 to 49: $10.48**, between $0.38 and $0.93 each.
+- **Reports and tie-breaks: $6.16**, not tagged to an opportunity.
