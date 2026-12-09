@@ -5,7 +5,8 @@ build is a data viewer for the owner. It is **read-only** (it never writes to
 the database) and **local only** (it runs on your machine; it is not deployed
 and has no login).
 
-Stack: Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui.
+Stack: Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui,
+Recharts.
 Built and checked with Node 22 and npm 10.
 
 ## Run the viewer
@@ -215,28 +216,70 @@ Choices made where the task left room:
 - **The Conflicts column** sits after the two mark columns (Work friendly, Match
   exclude), before the mention count.
 
+## Explore (`/explore`)
+
+A chart of counts over the cafes or the mentions, and the rows behind a bar.
+The numbers come from the breakdown engine (`src/lib/breakdown/`); the page
+adds nothing to its rules. All state is in the URL, so an address can be
+reloaded or shared:
+
+| `/explore` parameter | Values                                                    |
+| -------------------- | --------------------------------------------------------- |
+| `rowSet`             | `cafes` (default) or `mentions`                           |
+| `groupBy`            | A field of the row set; default `borough`                 |
+| a field's key        | A filter value, repeated once per value (`source=reddit`) |
+| `bar`                | The bucket whose rows are listed under the chart          |
+| `page`               | Page of those rows, 50 a page; default 1                  |
+
+- **Controls.** "Rows" switches between cafes and mentions, "Group by" picks
+  the field (borough, category, work friendly, match exclusion for cafes;
+  borough, category, source, sentiment, attribute, match status for mentions),
+  and each field has a row of checkboxes. Values ticked in one field are
+  alternatives; fields combine with AND. A filter offers every value of its
+  field, whatever the other filters are.
+- **Chart.** A Recharts horizontal bar chart, one bar per bucket with its
+  count, 32px a row so it grows with the number of bars. Real values come
+  first, largest first; `(none)` and `(unmatched)` are listed last and drawn
+  dashed and muted, so the first bar is never "nothing". Each row is covered
+  by a link named "<value>: <count>": a click anywhere on the row (the bar
+  included) or Enter on the focused row goes to the same address.
+- **Rows.** Choosing a bar adds `bar=<value>` and lists the rows under the
+  chart under the heading "<value>: N rows". Cafes use the cafe list's table
+  and its default order (most mentions first). Mentions show raw name, matched
+  cafe or "unmatched", source type, sentiment, match status, score as stored
+  ("47.06 / 100"), a quote (the attribute's own quote behind an attribute bar)
+  and the source link.
+- **What changes keep.** A filter change keeps the chosen bar and returns to
+  page 1. A new grouping drops the bar. A new row set drops the bar and the
+  filters, and keeps the grouping only if both row sets have it.
+- **A `bar` that is not in the chart** (a typo, or a bucket the filters
+  emptied) lists no rows and says so. Filters that match nothing show "No
+  rows match these filters" and no chart.
+
 ## Layout
 
-| Path                  | What                                                    |
-| --------------------- | ------------------------------------------------------- |
-| `src/app/layout.tsx`  | App shell: header, product name, nav                    |
-| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`  |
-| `src/app/cafes/[id]/` | The cafe detail page, `/cafes/<id>`                     |
-| `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind       |
-| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem  |
-| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows       |
-| `src/lib/cafes/`      | Cafe list query (`query.ts`: URL parsing, filtering,    |
-|                       | paging) and cafe detail (`detail.ts`: `cafeDetail()`)   |
-| `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds |
-| `src/components/`     | `cafes/` (table, badges, filters, paging, and the       |
-|                       | detail page's `EvidenceList` and `MentionMatchInfo`),   |
-|                       | `conflicts/` (badges, the detail panel, the parts of    |
-|                       | `/conflicts`) and shared pieces such as                 |
-|                       | `DataSourceProblem`                                     |
-| `fixtures/`           | Committed snapshot the viewer reads by default          |
-| `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens        |
-| `DESIGN.md`           | What the tokens mean and the rules for using them       |
-| `tests/`              | Vitest tests                                            |
+| Path                  | What                                                     |
+| --------------------- | -------------------------------------------------------- |
+| `src/app/layout.tsx`  | App shell: header, product name, nav                     |
+| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`   |
+| `src/app/cafes/[id]/` | The cafe detail page, `/cafes/<id>`                      |
+| `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind        |
+| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem   |
+| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows        |
+| `src/lib/cafes/`      | Cafe list query (`query.ts`: URL parsing, filtering,     |
+|                       | paging) and cafe detail (`detail.ts`: `cafeDetail()`)    |
+| `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds  |
+| `src/lib/breakdown/`  | Breakdown engine: `breakdown()`, `rowsBehind()`, URL     |
+| `src/components/`     | `cafes/` (table, badges, filters, paging, and the        |
+|                       | detail page's `EvidenceList` and `MentionMatchInfo`),    |
+|                       | `conflicts/` (badges, the detail panel, the parts of     |
+|                       | `/conflicts`), `explore/` (controls, chart, rows table   |
+|                       | and URL helpers of `/explore`) and shared pieces such as |
+|                       | `DataSourceProblem`                                      |
+| `fixtures/`           | Committed snapshot the viewer reads by default           |
+| `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens         |
+| `DESIGN.md`           | What the tokens mean and the rules for using them        |
+| `tests/`              | Vitest tests                                             |
 
 Colours come from tokens only. A test fails on a hex literal, a literal
 `rgb()`/`hsl()`/`oklch()` or a Tailwind palette class in `src/components` or

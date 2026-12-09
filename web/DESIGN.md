@@ -115,3 +115,23 @@ from it.
   (each tab a link, the open one `bg-primary`, its count in `font-mono`), the
   open tab's lists, and "How conflicts are decided" last, on every tab. A
   conflict badge is `warning` everywhere.
+- **Explore (`/explore`).** The `h1`, the controls (the row set as two links
+  in a tab-list frame, the current one `bg-primary`; a "Group by" menu; one
+  row of checkboxes per field with its name to the left), one card holding
+  the chart under an `h2` such as "Mentions by attribute", then the rows
+  behind the chosen bar under an `h2` "<value>: N rows".
+
+## Charts
+
+- Chart colours are the same tokens, given to the chart library as CSS
+  variables (`fill="var(--accent)"`), never as literal colours.
+- A bar is `--accent` with a 2px `--border` outline; the chosen bar is
+  `--primary`, and its row also gets an outline and a heavier label, so the
+  choice is not shown by colour alone.
+- A bucket that stands for "no value" (`(none)`, `(unmatched)`) is `--muted`
+  with a dashed `--muted-foreground` outline and a muted italic label, listed
+  after the real values; a line under the chart says what dashed means.
+- Every bar carries its count as text beside it (`font-mono`, `--foreground`),
+  so there is no value axis, grid or tooltip. Labels are HTML beside the plot,
+  cut with an ellipsis when long (the full text is the row's `title`).
+- Horizontal bars are 32px a row; the chart's height follows the bar count.
