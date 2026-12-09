@@ -286,6 +286,9 @@ function oddDataset(): Dataset {
       document_id: 62,
       cafe_id: ODD,
       sentiment: "positive",
+      // No mention-level quote, so blank entry quotes stay blank (evidenceRows
+      // falls back to the mention's evidence otherwise).
+      evidence: null,
       attributes: {
         wifi: entry("available", "Good  wifi "),
         outlets: entry("few", "Good wifi"),
