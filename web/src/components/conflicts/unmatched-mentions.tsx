@@ -2,17 +2,12 @@ import Link from "next/link";
 import { Missing, SourceLink } from "@/components/cafes/EvidenceList";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { MentionDoubt } from "@/lib/conflicts";
-import type { Mention, SourceDocument } from "@/lib/data/types";
+import type { UnmatchedRow } from "@/lib/conflicts/unmatched";
 import { UNMATCHED_ANCHOR, conflictsHref } from "./conflicts-url";
 import { mentionName, plural, reasonText } from "./wording";
 
-export interface UnmatchedRow {
-  doubt: MentionDoubt;
-  mention: Mention;
-  /** Undefined when the mention's document is not in the loaded data. */
-  document: SourceDocument | undefined;
-}
+// Moved to `src/lib/conflicts/unmatched.ts` (task 163); re-exported here.
+export type { UnmatchedRow };
 
 function Field({
   label,

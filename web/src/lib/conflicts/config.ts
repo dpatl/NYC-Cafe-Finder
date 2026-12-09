@@ -38,3 +38,6 @@ export const SOURCE_CONFLICT_RULES: readonly string[] = [
   "review_street_conflict",
   "review_other_branch",
 ];
+
+/** The `match_reasons.rule` of a mention the matcher found no candidate for. */
+export const NO_CANDIDATES_RULE = "review_no_candidates";
