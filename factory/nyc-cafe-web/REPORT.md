@@ -1,9 +1,9 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-09 (fifth report today). It covers the unattended pass from
-16:18 to 17:14 UTC: three ideas were scored and turned down, the public map
-(opportunity 8) was planned into 8 tasks, and the first three were built and
-merged. Numbers were read live from Supabase at about 17:20 UTC.
+Dated 2026-12-09 (sixth report today). It covers the unattended pass from
+20:18 to about 20:35 UTC: no new ideas scored or planned, nothing newly
+approved, and one task built and merged (172, the public cafe profile).
+Numbers were read live from Supabase at about 20:35 UTC.
 
 ## 1. Where the product stands
 
@@ -12,43 +12,47 @@ only, on your own computer (`npm --prefix web run viewer`): a cafe list, a
 cafe page with quotes and sources, a Conflicts page and an Explore chart. It
 has not changed this pass.
 
-**New this pass: the groundwork for the public map (tasks 169 to 171).**
-Nothing new is visible yet. Behind the scenes the app now:
+**The public map (opportunity 8) has its groundwork, but no page yet.**
+Four building blocks are merged (tasks 169 to 172). The app now:
 
-- reads each cafe's map position (latitude and longitude);
-- can build a "public" copy of the data that holds only what a public page
-  may show (no phone numbers, no full post text, no match scores);
-- can read the live database with the public key only (the "anon" key, the
-  one a website may show) and never with your private server key;
-- knows which cafes go on the map: by default the work-friendly ones, with a
-  "show all" switch, and has a short address for it (`/map`,
-  `/map?show=all&cafe=<id>`).
+- reads each cafe's map position;
+- builds a "public" copy of the data with no phone numbers, full post text
+  or match scores, and reads it with the public ("anon") key only;
+- knows which cafes go on the map (work-friendly by default, "show all"
+  switch) and the page address (`/map?show=all&cafe=<id>`);
+- **new this pass:** builds the text of a cafe's public detail panel: each
+  attribute (wifi, noise and so on) shown only if at least one confirmed
+  quote with a working source link backs it.
 
-The map page itself (tasks 173 and 174) waits on your choice of map library
-(section 2). The public page cannot show live data until the pipeline
-project (`nyc-cafe-finder`) lets the public key read rows (its opportunity
-52, accepted but not built): today the public key reads zero rows.
+Progress on the four done criteria of opportunity 8: 1 (a public map page)
+and 2 (work-friendly default with a toggle) need the map page; 3 (detail
+panel with quotes) has its data part but no panel on screen; 4 (runs on the
+public key only) needs the public-only site mode and a live check. The map
+page waits on your choice of map library (section 2). Live data cannot show
+on a public page until the pipeline project (`nyc-cafe-finder`) lets the
+public key read rows (its opportunity 52): today the public key reads zero.
 
-| What | Now | Previous report (13:15 UTC) |
+| What | Now | Previous report (17:20 UTC) |
 | --- | --- | --- |
-| Front end tasks merged | 19 | 16 |
-| Tasks approved and waiting | 1 (172) | 0 |
-| Tasks waiting for your approval or decision | 41 | 35 |
+| Front end tasks merged | 20 | 19 |
+| Tasks approved and waiting | 0 | 1 (172) |
+| Tasks waiting for your approval or decision | 44 | 41 |
 | Tasks blocked | 0 | 0 |
-| Automated tests in `web/` (plus the 7-page smoke run) | 2,117 | 1,924 |
-| Cost of opportunity 8 so far (list price, not a bill) | $6.99 of $40 cap | $0 |
+| Automated tests in `web/` (plus the 7-page smoke run) | 2,182 | 2,117 |
+| Cost of opportunity 8 so far (list price, not a bill) | $9.74 of $40 cap | $6.99 |
+| Opportunity 8 tasks used | 13 of a 12-task cap | 12 of 12 |
 
-What the map would show on today's live data: 4,500 eligible cafes (not
-excluded as a non-cafe or duplicate), 4,458 of them with a position; 269 of
-those are work-friendly, which is the default view.
+What the map would show on today's live data: 4,500 eligible cafes, 4,458
+with a position; 269 of those are work-friendly (the default view).
 
 The live data (kept by `nyc-cafe-finder`) has not changed since the previous
 report; the last mention update was 2026-12-02.
 
-- **Cafes:** 4,648. Sources: 20 creators, 168 documents (posts, threads,
-  articles).
-- **Mentions:** 541 live, 266 linked to a cafe, 275 not linked. A "mention"
-  is one post saying something about one cafe, with its quote.
+- **Cafes:** 4,648. Sources: 20 creators, 168 documents.
+- **Mentions:** 541 live (a "mention" is one post saying something about
+  one cafe, with its quote). 266 are linked to a cafe: 126 confirmed and
+  140 still marked for review. The public panel uses confirmed ones only,
+  so at most 104 eligible cafes have a confirmed quote to show today.
 
 ## 2. Needs the owner
 
@@ -63,157 +67,114 @@ or **"173: Leaflet + OSM"**.
 
 **2. Two decisions for the live check (task 176).** It also needs
 `nyc-cafe-finder` opportunity 52 done first.
-- **Hosting.** Recommended: Vercel Hobby (free, no card; for non-commercial
+- **Hosting.** Recommended: Vercel Hobby (free, no card; non-commercial
   use). Alternatives: Cloudflare Pages or Netlify free tiers. You would set
   the keys in the host's dashboard; the factory never handles them. Reply
   **"176: Vercel"** (or the alternative).
 - **What the public key may read.** Opportunity 52 as written opens whole
   tables, and the public key is visible to anyone, so anyone could read
   cafe phone numbers, full post text and all identity checks. Recommended:
-  limit it to the columns the public page uses (column grants or a public
-  view). Reply **"52: public columns only"** or **"52: whole tables are
-  fine"**.
+  limit it to the columns the public page uses. Reply **"52: public columns
+  only"** or **"52: whole tables are fine"**.
 
-**3. Do the first live run of the viewer** (carried over; only you can).
+**3. Opportunity 8 is over its task cap.** It has 13 tasks against a cap of
+12, and 9 of them are drafts (173 to 181). To approve the follow-ups below,
+also reply **"raise the task cap on opportunity 8 to 16"**.
+
+**4. One decision on the new follow-ups from task 172:**
+- **179**: when a post has no quote for a specific attribute, the panel
+  currently falls back to the post's general quote (as your owner page
+  does). On a public page that can put a sentence about coffee under
+  "noise". Reply **"approve 179"** to require a quote for each attribute,
+  or **"reject 179"** to keep the fallback.
+
+**5. Plain approvals.** New this pass: **"approve 180, 181"**:
+- **180** drop duplicate quotes (same source and same text) so they do not
+  fill 2 of the 3 places.
+- **181** tidy-up: one shared "is this text empty" helper instead of two
+  copies.
+
+Carried over: **"approve 177, 178"** (re-check rounded numbers in the sample
+data; stop with a clear message when the public key can read only some
+tables), **"approve 166, 167, 168"** (unlinked mentions filters),
+**"approve 159, 160, 161, 162"** (by-source view), and four groups from the
+data viewer: **"approve 151 to 156"**, **"approve 145 to 150"**, **"approve
+137, 138, 139, 141 to 144"**, **"approve 113, 114, 115, 124 to 127"**. Only
+9 more fit under opportunity 24's 20-task cap; to approve more, also reply
+**"raise the task cap on opportunity 24 to 40"**.
+
+**6. Do the first live run of the viewer** (carried over; only you can).
 Copy `web/.env.example` to `web/.env.local`, fill in `SUPABASE_URL` and
 `SUPABASE_SERVER_KEY`, set `CAFE_DATA_SOURCE=supabase`, run
 `npm --prefix web run viewer`. You should see "live" and 4,648 cafes. If it
 fails, reply with the one-line message on screen (it never shows the key).
 
-**4. Two older drafts need a decision** (carried over):
-- **Task 123**, Reddit comment links in the sample data (each one click from
-  a named author). Reply **"123: keep the links"** or **"123: strip the
-  links"**.
+**7. Two older drafts need a decision** (carried over):
+- **Task 123**, Reddit comment links in the sample data. Reply **"123: keep
+  the links"** or **"123: strip the links"**.
 - **Task 140**, two posts tied for the newest date. Reply **"140: option
   b"** (show the tie) or **"140: keep as is"**.
 
-**5. Plain approvals.** New this pass, from the reviews of tasks 169 and
-170 (opportunity 8 has room: 10 of 12 tasks). Reply **"approve 177, 178"**:
-- **177** re-check the sample data for other decimal numbers that were
-  copied rounded (the same issue was fixed for 5 cafe positions in task
-  169).
-- **178 (fix)** if the public key can read cafes but not quotes or sources,
-  stop with a clear message instead of showing cafes with no quotes.
-
-Carried over (described in earlier reports): **"approve 166, 167, 168"**
-(unlinked mentions filters), **"approve 159, 160, 161, 162"** (by-source
-view), and four groups from the data viewer: **"approve 151 to 156"**,
-**"approve 145 to 150"**, **"approve 137, 138, 139, 141 to 144"**,
-**"approve 113, 114, 115, 124 to 127"**. Only 9 more fit under opportunity
-24's 20-task cap; to approve more, also reply **"raise the task cap on
-opportunity 24 to 40"**.
-
-**6. A setting only you change** (carried over). `checks` in
+**8. A setting only you change** (carried over). `checks` in
 `factory/nyc-cafe-web/config.json` is empty, so the factory runs the checks
 by hand. Proposed: `npm --prefix web run lint`, `npm --prefix web run
 typecheck`, `npm --prefix web test`. Reply **"set the checks as
 proposed"**.
 
-**For information, no reply needed.** Scored this pass and rejected (small
-gain for one user): 56 apply filters as soon as a control changes (saves one
-click); 57 active filters as removable chips (the controls already show
-them); 58 counts and "Clear filters" on other lists (half already exists,
-half repeats rejected idea 35). Ranking now: 8 (public map, in progress),
-43 (plain words for match rules), 28 (identity checks with no candidate),
-44 (a real-browser test suite).
-
 ## 3. Recent changes
 
-Newest first. All three merged on 2026-12-09, each passing code review on
-the first round. None changes a screen, so no usability check was needed.
-Tasks 163 to 165 are described in the previous report (PRs #114 to #116).
+Newest first. Tasks 169 to 171 are described in the previous report (PRs
+#119 to #121).
 
-### Task 171: which cafes go on the map, and the map address
+### Task 172: the public cafe profile
 
-- **What changed.** A building block that turns the public data into map
-  points: eligible cafes with both coordinates, work-friendly only by
-  default, all with "show all"; plus counts (eligible, mapped, missing a
-  position, shown) and the `/map?show=all&cafe=<id>` address, where bad
-  values fall back to the default and never cause an error.
-  [PR #121](https://github.com/dpatl/NYC-Cafe-Finder/pull/121), 2 files.
-- **Why.** Opportunity 8, done criteria 1 and 2: a map of every eligible
-  cafe with a position, work-friendly by default with a show-all toggle.
-- **How it was tested.** 7 acceptance criteria, in brief: a 5-cafe example
-  gives 2 points by default and 3 with show-all; a cafe with one coordinate
-  or a broken number is counted as missing; on the sample data the default
-  shows cafes 20, 22 and 24 and show-all 38; positions are written
-  longitude first (the map format); odd addresses (`ALL`, `-3`, `4x`) read
-  as the default; the input is never changed.
-  - 83 new tests; 2,117 in total plus the smoke run, all passing.
-  - A made-up set of 4,648 cafes reproduces the live split (4,458 mapped of
-    4,500), and the reviewer confirmed those counts on the live table.
-  - Code review: PASS on the first round, no fixes asked.
+- **What changed.** A new building block,
+  `web/src/lib/public/profile.ts`, turns the public data into what a cafe's
+  detail panel will say: name, address, borough, category, website,
+  whether it is work-friendly, and each attribute that has at least one
+  quote, with up to 3 quotes each (newest first) and their source links.
+  It shows nothing on screen yet; task 174 draws the panel. Your owner
+  pages are unchanged. Merged 2026-12-09 20:30 UTC.
+  [PR #123](https://github.com/dpatl/NYC-Cafe-Finder/pull/123), 2 files.
+- **Why.** Opportunity 8, done criterion 3: the panel must show each
+  attribute with at least one quote and source link, and never a claim
+  without one.
+- **How it was tested.** 7 acceptance criteria, in brief: a "fast wifi"
+  quote with its link shows under wifi; an attribute whose only quote is
+  empty or has an unsafe link (`javascript:`, `data:`, relative) is left
+  out; quotes from matches still under review never appear; an unknown or
+  excluded cafe gives nothing; 5 quotes give the newest 3, undated last;
+  every attribute of every sample cafe has a quote with a link; no score,
+  phone or conflict field anywhere in the output.
+  - 65 new tests, plus a sweep over about 120 made-up cafes shaped like the
+    live data; 2,182 tests in total plus the smoke run, all passing.
+  - The test writer checked the tests against a throwaway version of the
+    code and 8 deliberate bugs; all 8 were caught.
+  - Real data: the live mentions were sampled read-only (266 linked, 140
+    under review); no empty quotes or unsafe links exist live today, so
+    those cases are tested with made-up data.
+  - Code review: PASS on the first round. One small note (a comment did
+    not say that attribute values cover only the shown quotes), fixed
+    before merge. No screen changed, so no usability check.
 - **Effect on data.** None. The app only reads.
-- **Known gaps.** The address accepts any cafe id, even one not on the
-  current map; task 174 handles it ("Cafe not found"). 42 eligible cafes
-  have no position and will not appear; that is pipeline data.
-
-### Task 170: the public data and the public-key reader
-
-- **What changed.** A new module builds the public copy of the data from a
-  fixed list of allowed columns, and reads the live database with the public
-  key only, even when your private key is also set. If the public key gets
-  zero cafes back, it stops with a message that points to row-level security
-  (the database's per-row lock) and to `nyc-cafe-finder` opportunity 52.
-  `web/.env.example` gains an empty `SUPABASE_ANON_KEY` line.
-  [PR #120](https://github.com/dpatl/NYC-Cafe-Finder/pull/120), 3 files.
-- **Why.** Opportunity 8, done criteria 1, 3 and 4: the page must run on the
-  public key with nothing private exposed.
-- **How it was tested.** 8 acceptance criteria, in brief: a scan finds no
-  phone, post text, raw data, score or match field anywhere in the output;
-  unlinked mentions are dropped (33 kept, 32 dropped on the sample) and all
-  43 cafes kept; a fake database client proves only the public key is used
-  and that identity checks are never read; a missing public key gives a
-  clear error with no key in it; the no-write and no-secret guards pass.
-  - 60 new tests; 2,034 in total plus the smoke run.
-  - Real data: the reviewer confirmed all 30 chosen columns exist live and
-    no private field hides inside the live quote data. A real read with the
-    public key waits on opportunity 52 (task 176).
-  - Code review: PASS on the first round with 3 small notes (a stricter
-    test, a clearer comment, a clearer error), all fixed before merge.
-- **Effect on data.** None.
-- **Known gaps.** Task 178 (draft): fail loudly if only some tables are
-  readable. Task 176: the live check with the public key.
-
-### Task 169: cafe positions in the app
-
-- **What changed.** Latitude and longitude are now part of each cafe in the
-  app, read from the live database and present in the sample data for all
-  43 sample cafes, copied from the live database with read-only queries.
-  [PR #119](https://github.com/dpatl/NYC-Cafe-Finder/pull/119), 8 files.
-- **Why.** Opportunity 8, done criterion 1: the map needs positions, and
-  the app did not read them before.
-- **How it was tested.** 7 acceptance criteria, in brief: the sample data
-  passes the format check; every position is inside a box around NYC; the
-  sample has an eligible cafe with no position (cafe 163) and 3
-  work-friendly cafes with one; text in place of a number is refused; the
-  live query asks for both columns and still not phone.
-  - 40 new tests; 1,974 in total plus the smoke run. All 43 positions
-    checked equal to the live values.
-  - Code review: PASS on the first round with 2 notes: 5 positions had been
-    copied rounded to 15 digits. They were recopied exactly before merge,
-    and the sample data notes now say how to copy without rounding.
-- **Effect on data.** None in the database; only the sample file changed.
-- **Known gaps.** Task 177 (draft): check other decimal fields in the
-  sample for the same rounding.
+- **Known gaps.** Draft follow-ups 179 (general-quote fallback), 180
+  (duplicate quotes) and 181 (shared helper). In the sample data only 8 of
+  39 cafes have quotes; more depends on pipeline work (`nyc-cafe-finder`
+  opportunities 9 and 21).
 
 ## 4. Up next
 
-1. **Task 172, the public cafe profile** (approved, ready; its dependency,
-   170, is done). Why: done criterion 3, a cafe's panel must show each
-   attribute with at least one quote and source link, and never an unbacked
-   claim. Tested by, in brief: a "fast wifi" quote with its link shows under
-   wifi; an attribute with an empty quote or an unsafe link is left out;
-   quotes from matches still under review are never used; an excluded or
-   unknown cafe gives nothing; at most 3 quotes per attribute, newest first;
-   every attribute of every sample cafe has a quote with a link; no score,
-   phone or conflict field in the output.
-2. **Tasks 173, 174, 175** after your map library choice: the map itself
+No task is approved, so the next pass builds nothing until you reply.
+
+1. **Tasks 173, 174, 175** after your map library choice: the map itself
    (clusters, click a cafe; tested with the library faked, no key in the
    tile address, "OpenStreetMap" credit shown), the `/map` page with the
-   toggle and detail panel (no owner-only words or links on it), and a
-   public-only site mode that hides your owner pages and refuses the private
-   key.
+   toggle and the detail panel from task 172 (no owner-only words or links
+   on it), and a public-only site mode that hides your owner pages and
+   refuses the private key.
+2. **Tasks 177 to 181** if approved: small fixes, each with 2 or 3
+   criteria (for example, two identical quotes give one; a third distinct
+   quote still shows).
 3. **Task 176** after your hosting and access answers and opportunity 52:
    the live check with the public key.
 
@@ -228,32 +189,28 @@ The orchestrator's own tokens are not captured.
 | --- | --- | --- | --- |
 | 12-08, 7 runs: evaluate 24 and 28, plan, build 102 to 107, reports | about 3 h 10 min | 3,694,815 | $41.38 |
 | 12-09 00:18 to 08:24, 7 runs: evaluate, plan, build 108 to 112, 157, 158, reports | about 4 h 15 min | 5,897,169 | $48.68 |
-| 12-09 12:18 Evaluate opportunities 53 to 55 | 2 min 36 s | 202,400 | $1.13 |
-| 12-09 12:20 Map and plan opportunity 39 | 6 min 52 s | 205,354 | $1.15 |
-| 12-09 12:27 Build 163, 164 and 165, report | 44 min 52 s | 1,090,188 | $6.11 |
+| 12-09 12:18 to 13:15, 3 runs: evaluate 53 to 55, plan 39, build 163 to 165, report | about 54 min | 1,497,942 | $8.39 |
 | 12-09 16:17 Evaluate opportunities 56 to 58 | 1 min 52 s | 201,662 | $1.13 |
 | 12-09 16:20 Map and plan opportunity 8 | 7 min 53 s | 193,548 | $1.08 |
-| 12-09 16:28 Build 169, 170 and 171 | 45 min 15 s | 1,055,364 | $5.91 |
-| **Total** | about 9 h 15 min | 12,540,500 | **$106.57** |
+| 12-09 16:28 Build 169, 170 and 171, report | 48 min 33 s | 1,179,517 | $6.61 |
+| 12-09 20:18 Build 172 | 12 min 9 s | 366,327 | $2.05 |
+| **Total** | about 9 h 30 min | 13,030,980 | **$109.32** |
 
-The 12-09 12:27 figure now includes its report ($0.64). The 16:28 figure
+The 16:28 figure now includes its report ($0.70). The 20:18 figure
 excludes this report, which is still being written.
 
-Inside the 12-09 16:28 run:
-
-| Task | Time | Tokens | Cost (list price) | Largest steps |
-| --- | --- | --- | --- | --- |
-| 169 cafe positions | 14 min 24 s | 410,279 | $2.30 | fixing review notes $0.65, writing tests $0.63, build $0.59, review $0.43 |
-| 170 public data and reader | 21 min 40 s | 395,978 | $2.22 | writing tests $0.76, fixing review notes $0.53, build $0.51, review $0.41 |
-| 171 map model | 8 min 53 s | 249,107 | $1.40 | writing tests $0.56, build $0.48, review $0.35 |
+Inside the 12-09 20:18 run, task 172 (12 min 9 s, 366,327 tokens, $2.05):
+writing tests $0.62, fixing the review note $0.52, build $0.51, review
+$0.41. Checks and merge are run by the orchestrator and not counted.
 
 Per opportunity so far:
 
-- **Public map (8), in progress: $6.99** of its $40 cap (mapping $0.54,
-  planning $0.54, 3 tasks $5.91); 10 of 12 tasks used.
+- **Public map (8), in progress: $9.74** of its $40 cap (mapping and
+  planning $1.08, 4 tasks $7.96, report $0.70); 13 tasks against a cap of
+  12.
 - **Data viewer (24), closed: $66.80** of its $100 cap.
 - **By-source view (37), closed: $5.79** of its $25 cap.
 - **Unlinked mention filters (39), closed: $7.03** of its $25 cap.
 - **Scoring other ideas (28, 33 to 36, 38, 40 to 49, 51, 53 to 58):
   $11.95**, between $0.36 and $0.93 each.
-- **Reports and tie-breaks: $7.99**, not tagged to an opportunity.
+- **Earlier reports and tie-breaks: $7.99**, not tagged to an opportunity.
