@@ -28,6 +28,9 @@ export interface ChartBar {
 // bars (the attribute chart has about 19) and so that the HTML row links sit
 // exactly on the SVG bars: with both axes hidden and no vertical margin,
 // Recharts gives each bar a band of `height / bars.length` = ROW_HEIGHT.
+// This holds only while the container is wider than LABEL_WIDTH + COUNT_WIDTH
+// (296px), which leaves the plot some width; a 390px phone's container is
+// not, so there the links and the bars are not guaranteed to line up.
 const ROW_HEIGHT = 32;
 const BAR_SIZE = 18;
 /** Left of the plot: the bucket names, as HTML so long ones can be cut. */
