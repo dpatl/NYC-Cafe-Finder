@@ -3,7 +3,7 @@ import { attributeLabel, safeSourceUrl } from "@/lib/cafes/detail";
 import { formatValue, type EvidenceRow } from "@/lib/data/derive";
 
 /** A fact the source did not give: quiet, and worded so it reads as meant. */
-function Missing({ children }: { children: string }) {
+export function Missing({ children }: { children: string }) {
   return <span className="text-muted-foreground">{children}</span>;
 }
 
@@ -15,7 +15,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** The published date as "15 Jun 2026" (UTC), or a note when there is none. */
-function PublishedDate({ value }: { value: string | null }) {
+export function PublishedDate({ value }: { value: string | null }) {
   const time = value === null ? Number.NaN : Date.parse(value);
   if (value === null || Number.isNaN(time)) return <Missing>no date</Missing>;
   return <time dateTime={value}>{DATE_FORMAT.format(time)}</time>;
@@ -25,10 +25,29 @@ function isBlank(text: string | null): text is null {
   return text === null || text.trim() === "";
 }
 
+/**
+ * A link to a source document, in a new tab. Only an http(s) address becomes
+ * a link; anything else is said in words.
+ */
+export function SourceLink({ url: stored }: { url: string | null }) {
+  const url = safeSourceUrl(stored);
+  if (url === null) return <Missing>no usable source link</Missing>;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 rounded-sm font-bold underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      Open source <ExternalLink aria-hidden="true" className="size-3.5" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+}
+
 // The `{" "}` between the parts keep them apart as text (copying, screen
 // readers); the flex gaps do the visual spacing.
 function EvidenceItem({ row }: { row: EvidenceRow }) {
-  const url = safeSourceUrl(row.document_url);
   const author = isBlank(row.creator_name)
     ? row.account_handle
     : row.creator_name;
@@ -66,19 +85,7 @@ function EvidenceItem({ row }: { row: EvidenceRow }) {
         ) : (
           <span>{row.sentiment}</span>
         )}{" "}
-        {url === null ? (
-          <Missing>no usable source link</Missing>
-        ) : (
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-sm font-bold underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            Open source <ExternalLink aria-hidden="true" className="size-3.5" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        )}
+        <SourceLink url={row.document_url} />
       </p>
     </li>
   );

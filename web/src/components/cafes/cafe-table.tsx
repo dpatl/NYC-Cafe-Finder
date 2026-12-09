@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MarkBadges } from "@/components/cafes/mark-badges";
+import { ConflictBadges } from "@/components/conflicts/conflict-badges";
 import {
   Table,
   TableBody,
@@ -31,6 +32,9 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
             <TableHead>Category</TableHead>
             <TableHead>Work friendly</TableHead>
             <TableHead>Match exclude</TableHead>
+            {/* Task 109 leaves the position open: after the three marks, so
+                the badge columns sit together and the count stays last. */}
+            <TableHead>Conflicts</TableHead>
             <TableHead className="text-right">Mentions</TableHead>
           </TableRow>
         </TableHeader>
@@ -38,14 +42,14 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
           {rows.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={7}
+                colSpan={8}
                 className="py-8 text-center text-muted-foreground"
               >
                 No cafes match. Change the search or a filter to see more.
               </TableCell>
             </TableRow>
           ) : null}
-          {rows.map(({ cafe, mentionCount }) => (
+          {rows.map(({ cafe, mentionCount, conflictKinds }) => (
             <TableRow key={cafe.id}>
               <TableCell className="font-bold">
                 <Link
@@ -69,6 +73,9 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
               </TableCell>
               <TableCell>
                 <MarkBadges cafe={cafe} mark="match_exclude" />
+              </TableCell>
+              <TableCell>
+                <ConflictBadges kinds={conflictKinds} />
               </TableCell>
               <TableCell className="text-right font-mono">
                 {mentionCount}
