@@ -2,6 +2,8 @@
 // identity-doubt tab of `/conflicts` (task 165). A plain GET form, so it works
 // with no client script: submitting it loads `/conflicts` with the chosen
 // `rule`, `source`, `hide` and `sort`, on page 1 (it has no `page` field).
+// autocomplete="off" keeps the browser from restoring earlier choices over
+// the server-rendered ones after Back, so the controls always match the URL.
 // Server component; safe to render anywhere.
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -31,6 +33,7 @@ export function UnmatchedFilters({
       method="get"
       action="/conflicts"
       aria-label="Filter unmatched mentions"
+      autoComplete="off"
       className="flex flex-wrap items-end gap-4"
     >
       <input type="hidden" name="tab" value="identity_doubt" />
@@ -41,6 +44,7 @@ export function UnmatchedFilters({
         <NativeSelect
           id="unmatched-rule"
           name="rule"
+          autoComplete="off"
           defaultValue={choice.rule ?? ""}
           className="w-auto"
         >
@@ -59,6 +63,7 @@ export function UnmatchedFilters({
         <NativeSelect
           id="unmatched-source"
           name="source"
+          autoComplete="off"
           defaultValue={choice.source ?? ""}
           className="w-auto"
         >
@@ -77,6 +82,7 @@ export function UnmatchedFilters({
         <NativeSelect
           id="unmatched-sort"
           name="sort"
+          autoComplete="off"
           defaultValue={choice.sort}
           className="w-auto"
         >
@@ -90,6 +96,7 @@ export function UnmatchedFilters({
           id="unmatched-hide"
           name="hide"
           value="no_candidates"
+          autoComplete="off"
           defaultChecked={choice.hideNoCandidates}
           className="size-4 accent-primary"
         />
