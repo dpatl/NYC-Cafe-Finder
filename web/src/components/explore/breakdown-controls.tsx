@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +49,11 @@ const GROUP_BY_ID = "explore-group-by";
 /**
  * Row set, grouping and filters of the explore page. Nothing is kept here: a
  * change goes to the URL, and the server renders the chart that URL describes.
+ *
+ * A tick or a new grouping shows at once (`useOptimistic`) and falls back to
+ * the URL's query as soon as the navigation it started has finished. The
+ * controls are never remounted and the router is told not to scroll, so the
+ * page stays where it is and the focus stays on the control just used.
  */
 export function BreakdownControls({
   query,
@@ -56,9 +62,20 @@ export function BreakdownControls({
   counts,
 }: BreakdownControlsProps) {
   const router = useRouter();
+  // `shown` is `query` except while a change made here is on its way.
+  const [shown, setShown] = useOptimistic(query);
+  const [, startTransition] = useTransition();
   const filtered = dimensions.some(
     (dimension) => (query.filters[dimension.key] ?? []).length > 0,
   );
+
+  /** Shows `next` now and asks the server for its page, without scrolling. */
+  function go(next: ExploreQuery, keptBar: string | null) {
+    startTransition(() => {
+      setShown(next);
+      router.push(exploreHref(next, keptBar), { scroll: false });
+    });
+  }
 
   return (
     <section aria-label="Chart controls" className="flex flex-col gap-4">
@@ -99,13 +116,13 @@ export function BreakdownControls({
           <NativeSelect
             id={GROUP_BY_ID}
             className="w-48"
-            value={query.groupBy}
+            value={shown.groupBy}
             onChange={(event) => {
               const chosen = dimensions.find(
                 (dimension) => dimension.key === event.target.value,
               );
               if (chosen === undefined) return;
-              router.push(exploreHref({ ...query, groupBy: chosen.key }));
+              go({ ...shown, groupBy: chosen.key }, null);
             }}
           >
             {dimensions.map((dimension) => (
@@ -125,7 +142,7 @@ export function BreakdownControls({
       </div>
       <div className="flex flex-col gap-3">
         {dimensions.map((dimension) => {
-          const wanted = query.filters[dimension.key] ?? [];
+          const wanted = shown.filters[dimension.key] ?? [];
           return (
             <fieldset key={dimension.key} className="text-sm">
               {/* The legend floats so the values wrap in a column beside it. */}
@@ -134,10 +151,8 @@ export function BreakdownControls({
               </legend>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 {dimension.values.map((value) => (
-                  // The box ticks at once and the page follows; the key puts
-                  // it back in step with the URL after every navigation.
                   <label
-                    key={`${wanted.includes(value) ? "on" : "off"}:${value}`}
+                    key={value}
                     className={cn(
                       "inline-flex items-center gap-1.5",
                       isPlaceholder(query, dimension.key, value) &&
@@ -147,14 +162,9 @@ export function BreakdownControls({
                     <input
                       type="checkbox"
                       value={value}
-                      defaultChecked={wanted.includes(value)}
+                      checked={wanted.includes(value)}
                       onChange={() =>
-                        router.push(
-                          exploreHref(
-                            withFilterToggled(query, dimension.key, value),
-                            bar,
-                          ),
-                        )
+                        go(withFilterToggled(shown, dimension.key, value), bar)
                       }
                       className="size-4 rounded-sm accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
