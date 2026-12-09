@@ -119,11 +119,30 @@ function shows(element: Element, value: string): boolean {
 
 const ITEM = "li, tr, article";
 
-/** Innermost list items, table rows and articles: one per shown record. */
+// Amended by task 109, which adds a "Conflicts" panel above the evidence
+// (`data-testid="conflicts-panel"`). The panel repeats quotes and candidates
+// in a shorter form, so these tests look outside it: every evidence row and
+// every mention must still be shown in full below the panel. The panel
+// itself is tested in `cafe-detail-conflicts.test.tsx`.
+const CONFLICTS_PANEL = '[data-testid="conflicts-panel"]';
+
+function outsidePanel(element: Element): boolean {
+  return element.closest(CONFLICTS_PANEL) === null;
+}
+
+/**
+ * Innermost list items, table rows and articles outside the conflicts panel:
+ * one per shown record.
+ */
 function items(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(ITEM)).filter(
-    (element) => element.querySelector(ITEM) === null,
+    (element) => element.querySelector(ITEM) === null && outsidePanel(element),
   );
+}
+
+/** Candidate rows of the Mentions section (not those of the panel). */
+function candidateTableRows(): Element[] {
+  return Array.from(document.querySelectorAll("table tr")).filter(outsidePanel);
 }
 
 function itemsQuoting(quote: string): HTMLElement[] {
@@ -479,7 +498,7 @@ describe("criterion 6: the Mentions section", () => {
 
   it("lists each candidate's name, name score and distance in a table row", async () => {
     await openCafe(detailDataset(), IDS.evidence);
-    const rows = Array.from(document.querySelectorAll("table tr"));
+    const rows = candidateTableRows();
     const rowOf = (name: string) => {
       const row = rows.find((each) => norm(each.textContent).includes(name));
       if (!row) throw new Error(`No table row lists the candidate ${name}`);
@@ -512,7 +531,7 @@ describe("criterion 6: the Mentions section", () => {
       expect(text).toContain(`${mention.match_score} / 100`);
       expect(shows(document.body, mention.match_reasons.rule)).toBe(true);
     }
-    const candidateRows = Array.from(document.querySelectorAll("table tr"))
+    const candidateRows = candidateTableRows()
       .map((each) => norm(each.textContent))
       .filter((each) => each.includes("CULTURE 36"));
     expect(

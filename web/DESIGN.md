@@ -105,3 +105,13 @@ from it.
   key, two columns on wide screens) and "Mentions" (one card per mention, with
   its candidates table). A quote is a `blockquote` with a left rule; its value
   sits in a small outlined `font-mono` chip next to the attribute name.
+- **Conflicts panel (on `/cafes/<id>`).** Between the marks card and "Why
+  work friendly", only when the cafe has a conflict: an `h2` "Conflicts", then
+  one card per attribute in dispute and one "Identity doubt" card, all with a
+  `border-warning` outline. The values of a disagreement sit side by side in
+  outlined boxes; a "Newer" (`accent`) or "Older" (`outline`) badge leads the
+  box, and a value with no date gets a dashed, muted "Undated" badge.
+- **Conflicts (`/conflicts`).** The `h1`, then the three kinds as a tab list
+  (each tab a link, the open one `bg-primary`, its count in `font-mono`), the
+  open tab's lists, and "How conflicts are decided" last, on every tab. A
+  conflict badge is `warning` everywhere.

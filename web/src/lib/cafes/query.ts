@@ -1,6 +1,7 @@
 // The cafe list's query: what the URL of `/cafes` means, and which cafes it
 // selects. Pure and safe to import from client code (types only from the data
 // layer). The URL is the only place the list's state lives.
+import { computeConflicts, type ConflictKind } from "../conflicts";
 import type { Cafe, Dataset } from "../data/types";
 
 export const CAFE_PAGE_SIZE = 50;
@@ -11,11 +12,23 @@ export const NONE_VALUE = "(none)";
 const WORK_FRIENDLY_VALUES = ["yes", "unset"] as const;
 const MATCH_EXCLUDE_VALUES = ["generic_name", "not_a_cafe", "none"] as const;
 const EVIDENCE_VALUES = ["with", "without"] as const;
+/**
+ * The conflict filter: `any` is "has at least one conflict" (a filter, not
+ * "no filter"), `none` is "has no conflict", the rest are one kind each.
+ */
+const CONFLICT_VALUES = [
+  "any",
+  "attribute_disagreement",
+  "identity_doubt",
+  "newer_contradicts_older",
+  "none",
+] as const;
 const SORT_VALUES = ["mentions", "name"] as const;
 
 export type WorkFriendlyFilter = (typeof WORK_FRIENDLY_VALUES)[number];
 export type MatchExcludeFilter = (typeof MATCH_EXCLUDE_VALUES)[number];
 export type EvidenceFilter = (typeof EVIDENCE_VALUES)[number];
+export type ConflictFilter = (typeof CONFLICT_VALUES)[number];
 export type CafeSort = (typeof SORT_VALUES)[number];
 
 const DEFAULT_SORT: CafeSort = "mentions";
@@ -34,6 +47,7 @@ export interface CafeQuery {
   work_friendly: WorkFriendlyFilter | null;
   match_exclude: MatchExcludeFilter | null;
   evidence: EvidenceFilter | null;
+  conflict: ConflictFilter | null;
   sort: CafeSort;
   /** 1-based. May be past the last page; `filterCafes` clamps it. */
   page: number;
@@ -43,6 +57,11 @@ export interface CafeListRow {
   cafe: Cafe;
   /** Live mentions matched to this cafe. */
   mentionCount: number;
+  /**
+   * The kinds of conflict `computeConflicts` finds for this cafe over the
+   * whole dataset; empty when it has none.
+   */
+  conflictKinds: readonly ConflictKind[];
 }
 
 export interface CafeListResult {
@@ -95,6 +114,7 @@ export function parseCafeQuery(searchParams: CafeSearchParams): CafeQuery {
       first(searchParams, "match_exclude"),
     ),
     evidence: oneOf(EVIDENCE_VALUES, first(searchParams, "evidence")),
+    conflict: oneOf(CONFLICT_VALUES, first(searchParams, "conflict")),
     sort: oneOf(SORT_VALUES, first(searchParams, "sort")) ?? DEFAULT_SORT,
     page: parsePage(first(searchParams, "page")),
   };
@@ -112,6 +132,7 @@ export function cafeQueryParams(query: CafeQuery): Record<string, string> {
   if (query.work_friendly !== null) params.work_friendly = query.work_friendly;
   if (query.match_exclude !== null) params.match_exclude = query.match_exclude;
   if (query.evidence !== null) params.evidence = query.evidence;
+  if (query.conflict !== null) params.conflict = query.conflict;
   if (query.sort !== DEFAULT_SORT) params.sort = query.sort;
   if (query.page > 1) params.page = String(query.page);
   return params;
@@ -131,7 +152,8 @@ export function hasCafeFilters(query: CafeQuery): boolean {
     query.category !== null ||
     query.work_friendly !== null ||
     query.match_exclude !== null ||
-    query.evidence !== null
+    query.evidence !== null ||
+    query.conflict !== null
   );
 }
 
@@ -148,6 +170,16 @@ function countMentions(dataset: Dataset): Map<number, number> {
 function matchesValue(value: string | null, filter: string | null): boolean {
   if (filter === null) return true;
   return filter === NONE_VALUE ? value === null : value === filter;
+}
+
+function matchesConflict(
+  kinds: readonly ConflictKind[],
+  filter: ConflictFilter | null,
+): boolean {
+  if (filter === null) return true;
+  if (filter === "any") return kinds.length > 0;
+  if (filter === "none") return kinds.length === 0;
+  return kinds.includes(filter);
 }
 
 function matches(cafe: Cafe, mentionCount: number, query: CafeQuery): boolean {
@@ -201,11 +233,19 @@ export function filterCafes(
   query: CafeQuery,
 ): CafeListResult {
   const counts = countMentions(dataset);
+  // Conflicts come from the whole dataset, whatever the other filters are.
+  // A conflict on a cafe id that is not in `dataset.cafes` adds no row.
+  const { byCafe } = computeConflicts(dataset);
   const matched: CafeListRow[] = [];
   for (const cafe of dataset.cafes) {
     const mentionCount = counts.get(cafe.id) ?? 0;
-    if (matches(cafe, mentionCount, query))
-      matched.push({ cafe, mentionCount });
+    const conflictKinds = byCafe.get(cafe.id)?.kinds ?? [];
+    if (
+      matches(cafe, mentionCount, query) &&
+      matchesConflict(conflictKinds, query.conflict)
+    ) {
+      matched.push({ cafe, mentionCount, conflictKinds });
+    }
   }
   matched.sort(query.sort === "name" ? byName : byMentions);
 

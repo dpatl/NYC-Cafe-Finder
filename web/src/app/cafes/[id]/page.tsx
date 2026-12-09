@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { EvidenceList } from "@/components/cafes/EvidenceList";
 import { MarkBadges } from "@/components/cafes/mark-badges";
 import { MentionMatchInfo } from "@/components/cafes/MentionMatchInfo";
+import { ConflictsPanel } from "@/components/conflicts/conflicts-panel";
 import { DataSourceProblem } from "@/components/data-source-problem";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -13,6 +14,7 @@ import {
   parseCafeId,
   type CafeDetail,
 } from "@/lib/cafes/detail";
+import { computeConflicts } from "@/lib/conflicts";
 import { getDataset } from "@/lib/data";
 import type { Dataset } from "@/lib/data/types";
 
@@ -226,6 +228,7 @@ export default async function CafeDetailPage({ params }: CafeDetailPageProps) {
   if (detail === null) notFound();
 
   const { cafe } = detail;
+  const conflicts = computeConflicts(dataset).byCafe.get(id);
   const place = [cafe.address, cafe.borough, cafe.zipcode]
     .filter((part): part is string => part !== null && part.trim() !== "")
     .join(", ");
@@ -250,6 +253,9 @@ export default async function CafeDetailPage({ params }: CafeDetailPageProps) {
         </div>
         <MarksHeader detail={detail} />
       </div>
+      {conflicts === undefined ? null : (
+        <ConflictsPanel conflicts={conflicts} mentions={detail.mentions} />
+      )}
       <Evidence detail={detail} />
     </div>
   );

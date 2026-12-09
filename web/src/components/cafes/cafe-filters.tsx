@@ -63,6 +63,17 @@ const EVIDENCE_OPTIONS: Option[] = [
   { value: "without", label: "Without mentions" },
 ];
 
+// The clearing option says "All cafes", not "Any", so it cannot be mistaken
+// for "Any conflict", which is a filter (cafes with at least one conflict).
+const CONFLICT_OPTIONS: Option[] = [
+  { value: "", label: "All cafes" },
+  { value: "any", label: "Any conflict" },
+  { value: "attribute_disagreement", label: "Attribute disagreement" },
+  { value: "identity_doubt", label: "Identity doubt" },
+  { value: "newer_contradicts_older", label: "Newer contradicts older" },
+  { value: "none", label: "No conflicts" },
+];
+
 const SORT_OPTIONS: Option[] = [
   { value: "mentions", label: "Most mentions" },
   { value: "name", label: "Name" },
@@ -136,12 +147,13 @@ export function CafeFilters({ query, boroughs, categories }: CafeFiltersProps) {
         </div>
         <Button type="submit">Search</Button>
       </form>
-      <div className="grid grid-cols-2 items-end gap-4 md:grid-cols-3 lg:grid-cols-7">
+      <div className="grid grid-cols-2 items-end gap-4 md:grid-cols-3 lg:grid-cols-8">
         {menu("borough", "Borough", valueOptions(boroughs, query.borough))}
         {menu("category", "Category", valueOptions(categories, query.category))}
         {menu("work_friendly", "Work friendly", WORK_FRIENDLY_OPTIONS)}
         {menu("match_exclude", "Match exclude", MATCH_EXCLUDE_OPTIONS)}
         {menu("evidence", "Evidence", EVIDENCE_OPTIONS)}
+        {menu("conflict", "Conflicts", CONFLICT_OPTIONS)}
         {menu("sort", "Sort", SORT_OPTIONS)}
         {hasCafeFilters(query) ? (
           <Button variant="outline" asChild>
