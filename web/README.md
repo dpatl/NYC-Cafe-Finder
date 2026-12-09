@@ -18,7 +18,8 @@ npm --prefix web run viewer
 ```
 
 It installs the dependencies and starts the app at http://localhost:3000.
-No key or environment variable is needed.
+No key or environment variable is needed (see [Live mode](#live-mode) to read
+the live database).
 
 ## What each page answers
 
@@ -123,10 +124,28 @@ and how to regenerate it, is in [fixtures/README.md](fixtures/README.md).
 
 ### Live mode
 
-`CAFE_DATA_SOURCE=supabase`, set in `.env.local`, reads the live database with
-`SUPABASE_URL` and `SUPABASE_SERVER_KEY` on the server. It is not built yet:
-`getDataset()` rejects with a message saying so, and the two Supabase variables
-are not read yet. Live mode will stay read-only like the rest of the viewer.
+Reads the live database instead of the snapshot, still read-only:
+
+1. Copy `web/.env.example` to `web/.env.local` (ignored by git).
+2. In `.env.local`, fill in `SUPABASE_URL` and `SUPABASE_SERVER_KEY`. The key
+   must be a server-side key that may read the tables: every table has
+   row-level security with no policies, so a publishable (anon) key reads no
+   rows, and the viewer then stops with a message saying so.
+3. In the same file, set `CAFE_DATA_SOURCE=supabase`.
+4. Run the same one command: `npm --prefix web run viewer`.
+
+The header then says "live" with the load time (it says "fixture" in fixture
+mode). The data is loaded once per server process; restart the viewer to see
+newer rows. A missing variable, a rejected key or a row that does not match the
+schema is shown on the page, naming the variable or table, never the key.
+
+How it reads: `src/lib/data/supabase-source.ts` loads `cafes`, live
+`cafe_mentions` (`superseded_at is null`), `documents`, `content_creators` and
+pending `cafe_match_reviews` that have a `candidate_cafe_id`, with explicit
+column lists (never `documents.body`, `raw_meta` or `cafes.phone`), 1,000 rows
+at a time ordered by `id`. `src/lib/data/readonly-client.ts` is the only file
+that imports `@supabase/supabase-js`, and its one function, `selectAll`, can
+only issue SELECTs.
 
 ## How pages read data
 
