@@ -33,6 +33,13 @@ export const cafeSchema = z.object({
   source: optionalText,
   website: optionalText,
   is_airport: z.boolean(),
+  /**
+   * Double precision in the database (task 169). Required keys: the live
+   * reader always selects them. Null on a few rows; a row with exactly one
+   * set is accepted, and the map treats it as having no coordinates.
+   */
+  latitude: z.number().nullable(),
+  longitude: z.number().nullable(),
 });
 
 /** What an attribute says: `"yes"`, `true`, `120`, `["couches"]`. */

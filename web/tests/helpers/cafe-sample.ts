@@ -32,6 +32,8 @@ function real(
     source: OVERTURE,
     website: null,
     is_airport: false,
+    latitude: null,
+    longitude: null,
     ...row,
   };
 }

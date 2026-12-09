@@ -31,6 +31,8 @@ export function cafeRow(overrides: Partial<Cafe> = {}): Cafe {
     source: "nyc_dohmh_inspections",
     website: null,
     is_airport: false,
+    latitude: null,
+    longitude: null,
     ...overrides,
   };
 }
