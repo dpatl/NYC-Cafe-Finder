@@ -214,6 +214,26 @@ Only an `http` or `https` address becomes a link; anything else reads "no
 usable source link". A missing date, creator or sentiment is said in words
 rather than left blank.
 
+Above the evidence, two links choose its layout, and the choice lives in the
+URL (`view`):
+
+| Link         | Address                   | What the evidence shows              |
+| ------------ | ------------------------- | ------------------------------------ |
+| By attribute | `/cafes/<id>` (no `view`) | "Why work friendly" and "Other       |
+|              |                           | attributes", as described above      |
+| By source    | `/cafes/<id>?view=source` | One card per source document, newest |
+|              |                           | first, undated last                  |
+
+Only `view=source` (the first value, exactly) picks "By source"; any other
+value or none is "By attribute". The current link carries
+`aria-current="page"`. Each "By source" card is headed by the document title
+("Open source" when it has none), then the source type, the creator (else the
+account), the date and exactly one "Open source" link (or "no usable source
+link"). Under it each distinct quote appears once (whitespace aside, compared
+exactly), with every attribute and value it supports and its sentiments. The
+marks, the conflicts panel and the Mentions section are the same in both
+layouts; the empty states show no links.
+
 Choices made where the task left room:
 
 - **A cafe with no mentions** shows its marks and "No evidence collected for
