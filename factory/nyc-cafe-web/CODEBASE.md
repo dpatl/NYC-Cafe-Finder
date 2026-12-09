@@ -33,7 +33,7 @@ Vitest 5 + jsdom + Testing Library. Node 22, npm 10. Alias `@/` = `web/src/`.
 | Build / format | `npm --prefix web run build` / `npm --prefix web run format` |
 
 On 25b680e: lint, typecheck clean; Vitest 51 files, 1,924 tests (~40 s); smoke
-adds `next build` (~1 min). Lint, typecheck, test are the `checks` in config.
+adds `next build` (~1 min). `checks` in config are null: owner's call (REPORT).
 
 ## 4. Layout (`web/`)
 

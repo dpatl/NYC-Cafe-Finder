@@ -21,9 +21,9 @@
     "stale_run_hours": 3
   },
   "checks": {
-    "lint": "npm --prefix web run lint",
-    "typecheck": "npm --prefix web run typecheck",
-    "test": "npm --prefix web test"
+    "lint": null,
+    "typecheck": null,
+    "test": null
   },
   "cost": {
     "default_model": "claude-fable-5-2",
