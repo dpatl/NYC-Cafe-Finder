@@ -1,29 +1,25 @@
 # CODEBASE: nyc-cafe-web
 
-Map of `web/`, refreshed 2026-12-09 after tasks 102 to 112 (last: task 112, live
-Supabase source, PR #107). Rules: `CLAUDE.md`, `factory/PROJECTS.md`; owner
-decisions: `docs/frontend_brief.md`. Full user-facing detail (every URL
-parameter, every wording choice) is in `web/README.md`; read it before changing
-a page. Row counts were queried 2026-12-09 and move when the pipeline runs.
+Map of `web/` at cc003b8 (2026-12-09), after tasks 102-112, 157 (evidence by
+source, PR #110) and 158 (view toggle, PR #111). Rules: `CLAUDE.md`,
+`factory/PROJECTS.md`; owner decisions: `docs/frontend_brief.md`. Every URL
+parameter and wording choice is in `web/README.md`; read it before changing a
+page. Row counts queried 2026-12-09.
 
 ## 1. What it is
 
-A **read-only, local-only data viewer for the owner** (opportunity 24): desktop
-web, no login, no writes. It shows what each cafe is marked as, the evidence
-behind it, three kinds of conflict, and a group-by chart with click-through to
-rows. The public map (opportunity 8) is later and should reuse this scaffold.
-Scope: this project owns `web/` and `factory/nyc-cafe-web/` only. CI
-(`.github/`), migrations, views and roles belong to `nyc-cafe-finder`; a need
-there is a proposed opportunity or a blocker, never a quiet edit.
+A **read-only, local-only data viewer for the owner** (opportunity 24): no
+login, no writes. Cafe marks, the evidence behind them, three kinds of
+conflict, and a group-by chart with click-through. This project owns `web/` and
+`factory/nyc-cafe-web/` only; CI, migrations, views and roles belong to
+`nyc-cafe-finder` (a need there is an opportunity or blocker, never an edit).
 
 ## 2. Stack
 
-Next.js 16 (App Router, server components), React 19, TypeScript 6 `strict`,
-Tailwind 4 (`@tailwindcss/postcss`), shadcn/ui on Radix, Recharts 3, zod 4,
-`@supabase/supabase-js` 2 (server only), `server-only`. Dev: ESLint 9 flat
-config (`eslint-config-next` core-web-vitals + typescript), Prettier 3, Vitest 5
-with jsdom and React Testing Library. Node 22, npm 10, committed
-`web/package-lock.json`. Path alias `@/` = `web/src/`.
+Next.js 16 (App Router, server components), React 19, TypeScript 6 strict,
+Tailwind 4, shadcn/ui on Radix, Recharts 3, zod 4, `@supabase/supabase-js` 2
+(server only). Dev: ESLint 9 (next core-web-vitals + typescript), Prettier 3,
+Vitest 5 + jsdom + Testing Library. Node 22, npm 10. Alias `@/` = `web/src/`.
 
 ## 3. Commands (from the repo root)
 
@@ -37,10 +33,9 @@ with jsdom and React Testing Library. Node 22, npm 10, committed
 | Smoke only | `npm --prefix web run smoke` (build, `next start` on a free port, fetch 7 URLs) |
 | Build / format | `npm --prefix web run build` / `npm --prefix web run format` |
 
-State on main 2026-12-09: lint and typecheck clean; Vitest 43 files, 1,547
-tests, all pass (~40 s). The smoke run needs a working `next build` (~1 min more).
-`checks` in `factory/nyc-cafe-web/config.json` are still **null**; they should
-be the lint, typecheck and test commands above.
+On cc003b8: lint and typecheck clean; Vitest 45 files, 1,655 tests pass
+(~31 s); smoke adds a `next build` (~1 min). `checks` in `config.json` are still
+**null**; they should be the lint, typecheck and test commands above.
 
 ## 4. Layout (`web/`)
 
@@ -48,10 +43,10 @@ be the lint, typecheck and test commands above.
 | --- | --- |
 | `src/app/` | Routes: `/` (redirects to `/cafes`), `/cafes`, `/cafes/[id]`, `/conflicts`, `/explore`; `layout.tsx` shell (header shows "fixture" or "live" + load time); `error.tsx` fallback; `globals.css` tokens |
 | `src/lib/data/` | Data layer: `getDataset()`, sources, zod schema, types, derived rows |
-| `src/lib/cafes/` | `query.ts` (cafe list URL parse, filter, sort, 50/page); `detail.ts` (`cafeDetail`, `parseCafeId`, `WORK_ATTRIBUTES`, `safeSourceUrl`) |
+| `src/lib/cafes/` | `query.ts` (cafe list URL parse, filter, sort, 50/page); `detail.ts` (`cafeDetail`, `parseCafeId`, `WORK_ATTRIBUTES`, `safeSourceUrl`); `by-source.ts` (`evidenceBySource`, `parseEvidenceView`, task 157) |
 | `src/lib/conflicts/` | `computeConflicts(dataset)`; rules in `rules.ts`; lists and thresholds in `config.ts` |
 | `src/lib/breakdown/` | `breakdown()`, `rowsBehind()`, `mentionRows()`, URL parse/serialise; dimensions in `dimensions.ts` |
-| `src/components/` | `cafes/`, `conflicts/` (incl. `wording.ts`, URL helper), `explore/` (Recharts chart, controls, rows), `ui/` (shadcn primitives on tokens), `data-source-problem.tsx` |
+| `src/components/` | `cafes/` (incl. `evidence-by-source.tsx`), `conflicts/` (section 6a), `explore/` (Recharts chart, controls, rows), `ui/` (shadcn primitives on tokens), `data-source-problem.tsx` |
 | `src/guards.test.ts` | No-write and no-secret guards (see section 7) |
 | `fixtures/` | `dataset.json` snapshot (43 cafes, 65 mentions, 35 docs, 5 creators, 9 reviews, taken 2026-12-08) and `README.md` saying how it was built |
 | `scripts/smoke.mjs` | Smoke run, forces `CAFE_DATA_SOURCE=fixture`, strips Supabase env vars |
@@ -61,21 +56,16 @@ be the lint, typecheck and test commands above.
 
 ## 5. Data flow
 
-1. A page (`force-dynamic`, never prerendered) calls `getDataset()` from
-   `src/lib/data/index.ts` (`server-only`).
-2. `CAFE_DATA_SOURCE` picks the source: unset, empty or `fixture` gives
-   `fixture-source.ts` (imports `fixtures/dataset.json`, validates with
-   `datasetSchema`); `supabase` gives `supabase-source.ts`; anything else
-   throws `DataSourceError`.
-3. `assertNotEmpty` throws if there are no cafes (RLS with no policies makes a
-   wrong key read zero rows silently).
-4. The resulting `Dataset` (`meta`, `cafes`, `mentions`, `documents`,
-   `creators`, `matchReviews`) is memoised per server process; a failed load is
-   not memoised. Restart the server to see new data.
-5. Pages pass it to pure functions (`filterCafes`, `cafeDetail`,
+1. A page (`force-dynamic`) calls `getDataset()` (`src/lib/data/index.ts`).
+2. `CAFE_DATA_SOURCE`: unset/empty/`fixture` -> `fixture-source.ts` (zod-checked
+   `fixtures/dataset.json`); `supabase` -> `supabase-source.ts`; else
+   `DataSourceError`. `assertNotEmpty` throws on zero cafes (wrong key + RLS).
+3. The `Dataset` (`meta`, `cafes`, `mentions`, `documents`, `creators`,
+   `matchReviews`) is memoised per process (failures are not); restart to reload.
+4. Pages call pure functions (`filterCafes`, `cafeDetail`, `evidenceBySource`,
    `computeConflicts`, `breakdown`/`rowsBehind`, `evidenceRows`) and render.
-   Client components receive plain props; all state lives in the URL.
-6. A page catches `DataSourceError` by `error.name` and renders
+   Client components get plain props; all state lives in the URL.
+5. A page catches `DataSourceError` by `error.name` and renders
    `DataSourceProblem`; other errors reach `error.tsx`.
 
 ### Supabase tables: where read, never written
@@ -94,12 +84,9 @@ views.
 | `content_creators` | 20 | all rows | creator name on quotes |
 | `cafe_match_reviews` | 4,868 (1,339 pending with a candidate) | `status = 'pending'` and `candidate_cafe_id not null` | identity doubt |
 
-Not read by the viewer: `cafe_sources`, `cafe_field_sources`,
-`harvest_requests`, `_cafes_raw`, views `attribute_evidence` and
-`cafe_field_provenance`, function `trace_cafe`. The viewer rebuilds evidence
-rows itself (`evidenceRows` in `derive.ts`), so it does not depend on the views.
-Live `documents.published_at` with an hours-only offset (`+00`) is normalised
-to `+00:00` before use.
+Not read: `cafe_sources`, `cafe_field_sources`, `harvest_requests`,
+`_cafes_raw`, views, `trace_cafe`; evidence rows are rebuilt by `evidenceRows`
+(`derive.ts`). Live `published_at` offsets `+00` are normalised to `+00:00`.
 
 ## 6. Domain rules in code
 
@@ -111,66 +98,102 @@ to `+00:00` before use.
   `CLOSE_CANDIDATE_GAP = 10`, `SOURCE_CONFLICT_RULES` (address, street, other
   branch). Values compared after trim and lower-case; a value is dated by its
   latest source; ties or an undated side give no newer/older result.
-- **Breakdown** (`breakdown/dimensions.ts`): cafes by borough, category, work
-  friendly, match exclusion; mentions by borough, category, source, sentiment,
-  attribute, match status. `(none)` and `(unmatched)` sort last.
-- The detail panel and `/conflicts` read `config.ts` (via `how-decided.tsx`); rules are never
-  restated in components.
+- **Breakdown** (`breakdown/dimensions.ts`): cafe and mention dimensions;
+  `(none)` and `(unmatched)` sort last. Components never restate `config.ts`.
+- **Cafe detail evidence views** (tasks 157, 158): `?view=source` (first value,
+  exactly) picks "By source", anything else "By attribute" (`parseEvidenceView`).
+  `ViewToggle` in `app/cafes/[id]/page.tsx` is two plain `Link`s with
+  `aria-current="page"`, inside `nav aria-label="Evidence layout"`. By source:
+  `evidenceBySource(evidenceRows({...dataset, mentions}))` gives one card per
+  `document_id` (newest `published_at` first, undated last, ties by id), quotes
+  grouped by whitespace-collapsed exact text (blank = one `quote: null` group),
+  each with its `supports` (mention, attribute, value) and distinct sentiments;
+  author = `creator_name`, else `account_handle`. Rendered by
+  `EvidenceBySource`, reusing `Missing`, `PublishedDate`, `SourceLink` from
+  `EvidenceList.tsx`. Marks, conflicts panel and Mentions are the same in both.
+
+### 6a. `/conflicts`, identity doubt and unmatched mentions
+
+- **Page** `src/app/conflicts/page.tsx`: `parseConflictsQuery` ->
+  `computeConflicts(dataset)` -> `{ byCafe, unmatchedMentions }`; tabs with cafe
+  counts (`conflict-tabs.tsx`), `conflict-cafe-list.tsx`, `how-decided.tsx`.
+- **URL** `src/components/conflicts/conflicts-url.ts`: `tab` (one of
+  `CONFLICT_KINDS`, default `attribute_disagreement`) and `page` (digits only,
+  >= 1, else 1). Unknown params are ignored. `conflictsHref(tab, page)` drops
+  defaults; `pageOf(items, page)` slices `UNMATCHED_PAGE_SIZE = 50` and clamps
+  past-the-end to the last page. `UNMATCHED_ANCHOR = "unmatched-mentions"`.
+  `page` applies only to the unmatched list; no filter or sort params exist yet.
+- **Which mentions** (`lib/conflicts/index.ts` + `rules.ts`):
+  `unmatchedMentions` = every mention with `cafe_id === null` and at least one
+  `mentionDoubtReasons` reason, as `MentionDoubt { mention_id, cafe_id,
+  reasons }`, in dataset order (live: ordered by mention id). Reasons:
+  `low_score` (score null or < 80), `close_candidates` (top two numeric
+  `name_score`s within 10), `sources_disagree` (`match_reasons.rule` in
+  `SOURCE_CONFLICT_RULES`). Unmatched mentions with no reason are left out.
+  Unmatched mentions never feed `byCafe`.
+- **Rows**: only on the `identity_doubt` tab, the page pages the doubts first,
+  then joins each to its `Mention` and `SourceDocument` (`documentById`) as
+  `UnmatchedRow { doubt, mention, document? }`; a doubt whose mention is
+  missing is dropped. Any future filter/sort must run on the full list BEFORE
+  `pageOf`, and `total` must be the filtered length.
+- **Render** `unmatched-mentions.tsx` (`UnmatchedMentions`): heading
+  "Unmatched mentions", count line ("N mentions matched to no cafe, showing a
+  to b"), one `li[data-testid=unmatched-mention]` per row with
+  `mentionName`, `mention #id`, match score "x / 100" or "not recorded",
+  `match_reasons.rule`, "Why in doubt" (`reasonText` from `wording.ts`),
+  candidates with name scores, source type and `SourceLink`. Previous/Next
+  `PageLink`s go to `conflictsHref("identity_doubt", p)#unmatched-mentions`
+  (so they would drop any new params unless extended). A "Skip to the mentions
+  matched to no cafe" link sits in the Cafes header.
+- **Fields available for filter/sort** without new reads: mention
+  `match_score`, `match_reasons.rule`, `match_candidates`, `raw_name`,
+  `location_hint`, `sentiment`, `document_id`; document `source_type`,
+  `published_at`, `account_handle`; plus `doubt.reasons`.
+- **Sizes**: fixture 28 (one page); live 275 unmatched, >= 169 in doubt (4+ pages).
+- **Tests**: `tests/conflicts-page.test.tsx` ("criterion 7", `walkUnmatchedPages`),
+  `src/lib/conflicts/*.test.ts`; builders in `tests/helpers/conflicts.ts`.
 
 ## 7. Conventions
 
-- **Files:** kebab-case for most components and lib files
-  (`cafe-table.tsx`, `supabase-source.ts`); two older components are PascalCase
-  (`EvidenceList.tsx`, `MentionMatchInfo.tsx`). Exports are named, not default,
-  except Next.js pages and layout.
-- **Header comment** on each module says what it is, which task added it, and
-  whether it is server only or safe for client code.
-- **Pure core, thin pages:** logic lives in `src/lib/**` as pure functions over
-  `Dataset` that never mutate input; pages parse `searchParams`, call them, and
-  render. Unknown or bad URL values are ignored or clamped, never an error.
-- **Errors:** one error type, `DataSourceError`, with owner-readable messages
-  that name the variable or table and never the key. Recognised by `name`.
-- **Types:** derived from zod schemas (`types.ts` uses `z.infer`), so schema and
-  types cannot drift. Attribute values may be string, boolean, number or array.
-- **Styling:** colours from tokens only; Tailwind's palette is switched off and
-  `tests/design-tokens.test.ts` fails on any literal colour or palette class.
-- **Tests:** unit tests sit beside lib code (`src/lib/**/x.test.ts`); page and
-  component tests in `tests/`. Rows are built with `tests/helpers/rows.ts`
-  (made-up text, schema-valid); fixture tests assert facts about the real
-  snapshot; live source tests mock `@supabase/supabase-js` with
-  `tests/helpers/fake-supabase.ts` (no network). Test names are plain sentences.
-- **Guards in `npm test`:** `src/guards.test.ts` fails on any insert, update,
-  upsert, delete, RPC or service-role string under `src/` or `scripts/`, on
-  anything shaped like a key, token or Supabase host in a tracked file, and on
-  any tracked `.env*` other than `.env.example`. `tests/clean-tree.test.ts` (running Next writes no files into the repo) and
-  `tests/readme-final.test.ts` (README content) also run.
+- **Files:** kebab-case, except older `EvidenceList.tsx`, `MentionMatchInfo.tsx`.
+  Named exports, except Next.js pages and layout.
+- **Header comment** on each module: what it is, which task added it, server
+  only or client safe.
+- **Pure core, thin pages:** logic in `src/lib/**` as pure, non-mutating
+  functions over `Dataset`; pages parse `searchParams`, call them, render. Bad
+  URL values are ignored or clamped, never an error.
+- **Errors:** only `DataSourceError` (owner-readable, names the variable or
+  table, never the key), recognised by `name`.
+- **Types:** `z.infer` from the zod schemas. Attribute values may be string,
+  boolean, number or array.
+- **Styling:** token colours only; `tests/design-tokens.test.ts` fails on any
+  literal colour or Tailwind palette class.
+- **Tests:** unit tests beside lib code (`src/lib/**/x.test.ts`), page and
+  component tests in `tests/`, rows from `tests/helpers/rows.ts`; fixture tests
+  assert facts about the snapshot; live tests use `tests/helpers/fake-supabase.ts`
+  (no network). Test names are plain sentences, often "criterion N" blocks.
+- **Guards in `npm test`:** `src/guards.test.ts` fails on insert, update,
+  upsert, delete, RPC or service-role strings in `src/`/`scripts/`, key- or
+  host-shaped text in tracked files, and tracked `.env*` other than
+  `.env.example`. Also `tests/clean-tree.test.ts`, `tests/readme-final.test.ts`.
 
 ## 8. Known gaps and fragile spots
 
-- **`checks` are null** in `factory/nyc-cafe-web/config.json`, although the
-  commands exist and pass. Fill them in (lint, typecheck, test from section 3).
-- **No CI for `web/`.** `.github/workflows/ci.yml` and `pipeline.yml` run only
-  Python; `web/` checks run only in factory runs. Needs a `nyc-cafe-finder`
-  opportunity.
-- **Live mode is untested against the real database.** Cloud agents have no
-  key; task 112 was tested only with the fake client. The owner's first live
-  run may surface schema mismatches (each would show as a `DataSourceError`
-  naming the table and row).
-- **Live mode loads everything into memory** (4,648 cafes, 541 mentions, 1,339
-  reviews) on first request, and never refreshes until restart. Fine now; will
-  not scale to the public map.
+- **`app/cafes/[id]/page.tsx` has grown** (~340 lines with `AttributeSections`,
+  `ViewToggle`, `Evidence`); the toggle is local to the page, not a reusable
+  component. `/conflicts` paging helpers are named for one list only.
+- **`checks` are null** in `config.json` though the commands pass (section 3).
+- **No CI for `web/`** (workflows run only Python); a `nyc-cafe-finder` need.
+- **Live mode is untested against the real database** (no key for agents; fake
+  client only). Mismatches would surface as a `DataSourceError`.
+- **Live mode loads everything into memory** once per process; won't scale.
 - **Wrong "3,529 pending reviews on one cafe" claim** in `web/README.md`,
-  `conflicts-panel.tsx`, `tests/helpers/conflicts.ts` and a test name. In the
-  database those 3,529 pending reviews have a **null** `candidate_cafe_id` (and
-  the live source filters them out); the most any one cafe has is 11. The code
-  path (show count, list first 20) is harmless, but the text is wrong.
-- **Fixture is a frozen 2026-12-08 snapshot** copied via MCP; there is no
-  script in `web/scripts/` to regenerate it, only the SQL in
-  `fixtures/README.md`. Schema drift in the pipeline is caught only in live mode.
+  `conflicts-panel.tsx`, `tests/helpers/conflicts.ts`: those reviews have a
+  null `candidate_cafe_id` (filtered out); the most on one cafe is 11.
+- **Fixture is a frozen 2026-12-08 snapshot**; no regeneration script, only
+  the SQL in `fixtures/README.md`. Schema drift shows only in live mode.
 - **Design tokens are placeholders** until the owner supplies reference sites.
-- **Large test files** (several of 800 to 1,100 lines, e.g.
-  `src/lib/data/fixture.test.ts`, `query.test.ts`) and 1,547 tests make the
-  suite ~40 s; change a rule and expect many fixture assertions to move.
-- **Open owner decisions** (brief): reference sites; the first five questions
-  the viewer must answer; which key or read-only role for live mode; whether to
-  add data-contract views on `nyc-cafe-finder`.
+- **Large test files** (700 to 1,100 lines, e.g. `tests/cafe-detail-by-source.test.tsx`);
+  change a rule and expect many fixture assertions to move.
+- **Open owner decisions** (brief): reference sites; first five questions;
+  key or read-only role for live mode; data-contract views on `nyc-cafe-finder`.
