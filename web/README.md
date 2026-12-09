@@ -236,7 +236,8 @@ reloaded or shared:
   borough, category, source, sentiment, attribute, match status for mentions),
   and each field has a row of checkboxes. Values ticked in one field are
   alternatives; fields combine with AND. A filter offers every value of its
-  field, whatever the other filters are.
+  field, whatever the other filters are. A tick or a new grouping shows at
+  once, and the page neither scrolls nor moves the focus off the control.
 - **Chart.** A Recharts horizontal bar chart, one bar per bucket with its
   count, 32px a row so it grows with the number of bars. Real values come
   first, largest first; `(none)` and `(unmatched)` are listed last and drawn
@@ -244,7 +245,9 @@ reloaded or shared:
   by a link named "<value>: <count>": a click anywhere on the row (the bar
   included) or Enter on the focused row goes to the same address.
 - **Rows.** Choosing a bar adds `bar=<value>` and lists the rows under the
-  chart under the heading "<value>: N rows". Cafes use the cafe list's table
+  chart under the heading "<value>: N rows". The bar's link ends in `#rows`,
+  so the page scrolls to that heading and the focus moves to it; beside the
+  chart title a link "<value>: N rows below" goes to the same place. Cafes use the cafe list's table
   and its default order (most mentions first). Mentions show raw name, matched
   cafe or "unmatched", source type, sentiment, match status, score as stored
   ("47.06 / 100"), a quote (the attribute's own quote behind an attribute bar)

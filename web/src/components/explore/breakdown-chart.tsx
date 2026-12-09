@@ -11,12 +11,12 @@ import {
   YAxis,
 } from "recharts";
 import { cn } from "@/lib/utils";
-import { displayValue } from "./explore-url";
+import { BAR_TEST_ID, displayValue } from "./explore-url";
 
 export interface ChartBar {
   value: string;
   count: number;
-  /** The address that lists the rows behind this bar. */
+  /** The address that lists the rows behind this bar, on the rows anchor. */
   href: string;
   /** A "no value" bucket such as `(none)`: drawn dashed and muted. */
   placeholder: boolean;
@@ -45,7 +45,8 @@ const COUNT_WIDTH = 72;
  * (`data-testid="bucket-bar"`, named "<value>: <count>") that also shows the
  * bucket name. So a click anywhere on a row, the bar included, and Enter on
  * the focused row go to the same address, and the SVG itself is hidden from
- * assistive technology. Each bar is labelled directly, so there is no axis
+ * assistive technology. That address ends in the rows anchor, so the rows
+ * scroll into view, and the focus follows to their heading (`RowsHeading`). Each bar is labelled directly, so there is no axis
  * and no tooltip.
  *
  * Colours are design tokens: `--accent` bars with a `--border` outline, the
@@ -126,9 +127,8 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
           {bars.map((bar) => (
             <li key={bar.value} style={{ height: ROW_HEIGHT }}>
               <Link
-                data-testid="bucket-bar"
+                data-testid={BAR_TEST_ID}
                 href={bar.href}
-                scroll={false}
                 aria-label={`${bar.value}: ${bar.count}`}
                 aria-current={bar.selected ? "true" : undefined}
                 title={`${displayValue(bar.value)}: ${bar.count.toLocaleString("en-US")}`}

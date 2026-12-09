@@ -36,7 +36,7 @@ import {
 
 export const ROWS_PAGE_SIZE = 50;
 
-/** The id of the rows section; paging links land on it. */
+/** The id of the rows heading; bar and paging links land on it. */
 export const ROWS_ANCHOR = "rows";
 
 export type ExploreQuery = BreakdownQuery & { filters: BreakdownFilters };
@@ -69,6 +69,14 @@ export function exploreHref(
   if (bar !== null) params.set("bar", bar);
   if (bar !== null && page > 1) params.set("page", String(page));
   return `/explore?${params.toString()}`;
+}
+
+/** `data-testid` of a bar's link in the chart. */
+export const BAR_TEST_ID = "bucket-bar";
+
+/** `exploreHref` of a chosen bar, landing on its rows rather than the top. */
+export function rowsHref(query: BreakdownQuery, bar: string, page = 1): string {
+  return `${exploreHref(query, bar, page)}#${ROWS_ANCHOR}`;
 }
 
 /** The query after switching to `rowSet` (see the readings above). */

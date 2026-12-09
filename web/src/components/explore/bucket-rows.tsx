@@ -14,7 +14,7 @@ import {
 import type { MentionRow } from "@/lib/breakdown/dimensions";
 import type { CafeListRow } from "@/lib/cafes/query";
 import { matchStatus } from "@/lib/data/derive";
-import { ROWS_ANCHOR } from "./explore-url";
+import { RowsHeading } from "./rows-heading";
 
 // Readings chosen where the spec left room:
 // - Cafe rows are in the cafe list's default order (most mentions first, then
@@ -179,7 +179,7 @@ interface BucketRowsProps {
   start: number;
   /** One page of rows. */
   shown: BucketPage;
-  /** The address of a page of these rows. */
+  /** The address of a page of these rows, on the rows anchor. */
   pageHref: (page: number) => string;
 }
 
@@ -193,13 +193,12 @@ export function BucketRows({
   shown,
   pageHref,
 }: BucketRowsProps) {
-  const anchored = (target: number) => `${pageHref(target)}#${ROWS_ANCHOR}`;
   return (
-    <section id={ROWS_ANCHOR} className="flex scroll-mt-4 flex-col gap-4">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-xl font-extrabold tracking-tight whitespace-pre-wrap">
+        <RowsHeading value={value}>
           {`${value}: ${total} ${total === 1 ? "row" : "rows"}`}
-        </h2>
+        </RowsHeading>
         {pageCount > 1 ? (
           <p className="text-sm text-muted-foreground">
             {`showing ${start + 1} to ${start + shown.rows.length}`}
@@ -213,13 +212,13 @@ export function BucketRows({
       )}
       {pageCount > 1 ? (
         <nav aria-label="Pages of rows" className="flex items-center gap-4">
-          <PageLink href={page > 1 ? anchored(page - 1) : null}>
+          <PageLink href={page > 1 ? pageHref(page - 1) : null}>
             Previous
           </PageLink>
           <span className="text-sm font-bold">
             Page {page} of {pageCount}
           </span>
-          <PageLink href={page < pageCount ? anchored(page + 1) : null}>
+          <PageLink href={page < pageCount ? pageHref(page + 1) : null}>
             Next
           </PageLink>
         </nav>

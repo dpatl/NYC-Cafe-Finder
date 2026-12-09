@@ -8,11 +8,12 @@ import {
 } from "@/components/explore/breakdown-controls";
 import { BucketRows, type BucketPage } from "@/components/explore/bucket-rows";
 import {
+  ROWS_ANCHOR,
   ROWS_PAGE_SIZE,
-  exploreHref,
   firstParam,
   isPlaceholder,
   parsePage,
+  rowsHref,
   type ExploreQuery,
 } from "@/components/explore/explore-url";
 import { Card, CardContent } from "@/components/ui/card";
@@ -167,7 +168,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const bars: ChartBar[] = orderBars(query, result.buckets).map((bucket) => ({
     value: bucket.value,
     count: bucket.count,
-    href: exploreHref(query, bucket.value),
+    href: rowsHref(query, bucket.value),
     placeholder: isPlaceholder(query, query.groupBy, bucket.value),
     selected: bucket.value === chosen?.value,
   }));
@@ -202,6 +203,18 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                     ? " A mention is counted under each attribute it has, so the bars add up to more."
                     : ""}
                 </p>
+                {rows !== null && chosen !== undefined ? (
+                  // Not a heading: the rows have their own, further down. A
+                  // plain in-page link, so it scrolls every time it is used.
+                  <p className="text-sm font-bold">
+                    <a
+                      href={`#${ROWS_ANCHOR}`}
+                      className="rounded-sm whitespace-pre-wrap underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      {`${chosen.value}: ${rows.total.toLocaleString("en-US")} ${rows.total === 1 ? "row" : "rows"} below`}
+                    </a>
+                  </p>
+                ) : null}
               </div>
               <BreakdownChart bars={bars} />
             </CardContent>
@@ -214,7 +227,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
               pageCount={rows.pageCount}
               start={rows.start}
               shown={rows.shown}
-              pageHref={(page) => exploreHref(query, chosen.value, page)}
+              pageHref={(page) => rowsHref(query, chosen.value, page)}
             />
           ) : (
             <p className="text-sm text-muted-foreground">

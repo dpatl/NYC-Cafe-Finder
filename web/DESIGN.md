@@ -119,7 +119,11 @@ from it.
   in a tab-list frame, the current one `bg-primary`; a "Group by" menu; one
   row of checkboxes per field with its name to the left), one card holding
   the chart under an `h2` such as "Mentions by attribute", then the rows
-  behind the chosen bar under an `h2` "<value>: N rows".
+  behind the chosen bar under an `h2` "<value>: N rows". With a bar chosen,
+  the chart title is followed by an underlined bold link "<value>: N rows
+  below" (text, not a heading) to that `h2`. Changing a control never scrolls
+  the page; choosing a bar scrolls to the rows and puts the focus on their
+  heading.
 
 ## Charts
 
