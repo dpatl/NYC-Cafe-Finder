@@ -70,6 +70,7 @@
   "firecrawl": {
     "credit_budget_per_run": 300,
     "credit_budget_opportunity_14": 1200,
+    "credit_budget_opportunity_21": 1500,
     "note": "Firecrawl runs only from agent sessions via MCP; log credits in factory_runs.metadata.firecrawl_credits."
   }
 }
