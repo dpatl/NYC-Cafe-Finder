@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { href: "/cafes", label: "Cafes" },
   { href: "/conflicts", label: "Conflicts" },
   { href: "/explore", label: "Explore" },
+  { href: "/map", label: "Map" },
 ] as const;
 
 /** The loaded dataset's meta, or null when the source failed (pages say why). */
