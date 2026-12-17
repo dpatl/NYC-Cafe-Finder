@@ -1,6 +1,7 @@
 // `/map` (task 174): the local cafe map. Work-friendly cafes by default,
 // `?show=all` for every eligible cafe with coordinates, `?cafe=<id>` for a
 // detail panel under (phone) or beside (wide screen) the map. Server page.
+// `PanelIntoView` scrolls the stacked panel into view after a marker tap.
 //
 // Owner decision 2026-12-17: local only, like the rest of the viewer. Data
 // comes from `getDataset()` (fixture by default) reduced to the public
@@ -17,6 +18,7 @@ import {
   SourceLink,
 } from "@/components/cafes/EvidenceList";
 import { MapView } from "@/components/map/map-view";
+import { PanelIntoView } from "@/components/map/panel-into-view";
 import { getDataset } from "@/lib/data";
 import { mapHref, mapPoints, parseMapQuery, toGeoJson } from "@/lib/map/map";
 import { toPublicDataset, type PublicDataset } from "@/lib/public/data";
@@ -89,7 +91,8 @@ function CafePanel({
       <div className="flex items-start justify-between gap-3">
         <h2
           id="cafe-panel-name"
-          className="text-xl font-extrabold tracking-tight break-words"
+          tabIndex={-1}
+          className="scroll-mt-4 rounded-sm text-xl font-extrabold tracking-tight break-words"
         >
           {profile.name}
         </h2>
@@ -217,6 +220,7 @@ export default async function MapPage({
             <CafePanel profile={profile} closeHref={viewHref} />
           ))}
       </div>
+      <PanelIntoView selectedId={selectedId} headingId="cafe-panel-name" />
     </div>
   );
 }
