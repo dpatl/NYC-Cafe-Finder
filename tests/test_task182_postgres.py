@@ -80,6 +80,12 @@ def test_criterion_2_monid_load_runs_and_is_idempotent(db: Any, tmp_path: Path) 
     pages = [bundle(v["id"]) for v in search_videos()]
     code, out = run_prepare(tmp_path, pages)
     assert code == 0
+    # The documents reference content_creators: seed the two creators prepare maps
+    # (MONID_CREATORS) with their fixed ids.
+    db.execute(
+        "insert into content_creators (id, name, tiktok_handle) overriding system value"
+        " values (21, 'timatunerr', 'timatunerr'), (22, 'stamped.by.ana', 'stamped.by.ana')"
+    )
     for _ in range(2):
         for path in sorted(out.glob("[0-9]*.sql")):
             db.execute(path.read_text(encoding="utf-8"))

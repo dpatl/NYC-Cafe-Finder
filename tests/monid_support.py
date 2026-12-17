@@ -324,6 +324,7 @@ def run_prepare(
         raw.mkdir(parents=True, exist_ok=True)
         for i, page in enumerate(pages or [], start=1):
             (raw / f"{i:03d}.json").write_text(json.dumps(page), encoding="utf-8")
+    tmp_path.mkdir(parents=True, exist_ok=True)
     creators_path = tmp_path / "creators.json"
     creators_path.write_text(json.dumps(creators or MONID_CREATORS), encoding="utf-8")
     cafes = tmp_path / "cafes.json"
