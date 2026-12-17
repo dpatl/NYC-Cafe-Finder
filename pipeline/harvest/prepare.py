@@ -22,7 +22,12 @@ raw response for ``--kind``:
   ``"transcript"`` string is used too). ``python -m pipeline.harvest.captions``,
   run right after the ``tiktok/video`` call, fills ``"transcripts"`` from the
   auto-caption WebVTT (task 48); TTS text is read from the item. One document per
-  post.
+  post. Task 182: or one Monid bundle ``{"monid": {"video_id", "video", "transcript",
+  "comments"}}`` written by ``python -m pipeline.harvest.monid`` (layout in
+  ``pipeline.harvest.monid_tiktok``): one document with ``Transcript:`` and
+  ``Comments:`` blocks, and one ``monid`` request per section's run (``runId`` as the
+  provider request id; ``section_requests`` maps ``caption``, ``transcript`` and
+  ``comment``). A bundle without a usable video exits 1.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
   [...]}``; live responses wrap each item as ``{"media": {...}}``, which is unwrapped)
   or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with
@@ -146,6 +151,7 @@ from urllib.parse import urlsplit
 from pipeline.harvest.blog import from_blog
 from pipeline.harvest.document import DocumentRow, canonical_url, iso_from_epoch
 from pipeline.harvest.instagram import from_instagram
+from pipeline.harvest.monid_tiktok import MonidBundle, from_monid, parse_bundle
 from pipeline.harvest.reddit import EmptyThreadError, ProfilePostError, from_reddit_response
 from pipeline.harvest.reviews import from_reviews
 from pipeline.harvest.sql import render_documents_sql, should_replace, split_empty_bodies
@@ -356,6 +362,8 @@ def _reddit(page: Mapping[str, object], _: Creators, keep: Names) -> list[Docume
 
 
 def _tiktok(page: Mapping[str, object], creators: Creators, keep: Names) -> list[DocumentRow]:
+    if "monid" in page:
+        return [from_monid(parse_bundle(page), creators["tiktok"])]
     transcripts = _transcripts(page)
     single = _str(page.get("transcript"))
     rows = []
@@ -620,12 +628,77 @@ def _sections(kind: str, row: DocumentRow) -> tuple[str, ...]:
     return SECTIONS_BY_KIND[kind]
 
 
+def _run_fetch(run: Mapping[str, object], default_endpoint: str) -> _Fetch:
+    """A Monid run as a fetch: its endpoint, ``runId`` and completion time."""
+    endpoint = _str(run.get("endpoint")) or default_endpoint
+    when = _str(run.get("completedAt")) or _str(run.get("createdAt"))
+    try:
+        fetched = _opt_time(when, "fetched_at")
+    except InputError:
+        fetched = None
+    return _Fetch(
+        provider="monid",
+        capability=endpoint,
+        params={},
+        external_request_id=_str(run.get("runId")),
+        fetched_at=fetched,
+        credits=None,
+        factory_task_id=None,
+        factory_run_id=None,
+    )
+
+
+def _monid_provenance(
+    page: Mapping[str, object], rows: Sequence[DocumentRow]
+) -> list[tuple[DocumentRow, list[RequestRecord]]]:
+    """Task 182: one ``monid`` record per section's run (the video's search or video run
+    for the caption, the transcript run, the comments run), each keyed by the video id."""
+    bundle: MonidBundle = parse_bundle(page)
+    out: list[tuple[DocumentRow, list[RequestRecord]]] = []
+    for row in rows:
+        vid = bundle.video_id
+        video = bundle.video_run
+        params: dict[str, object] = {"post_id": vid, "handle": row.raw_meta.get("handle")}
+        query = _str(_opt_map(video.get("output")).get("query"))
+        if query:
+            params["query"] = query
+        else:
+            params["url"] = row.url
+        own = _run_fetch(video, "/free/tiktok/search").record(vid, params, fingerprint(video))
+        records = [own]
+        mapping = {"caption": own.request_key}
+        sections = (
+            ("transcript", bundle.transcript_run, row.raw_meta.get("has_transcript") is True),
+            ("comment", bundle.comments_run, bool(row.raw_meta.get("comments"))),
+        )
+        for section, run, present in sections:
+            if run is None or not present:
+                continue
+            endpoint = "/free/tiktok/" + ("transcript" if section == "transcript" else "comments")
+            record = _run_fetch(run, endpoint).record(vid, {"post_id": vid}, fingerprint(run))
+            records.append(record)
+            mapping[section] = record.request_key
+        handle, url = _account("tiktok", row)
+        new = replace(
+            row,
+            raw_meta={**row.raw_meta, "section_requests": mapping},
+            harvest_request_key=own.request_key,
+            account_handle=handle,
+            account_url=url,
+        )
+        out.append((new, records))
+    return out
+
+
 def with_provenance(
     kind: str, page: Mapping[str, object], rows: Sequence[DocumentRow]
 ) -> list[tuple[DocumentRow, list[RequestRecord]]]:
     """Each row with its ``harvest_request_key``, account and ``raw_meta.section_requests``,
     plus the request records it needs (its own item request first, then a transcript
-    fetch named in ``harvest.transcripts``)."""
+    fetch named in ``harvest.transcripts``). A Monid bundle (task 182) gets one record
+    per section's run instead (``_monid_provenance``)."""
+    if kind == "tiktok" and "monid" in page:
+        return _monid_provenance(page, rows)
     raw_block = page.get("harvest")
     if raw_block is not None and not isinstance(raw_block, Mapping):
         raise InputError("harvest must be a JSON object")
