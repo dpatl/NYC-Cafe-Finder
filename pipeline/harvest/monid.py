@@ -1,0 +1,428 @@
+"""Monid free TikTok endpoints (task 182): a client and a resumable harvest.
+
+Usage::
+
+    MONID_API_KEY=... python -m pipeline.harvest.monid \\
+        [--query "laptop friendly cafe williamsburg" ...] [--video <tiktok url> ...] \\
+        --out <dir outside the repo>
+
+Client. ``MonidClient(api_key, *, http_post, sleep)`` POSTs ``{"provider": "sft",
+"endpoint": "/free/tiktok/<name>", "input": {"body": {...}}}`` to ``MONID_URL`` with
+``Authorization: Bearer <key>`` and returns the run (``runId``, ``status``, ``output``,
+...). ``http_post(url, body, headers, timeout) -> (status, body)`` is the transport (the
+``pipeline.places.overpass`` convention; injectable, so tests never touch the network).
+
+- 5xx, 408 and ``TimeoutError`` are retried, ``MAX_ATTEMPTS`` in all, with ``sleep``
+  between; nothing else is.
+- 429 (Monid's documented rate limit: ``RATE_LIMITED`` or ``FREE_LOOKUPS_USED``, with
+  ``RateLimit-*`` headers; the free tier is 50 calls an hour and 200 a day, reset at
+  00:00 UTC), a run whose ``providerResponse.httpStatus`` is 429, and a ``BLOCKED`` run
+  (a workspace run cap or budget) raise ``MonidLimitError`` at once: the allowance is
+  hours away, so the caller stops and resumes later.
+- 404 (a private or deleted video), or a run whose ``providerResponse.httpStatus`` is
+  404, raises ``MonidNotFoundError`` at once.
+- Anything else (another 4xx, retries used up, a body that is not a JSON object, a run
+  whose ``status`` is not ``COMPLETED``) raises ``MonidError``. Messages name the
+  endpoint and status only, never a response body or the key.
+
+Harvest (``main``). Every ``--query`` is searched (``search``, up to 20 videos); every
+``--video`` url is looked up with ``/free/tiktok/video``. For each distinct video (by id)
+its transcript and top comments (``COMMENT_LIMIT``) are fetched, and one raw bundle,
+``<out>/<video id>.json``, is written in the shape ``prepare --kind tiktok`` reads
+(``pipeline.harvest.monid_tiktok``). Only Monid ``/free/tiktok/*`` endpoints are called:
+never a video, cover or download link. A 404 on a video lookup skips that video; on a
+transcript or comments call the bundle holds ``null`` for it.
+
+Every answered call (a run or a 404) is kept under ``<out>/.monid-runs/`` (keyed by
+endpoint and body, the video by its id), and files are written whole (temp file, then
+rename). On a limit the run stops at once, keeps what it finished, prints its summary
+with ``"stopped_on_limit": true`` and exits ``EXIT_LIMIT``; the same command the next
+day makes only the calls not yet answered, and a finished run makes none. Stored runs
+lose ``thumbnailUrl`` and ``hints`` and go through the shared scrubber, so no signed
+url, key or credential is written. One JSON summary line goes to stdout.
+
+Exit codes: 0 ok, 1 a Monid error, 2 usage (no key, nothing to fetch, a ``--video``
+without a video id), ``EXIT_LIMIT`` (3) stopped on a limit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+from urllib.request import Request, urlopen
+
+from pipeline.harvest.monid_tiktok import video_items
+from pipeline.harvest.privacy import strip_private_use
+from pipeline.provenance.scrub import scrub
+
+MONID_URL = "https://api.monid.ai/v1/run"
+KEY_VAR = "MONID_API_KEY"
+PROVIDER = "sft"
+SEARCH = "/free/tiktok/search"
+VIDEO = "/free/tiktok/video"
+TRANSCRIPT = "/free/tiktok/transcript"
+COMMENTS = "/free/tiktok/comments"
+MAX_LIMIT = 20
+COMMENT_LIMIT = 20
+TIMEOUT_SECONDS = 60.0
+MAX_ATTEMPTS = 3
+RETRY_WAIT_SECONDS = 5.0
+USER_AGENT = "nyc-cafe-finder"
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_USAGE = 2
+EXIT_LIMIT = 3
+RUNS_DIR = ".monid-runs"
+_DROP_KEYS = frozenset({"thumbnailUrl", "hints"})
+
+HttpPost = Callable[[str, bytes, Mapping[str, str], float], tuple[int, bytes]]
+
+
+class MonidError(RuntimeError):
+    """A Monid call failed; the message names the endpoint and status only."""
+
+
+class MonidLimitError(MonidError):
+    """Monid's rate limit (or a workspace run cap) was hit: stop and resume later."""
+
+
+class MonidNotFoundError(MonidError):
+    """The video is private or deleted (404)."""
+
+
+def default_http_post(
+    url: str, body: bytes, headers: Mapping[str, str], timeout: float
+) -> tuple[int, bytes]:
+    """POST ``body`` with urllib; return ``(status, body)``; a timeout raises
+    ``TimeoutError``."""
+    request = Request(url, data=body, headers=dict(headers), method="POST")
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            return int(response.status), bytes(response.read())
+    except urllib.error.HTTPError as exc:
+        payload = exc.read()
+        exc.close()
+        return int(exc.code), bytes(payload)
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            raise TimeoutError("request timed out") from None
+        raise MonidError("Monid request failed: network error") from None
+
+
+def _retryable(status: int) -> bool:
+    return status >= 500 or status == 408
+
+
+class MonidClient:
+    """The Monid ``/v1/run`` client (see the module docstring). The key is never shown."""
+
+    def __init__(
+        self,
+        api_key: str,
+        *,
+        http_post: HttpPost = default_http_post,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._key = api_key
+        self._http_post = http_post
+        self._sleep = sleep
+
+    def __repr__(self) -> str:
+        return "MonidClient(<key hidden>)"
+
+    __str__ = __repr__
+
+    def run(self, endpoint: str, body: Mapping[str, object]) -> dict[str, Any]:
+        """POST one run and return the completed run response."""
+        payload = json.dumps(
+            {"provider": PROVIDER, "endpoint": endpoint, "input": {"body": dict(body)}}
+        ).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {self._key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+        }
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            last = attempt == MAX_ATTEMPTS
+            try:
+                status, data = self._http_post(MONID_URL, payload, headers, TIMEOUT_SECONDS)
+            except TimeoutError:
+                if last:
+                    raise MonidError(f"Monid {endpoint} timed out {MAX_ATTEMPTS} times") from None
+                self._sleep(RETRY_WAIT_SECONDS * attempt)
+                continue
+            if _retryable(status) and not last:
+                self._sleep(RETRY_WAIT_SECONDS * attempt)
+                continue
+            return _check(endpoint, status, data)
+        raise MonidError(f"Monid {endpoint} failed")  # pragma: no cover - loop returns
+
+    def search(
+        self,
+        query: str,
+        *,
+        limit: int = MAX_LIMIT,
+        posted_within: str | None = None,
+        sort_by: str | None = None,
+    ) -> dict[str, Any]:
+        """``/free/tiktok/search``: up to ``limit`` (at most 20) videos for ``query``."""
+        if not strip_private_use(query).strip():
+            raise ValueError("search query is blank")
+        body: dict[str, object] = {"query": query.strip(), "limit": _limit(limit)}
+        if posted_within is not None:
+            body["postedWithin"] = posted_within
+        if sort_by is not None:
+            body["sortBy"] = sort_by
+        return self.run(SEARCH, body)
+
+    def video(self, video: str) -> dict[str, Any]:
+        """``/free/tiktok/video``: one video's details (the item is the run's ``output``)."""
+        return self.run(VIDEO, {"video": video})
+
+    def transcript(self, video: str) -> dict[str, Any]:
+        """``/free/tiktok/transcript``: ``{videoId, language, text, segments}``."""
+        return self.run(TRANSCRIPT, {"video": video})
+
+    def comments(self, video: str, *, limit: int = COMMENT_LIMIT) -> dict[str, Any]:
+        """``/free/tiktok/comments``: up to ``limit`` (at most 20) comments."""
+        return self.run(COMMENTS, {"video": video, "limit": _limit(limit)})
+
+
+def _limit(limit: int) -> int:
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+        raise ValueError("limit must be a positive integer")
+    return min(limit, MAX_LIMIT)
+
+
+def _check(endpoint: str, status: int, data: bytes) -> dict[str, Any]:
+    if status == 429:
+        raise MonidLimitError(f"Monid {endpoint}: rate limit (HTTP 429)")
+    if status == 404:
+        raise MonidNotFoundError(f"Monid {endpoint}: not found (HTTP 404)")
+    if status != 200:
+        raise MonidError(f"Monid {endpoint} failed with HTTP status {status}")
+    try:
+        run = json.loads(data)
+    except ValueError:
+        raise MonidError(f"Monid {endpoint} returned a body that is not JSON") from None
+    if not isinstance(run, dict):
+        raise MonidError(f"Monid {endpoint} returned JSON that is not an object")
+    provider = run.get("providerResponse")
+    inner = provider.get("httpStatus") if isinstance(provider, dict) else None
+    state = run.get("status")
+    if inner == 429 or state == "BLOCKED":
+        raise MonidLimitError(f"Monid {endpoint}: rate limit or run cap ({state})")
+    if inner == 404:
+        raise MonidNotFoundError(f"Monid {endpoint}: not found (provider HTTP 404)")
+    if state != "COMPLETED":
+        raise MonidError(f"Monid {endpoint}: run status {state!r}, provider status {inner!r}")
+    return run
+
+
+# --- the harvest ---------------------------------------------------------------------------
+
+_VIDEO_ID = re.compile(r"/video/(\d+)")
+
+
+def video_id(value: str) -> str | None:
+    """The numeric id in a TikTok video url (or an id given as is)."""
+    text = value.strip()
+    if text.isdigit():
+        return text
+    match = _VIDEO_ID.search(text)
+    return match.group(1) if match else None
+
+
+def _strip(value: object) -> object:
+    if isinstance(value, Mapping):
+        return {k: _strip(v) for k, v in value.items() if k not in _DROP_KEYS}
+    if isinstance(value, list):
+        return [_strip(v) for v in value]
+    return value
+
+
+def clean_run(run: Mapping[str, object]) -> dict[str, Any]:
+    """A run as stored: no ``thumbnailUrl`` or ``hints``, through the shared scrubber."""
+    cleaned = scrub(_strip(run))
+    return cleaned if isinstance(cleaned, dict) else {}
+
+
+def _write(path: Path, data: object) -> None:
+    """Write JSON whole: a temp file, then an atomic rename."""
+    tmp = path.with_name(f".{path.name}.part")
+    try:
+        tmp.write_text(
+            json.dumps(data, sort_keys=True, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+class _Store:
+    """Answered calls under ``<out>/.monid-runs``, so a re-run never repeats one."""
+
+    def __init__(self, out: Path, client: MonidClient) -> None:
+        self.dir = out / RUNS_DIR
+        self.client = client
+        self.requests = 0
+        self.reused = 0
+
+    def call(self, endpoint: str, body: Mapping[str, object]) -> dict[str, Any] | None:
+        """The run for ``endpoint`` and ``body`` (None for a 404), stored or fetched."""
+        key_body = dict(body)
+        if "video" in key_body:
+            key_body["video"] = video_id(str(key_body["video"])) or key_body["video"]
+        name = hashlib.sha256(
+            json.dumps([endpoint, key_body], sort_keys=True).encode("utf-8")
+        ).hexdigest()[:24]
+        path = self.dir / f"{name}.json"
+        if path.is_file():
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            self.reused += 1
+            kept = stored.get("run") if isinstance(stored, dict) else None
+            return kept if isinstance(kept, dict) else None
+        self.requests += 1
+        run: dict[str, Any] | None
+        try:
+            run = clean_run(self.client.run(endpoint, body))
+        except MonidNotFoundError:
+            run = None
+        self.dir.mkdir(parents=True, exist_ok=True)
+        _write(path, {"endpoint": endpoint, "body": key_body, "run": run})
+        return run
+
+
+def _trim(run: Mapping[str, Any], item: Mapping[str, Any]) -> dict[str, Any]:
+    """A search run holding only ``item`` (and the query), for one video's bundle."""
+    out = dict(run)
+    output = run.get("output")
+    query = output.get("query") if isinstance(output, Mapping) else None
+    out["output"] = {"query": query, "videos": [dict(item)]}
+    return out
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:  # type: ignore[override]
+        self.print_usage(sys.stderr)
+        print(f"error: {message}", file=sys.stderr)
+        raise SystemExit(EXIT_USAGE)
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = _Parser(
+        prog="python -m pipeline.harvest.monid",
+        description="Harvest TikTok search results, transcripts and comments from Monid.",
+    )
+    p.add_argument("--query", action="append", default=[], help="a search query (repeatable)")
+    p.add_argument("--video", action="append", default=[], help="a TikTok video url (repeatable)")
+    p.add_argument("--out", required=True, type=Path, help="output directory (outside the repo)")
+    p.add_argument("--posted-within", help="search window passed to Monid (postedWithin)")
+    p.add_argument("--sort-by", help="search order passed to Monid (sortBy)")
+    return p
+
+
+def _summary(**fields: object) -> None:
+    print(json.dumps(fields, sort_keys=True))
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    env: Mapping[str, str] | None = None,
+    http_post: HttpPost = default_http_post,
+    sleep: Callable[[float], None] = time.sleep,
+) -> int:
+    """Run the harvest; returns the exit code (see the module docstring)."""
+    args = _parser().parse_args(argv)
+    environ = os.environ if env is None else env
+    key = environ.get(KEY_VAR, "").strip()
+    if not key:
+        print(f"error: set {KEY_VAR} (a Monid API key)", file=sys.stderr)
+        return EXIT_USAGE
+    queries = [q.strip() for q in args.query if strip_private_use(q).strip()]
+    videos: dict[str, str] = {}
+    for url in args.video:
+        vid = video_id(url)
+        if vid is None:
+            print(f"error: --video without a video id: {url!r}", file=sys.stderr)
+            return EXIT_USAGE
+        videos.setdefault(vid, url.strip())
+    if not queries and not videos:
+        print("error: give at least one --query or --video", file=sys.stderr)
+        return EXIT_USAGE
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    store = _Store(out, MonidClient(key, http_post=http_post, sleep=sleep))
+    written = not_found = 0
+    found: dict[str, tuple[str, dict[str, Any]]] = {}  # video id -> (video body, video run)
+
+    def report(ok: bool, stopped: bool, error: str | None = None) -> None:
+        _summary(
+            ok=ok,
+            queries=len(queries),
+            videos=len(found),
+            bundles_written=written,
+            not_found=not_found,
+            requests=store.requests,
+            reused=store.reused,
+            stopped_on_limit=stopped,
+            error=error,
+        )
+
+    try:
+        for query in queries:
+            body: dict[str, object] = {"query": query, "limit": MAX_LIMIT}
+            if args.posted_within:
+                body["postedWithin"] = args.posted_within
+            if args.sort_by:
+                body["sortBy"] = args.sort_by
+            run = store.call(SEARCH, body)
+            for item in video_items(run or {}):
+                vid = str(item.get("id") or "").strip()
+                if vid and vid not in found:
+                    found[vid] = (str(item.get("url") or vid), _trim(run or {}, item))
+        for vid, url in videos.items():
+            if vid in found:
+                continue
+            run = store.call(VIDEO, {"video": url})
+            if run is None:
+                not_found += 1
+                continue
+            found[vid] = (url, run)
+        for vid, (url, video_run) in found.items():
+            transcript = store.call(TRANSCRIPT, {"video": url})
+            comments = store.call(COMMENTS, {"video": url, "limit": COMMENT_LIMIT})
+            bundle = {
+                "monid": {
+                    "video_id": vid,
+                    "video": video_run,
+                    "transcript": transcript,
+                    "comments": comments,
+                }
+            }
+            _write(out / f"{vid}.json", bundle)
+            written += 1
+    except MonidLimitError:
+        report(False, True, "stopped on the Monid limit; run the same command later to resume")
+        return EXIT_LIMIT
+    except MonidError as exc:
+        report(False, False, str(exc))
+        return EXIT_ERROR
+    report(True, False)
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())
