@@ -66,6 +66,8 @@ SCHEMA_MIGRATIONS = (
     # Task 83: attribute_evidence / trace_cafe prefer the locator's section request and
     # expose harvest_source ('section' | 'document').
     _versioned("section_request_view"),
+    # Task 182: provider 'monid' in the harvest_requests provider check.
+    _versioned("harvest_requests_provider_monid"),
 )
 ENV_VAR = "TEST_DATABASE_URL"
 DATABASE_URL = os.environ.get(ENV_VAR, "")

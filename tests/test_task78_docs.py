@@ -87,5 +87,7 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and p.name not in forward
         # Task 83 adds the section request view after task 78.
         and not p.name.endswith("_section_request_view.sql")
+        # Task 182 adds provider 'monid' to the harvest_requests check.
+        and not p.name.endswith("_harvest_requests_provider_monid.sql")
     ]
     assert newer == [], f"unexpected new migrations: {newer}"

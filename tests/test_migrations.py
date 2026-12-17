@@ -544,6 +544,14 @@ def test_task24_criterion_2_no_drop_column_or_alter_type() -> None:
         # Widening a check on the factory's own tracing tables (factory_*) needs
         # drop + add constraint; product tables stay strictly protected.
         product_sql = re.sub(r"alter table factory_\w+ drop constraint if exists \w+", "", sql)
+        # Task 182: widening the harvest_requests provider check (provider 'monid') also
+        # needs drop + add; only that one named check on that provenance table.
+        product_sql = re.sub(
+            r"alter table (only )?harvest_requests drop constraint if exists "
+            r"harvest_requests_provider_check\b",
+            "",
+            product_sql,
+        )
         assert not re.search(r"\bdrop (column|schema|constraint)\b", product_sql), path.name
         assert not re.search(r"\balter column \w+ (set data )?type\b", sql), path.name
 

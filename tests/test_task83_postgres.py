@@ -84,8 +84,10 @@ TASK77_COLUMNS = (
 @pytest.fixture()
 def schema_conn() -> Iterator[tuple[Any, str]]:
     assert "supabase" not in DATABASE_URL.lower(), "refusing to run against Supabase"
-    assert SCHEMA_MIGRATIONS[-1].endswith("_section_request_view.sql"), SCHEMA_MIGRATIONS
-    assert (MIGRATIONS / SCHEMA_MIGRATIONS[-1]).is_file(), "task 83 migration not committed"
+    # Task 182 adds a later migration (the monid provider check) after this one.
+    task83 = [n for n in SCHEMA_MIGRATIONS if n.endswith("_section_request_view.sql")]
+    assert len(task83) == 1, SCHEMA_MIGRATIONS
+    assert (MIGRATIONS / task83[0]).is_file(), "task 83 migration not committed"
     psycopg = importlib.import_module("psycopg")
     schema = f"t83_{uuid.uuid4().hex[:12]}"
     conn = psycopg.connect(DATABASE_URL, autocommit=True)

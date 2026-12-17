@@ -1,0 +1,45 @@
+{
+  "_comment": "SYNTHETIC (task 182 tests). Envelope copied from the live /free/tiktok/search and /free/tiktok/comments probe responses (2026-12-17); the transcript output shape (videoId, language, segments of start/end seconds and text) is invented from the spec's 'timestamped text', and every spoken line is invented. The live transcript shape was not probed.",
+  "runId": "01MA2JC0TRANSCRIPT182SYNTH0",
+  "provider": "sft",
+  "endpoint": "/free/tiktok/transcript",
+  "tenantId": "main",
+  "status": "COMPLETED",
+  "outputSizeBytes": 512,
+  "providerResponse": {
+    "httpStatus": 200
+  },
+  "price": {
+    "type": "PER_CALL",
+    "amount": {
+      "value": 0,
+      "currency": "USD"
+    }
+  },
+  "billing": {
+    "reportedCost": {
+      "currency": "USD",
+      "value": 0,
+      "unit": "MICRO_DOLLAR"
+    }
+  },
+  "resultCount": 1,
+  "billedUnits": 1,
+  "createdAt": "2026-12-17T17:57:02.114Z",
+  "completedAt": "2026-12-17T17:57:11.902Z",
+  "hints": {
+    "retrieve the response later": "curl https://api.monid.ai/v1/runs/01MA2JC0TRANSCRIPT182SYNTH0 -H 'Authorization: Bearer <API_KEY>'"
+  },
+  "output": {
+    "videoId": "7696307117287853343",
+    "language": "en",
+    "segments": [
+      {"start": 0.0, "end": 3.2, "text": "okay this is my favorite place to work from home in brooklyn"},
+      {"start": 3.2, "end": 7.9, "text": "there are outlets under almost every table by the window"},
+      {"start": 7.9, "end": 12.4, "text": "the wifi held up for two video calls back to back"},
+      {"start": 12.4, "end": 17.0, "text": "it gets loud around noon when the lunch crowd comes in"},
+      {"start": 17.0, "end": 21.5, "text": "but nobody rushes you out even if you stay all afternoon"},
+      {"start": 21.5, "end": 26.0, "text": "café au lait is six dollars and honestly worth it"}
+    ]
+  }
+}
