@@ -876,8 +876,22 @@ agent run should know:
   (`{"monid": {"video_id", "video", "transcript", "comments"}}`, a 404 as `null`).
   Every answered call is kept in `<out>/.monid-runs/`, so after a limit (exit 3,
   summary `"stopped_on_limit": true`) the same command resumes without repeating one.
-  Stored runs lose `thumbnailUrl` and `hints` and pass the shared scrubber. Keep `--out`
-  outside the repo. Live calls from the cloud session: `MONID_API_KEY=proxy-injected`
+  Task 183: any other `MonidError` on a video's transcript or comments call (400, 5xx or
+  timeout after 3 tries, a non-JSON body, a run not `COMPLETED`) is stored with its
+  reason (never retried), that part is `null`, the next video goes on, and the summary's
+  `skipped` lists `{video_id, part, reason}` (endpoint and status only); exit 1 only when
+  parts failed and none was fetched. Stored runs lose `thumbnailUrl` and `hints` and pass
+  the shared scrubber: a signed url in a stored run has its signature (query and
+  fragment) stripped while its host and path are kept, and a value that is only a signed
+  link is dropped. A network error with no answer (DNS, refused or dropped connection,
+  proxy tunnel; `MonidNetworkError` from `default_http_post`) stops the run with exit 1
+  and is not stored or listed in `skipped`, so a resume retries that call; finished
+  bundles and stored calls are kept. Reasons name a run status only from `RUN_STATES`
+  (else `other`) and a provider status only when it is an integer, at most 200
+  characters. `--retry-failed` clears the stored answered failures so that run fetches
+  them again (a new failure is stored again); stored successes and 404s are kept.
+  `--out` inside the git checkout (resolved: relative, `..`, symlinks)
+  exits 2 before any request or write. Live calls from the cloud session: `MONID_API_KEY=proxy-injected`
   for that command only.
 - `pipeline/harvest/monid_tiktok.py` converts a bundle; `prepare --kind tiktok` reads
   bundles next to scrapecreators pages. Body: caption, `Transcript:` (one segment per
@@ -889,6 +903,11 @@ agent run should know:
   `section_requests` maps `caption`, `transcript`, `comment`.
 - `locate_quote` and `LOCATOR_SQL`: after a `Comments:` header (after a blank line)
   every quote is `comment`, with no permalink.
+- Caption header guard (task 183): `pipeline.harvest.tiktok.guard_caption`, used by
+  `from_monid` and `from_tiktok` after the scrubber (NFKC can make a header), rewrites a
+  caption line that reads as `Transcript:`, `On-screen text:` or `Comments:` (any case,
+  spacing) to the bare word, so a caption cannot open a block in `locate_quote` or
+  `LOCATOR_SQL`; `Comments: open till 10pm` stays as written.
 - Migration `20261217182422_harvest_requests_provider_monid.sql` adds `monid` to
   `harvest_requests_provider_check`.
 - API facts (live, 2026-12-17). Transcript output: `{videoId, language, text,

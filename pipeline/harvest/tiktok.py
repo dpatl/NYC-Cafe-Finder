@@ -7,7 +7,8 @@ with ``image_post_info`` (or, when that is missing, ``aweme_type`` 150) are
 ``photo``, the rest ``video``. ``raw_meta`` keeps the
 post id, handle, post time, engagement counts and image count; never the nickname,
 user ids or (expiring, signed) CDN urls. Caption, transcript and photo text go
-through ``pipeline.harvest.privacy.SocialScrubber``. Since task 68 (owner decision,
+through ``pipeline.harvest.privacy.SocialScrubber``; then caption lines that read as a
+block header are rewritten (``guard_caption``, task 183). Since task 68 (owner decision,
 2026-12-02) accounts stay as written: ``text_extra`` tags ("@Salt Bread Ko", "@Per
 Nilsson") and untagged ``@handles`` are not scrubbed, so ``text_extra`` offsets are no
 longer read. The creator's own ``@handle`` and nickname stay too (review round 2); emails
@@ -189,6 +190,23 @@ def on_screen_lines(transcript: str | None, tts: str | None) -> str | None:
     return rest or None
 
 
+_CAPTION_HEADER = re.compile(r"\s*(transcript|on-screen\s+text|comments)\s*:\s*", re.IGNORECASE)
+
+
+def guard_caption(caption: str) -> str:
+    """The caption with every line that reads as a block header (``Transcript:``,
+    ``On-screen text:``, ``Comments:``, any case or spacing) rewritten without its
+    colon, so a caption cannot open a locator block (task 183). Lines that only contain
+    a header word (``Comments: open till 10pm``) are kept as written. Call it on the
+    scrubbed text: NFKC can turn a fullwidth header into a real one."""
+    lines = caption.split("\n")
+    for i, line in enumerate(lines):
+        match = _CAPTION_HEADER.fullmatch(line)
+        if match:
+            lines[i] = match.group(1)
+    return "\n".join(lines)
+
+
 def section_body(
     caption: str, transcript: str | None, extra: list[str], on_screen: str | None = None
 ) -> str:
@@ -221,7 +239,7 @@ def from_tiktok(
     kind = "photo" if is_photo else "video"
     desc = item.get("desc")
     scrub = SocialScrubber(handle)
-    caption = scrub(_str(desc))
+    caption = guard_caption(scrub(_str(desc)))
     extra = [scrub(t) for t in _photo_text(info)] if isinstance(info, Mapping) else []
     tts = tts_text(item)
     spoken = scrub(transcript) if transcript and transcript.strip() else None
