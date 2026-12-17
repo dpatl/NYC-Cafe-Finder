@@ -1,0 +1,531 @@
+{
+  "task_id": 134,
+  "factory_run_id": 945,
+  "trace_id": "a9eddf3a-2b39-410e-a4b2-2730e6f994e1",
+  "opportunity_id": 21,
+  "date": "2026-12-17",
+  "extractor_version": "agent-claude-opus-5-5-v2",
+  "vocab_version": "v2",
+  "selection_rule": "docs/harvest/2026-12_coverage_worklist.json: the 5 areas with the most uncovered cafes (Manhattan 10003 109, 10012 95, 10019 86, 10013 83, 10001 83); in each, the 5 uncovered cafes with the lowest ids whose name has two or more words (letter/digit tokens). Each re-checked on 2026-12-17: no active linked mention, chain and match_exclude null. Search term: the name in quotes (title case), the area's first neighbourhood name, NYC.",
+  "cafes": [
+    {
+      "cafe_id": 109,
+      "name": "ASTOR PLATE CAFE",
+      "area": "Manhattan 10003",
+      "search_query": "\"Astor Plate Cafe\" East Village NYC",
+      "search_id": "01a28580-ed72-765f-a746-6c456778b261",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 122,
+      "name": "AZIZA'S CAFE & LOUNGE",
+      "area": "Manhattan 10003",
+      "search_query": "\"Aziza's Cafe\" East Village NYC",
+      "search_id": "01a28581-034b-76eb-bc82-c9b47edacf12",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 260,
+      "name": "BLUE STRIPES",
+      "area": "Manhattan 10003",
+      "search_query": "\"Blue Stripes\" East Village NYC",
+      "search_id": "01a28581-08c1-7389-858a-cf5b8077cb15",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "only social, aggregator, own site and booking pages (instagram, tripadvisor, square.site, yelp, opentable)"
+    },
+    {
+      "cafe_id": 353,
+      "name": "CAFE FRED",
+      "area": "Manhattan 10003",
+      "search_query": "\"Cafe Fred\" East Village NYC",
+      "search_id": "01a28581-0e7e-719f-92fd-32a37c860d33",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "local news article found, skipped: converter keeps the author byline",
+      "scraped_url": "https://www.ilovetheupperwestside.com/a-window-seat-at-the-strands-new-cafe-on-broadway/",
+      "document_id": null,
+      "note": "local blog article on Cafe Fred (Strand's Upper West Side branch, 2020 Broadway); other results instagram/facebook"
+    },
+    {
+      "cafe_id": 369,
+      "name": "CAFE LA FE",
+      "area": "Manhattan 10003",
+      "search_query": "\"Cafe La Fe\" East Village NYC",
+      "search_id": "01a28581-1456-77bf-88b4-06a20f99cafc",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "own sites, yelp, instagram and a reddit thread; no article or guide"
+    },
+    {
+      "cafe_id": 19,
+      "name": "7 SPRING",
+      "area": "Manhattan 10012",
+      "search_query": "\"7 Spring\" SoHo NYC",
+      "search_id": "01a28581-1942-717f-aaed-c7f09d02ab08",
+      "search_credits": 2,
+      "web_results": 1,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "one tiktok video only"
+    },
+    {
+      "cafe_id": 47,
+      "name": "A-FRAME CAFE (ARC'TERYX)",
+      "area": "Manhattan 10012",
+      "search_query": "\"A-Frame Cafe\" SoHo NYC",
+      "search_id": "01a28581-4fe4-7353-b39b-856769cdc39e",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 52,
+      "name": "ALDEN'S COFFEE",
+      "area": "Manhattan 10012",
+      "search_query": "\"Alden's Coffee\" SoHo NYC",
+      "search_id": "01a28581-5586-71eb-962f-40b798c87622",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 77,
+      "name": "ANSA COFFEE",
+      "area": "Manhattan 10012",
+      "search_query": "\"Ansa Coffee\" SoHo NYC",
+      "search_id": "01a28581-5b47-76ec-a6af-633cfe371e2b",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "own site, instagram, yelp and a coffee-shop directory listing (address and hours); no article"
+    },
+    {
+      "cafe_id": 80,
+      "name": "A-OK CAFE BY ARITZIA",
+      "area": "Manhattan 10012",
+      "search_query": "\"A-OK Cafe\" SoHo NYC",
+      "search_id": "01a28581-614b-76fc-8c45-6a69288c3f31",
+      "search_credits": 2,
+      "web_results": 1,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "one instagram post only"
+    },
+    {
+      "cafe_id": 46,
+      "name": "AFFICIONADO COFFEE ROASTERS",
+      "area": "Manhattan 10019",
+      "search_query": "\"Afficionado Coffee Roasters\" Hell's Kitchen NYC",
+      "search_id": "01a28581-6656-7669-80d7-43401608729a",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "hit",
+      "page_kind": "neighbourhood feature article (hotel blog)",
+      "scraped_url": "https://www.romerhotels.com/hells-kitchen/neighborhood/afficionado-coffee-creatives",
+      "document_id": 282,
+      "note": "neighbourhood feature article by a hotel; others own site, tripadvisor, instagram"
+    },
+    {
+      "cafe_id": 263,
+      "name": "BNP PARIBAS COFFEE BAR",
+      "area": "Manhattan 10019",
+      "search_query": "\"BNP Paribas Coffee Bar\" Hell's Kitchen NYC",
+      "search_id": "01a28581-9abe-7674-bda3-c7656a4ba47e",
+      "search_credits": 2,
+      "web_results": 4,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "only inspection-grade and cafe directory listings"
+    },
+    {
+      "cafe_id": 323,
+      "name": "CAFE 424",
+      "area": "Manhattan 10019",
+      "search_query": "\"Cafe 424\" Hell's Kitchen NYC",
+      "search_id": "01a28581-a070-7344-8944-6597db7e6eae",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "local news article found, skipped: converter keeps the byline, a photo credit and the author bio",
+      "scraped_url": "https://w42st.com/post/enjoy-a-flavor-of-jamaican-cuisine-and-hospitality-as-cafe-424-opens-in-hells-kitchen/",
+      "document_id": null,
+      "note": "local news article (W42ST) on the opening; others instagram, apple maps, a discovery listing, yelp"
+    },
+    {
+      "cafe_id": 385,
+      "name": "CAFE @ THE TERRACE",
+      "area": "Manhattan 10019",
+      "search_query": "\"Cafe @ The Terrace\" Hell's Kitchen NYC",
+      "search_id": "01a28581-a63e-73bf-9901-337e8e40c17d",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 605,
+      "name": "DEUTSCHE BANK TRADER CAFE",
+      "area": "Manhattan 10019",
+      "search_query": "\"Deutsche Bank Trader Cafe\" Hell's Kitchen NYC",
+      "search_id": "01a28581-ac17-7087-b7ac-8c4cb38ffd48",
+      "search_credits": 2,
+      "web_results": 3,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "only inspection-grade and cafe directory listings"
+    },
+    {
+      "cafe_id": 56,
+      "name": "ALIMAMA TEA CAFE",
+      "area": "Manhattan 10013",
+      "search_query": "\"Alimama Tea Cafe\" Tribeca NYC",
+      "search_id": "01a28581-b16c-77ec-9d50-fce1a3c06a71",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 96,
+      "name": "ARTBEAN COFFEE ROASTERS",
+      "area": "Manhattan 10013",
+      "search_query": "\"Artbean Coffee Roasters\" Tribeca NYC",
+      "search_id": "01a28581-ebe0-77af-9d24-5f8a9c9a0b9e",
+      "search_credits": 2,
+      "web_results": 1,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "one delivery/group-buy listing (fantuanorder) only"
+    },
+    {
+      "cafe_id": 111,
+      "name": "AT 43 BAYARD",
+      "area": "Manhattan 10013",
+      "search_query": "\"At 43 Bayard\" Tribeca NYC",
+      "search_id": "01a28581-f17b-7349-b276-2bc9e7d75d28",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 331,
+      "name": "CAFE ATELIER",
+      "area": "Manhattan 10013",
+      "search_query": "\"Cafe Atelier\" Tribeca NYC",
+      "search_id": "01a28581-f722-771f-aef7-f96e3fc8cacd",
+      "search_credits": 2,
+      "web_results": 2,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "instagram and facebook only"
+    },
+    {
+      "cafe_id": 394,
+      "name": "CAFFE BENE",
+      "area": "Manhattan 10013",
+      "search_query": "\"Caffe Bene\" Tribeca NYC",
+      "search_id": "01a28581-fccf-777e-b24a-4b090e35f886",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "facebook, yelp, ubereats, tripadvisor, postmates only"
+    },
+    {
+      "cafe_id": 62,
+      "name": "AMAZON CAFETERIA",
+      "area": "Manhattan 10001",
+      "search_query": "\"Amazon Cafeteria\" Chelsea NYC",
+      "search_id": "01a28582-01e6-71a7-b431-9c3a0dd882be",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 68,
+      "name": "A'MORE CAFFE",
+      "area": "Manhattan 10001",
+      "search_query": "\"A'more Caffe\" Chelsea NYC",
+      "search_id": "01a28582-116d-700d-99c9-de53c4258140",
+      "search_credits": 2,
+      "web_results": 1,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "one instagram reel only"
+    },
+    {
+      "cafe_id": 112,
+      "name": "AT THE VENUE",
+      "area": "Manhattan 10001",
+      "search_query": "\"At The Venue\" Chelsea NYC",
+      "search_id": "01a28582-172e-76be-bdf6-e292fd8d3f67",
+      "search_credits": 2,
+      "web_results": 5,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "event-venue listings, own site, yelp, reddit wedding thread; nothing about the cafe"
+    },
+    {
+      "cafe_id": 117,
+      "name": "AURA D'OR",
+      "area": "Manhattan 10001",
+      "search_query": "\"Aura D'or\" Chelsea NYC",
+      "search_id": "01a28582-1cf4-70a7-95d5-0281f111176a",
+      "search_credits": 0,
+      "web_results": 0,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "no web results"
+    },
+    {
+      "cafe_id": 130,
+      "name": "BAR TORINO",
+      "area": "Manhattan 10001",
+      "search_query": "\"Bar Torino\" Chelsea NYC",
+      "search_id": "01a28582-21ad-7003-b4cd-8e8ad3eebe4d",
+      "search_credits": 2,
+      "web_results": 2,
+      "result": "miss",
+      "page_kind": "no third-party article in the results",
+      "scraped_url": null,
+      "document_id": null,
+      "note": "two TheFork menu listings only"
+    }
+  ],
+  "summary": {
+    "cafes_searched": 25,
+    "searches_with_web_results": 16,
+    "third_party_pages_found": 3,
+    "pages_scraped": 3,
+    "pages_loaded": 1,
+    "searched_cafes_now_linked": 1,
+    "searched_cafes_now_linked_confirmed": 0,
+    "other_cafes_newly_linked": 0,
+    "new_mentions": 2,
+    "new_mentions_needs_review": 2
+  },
+  "firecrawl": {
+    "credit_cap_task": 80,
+    "credits_used": 35,
+    "billed_calls": 19,
+    "budget_opportunity_21": 1500,
+    "opportunity_21_credits_before_task": 0,
+    "by_capability": {
+      "firecrawl_search": {
+        "calls": 25,
+        "credits": 32,
+        "note": "lane instant, limit 5; the 9 searches with no web results were billed 0 credits"
+      },
+      "firecrawl_scrape": {
+        "calls": 3,
+        "credits": 3,
+        "note": "formats markdown and rawHtml so the response is saved to a file"
+      }
+    }
+  },
+  "documents": [
+    {
+      "id": 282,
+      "url": "https://www.romerhotels.com/hells-kitchen/neighborhood/afficionado-coffee-creatives",
+      "harvest_request_id": 136,
+      "searched_cafe_id": 46,
+      "content_hash": "be327d1ff7dee15020f4cc085f1ae8b45310cbe943856582e5d4e9c32fe17be0",
+      "mentions": [
+        {
+          "id": 765,
+          "raw_name": "Afficionado Coffee",
+          "cafe_id": 46,
+          "needs_review": true,
+          "rule": "review_ambiguous",
+          "attributes": 0
+        },
+        {
+          "id": 766,
+          "raw_name": "Hell’s Kitchen Neighborhood Café",
+          "cafe_id": null,
+          "needs_review": true,
+          "rule": "review_no_candidates",
+          "attributes": 0
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "url": "https://www.ilovetheupperwestside.com/a-window-seat-at-the-strands-new-cafe-on-broadway/",
+      "searched_cafe_id": 353,
+      "credits": 1,
+      "reason": "pipeline.harvest.blog keeps the author byline, which the page glues to the date and category on one line (\"<name>July 30, 2025Food & Drink2 Comments\"); the page is also about the Strand's Upper West Side branch (2020 Broadway), not cafe 353 at 828 Broadway"
+    },
+    {
+      "url": "https://w42st.com/post/enjoy-a-flavor-of-jamaican-cuisine-and-hospitality-as-cafe-424-opens-in-hells-kitchen/",
+      "searched_cafe_id": 323,
+      "credits": 1,
+      "reason": "pipeline.harvest.blog keeps the byline glued to \"by\" and the date, an inline \"Photo: <name>\" credit after a caption, and the author bio under a linked name heading; the article calls Cafe 424 a Jamaican eatery with no word on working, so it would also fail the restaurant rule and give no mention"
+    }
+  ],
+  "skipped_venues_doc_282": [
+    "Totto Ramen, Tacuba, Cantina Rooftop (restaurants, no coffee or work)",
+    "As Is (bar)",
+    "Five Angels Theater",
+    "lobby Corner Store"
+  ],
+  "privacy_check": {
+    "doc_282": "no byline or reader comments; the brand's handle became @[user]; the two creative directors are named as staff in a published interview (names allowed in text by the 2026-12-02 owner decision), and no quote uses their names"
+  },
+  "extract_prepare": {
+    "exit": 0,
+    "rows_per_statement": 8,
+    "valid": 2,
+    "venue_only": 2,
+    "dropped": 0,
+    "attributes_total": 0,
+    "attributes_invalid": 0,
+    "auto_matched": 0,
+    "review": 1,
+    "unmatched": 1,
+    "cafes_input": "whole cafes table, 4,648 rows, one padded execute_sql result"
+  },
+  "loads": {
+    "note": "SQL rendered by pipeline.harvest.prepare and pipeline.extract.prepare and pasted through execute_sql; non-breaking spaces written as \\u00A0 in the E'' body and as chr(160) in the one plain-string evidence quote. content_hash re-checked equal to sha256(body) after the load."
+  },
+  "rerun": {
+    "documents": {
+      "task_scoped_before": 1,
+      "task_scoped_after": 1,
+      "all_before": 183,
+      "all_after": 194,
+      "note": "11 documents (283-301) were inserted between the two counts by parallel tasks 132 and 184; this task's re-run inserted or changed nothing"
+    },
+    "cafe_mentions": {
+      "task_scoped_before": 2,
+      "task_scoped_after": 2,
+      "all_before": 607,
+      "all_after": 607
+    }
+  },
+  "unchanged": {
+    "cafes_count": {
+      "before": 4648,
+      "after": 4648
+    },
+    "content_creators_count": {
+      "before": 20,
+      "after": 20
+    },
+    "documents_md5_ids_le_281": {
+      "before": "3a26f56b044c312f220d0bd2a7423d24",
+      "after": "3a26f56b044c312f220d0bd2a7423d24"
+    },
+    "cafe_mentions_md5_ids_le_764": {
+      "before": "e2a3db79e32e2e963b316a6c984aae6e",
+      "after": "e2a3db79e32e2e963b316a6c984aae6e"
+    },
+    "scope": "rows that existed before the first load: documents 1-281 (175 rows), cafe_mentions 1-764 (605 rows)"
+  },
+  "criteria": {
+    "query": "docs/harvest/coverage_queries.sql query 1",
+    "names": [
+      "c1_independent_cafes_linked",
+      "c2_two_source_types",
+      "c3_laptop_or_wifi",
+      "c4_needs_review",
+      "c4_active"
+    ],
+    "before": [
+      156,
+      27,
+      99,
+      415,
+      541
+    ],
+    "after": [
+      157,
+      27,
+      99,
+      417,
+      543
+    ],
+    "gain": [
+      1,
+      0,
+      0,
+      2,
+      2
+    ],
+    "note": "no other task loaded mentions between the two readings (cafe_mentions 605 -> 607, both rows this task's)"
+  },
+  "yield": {
+    "credits_per_newly_linked_cafe": 35.0,
+    "c1_gain_per_100_credits": 2.86,
+    "comparison": "no guide (task 129) or Reddit (task 132) manifest of this batch exists yet; the spec's planning figures are about 12 cafes per 100 credits for cafe-first and 90 or more for guides"
+  },
+  "recommendation": "drop"
+}
