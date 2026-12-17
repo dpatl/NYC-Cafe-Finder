@@ -2,9 +2,9 @@
 
 Everything is offline. ``FakeMonid`` stands in for ``https://api.monid.ai/v1/run``: it
 is passed as the client's ``http_post`` and answers from the recorded probe fixtures in
-``tests/fixtures/monid/`` (search and comments recorded live on 2026-12-17, thumbnail
-urls already replaced with ``https://example.invalid/thumb.jpg``; the transcript is
-synthetic) or from small invented runs built here. The module under test is imported at
+``tests/fixtures/monid/`` (search, comments and the @timatunerr transcript recorded live
+on 2026-12-17, thumbnail urls already replaced with ``https://example.invalid/thumb.jpg``)
+or from small invented runs built here. The module under test is imported at
 call time, so a missing module fails each test with a clear ``ModuleNotFoundError``.
 
 Pinned interfaces (see the test modules' docstrings for the rules):
@@ -44,7 +44,7 @@ TRANSCRIPT_FILE = "transcript_7696307117287853343.json"
 SEARCH_QUERY = "laptop friendly cafe williamsburg"
 SEARCH_RUN_ID = "01MA2JBS49QQTB6QJKSRAZYTKS"
 COMMENTS_RUN_ID = "01MA2JBJJXXF70T7FG0BMNFKAC"
-TRANSCRIPT_RUN_ID = "01MA2JC0TRANSCRIPT182SYNTH0"
+TRANSCRIPT_RUN_ID = "01MA2KHVNYA8TC2ERC7C8CZABD"
 TRANSCRIPT_VIDEO_ID = "7696307117287853343"  # @timatunerr, in the search fixture
 # Doc 34 (live, read 2026-12-17): the video of the recorded comments run.
 DOC34_VIDEO_ID = "7708862408814497038"
@@ -137,17 +137,26 @@ def synthetic_comments(video_id: str, count: int = 3) -> dict[str, Any]:
     )
 
 
+def transcript_output(
+    video_id: str, lines: Sequence[str], text: str | None = "join"
+) -> dict[str, Any]:
+    """A ``/free/tiktok/transcript`` output in the live shape: ``{videoId, language, text,
+    segments: [{startMs, durationMs, text}]}`` (``text`` is the segments joined by spaces
+    unless given)."""
+    segments = [
+        {"startMs": 100 + 2000 * i, "durationMs": 1900, "text": line}
+        for i, line in enumerate(lines)
+    ]
+    joined = " ".join(lines) if text == "join" else text
+    return {"videoId": video_id, "language": None, "text": joined, "segments": segments}
+
+
 def synthetic_transcript(video_id: str) -> dict[str, Any]:
     if video_id == TRANSCRIPT_VIDEO_ID:
         return transcript_run()
-    segments = [
-        {"start": 0.0, "end": 2.0, "text": f"spoken line one for {video_id}"},
-        {"start": 2.0, "end": 4.0, "text": f"spoken line two for {video_id} quiet in the back"},
-    ]
+    lines = [f"spoken line one for {video_id}", f"spoken line two for {video_id} quiet in the back"]
     return envelope(
-        "/free/tiktok/transcript",
-        f"01TRANSCRIPT{video_id}",
-        {"videoId": video_id, "language": "en", "segments": segments},
+        "/free/tiktok/transcript", f"01TRANSCRIPT{video_id}", transcript_output(video_id, lines)
     )
 
 

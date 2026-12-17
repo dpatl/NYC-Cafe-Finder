@@ -9,6 +9,9 @@ Pinned for the implementer (bundle shape in ``tests/monid_support.py``):
 - Body: the caption (video ``text``), then a ``Transcript:`` section (the transcript
   segments' text, in order; timestamps are the implementer's choice), then a new
   ``Comments:`` section (each kept comment's text; the author's handle may be shown).
+  The live transcript output is ``{videoId, language, text, segments: [{startMs,
+  durationMs, text}]}``; the section holds the spoken words once, from ``segments`` or,
+  when there are none, from ``text`` (and from ``segments`` when ``text`` is missing).
   All text goes through the shared social scrubbing: emails become ``[email]``, hidden
   characters are stripped, text is NFKC-normalised, and no signed url survives (a
   comment's own link loses its signature). Blank or non-text comments are dropped, a
@@ -59,6 +62,7 @@ from tests.monid_support import (
     search_run,
     search_videos,
     synthetic_comments,
+    transcript_output,
     transcript_run,
     tree_text,
 )
@@ -228,28 +232,75 @@ def test_criterion_2_no_comments_means_no_section(tmp_path: Path) -> None:
         assert row.raw_meta.get("comments", []) == []
 
 
-@pytest.mark.parametrize(
-    "transcript",
-    [
-        None,
-        "empty",
-        "blank",
-    ],
-)
+@pytest.mark.parametrize("transcript", [None, "empty", "blank", "no_output"])
 def test_criterion_2_no_transcript_text_means_no_section(
     tmp_path: Path, transcript: str | None
 ) -> None:
     vid = VIDEO_IDS[0]
     run: dict[str, Any] | None = None
     if transcript == "empty":
-        run = envelope("/free/tiktok/transcript", "01EMPTY", {"videoId": vid, "segments": []})
+        output = transcript_output(vid, [], text="")
+        run = envelope("/free/tiktok/transcript", "01EMPTY", output)
     elif transcript == "blank":
-        segs = [{"start": 0, "end": 1, "text": "  "}, {"start": 1, "end": 2, "text": "\u200b"}]
-        run = envelope("/free/tiktok/transcript", "01BLANK", {"videoId": vid, "segments": segs})
+        output = transcript_output(vid, ["  ", "\u200b"], text=" \n ")
+        run = envelope("/free/tiktok/transcript", "01BLANK", output)
+    elif transcript == "no_output":
+        run = envelope("/free/tiktok/transcript", "01NOOUTPUT", None)
     row = row_for(read_rows(tmp_path, [bundle(vid, transcript=run)]), vid)
     assert "Transcript:" not in row.body
     assert row.raw_meta["has_transcript"] is False
     assert "transcript" not in row.raw_meta["section_requests"]
+
+
+def _transcript_block(body: str) -> str:
+    start = body.index("\n\nTranscript:\n") + len("\n\nTranscript:\n")
+    end = body.find("\n\nComments:\n", start)
+    return body[start:] if end < 0 else body[start:end]
+
+
+@pytest.mark.parametrize("text", [None, ""])
+def test_criterion_2_segments_without_text_still_give_the_transcript(
+    tmp_path: Path, text: str | None
+) -> None:
+    vid = VIDEO_IDS[0]
+    lines = ["the long table has outlets", "wifi password is on the menu"]
+    output = transcript_output(vid, lines, text=text)
+    if text is None:
+        del output["text"]
+    run = envelope("/free/tiktok/transcript", "01SEGMENTSONLY", output)
+    row = row_for(read_rows(tmp_path, [bundle(vid, transcript=run)]), vid)
+    block = _transcript_block(row.body)
+    assert all(line in block for line in lines)
+    assert row.raw_meta["has_transcript"] is True
+    assert _locate(row, lines[1])["section"] == "transcript"
+
+
+@pytest.mark.parametrize("segments", ["empty", "missing", "null"])
+def test_criterion_2_text_without_segments_still_gives_the_transcript(
+    tmp_path: Path, segments: str
+) -> None:
+    vid = VIDEO_IDS[0]
+    spoken = "the back room is quiet and the wifi never dropped"
+    output = transcript_output(vid, [], text=spoken)
+    if segments == "missing":
+        del output["segments"]
+    elif segments == "null":
+        output["segments"] = None
+    run = envelope("/free/tiktok/transcript", "01TEXTONLY", output)
+    row = row_for(read_rows(tmp_path, [bundle(vid, transcript=run)]), vid)
+    assert spoken in _transcript_block(row.body)
+    assert row.raw_meta["has_transcript"] is True
+    assert _locate(row, "the wifi never dropped")["section"] == "transcript"
+
+
+def test_criterion_2_real_transcript_words_appear_once(tmp_path: Path) -> None:
+    """Live text equals the segments joined by spaces: the words must not be doubled."""
+    row = row_for(read_rows(tmp_path, [bundle(TRANSCRIPT_VIDEO_ID)]), TRANSCRIPT_VIDEO_ID)
+    block = _transcript_block(row.body)
+    assert block.count("but birdie in Williamsburg") == 1
+    assert block.count("10 out of 10, recommend") == 2  # said twice in the video
+    for key in ("startMs", "durationMs"):
+        assert key not in block
 
 
 def test_criterion_2_whole_search_converts(tmp_path: Path) -> None:
