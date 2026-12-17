@@ -146,7 +146,8 @@ describe("criterion 3: app shell renders with nav links", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
     expect(hrefs.length).toBeGreaterThanOrEqual(ROUTES.length);
-    const allowed: readonly (string | null)[] = ["/", ...ROUTES];
+    // Amended by task 174: the owner nav also links to the local /map.
+    const allowed: readonly (string | null)[] = ["/", ...ROUTES, "/map"];
     expect(hrefs.filter((href) => !allowed.includes(href))).toEqual([]);
   });
 

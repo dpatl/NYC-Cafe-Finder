@@ -26,8 +26,14 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import net from "node:net";
 import { pathToFileURL } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { toPublicDataset } from "../src/lib/public/data";
+import { publicCafeProfile } from "../src/lib/public/profile";
 import { baseRef, gitStatus, readWeb, webPath } from "./helpers/repo";
+import { loadFixture } from "./helpers/rows";
+
+// Task 174: the public mapping and profile are read to name the map cafe.
+vi.mock("server-only", () => ({}));
 
 interface FakeResponse {
   status: number;
@@ -115,11 +121,50 @@ function variant(path: string, change: Partial<FakeResponse>): FakeResponse {
 
 let smoke: SmokeModule;
 
+// Task 174: the local map adds `/map` and `/map?show=all&cafe=<id>` (any
+// eligible fixture cafe; 739 is a good one). The good bodies below hold the
+// texts the real page shows; the smoke rules must ask only for texts in them.
+const MAP = "/map";
+const MAP_CAFE_PATTERN = /^\/map\?show=all&cafe=([1-9][0-9]*)$/;
+let mapCafePath = "";
+let mapCafeName = "";
+
+function mapCafeBody(name: string): string {
+  return html(
+    `<h1>Map</h1><p>38 cafes</p><a href="/map">Show work-friendly only</a>` +
+      `<div data-map></div><section><h2>${name}</h2>` +
+      `<a href="/map?show=all">Close</a><h3>Wifi</h3><p>a quote</p></section>`,
+  );
+}
+
 beforeAll(async () => {
   if (!existsSync(SMOKE)) {
     throw new Error("Expected web/scripts/smoke.mjs to exist");
   }
   smoke = (await import(pathToFileURL(SMOKE).href)) as SmokeModule;
+  GOOD[MAP] = {
+    status: 200,
+    url: `${ORIGIN}${MAP}`,
+    body: html(
+      '<h1>Map</h1><p>3 work-friendly cafes</p><a href="/map?show=all">Show all 38 cafes</a><div data-map></div>',
+    ),
+  };
+  mapCafePath =
+    smoke.PAGES.map((page) => page.path).find((p) =>
+      MAP_CAFE_PATTERN.test(p),
+    ) ?? "";
+  const id = Number(MAP_CAFE_PATTERN.exec(mapCafePath)?.[1] ?? NaN);
+  const profile = Number.isNaN(id)
+    ? null
+    : publicCafeProfile(toPublicDataset(loadFixture()), id);
+  mapCafeName = profile?.name ?? "";
+  if (mapCafePath !== "" && profile !== null) {
+    GOOD[mapCafePath] = {
+      status: 200,
+      url: `${ORIGIN}${mapCafePath}`,
+      body: mapCafeBody(profile.name),
+    };
+  }
 });
 
 describe("criterion 1: the smoke script and its npm scripts", () => {
@@ -163,10 +208,48 @@ describe("criterion 1: the smoke script and its npm scripts", () => {
 });
 
 describe("criterion 2: what the smoke run asserts", () => {
-  it("fetches exactly the seven pages the spec lists", () => {
+  // Amended by task 174 (was "exactly the seven pages"): task 174's
+  // criterion 7 adds /map and /map?show=all&cafe=<a fixture id>.
+  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174", () => {
+    expect(mapCafePath, "a /map?show=all&cafe=<id> page").not.toBe("");
     expect([...smoke.PAGES.map((page) => page.path)].sort()).toEqual(
-      [HOME, CAFES, CAFE, MISSING, CONFLICTS, EXPLORE, WIFI_BAR].sort(),
+      [
+        HOME,
+        CAFES,
+        CAFE,
+        MISSING,
+        CONFLICTS,
+        EXPLORE,
+        WIFI_BAR,
+        MAP,
+        mapCafePath,
+      ].sort(),
     );
+  });
+
+  it("task 174: the map cafe page names an eligible fixture cafe", () => {
+    expect(mapCafeName, mapCafePath).not.toBe("");
+  });
+
+  it("task 174: /map and the map cafe page must be 200", () => {
+    for (const path of [MAP, mapCafePath]) {
+      expect(smoke.checkPage(path, variant(path, {})), path).toEqual([]);
+      for (const status of [404, 500]) {
+        expect(
+          smoke.checkPage(path, variant(path, { status })).length,
+          `${path} ${status}`,
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("task 174: the map cafe page fails when it says Cafe not found instead of the cafe", () => {
+    const body = html(
+      '<h1>Map</h1><p>38 cafes</p><a href="/map">Show work-friendly only</a><p>Cafe not found</p>',
+    );
+    expect(
+      smoke.checkPage(mapCafePath, variant(mapCafePath, { body })).length,
+    ).toBeGreaterThan(0);
   });
 
   it("/ must end at /cafes", () => {
