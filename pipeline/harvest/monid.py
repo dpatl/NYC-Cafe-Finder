@@ -38,11 +38,23 @@ endpoint and body, the video by its id), and files are written whole (temp file,
 rename). On a limit the run stops at once, keeps what it finished, prints its summary
 with ``"stopped_on_limit": true`` and exits ``EXIT_LIMIT``; the same command the next
 day makes only the calls not yet answered, and a finished run makes none. Stored runs
-lose ``thumbnailUrl`` and ``hints`` and go through the shared scrubber, so no signed
-url, key or credential is written. One JSON summary line goes to stdout.
+lose ``thumbnailUrl`` and ``hints`` and go through the shared scrubber: a signed url's
+signature (query and fragment) is stripped, its host and path are kept, and keys and
+credentials are removed. One JSON summary line goes to stdout.
 
-Exit codes: 0 ok, 1 a Monid error, 2 usage (no key, nothing to fetch, a ``--video``
-without a video id), ``EXIT_LIMIT`` (3) stopped on a limit.
+Task 183: any other ``MonidError`` on one video's transcript or comments call (another
+4xx, 5xx or a timeout after ``MAX_ATTEMPTS``, a body that is not JSON, a run that is not
+``COMPLETED``) is stored with its reason like an answered call, so a resume does not
+repeat it; the bundle holds ``null`` for that part and the next video goes on. The
+summary's ``skipped`` lists ``{"video_id", "part", "reason"}`` per failed call (the
+error message: endpoint and status, never a body or the key), stored ones included.
+``--out`` must be outside the git checkout holding this package (judged on the resolved
+path), else the run exits ``EXIT_USAGE`` before any request or write.
+
+Exit codes: 0 ok, 1 a Monid error on a search or video lookup, or transcript/comments
+calls failed and none was fetched, 2 usage (no key, nothing to fetch, a ``--video``
+without a video id, ``--out`` inside the repository), ``EXIT_LIMIT`` (3) stopped on a
+limit.
 """
 
 from __future__ import annotations
@@ -281,6 +293,18 @@ class _Store:
 
     def call(self, endpoint: str, body: Mapping[str, object]) -> dict[str, Any] | None:
         """The run for ``endpoint`` and ``body`` (None for a 404), stored or fetched."""
+        return self._answer(endpoint, body, keep_errors=False)[0]
+
+    def part(
+        self, endpoint: str, body: Mapping[str, object]
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Like ``call``, for one video's transcript or comments: a ``MonidError`` other
+        than a limit or a 404 is stored and returned as ``(None, reason)``."""
+        return self._answer(endpoint, body, keep_errors=True)
+
+    def _answer(
+        self, endpoint: str, body: Mapping[str, object], *, keep_errors: bool
+    ) -> tuple[dict[str, Any] | None, str | None]:
         key_body = dict(body)
         if "video" in key_body:
             key_body["video"] = video_id(str(key_body["video"])) or key_body["video"]
@@ -291,17 +315,45 @@ class _Store:
         if path.is_file():
             stored = json.loads(path.read_text(encoding="utf-8"))
             self.reused += 1
-            kept = stored.get("run") if isinstance(stored, dict) else None
-            return kept if isinstance(kept, dict) else None
+            stored = stored if isinstance(stored, dict) else {}
+            kept, failed = stored.get("run"), stored.get("error")
+            if isinstance(failed, str) and failed:
+                return None, failed
+            return (kept if isinstance(kept, dict) else None), None
         self.requests += 1
         run: dict[str, Any] | None
+        error: str | None = None
         try:
             run = clean_run(self.client.run(endpoint, body))
+        except MonidLimitError:
+            raise
         except MonidNotFoundError:
             run = None
+        except MonidError as exc:
+            if not keep_errors:
+                raise
+            run, error = None, str(exc)
+        record: dict[str, object] = {"endpoint": endpoint, "body": key_body, "run": run}
+        if error is not None:
+            record["error"] = error
         self.dir.mkdir(parents=True, exist_ok=True)
-        _write(path, {"endpoint": endpoint, "body": key_body, "run": run})
-        return run
+        _write(path, record)
+        return run, error
+
+
+def repo_root() -> Path | None:
+    """The git checkout holding this package (``.git`` may be a worktree's file)."""
+    here = Path(__file__).resolve()
+    for folder in here.parents:
+        if (folder / ".git").exists():
+            return folder
+    return None
+
+
+def inside(path: Path, root: Path) -> bool:
+    """Whether ``path`` (resolved: relative, ``..`` and symlinks) is ``root`` or under it."""
+    resolved, base = path.resolve(), root.resolve()
+    return resolved == base or base in resolved.parents
 
 
 def _trim(run: Mapping[str, Any], item: Mapping[str, Any]) -> dict[str, Any]:
@@ -363,9 +415,14 @@ def main(
         print("error: give at least one --query or --video", file=sys.stderr)
         return EXIT_USAGE
     out: Path = args.out
+    root = repo_root()
+    if root is not None and inside(out, root):
+        print(f"error: --out must be outside the repository ({root})", file=sys.stderr)
+        return EXIT_USAGE
     out.mkdir(parents=True, exist_ok=True)
     store = _Store(out, MonidClient(key, http_post=http_post, sleep=sleep))
-    written = not_found = 0
+    written = not_found = fetched_parts = 0
+    skipped: list[dict[str, str]] = []
     found: dict[str, tuple[str, dict[str, Any]]] = {}  # video id -> (video body, video run)
 
     def report(ok: bool, stopped: bool, error: str | None = None) -> None:
@@ -378,6 +435,7 @@ def main(
             requests=store.requests,
             reused=store.reused,
             stopped_on_limit=stopped,
+            skipped=skipped,
             error=error,
         )
 
@@ -402,8 +460,18 @@ def main(
                 continue
             found[vid] = (url, run)
         for vid, (url, video_run) in found.items():
-            transcript = store.call(TRANSCRIPT, {"video": url})
-            comments = store.call(COMMENTS, {"video": url, "limit": COMMENT_LIMIT})
+            parts: dict[str, dict[str, Any] | None] = {}
+            calls: tuple[tuple[str, str, dict[str, object]], ...] = (
+                ("transcript", TRANSCRIPT, {"video": url}),
+                ("comments", COMMENTS, {"video": url, "limit": COMMENT_LIMIT}),
+            )
+            for part, endpoint, part_body in calls:
+                parts[part], reason = store.part(endpoint, part_body)
+                if reason is not None:
+                    skipped.append({"video_id": vid, "part": part, "reason": reason})
+                elif parts[part] is not None:
+                    fetched_parts += 1
+            transcript, comments = parts["transcript"], parts["comments"]
             bundle = {
                 "monid": {
                     "video_id": vid,
@@ -419,6 +487,9 @@ def main(
         return EXIT_LIMIT
     except MonidError as exc:
         report(False, False, str(exc))
+        return EXIT_ERROR
+    if skipped and not fetched_parts:
+        report(False, False, "every transcript and comments call failed")
         return EXIT_ERROR
     report(True, False)
     return EXIT_OK
