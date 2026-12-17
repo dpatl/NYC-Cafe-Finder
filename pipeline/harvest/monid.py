@@ -21,9 +21,15 @@ Client. ``MonidClient(api_key, *, http_post, sleep)`` POSTs ``{"provider": "sft"
   hours away, so the caller stops and resumes later.
 - 404 (a private or deleted video), or a run whose ``providerResponse.httpStatus`` is
   404, raises ``MonidNotFoundError`` at once.
+- No answer at all (a DNS failure, a refused or reset connection, a server or proxy
+  that drops the connection, a proxy that refuses the tunnel) raises
+  ``MonidNetworkError`` from ``default_http_post``, without the url or the key; it is not
+  retried. A timeout raises ``TimeoutError`` and is retried as above.
 - Anything else (another 4xx, retries used up, a body that is not a JSON object, a run
   whose ``status`` is not ``COMPLETED``) raises ``MonidError``. Messages name the
-  endpoint and status only, never a response body or the key.
+  endpoint and status only, never a response body or the key: a run status is named
+  only when it is in ``RUN_STATES`` (else ``other``) and a provider status only when it
+  is an integer, so no provider text is copied.
 
 Harvest (``main``). Every ``--query`` is searched (``search``, up to 20 videos); every
 ``--video`` url is looked up with ``/free/tiktok/video``. For each distinct video (by id)
@@ -51,16 +57,23 @@ error message: endpoint and status, never a body or the key), stored ones includ
 ``--out`` must be outside the git checkout holding this package (judged on the resolved
 path), else the run exits ``EXIT_USAGE`` before any request or write.
 
-Exit codes: 0 ok, 1 a Monid error on a search or video lookup, or transcript/comments
-calls failed and none was fetched, 2 usage (no key, nothing to fetch, a ``--video``
-without a video id, ``--out`` inside the repository), ``EXIT_LIMIT`` (3) stopped on a
-limit.
+A ``MonidNetworkError`` (no answer came back) stops the run at once and exits 1; the
+network error is not stored and not listed in ``skipped``, so a resume retries that
+call, while every finished bundle and stored call is kept. ``--retry-failed`` clears
+the stored answered failures under ``--out`` first, so that run fetches them again
+(a new failure is stored again); stored successes and 404s are kept.
+
+Exit codes: 0 ok, 1 a network error, a Monid error on a search or video lookup, or
+transcript/comments calls failed and none was fetched, 2 usage (no key, nothing to
+fetch, a ``--video`` without a video id, ``--out`` inside the repository),
+``EXIT_LIMIT`` (3) stopped on a limit.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -94,6 +107,10 @@ EXIT_ERROR = 1
 EXIT_USAGE = 2
 EXIT_LIMIT = 3
 RUNS_DIR = ".monid-runs"
+REASON_CHARS = 200
+RUN_STATES = frozenset(
+    {"COMPLETED", "FAILED", "BLOCKED", "RUNNING", "PENDING", "QUEUED", "CANCELLED", "TIMED_OUT"}
+)
 _DROP_KEYS = frozenset({"thumbnailUrl", "hints"})
 
 HttpPost = Callable[[str, bytes, Mapping[str, str], float], tuple[int, bytes]]
@@ -109,6 +126,10 @@ class MonidLimitError(MonidError):
 
 class MonidNotFoundError(MonidError):
     """The video is private or deleted (404)."""
+
+
+class MonidNetworkError(MonidError):
+    """No HTTP answer came back (DNS, refused or dropped connection, proxy tunnel)."""
 
 
 def default_http_post(
@@ -127,7 +148,11 @@ def default_http_post(
     except urllib.error.URLError as exc:
         if isinstance(exc.reason, TimeoutError):
             raise TimeoutError("request timed out") from None
-        raise MonidError("Monid request failed: network error") from None
+        raise MonidNetworkError("Monid request failed: network error") from None
+    except TimeoutError:
+        raise TimeoutError("request timed out") from None
+    except (OSError, http.client.HTTPException):
+        raise MonidNetworkError("Monid request failed: network error") from None
 
 
 def _retryable(status: int) -> bool:
@@ -216,6 +241,18 @@ def _limit(limit: int) -> int:
     return min(limit, MAX_LIMIT)
 
 
+def _state_name(state: object) -> str:
+    """A run status from ``RUN_STATES``, anything else ``other`` (never provider text)."""
+    return state if isinstance(state, str) and state in RUN_STATES else "other"
+
+
+def _code(value: object) -> str:
+    """A provider HTTP status when it is an integer, else ``none``."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return str(value)
+    return "none"
+
+
 def _check(endpoint: str, status: int, data: bytes) -> dict[str, Any]:
     if status == 429:
         raise MonidLimitError(f"Monid {endpoint}: rate limit (HTTP 429)")
@@ -237,7 +274,9 @@ def _check(endpoint: str, status: int, data: bytes) -> dict[str, Any]:
     if inner == 404:
         raise MonidNotFoundError(f"Monid {endpoint}: not found (provider HTTP 404)")
     if state != "COMPLETED":
-        raise MonidError(f"Monid {endpoint}: run status {state!r}, provider status {inner!r}")
+        raise MonidError(
+            f"Monid {endpoint}: run status {_state_name(state)}, provider status {_code(inner)}"
+        )
     return run
 
 
@@ -291,6 +330,19 @@ class _Store:
         self.requests = 0
         self.reused = 0
 
+    def clear_failures(self) -> int:
+        """Remove every stored answered failure (``--retry-failed``); returns how many."""
+        cleared = 0
+        for path in sorted(self.dir.glob("*.json")) if self.dir.is_dir() else []:
+            try:
+                stored = json.loads(path.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            if isinstance(stored, dict) and stored.get("error"):
+                path.unlink()
+                cleared += 1
+        return cleared
+
     def call(self, endpoint: str, body: Mapping[str, object]) -> dict[str, Any] | None:
         """The run for ``endpoint`` and ``body`` (None for a 404), stored or fetched."""
         return self._answer(endpoint, body, keep_errors=False)[0]
@@ -318,21 +370,21 @@ class _Store:
             stored = stored if isinstance(stored, dict) else {}
             kept, failed = stored.get("run"), stored.get("error")
             if isinstance(failed, str) and failed:
-                return None, failed
+                return None, failed[:REASON_CHARS]
             return (kept if isinstance(kept, dict) else None), None
         self.requests += 1
         run: dict[str, Any] | None
         error: str | None = None
         try:
             run = clean_run(self.client.run(endpoint, body))
-        except MonidLimitError:
+        except (MonidLimitError, MonidNetworkError):
             raise
         except MonidNotFoundError:
             run = None
         except MonidError as exc:
             if not keep_errors:
                 raise
-            run, error = None, str(exc)
+            run, error = None, str(exc)[:REASON_CHARS]
         record: dict[str, object] = {"endpoint": endpoint, "body": key_body, "run": run}
         if error is not None:
             record["error"] = error
@@ -382,6 +434,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, type=Path, help="output directory (outside the repo)")
     p.add_argument("--posted-within", help="search window passed to Monid (postedWithin)")
     p.add_argument("--sort-by", help="search order passed to Monid (sortBy)")
+    p.add_argument(
+        "--retry-failed",
+        action="store_true",
+        help="fetch stored failed calls again (stored successes and 404s are kept)",
+    )
     return p
 
 
@@ -421,6 +478,8 @@ def main(
         return EXIT_USAGE
     out.mkdir(parents=True, exist_ok=True)
     store = _Store(out, MonidClient(key, http_post=http_post, sleep=sleep))
+    if args.retry_failed:
+        store.clear_failures()
     written = not_found = fetched_parts = 0
     skipped: list[dict[str, str]] = []
     found: dict[str, tuple[str, dict[str, Any]]] = {}  # video id -> (video body, video run)
@@ -486,7 +545,7 @@ def main(
         report(False, True, "stopped on the Monid limit; run the same command later to resume")
         return EXIT_LIMIT
     except MonidError as exc:
-        report(False, False, str(exc))
+        report(False, False, str(exc)[:REASON_CHARS])
         return EXIT_ERROR
     if skipped and not fetched_parts:
         report(False, False, "every transcript and comments call failed")

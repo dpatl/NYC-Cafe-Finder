@@ -883,7 +883,14 @@ agent run should know:
   parts failed and none was fetched. Stored runs lose `thumbnailUrl` and `hints` and pass
   the shared scrubber: a signed url in a stored run has its signature (query and
   fragment) stripped while its host and path are kept, and a value that is only a signed
-  link is dropped. `--out` inside the git checkout (resolved: relative, `..`, symlinks)
+  link is dropped. A network error with no answer (DNS, refused or dropped connection,
+  proxy tunnel; `MonidNetworkError` from `default_http_post`) stops the run with exit 1
+  and is not stored or listed in `skipped`, so a resume retries that call; finished
+  bundles and stored calls are kept. Reasons name a run status only from `RUN_STATES`
+  (else `other`) and a provider status only when it is an integer, at most 200
+  characters. `--retry-failed` clears the stored answered failures so that run fetches
+  them again (a new failure is stored again); stored successes and 404s are kept.
+  `--out` inside the git checkout (resolved: relative, `..`, symlinks)
   exits 2 before any request or write. Live calls from the cloud session: `MONID_API_KEY=proxy-injected`
   for that command only.
 - `pipeline/harvest/monid_tiktok.py` converts a bundle; `prepare --kind tiktok` reads
