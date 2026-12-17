@@ -1183,7 +1183,7 @@ Harvest runs against the worklist (each manifest is in `supabase/loads/`):
   last load, parallel tasks 132, 134 and 184 included: 286, 66, 144, 853, 1150.
   Tasks ran in parallel, so a task's own gain is the criteria query with and
   without its documents, not after minus before. Pin-list pages (polomaps) give
-  mostly venue-only mentions that need review (46 of 53).
+  mostly venue-only mentions (51 of 53), most needing review (46 of 53).
 
 ## 9. Known gaps and fragile points
 
