@@ -22,6 +22,8 @@ social scrubbing (``SocialScrubber``: hidden characters stripped, NFKC, emails a
 Transcript lines and comments have their whitespace runs folded to one space, so no
 segment or comment can hold a blank line or a block header of its own, and
 ``locate_quote`` (``comment`` after the ``Comments:`` header) reads them right.
+Caption lines that read as a block header are rewritten after scrubbing
+(``pipeline.harvest.tiktok.guard_caption``, task 183), so a caption cannot open a block.
 Comments: blank or non-text ones are dropped, a repeated id is kept once, at most
 ``MAX_COMMENTS`` are kept (the most liked; ties and output keep Monid's order). The
 author is not shown (task 182 allows it, but it adds nothing to a quote).
@@ -41,7 +43,7 @@ from datetime import datetime
 
 from pipeline.harvest.document import DocumentRow, canonical_url, make_row
 from pipeline.harvest.privacy import SocialScrubber
-from pipeline.harvest.tiktok import TITLE_CHARS, normalize_handle
+from pipeline.harvest.tiktok import TITLE_CHARS, guard_caption, normalize_handle
 from pipeline.provenance.scrub import scrub_evidence
 
 MAX_COMMENTS = 20
@@ -202,7 +204,7 @@ def from_monid(bundle: MonidBundle, creator_ids: Mapping[str, int]) -> DocumentR
     if not handle:
         raise ValueError(f"monid {bundle.video_id}: video without author.handle")
     scrub = SocialScrubber(handle)
-    caption = _clean(scrub, _str(item.get("text")))
+    caption = guard_caption(_clean(scrub, _str(item.get("text"))))
     spoken = transcript_text(bundle.transcript_run, scrub)
     comments = kept_comments(bundle.comments_run, scrub)
     raw_meta: dict[str, object] = {
