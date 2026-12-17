@@ -40,6 +40,8 @@ PROVIDERS: frozenset[str] = frozenset(
         "overture",
         "places",
         "dohmh",
+        # Task 182: the Monid free TikTok endpoints (pipeline.harvest.monid).
+        "monid",
     }
 )
 ROWS_PER_STATEMENT = 200

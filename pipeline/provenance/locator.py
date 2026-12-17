@@ -13,7 +13,8 @@ section_requests=None)`` returns a json-ready dict stored as
   stored by ``pipeline.harvest.prepare`` as ``documents.raw_meta.section_requests``)
   names the found section: the ``harvest_requests.request_key`` of the request that
   produced that section (a TikTok caption's ``tiktok/user-videos`` fetch, its
-  transcript's ``tiktok/video`` fetch).
+  transcript's ``tiktok/video`` fetch, a Monid comment's ``/free/tiktok/comments``
+  run).
 
 Body layouts come from the harvest converters:
 
@@ -23,7 +24,11 @@ Body layouts come from the harvest converters:
   section is decided by the last block header before the quote: none means
   ``caption``; inside the block it is ``transcript`` or ``on_screen_text``; after the
   block's first blank line it is ``description``. Without any block the photo-post
-  text cannot be told from the caption, so everything is ``caption``.
+  text cannot be told from the caption, so everything is ``caption``. Task 182: a
+  ``Comments:`` block (Monid TikTok comments, ``pipeline.harvest.monid_tiktok``) comes
+  last; everything after its header is ``comment`` (blank lines do not end it), with
+  no ``comment_permalink``. The converter writes each comment on one line, so no
+  comment text can open another block.
 - Reddit (``pipeline.harvest.reddit``): the title (first paragraph), the selftext
   (``post``), then ``[c ...]`` comment entries; a comment runs until the next entry.
 - Reviews: ``[r<n>] ...`` entries, all ``review``. Blogs: ``post``.
@@ -51,8 +56,12 @@ SECTIONS: tuple[str, ...] = (
 
 _COMMENT_MARKER = re.compile(r"(?:^|\n[ \t]*\n)(\[c (\S+)\] \(\+?-?\d+\))")
 _BLANK_LINE = re.compile(r"\n[ \t]*\n")
-_BLOCK_HEADER = re.compile(r"(?:^|\n[ \t]*\n)(Transcript|On-screen text):[ \t]*\n")
-_BLOCK_SECTIONS = {"Transcript": "transcript", "On-screen text": "on_screen_text"}
+_BLOCK_HEADER = re.compile(r"(?:^|\n[ \t]*\n)(Transcript|On-screen text|Comments):[ \t]*\n")
+_BLOCK_SECTIONS = {
+    "Transcript": "transcript",
+    "On-screen text": "on_screen_text",
+    "Comments": "comment",
+}
 
 
 def _normalise(text: str) -> tuple[str, list[int]]:
@@ -97,6 +106,8 @@ def _social_section(body: str, start: int) -> str:
         last = header
     if last is None:
         return "caption"
+    if last.group(1) == "Comments":
+        return "comment"
     if _BLANK_LINE.search(prefix, last.end()):
         return "description"
     return _BLOCK_SECTIONS[last.group(1)]

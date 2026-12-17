@@ -42,7 +42,11 @@ def test_criterion_4_migration_is_committed_with_a_versioned_name() -> None:
 
 
 def test_criterion_4_migration_is_last_in_the_postgres_harness() -> None:
-    assert SCHEMA_MIGRATIONS[-1] == _migration().name
+    # Task 182 adds a later migration (the monid provider check) after this one.
+    names = list(SCHEMA_MIGRATIONS)
+    assert _migration().name in names
+    provenance = [n for n in names if n.endswith("_provenance_schema.sql")]
+    assert provenance and names.index(_migration().name) > names.index(provenance[0])
 
 
 def test_criterion_1_migration_redefines_the_view_as_security_invoker() -> None:

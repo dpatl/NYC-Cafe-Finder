@@ -63,6 +63,8 @@ PROVIDERS = frozenset(
         "overture",
         "places",
         "dohmh",
+        # Task 182: the Monid TikTok harvest path.
+        "monid",
     }
 )
 

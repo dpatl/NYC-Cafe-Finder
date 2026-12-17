@@ -700,6 +700,7 @@ run in `factory/config.json` and log credits used in `factory_runs.metadata`.
 | Blogs (Eater, Infatuation, Time Out, laptop guides) | `firecrawl_search`, `firecrawl_scrape` | Agent session | Scrape refuses reddit.com |
 | Reddit | Alexandria `scrapecreators` `reddit/search-posts`, `reddit/post-comments` | Agent session | 1 credit each, full comment trees; store text and URL only, never usernames |
 | TikTok | `scrapecreators` `tiktok/user-videos`, `tiktok/video` (captions and TTS, task 48) | Agent session | ~10 posts per credit; `tiktok/video` 2 credits; no video download needed |
+| TikTok (free, task 182) | Monid `sft` `/free/tiktok/search`, `/video`, `/transcript`, `/comments` (`python -m pipeline.harvest.monid`) | Agent session (key `MONID_API_KEY`; the cloud proxy injects it) | $0; 50 calls/hour, 200/day, reset 00:00 UTC; keyword search and comments |
 | Instagram | `scrapecreators` `instagram/user-reels`, `post` | Agent session | 1 credit |
 | Business search, reviews | Alexandria `firecrawl-maps` `businesses/search`, `businesses/reviews` | Agent session | 10 credits per 20 places / 60 reviews; use reviews selectively |
 | Places (coverage) | Alexandria `overturemaps-org` `places/places_in_bbox` | Agent session | `coffee_shop`, 5 credits per 500 |
@@ -860,6 +861,49 @@ agent run should know:
   photo posts have no caption track.
 - Tests: `tests/test_task48_tiktok_transcripts.py`, `tests/test_task48_caption_wiring.py`;
   fixtures `tiktok_video_captions.json`, `tiktok_captions_en.vtt` (invented).
+
+### Monid TikTok path (task 182, opportunity 59)
+
+- `pipeline/harvest/monid.py`: `MonidClient(api_key, *, http_post, sleep)` (`run`,
+  `search`, `video`, `transcript`, `comments`) POSTs `{"provider": "sft", "endpoint",
+  "input": {"body"}}` to `https://api.monid.ai/v1/run`. Retries only 5xx, 408 and
+  timeouts (3 attempts). 429, a run with `providerResponse.httpStatus` 429 or a
+  `BLOCKED` run raise `MonidLimitError`; 404 (either way) `MonidNotFoundError`; the rest
+  `MonidError`. Messages never hold a body or the key.
+- `python -m pipeline.harvest.monid --query Q... --video URL... --out DIR`: one search
+  per query, `/free/tiktok/video` per url not already found, then transcript and top 20
+  comments per distinct video; one bundle `<out>/<video id>.json`
+  (`{"monid": {"video_id", "video", "transcript", "comments"}}`, a 404 as `null`).
+  Every answered call is kept in `<out>/.monid-runs/`, so after a limit (exit 3,
+  summary `"stopped_on_limit": true`) the same command resumes without repeating one.
+  Stored runs lose `thumbnailUrl` and `hints` and pass the shared scrubber. Keep `--out`
+  outside the repo. Live calls from the cloud session: `MONID_API_KEY=proxy-injected`
+  for that command only.
+- `pipeline/harvest/monid_tiktok.py` converts a bundle; `prepare --kind tiktok` reads
+  bundles next to scrapecreators pages. Body: caption, `Transcript:` (one segment per
+  line, else the run's `text`; the live `text` is the segments joined, so never both),
+  `Comments:` (one comment per line, whitespace folded, at most 20, the most liked; no
+  author shown). Same url as the scrapecreators path, so doc 34 and others update in
+  place. `raw_meta.comments` holds `{id, likes}`; `has_transcript` drives the downgrade
+  guard. One `monid` request per section's run (`runId` as `external_request_id`);
+  `section_requests` maps `caption`, `transcript`, `comment`.
+- `locate_quote` and `LOCATOR_SQL`: after a `Comments:` header (after a blank line)
+  every quote is `comment`, with no permalink.
+- Migration `20261217182422_harvest_requests_provider_monid.sql` adds `monid` to
+  `harvest_requests_provider_check`.
+- API facts (live, 2026-12-17). Transcript output: `{videoId, language, text,
+  segments: [{startMs, durationMs, text}]}`. `/free/tiktok/video` output is the video
+  item itself (`id, url, author{handle, displayName}, text, likes, comments, shares,
+  views, durationSeconds, postedAt, thumbnailUrl` (signed CDN url), `hashtags[]`), not
+  wrapped in `videos`; responses carry `RateLimit-Limit: 50`, `RateLimit-Remaining`,
+  `RateLimit-Reset` (seconds). Limits (Monid docs, `POST /v1/run`, read 2026-12-17, not
+  provoked): HTTP 429 with `{code, message, errorCode}` (`RATE_LIMITED`, or
+  `FREE_LOOKUPS_USED` for the free quota) and `Retry-After`; a workspace run cap or
+  budget gives 200 with `status: BLOCKED`; provider errors pass through with their
+  status; 202 means an async run (not seen on the free TikTok endpoints; treated as an
+  error).
+- Tests: `tests/test_task182_*.py`, `tests/monid_support.py`, fixtures
+  `tests/fixtures/monid/` (recorded live, thumbnails replaced).
 
 ### Re-extraction loads (tasks 53, 59)
 
