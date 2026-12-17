@@ -13,8 +13,10 @@ case-insensitive regular expression with every whitespace run widened to ``\\s+`
 
 Task 78 added the ``On-screen text:`` block: the social section is decided by the last
 ``Transcript:`` / ``On-screen text:`` header before the quote (the greedy leading ``.*``
-picks the last one), as in ``locate_quote``. ``request_key`` is not computed here: it
-comes from ``documents.raw_meta.section_requests``, which callers can join themselves.
+picks the last one), as in ``locate_quote``. Task 182 added the ``Comments:`` block:
+after its header every quote is ``comment`` (no permalink; only Reddit has one).
+``request_key`` is not computed here: it comes from
+``documents.raw_meta.section_requests``, which callers can join themselves.
 """
 
 from __future__ import annotations
@@ -56,10 +58,10 @@ mk as (
       limit 1
     ) as permalink,
     substring(
-      pre.prefix from '^.*(?:^|\n[ \t]*\n)(Transcript|On-screen text):[ \t]*\n'
+      pre.prefix from '^.*(?:^|\n[ \t]*\n)(Transcript|On-screen text|Comments):[ \t]*\n'
     ) as block,
     substring(
-      pre.prefix from '^.*(?:^|\n[ \t]*\n)(?:Transcript|On-screen text):[ \t]*\n(.*)$'
+      pre.prefix from '^.*(?:^|\n[ \t]*\n)(?:Transcript|On-screen text|Comments):[ \t]*\n(.*)$'
     ) as block_tail
   from pre
 )
@@ -79,6 +81,7 @@ select
     when mk.st = 'video' or mk.sn in ('tiktok', 'instagram') then
       case
         when mk.block is null then 'caption'
+        when mk.block = 'Comments' then 'comment'
         when mk.block_tail ~ '\n[ \t]*\n' then 'description'
         when mk.block = 'Transcript' then 'transcript'
         else 'on_screen_text'
