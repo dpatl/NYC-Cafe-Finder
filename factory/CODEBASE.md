@@ -1155,6 +1155,25 @@ read-only, no Firecrawl). Harvest tasks start from it instead of from whatever t
   `Lincoln Square` (2), `Lenox Hill` and `Sutton Place` (1 each) are not neighbourhoods
   the matcher knows, so those hints fell back to the borough.
 
+### Cafe-first pilot (task 134, 2026-12-17)
+
+One `firecrawl_search` per uncovered cafe by name, for 25 worklist cafes (finding
+`docs/harvest/2026-12_cafe_first_pilot.md`, manifest
+`supabase/loads/2026-12-17_task134_cafe_first_pilot_manifest.json`). 35 credits, 3 pages
+found, 1 loaded: document 282 (blog, harvest request 136), mentions 765 and 766 (both
+venue-only, both `needs_review`). Counts this task added: documents +1, cafe_mentions +2,
+harvest_requests +1; criteria 156/27/99/415/541 -> 157/27/99/417/543. Recommendation:
+drop cafe-first (35 credits per linked cafe). What a run should know:
+
+- `firecrawl_search` with `lane: "instant"` bills 2 credits per search that returns web
+  results and 0 for one that returns none.
+- `pipeline.harvest.blog` keeps a byline glued to the date on one line
+  ("<name>July 30, 2025Food & Drink"), a byline glued to "by" ("by<name>September 2"),
+  an inline "Photo: <name>" credit after a caption, and an author bio under a linked
+  name heading. Pages with those were skipped, not hand-edited.
+- An `extract.prepare` evidence quote holding a non-breaking space renders as a plain
+  `'...'` string; paste it as `'...' || chr(160) || '...'`.
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions
