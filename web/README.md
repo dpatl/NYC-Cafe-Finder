@@ -33,6 +33,8 @@ the live database).
 |               | older evidence?                                                |
 | `/explore`    | How do cafes or mentions break down by a field, and which      |
 |               | rows sit behind a bar?                                         |
+| `/map`        | Where are the work-friendly cafes (or all cafes), and what do  |
+|               | the quotes say about one of them?                              |
 
 Each page is described in detail further down.
 
@@ -93,6 +95,9 @@ and one expected text:
 | `/conflicts`                                          | be 200 and contain the three tab labels       |
 | `/explore`                                            | be 200                                        |
 | `/explore?rowSet=mentions&groupBy=attribute&bar=wifi` | be 200 and contain "wifi:"                    |
+| `/map`                                                | be 200, contain "work-friendly cafes" and     |
+|                                                       | "show all"                                    |
+| `/map?show=all&cafe=739`                              | be 200, contain the cafe's name and "close"   |
 
 It prints the address it used, stops the server whether the pages pass or
 not, and exits non-zero if any page fails. No browser is needed. The UX check
@@ -383,12 +388,43 @@ reloaded or shared:
   emptied) lists no rows and says so. Filters that match nothing show "No
   rows match these filters" and no chart.
 
+## Map (`/map`)
+
+A map of the cafes (task 174), local only like the other pages: it reads
+`getDataset()` (the fixture by default) and keeps only the public columns
+(`toPublicDataset`, `src/lib/public/data.ts`). The map itself is `PublicMap`
+(`src/components/map/public-map.tsx`, MapLibre on OpenFreeMap tiles, no key),
+loaded in the browser only by `src/components/map/map-view.tsx`.
+
+| `/map` parameter | Values                                                          |
+| ---------------- | --------------------------------------------------------------- |
+| `show`           | `show=all`: every eligible cafe with coordinates; anything else |
+|                  | (or none): only work-friendly cafes                             |
+| `cafe`           | `cafe=<id>`: select that cafe and show its detail panel         |
+
+- **Who is on the map.** Eligible means not excluded from matching
+  (`match_exclude` empty); a cafe also needs both coordinates. The line above
+  the map gives the count ("3 work-friendly cafes", "Showing all 38 cafes"),
+  computed from the data, and the toggle link says what it switches to.
+- **Detail panel.** The cafe's name, address and borough, its website when it
+  is an http(s) address (a bare domain is not linked), and each attribute
+  that has a quote from a confirmed mention: up to 3 quotes, newest first,
+  with source, creator, date and a link to the source. It sits under the map
+  on a phone and beside it on a wide screen. "Close" keeps the current view.
+- **A cafe not on the work-friendly map.** `cafe=<id>` of an eligible cafe
+  that is not work-friendly switches to the show-all view, so its marker and
+  panel show. "Show work-friendly only" then drops `cafe`. An unknown or
+  match-excluded id shows "Cafe not found" and selects nothing.
+- **No owner-only content.** The page shows no match scores, conflicts or
+  links to the other pages (the header nav is the layout's).
+
 ## Layout
 
 | Path                  | What                                                     |
 | --------------------- | -------------------------------------------------------- |
 | `src/app/layout.tsx`  | App shell: header, product name, nav                     |
-| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`   |
+| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
+|                       | `/map`                                                   |
 | `src/app/cafes/[id]/` | The cafe detail page, `/cafes/<id>`                      |
 | `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind        |
 | `src/app/error.tsx`   | Shown when a page fails, such as a data source problem   |

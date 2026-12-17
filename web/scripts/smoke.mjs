@@ -40,6 +40,14 @@ const RULES = [
     status: 200,
     texts: ["wifi:"],
   },
+  // Task 174: the local map, and a cafe that is not work-friendly opened in
+  // the show-all view (its panel must show, not "Cafe not found").
+  { path: "/map", status: 200, texts: ["work-friendly cafes", "show all"] },
+  {
+    path: "/map?show=all&cafe=739",
+    status: 200,
+    texts: [CAFE_739_NAME, "close"],
+  },
 ];
 
 export const PAGES = RULES.map((rule) => ({ path: rule.path }));
