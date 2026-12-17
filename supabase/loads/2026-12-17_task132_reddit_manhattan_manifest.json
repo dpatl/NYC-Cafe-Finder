@@ -1,0 +1,522 @@
+{
+  "task_id": 132,
+  "factory_run_id": 944,
+  "opportunity_id": 21,
+  "date": "2026-12-17",
+  "purpose": "Harvest batch 1 of opportunity 21: Reddit cafe-recommendation threads for Manhattan neighbourhoods (Upper West Side, Upper East Side, Harlem, East Village), from the task 128 worklist.",
+  "source": {
+    "provider": "scrapecreators (Firecrawl Alexandria)",
+    "capabilities": [
+      "reddit/search-posts",
+      "reddit/post-comments"
+    ],
+    "rule": "threads with at least 20 comments about one Manhattan neighbourhood; post ids already in documents skipped"
+  },
+  "threads": [
+    {
+      "post_id": "1b8k3eg",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1b8k3eg/",
+      "document_id": 290,
+      "num_comments": 30,
+      "comments_kept": 23,
+      "request_key": "scrapecreators:reddit/post-comments:1b8k3eg:a619faf1ef1d1ed1",
+      "mentions": 6,
+      "linked_cafes": 2
+    },
+    {
+      "post_id": "1bpzo28",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1bpzo28/",
+      "document_id": 291,
+      "num_comments": 31,
+      "comments_kept": 20,
+      "request_key": "scrapecreators:reddit/post-comments:1bpzo28:16ee8dc5cbf4d202",
+      "mentions": 5,
+      "linked_cafes": 4
+    },
+    {
+      "post_id": "1cnb34i",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1cnb34i/",
+      "document_id": 292,
+      "num_comments": 52,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1cnb34i:d7a83dcc33f96224",
+      "mentions": 16,
+      "linked_cafes": 9
+    },
+    {
+      "post_id": "1do8p3x",
+      "subreddit": "AskNYC",
+      "url": "https://www.reddit.com/r/AskNYC/comments/1do8p3x/",
+      "document_id": 293,
+      "num_comments": 22,
+      "comments_kept": 20,
+      "request_key": "scrapecreators:reddit/post-comments:1do8p3x:a6209ede48598b7a",
+      "mentions": 5,
+      "linked_cafes": 3
+    },
+    {
+      "post_id": "1eqet9d",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1eqet9d/",
+      "document_id": 302,
+      "num_comments": 21,
+      "comments_kept": 19,
+      "request_key": "scrapecreators:reddit/post-comments:1eqet9d:66ad1b7a760636d8",
+      "mentions": 13,
+      "linked_cafes": 7
+    },
+    {
+      "post_id": "1fvc5s1",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1fvc5s1/",
+      "document_id": 303,
+      "num_comments": 58,
+      "comments_kept": 24,
+      "request_key": "scrapecreators:reddit/post-comments:1fvc5s1:3c3387112d2bcd03",
+      "mentions": 18,
+      "linked_cafes": 11
+    },
+    {
+      "post_id": "1g2d8i7",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1g2d8i7/",
+      "document_id": 304,
+      "num_comments": 27,
+      "comments_kept": 22,
+      "request_key": "scrapecreators:reddit/post-comments:1g2d8i7:ae0555e8597d280f",
+      "mentions": 11,
+      "linked_cafes": 6
+    },
+    {
+      "post_id": "1gfunp6",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1gfunp6/",
+      "document_id": 305,
+      "num_comments": 89,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1gfunp6:6f4c843ba852f18c",
+      "mentions": 22,
+      "linked_cafes": 14
+    },
+    {
+      "post_id": "1gfuroe",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1gfuroe/",
+      "document_id": 306,
+      "num_comments": 63,
+      "comments_kept": 24,
+      "request_key": "scrapecreators:reddit/post-comments:1gfuroe:6c0cf5a736c20e4f",
+      "mentions": 21,
+      "linked_cafes": 14
+    },
+    {
+      "post_id": "1imp072",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1imp072/",
+      "document_id": 307,
+      "num_comments": 36,
+      "comments_kept": 24,
+      "request_key": "scrapecreators:reddit/post-comments:1imp072:2718ec2286a63e7d",
+      "mentions": 20,
+      "linked_cafes": 12
+    },
+    {
+      "post_id": "1k2bykq",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1k2bykq/",
+      "document_id": 308,
+      "num_comments": 39,
+      "comments_kept": 21,
+      "request_key": "scrapecreators:reddit/post-comments:1k2bykq:4d0824c2d77d0e9d",
+      "mentions": 16,
+      "linked_cafes": 9
+    },
+    {
+      "post_id": "1kjghri",
+      "subreddit": "eastvillage",
+      "url": "https://www.reddit.com/r/eastvillage/comments/1kjghri/",
+      "document_id": 309,
+      "num_comments": 43,
+      "comments_kept": 22,
+      "request_key": "scrapecreators:reddit/post-comments:1kjghri:1e3c4b0669ffffb9",
+      "mentions": 1,
+      "linked_cafes": 1
+    },
+    {
+      "post_id": "1llxvdz",
+      "subreddit": "AskNYC",
+      "url": "https://www.reddit.com/r/AskNYC/comments/1llxvdz/",
+      "document_id": 318,
+      "num_comments": 87,
+      "comments_kept": 23,
+      "request_key": "scrapecreators:reddit/post-comments:1llxvdz:8e30744c3be1a6c7",
+      "mentions": 0,
+      "linked_cafes": 0
+    },
+    {
+      "post_id": "1lx8byr",
+      "subreddit": "Harlem",
+      "url": "https://www.reddit.com/r/Harlem/comments/1lx8byr/",
+      "document_id": 319,
+      "num_comments": 57,
+      "comments_kept": 24,
+      "request_key": "scrapecreators:reddit/post-comments:1lx8byr:8e79c3e3a78016a9",
+      "mentions": 16,
+      "linked_cafes": 7
+    },
+    {
+      "post_id": "1mim84w",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1mim84w/",
+      "document_id": 320,
+      "num_comments": 89,
+      "comments_kept": 18,
+      "request_key": "scrapecreators:reddit/post-comments:1mim84w:c9c24e6745177017",
+      "mentions": 3,
+      "linked_cafes": 2
+    },
+    {
+      "post_id": "1nb8twd",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1nb8twd/",
+      "document_id": 321,
+      "num_comments": 20,
+      "comments_kept": 18,
+      "request_key": "scrapecreators:reddit/post-comments:1nb8twd:69248561f12ff6f1",
+      "mentions": 20,
+      "linked_cafes": 7
+    },
+    {
+      "post_id": "1nbxarh",
+      "subreddit": "eastvillage",
+      "url": "https://www.reddit.com/r/eastvillage/comments/1nbxarh/",
+      "document_id": 332,
+      "num_comments": 30,
+      "comments_kept": 23,
+      "request_key": "scrapecreators:reddit/post-comments:1nbxarh:937e15c4d782e0cd",
+      "mentions": 15,
+      "linked_cafes": 6
+    },
+    {
+      "post_id": "1nrzalf",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1nrzalf/",
+      "document_id": 333,
+      "num_comments": 45,
+      "comments_kept": 22,
+      "request_key": "scrapecreators:reddit/post-comments:1nrzalf:b0f8508f40599656",
+      "mentions": 11,
+      "linked_cafes": 8
+    },
+    {
+      "post_id": "1obvyks",
+      "subreddit": "Harlem",
+      "url": "https://www.reddit.com/r/Harlem/comments/1obvyks/",
+      "document_id": 334,
+      "num_comments": 24,
+      "comments_kept": 21,
+      "request_key": "scrapecreators:reddit/post-comments:1obvyks:b93fbd815109a28b",
+      "mentions": 1,
+      "linked_cafes": 0
+    },
+    {
+      "post_id": "1oxr0xk",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1oxr0xk/",
+      "document_id": 335,
+      "num_comments": 27,
+      "comments_kept": 23,
+      "request_key": "scrapecreators:reddit/post-comments:1oxr0xk:5833de97d143e44c",
+      "mentions": 11,
+      "linked_cafes": 4
+    },
+    {
+      "post_id": "1pc2b0q",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1pc2b0q/",
+      "document_id": 338,
+      "num_comments": 25,
+      "comments_kept": 22,
+      "request_key": "scrapecreators:reddit/post-comments:1pc2b0q:7bff7873784825f4",
+      "mentions": 13,
+      "linked_cafes": 6
+    },
+    {
+      "post_id": "1pfq7ok",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1pfq7ok/",
+      "document_id": 339,
+      "num_comments": 32,
+      "comments_kept": 22,
+      "request_key": "scrapecreators:reddit/post-comments:1pfq7ok:e66828ba5be1687d",
+      "mentions": 7,
+      "linked_cafes": 4
+    },
+    {
+      "post_id": "1ulw28b",
+      "subreddit": "eastvillage",
+      "url": "https://www.reddit.com/r/eastvillage/comments/1ulw28b/",
+      "document_id": 340,
+      "num_comments": 23,
+      "comments_kept": 21,
+      "request_key": "scrapecreators:reddit/post-comments:1ulw28b:de8489521f58bd70",
+      "mentions": 2,
+      "linked_cafes": 0
+    },
+    {
+      "post_id": "1v3fkia",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1v3fkia/",
+      "document_id": 341,
+      "num_comments": 55,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1v3fkia:5d75e668e4bff1ad",
+      "mentions": 12,
+      "linked_cafes": 5
+    },
+    {
+      "post_id": "1vk06cv",
+      "subreddit": "eastvillage",
+      "url": "https://www.reddit.com/r/eastvillage/comments/1vk06cv/",
+      "document_id": 348,
+      "num_comments": 23,
+      "comments_kept": 18,
+      "request_key": "scrapecreators:reddit/post-comments:1vk06cv:2cf6c2fd6ffe4ac0",
+      "mentions": 14,
+      "linked_cafes": 8
+    },
+    {
+      "post_id": "1wdndqv",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1wdndqv/",
+      "document_id": 349,
+      "num_comments": 28,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1wdndqv:ed3385e416c0fabc",
+      "mentions": 9,
+      "linked_cafes": 4
+    },
+    {
+      "post_id": "1x7637c",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1x7637c/",
+      "document_id": 350,
+      "num_comments": 97,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1x7637c:5358fcd2e55b9658",
+      "mentions": 13,
+      "linked_cafes": 5
+    },
+    {
+      "post_id": "1y7lf3w",
+      "subreddit": "uppereastside",
+      "url": "https://www.reddit.com/r/uppereastside/comments/1y7lf3w/",
+      "document_id": 351,
+      "num_comments": 39,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1y7lf3w:556b96408871cd18",
+      "mentions": 7,
+      "linked_cafes": 2
+    },
+    {
+      "post_id": "1yg1ez9",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1yg1ez9/",
+      "document_id": 356,
+      "num_comments": 38,
+      "comments_kept": 25,
+      "request_key": "scrapecreators:reddit/post-comments:1yg1ez9:5fc1fe24642fb5a5",
+      "mentions": 18,
+      "linked_cafes": 8
+    },
+    {
+      "post_id": "1ygp7ht",
+      "subreddit": "Upperwestside",
+      "url": "https://www.reddit.com/r/Upperwestside/comments/1ygp7ht/",
+      "document_id": 357,
+      "num_comments": 23,
+      "comments_kept": 15,
+      "request_key": "scrapecreators:reddit/post-comments:1ygp7ht:17893e4c61280a01",
+      "mentions": 0,
+      "linked_cafes": 0
+    },
+    {
+      "post_id": "amlqzq",
+      "subreddit": "AskNYC",
+      "url": "https://www.reddit.com/r/AskNYC/comments/amlqzq/",
+      "document_id": 358,
+      "num_comments": 25,
+      "comments_kept": 19,
+      "request_key": "scrapecreators:reddit/post-comments:amlqzq:423441bfe744204d",
+      "mentions": 7,
+      "linked_cafes": 5
+    }
+  ],
+  "threads_by_subreddit": {
+    "Upperwestside": 11,
+    "uppereastside": 11,
+    "AskNYC": 3,
+    "eastvillage": 4,
+    "Harlem": 2
+  },
+  "skipped": [],
+  "skipped_note": "No fetched thread was skipped: every reddit/post-comments response converted and loaded. Search hits not fetched (already in documents, fewer than 20 comments, or not about one Manhattan neighbourhood) cost no post-comments call and were not itemised; 31 threads qualified out of the 33 allowed.",
+  "no_venue": [
+    {
+      "post_id": "1llxvdz",
+      "document_id": 318,
+      "reason": "the thread's comments name no cafe a quote can present under docs/extraction_guide.md"
+    },
+    {
+      "post_id": "1ygp7ht",
+      "document_id": 357,
+      "reason": "the thread's comments name no cafe a quote can present under docs/extraction_guide.md"
+    }
+  ],
+  "credits": {
+    "reddit/search-posts": 15,
+    "reddit/post-comments": 31,
+    "total": 46,
+    "task_cap": 75,
+    "opportunity_21_budget": 1500
+  },
+  "prepare": {
+    "harvest": "uv run python -m pipeline.harvest.prepare --kind reddit (8 statements; each document carries a harvest_requests row with factory_task_id 132, factory_run_id 944)",
+    "extract": "uv run python -m pipeline.extract.prepare --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v1 (matched against all 4648 cafes); final run exit 0, errors []",
+    "extract_stats": {
+      "attributes_invalid": 0,
+      "attributes_total": 199,
+      "auto_matched": 58,
+      "documents_processed": 31,
+      "documents_unprocessed": [],
+      "dropped": 0,
+      "errors_by_reason": {},
+      "review": 115,
+      "rows": 333,
+      "statements": 43,
+      "unmatched": 160,
+      "unresolved_hints": {
+        "Lenox Hill": 1,
+        "Lincoln Square": 2,
+        "Sutton Place": 1,
+        "Yorkville": 19
+      },
+      "valid": 333,
+      "venue_line_errors": 0,
+      "venue_only": 201
+    }
+  },
+  "load": {
+    "documents": "8 statements via execute_sql",
+    "mentions": "43 generated statements, loaded unchanged in merged groups of the same upsert (one on conflict clause per group), then the processed_at update",
+    "verification": "md5 over (document_id, mention_key, cafe_id, needs_review, md5(evidence)) of the 333 loaded rows equals the same md5 computed from the generated SQL: 158b2b49c94179b345851e5cbcd78da1"
+  },
+  "counts": {
+    "documents_new": 31,
+    "harvest_requests_new": 31,
+    "mentions_new": 333,
+    "mentions_active_new": 333,
+    "mentions_linked": 173,
+    "mentions_auto_linked": 58,
+    "mentions_needs_review": 275,
+    "distinct_cafes_linked": 85,
+    "independent_cafes_linked_only_by_this_task": 40,
+    "superseded": 0,
+    "deleted": 0,
+    "username_check_u_slash_name": 0,
+    "duplicate_urls": 0,
+    "duplicate_post_ids": 0,
+    "active_mentions_with_attributes_and_no_evidence": 0,
+    "documents_without_processed_at": 0,
+    "documents_without_harvest_request": 0
+  },
+  "rerun": {
+    "method": "Re-ran each load once as the same upsert statements fed from the rows now stored (identical values), then the processed_at update.",
+    "before": {
+      "harvest_requests_task132": 31,
+      "documents_task132": 31,
+      "mentions_task132": 333,
+      "documents_md5": "c0a7d86b0e1f7275acb74db34384f655",
+      "mentions_md5": "1ce9f1482f6a01fd504f6cf9773f45ca"
+    },
+    "after": {
+      "harvest_requests_task132": 31,
+      "documents_task132": 31,
+      "mentions_task132": 333,
+      "documents_md5": "c0a7d86b0e1f7275acb74db34384f655",
+      "mentions_md5": "1ce9f1482f6a01fd504f6cf9773f45ca"
+    },
+    "rows_written": {
+      "harvest_requests": 0,
+      "documents": 0,
+      "mentions_inserted": 0,
+      "mentions_updated_same_values": 333
+    }
+  },
+  "integrity": {
+    "pre_existing_scope": "documents id <= 281, cafe_mentions id <= 764 (the max ids at 2026-12-17T19:38:45Z, before the first load)",
+    "cafes_count": {
+      "before": 4648,
+      "after": 4648
+    },
+    "content_creators_count": {
+      "before": 20,
+      "after": 20
+    },
+    "documents_md5": {
+      "before": "3a26f56b044c312f220d0bd2a7423d24",
+      "after": "3a26f56b044c312f220d0bd2a7423d24"
+    },
+    "cafe_mentions_md5": {
+      "before": "e2a3db79e32e2e963b316a6c984aae6e",
+      "after": "e2a3db79e32e2e963b316a6c984aae6e"
+    }
+  },
+  "criteria": {
+    "query": "docs/harvest/coverage_queries.sql #1",
+    "before": {
+      "c1_independent_cafes_linked": 173,
+      "c2_two_source_types": 31,
+      "c3_laptop_or_wifi": 107,
+      "c4_needs_review": 438,
+      "c4_active": 582
+    },
+    "before_measured_at": "2026-12-17T20:01:34Z",
+    "after": {
+      "c1_independent_cafes_linked": 254,
+      "c2_two_source_types": 58,
+      "c3_laptop_or_wifi": 128,
+      "c4_needs_review": 761,
+      "c4_active": 1019
+    },
+    "after_measured_at": "2026-12-17T20:25:20Z",
+    "gain": {
+      "c1_independent_cafes_linked": 81,
+      "c2_two_source_types": 27,
+      "c3_laptop_or_wifi": 21,
+      "c4_needs_review": 323,
+      "c4_active": 437
+    },
+    "gain_note": "Tasks 129, 134 and 184 loaded in parallel, so the raw gain includes their rows. attributable_gain is the criteria query at the after time minus the same query with this task's documents left out.",
+    "after_without_task132": {
+      "c1_independent_cafes_linked": 214,
+      "c2_two_source_types": 36,
+      "c3_laptop_or_wifi": 116,
+      "c4_needs_review": 486,
+      "c4_active": 686
+    },
+    "attributable_gain": {
+      "c1_independent_cafes_linked": 40,
+      "c2_two_source_types": 22,
+      "c3_laptop_or_wifi": 12,
+      "c4_needs_review": 275,
+      "c4_active": 333
+    },
+    "c1_expected_gain": 50,
+    "c1_gain_per_100_credits": 86.96
+  },
+  "pre_existing_rows_changed": 0
+}
