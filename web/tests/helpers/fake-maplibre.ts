@@ -113,6 +113,7 @@ export class FakeMap {
           : document.createElement("div");
     this.canvas = document.createElement("canvas");
     fake.MapCtor(options);
+    if (fake.constructorError !== null) throw fake.constructorError;
     const proxy = new Proxy(this, {
       get(target, key, receiver) {
         if (typeof key !== "string" || key in target || NOT_METHODS.has(key)) {
@@ -415,10 +416,16 @@ function layerFor(
 export const fake = {
   MapCtor: vi.fn<(options: Record<string, unknown>) => void>(),
   AttributionControlCtor: vi.fn<(options?: unknown) => void>(),
+  /** `setWorkerUrl(url)` calls, in order. */
+  setWorkerUrl: vi.fn<(url: string) => void>(),
+  /** When set, `new Map()` throws it (e.g. no WebGL), after recording the call. */
+  constructorError: null as Error | null,
   maps: [] as FakeMap[],
   reset(): void {
     fake.MapCtor.mockClear();
     fake.AttributionControlCtor.mockClear();
+    fake.setWorkerUrl.mockClear();
+    fake.constructorError = null;
     fake.maps.length = 0;
   },
 };
@@ -485,6 +492,8 @@ const named = {
   Popup: FakePopup,
   Marker: FakePopup,
   setRTLTextPlugin: () => undefined,
+  setWorkerUrl: (url: string) => fake.setWorkerUrl(url),
+  getWorkerUrl: () => fake.setWorkerUrl.mock.calls.at(-1)?.[0] ?? "",
   getRTLTextPluginStatus: () => "unavailable",
   supported: () => true,
 };

@@ -7,10 +7,12 @@
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId` and `onSelectHref` changes reach it
 // through refs and effects. Colours are the design tokens of `globals.css`,
-// resolved from the CSS custom properties (MapLibre cannot read `var()`).
+// resolved from the CSS custom properties (MapLibre cannot read `var()`) and
+// converted to rgba (MapLibre cannot read the `lab()`/`oklch()` the browser
+// returns). Without WebGL the map shows a short message instead of throwing.
 "use client";
 
-import { Map as MapLibreMap } from "maplibre-gl";
+import { Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import type {
   GeoJSONSource,
   LngLatBoundsLike,
@@ -18,7 +20,7 @@ import type {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * The shape of `MapFeatureCollection` (`@/lib/map/map`), restated here: that
@@ -41,6 +43,22 @@ export interface PublicMapProps {
 }
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+
+/**
+ * MapLibre finds its worker next to its own module (`import.meta.url`), which
+ * the Next bundle moves, so the worker 404s. This asset reference makes the
+ * bundler emit the pinned package's worker and gives its served URL.
+ */
+const WORKER_URL = new URL(
+  "maplibre-gl/dist/maplibre-gl-worker.mjs",
+  import.meta.url,
+).href;
+
+/** A font the liberty style's glyph server has (MapLibre's default is not). */
+const GLYPH_FONT = ["Noto Sans Regular"];
+
+export const NO_WEBGL_MESSAGE =
+  "The map needs WebGL, which this browser does not have.";
 
 /** NYC: lng -74.26..-73.70, lat 40.49..40.92. */
 const NYC_BOUNDS: LngLatBoundsLike = [
@@ -85,10 +103,51 @@ function token(name: string): string {
     .trim();
 }
 
-/** `{ [prop]: colour }`, or nothing when the token is missing (MapLibre default). */
+/**
+ * A CSS colour as `rgba(r, g, b, a)`, which MapLibre parses, read back from a
+ * 1x1 canvas painted with it. `undefined` when the browser has no 2D canvas
+ * (the value is then passed on as written), `null` when it is not a colour.
+ */
+function toRgba(value: string): string | null | undefined {
+  if (typeof CSS !== "undefined" && typeof CSS.supports === "function") {
+    if (!CSS.supports("color", value)) return null;
+  }
+  const context = colourContext();
+  if (context === null) return undefined;
+  context.clearRect(0, 0, 1, 1);
+  context.fillStyle = value;
+  context.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 1000) / 1000})`;
+}
+
+/** The 1x1 canvas `toRgba` paints on, made once (null: no 2D canvas). */
+let colourCanvas: CanvasRenderingContext2D | null | undefined;
+
+function colourContext(): CanvasRenderingContext2D | null {
+  if (colourCanvas !== undefined) return colourCanvas;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    colourCanvas = canvas.getContext("2d", { willReadFrequently: true });
+  } catch {
+    colourCanvas = null;
+  }
+  return colourCanvas;
+}
+
+/**
+ * `{ [prop]: colour }` for a token, or nothing (MapLibre's default colour)
+ * when the token is missing or not a colour, so a bad token never costs the
+ * layer.
+ */
 function colour(prop: string, name: string): Record<string, string> {
   const value = token(name);
-  return value === "" ? {} : { [prop]: value };
+  if (value === "") return {};
+  const rgba = toRgba(value);
+  if (rgba === null) return {};
+  return { [prop]: rgba ?? value };
 }
 
 function cafeCountNote(count: number): string {
@@ -124,6 +183,7 @@ function addCafeLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
     filter: CLUSTERED,
     layout: {
       "text-field": ["get", "point_count_abbreviated"],
+      "text-font": GLYPH_FONT,
       "text-size": 12,
     },
     paint: { ...colour("text-color", "--primary-foreground") },
@@ -160,36 +220,48 @@ export function PublicMap({
   onSelectHref,
 }: PublicMapProps) {
   const router = useRouter();
-  const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const loadedRef = useRef(false);
   const geojsonRef = useRef(geojson);
   const selectedRef = useRef(selectedId);
   const hrefRef = useRef(onSelectHref);
   const routerRef = useRef(router);
+  const [noWebGl, setNoWebGl] = useState(false);
 
   useEffect(() => {
     hrefRef.current = onSelectHref;
     routerRef.current = router;
   }, [onSelectHref, router]);
 
-  // Create the map once.
-  useEffect(() => {
-    const container = containerRef.current;
+  // Create the map once, when its container mounts (a ref callback with a
+  // cleanup, so a missing WebGL can be shown without a state update inside an
+  // effect).
+  const attachMap = useCallback((container: HTMLDivElement | null) => {
     if (container === null) return;
-    const map = new MapLibreMap({
-      container,
-      style: STYLE_URL,
-      bounds: NYC_BOUNDS,
-      attributionControl: { compact: false, customAttribution: ATTRIBUTION },
-    });
+    setWorkerUrl(WORKER_URL);
+    let map: MapLibreMap;
+    try {
+      map = new MapLibreMap({
+        container,
+        style: STYLE_URL,
+        bounds: NYC_BOUNDS,
+        attributionControl: { compact: false, customAttribution: ATTRIBUTION },
+      });
+    } catch {
+      // No WebGL (MapLibre throws while creating its context): show a note
+      // instead of letting the page fall into the error boundary.
+      setNoWebGl(true);
+      return;
+    }
     mapRef.current = map;
 
     // `load` fires once, after the style: add our source and layers then.
     map.on("load", () => {
       if (map.getSource(SOURCE) !== undefined) return;
       addCafeLayers(map, geojsonRef.current);
-      map.setFilter(SELECTED, selectedFilter(selectedRef.current));
+      if (map.getLayer(SELECTED) !== undefined) {
+        map.setFilter(SELECTED, selectedFilter(selectedRef.current));
+      }
       loadedRef.current = true;
     });
 
@@ -245,15 +317,22 @@ export function PublicMap({
     selectedRef.current = selectedId;
     const map = mapRef.current;
     if (map === null || !loadedRef.current) return;
+    if (map.getLayer(SELECTED) === undefined) return;
     map.setFilter(SELECTED, selectedFilter(selectedId));
   }, [selectedId]);
 
   return (
     <div className="flex h-full min-h-80 flex-col gap-2">
       <div
-        ref={containerRef}
+        ref={attachMap}
         className="min-h-80 w-full flex-1 overflow-hidden rounded-lg border border-border"
-      />
+      >
+        {noWebGl ? (
+          <p role="status" className="p-4 text-sm text-muted-foreground">
+            {NO_WEBGL_MESSAGE}
+          </p>
+        ) : null}
+      </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {cafeCountNote(geojson.features.length)}
       </p>
