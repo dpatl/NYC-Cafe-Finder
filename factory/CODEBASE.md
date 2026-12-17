@@ -1174,6 +1174,17 @@ drop cafe-first (35 credits per linked cafe). What a run should know:
 - An `extract.prepare` evidence quote holding a non-breaking space renders as a plain
   `'...'` string; paste it as `'...' || chr(160) || '...'`.
 
+Harvest runs against the worklist (each manifest is in `supabase/loads/`):
+
+- Task 129 (2026-12-17, Manhattan neighbourhood and work-cafe guides): 17 blog
+  documents (ids 310-360, not contiguous; 6 work guides), 235 mentions, 120 cafes
+  linked (73 with no mention before), 88 Firecrawl credits (search 40, scrape 48).
+  Own gain c1 +64, c2 +23, c3 +25 (72.7 c1 per 100 credits). Criteria after the
+  last load, parallel tasks 132, 134 and 184 included: 286, 66, 144, 853, 1150.
+  Tasks ran in parallel, so a task's own gain is the criteria query with and
+  without its documents, not after minus before. Pin-list pages (polomaps) give
+  mostly venue-only mentions (51 of 53), most needing review (46 of 53).
+
 ## 9. Known gaps and fragile points
 
 - CI and the scheduled `pipeline` workflow exist, but the Actions

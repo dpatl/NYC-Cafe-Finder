@@ -1,0 +1,614 @@
+{
+ "task_id": 129,
+ "factory_run_id": 943,
+ "opportunity_id": 21,
+ "date": "2026-12-17",
+ "purpose": "Opportunity 21 batch 1: harvest Manhattan neighbourhood coffee guides and work-from-cafe guides as blog documents and extract their venues. Gathering only; no code change.",
+ "extractor_version": "agent-claude-opus-5-5-v1",
+ "credits": {
+  "total": 88,
+  "cap": 100,
+  "billed_calls": 67,
+  "by_capability": {
+   "firecrawl_search": {
+    "calls": 19,
+    "credits": 40
+   },
+   "firecrawl_scrape": {
+    "calls": 48,
+    "credits": 48
+   }
+  },
+  "opportunity_21_budget": 1500,
+  "opportunity_21_spent_after_this_task": 169,
+  "opportunity_21_spent_note": "sum of factory_runs.metadata.firecrawl_credits over opportunity 21 tasks at 2026-12-17 20:40Z: task 128 0, task 132 46, task 134 35, this task 88"
+ },
+ "documents": [
+  {
+   "document_id": 310,
+   "url": "https://www.thedenizenco.com/journal/city-guide-10-nyc-cafes-that-we-love",
+   "work_guide": false,
+   "mentions": 9,
+   "linked_cafes": 4,
+   "needs_review": 6,
+   "venue_only": 2
+  },
+  {
+   "document_id": 311,
+   "url": "https://easymeets-app.com/guides/midtown-coffee-shops",
+   "work_guide": false,
+   "mentions": 8,
+   "linked_cafes": 6,
+   "needs_review": 3,
+   "venue_only": 2
+  },
+  {
+   "document_id": 314,
+   "url": "https://easymeets-app.com/guides/tribeca-coffee-shops",
+   "work_guide": false,
+   "mentions": 10,
+   "linked_cafes": 8,
+   "needs_review": 2,
+   "venue_only": 0
+  },
+  {
+   "document_id": 315,
+   "url": "https://easymeets-app.com/guides/upper-east-side-coffee-shops",
+   "work_guide": false,
+   "mentions": 10,
+   "linked_cafes": 5,
+   "needs_review": 6,
+   "venue_only": 0
+  },
+  {
+   "document_id": 322,
+   "url": "https://easymeets-app.com/guides/midtown-east-coffee-shops",
+   "work_guide": false,
+   "mentions": 9,
+   "linked_cafes": 5,
+   "needs_review": 4,
+   "venue_only": 1
+  },
+  {
+   "document_id": 323,
+   "url": "https://easymeets-app.com/guides/lower-east-side-coffee-shops",
+   "work_guide": false,
+   "mentions": 10,
+   "linked_cafes": 4,
+   "needs_review": 6,
+   "venue_only": 1
+  },
+  {
+   "document_id": 326,
+   "url": "https://easymeets-app.com/guides/upper-west-side-coffee-shops",
+   "work_guide": false,
+   "mentions": 9,
+   "linked_cafes": 8,
+   "needs_review": 1,
+   "venue_only": 0
+  },
+  {
+   "document_id": 327,
+   "url": "https://easymeets-app.com/guides/soho-coffee-shops",
+   "work_guide": false,
+   "mentions": 10,
+   "linked_cafes": 6,
+   "needs_review": 5,
+   "venue_only": 2
+  },
+  {
+   "document_id": 330,
+   "url": "https://studynearby.com/best-places-to-study-in-manhattan-new-york",
+   "work_guide": true,
+   "mentions": 11,
+   "linked_cafes": 6,
+   "needs_review": 5,
+   "venue_only": 1
+  },
+  {
+   "document_id": 336,
+   "url": "https://theworkingline.com/most-instagrammable-cafes-in-nyc-pink-floral",
+   "work_guide": false,
+   "mentions": 13,
+   "linked_cafes": 7,
+   "needs_review": 6,
+   "venue_only": 2
+  },
+  {
+   "document_id": 342,
+   "url": "https://coffeeroamer.com/10-best-coffee-shops-in-nyc-updated-2025-april",
+   "work_guide": false,
+   "mentions": 10,
+   "linked_cafes": 3,
+   "needs_review": 8,
+   "venue_only": 0
+  },
+  {
+   "document_id": 343,
+   "url": "https://polomaps.com/guides/new-york/coffee",
+   "work_guide": false,
+   "mentions": 53,
+   "linked_cafes": 26,
+   "needs_review": 46,
+   "venue_only": 51
+  },
+  {
+   "document_id": 346,
+   "url": "https://theworkingline.com/best-cafes-to-work-in-east-village-nyc-laptop",
+   "work_guide": true,
+   "mentions": 14,
+   "linked_cafes": 10,
+   "needs_review": 7,
+   "venue_only": 0
+  },
+  {
+   "document_id": 352,
+   "url": "https://theworkingline.com/best-cafes-to-work-in-lower-manhattan-laptop",
+   "work_guide": true,
+   "mentions": 15,
+   "linked_cafes": 11,
+   "needs_review": 7,
+   "venue_only": 0
+  },
+  {
+   "document_id": 353,
+   "url": "https://theworkingline.com/best-cafes-to-work-in-chelsea-nyc-laptop-wifi",
+   "work_guide": true,
+   "mentions": 15,
+   "linked_cafes": 11,
+   "needs_review": 8,
+   "venue_only": 0
+  },
+  {
+   "document_id": 359,
+   "url": "https://theworkingline.com/best-cafes-to-work-upper-west-side-nyc-wifi",
+   "work_guide": true,
+   "mentions": 11,
+   "linked_cafes": 7,
+   "needs_review": 5,
+   "venue_only": 0
+  },
+  {
+   "document_id": 360,
+   "url": "https://www.belaroundtheworld.com/best-coffee-shops-nyc-usa",
+   "work_guide": true,
+   "mentions": 18,
+   "linked_cafes": 7,
+   "needs_review": 15,
+   "venue_only": 7
+  }
+ ],
+ "counts": {
+  "documents_loaded": 17,
+  "work_guides_flagged": 6,
+  "mentions_loaded": 235,
+  "mentions_linked": 134,
+  "distinct_cafes_linked": 120,
+  "needs_review": 140,
+  "needs_review_share": 0.596,
+  "venue_only_mentions": 69,
+  "attributes_total": 451,
+  "newly_linked_cafes": {
+   "count": 73,
+   "definition": "cafes linked by an active mention of this task and by no other active mention at 2026-12-17 20:39Z",
+   "cafe_ids": [
+    21,
+    28,
+    30,
+    172,
+    173,
+    174,
+    237,
+    261,
+    331,
+    435,
+    477,
+    511,
+    513,
+    546,
+    553,
+    619,
+    624,
+    713,
+    730,
+    737,
+    771,
+    781,
+    871,
+    887,
+    940,
+    944,
+    962,
+    963,
+    1023,
+    1034,
+    1055,
+    1108,
+    1146,
+    1200,
+    1220,
+    1316,
+    1354,
+    1362,
+    1524,
+    1545,
+    1547,
+    1560,
+    1588,
+    1624,
+    1916,
+    1919,
+    1956,
+    1994,
+    2004,
+    2055,
+    2112,
+    2138,
+    2167,
+    2169,
+    2218,
+    2484,
+    2652,
+    2657,
+    2732,
+    2802,
+    2830,
+    2838,
+    2854,
+    2960,
+    3277,
+    3311,
+    3463,
+    3573,
+    3600,
+    3623,
+    3710,
+    4420,
+    4640
+   ]
+  }
+ },
+ "no_venue": [],
+ "no_venue_note": "every one of the 17 documents has at least one active mention",
+ "skipped": [
+  {
+   "url": "https://cornercoffeestore.com/best-coffee-shops-in-soho/",
+   "reason": "bare-name author byline, and 120 Instagram username links in the body"
+  },
+  {
+   "url": "https://ny.eater.com/maps/coffee-bars-west-village",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://madhattersnyc.com/blog/best-coffee-shops-restaurants-bars-hells-kitchen-nyc",
+   "reason": "Instagram username links in the body; list mixes restaurants and bars"
+  },
+  {
+   "url": "https://www.newyorkcityadvisor.com/coffee-shops-upper-west-side-nyc/",
+   "reason": "personal first-name author byline with photo"
+  },
+  {
+   "url": "https://coffeecuptrail.com/cities/new-york-ny/east-village-coffee-walk/",
+   "reason": "fewer than 5 venues with text of their own (walking route)"
+  },
+  {
+   "url": "https://www.yourlocalsguide.com/best-coffee-shops-west-village/",
+   "reason": "dropped at the name check before load: author bio with a personal name"
+  },
+  {
+   "url": "https://danielkramp.nyc/blog/best-coffee-shops-in-greenwich-village-a-locals-shortlist",
+   "reason": "realtor blog of a named private person (name, phone and Instagram handle on the page)"
+  },
+  {
+   "url": "https://sprudge.com/the-sprudge-guide-to-coffee-in-lower-manhattan-262138.html",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://sprudge.com/the-sprudge-guide-to-coffee-in-upper-manhattan-312336.html",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://kobilahavnyc.com/blog/where-to-get-the-best-coffee-in-tribeca",
+   "reason": "realtor blog with a bare-name author byline"
+  },
+  {
+   "url": "https://charmedbycamille.com/best-coffee-shops-in-the-west-village/",
+   "reason": "personal lifestyle blog named after a private person"
+  },
+  {
+   "url": "https://www.sparklymaidnyc.com/blog/10-awesome-soho-coffee-shops",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://allthingsnewyorkcity.com/best-coffee-shops-in-upper-manhattan/",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://ahoynewyorkfoodtours.com/the-best-coffee-shops-in-new-york-city/",
+   "reason": "no article text per venue (short page, no venue sections)"
+  },
+  {
+   "url": "https://bestnewyorkcity.com/best-new-york-city-cafes-east-village",
+   "reason": "fewer than 5 venues with text of their own (one section)"
+  },
+  {
+   "url": "https://foreignpress.org/us-culture-arts-review/up-and-coming-cafes-in-new-york-city-a-travel-guide",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://www.doubleskinnymacchiato.com/2017/03/new-york-nyc-speciality-coffee-guide-map-top-50.html",
+   "reason": "published 2017, older than 3 years"
+  },
+  {
+   "url": "https://www.theeventplannerexpo.com/events/top-rated-coffee-shops-in-nyc-2025/",
+   "reason": "bare-name author byline"
+  },
+  {
+   "url": "https://www.nycrankd.com/coffee-les",
+   "reason": "fewer than 5 venues with text of their own (short page)"
+  },
+  {
+   "url": "https://www.nycrankd.com/dispatch/best-coffee-shops-nyc",
+   "reason": "ranking table without text of its own per venue"
+  },
+  {
+   "url": "https://www.travelnewyorknow.com/best-cafes-upper-east-side-nyc/",
+   "reason": "username in the author link"
+  },
+  {
+   "url": "https://travelmagnify.com/cafes-in-new-york/",
+   "reason": "bare-name author byline; mostly history text rather than venues"
+  },
+  {
+   "url": "https://www.halfhalftravel.com/travel-guides/laptop-friendly-cafes-in-manhattan.html",
+   "reason": "dropped at the name check before load: quotes named private people"
+  },
+  {
+   "url": "https://www.overherenewyork.com/nycs-best-cafes-for-remote-work-studying/",
+   "reason": "dropped at the name check before load: personal Instagram handle in the body"
+  },
+  {
+   "url": "https://www.beautynewsnycofficial.com/city-pulse/nyc-food-drink-dining/my-favorite-laptop-friendly-cafes-in-new-york-city/",
+   "reason": "fewer than 5 venues with text of their own (no venue sections)"
+  },
+  {
+   "url": "https://www.moveoutcleaningservicenyc.net/blog/what-are-the-best-coffee-shops-in-nyc-with-wifi-and-outlets-for-remote-work-in-2026",
+   "reason": "first-name author byline on a cleaning-service marketing blog"
+  },
+  {
+   "url": "https://studyabroadnations.com/best-places-to-study-in-nyc/",
+   "reason": "username in the author link; list mixes bars"
+  },
+  {
+   "url": "https://www.leavemydesk.com/best-work-cafe/new-york",
+   "reason": "directory of rating tags without text of its own per venue; usernames in links"
+  },
+  {
+   "url": "https://www.atly.com/top/coffee-work_friendly-soho-new-york-city-new-york-united-states",
+   "reason": "aggregated review digests, no text of its own per venue"
+  },
+  {
+   "url": "https://ny.eater.com/maps/free-wifi-coffee-shops-ny-east-village",
+   "reason": "bare-name author byline"
+  }
+ ],
+ "skipped_note": "30 pages scraped and not loaded (27 failed the page rules on review, 3 were dropped at the name check before load); 48 billed scrapes produced 47 saved pages. Reasons restated from the saved raw pages at write-up.",
+ "skipped_venues": {
+  "polomaps (343)": {
+   "Cafe Kestrel": "bistro cooking plates (restaurant)",
+   "Niforos Coffee Shop": "old-school diner (restaurant)",
+   "Café Henri": "French plates (restaurant)",
+   "The Local Bar & Cafe": "bar with events, not presented for coffee or work"
+  },
+  "easymeets": {
+   "Nintendo NY": "game store, coffee only as an aside",
+   "Tartinery Café - Bar": "café-bar restaurant described for brunch and tartines; judged a restaurant",
+   "Sipsteria UWS": "wine bar"
+  },
+  "other": {
+   "Davelle": "small eatery (uni dishes), not presented for coffee or work",
+   "The Farm SoHo": "coworking space, not a cafe",
+   "Tap NYC": "Brazilian restaurant",
+   "Petee's Pie": "pie shop in Brooklyn, no coffee text",
+   "theworkingline Instagrammable (336) restaurants": [
+    "NoMo Kitchen",
+    "Pietro Nolita",
+    "Butcher's Daughter",
+    "Jack's Wife Freda",
+    "Eataly",
+    "Blue Box Cafe",
+    "Blank Slate",
+    "Milk & Roses",
+    "Gertie",
+    "Five Leaves",
+    "Two Hands"
+   ]
+  }
+ },
+ "extract": {
+  "command": "uv run python -m pipeline.extract.prepare --mentions <scratch>/mentions.json --documents <scratch>/inputs/documents.json --cafes <scratch>/inputs/cafes.json --out <scratch>/ext_out --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v1",
+  "last_exit_code": 0,
+  "event_id": 3021,
+  "stats": {
+   "valid": 235,
+   "rows": 235,
+   "statements": 31,
+   "auto_matched": 95,
+   "review": 39,
+   "unmatched": 101,
+   "venue_only": 69,
+   "attributes_total": 451,
+   "attributes_invalid": 0,
+   "documents_processed": 17
+  }
+ },
+ "loads": {
+  "documents": {
+   "files": 10,
+   "rerun": "each documents file was run twice in one call; documents count after run 1 and run 2 recorded per file (events 2988-3012), equal in every pair",
+   "pairs": [
+    {
+     "file": "0003",
+     "run1": 204,
+     "run2": 204
+    },
+    {
+     "file": "0004",
+     "run1": 206,
+     "run2": 206
+    },
+    {
+     "file": "0005",
+     "run1": 212,
+     "run2": 212
+    },
+    {
+     "file": "0006",
+     "run1": 214,
+     "run2": 214
+    },
+    {
+     "file": "0010",
+     "run1": 215,
+     "run2": 215
+    },
+    {
+     "file": "0001",
+     "run1": 220,
+     "run2": 220
+    },
+    {
+     "file": "0002",
+     "run1": 226,
+     "run2": 226
+    },
+    {
+     "file": "0007",
+     "run1": 227,
+     "run2": 227
+    },
+    {
+     "file": "0008",
+     "run1": 233,
+     "run2": 233
+    },
+    {
+     "file": "0009",
+     "run1": 238,
+     "run2": 238
+    }
+   ]
+  },
+  "mentions": {
+   "files": 30,
+   "rerun": "each mention batch was run twice in one call; counts of this task's mentions after run 1 and run 2 recorded per batch (events 3022 onward), equal in every pair; scoped to this task's 17 documents because tasks 132, 134 and 184 were loading at the same time",
+   "final_pair": {
+    "run1": 235,
+    "run2": 235
+   },
+   "signature": {
+    "query": "md5 over (document_id, mention_key, cafe_id, needs_review, evidence, raw_name, location_hint, sentiment, extractor_version, match_score, attributes, match_reasons, match_candidates) of this task's mentions, sorted",
+    "server": "c3bc3b4e2e39a2a7d3581693c3952aeb",
+    "local_from_generated_sql": "c3bc3b4e2e39a2a7d3581693c3952aeb",
+    "rows": 235
+   }
+  },
+  "processed_at": {
+   "file": "0031",
+   "run1": 17,
+   "run2": 17
+  }
+ },
+ "unchanged_checks": {
+  "pre_existing_scope": "documents id <= 224 (168 rows) and cafe_mentions id <= 764 (605 rows), the rows that existed when this task started",
+  "cafes_count": {
+   "before": 4648,
+   "after": 4648
+  },
+  "content_creators_count": {
+   "before": 20,
+   "after": 20
+  },
+  "documents_md5": {
+   "before": "66186cb9e45f595ca1d94c06563ff93b",
+   "after": "66186cb9e45f595ca1d94c06563ff93b"
+  },
+  "cafe_mentions_md5": {
+   "before": "e2a3db79e32e2e963b316a6c984aae6e",
+   "after": "e2a3db79e32e2e963b316a6c984aae6e"
+  }
+ },
+ "criteria": {
+  "query": "docs/harvest/coverage_queries.sql query 1",
+  "columns": [
+   "c1_independent_cafes_linked",
+   "c2_two_source_types",
+   "c3_laptop_or_wifi",
+   "c4_needs_review",
+   "c4_active"
+  ],
+  "at_task_start": [
+   156,
+   27,
+   99,
+   415,
+   541
+  ],
+  "before_first_load": [
+   173,
+   31,
+   107,
+   438,
+   582
+  ],
+  "after_last_load": [
+   286,
+   66,
+   144,
+   853,
+   1150
+  ],
+  "after_without_this_task": [
+   222,
+   43,
+   119,
+   713,
+   915
+  ],
+  "note": "tasks 132, 134 and 184 loaded in parallel, so after minus before mixes their gains in; this task's own gain is after_last_load minus after_without_this_task (same query with this task's 17 documents left out)",
+  "gain_this_task": {
+   "c1": 64,
+   "c2": 23,
+   "c3": 25,
+   "c4_needs_review": 140,
+   "c4_active": 235
+  },
+  "expected": {
+   "c1": 90,
+   "c2": 15,
+   "c3": 45
+  },
+  "c1_gain_per_100_credits": 72.7,
+  "c3_note": "42 cafes got a laptop_friendly or wifi fact from this task, 17 of them already had one; 23 more work-fact mentions are unlinked (venue missing from cafes or needs review)"
+ },
+ "examples": [
+  {
+   "document_id": 330,
+   "venue": "Stumptown Coffee Roasters",
+   "attribute": "outlets",
+   "evidence": "more outlets than a café has any right to have"
+  },
+  {
+   "document_id": 346,
+   "venue": "Book Club",
+   "attribute": "open_late",
+   "evidence": "it’s open from 8 am to 12 am every single day"
+  },
+  {
+   "document_id": 352,
+   "venue": "Now or Never Coffee",
+   "attribute": "wifi",
+   "evidence": "You’ve got power outlets in the entire coffee shop as well as free WiFi"
+  }
+ ]
+}
