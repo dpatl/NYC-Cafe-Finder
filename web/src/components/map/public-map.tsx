@@ -48,6 +48,11 @@ const NYC_BOUNDS: LngLatBoundsLike = [
   [-73.7, 40.92],
 ];
 
+/**
+ * Credit shown in our own attribution control. The liberty style's tilejson
+ * also credits OpenStreetMap, so the credit may appear twice; that is
+ * intended, so the required OSM credit never depends on the remote style.
+ */
 const ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> ' +
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>';
