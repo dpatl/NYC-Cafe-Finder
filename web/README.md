@@ -404,7 +404,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 
 - **Who is on the map.** Eligible means not excluded from matching
   (`match_exclude` empty); a cafe also needs both coordinates. The line above
-  the map gives the count ("3 work-friendly cafes", "Showing all 38 cafes"),
+  the map gives the count ("Showing 3 work-friendly cafes", "Showing all 38 cafes"),
   computed from the data, and the toggle link says what it switches to.
 - **Detail panel.** The cafe's name, address and borough, its website when it
   is an http(s) address (a bare domain is not linked), and each attribute
