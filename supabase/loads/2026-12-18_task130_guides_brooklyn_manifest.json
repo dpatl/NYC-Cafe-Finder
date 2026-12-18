@@ -1,0 +1,591 @@
+{
+  "task_id": 130,
+  "factory_run_id": 1027,
+  "opportunity_id": 21,
+  "date": "2026-12-18",
+  "purpose": "Opportunity 21 batch 2: harvest Brooklyn neighbourhood coffee guides and work-from-cafe guides as blog documents and extract their venues. Gathering only; no code change.",
+  "extractor_version": "agent-claude-opus-5-5-v1",
+  "credits": {
+    "total": 62,
+    "cap": 100,
+    "billed_calls": 45,
+    "by_capability": {
+      "firecrawl_search": {
+        "calls": 15,
+        "credits": 32
+      },
+      "firecrawl_scrape": {
+        "calls": 30,
+        "credits": 30
+      }
+    },
+    "scrape_note": "30 scrapes include 2 index pages (easymeets guide list, brewatlas New York list) scraped for links only",
+    "opportunity_21_budget": 1500,
+    "opportunity_21_spent_after_this_task": 394,
+    "opportunity_21_spent_note": "sum of factory_runs.metadata.firecrawl_credits over opportunity 21 runs at 2026-12-18 03:12Z: task 128 0, task 129 88, task 132 46, task 134 35, task 133 46 (failed run 962) + 13 (run 1028), task 130 50 (failed attempt 1, run 972), task 131 54 (failed run 973), this run 62"
+  },
+  "documents": [
+    {
+      "document_id": 460,
+      "harvest_request_id": 418,
+      "url": "https://brewatlas.co/new-york/bushwick",
+      "work_guide": false,
+      "mentions": 7,
+      "linked_cafes": 3,
+      "needs_review": 6,
+      "venue_only": 1
+    },
+    {
+      "document_id": 462,
+      "harvest_request_id": 420,
+      "url": "https://brewatlas.co/new-york/greenpoint",
+      "work_guide": false,
+      "mentions": 5,
+      "linked_cafes": 3,
+      "needs_review": 4,
+      "venue_only": 1
+    },
+    {
+      "document_id": 467,
+      "harvest_request_id": 431,
+      "url": "https://brewatlas.co/new-york/williamsburg",
+      "work_guide": false,
+      "mentions": 17,
+      "linked_cafes": 10,
+      "needs_review": 12,
+      "venue_only": 4
+    },
+    {
+      "document_id": 472,
+      "harvest_request_id": 442,
+      "url": "https://bkcarrollgardensrental.com/the-best-cafes-for-working-remotely-in-carroll-gardens",
+      "work_guide": true,
+      "mentions": 8,
+      "linked_cafes": 5,
+      "needs_review": 5,
+      "venue_only": 0
+    },
+    {
+      "document_id": 474,
+      "harvest_request_id": 444,
+      "url": "https://easymeets-app.com/guides/bushwick-coffee-shops",
+      "work_guide": false,
+      "mentions": 10,
+      "linked_cafes": 8,
+      "needs_review": 5,
+      "venue_only": 1
+    },
+    {
+      "document_id": 476,
+      "harvest_request_id": 446,
+      "url": "https://easymeets-app.com/guides/downtown-brooklyn-coffee-shops",
+      "work_guide": false,
+      "mentions": 9,
+      "linked_cafes": 4,
+      "needs_review": 5,
+      "venue_only": 4
+    },
+    {
+      "document_id": 478,
+      "harvest_request_id": 448,
+      "url": "https://easymeets-app.com/guides/greenpoint-coffee-shops",
+      "work_guide": false,
+      "mentions": 10,
+      "linked_cafes": 8,
+      "needs_review": 3,
+      "venue_only": 1
+    },
+    {
+      "document_id": 480,
+      "harvest_request_id": 450,
+      "url": "https://easymeets-app.com/guides/park-slope-coffee-shops",
+      "work_guide": false,
+      "mentions": 10,
+      "linked_cafes": 10,
+      "needs_review": 0,
+      "venue_only": 0
+    },
+    {
+      "document_id": 482,
+      "harvest_request_id": 452,
+      "url": "https://easymeets-app.com/guides/williamsburg-coffee-shops",
+      "work_guide": false,
+      "mentions": 10,
+      "linked_cafes": 6,
+      "needs_review": 4,
+      "venue_only": 2
+    },
+    {
+      "document_id": 484,
+      "harvest_request_id": 454,
+      "url": "https://studynearby.com/study-spots-open-late-brooklyn-ny",
+      "work_guide": true,
+      "mentions": 13,
+      "linked_cafes": 8,
+      "needs_review": 6,
+      "venue_only": 6
+    },
+    {
+      "document_id": 486,
+      "harvest_request_id": 456,
+      "url": "https://studynearby.com/best-places-to-study-in-brooklyn-new-york",
+      "work_guide": true,
+      "mentions": 11,
+      "linked_cafes": 7,
+      "needs_review": 5,
+      "venue_only": 0
+    },
+    {
+      "document_id": 488,
+      "harvest_request_id": 458,
+      "url": "https://theworkingline.com/best-cafes-to-work-in-brooklyn-nyc-laptop-wifi",
+      "work_guide": true,
+      "mentions": 15,
+      "linked_cafes": 11,
+      "needs_review": 6,
+      "venue_only": 0
+    },
+    {
+      "document_id": 490,
+      "harvest_request_id": 460,
+      "url": "https://studynearby.com/student-friendly-cafes-wifi-brooklyn",
+      "work_guide": true,
+      "mentions": 18,
+      "linked_cafes": 8,
+      "needs_review": 15,
+      "venue_only": 1
+    },
+    {
+      "document_id": 492,
+      "harvest_request_id": 462,
+      "url": "https://studynearby.com/study-cafes-brooklyn-outlets-laptop-friendly",
+      "work_guide": true,
+      "mentions": 14,
+      "linked_cafes": 4,
+      "needs_review": 11,
+      "venue_only": 0
+    },
+    {
+      "document_id": 494,
+      "harvest_request_id": 464,
+      "url": "https://studynearby.com/best-places-study-brooklyn-outlets-wifi",
+      "work_guide": true,
+      "mentions": 15,
+      "linked_cafes": 3,
+      "needs_review": 12,
+      "venue_only": 0
+    }
+  ],
+  "counts": {
+    "documents_loaded": 15,
+    "work_guides_flagged": 7,
+    "mentions_loaded": 172,
+    "mentions_linked": 98,
+    "distinct_cafes_linked": 83,
+    "needs_review": 99,
+    "needs_review_share": 0.576,
+    "venue_only_mentions": 21,
+    "attributes_total": 326,
+    "newly_linked_cafes": {
+      "count": 46,
+      "definition": "cafes linked by an active mention of this task and by no other active mention at 2026-12-18 03:12Z",
+      "cafe_ids": [
+        29,
+        38,
+        94,
+        153,
+        178,
+        275,
+        301,
+        312,
+        383,
+        514,
+        525,
+        562,
+        586,
+        612,
+        789,
+        826,
+        890,
+        919,
+        936,
+        1025,
+        1040,
+        1172,
+        1197,
+        1280,
+        1301,
+        1317,
+        1384,
+        1426,
+        1427,
+        1476,
+        1492,
+        1495,
+        1589,
+        1633,
+        1643,
+        1820,
+        1938,
+        2008,
+        2033,
+        2117,
+        2193,
+        2507,
+        2812,
+        2837,
+        2871,
+        3757
+      ]
+    }
+  },
+  "no_venue": [],
+  "no_venue_note": "every one of the 15 documents has at least one active mention",
+  "skipped": [
+    {
+      "url": "https://caturracoffee.com/7-brooklyn-cafes-where-you-can-work",
+      "reason": "bare username author byline"
+    },
+    {
+      "url": "https://sfnyccoworkinginsider.com/posts/coffee-shops-near-williamsburg-and-bushwick-with-engineer-crowds",
+      "reason": "linked named-author byline glued to the date"
+    },
+    {
+      "url": "https://daisiesabroad.com/18-of-the-coolest-coffee-shops-in-brooklyn-nyc/",
+      "reason": "personal blog signed with a first name, personal Instagram embeds"
+    },
+    {
+      "url": "https://www.discoverwalks.com/blog/united-states/25-best-cafes-in-brooklyn-you-must-try/",
+      "reason": "named-author byline glued to the date and names private people; published 2023"
+    },
+    {
+      "url": "https://www.overherenewyork.com/best-coffee-shops-in-brooklyn/",
+      "reason": "author name glued to the date byline, photo credits by personal handles"
+    },
+    {
+      "url": "https://joe.coffee/locations/ny/brooklyn/neighborhoods/bed-stuy-brooklyn/",
+      "reason": "directory with no text per venue"
+    },
+    {
+      "url": "https://www.mintednyc.com/food-drink/best-coffee-shops-to-work-remotely-in-brooklyn/",
+      "reason": "quotes a named private person"
+    },
+    {
+      "url": "https://queenoftheclick.com/2025/11/17/best-coffee-shops-bay-ridge-work-remotely/",
+      "reason": "personal blog with username links, signed with a first name"
+    },
+    {
+      "url": "https://brewatlas.co/new-york/park-slope",
+      "reason": "4 cafes, under the 5-venue minimum"
+    },
+    {
+      "url": "https://brewatlas.co/new-york/crown-heights",
+      "reason": "1 cafe, under the 5-venue minimum"
+    },
+    {
+      "url": "https://brewatlas.co/new-york/bedford-stuyvesant",
+      "reason": "4 cafes, under the 5-venue minimum"
+    },
+    {
+      "url": "https://brewatlas.co/new-york/dumbo",
+      "reason": "3 cafes, under the 5-venue minimum"
+    },
+    {
+      "url": "https://thenewyorkcitybroker.com/17-best-coffee-shops-in-brooklyn/",
+      "reason": "realtor blog of a named person with a 'Written by' byline"
+    }
+  ],
+  "skipped_note": "13 article pages scraped and not loaded, plus 2 index pages scraped for links only. easymeets Bushwick and Williamsburg name a cafe owner by first name in a venue description (a business owner, not a byline or quote), so they were loaded; bkcarrollgardensrental embeds only the cafes' own business Instagram accounts.",
+  "skipped_venues": {
+    "easymeets / theworkingline": {
+      "DUMBO House": "members' club, not a public cafe",
+      "Freelancers Hub": "coworking space",
+      "WeWork Dumbo Heights": "coworking space"
+    },
+    "studynearby open late (484)": {
+      "Molasses Books": "bookstore-bar",
+      "Park Slope Desk": "desk rental",
+      "Blue Panda Office Spaces": "office space"
+    },
+    "other": {
+      "Le Labo": "named only in a quick-answers list, no text",
+      "designers collab.": "no venue text"
+    }
+  },
+  "extract": {
+    "command": "uv run python -m pipeline.extract.prepare --mentions <scratch>/mentions.json --documents <scratch>/documents.json --cafes <scratch>/cafes.json --out <scratch>/ext_out --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v1",
+    "last_exit_code": 0,
+    "event_id": 3294,
+    "stats": {
+      "valid": 172,
+      "rows": 172,
+      "statements": 23,
+      "auto_matched": 73,
+      "review": 25,
+      "unmatched": 74,
+      "venue_only": 21,
+      "attributes_total": 326,
+      "attributes_invalid": 0,
+      "documents_processed": 15,
+      "dropped": 0
+    },
+    "unresolved_hints": {
+      "Brooklyn Bridge Park": 1,
+      "Montrose": 1,
+      "Navy Yard": 2,
+      "South Slope": 1
+    }
+  },
+  "loads": {
+    "documents": {
+      "files": 15,
+      "rerun": "each documents file was run twice in one call; documents count after run 1 and run 2 recorded per file, equal in every pair (event 3282); every stored body matches its content_hash",
+      "pairs": [
+        {
+          "file": "02",
+          "run1": 305,
+          "run2": 305
+        },
+        {
+          "file": "03",
+          "run1": 306,
+          "run2": 306
+        },
+        {
+          "file": "04",
+          "run1": 310,
+          "run2": 310
+        },
+        {
+          "file": "01",
+          "run1": 314,
+          "run2": 314
+        },
+        {
+          "file": "05",
+          "run1": 315,
+          "run2": 315
+        },
+        {
+          "file": "06",
+          "run1": 316,
+          "run2": 316
+        },
+        {
+          "file": "07",
+          "run1": 317,
+          "run2": 317
+        },
+        {
+          "file": "08",
+          "run1": 318,
+          "run2": 318
+        },
+        {
+          "file": "09",
+          "run1": 319,
+          "run2": 319
+        },
+        {
+          "file": "14",
+          "run1": 320,
+          "run2": 320
+        },
+        {
+          "file": "11",
+          "run1": 321,
+          "run2": 321
+        },
+        {
+          "file": "15",
+          "run1": 322,
+          "run2": 322
+        },
+        {
+          "file": "12",
+          "run1": 323,
+          "run2": 323
+        },
+        {
+          "file": "13",
+          "run1": 324,
+          "run2": 324
+        },
+        {
+          "file": "10",
+          "run1": 325,
+          "run2": 325
+        }
+      ]
+    },
+    "mentions": {
+      "files": 11,
+      "statements": 22,
+      "rerun": "each mention file (two statements) was run twice in one call; count of this task's mentions after run 1 and run 2 recorded per file, equal in every pair (event 3294); scoped to this task's 15 documents because tasks 133 and 184 loaded in parallel",
+      "pairs": [
+        {
+          "file": "m01",
+          "run1": 16,
+          "run2": 16
+        },
+        {
+          "file": "m02",
+          "run1": 32,
+          "run2": 32
+        },
+        {
+          "file": "m03",
+          "run1": 48,
+          "run2": 48
+        },
+        {
+          "file": "m04",
+          "run1": 64,
+          "run2": 64
+        },
+        {
+          "file": "m05",
+          "run1": 80,
+          "run2": 80
+        },
+        {
+          "file": "m06",
+          "run1": 96,
+          "run2": 96
+        },
+        {
+          "file": "m07",
+          "run1": 112,
+          "run2": 112
+        },
+        {
+          "file": "m08",
+          "run1": 128,
+          "run2": 128
+        },
+        {
+          "file": "m09",
+          "run1": 144,
+          "run2": 144
+        },
+        {
+          "file": "m10",
+          "run1": 160,
+          "run2": 160
+        },
+        {
+          "file": "m11",
+          "run1": 172,
+          "run2": 172
+        }
+      ]
+    },
+    "processed_at": {
+      "rerun": "the processed_at update (statement 0023) ran twice; processed documents 15/15 and mentions 172/172 after each run",
+      "pairs": [
+        {
+          "run1": 15,
+          "run2": 15
+        }
+      ]
+    }
+  },
+  "unchanged_checks": {
+    "pre_existing_scope": "documents id <= 430 (275 rows) and cafe_mentions id <= 1961 (1232 rows), the rows that existed when this task started",
+    "cafes_count": {
+      "before": 4648,
+      "after": 4648
+    },
+    "content_creators_count": {
+      "before": 20,
+      "after": 20
+    },
+    "documents_md5": {
+      "before": "76b6610d79ae9579e8e2a3dca13b1dae",
+      "after": "76b6610d79ae9579e8e2a3dca13b1dae"
+    },
+    "cafe_mentions_md5": {
+      "before": "a390dab68b08757a0bda133602bcf532",
+      "after": "a390dab68b08757a0bda133602bcf532"
+    }
+  },
+  "checks": {
+    "active_mentions_with_attributes_and_empty_evidence": 0,
+    "documents_missing_processed_at_or_harvest_request": 0,
+    "duplicate_document_urls": 0
+  },
+  "criteria": {
+    "query": "docs/harvest/coverage_queries.sql query 1",
+    "columns": [
+      "c1_independent_cafes_linked",
+      "c2_two_source_types",
+      "c3_laptop_or_wifi",
+      "c4_needs_review",
+      "c4_active"
+    ],
+    "at_task_start": [
+      289,
+      67,
+      148,
+      868,
+      1168
+    ],
+    "before_first_load": [
+      295,
+      70,
+      154,
+      881,
+      1187
+    ],
+    "after_last_load": [
+      432,
+      108,
+      198,
+      1271,
+      1732
+    ],
+    "after_without_this_task": [
+      392,
+      87,
+      181,
+      1172,
+      1560
+    ],
+    "note": "tasks 133 and 184 loaded in parallel, so after minus before mixes their gains in; this task's own gain is after_last_load minus after_without_this_task (same query with this task's 15 documents left out)",
+    "gain_this_task": {
+      "c1": 40,
+      "c2": 21,
+      "c3": 17,
+      "c4_needs_review": 99,
+      "c4_active": 172
+    },
+    "expected": {
+      "c1": 80,
+      "c2": 12,
+      "c3": 40
+    },
+    "c1_gain_per_100_credits": 64.5,
+    "c1_note": "c1 gain 40 is exactly half the expected 80, so the under-half rule does not fire; a warn event (3295) still records the measured gain and the reason: 74 of 172 mentions name venues missing from cafes (Freehold, The Sweatshop, Little Skips, Bibble & Sip, libraries) and the four studynearby guides repeat the same few cafes, so 15 documents linked only 83 distinct cafes",
+    "c3_note": "28 cafes got a laptop_friendly or wifi fact from this task, 11 of them already had one; 42 more work-fact mentions are unlinked (venue missing from cafes or needs review)"
+  },
+  "examples": [
+    {
+      "document_id": 488,
+      "venue": "Devocion",
+      "attribute": "wifi",
+      "evidence": "Beware, at weekends, Devocion does not offer WiFi"
+    },
+    {
+      "document_id": 492,
+      "venue": "Cafe Ghia",
+      "attribute": "open_late",
+      "evidence": "with hours extending later than typical Brooklyn cafes (open until 11pm)"
+    },
+    {
+      "document_id": 494,
+      "venue": "Capital One Cafe",
+      "attribute": "outlets",
+      "evidence": "Wifi handles demanding work with outlets at literally every table and seating position throughout the generous space"
+    }
+  ]
+}
