@@ -1197,6 +1197,14 @@ Harvest runs against the worklist (each manifest is in `supabase/loads/`):
   and Throggs Neck are not neighbourhoods the matcher knows. A long generated load can be
   sent compressed: a `DO` block that expands a substitution dictionary with `replace()`
   and runs the text only if its `md5` equals the generated SQL's md5.
+- Task 130 (2026-12-18, Brooklyn neighbourhood and work-cafe guides): 15 blog
+  documents (ids 460-494, not contiguous; 7 work guides), 172 mentions, 83 cafes
+  linked (46 with no mention before), 62 Firecrawl credits (search 32, scrape 30).
+  Own gain c1 +40, c2 +21, c3 +17 (64.5 c1 per 100 credits). Criteria after the
+  last load, parallel tasks 133 and 184 included: 432, 108, 198, 1271, 1732.
+  Brooklyn work guides name many venues missing from `cafes` (74 of 172 mentions
+  unmatched), and the four studynearby guides repeat the same few cafes. brewatlas
+  neighbourhood pages under 5 cafes were skipped.
 
 ## 9. Known gaps and fragile points
 
