@@ -6,6 +6,7 @@ import { EvidenceBySource } from "@/components/cafes/evidence-by-source";
 import { EvidenceList } from "@/components/cafes/EvidenceList";
 import { MarkBadges } from "@/components/cafes/mark-badges";
 import { MentionMatchInfo } from "@/components/cafes/MentionMatchInfo";
+import { ShowOnMapLink } from "@/components/cafes/show-on-map-link";
 import { ConflictsPanel } from "@/components/conflicts/conflicts-panel";
 import { DataSourceProblem } from "@/components/data-source-problem";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -326,9 +327,12 @@ export default async function CafeDetailPage({
           <h1 className="text-2xl font-extrabold tracking-tight">
             {cafe.name}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {place === "" ? "no address recorded" : place}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="min-w-0 text-sm break-words text-muted-foreground">
+              {place === "" ? "no address recorded" : place}
+            </p>
+            <ShowOnMapLink cafe={cafe} />
+          </div>
         </div>
         <MarksHeader detail={detail} />
       </div>
