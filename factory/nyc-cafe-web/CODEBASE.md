@@ -1,7 +1,7 @@
 # CODEBASE: nyc-cafe-web
 
-Map of `web/` at d72aff1 (2026-12-18), after tasks 102-112, 157-158, 163-165
-and 169-174 (PRs #114-#131). Rules: `CLAUDE.md`, `factory/PROJECTS.md`; owner
+Map of `web/` at bd8f88b (2026-12-18), after tasks 102-112, 157-158, 163-165,
+169-174, 194-195 (PRs #114-#135). Rules: `CLAUDE.md`, `factory/PROJECTS.md`; owner
 decisions: `docs/frontend_brief.md`. Every URL parameter and wording choice is
 in `web/README.md`; read it before changing a page. Counts queried 2026-12-18.
 
@@ -35,8 +35,8 @@ Library. Node 22, npm 10. Alias `@/` = `web/src/`.
 | Smoke only | `npm --prefix web run smoke` (build, `next start` on a free port, fetch 9 URLs) |
 | Build / format | `npm --prefix web run build` / `npm --prefix web run format` |
 
-On d72aff1 (run 2026-12-18): lint, typecheck clean; Vitest 62 files, 2,354
-tests (~33 s); smoke 9/9 pages (adds `next build`, ~1 min). `checks` in
+On bd8f88b (run 2026-12-18): lint, typecheck clean; Vitest 65 files, 2,549
+tests (~34 s); smoke 9/9 pages (adds `next build`, ~1 min). `checks` in
 config stay null: owner's call (REPORT).
 
 ## 4. Layout (`web/`)
@@ -50,7 +50,7 @@ config stay null: owner's call (REPORT).
 | `src/lib/cafes/` | `query.ts` (list parse/filter/sort, 50/page); `detail.ts` (`cafeDetail`, `parseCafeId`, `WORK_ATTRIBUTES`, `safeSourceUrl`); `by-source.ts` |
 | `src/lib/conflicts/` | `computeConflicts`; `rules.ts`; `config.ts` (lists, thresholds); `unmatched.ts` |
 | `src/lib/breakdown/` | `breakdown()`, `rowsBehind()`, `mentionRows()`, URL parse; `dimensions.ts` |
-| `src/components/` | `cafes/`, `conflicts/`, `explore/`, `map/` (section 6b), `ui/` (shadcn on tokens), `data-source-problem.tsx` |
+| `src/components/` | `cafes/`, `conflicts/`, `explore/`, `map/` (section 6c), `ui/` (shadcn on tokens), `data-source-problem.tsx` |
 | `src/guards.test.ts` | No-write and no-secret guards (section 7) |
 | `fixtures/` | `dataset.json` (43 cafes, 65 mentions, 35 docs, 5 creators, 9 reviews; snapshot 2026-12-08, coordinates added 2026-12-09) and `README.md` with the SQL |
 | `scripts/smoke.mjs` | Smoke run; forces `CAFE_DATA_SOURCE=fixture`, strips `SUPABASE_URL`/`SUPABASE_SERVER_KEY` |
@@ -88,8 +88,8 @@ RPCs or reads views. Two readers:
 | Table | Rows now | Owner reader | Public reader (public columns only) |
 | --- | --- | --- | --- |
 | `cafes` | 4,648 (4,606 with coords) | all rows; schema columns (no `phone`) | id, name, category, work_friendly, match_exclude, address, borough, zipcode, website, lat/lng |
-| `cafe_mentions` | 1,232 (1,168 live) | `superseded_at is null` | live and `cafe_id not null`; no scores/reasons/candidates |
-| `documents` | 275 | all rows; no `body`, `raw_meta` | public subset |
+| `cafe_mentions` | 1,807 (1,743 live) | `superseded_at is null` | live and `cafe_id not null`; no scores/reasons/candidates |
+| `documents` | 333 | all rows; no `body`, `raw_meta` | public subset |
 | `content_creators` | 20 | all rows | public subset |
 | `cafe_match_reviews` | 4,868 (1,339 pending with a candidate) | `status = 'pending'`, `candidate_cafe_id not null` | not read |
 
@@ -115,7 +115,17 @@ Unmatched list: `joinUnmatched` -> `unmatchedFacets` -> `filterUnmatched` ->
 (`tab`, `page`, `rule`, `source`, `hide=no_candidates`, `sort=score`);
 `tests/conflicts-readme-params.test.ts` checks the README table.
 
-### 6b. Public map and profile (tasks 169-174)
+### 6b. Match rule labels (tasks 194-195)
+
+- `conflicts/wording.ts`: `RULE_WORDS` (22 rules -> plain words, each citing its
+  pipeline file), `KNOWN_RULES`, `ruleLabel()` (own-property lookup, else "Other
+  match rule (<raw>)"); the `/conflicts` rule filter options use `ruleLabel`.
+- `conflicts/rule-name.tsx` `RuleName`: label, then raw name small mono (also
+  `title`), at 3 sites: `unmatched-mentions.tsx`, `MentionMatchInfo.tsx`,
+  `conflicts-panel.tsx` review rows. Rows wrap (`min-w-0`/`wrap-anywhere`);
+  filter selects go full width below `sm`. Tests: `rule-label-sites.test.tsx`.
+
+### 6c. Public map and profile (tasks 169-174)
 
 - **Eligible** = `match_exclude` null (airport cafes stay). A point needs both
   coordinates finite. Default shows `work_friendly === true` only; `?show=all`
@@ -127,30 +137,25 @@ Unmatched list: `joinUnmatched` -> `unmatchedFacets` -> `filterUnmatched` ->
 - **Profile** (`publicCafeProfile`): only quotes from confirmed mentions
   (`needs_review` false) with a safe URL; attributes with no quote omitted;
   max 3 quotes (`MAX_QUOTES_PER_ATTRIBUTE`), newest first; `WORK_ATTRIBUTES` first.
-- **Components** (`src/components/map/`): `public-map.tsx` (client; MapLibre,
-  one clustered GeoJSON source, cluster click zooms, cafe click
-  `router.push(onSelectHref(id), {scroll:false})`, NYC bounds, token colours
-  read from CSS vars and converted to rgba, own OSM/OpenFreeMap attribution,
-  `setWorkerUrl` fix for the bundled worker, no-WebGL message, text count for
-  screen readers); `map-view.tsx` (`next/dynamic`, `ssr:false`, builds
+- **Components** (`src/components/map/`): `public-map.tsx` (client MapLibre:
+  clustered GeoJSON, cafe click `router.push(onSelectHref(id), {scroll:false})`,
+  NYC bounds, CSS-var token colours as rgba, OSM/OpenFreeMap attribution,
+  `setWorkerUrl` worker fix, no-WebGL message, SR count); `map-view.tsx` (`next/dynamic`, `ssr:false`, builds
   `onSelectHref` from `selectHrefBase`); `panel-into-view.tsx` (on phones
   scrolls/focuses the panel heading after a tap; not at `lg`+ or first render).
-- **Page** `app/map/page.tsx` holds `CafePanel` and `QuoteItem` (reuses
-  `Missing`, `PublishedDate`, `SourceLink`); no scores, conflicts or owner links.
+- **Page** `app/map/page.tsx` holds `CafePanel`, `QuoteItem`; no scores or owner links.
 
 ## 7. Conventions
 
 - **Files:** kebab-case (except older `EvidenceList.tsx`, `MentionMatchInfo.tsx`);
-  named exports except pages and layout.
-- **Header comment** on each module: what, which task, server only or client safe.
+  named exports except pages and layout; a header comment says what, which task.
 - **Pure core, thin pages:** logic in `src/lib/**`, pure and non-mutating;
   bad URL values ignored or clamped, never an error.
 - **Client/server split:** `src/lib/public/data.ts` and `src/lib/data` are
   `server-only`; `server-only.test.ts` fails if a `"use client"` file reaches
   them, **following type imports too**, so client map files restate types
-  (`PublicMapGeoJson`) instead of importing from `@/lib/map/map`.
-- **Errors:** only `DataSourceError` (owner-readable, names the variable or
-  table, never the key), recognised by `name`.
+  (`PublicMapGeoJson`) instead of importing `@/lib/map/map`.
+- **Errors:** only `DataSourceError` (names the variable or table, never the key), matched by `name`.
 - **Types:** `z.infer` from zod; public schemas are `.pick()` allowlists.
 - **Styling:** token colours only; `tests/design-tokens.test.ts` fails on
   literal colours or palette classes (map component included).
@@ -169,26 +174,25 @@ Unmatched list: `joinUnmatched` -> `unmatchedFacets` -> `filterUnmatched` ->
   nothing live: **zero RLS policies** on `cafes`, `cafe_mentions`,
   `documents`, `content_creators` (checked 2026-12-18); waits on
   `nyc-cafe-finder` opportunity 52. Its error message says so.
-- **`smoke.mjs` does not strip `SUPABASE_ANON_KEY`** (harmless while fixture
-  is forced, but inconsistent with the other two variables).
+- **`smoke.mjs` does not strip `SUPABASE_ANON_KEY`** (harmless; fixture forced).
 - **Map is not exercised in a real browser by any check**: smoke fetches HTML
   only and the component tests use a fake MapLibre. Tiles and style load from
   `tiles.openfreemap.org` at runtime (offline = blank map).
 - **`/map` sends every point as GeoJSON in the page props**: fine for 269
   default points; `show=all` live is ~4,458 features per request.
-- **Two large page files:** `app/cafes/[id]/page.tsx` (341 lines) and
-  `components/map/public-map.tsx` (341). `CafePanel` lives inside the map page.
+- **3 live rules have no label** (`review_address_other_borough`,
+  `review_borough_mismatch`, `review_flagged_generic`, queried 2026-12-18): they
+  show "Other match rule (...)". Add them to `RULE_WORDS` with a pipeline source.
+- **Two large files:** `app/cafes/[id]/page.tsx`, `components/map/public-map.tsx` (341 lines each).
 - **No CI for `web/`** (`ci.yml`/`pipeline.yml` run only Python); a `nyc-cafe-finder` need.
-- **Live mode untested against the real database** (fake client only) and
-  loads everything into memory once per process.
+- **Live mode untested against the real database**; loads all rows once per process.
 - **Wrong "3,529 pending reviews on one cafe" claim** still in `web/README.md`,
-  `conflicts-panel.tsx`, `wording.ts`, `tests/helpers/conflicts.ts`,
-  `tests/cafe-detail-conflicts.test.tsx`: those reviews have a null
-  candidate (filtered out); the most on one cafe is 11.
-- **Fixture is frozen** (no regeneration script, only SQL in `fixtures/README.md`;
-  copying coordinates needs `set extra_float_digits = 3`).
-- **Design tokens are placeholders** until the owner supplies reference sites.
-- **Large test files** (700 to 1,130 lines, e.g. `profile.test.ts`, `map.test.ts`).
-- **Open owner decisions:** reference sites; first five questions; public
+  `conflicts-panel.tsx`, `wording.ts`, `tests/helpers/`, `cafe-detail-conflicts.test.tsx`:
+  those reviews have a null candidate (filtered out); the most on one cafe is 11.
+- **Fixture is frozen** (only SQL in `fixtures/README.md`; coordinates need
+  `set extra_float_digits = 3`).
+- **Large test files** (700 to 1,130 lines: `profile.test.ts`, `map.test.ts`,
+  `rule-label-sites.test.tsx`).
+- **Open owner decisions:** reference sites (tokens are placeholders); first five questions; public
   deployment target and when the map leaves local-only; anon policies/views
   on `nyc-cafe-finder` (which columns are public).
