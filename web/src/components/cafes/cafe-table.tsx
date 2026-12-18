@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MarkBadges } from "@/components/cafes/mark-badges";
+import { ShowOnMapLink } from "@/components/cafes/show-on-map-link";
 import { ConflictBadges } from "@/components/conflicts/conflict-badges";
 import {
   Table,
@@ -59,6 +60,9 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
                 >
                   {cafe.name}
                 </Link>
+                {/* Task 201: under the name, not a new column, so phone
+                    width gains no horizontal scroll. */}
+                <ShowOnMapLink cafe={cafe} className="mt-1 flex w-fit" />
               </TableCell>
               <TableCell className="whitespace-nowrap">
                 <TextOrNone value={cafe.borough} />
