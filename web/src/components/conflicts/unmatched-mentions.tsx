@@ -8,6 +8,7 @@ import {
   conflictsHref,
   type ConflictsListParams,
 } from "./conflicts-url";
+import { RuleName } from "./rule-name";
 import { UnmatchedFilters, type UnmatchedChoice } from "./unmatched-filters";
 import { mentionName, plural, reasonText } from "./wording";
 
@@ -22,9 +23,11 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-2">
-      <dt className="text-muted-foreground">{label} </dt>
-      <dd>{children}</dd>
+    // min-w-0 / shrink-0 let a long value (the plain rule label, task 195)
+    // wrap inside the row at phone width instead of pushing the page sideways.
+    <div className="flex min-w-0 gap-2">
+      <dt className="shrink-0 text-muted-foreground">{label} </dt>
+      <dd className="min-w-0">{children}</dd>
     </div>
   );
 }
@@ -52,9 +55,7 @@ function Item({ row }: { row: UnmatchedRow }) {
           )}
         </Field>{" "}
         <Field label="Rule">
-          <span className="font-mono font-bold">
-            {mention.match_reasons.rule}
-          </span>
+          <RuleName rule={mention.match_reasons.rule} />
         </Field>{" "}
         <Field label="Why in doubt">
           {doubt.reasons

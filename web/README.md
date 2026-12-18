@@ -209,8 +209,9 @@ is the pure function behind it.
 |                   | policy, time limit)                                        |
 | Other attributes  | Every other attribute, one card per attribute key          |
 | Mentions          | Each matched mention: the name as written, match status,   |
-|                   | score as "NN / 100" (as stored, never rescaled), the rule, |
-|                   | and a table of candidates (name, name score, distance)     |
+|                   | score as "NN / 100" (as stored, never rescaled), the rule  |
+|                   | in plain words (its raw name small beside it), and a table |
+|                   | of candidates (name, name score, distance)                 |
 
 Each quote shows the attribute, its value (`true` as "yes", a list as
 "cozy, dim"), the source type, the creator (else the account), the published

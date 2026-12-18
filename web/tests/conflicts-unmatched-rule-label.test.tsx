@@ -4,8 +4,8 @@
 // text comes only from `ruleLabel` in `src/components/conflicts/wording.ts`,
 // the hook opportunity 43 will change. Here `ruleLabel` is replaced for the
 // whole file to return "LABEL:" + rule; the options must show that text, and
-// no option may show the bare rule. The rows' "Rule" field is left as it is
-// (opportunity 43 changes it), so it still shows the raw rule.
+// no option may show the bare rule. Task 195 (opportunity 43) makes the
+// rows' "Rule" field use `ruleLabel` too, so it shows the mocked label.
 //
 // The contract of the page is described in `conflicts-unmatched-filters.test.tsx`.
 import { cleanup, render } from "@testing-library/react";
@@ -108,7 +108,7 @@ describe("criterion 7: rule option text comes only from ruleLabel", () => {
     ).toHaveLength(13);
   });
 
-  it("leaves the rows' Rule field as the raw rule", async () => {
+  it("the rows' Rule field also takes its text from ruleLabel (task 195)", async () => {
     await openPage(loadFixture(), {
       tab: "identity_doubt",
       rule: "review_chain",
@@ -118,7 +118,6 @@ describe("criterion 7: rule option text comes only from ruleLabel", () => {
     );
     expect(rows).toHaveLength(1);
     const text = norm(rows[0]?.textContent);
-    expect(text).toContain("review_chain");
-    expect(text).not.toContain("LABEL:");
+    expect(text).toContain("LABEL:review_chain");
   });
 });

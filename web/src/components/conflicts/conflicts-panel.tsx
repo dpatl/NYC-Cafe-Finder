@@ -13,6 +13,7 @@ import type {
 } from "@/lib/conflicts";
 import type { EvidenceRow } from "@/lib/data/derive";
 import type { MatchReview, Mention } from "@/lib/data/types";
+import { RuleName } from "./rule-name";
 import {
   closeCandidates,
   mentionName,
@@ -189,9 +190,7 @@ function ReviewItem({ review }: { review: MatchReview }) {
         review #{review.id}
       </span>{" "}
       <span>score {`${review.score} / 100`}</span>{" "}
-      <span className="font-mono text-muted-foreground">
-        {review.reasons.rule}
-      </span>
+      <RuleName rule={review.reasons.rule} />
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { RuleName } from "@/components/conflicts/rule-name";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -57,9 +58,11 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
             )}
           </dd>
         </div>
-        <div className="flex gap-2">
-          <dt className="text-muted-foreground">Rule </dt>
-          <dd className="font-mono font-bold">{mention.match_reasons.rule}</dd>
+        <div className="flex min-w-0 gap-2">
+          <dt className="shrink-0 text-muted-foreground">Rule </dt>
+          <dd className="min-w-0">
+            <RuleName rule={mention.match_reasons.rule} />
+          </dd>
         </div>
         <div className="flex gap-2">
           <dt className="text-muted-foreground">Mention </dt>
