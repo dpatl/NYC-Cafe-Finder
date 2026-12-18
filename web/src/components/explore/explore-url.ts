@@ -67,9 +67,8 @@ export function firstParam(
 }
 
 /**
- * A 1-based page number; anything that is not one is page 1. A number too
- * big to hold exactly is still past the end, so the page clamps it to the
- * last page like any other.
+ * Bare digits that read as 1 or more are a page number; anything else is
+ * page 1. A number past the end, however large, shows the last page.
  */
 export function parsePage(value: string | null): number {
   if (value === null || !/^[0-9]+$/.test(value)) return 1;
