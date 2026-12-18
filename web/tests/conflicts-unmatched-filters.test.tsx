@@ -614,10 +614,17 @@ describe("criterion 7: the filter form", () => {
     await openQuery(fixture, "tab=identity_doubt");
     expect(options("rule")).toEqual([
       { value: "", text: "All rules" },
-      { value: "review_no_candidates", text: "review_no_candidates (13)" },
-      { value: "review_no_hint", text: "review_no_hint (13)" },
-      { value: "review_address_conflict", text: "review_address_conflict (1)" },
-      { value: "review_chain", text: "review_chain (1)" },
+      // Task 194: the option text is ruleLabel(rule), the value the raw rule.
+      {
+        value: "review_no_candidates",
+        text: `${ruleLabel("review_no_candidates")} (13)`,
+      },
+      { value: "review_no_hint", text: `${ruleLabel("review_no_hint")} (13)` },
+      {
+        value: "review_address_conflict",
+        text: `${ruleLabel("review_address_conflict")} (1)`,
+      },
+      { value: "review_chain", text: `${ruleLabel("review_chain")} (1)` },
     ]);
   });
 
@@ -638,10 +645,10 @@ describe("criterion 7: the filter form", () => {
     );
     expect(options("rule").map((o) => o.text)).toEqual([
       "All rules",
-      "review_no_candidates (13)",
-      "review_no_hint (13)",
-      "review_address_conflict (1)",
-      "review_chain (1)",
+      `${ruleLabel("review_no_candidates")} (13)`,
+      `${ruleLabel("review_no_hint")} (13)`,
+      `${ruleLabel("review_address_conflict")} (1)`,
+      `${ruleLabel("review_chain")} (1)`,
     ]);
     expect(options("source").map((o) => o.value)).toEqual([
       "",
@@ -754,10 +761,27 @@ describe("criterion 7: the filter form", () => {
     expect(countLine()).toMatch(/^28 mentions matched to no cafe\.?$/);
   });
 
-  it("uses ruleLabel for the option text (unmocked it is the raw rule)", () => {
-    for (const rule of ["review_no_hint", "review_chain", "x"]) {
-      expect(ruleLabel(rule)).toBe(rule);
+  // Amended by task 194 (task 165 asserted ruleLabel(rule) === rule; rule
+  // names now have plain-words labels, so the option shows the label).
+  it("uses ruleLabel for the option text (the plain-words label, not the raw rule)", async () => {
+    await openQuery(fixture, "tab=identity_doubt");
+    for (const option of options("rule").slice(1)) {
+      expect(option.text).toMatch(/ \(\d+\)$/);
+      const label = option.text.replace(/ \(\d+\)$/, "");
+      expect(label).toBe(ruleLabel(option.value));
+      expect(label).not.toBe(option.value);
+      expect(label).not.toContain("_");
     }
+  });
+
+  it("task 194 criterion 6: the review_no_hint option shows ruleLabel plus its count and keeps its raw value", async () => {
+    await openQuery(fixture, "tab=identity_doubt&rule=review_no_hint");
+    const option = options("rule").find((o) => o.value === "review_no_hint");
+    expect(option).toBeDefined();
+    expect(option?.text).toBe(`${ruleLabel("review_no_hint")} (13)`);
+    expect(option?.text).not.toContain("review_no_hint");
+    expect(select("rule").value).toBe("review_no_hint");
+    expect(shownIds()).toHaveLength(13);
   });
 });
 
