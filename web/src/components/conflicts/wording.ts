@@ -119,20 +119,23 @@ export const RULE_WORDS: Record<string, string> = {
   review_generic_name: "Name is only generic words, like Coffee",
   // pipeline/extract/load.py: a review document is about one known cafe.
   review_document: "Review page about a known cafe",
-  // pipeline/places/plan.py: no existing cafe matched and the place does not qualify as new.
-  review_low_confidence: "New place listing too uncertain to add",
+  // pipeline/places/plan.py: no existing cafe matched and the listing fails
+  // qualifies_as_new_cafe in pipeline/places/policy.py.
+  review_low_confidence: "New place listing that does not qualify to add",
   // pipeline/places/plan.py: looks like another new place in the same load.
   review_new_twin: "Looks like another new place in the same load",
   // pipeline/matching/cafe_match.py: similar name within the review distance of a cafe.
   review_name_distance: "Place listing with a similar name close by",
   // pipeline/matching/cafe_match.py: same street address as an existing cafe.
   review_address: "Place listing at the same street address",
-  // pipeline/matching/cafe_match.py: same phone as a cafe within the review distance.
-  review_phone_distance: "Place listing with the same phone nearby",
+  // pipeline/matching/cafe_match.py: same phone as a cafe within REVIEW_PHONE_DISTANCE_M (2 km).
+  review_phone_distance: "Place listing with the same phone within 2 km",
   // pipeline/matching/cafe_match.py: same phone, the existing cafe has no coordinates.
-  review_phone_no_coordinates: "Same phone as a cafe with no map location",
+  review_phone_no_coordinates:
+    "Place listing with the same phone as a cafe with no map location",
   // pipeline/matching/cafe_match.py: same address, the existing cafe has no coordinates.
-  review_address_no_coordinates: "Same address as a cafe with no map location",
+  review_address_no_coordinates:
+    "Place listing with the same address as a cafe with no map location",
   // pipeline/matching/cafe_match.py: several cafes match well and none is clearly best.
   review_ambiguous_accept: "Strong match to several cafes, none clearly best",
 };
