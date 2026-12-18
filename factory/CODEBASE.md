@@ -927,7 +927,8 @@ agent run should know:
 ### Monid pilot (task 184, 2026-12-17/18)
 
 68 NYC cafe TikToks loaded through the Monid path (documents 275-301, 398-419 from
-attempt 1; 439-536 from attempt 2), 52 with both a transcript and comments, 96
+attempt 1; 439-446, 451-454, 456-459, 464-466, 469-471, 529-536 from attempt
+2), 52 with both a transcript and comments, 96
 mentions (206 attributes, 20 from the comment section), 156 answered calls, $0. Per
 100 calls: 43.6 documents, 61.5 mentions, 19.2 newly linked cafes, 73.7 wifi/outlets/
 noise/laptop facts; scrapecreators (task 76) gave 44.9 mentions per 100 paid credits
