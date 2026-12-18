@@ -550,7 +550,7 @@
     "documents_without_mention": 0
   },
   "rerun": {
-    "method": "Re-ran both loads once in one execute_sql call as the same upsert statements fed from the rows now stored (harvest_requests, documents, cafe_mentions), counts taken in the same call.",
+    "method": "Re-ran both loads once in one execute_sql call as the same upsert statements fed from the rows now stored (harvest_requests, documents, cafe_mentions), counts taken in the same call. The generated load SQL files had already been deleted, so they were not re-sent; the conflict targets apply because every url and every (document_id, mention_key) is unique and non-null.",
     "before": {
       "documents_total": 325,
       "cafe_mentions_total": 1672,
