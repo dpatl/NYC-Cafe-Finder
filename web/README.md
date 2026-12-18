@@ -216,6 +216,10 @@ is the pure function behind it.
 |                   | in plain words (its raw name small beside it), and a table |
 |                   | of candidates (name, name score, distance)                 |
 
+Beside the address, a "Show on map" link (the list rows' `ShowOnMapLink`)
+opens `/map?cafe=<id>`. A cafe the map does not show (match excluded, or
+without both coordinates) has no link.
+
 Each quote shows the attribute, its value (`true` as "yes", a list as
 "cozy, dim"), the source type, the creator (else the account), the published
 date in UTC, the sentiment and an "Open source" link that opens in a new tab.
