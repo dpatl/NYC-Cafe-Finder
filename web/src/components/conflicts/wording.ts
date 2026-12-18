@@ -54,9 +54,13 @@ export function closeCandidates(mention: Mention): MatchCandidate[] {
 // Reading chosen for task 109 (the spec leaves the wording open): a mention
 // whose match rule says two sources disagree is described by what they
 // disagree on, in plain words, never by the reason or rule name.
+// RULE_WORDS reuses these three as the labels of the same rules.
 const SOURCE_CONFLICT_WORDS: Record<string, string> = {
+  // pipeline/matching/mention_match.py: the address hint's street key differs from the cafe's.
   review_address_conflict: "Sources give different addresses for this place",
+  // pipeline/matching/mention_match.py: the street hint names another street of the same kind.
   review_street_conflict: "Sources give different streets for this place",
+  // pipeline/matching/mention_match.py: another branch of the name is in the same borough.
   review_other_branch: "Sources may be about different branches",
 };
 
@@ -86,10 +90,66 @@ export function mentionName(mention: Mention): string {
 }
 
 /**
- * How a `match_reasons.rule` is named on screen. For now the raw rule name;
- * opportunity 43 (plain-words rule names) changes only this function. Added
- * by task 165 for the rule filter's options.
+ * Plain-words labels for every match rule name in the live data (task 194):
+ * the rules of mentions (`cafe_mentions.match_reasons.rule`) and of pending
+ * source match reviews (`cafe_match_reviews.reasons.rule`). Each comment names
+ * the pipeline file the rule's meaning was read from.
+ */
+export const RULE_WORDS: Record<string, string> = {
+  ...SOURCE_CONFLICT_WORDS,
+  // pipeline/matching/mention_match.py: the hint resolved, but no cafe name is close enough.
+  review_no_candidates: "No cafe with a similar name in the area",
+  // pipeline/matching/mention_match.py: no location hint or borough could be resolved.
+  review_no_hint: "No usable location given",
+  // pipeline/matching/mention_match.py: the name belongs to a chain with several cafes.
+  review_chain: "Chain name, so the branch is unclear",
+  // pipeline/matching/mention_match.py: one cafe has the exact name at the hinted address.
+  address_match: "Matched by name and street address",
+  // pipeline/matching/mention_match.py: one strong name match inside the hinted neighborhood.
+  name_in_neighborhood: "Matched by name in the neighborhood",
+  // pipeline/matching/mention_match.py: only a borough is known, too wide to pick one cafe.
+  review_borough_only: "Only a borough given, too wide to pick",
+  // pipeline/matching/mention_match.py: no single strong, full name match in the area.
+  review_ambiguous: "No single clear name match in the area",
+  // pipeline/matching/mention_match.py: one non-chain cafe of that name on the hinted street.
+  street_match: "Matched by name and street",
+  // pipeline/matching/mention_match.py: a one-word common name ("Roast") needs an address.
+  review_descriptive_name: "Name too common to match without an address",
+  // pipeline/matching/mention_match.py: a name of generic words only ("Coffee", "The Cafe").
+  review_generic_name: "Name is only generic words, like Coffee",
+  // pipeline/extract/load.py: a review document is about one known cafe.
+  review_document: "Review page about a known cafe",
+  // pipeline/places/plan.py: no existing cafe matched and the place does not qualify as new.
+  review_low_confidence: "New place listing too uncertain to add",
+  // pipeline/places/plan.py: looks like another new place in the same load.
+  review_new_twin: "Looks like another new place in the same load",
+  // pipeline/matching/cafe_match.py: similar name within the review distance of a cafe.
+  review_name_distance: "Place listing with a similar name close by",
+  // pipeline/matching/cafe_match.py: same street address as an existing cafe.
+  review_address: "Place listing at the same street address",
+  // pipeline/matching/cafe_match.py: same phone as a cafe within the review distance.
+  review_phone_distance: "Place listing with the same phone nearby",
+  // pipeline/matching/cafe_match.py: same phone, the existing cafe has no coordinates.
+  review_phone_no_coordinates: "Same phone as a cafe with no map location",
+  // pipeline/matching/cafe_match.py: same address, the existing cafe has no coordinates.
+  review_address_no_coordinates: "Same address as a cafe with no map location",
+  // pipeline/matching/cafe_match.py: several cafes match well and none is clearly best.
+  review_ambiguous_accept: "Strong match to several cafes, none clearly best",
+};
+
+/** The 22 rule names `RULE_WORDS` labels, shared with tests and later code. */
+export const KNOWN_RULES: readonly string[] = Object.keys(RULE_WORDS);
+
+/**
+ * How a `match_reasons.rule` is named on screen: its plain-words label from
+ * `RULE_WORDS` (own properties only, so "toString" is not a rule), else
+ * "Other match rule (<raw name, trimmed>)", or "Other match rule (none
+ * recorded)" when the name is blank. Used by the rule filter's options.
  */
 export function ruleLabel(rule: string): string {
-  return rule;
+  if (Object.prototype.hasOwnProperty.call(RULE_WORDS, rule)) {
+    return RULE_WORDS[rule] as string;
+  }
+  const raw = rule.trim();
+  return `Other match rule (${raw === "" ? "none recorded" : raw})`;
 }
