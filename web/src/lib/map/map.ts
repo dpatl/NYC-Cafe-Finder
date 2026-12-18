@@ -4,7 +4,8 @@
 // nothing here changes its input.
 //
 // - Eligible = `match_exclude` is null (airport cafes stay eligible).
-// - A point needs both coordinates as finite numbers.
+// - A point needs both coordinates as finite numbers (`isOnMap`, which the
+//   "Show on map" links of task 201 use too, so links and map agree).
 // - By default only `work_friendly === true` cafes show; `?show=all` shows
 //   every eligible cafe with coordinates.
 import { parseCafeId } from "../cafes/detail";
@@ -54,14 +55,41 @@ export interface MapFeatureCollection {
 const isCoordinate = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
+/** The columns that decide whether a cafe is on the map (owner or public row). */
+export type MapLinkCafe = Pick<
+  PublicCafe,
+  "id" | "match_exclude" | "latitude" | "longitude"
+>;
+
+const isEligible = (cafe: Pick<MapLinkCafe, "match_exclude">): boolean =>
+  cafe.match_exclude === null;
+
+/**
+ * Task 201: true when the map shows this cafe with `show=all` (eligible and
+ * both coordinates finite numbers). `mapPoints` uses the same rule.
+ */
+export function isOnMap<T extends MapLinkCafe>(
+  cafe: T,
+): cafe is T & { latitude: number; longitude: number } {
+  return (
+    isEligible(cafe) &&
+    isCoordinate(cafe.latitude) &&
+    isCoordinate(cafe.longitude)
+  );
+}
+
+/** Task 201: `/map?cafe=<id>` for a cafe on the map, else null. */
+export function mapLinkFor(cafe: MapLinkCafe): string | null {
+  return isOnMap(cafe) ? mapHref({ showAll: false, cafeId: cafe.id }) : null;
+}
+
 function toPoint(cafe: PublicCafe): MapPoint | null {
-  const { latitude, longitude } = cafe;
-  if (!isCoordinate(latitude) || !isCoordinate(longitude)) return null;
+  if (!isOnMap(cafe)) return null;
   return {
     id: cafe.id,
     name: cafe.name,
-    lat: latitude,
-    lng: longitude,
+    lat: cafe.latitude,
+    lng: cafe.longitude,
     workFriendly: cafe.work_friendly === true,
     category: cafe.category,
     borough: cafe.borough,
@@ -76,7 +104,7 @@ export function mapPoints(
   let eligible = 0;
   const mapped: MapPoint[] = [];
   for (const cafe of data.cafes) {
-    if (cafe.match_exclude !== null) continue;
+    if (!isEligible(cafe)) continue;
     eligible++;
     const point = toPoint(cafe);
     if (point !== null) mapped.push(point);

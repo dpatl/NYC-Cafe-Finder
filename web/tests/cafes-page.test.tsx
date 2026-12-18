@@ -564,7 +564,11 @@ describe("criterion 6: name links, columns and the count line", () => {
     expect(cafeRows()).toHaveLength(fixture.cafes.length);
     for (const cafe of fixture.cafes) {
       const nameCell = cellOf(rowFor(cafe.id), COLUMNS.name);
-      const links = within(nameCell).getAllByRole("link");
+      // Task 201 puts a "Show on map" link (to /map) in this cell too, so
+      // only the links to the detail page are counted here.
+      const links = within(nameCell)
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href")?.startsWith("/cafes/"));
       expect(links).toHaveLength(1);
       expect(links[0]?.getAttribute("href")).toBe(`/cafes/${cafe.id}`);
       expect(links[0]?.textContent).toContain(cafe.name);

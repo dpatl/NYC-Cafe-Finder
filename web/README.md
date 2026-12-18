@@ -188,7 +188,10 @@ bookmarked. Unknown parameters and values are ignored.
 | `sort`          | `mentions` (the default: most first, then name) or `name` |
 | `page`          | 1-based, 50 cafes a page; a bad value shows a valid page  |
 
-Each name links to `/cafes/<id>`, the cafe's detail page.
+Each name links to `/cafes/<id>`, the cafe's detail page. Under the name, a
+cafe the map shows (`match_exclude` empty and both coordinates set) has a
+"Show on map" link to `/map?cafe=<id>`; excluded cafes and cafes without
+coordinates have none, so the link never lands on "Cafe not found".
 
 ## The cafe detail page (`/cafes/<id>`)
 
