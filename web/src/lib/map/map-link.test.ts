@@ -23,8 +23,7 @@
 // gives the same output and the input is not changed; "half-written" does not
 // apply.
 import { describe, expect, it, vi } from "vitest";
-import { deepFreeze, loadFixture } from "../../../tests/helpers/rows";
-import { cafeRow } from "../../../tests/helpers/rows";
+import { cafeRow, deepFreeze, loadFixture } from "../../../tests/helpers/rows";
 import type { Cafe } from "../data/types";
 import * as mapModule from "./map";
 
