@@ -3,7 +3,8 @@
 // mono in parentheses, also the label's `title`. A rule not in `RULE_WORDS`
 // already names itself in the fallback label ("Other match rule (<name>)"),
 // so the raw name is not repeated. Used by the unmatched mentions on
-// `/conflicts`, the mention match info and the review rows on `/cafes/<id>`.
+// `/conflicts`, the mention match info and the Conflicts panel's review rows
+// on `/cafes/<id>`.
 // Long labels and raw names wrap anywhere so they fit a phone-width screen.
 // Pure; safe in server and client code.
 import { RULE_WORDS, ruleLabel } from "./wording";

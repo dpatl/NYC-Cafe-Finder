@@ -23,6 +23,8 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
+    // min-w-0 / shrink-0 let a long value (the plain rule label, task 195)
+    // wrap inside the row at phone width instead of pushing the page sideways.
     <div className="flex min-w-0 gap-2">
       <dt className="shrink-0 text-muted-foreground">{label} </dt>
       <dd className="min-w-0">{children}</dd>
