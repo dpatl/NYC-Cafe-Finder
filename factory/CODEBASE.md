@@ -656,8 +656,8 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | --- | --- | --- | --- |
 | `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (272 true, rest null), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null) |
 | `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles |
-| `documents` | 238 | read (count) | Read 2026-12-17 20:26 UTC (task 132, while tasks 129, 134 and 184 were still loading): 129 TikTok, 17 Instagram, 61 Reddit, 28 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body) |
-| `cafe_mentions` | 1,083 | read (count) | 1,019 not superseded, 526 of those linked to a cafe (2026-12-17 20:26 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews` |
+| `documents` | 325 | read (count) | Read 2026-12-18 03:01 UTC (task 133, while tasks 130 and 184 were still loading): 168 TikTok, 17 Instagram, 94 Reddit, 43 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body) |
+| `cafe_mentions` | 1,688 | read (count) | 1,624 not superseded, 861 of those linked to a cafe (2026-12-18 03:01 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews` |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
 | `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
@@ -1184,6 +1184,19 @@ Harvest runs against the worklist (each manifest is in `supabase/loads/`):
   Tasks ran in parallel, so a task's own gain is the criteria query with and
   without its documents, not after minus before. Pin-list pages (polomaps) give
   mostly venue-only mentions (51 of 53), most needing review (46 of 53).
+- Task 133 (2026-12-17/18, Reddit threads for Brooklyn, Queens, the Bronx and Staten
+  Island): 33 documents (394-397, 408-412, 420-438, 447-450, 455), 364 mentions (80
+  auto-linked, 123 linked for review, 161 unmatched; 78% need review), 149 cafes linked
+  (91 independent cafes with no other mention), 59 Firecrawl credits (search 11,
+  post-comments 48). Own gain c1 +91, c2 +20, c3 +26 (154 c1 per 100 credits); criteria
+  after, parallel tasks 130 and 184 included: 404, 95, 187, 1205, 1608. Manifest:
+  `supabase/loads/2026-12-18_task133_reddit_outer_boroughs_manifest.json`. Attempt 1 lost
+  its raw responses after loading 20 documents, so 13 fetched threads were fetched again
+  (their first requests, 305-317, keep no document): save raw files outside the session
+  scratch area before a long extraction. Bath Beach, Eltingville, Great Kills, Hunts Point
+  and Throggs Neck are not neighbourhoods the matcher knows. A long generated load can be
+  sent compressed: a `DO` block that expands a substitution dictionary with `replace()`
+  and runs the text only if its `md5` equals the generated SQL's md5.
 
 ## 9. Known gaps and fragile points
 
