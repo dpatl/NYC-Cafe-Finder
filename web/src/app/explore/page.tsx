@@ -9,11 +9,11 @@ import {
 import { BucketRows, type BucketPage } from "@/components/explore/bucket-rows";
 import {
   ROWS_ANCHOR,
-  ROWS_PAGE_SIZE,
   firstParam,
   isPlaceholder,
   parsePage,
   rowsHref,
+  rowsPageSize,
   type ExploreQuery,
 } from "@/components/explore/explore-url";
 import { Card, CardContent } from "@/components/ui/card";
@@ -101,18 +101,19 @@ function bucketPage(
   query: ExploreQuery,
   value: string,
   wantedPage: number,
+  pageSize: number,
 ) {
   const slice = <Row,>(rows: readonly Row[]) => {
-    const pageCount = Math.max(1, Math.ceil(rows.length / ROWS_PAGE_SIZE));
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
     // A page past the end shows the last page, as the cafe list does.
     const page = Math.min(wantedPage, pageCount);
-    const start = (page - 1) * ROWS_PAGE_SIZE;
+    const start = (page - 1) * pageSize;
     return {
       total: rows.length,
       page,
       pageCount,
       start,
-      rows: rows.slice(start, start + ROWS_PAGE_SIZE),
+      rows: rows.slice(start, start + pageSize),
     };
   };
   if (query.rowSet === "cafes") {
@@ -163,6 +164,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           query,
           chosen.value,
           parsePage(firstParam(params, "page")),
+          // Read on each request. Set only by the browser tests (README).
+          rowsPageSize(process.env.EXPLORE_ROWS_PAGE_SIZE),
         );
 
   const bars: ChartBar[] = orderBars(query, result.buckets).map((bucket) => ({

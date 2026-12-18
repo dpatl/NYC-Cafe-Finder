@@ -36,6 +36,20 @@ import {
 
 export const ROWS_PAGE_SIZE = 50;
 
+/**
+ * The rows page size for a raw EXPLORE_ROWS_PAGE_SIZE value, which only the
+ * browser tests set. Bare ASCII digits from 1 to 50 are used; anything else
+ * (unset, spaces, signs, decimals, out of range) is ROWS_PAGE_SIZE. Pure: the
+ * server page passes the value in, so this file never reads the environment.
+ */
+export function rowsPageSize(raw: string | undefined): number {
+  if (typeof raw !== "string" || !/^[0-9]{1,2}$/.test(raw)) {
+    return ROWS_PAGE_SIZE;
+  }
+  const size = Number(raw);
+  return size >= 1 && size <= ROWS_PAGE_SIZE ? size : ROWS_PAGE_SIZE;
+}
+
 /** The id of the rows heading; bar and paging links land on it. */
 export const ROWS_ANCHOR = "rows";
 
@@ -52,11 +66,15 @@ export function firstParam(
   return typeof single === "string" ? single : null;
 }
 
-/** A 1-based page number; anything that is not one is page 1. */
+/**
+ * A 1-based page number; anything that is not one is page 1. A number too
+ * big to hold exactly is still past the end, so the page clamps it to the
+ * last page like any other.
+ */
 export function parsePage(value: string | null): number {
   if (value === null || !/^[0-9]+$/.test(value)) return 1;
   const page = Number(value);
-  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
+  return page >= 1 ? Math.min(page, Number.MAX_SAFE_INTEGER) : 1;
 }
 
 /** The address of the page showing `query`, with a chosen bar and its page. */

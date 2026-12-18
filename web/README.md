@@ -367,6 +367,11 @@ reloaded or shared:
 | `bar`                | The bucket whose rows are listed under the chart          |
 | `page`               | Page of those rows, 50 a page; default 1                  |
 
+The server reads `EXPLORE_ROWS_PAGE_SIZE` on each request: a whole number
+from 1 to 50 lowers the rows page size, anything else keeps 50. It is for
+tests only, set only by the browser tests so a fixture bucket spans pages;
+never set it for the viewer, and it is in no `.env` file.
+
 - **Controls.** "Rows" switches between cafes and mentions, "Group by" picks
   the field (borough, category, work friendly, match exclusion for cafes;
   borough, category, source, sentiment, attribute, match status for mentions),
