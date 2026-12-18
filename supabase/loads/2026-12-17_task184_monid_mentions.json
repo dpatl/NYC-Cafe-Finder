@@ -1,0 +1,1093 @@
+{
+ "vocab_version": "v2",
+ "extractor_version": "agent-claude-opus-5-5-v1",
+ "documents": [
+  {
+   "document_url": "https://www.tiktok.com/@ehs.nyc/video/7388613542179654942",
+   "mentions": [
+    {
+     "cafe_name": "Ameba",
+     "location_hint": "Brooklyn Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "make sure to use the discount coupon available at Ameba,"
+    },
+    {
+     "cafe_name": "Vineapple",
+     "location_hint": "Brooklyn Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "offering both indoor and outdoor seating options for your preference."
+      },
+      "noise": {
+       "value": "quiet",
+       "evidence": "It's usually quiet and relaxed."
+      }
+     }
+    },
+    {
+     "cafe_name": "Joe Coffee Company",
+     "location_hint": "Brooklyn Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "bacon and cheese wraps"
+       ],
+       "evidence": "known for its delicious bacon and cheese wraps"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "and ample seating choices."
+      }
+     }
+    },
+    {
+     "cafe_name": "Poppy's Cafe",
+     "location_hint": "Brooklyn Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "is renowned for its beautiful interior decoration and outdoor seating."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@otcaresse/video/7518392034923760927",
+   "mentions": [
+    {
+     "cafe_name": "Lazy Suzy Cafe",
+     "location_hint": "Bushwick",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "Lazy Suzy Cafe | Bushwick, Brooklyn  ✔️ WiFi ✔️ Outlets  ✔️ Bathroom"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "Lazy Suzy Cafe | Bushwick, Brooklyn  ✔️ WiFi ✔️ Outlets  ✔️ Bathroom"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "Lazy Suzy Cafe | Bushwick, Brooklyn  ✔️ WiFi ✔️ Outlets  ✔️ Bathroom"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "making it an optimal place to get some work done."
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "I love how it's so spacious!! Perfect work cafe!!"
+      },
+      "vibe": {
+       "value": [
+        "bright"
+       ],
+       "evidence": "This cafe is super open, bright,"
+      },
+      "what_to_order": {
+       "value": [
+        "lazy Susie Latte"
+       ],
+       "evidence": "For drinks, my favorite is a lazy Susie Latte."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sarahdoodadoo/video/7575319649118653710",
+   "mentions": [
+    {
+     "cafe_name": "Variety Coffee Roasters",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "📍variety coffee roasters in Chelsea! saw a bunch of people working so it's laptop friendly"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@otcaresse/video/7580031038550756638",
+   "mentions": [
+    {
+     "cafe_name": "The Duo",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "the duo📍Flushing, Queens  ✔️ wifi  ✔️ outlets (limited) ✔️ bathroom"
+      },
+      "outlets": {
+       "value": "few",
+       "evidence": "the duo📍Flushing, Queens  ✔️ wifi  ✔️ outlets (limited) ✔️ bathroom"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "the duo📍Flushing, Queens  ✔️ wifi  ✔️ outlets (limited) ✔️ bathroom"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "with ample seating for both working and lounging,"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "with ample seating for both working and lounging,"
+      },
+      "vibe": {
+       "value": [
+        "bright"
+       ],
+       "evidence": "and amazing natural lighting from the huge windows."
+      },
+      "crowding": {
+       "value": "busy",
+       "evidence": "Loved this spot but gets busyyyyy"
+      },
+      "what_to_order": {
+       "value": [
+        "pistachio latte"
+       ],
+       "evidence": "The pistachio latte was a perfect mix of nutty and creamy."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@ashley_in_nyc/video/7616945815277325598",
+   "mentions": [
+    {
+     "cafe_name": "Artpresso Cafe",
+     "location_hint": "Long Island City",
+     "borough": "Queens",
+     "address_hint": "29-09 39th Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "纽约长岛市有一家很适合学习的咖啡店。 空间宽敞明亮,每张桌子旁边都有插座。"
+      },
+      "outlets": {
+       "value": "many",
+       "evidence": "纽约长岛市有一家很适合学习的咖啡店。 空间宽敞明亮,每张桌子旁边都有插座。"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "纽约长岛市有一家很适合学习的咖啡店。 空间宽敞明亮,每张桌子旁边都有插座。"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@otcaresse/video/7617103926172699934",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Ambrosia",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "cafe ambrosia📍chelsea  ✔️ wifi  ✔️ outlets  ✔️ bathroom"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "cafe ambrosia📍chelsea  ✔️ wifi  ✔️ outlets  ✔️ bathroom"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "cafe ambrosia📍chelsea  ✔️ wifi  ✔️ outlets  ✔️ bathroom"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "The work from home/study cafe that I wanna put you guys on today"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "it definitely packs a punch with ample seating and an overall cozy environment."
+      },
+      "vibe": {
+       "value": [
+        "cozy"
+       ],
+       "evidence": "it definitely packs a punch with ample seating and an overall cozy environment."
+      },
+      "crowding": {
+       "value": "busy",
+       "evidence": "It was pretty busy on the weekend,"
+      },
+      "what_to_order": {
+       "value": [
+        "tiramisu latte"
+       ],
+       "evidence": "the tiramisu latte was sooo good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@michellesnyc/video/7631950636849859853",
+   "mentions": [
+    {
+     "cafe_name": "Dilly Dally",
+     "location_hint": "Prospect Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "let's go to Dilly Dally in Prospect Heights, Brooklyn."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@byflorr/video/7641639984193211661",
+   "mentions": [
+    {
+     "cafe_name": "Bluestone Lane",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": "Pier 62",
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "Free WiFi, outlets, no time limits and stunning Hudson River views"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "Free WiFi, outlets, no time limits and stunning Hudson River views"
+      },
+      "laptop_policy": {
+       "value": "allowed",
+       "evidence": "Free WiFi, outlets, no time limits and stunning Hudson River views"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@paipaimill/video/7641953376074288414",
+   "mentions": [
+    {
+     "cafe_name": "La Cabra",
+     "location_hint": "Bushwick",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "La Cabra Free WiFi  Laptop Friendly (in the back)"
+      },
+      "laptop_friendly": {
+       "value": "limited",
+       "evidence": "La Cabra Free WiFi  Laptop Friendly (in the back)"
+      },
+      "outlets": {
+       "value": "few",
+       "evidence": "Note: minimal outlets"
+      },
+      "vibe": {
+       "value": [
+        "study"
+       ],
+       "evidence": "Lyric free music ideal for studying"
+      },
+      "best_times": {
+       "value": "early morning",
+       "evidence": "It's a great spot to go early in the morning."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@paipaimill/video/7647219369344322846",
+   "mentions": [
+    {
+     "cafe_name": "Variety Coffee Roasters",
+     "location_hint": "Bushwick",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "because it's very laptop friendly."
+      },
+      "wifi": {
+       "value": "good",
+       "evidence": "They had free Wi-Fi, and it was super fast and lots of outlets."
+      },
+      "outlets": {
+       "value": "many",
+       "evidence": "They had free Wi-Fi, and it was super fast and lots of outlets."
+      },
+      "vibe": {
+       "value": [
+        "bright"
+       ],
+       "evidence": "Plenty of outlets + tables, free WiFi, and natural light."
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "There's so many seats there,"
+      },
+      "best_times": {
+       "value": "before noon on weekends",
+       "evidence": "Get there before noon on the weekends!"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@danimorri77/video/7649607417881201951",
+   "mentions": [
+    {
+     "cafe_name": "Dark Necessity",
+     "location_hint": "Prospect Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "seating 6/10 (has outdoor!)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@michellesnyc/video/7662146201826888974",
+   "mentions": [
+    {
+     "cafe_name": "18.5 gram coffee",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍18.5 gram coffee (flushing, queens) rating nyc cafe wfh/study spots"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@zoekathryn12/video/7665346647467052302",
+   "mentions": [
+    {
+     "cafe_name": "Coffee Project",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "vanilla latte"
+       ],
+       "evidence": "I got a vanilla latte with regular milk."
+      },
+      "vibe": {
+       "value": [
+        "bright"
+       ],
+       "evidence": "The ambience was pretty bright,"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@michellesnyc/video/7685475132495760653",
+   "mentions": [
+    {
+     "cafe_name": "books n' cup cafe",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "mixed",
+     "attributes": {
+      "price": {
+       "value": "$$$",
+       "evidence": "it was 10 dollars for a regular coffee"
+      },
+      "laptop_policy": {
+       "value": "time_limit",
+       "evidence": "you have to buy something every hour or two to stay there"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@eatsandexpenses/video/7698860363843898655",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Grey",
+     "location_hint": "Bayside",
+     "borough": "Queens",
+     "address_hint": "Northern Blvd",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "Can stay for as long as you need, lots of outlets, lofi beats, super laptop friendly"
+      },
+      "laptop_policy": {
+       "value": "allowed",
+       "evidence": "Can stay for as long as you need, lots of outlets, lofi beats, super laptop friendly"
+      },
+      "outlets": {
+       "value": "many",
+       "evidence": "Can stay for as long as you need, lots of outlets, lofi beats, super laptop friendly"
+      },
+      "vibe": {
+       "value": [
+        "music"
+       ],
+       "evidence": "Can stay for as long as you need, lots of outlets, lofi beats, super laptop friendly"
+      },
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "I like it outdoor seating when Northern Blvd is quiet."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kevin.the.founder/video/7718123830060829966",
+   "mentions": [
+    {
+     "cafe_name": "Café Flor",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": "218 8th Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "it felt like an escape from the city while I worked."
+      },
+      "vibe": {
+       "value": [
+        "plants"
+       ],
+       "evidence": "With plants everywhere,"
+      },
+      "seating_types": {
+       "value": [
+        "couches",
+        "small_tables"
+       ],
+       "evidence": "A couch, small tables for two,"
+      },
+      "noise": {
+       "value": "moderate",
+       "evidence": "It's not too loud, just people talking."
+      },
+      "outlets": {
+       "value": "many",
+       "evidence": "There are a lot more outlets here than most places,"
+      },
+      "wifi": {
+       "value": "available",
+       "evidence": "I paid $6 for a green tea just to get the Wi-Fi code,"
+      },
+      "wifi_password_required": {
+       "value": true,
+       "evidence": "I paid $6 for a green tea just to get the Wi-Fi code,"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@bklynmavens/video/7636242311822822686",
+   "mentions": [
+    {
+     "cafe_name": "Dilly Dally",
+     "location_hint": "Prospect Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "So I found the best place to co work and study in Prospect Heights."
+      },
+      "wifi": {
+       "value": "available",
+       "evidence": "They have wifi, outlets, genuinely good food, and a super friendly staff?"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "They have wifi, outlets, genuinely good food, and a super friendly staff?"
+      },
+      "vibe": {
+       "value": [
+        "music"
+       ],
+       "evidence": "Wi-Fi outlets, music,"
+      },
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "and a great outdoor space."
+      },
+      "what_to_order": {
+       "value": [
+        "tuna salad sandwich"
+       ],
+       "evidence": "Okay their tuna salad sandwich with a touch of anchovy is so good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@romanticaaaaa/video/7649613190275370253",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@yolieashley/video/7657223154883972382",
+   "mentions": [
+    {
+     "cafe_name": "Island Java",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": "4301 Church Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "I found the cutest wfh space in Brooklyn @Island Java Bk"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jasjoliee/video/7658053142172421389",
+   "mentions": [
+    {
+     "cafe_name": "Caphe Den",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "vibe": {
+       "value": [
+        "cozy",
+        "aesthetic"
+       ],
+       "evidence": "the space is so cozy and aesthetic"
+      },
+      "what_to_order": {
+       "value": [
+        "coconut water with egg cream"
+       ],
+       "evidence": "My favorite drink was the coconut water with egg cream"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "solo day or even remote work."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@pamelaxrojas/video/7672578516210240798",
+   "mentions": [
+    {
+     "cafe_name": "The Wells Coffee",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "coconut latte"
+       ],
+       "evidence": "is this coconut latte from the Well."
+      }
+     }
+    },
+    {
+     "cafe_name": "Micco Cafe",
+     "location_hint": "Bayside",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "coconut latte"
+       ],
+       "evidence": "as someone who loves coconut latte as well try the one from Micco Cafe in Bayside!"
+      }
+     }
+    },
+    {
+     "cafe_name": "Caphe Den",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "coconut matcha"
+       ],
+       "evidence": "I really love the coconut matcha from Caphe Den!"
+      }
+     }
+    },
+    {
+     "cafe_name": "Cafe W",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "black sesame cream latte",
+        "banana milk latte"
+       ],
+       "evidence": "Try the black sesame cream latte or banana milk latte at Cafe W"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@thedivinejournaphobe/video/7704816907316104479",
+   "mentions": [
+    {
+     "cafe_name": "Off Grids Commons",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "mixed",
+     "attributes": {},
+     "evidence": "My first two study spots where I was able to get work done and explore. Off Grids Commons and The Oasis Cafe, both located in Flushing, NYC."
+    },
+    {
+     "cafe_name": "The Oasis Cafe",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "seating": {
+       "value": "ample",
+       "evidence": "It was very spacious and a nice experience overall."
+      },
+      "wifi": {
+       "value": "available",
+       "evidence": "and I was also able to connect to Wi-Fi,"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "and I was able to get some more assignments done"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@eathaochows/video/7611282219021159694",
+   "mentions": [
+    {
+     "cafe_name": "Cafe W",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": "35-29 154th St",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "there is plenty of space to have meetings to do work, or to study"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "there is plenty of space to have meetings to do work, or to study"
+      },
+      "wifi": {
+       "value": "good",
+       "evidence": "daylight outlets and good Wi-Fi."
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "daylight outlets and good Wi-Fi."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@nycviews.__/video/7620768938871328013",
+   "mentions": [
+    {
+     "cafe_name": "Intelligentsia",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "With incredible outdoor space this cafe is perfect for your next WFH day with beautiful weather."
+      },
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "With incredible outdoor space this cafe is perfect for your next WFH day with beautiful weather."
+      },
+      "what_to_order": {
+       "value": [
+        "hōjicha latte"
+       ],
+       "evidence": "Offering sweet treats and current seasonal options like thier hōjicha latte."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lolik_m/video/7629086535522012446",
+   "mentions": [
+    {
+     "cafe_name": "Milk & Homey",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "mixed",
+     "attributes": {
+      "laptop_policy": {
+       "value": "no_laptops",
+       "evidence": "they enforce a no-laptop policy even when the space is empty."
+      },
+      "laptop_friendly": {
+       "value": "no",
+       "evidence": "They don't want people working here"
+      },
+      "vibe": {
+       "value": [
+        "cozy"
+       ],
+       "evidence": "Cozy and good food 💛 Milk & Homey"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lickthatplateclean/video/7651740701419523341",
+   "mentions": [
+    {
+     "cafe_name": "Georgie's Cafe and bar",
+     "location_hint": "Lower East Side",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "They have Wi-Fi charging at every seat,"
+      },
+      "outlets": {
+       "value": "many",
+       "evidence": "They have Wi-Fi charging at every seat,"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "a restroom, they're laptop friendly,"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "a restroom, they're laptop friendly,"
+      },
+      "closes": {
+       "value": "20:00",
+       "evidence": "They are open until eight PM every day except six 30 PM on Sundays."
+      },
+      "open_late": {
+       "value": false,
+       "evidence": "They are open until eight PM every day except six 30 PM on Sundays."
+      }
+     }
+    },
+    {
+     "cafe_name": "Mo Cafe",
+     "location_hint": "Hell's Kitchen",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "closes": {
+       "value": "24:00",
+       "evidence": "This is open every day until 12:00am."
+      },
+      "open_late": {
+       "value": true,
+       "evidence": "This is open every day until 12:00am."
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "It's laptop friendly, Wi Fi charging,"
+      },
+      "wifi": {
+       "value": "available",
+       "evidence": "It's laptop friendly, Wi Fi charging,"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "It's laptop friendly, Wi Fi charging,"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "There's tons of seating and tables."
+      }
+     }
+    },
+    {
+     "cafe_name": "Kamara Yemen Coffee",
+     "location_hint": "Hell's Kitchen",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "They are also laptop friendly,"
+      },
+      "wifi": {
+       "value": "available",
+       "evidence": "have charging, Wi Fi and restroom,"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "have charging, Wi Fi and restroom,"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "have charging, Wi Fi and restroom,"
+      },
+      "closes": {
+       "value": "23:00",
+       "evidence": "and they are open until eleven PM every day and 1:00am on weekends."
+      },
+      "open_late": {
+       "value": true,
+       "evidence": "and they are open until eleven PM every day and 1:00am on weekends."
+      }
+     }
+    },
+    {
+     "cafe_name": "Indigo Coffee",
+     "location_hint": "Midtown East",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "available",
+       "evidence": "They have Wi Fi, they're laptop friendly,"
+      },
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "They have Wi Fi, they're laptop friendly,"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "have restroom and charging,"
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "have restroom and charging,"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "and tons of seating and tables as well."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@mariehilbertt/video/7692481875494915358",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Ambrosia",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "wifi": {
+       "value": "good",
+       "evidence": "They had free and fast Wi-Fi,"
+      },
+      "bathroom": {
+       "value": "yes",
+       "evidence": "a nice, clean bathroom,"
+      },
+      "seating": {
+       "value": "ample",
+       "evidence": "and lots of places to sit."
+      },
+      "vibe": {
+       "value": [
+        "music"
+       ],
+       "evidence": "They're playing great music."
+      },
+      "what_to_order": {
+       "value": [
+        "tiramisu latte"
+       ],
+       "evidence": "I got the tiramisu latte, which was $10,"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@aminakhamm/video/7695630454971583757",
+   "mentions": [
+    {
+     "cafe_name": "dilly dally",
+     "location_hint": "Prospect Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "I think it is the best work from home cafe that encourages you to stay awhile!"
+      },
+      "what_to_order": {
+       "value": [
+        "breakfast burrito",
+        "latte"
+       ],
+       "evidence": "(breakfast burrito + latte were a 10/10)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@paipaimill/video/7703995347755912479",
+   "mentions": [
+    {
+     "cafe_name": "Lalin's Coffee & Wine",
+     "location_hint": "Bushwick",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "There were so many other people there doing work,"
+      },
+      "laptop_policy": {
+       "value": "allowed",
+       "evidence": "and they allow laptops on the weekend."
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "outlets and a spacious outdoor area,"
+      },
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "outlets and a spacious outdoor area,"
+      },
+      "what_to_order": {
+       "value": [
+        "breakfast burrito"
+       ],
+       "evidence": "I really liked the breakfast burrito that I got."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@elizabeth_bittner/video/7714798161016999199",
+   "mentions": [
+    {
+     "cafe_name": "Canyon Coffee",
+     "location_hint": "Prospect Heights",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "vibe": {
+       "value": [
+        "bright",
+        "cozy"
+       ],
+       "evidence": "Bright, homey, and perfect for a cold day"
+      },
+      "what_to_order": {
+       "value": [
+        "cappuccino"
+       ],
+       "evidence": "I got a cappuccino with whole milk."
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
