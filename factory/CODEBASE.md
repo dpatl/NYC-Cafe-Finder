@@ -924,6 +924,27 @@ agent run should know:
 - Tests: `tests/test_task182_*.py`, `tests/monid_support.py`, fixtures
   `tests/fixtures/monid/` (recorded live, thumbnails replaced).
 
+### Monid pilot (task 184, 2026-12-17/18)
+
+68 NYC cafe TikToks loaded through the Monid path (documents 275-301, 398-419 from
+attempt 1; 439-536 from attempt 2), 52 with both a transcript and comments, 96
+mentions (206 attributes, 20 from the comment section), 156 answered calls, $0. Per
+100 calls: 43.6 documents, 61.5 mentions, 19.2 newly linked cafes, 73.7 wifi/outlets/
+noise/laptop facts; scrapecreators (task 76) gave 44.9 mentions per 100 paid credits
+and no work facts. Manifest: `supabase/loads/2026-12-17_task184_monid_pilot_manifest.json`.
+What a run should know:
+
+- Do not run the CLI with `--query` for a pilot: it fetches transcript and comments for
+  every search result (20 per query). Search first, pick videos by caption, then fetch
+  parts for the picks only (attempt 2 used `_Store` from a scratch script; same bundle
+  layout, so `prepare --kind tiktok` reads them).
+- The hourly limit is a sliding window: after 49 calls in 15 minutes, wait until the
+  first call is an hour old.
+- The monid prepare path leaves `harvest_requests.factory_task_id` and
+  `factory_run_id` null; set them right after the load.
+- About one video in four has no transcript (404) even with speech; pick videos that
+  already show comments in the search item.
+
 ### Re-extraction loads (tasks 53, 59)
 
 A re-extraction of already-processed documents feeds prepare the documents by id
