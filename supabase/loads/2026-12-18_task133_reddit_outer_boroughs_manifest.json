@@ -1,0 +1,640 @@
+{
+  "task_id": 133,
+  "factory_run_ids": [
+    962,
+    1028
+  ],
+  "opportunity_id": 21,
+  "date": "2026-12-18",
+  "purpose": "Harvest batch 1 of opportunity 21: Reddit cafe-recommendation threads for Brooklyn, Queens, the Bronx and Staten Island, extracted with docs/extraction_guide.md.",
+  "attempts": {
+    "attempt_1": "factory_runs 962 (2026-12-17, abandoned): 11 reddit/search-posts + 35 reddit/post-comments calls (46 credits); loaded 20 documents (394-397, 408-412, 420-430; harvest_requests 285-304) without mentions. Its scratch files were lost.",
+    "attempt_2": "factory_runs 1028 (2026-12-18): no new searches; re-fetched the 13 threads attempt 1 had fetched but not loaded (its requests 305-317 keep no document), loaded them as documents 431-438, 447-450, 455 (harvest_requests 366-373, 395-398, 407), then extracted and loaded mentions for all 33 documents."
+  },
+  "source": {
+    "provider": "scrapecreators (Firecrawl Alexandria)",
+    "capabilities": [
+      "reddit/search-posts",
+      "reddit/post-comments"
+    ],
+    "rule": "threads with 20 or more comments about one Brooklyn, Queens, Bronx or Staten Island neighbourhood or borough; post ids already in documents skipped; airport ZIPs not searched"
+  },
+  "threads": [
+    {
+      "post_id": "1q6lspl",
+      "subreddit": "Brooklyn",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/1q6lspl/",
+      "document_id": 394,
+      "num_comments": 55,
+      "comments_kept": 23,
+      "harvest_request_id": 285,
+      "loaded_by_factory_run": 962,
+      "mentions": 10,
+      "linked_cafes": 8,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "13acahy",
+      "subreddit": "Brooklyn",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/13acahy/",
+      "document_id": 395,
+      "num_comments": 110,
+      "comments_kept": 20,
+      "harvest_request_id": 286,
+      "loaded_by_factory_run": 962,
+      "mentions": 4,
+      "linked_cafes": 0,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "q2jbfg",
+      "subreddit": "Brooklyn",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/q2jbfg/",
+      "document_id": 396,
+      "num_comments": 37,
+      "comments_kept": 20,
+      "harvest_request_id": 287,
+      "loaded_by_factory_run": 962,
+      "mentions": 27,
+      "linked_cafes": 8,
+      "auto_linked_mentions": 3
+    },
+    {
+      "post_id": "1r0ny3r",
+      "subreddit": "Brooklyn",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/1r0ny3r/",
+      "document_id": 397,
+      "num_comments": 50,
+      "comments_kept": 25,
+      "harvest_request_id": 288,
+      "loaded_by_factory_run": 962,
+      "mentions": 16,
+      "linked_cafes": 8,
+      "auto_linked_mentions": 5
+    },
+    {
+      "post_id": "1quyx3m",
+      "subreddit": "Brooklyn",
+      "url": "https://www.reddit.com/r/Brooklyn/comments/1quyx3m/",
+      "document_id": 408,
+      "num_comments": 32,
+      "comments_kept": 24,
+      "harvest_request_id": 289,
+      "loaded_by_factory_run": 962,
+      "mentions": 18,
+      "linked_cafes": 15,
+      "auto_linked_mentions": 6
+    },
+    {
+      "post_id": "1whc4d1",
+      "subreddit": "parkslope",
+      "url": "https://www.reddit.com/r/parkslope/comments/1whc4d1/",
+      "document_id": 409,
+      "num_comments": 87,
+      "comments_kept": 25,
+      "harvest_request_id": 290,
+      "loaded_by_factory_run": 962,
+      "mentions": 10,
+      "linked_cafes": 10,
+      "auto_linked_mentions": 7
+    },
+    {
+      "post_id": "1x4x8s5",
+      "subreddit": "parkslope",
+      "url": "https://www.reddit.com/r/parkslope/comments/1x4x8s5/",
+      "document_id": 410,
+      "num_comments": 42,
+      "comments_kept": 25,
+      "harvest_request_id": 291,
+      "loaded_by_factory_run": 962,
+      "mentions": 14,
+      "linked_cafes": 9,
+      "auto_linked_mentions": 3
+    },
+    {
+      "post_id": "10edj9m",
+      "subreddit": "parkslope",
+      "url": "https://www.reddit.com/r/parkslope/comments/10edj9m/",
+      "document_id": 411,
+      "num_comments": 25,
+      "comments_kept": 20,
+      "harvest_request_id": 292,
+      "loaded_by_factory_run": 962,
+      "mentions": 12,
+      "linked_cafes": 7,
+      "auto_linked_mentions": 4
+    },
+    {
+      "post_id": "1q9aeoe",
+      "subreddit": "parkslope",
+      "url": "https://www.reddit.com/r/parkslope/comments/1q9aeoe/",
+      "document_id": 412,
+      "num_comments": 29,
+      "comments_kept": 21,
+      "harvest_request_id": 293,
+      "loaded_by_factory_run": 962,
+      "mentions": 5,
+      "linked_cafes": 2,
+      "auto_linked_mentions": 1
+    },
+    {
+      "post_id": "1m7kkhf",
+      "subreddit": "williamsburg",
+      "url": "https://www.reddit.com/r/williamsburg/comments/1m7kkhf/",
+      "document_id": 420,
+      "num_comments": 32,
+      "comments_kept": 25,
+      "harvest_request_id": 294,
+      "loaded_by_factory_run": 962,
+      "mentions": 11,
+      "linked_cafes": 4,
+      "auto_linked_mentions": 1
+    },
+    {
+      "post_id": "128mkmw",
+      "subreddit": "williamsburg",
+      "url": "https://www.reddit.com/r/williamsburg/comments/128mkmw/",
+      "document_id": 421,
+      "num_comments": 28,
+      "comments_kept": 22,
+      "harvest_request_id": 295,
+      "loaded_by_factory_run": 962,
+      "mentions": 12,
+      "linked_cafes": 6,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "1gv2q5g",
+      "subreddit": "williamsburg",
+      "url": "https://www.reddit.com/r/williamsburg/comments/1gv2q5g/",
+      "document_id": 422,
+      "num_comments": 54,
+      "comments_kept": 21,
+      "harvest_request_id": 296,
+      "loaded_by_factory_run": 962,
+      "mentions": 4,
+      "linked_cafes": 3,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "1dexcpx",
+      "subreddit": "Bushwick",
+      "url": "https://www.reddit.com/r/Bushwick/comments/1dexcpx/",
+      "document_id": 423,
+      "num_comments": 72,
+      "comments_kept": 24,
+      "harvest_request_id": 297,
+      "loaded_by_factory_run": 962,
+      "mentions": 21,
+      "linked_cafes": 9,
+      "auto_linked_mentions": 5
+    },
+    {
+      "post_id": "17w0hsq",
+      "subreddit": "Bushwick",
+      "url": "https://www.reddit.com/r/Bushwick/comments/17w0hsq/",
+      "document_id": 424,
+      "num_comments": 74,
+      "comments_kept": 25,
+      "harvest_request_id": 298,
+      "loaded_by_factory_run": 962,
+      "mentions": 18,
+      "linked_cafes": 9,
+      "auto_linked_mentions": 6
+    },
+    {
+      "post_id": "1suiprr",
+      "subreddit": "Bushwick",
+      "url": "https://www.reddit.com/r/Bushwick/comments/1suiprr/",
+      "document_id": 425,
+      "num_comments": 26,
+      "comments_kept": 23,
+      "harvest_request_id": 299,
+      "loaded_by_factory_run": 962,
+      "mentions": 17,
+      "linked_cafes": 9,
+      "auto_linked_mentions": 2
+    },
+    {
+      "post_id": "1ujrtvv",
+      "subreddit": "Greenpoint",
+      "url": "https://www.reddit.com/r/Greenpoint/comments/1ujrtvv/",
+      "document_id": 426,
+      "num_comments": 38,
+      "comments_kept": 25,
+      "harvest_request_id": 300,
+      "loaded_by_factory_run": 962,
+      "mentions": 7,
+      "linked_cafes": 3,
+      "auto_linked_mentions": 3
+    },
+    {
+      "post_id": "12xv5e6",
+      "subreddit": "Greenpoint",
+      "url": "https://www.reddit.com/r/Greenpoint/comments/12xv5e6/",
+      "document_id": 427,
+      "num_comments": 27,
+      "comments_kept": 20,
+      "harvest_request_id": 301,
+      "loaded_by_factory_run": 962,
+      "mentions": 10,
+      "linked_cafes": 6,
+      "auto_linked_mentions": 1
+    },
+    {
+      "post_id": "xic2k2",
+      "subreddit": "Queens",
+      "url": "https://www.reddit.com/r/Queens/comments/xic2k2/",
+      "document_id": 428,
+      "num_comments": 21,
+      "comments_kept": 19,
+      "harvest_request_id": 302,
+      "loaded_by_factory_run": 962,
+      "mentions": 7,
+      "linked_cafes": 3,
+      "auto_linked_mentions": 2
+    },
+    {
+      "post_id": "1cyax8m",
+      "subreddit": "Queens",
+      "url": "https://www.reddit.com/r/Queens/comments/1cyax8m/",
+      "document_id": 429,
+      "num_comments": 23,
+      "comments_kept": 15,
+      "harvest_request_id": 303,
+      "loaded_by_factory_run": 962,
+      "mentions": 4,
+      "linked_cafes": 4,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "dxxukg",
+      "subreddit": "Queens",
+      "url": "https://www.reddit.com/r/Queens/comments/dxxukg/",
+      "document_id": 430,
+      "num_comments": 20,
+      "comments_kept": 18,
+      "harvest_request_id": 304,
+      "loaded_by_factory_run": 962,
+      "mentions": 7,
+      "linked_cafes": 3,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "1ftsn5l",
+      "subreddit": "astoria",
+      "url": "https://www.reddit.com/r/astoria/comments/1ftsn5l/",
+      "document_id": 431,
+      "num_comments": 56,
+      "comments_kept": 24,
+      "harvest_request_id": 366,
+      "loaded_by_factory_run": 1028,
+      "mentions": 18,
+      "linked_cafes": 12,
+      "auto_linked_mentions": 4
+    },
+    {
+      "post_id": "1id4doq",
+      "subreddit": "longislandcity",
+      "url": "https://www.reddit.com/r/longislandcity/comments/1id4doq/",
+      "document_id": 432,
+      "num_comments": 38,
+      "comments_kept": 24,
+      "harvest_request_id": 367,
+      "loaded_by_factory_run": 1028,
+      "mentions": 10,
+      "linked_cafes": 4,
+      "auto_linked_mentions": 2
+    },
+    {
+      "post_id": "1fc3zm9",
+      "subreddit": "longislandcity",
+      "url": "https://www.reddit.com/r/longislandcity/comments/1fc3zm9/",
+      "document_id": 433,
+      "num_comments": 26,
+      "comments_kept": 21,
+      "harvest_request_id": 368,
+      "loaded_by_factory_run": 1028,
+      "mentions": 16,
+      "linked_cafes": 4,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "1quu70k",
+      "subreddit": "ridgewood",
+      "url": "https://www.reddit.com/r/ridgewood/comments/1quu70k/",
+      "document_id": 434,
+      "num_comments": 32,
+      "comments_kept": 24,
+      "harvest_request_id": 369,
+      "loaded_by_factory_run": 1028,
+      "mentions": 9,
+      "linked_cafes": 5,
+      "auto_linked_mentions": 3
+    },
+    {
+      "post_id": "1ettkaa",
+      "subreddit": "bronx",
+      "url": "https://www.reddit.com/r/bronx/comments/1ettkaa/",
+      "document_id": 435,
+      "num_comments": 22,
+      "comments_kept": 15,
+      "harvest_request_id": 370,
+      "loaded_by_factory_run": 1028,
+      "mentions": 2,
+      "linked_cafes": 2,
+      "auto_linked_mentions": 1
+    },
+    {
+      "post_id": "ripx4u",
+      "subreddit": "bronx",
+      "url": "https://www.reddit.com/r/bronx/comments/ripx4u/",
+      "document_id": 436,
+      "num_comments": 22,
+      "comments_kept": 13,
+      "harvest_request_id": 371,
+      "loaded_by_factory_run": 1028,
+      "mentions": 8,
+      "linked_cafes": 5,
+      "auto_linked_mentions": 0
+    },
+    {
+      "post_id": "pslsud",
+      "subreddit": "statenisland",
+      "url": "https://www.reddit.com/r/statenisland/comments/pslsud/",
+      "document_id": 437,
+      "num_comments": 27,
+      "comments_kept": 22,
+      "harvest_request_id": 372,
+      "loaded_by_factory_run": 1028,
+      "mentions": 7,
+      "linked_cafes": 5,
+      "auto_linked_mentions": 2
+    },
+    {
+      "post_id": "1te5gn1",
+      "subreddit": "statenisland",
+      "url": "https://www.reddit.com/r/statenisland/comments/1te5gn1/",
+      "document_id": 438,
+      "num_comments": 70,
+      "comments_kept": 25,
+      "harvest_request_id": 373,
+      "loaded_by_factory_run": 1028,
+      "mentions": 12,
+      "linked_cafes": 12,
+      "auto_linked_mentions": 5
+    },
+    {
+      "post_id": "15bhrdu",
+      "subreddit": "statenisland",
+      "url": "https://www.reddit.com/r/statenisland/comments/15bhrdu/",
+      "document_id": 447,
+      "num_comments": 22,
+      "comments_kept": 18,
+      "harvest_request_id": 395,
+      "loaded_by_factory_run": 1028,
+      "mentions": 9,
+      "linked_cafes": 7,
+      "auto_linked_mentions": 3
+    },
+    {
+      "post_id": "1jpmpqr",
+      "subreddit": "statenisland",
+      "url": "https://www.reddit.com/r/statenisland/comments/1jpmpqr/",
+      "document_id": 448,
+      "num_comments": 29,
+      "comments_kept": 22,
+      "harvest_request_id": 396,
+      "loaded_by_factory_run": 1028,
+      "mentions": 6,
+      "linked_cafes": 3,
+      "auto_linked_mentions": 1
+    },
+    {
+      "post_id": "1rmrm58",
+      "subreddit": "statenisland",
+      "url": "https://www.reddit.com/r/statenisland/comments/1rmrm58/",
+      "document_id": 449,
+      "num_comments": 53,
+      "comments_kept": 24,
+      "harvest_request_id": 397,
+      "loaded_by_factory_run": 1028,
+      "mentions": 8,
+      "linked_cafes": 5,
+      "auto_linked_mentions": 1
+    },
+    {
+      "post_id": "1sy337q",
+      "subreddit": "parkslope",
+      "url": "https://www.reddit.com/r/parkslope/comments/1sy337q/",
+      "document_id": 450,
+      "num_comments": 28,
+      "comments_kept": 25,
+      "harvest_request_id": 398,
+      "loaded_by_factory_run": 1028,
+      "mentions": 13,
+      "linked_cafes": 6,
+      "auto_linked_mentions": 6
+    },
+    {
+      "post_id": "t6kz34",
+      "subreddit": "williamsburg",
+      "url": "https://www.reddit.com/r/williamsburg/comments/t6kz34/",
+      "document_id": 455,
+      "num_comments": 27,
+      "comments_kept": 15,
+      "harvest_request_id": 407,
+      "loaded_by_factory_run": 1028,
+      "mentions": 12,
+      "linked_cafes": 7,
+      "auto_linked_mentions": 3
+    }
+  ],
+  "threads_by_subreddit": {
+    "Brooklyn": 5,
+    "parkslope": 5,
+    "williamsburg": 4,
+    "Bushwick": 3,
+    "Greenpoint": 2,
+    "Queens": 3,
+    "astoria": 1,
+    "longislandcity": 2,
+    "ridgewood": 1,
+    "bronx": 2,
+    "statenisland": 5
+  },
+  "skipped": [
+    {
+      "post_id": "1lzl9pw",
+      "subreddit": "Greenpoint",
+      "harvest_request_id": 283,
+      "reason": "empty thread: 0 comments returned (attempt 1), skipped by prepare"
+    },
+    {
+      "post_id": "1x0v4l",
+      "subreddit": "Queens",
+      "harvest_request_id": 284,
+      "reason": "empty thread: 0 comments returned (attempt 1), skipped by prepare"
+    }
+  ],
+  "skipped_note": "Requests 305-317 (attempt 1) hold fetches whose raw responses were lost before loading; the same 13 threads were fetched again in attempt 2 and loaded from those responses.",
+  "no_venue": [],
+  "credits": {
+    "attempt_1": {
+      "reddit/search-posts": 11,
+      "reddit/post-comments": 35,
+      "total": 46
+    },
+    "attempt_2": {
+      "reddit/search-posts": 0,
+      "reddit/post-comments": 13,
+      "total": 13
+    },
+    "total": 59,
+    "task_cap": 75,
+    "opportunity_21_budget": 1500,
+    "opportunity_21_batch_limit_tasks_129_134": 510
+  },
+  "prepare": {
+    "harvest": "uv run python -m pipeline.harvest.prepare --kind reddit --cafes <all cafe names> --batch-size 4 (attempt 2's 13 threads; each raw file's harvest object carries factory_task_id 133 and factory_run_id 1028). Loaded through execute_sql with comment_permalinks rebuilt in SQL from the body's [c <url>] markers to shorten the statements; every stored raw_meta was then compared with prepare's raw_meta (13 of 13 equal) and every content_hash with sha256(body) (13 of 13).",
+    "extract": "uv run python -m pipeline.extract.prepare --rows-per-statement 8 --extractor-version agent-claude-opus-5-5-v1 (matched against all 4648 cafes, md5 315676b4823d7c8ff9e7c3d4eb5ddcac over id|name); final run exit 0",
+    "extract_stats": {
+      "attributes_invalid": 0,
+      "attributes_total": 230,
+      "auto_matched": 80,
+      "documents_processed": 33,
+      "documents_unprocessed": [],
+      "dropped": 0,
+      "errors_by_reason": {},
+      "review": 123,
+      "rows": 364,
+      "statements": 47,
+      "unmatched": 161,
+      "unresolved_hints": {
+        "Bath Beach": 1,
+        "Eltingville": 1,
+        "Great Kills": 1,
+        "Hunts Point": 1,
+        "Throggs Neck": 1
+      },
+      "valid": 364,
+      "venue_line_errors": 0,
+      "venue_only": 222
+    }
+  },
+  "load": {
+    "documents": "4 statements via execute_sql",
+    "mentions": "the 46 generated insert statements merged into 8 groups of the same upsert (one on conflict clause per group), each sent as a dictionary-compressed text that a DO block expands and runs only if its md5 equals the md5 of the generated SQL (8 of 8 matched), then the generated processed_at update"
+  },
+  "counts": {
+    "documents_new": 33,
+    "harvest_requests_task133": 59,
+    "harvest_requests_with_document": 33,
+    "mentions_new": 364,
+    "mentions_active_new": 364,
+    "mentions_linked": 203,
+    "mentions_auto_linked": 80,
+    "mentions_needs_review": 284,
+    "distinct_cafes_linked": 149,
+    "independent_cafes_linked_only_by_this_task": 91,
+    "cafes_with_laptop_or_wifi_from_this_task": 31,
+    "needs_review_share": 0.78,
+    "superseded": 0,
+    "deleted": 0,
+    "username_check_u_slash_name": 0,
+    "duplicate_urls": 0,
+    "duplicate_post_ids": 0,
+    "active_mentions_with_attributes_and_no_evidence": 0,
+    "documents_without_processed_at": 0,
+    "documents_without_harvest_request": 0,
+    "documents_without_mention": 0
+  },
+  "rerun": {
+    "method": "Re-ran both loads once in one execute_sql call as the same upsert statements fed from the rows now stored (harvest_requests, documents, cafe_mentions), counts taken in the same call. The generated load SQL files had already been deleted, so they were not re-sent; the conflict targets apply because every url and every (document_id, mention_key) is unique and non-null.",
+    "before": {
+      "documents_total": 325,
+      "cafe_mentions_total": 1672,
+      "harvest_requests_total": 401,
+      "documents_task133": 33,
+      "mentions_task133": 364,
+      "documents_md5": "c776ab3bf4863cc8cf28d8be4c4258d5",
+      "mentions_md5": "8c6d1279fa1bd928a3ac0841ae01d332"
+    },
+    "after": {
+      "documents_total": 325,
+      "cafe_mentions_total": 1672,
+      "harvest_requests_total": 401,
+      "documents_task133": 33,
+      "mentions_task133": 364,
+      "documents_md5": "c776ab3bf4863cc8cf28d8be4c4258d5",
+      "mentions_md5": "8c6d1279fa1bd928a3ac0841ae01d332"
+    }
+  },
+  "integrity": {
+    "pre_existing_scope": "rows that existed before attempt 1 started (2026-12-17T20:31:00Z): documents with collected_at before then and cafe_mentions with created_at before then, excluding every document (and its mentions) owned by a harvest request of tasks 129, 130, 132, 133 or 184. The before values were measured at the start of attempt 2 (2026-12-18T02:29:02Z); attempt 1 only inserted documents, so it changed none of these rows.",
+    "cafes_count": {
+      "before": 4648,
+      "after": 4648
+    },
+    "content_creators_count": {
+      "before": 20,
+      "after": 20
+    },
+    "documents_in_scope": 169,
+    "cafe_mentions_in_scope": 607,
+    "documents_md5": {
+      "before": "1125bb06ea261bb38659ea7fdda614b4",
+      "after": "1125bb06ea261bb38659ea7fdda614b4"
+    },
+    "cafe_mentions_md5": {
+      "before": "f68aa5649af13e1be6a4a647c9a5dcf4",
+      "after": "f68aa5649af13e1be6a4a647c9a5dcf4"
+    }
+  },
+  "criteria": {
+    "query": "docs/harvest/coverage_queries.sql #1",
+    "before": {
+      "c1_independent_cafes_linked": 289,
+      "c2_two_source_types": 67,
+      "c3_laptop_or_wifi": 148,
+      "c4_needs_review": 868,
+      "c4_active": 1168
+    },
+    "before_measured_at": "2026-12-18T02:29:07Z",
+    "after": {
+      "c1_independent_cafes_linked": 404,
+      "c2_two_source_types": 95,
+      "c3_laptop_or_wifi": 187,
+      "c4_needs_review": 1205,
+      "c4_active": 1608
+    },
+    "after_measured_at": "2026-12-18T03:00:45Z",
+    "gain": {
+      "c1_independent_cafes_linked": 115,
+      "c2_two_source_types": 28,
+      "c3_laptop_or_wifi": 39,
+      "c4_needs_review": 337,
+      "c4_active": 440
+    },
+    "gain_note": "Tasks 130 and 184 loaded in parallel, so the raw gain includes their rows. attributable_gain is the criteria query at the after time minus the same query without task 133's documents (after_without_task133).",
+    "after_without_task133": {
+      "c1_independent_cafes_linked": 313,
+      "c2_two_source_types": 75,
+      "c3_laptop_or_wifi": 161,
+      "c4_needs_review": 921,
+      "c4_active": 1244
+    },
+    "attributable_gain": {
+      "c1_independent_cafes_linked": 91,
+      "c2_two_source_types": 20,
+      "c3_laptop_or_wifi": 26,
+      "c4_needs_review": 284,
+      "c4_active": 364
+    },
+    "c1_expected_gain": 50,
+    "c1_gain_per_100_credits": 154.24,
+    "c1_gain_per_100_credits_note": "over the task's 59 credits (attempts 1 and 2)"
+  },
+  "unresolved_hints_note": "Bath Beach, Eltingville, Great Kills, Hunts Point and Throggs Neck are not neighbourhoods the matcher knows, so those hints fell back to the borough.",
+  "pre_existing_rows_changed": 0
+}
