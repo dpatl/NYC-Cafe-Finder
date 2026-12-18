@@ -23,7 +23,8 @@
 // - The identity-doubt tab also has a heading "Unmatched mentions" and one
 //   `data-testid="unmatched-mention"` element per mention of
 //   `computeConflicts(dataset).unmatchedMentions`, in that order, 50 to a
-//   page. Each shows the raw name, the score as "NN / 100", the rule, the
+//   page. Each shows the raw name, the score as "NN / 100", the rule's
+//   `ruleLabel` (task 195; the raw rule name is only secondary), the
 //   candidates' names and one `<a target="_blank">` to the document. The
 //   total is written on the page. Further pages are reached by links to
 //   `/conflicts?...`, and such a link opens with the identity-doubt tab
@@ -41,6 +42,7 @@ import {
   within,
 } from "@testing-library/react";
 import type { ReactElement } from "react";
+import { ruleLabel } from "@/components/conflicts/wording";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLOSE_CANDIDATE_GAP,
@@ -573,8 +575,9 @@ describe("criterion 7: the unmatched-mentions list", () => {
       if (!text.includes(`${mention.match_score} / 100`)) {
         wrong.push(`${at}: no score "${mention.match_score} / 100"`);
       }
-      if (!shows(item, mention.match_reasons.rule))
-        wrong.push(`${at}: no rule`);
+      // Task 195: the rule is shown by its plain-words label.
+      if (!text.includes(ruleLabel(mention.match_reasons.rule)))
+        wrong.push(`${at}: no rule label`);
       for (const candidate of mention.match_candidates ?? []) {
         if (!text.includes(norm(candidate.name))) {
           wrong.push(`${at}: no candidate ${candidate.name}`);

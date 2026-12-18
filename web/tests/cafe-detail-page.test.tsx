@@ -26,9 +26,10 @@
 //   mark, not only a `title`.
 // - A heading named "Mentions"; each mention shows `raw_name`, its status
 //   ("needs review" or "needs_review" for one needing review), the score as "NN / 100", the
-//   rule, and a `<table>` with a row per candidate: name, name score, distance.
+//   rule's `ruleLabel` (task 195; the raw rule name only secondary), and a `<table>` with a row per candidate: name, name score, distance.
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
+import { ruleLabel } from "@/components/conflicts/wording";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatValue, type EvidenceRow } from "@/lib/data/derive";
 import type { Dataset } from "@/lib/data/types";
@@ -517,8 +518,9 @@ describe("criterion 6: the Mentions section", () => {
     await openCafe(detailDataset(), IDS.evidence);
     const text = bodyText();
     expect(text).toContain("Evidnce Cafe");
-    expect(text).toMatch(/review[_ ]no[_ ]hint/i);
-    expect(text).toMatch(/address[_ ]match/i);
+    // Task 195: rules are shown by their plain-words labels.
+    expect(text).toContain(ruleLabel("review_no_hint"));
+    expect(text).toContain(ruleLabel("address_match"));
     expect(text).toMatch(/needs[_ ]review/i);
   });
 
@@ -529,7 +531,7 @@ describe("criterion 6: the Mentions section", () => {
     for (const mention of fixture.mentions.filter((m) => m.cafe_id === 568)) {
       expect(text).toContain(mention.raw_name);
       expect(text).toContain(`${mention.match_score} / 100`);
-      expect(shows(document.body, mention.match_reasons.rule)).toBe(true);
+      expect(text).toContain(ruleLabel(mention.match_reasons.rule));
     }
     const candidateRows = candidateTableRows()
       .map((each) => norm(each.textContent))
