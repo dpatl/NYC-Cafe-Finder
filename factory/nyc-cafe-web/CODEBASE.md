@@ -1,7 +1,7 @@
 # CODEBASE: nyc-cafe-web
 
-Map of `web/` at bd8f88b (2026-12-18), after tasks 102-112, 157-158, 163-165,
-169-174, 194-195 (PRs #114-#135). Rules: `CLAUDE.md`, `factory/PROJECTS.md`; owner
+Map of `web/` at 5efec19 (2026-12-18), after tasks 102-112, 157-158, 163-165,
+169-174, 194-195, 201-202 (PRs #114-#143). Rules: `CLAUDE.md`, `factory/PROJECTS.md`; owner
 decisions: `docs/frontend_brief.md`. Every URL parameter and wording choice is
 in `web/README.md`; read it before changing a page. Counts queried 2026-12-18.
 
@@ -35,9 +35,9 @@ Library. Node 22, npm 10. Alias `@/` = `web/src/`.
 | Smoke only | `npm --prefix web run smoke` (build, `next start` on a free port, fetch 9 URLs) |
 | Build / format | `npm --prefix web run build` / `npm --prefix web run format` |
 
-On bd8f88b (run 2026-12-18): lint, typecheck clean; Vitest 65 files, 2,549
-tests (~34 s); smoke 9/9 pages (adds `next build`, ~1 min). `checks` in
-config stay null: owner's call (REPORT).
+On 5efec19 (run 2026-12-18): lint, typecheck clean; Vitest 68 files, 2,653
+tests (~37 s; 1 fails only against a stale local `main`, section 8); smoke 9/9
+pages (adds `next build`, ~1 min). `checks` in config stay null: owner's call.
 
 ## 4. Layout (`web/`)
 
@@ -46,7 +46,7 @@ config stay null: owner's call (REPORT).
 | `src/app/` | Routes: `/` (redirects to `/cafes`), `/cafes`, `/cafes/[id]`, `/conflicts`, `/explore`, `/map`; `layout.tsx` shell (nav incl. "Map"; header shows "fixture"/"live" + load time); `error.tsx`; `globals.css` tokens |
 | `src/lib/data/` | Owner data layer: `getDataset()`, sources, zod schema (now with `latitude`/`longitude`), types, derived rows |
 | `src/lib/public/` | `data.ts` (task 170: public-column schemas, `toPublicDataset`, anon-key `getPublicDataset`); `profile.ts` (task 172: `publicCafeProfile`) |
-| `src/lib/map/map.ts` | Task 171: `mapPoints`, `toGeoJson`, `parseMapQuery`, `mapHref` |
+| `src/lib/map/map.ts` | Task 171: `mapPoints`, `toGeoJson`, `parseMapQuery`, `mapHref`; task 201: `isOnMap`, `mapLinkFor` (section 6d) |
 | `src/lib/cafes/` | `query.ts` (list parse/filter/sort, 50/page); `detail.ts` (`cafeDetail`, `parseCafeId`, `WORK_ATTRIBUTES`, `safeSourceUrl`); `by-source.ts` |
 | `src/lib/conflicts/` | `computeConflicts`; `rules.ts`; `config.ts` (lists, thresholds); `unmatched.ts` |
 | `src/lib/breakdown/` | `breakdown()`, `rowsBehind()`, `mentionRows()`, URL parse; `dimensions.ts` |
@@ -120,10 +120,8 @@ Unmatched list: `joinUnmatched` -> `unmatchedFacets` -> `filterUnmatched` ->
 - `conflicts/wording.ts`: `RULE_WORDS` (22 rules -> plain words, each citing its
   pipeline file), `KNOWN_RULES`, `ruleLabel()` (own-property lookup, else "Other
   match rule (<raw>)"); the `/conflicts` rule filter options use `ruleLabel`.
-- `conflicts/rule-name.tsx` `RuleName`: label, then raw name small mono (also
-  `title`), at 3 sites: `unmatched-mentions.tsx`, `MentionMatchInfo.tsx`,
-  `conflicts-panel.tsx` review rows. Rows wrap (`min-w-0`/`wrap-anywhere`);
-  filter selects go full width below `sm`. Tests: `rule-label-sites.test.tsx`.
+- `conflicts/rule-name.tsx` `RuleName` (label, raw name small mono) at 3 sites:
+  `unmatched-mentions.tsx`, `MentionMatchInfo.tsx`, `conflicts-panel.tsx`.
 
 ### 6c. Public map and profile (tasks 169-174)
 
@@ -137,13 +135,18 @@ Unmatched list: `joinUnmatched` -> `unmatchedFacets` -> `filterUnmatched` ->
 - **Profile** (`publicCafeProfile`): only quotes from confirmed mentions
   (`needs_review` false) with a safe URL; attributes with no quote omitted;
   max 3 quotes (`MAX_QUOTES_PER_ATTRIBUTE`), newest first; `WORK_ATTRIBUTES` first.
-- **Components** (`src/components/map/`): `public-map.tsx` (client MapLibre:
-  clustered GeoJSON, cafe click `router.push(onSelectHref(id), {scroll:false})`,
-  NYC bounds, CSS-var token colours as rgba, OSM/OpenFreeMap attribution,
-  `setWorkerUrl` worker fix, no-WebGL message, SR count); `map-view.tsx` (`next/dynamic`, `ssr:false`, builds
-  `onSelectHref` from `selectHrefBase`); `panel-into-view.tsx` (on phones
-  scrolls/focuses the panel heading after a tap; not at `lg`+ or first render).
+- **Components** (`src/components/map/`): `public-map.tsx` (client MapLibre, clustered
+  GeoJSON, click `router.push(..., {scroll:false})`, token colours as rgba, `setWorkerUrl`
+  fix, no-WebGL message); `map-view.tsx` (`next/dynamic`, `ssr:false`); `panel-into-view.tsx` (phones).
 - **Page** `app/map/page.tsx` holds `CafePanel`, `QuoteItem`; no scores or owner links.
+
+### 6d. "Show on map" links (tasks 201-202, opportunity 62)
+
+- `isOnMap` (eligible, both coordinates finite) is shared with `mapPoints`, so a
+  link never lands on "Cafe not found"; `mapLinkFor` -> `/map?cafe=<id>` or null.
+- `components/cafes/show-on-map-link.tsx` `ShowOnMapLink` (server, renders nothing
+  when null): under the name in `cafe-table.tsx` rows, beside the address on
+  `/cafes/[id]`. Fixture: 38 of 43 linked. Tests: `map-link.test.ts`, `tests/*-map-link.test.tsx`.
 
 ## 7. Conventions
 
@@ -170,29 +173,26 @@ Unmatched list: `joinUnmatched` -> `unmatchedFacets` -> `filterUnmatched` ->
 
 ## 8. Known gaps and fragile spots
 
-- **`getPublicDataset()` is unused by any page** (tests only). It returns
-  nothing live: **zero RLS policies** on `cafes`, `cafe_mentions`,
-  `documents`, `content_creators` (checked 2026-12-18); waits on
-  `nyc-cafe-finder` opportunity 52. Its error message says so.
+- **`getPublicDataset()` is unused by any page** (tests only) and returns nothing live:
+  **zero RLS policies** on the four tables (2026-12-18); waits on `nyc-cafe-finder` opp. 52.
 - **`smoke.mjs` does not strip `SUPABASE_ANON_KEY`** (harmless; fixture forced).
+- **`tests/scaffold.test.ts` criterion 7** diffs against local `main` (`baseRef`): fails
+  when local `main` is stale or the branch touches files outside `web/` (e.g. `factory/`).
 - **Map is not exercised in a real browser by any check**: smoke fetches HTML
   only and the component tests use a fake MapLibre. Tiles and style load from
   `tiles.openfreemap.org` at runtime (offline = blank map).
 - **`/map` sends every point as GeoJSON in the page props**: fine for 269
   default points; `show=all` live is ~4,458 features per request.
-- **3 live rules have no label** (`review_address_other_borough`,
-  `review_borough_mismatch`, `review_flagged_generic`, queried 2026-12-18): they
-  show "Other match rule (...)". Add them to `RULE_WORDS` with a pipeline source.
-- **Two large files:** `app/cafes/[id]/page.tsx`, `components/map/public-map.tsx` (341 lines each).
+- **3 live rules have no label** (`review_address_other_borough`, `review_borough_mismatch`,
+  `review_flagged_generic`): shown as "Other match rule (...)"; add to `RULE_WORDS`.
+- **Two large files:** `app/cafes/[id]/page.tsx` (345 lines), `components/map/public-map.tsx` (341).
 - **No CI for `web/`** (`ci.yml`/`pipeline.yml` run only Python); a `nyc-cafe-finder` need.
 - **Live mode untested against the real database**; loads all rows once per process.
 - **Wrong "3,529 pending reviews on one cafe" claim** still in `web/README.md`,
   `conflicts-panel.tsx`, `wording.ts`, `tests/helpers/`, `cafe-detail-conflicts.test.tsx`:
   those reviews have a null candidate (filtered out); the most on one cafe is 11.
-- **Fixture is frozen** (only SQL in `fixtures/README.md`; coordinates need
-  `set extra_float_digits = 3`).
-- **Large test files** (700 to 1,130 lines: `profile.test.ts`, `map.test.ts`,
-  `rule-label-sites.test.tsx`).
-- **Open owner decisions:** reference sites (tokens are placeholders); first five questions; public
-  deployment target and when the map leaves local-only; anon policies/views
-  on `nyc-cafe-finder` (which columns are public).
+- **Fixture is frozen** (SQL in `fixtures/README.md`; coordinates need `set extra_float_digits = 3`).
+- **Large test files** (500 to 1,130 lines: `profile.test.ts`, `map.test.ts`,
+  `rule-label-sites.test.tsx`, `cafe-detail-map-link.test.tsx`, `cafes-page-map-link.test.tsx`).
+- **Open owner decisions:** reference sites (tokens are placeholders); first five questions;
+  public deployment and when the map leaves local-only; which columns are public (anon policies).
