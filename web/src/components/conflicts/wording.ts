@@ -118,12 +118,12 @@ export const RULE_WORDS: Record<string, string> = {
   // pipeline/matching/mention_match.py: a name of generic words only ("Coffee", "The Cafe").
   review_generic_name: "Name is only generic words, like Coffee",
   // pipeline/extract/load.py: a review document is about one known cafe.
-  review_document: "Review page about a known cafe",
+  review_document: "Review article about one known cafe",
   // pipeline/places/plan.py: no existing cafe matched and the listing fails
   // qualifies_as_new_cafe in pipeline/places/policy.py.
   review_low_confidence: "New place listing that does not qualify to add",
   // pipeline/places/plan.py: looks like another new place in the same load.
-  review_new_twin: "Looks like another new place in the same load",
+  review_new_twin: "Looks like another new place in the same import",
   // pipeline/matching/cafe_match.py: similar name within the review distance of a cafe.
   review_name_distance: "Place listing with a similar name close by",
   // pipeline/matching/cafe_match.py: same street address as an existing cafe.
