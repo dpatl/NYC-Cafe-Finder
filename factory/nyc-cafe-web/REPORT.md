@@ -1,10 +1,10 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-18. It covers the unattended pass from 04:22 to about 05:00
-UTC: 2 ideas scored (both rejected), the factory's code map refreshed,
-opportunity 62 ("Show on map" links) planned, and both its tasks (201 and
-202) built and merged. Numbers were read live from Supabase at about 05:00
-UTC.
+Dated 2026-12-18. It covers the third unattended pass of the day, from
+08:22 to about 08:45 UTC: 2 ideas scored (71 accepted, 72 rejected), the
+factory's code map refreshed, opportunity 44 (browser tests) planned into
+tasks 207 to 210, and task 208 built and merged. Numbers were read live
+from Supabase at about 08:45 UTC.
 
 ## 1. Where the product stands
 
@@ -17,256 +17,217 @@ What you can do today:
 - `/map`: a map of NYC cafes (work-friendly by default, a switch for all),
   with a panel of each cafe's attributes, quotes and source links;
 - the cafe list, a page per cafe, Conflicts and Explore, with plain-words
-  names for match rules (last pass);
-- **new this pass:** a "Show on map" link on each row of the cafe list and
-  on each cafe's own page. It opens `/map` with that cafe chosen and its
-  panel open. The link appears only for cafes the map can draw (live:
-  4,458 of 4,648), so it never leads to "Cafe not found".
+  names for match rules;
+- a "Show on map" link on each cafe list row and each cafe page, for the
+  4,458 cafes the map can draw (last pass).
 
-**Not quite finished:** when the map opens on a chosen cafe, that cafe is
-often hidden inside a numbered group of dots, so you see the panel but not
-the pin. Draft task 188 fixes this and needs your approval (section 2).
+**Nothing you can see changed this pass.** Task 208 is groundwork for
+browser tests: a setting, used only by tests, that shrinks the number of
+rows per page on Explore. It also fixed one edge case: a huge page number
+in an Explore link now shows the last page instead of page 1.
 
-Not built yet: a list beside the map, filters by wifi or outlets, hover
-names, directions links, and a view of match reviews with no candidate
-cafe (all scored and waiting; see section 4).
+**Still not quite finished:** when the map opens on a chosen cafe, its pin
+is often hidden inside a numbered group of dots. Draft task 188 fixes this
+and needs your approval (section 2).
 
-| What | Now | Previous report (12-18, 01:10) |
+Not built yet: browser tests (the rest of opportunity 44), a list beside
+the map, filters by wifi or outlets, hover names, directions links, a
+"Back to list" link on the map, and a view of match reviews with no
+candidate cafe (all accepted and waiting; see section 4).
+
+| What | Now | Previous report (12-18, 05:00) |
 | --- | --- | --- |
-| Front end tasks merged | 26 | 24 |
+| Front end tasks merged | 27 | 26 |
 | Tasks approved and waiting | 0 | 0 |
-| Draft tasks waiting for you | 50 | 49 |
+| Draft tasks waiting for you | 54 | 50 |
 | Tasks blocked | 0 | 0 |
-| Automated tests in `web/` (plus the smoke run) | 2,653 (9 pages) | 2,549 (9 pages) |
-| Accepted ideas waiting to be planned | 6 | 7 |
-| New ideas waiting to be scored | 2 | 2 |
-| Cost of opportunity 62 so far (list price, not a bill) | $4.63 of $15 cap | - |
+| Automated tests in `web/` | 2,760 (71 files) | 2,653 |
+| Accepted ideas waiting to be planned | 6 | 6 |
+| New ideas waiting to be scored | 1 | 2 |
+| Cost of opportunity 44 so far (list price, not a bill) | $2.79 of $40 cap | - |
 
-Live data (kept by the pipeline project, `nyc-cafe-finder`, which added
-sources since the last report): 4,648 cafes (4,458 on the map); 20
-creators; 333 documents (was 275); 1,743 live mentions (was 1,168), of
-which 923 are linked to a cafe (463 confirmed, 460 still marked for
-review) and 820 are unlinked. 4,868 cafe match reviews are pending, 3,529
-of them with no candidate cafe.
-
-Two older tasks (175, 176, public site mode) are closed as dropped, after
-your "local only" decision.
+Live data (kept by the pipeline project, `nyc-cafe-finder`; unchanged
+since the last report): 4,648 cafes (4,458 on the map); 20 creators; 333
+documents; 1,743 live mentions, of which 923 are linked to a cafe and 820
+are not.
 
 ## 2. Needs the owner
 
-**Blocked tasks:** none. **Planner drafts to approve:** none (autopilot
-approved 201 and 202 because their plan was clear).
+**Blocked tasks:** none.
 
-**1. Approve task 188 to finish opportunity 62.** Reply **"approve 188"**.
+**1. Decide on task 207 to start the browser tests.** Reply **"approve
+207"** to accept the recommendation, or **"approve 207, and add e2e to
+checks"**. Task 207 sets up Playwright (a free tool that drives a real
+browser) with one launch test. It asks whether the browser tests should
+later become a required check on every task. Recommended: **no** for now;
+revisit after a few weeks of green runs. Tasks 209 and 210 (the four
+Explore browser tests) wait on 207, so nothing more of opportunity 44 can
+be built until you reply.
+
+**2. Approve task 188 to finish opportunity 62.** Reply **"approve 188"**.
 It makes the map pan and zoom to the chosen cafe so its pin shows (for
 example Felix Roasting at `/map?cafe=739`). It is the last unmet done
-criterion of opportunity 62. Autopilot may not approve follow-ups raised
-by checkers, so only you can.
+criterion (3) of opportunity 62. Autopilot may not approve follow-ups
+raised by checkers, so only you can.
 
-**2. Triage the other follow-up drafts** with `/factory-approve`. 50
-drafts wait in total. Reply **"approve <ids>"** or **"reject <ids>"**.
+**3. Triage the follow-up drafts** with `/factory-approve`. 54 drafts wait
+in total. Reply **"approve <ids>"** or **"reject <ids>"**.
 
 New this pass:
-- **203** a guard test that every "Show on map" link really opens a map
-  showing that cafe's pin. Today this relies on the map switching to "all
-  cafes" when the chosen cafe is not work-friendly; nothing tests that the
-  two stay in step.
+- **211** make the cafe list and Conflicts send a huge page number to the
+  last page, the same way Explore now does (raised by task 208's review).
+  Small and low risk.
 
-From last pass (opportunity 43, closed): **196** (3 rule names still raw
-in the "How conflicts are decided" box), **197** (labels for 4 rules not
-yet in live data, plus a drift test), **198** (mentions with no rule are
-dropped; 23 rows, all replaced ones, so **"reject 198"** is reasonable).
+From last pass: **203** a guard test that every "Show on map" link opens a
+map showing that cafe's pin.
 
-From the map work (opportunity 8): **188** (above), **189** (message when
-map tiles fail), **190** (credit line on phones), **191** (cafe with no
-map position), **192** (panel cue on phones; this pass's checks added a
-note that on a phone the panel sits below the full-height map, so a
-"Show on map" jump looks like nothing happened), **193** (websites
-written without `https://`), and **177, 178, 180, 181** (**"reject 178"**
-is reasonable: it is about a public key that "local only" makes moot).
-**179** is a choice: **"approve 179"** to require a quote for each
-attribute, or **"reject 179"** to keep the post's general quote.
+Older: **196, 197, 198** (rule names; **"reject 198"** is reasonable),
+**188 to 193** and **177 to 181** from the map work (**"reject 178"** is
+reasonable; **179** is a choice: "approve 179" to require a quote for
+each attribute, "reject 179" to keep the post's general quote),
+**"approve 166, 167, 168"** (unlinked mentions filters), **"approve 159,
+160, 161, 162"** (by-source view), and the data viewer groups **151 to
+156**, **145 to 150**, **137, 138, 139, 141 to 144**, **113, 114, 115, 124
+to 127**. Only 9 more fit under opportunity 24's 20-task cap; to approve
+more, also reply **"raise the task cap on opportunity 24 to 40"**.
 
-Carried over from older work: **"approve 166, 167, 168"** (unlinked
-mentions filters), **"approve 159, 160, 161, 162"** (by-source view), and
-the data viewer groups **151 to 156**, **145 to 150**, **137, 138, 139, 141
-to 144**, **113, 114, 115, 124 to 127**. Only 9 more fit under opportunity
-24's 20-task cap; to approve more, also reply **"raise the task cap on
-opportunity 24 to 40"**.
-
-**3. Two older drafts need a decision** (carried over):
+**4. Two older drafts need a decision** (carried over):
 - **Task 123**, Reddit comment links in the sample data. Reply **"123: keep
   the links"** or **"123: strip the links"**.
 - **Task 140**, two posts tied for the newest date. Reply **"140: option
   b"** (show the tie) or **"140: keep as is"**.
 
-**4. Do the first live run of the viewer** (carried over; only you can).
+**5. Do the first live run of the viewer** (carried over; only you can).
 Copy `web/.env.example` to `web/.env.local`, fill in `SUPABASE_URL` and
 `SUPABASE_SERVER_KEY`, set `CAFE_DATA_SOURCE=supabase`, run
-`npm --prefix web run viewer`. You should see "live" and 4,648 cafes, and
-4,458 "Show on map" links across the cafe list. If it fails, reply with
-the one-line message on screen (it never shows the key).
+`npm --prefix web run viewer`. You should see "live" and 4,648 cafes. If it
+fails, reply with the one-line message on screen (it never shows the key).
 
-**5. A setting only you change** (carried over). `checks` in
+**6. A setting only you change** (carried over). `checks` in
 `factory/nyc-cafe-web/config.json` is still empty, so the factory runs the
 checks by hand. Proposed: `npm --prefix web run lint`, `npm --prefix web
 run typecheck`, `npm --prefix web test`. Reply **"set the checks as
 proposed"**.
 
-**Housekeeping, no reply needed:** the merged branches of tasks 201 and
-202 are still on GitHub; this session's connection refuses branch
+**Housekeeping, no reply needed:** the merged branches of tasks 201, 202
+and 208 are still on GitHub; this session's connection refuses branch
 deletes. You can delete them from the pull request pages.
 
 ## 3. Recent changes
 
-Newest first. Tasks 194 and 195 and earlier are in the previous report
-(PRs up to #135). PR #141 refreshed the factory's map of the code
+Newest first. Tasks 201 and 202 and earlier are in the previous report
+(PRs up to #144). PR #145 refreshed the factory's map of the code
 (`CODEBASE.md`) and changed no app code.
 
-### Task 202: "Show on map" on the cafe page
+### Task 208: test-only page size for Explore rows
 
-- **What changed.** Each cafe page (`/cafes/<id>`) shows a "Show on map"
-  link next to the address, using the same rule and the same link piece
-  as task 201. On a phone it wraps under the address. Merged 2026-12-18
-  04:58 UTC. [PR #143](https://github.com/dpatl/NYC-Cafe-Finder/pull/143).
-- **Why.** Opportunity 62, done criteria 2 and 4: before this, no page
-  under `/cafes` linked to the map.
-- **How it was tested.** 6 acceptance criteria, in brief: `/cafes/739`
-  links to exactly `/map?cafe=739` with Felix Roasting's name in the
-  link's spoken label; the 5 sample cafes the map cannot draw (4 excluded
-  from matching, 1 with no position) get no link; across all 43 sample
-  cafes, the link appears exactly for the 38 on the map; it shows in both
-  evidence views; an unknown cafe id still gives "not found"; checks pass.
-  - 48 tests written first; 21 failed before the build, which proves they
-    test the new behaviour. 2,653 tests in total and 9 smoke pages, all
-    passing.
-  - Code review: PASS in round 1, no findings to fix. The reviewer
-    confirmed 4,458 of 4,648 live cafes qualify, so the rule is not empty
-    or all-inclusive on real data.
-  - Usability check in a real browser: PASS first time, at 375 px and
-    1,280 px wide. The link lands on the map with Felix Roasting chosen;
-    no sideways scroll even with a very long address; keyboard focus ring
-    visible.
+- **What changed.** A new setting, `EXPLORE_ROWS_PAGE_SIZE`, lets tests
+  show fewer than 50 rows per page on `/explore`. Any value that is not a
+  whole number from 1 to 50 is ignored, so the page stays at 50. The
+  README says it is for tests only. Also, a page number too large to hold
+  exactly (for example 9007199254740993) now shows the last page instead
+  of page 1. Merged 2026-12-18 08:40 UTC.
+  [PR #146](https://github.com/dpatl/NYC-Cafe-Finder/pull/146).
+- **Why.** Opportunity 44, done criterion 2: a browser test must page to
+  page 2, but the largest Explore group in the sample data has only 32
+  rows. Lowering the page size under test is allowed by the criterion and
+  avoids changing the sample data.
+- **How it was tested.** 6 acceptance criteria, in brief: bad values
+  (empty, 0, -5, 51, "abc", 20.5, " 20 ") give 50 and good ones (1, 20,
+  50) are used; with no setting, the positive-sentiment group shows all
+  32 rows on one page; with 20, page 2 shows exactly 12 rows starting at
+  row 21 and page 3 falls back to page 2; no browser-side file reads the
+  setting; README updated, `.env.example` unchanged; checks pass.
+  - Tests written first and failed before the build. 2,760 tests in 71
+    files at merge, all passing, run by the factory and again by the
+    reviewer. No existing test changed.
+  - Code review: PASS in round 1 with one wording fix to a code comment,
+    made before merge. The reviewer checked and accepted the page-number
+    change.
+  - No usability check: nothing a user sees changes.
 - **Effect on data.** None. The app only reads.
-- **Known gaps.** On a phone the cafe panel sits below the map, and the
-  pin may be hidden in a group, so the jump can look like nothing
-  happened (notes added to drafts 188 and 192). A "Back to cafe" link
-  was folded into new idea 71.
-
-### Task 201: "Show on map" on the cafe list
-
-- **What changed.** Each row of the cafe list shows "Show on map" under
-  the cafe's name, for cafes the map can draw. The rule for "on the map"
-  (has a position and is not excluded from matching) now lives in one
-  place, used by both the map and the link, so the two cannot drift.
-  Merged 2026-12-18 04:44 UTC.
-  [PR #142](https://github.com/dpatl/NYC-Cafe-Finder/pull/142).
-- **Why.** Opportunity 62, done criteria 1 and 4. 4,458 cafes were on the
-  map but nothing led there from the list you use.
-- **How it was tested.** 6 acceptance criteria, in brief: cafe 739 gets
-  `/map?cafe=739`; the 5 cafes the map cannot draw get nothing; broken
-  positions (one coordinate missing, "not a number", infinity) get
-  nothing; the link set matches the map's own set exactly (38 of 43
-  sample cafes); the list shows exactly 38 links, each in its own cafe's
-  row, with the table columns unchanged; checks pass.
-  - 45 new tests failed before the build; one older test was narrowed to
-    count only cafe-page links in the name cell. A read-only sample of
-    live cafes (for example 119 names with accented letters) shaped the
-    edge cases. 2,605 tests in total at merge, all passing.
-  - Code review: PASS in round 1 with one tidy-up (a duplicate import,
-    fixed), and a suggested guard test (now draft 203).
-  - Usability check in a real browser: PASS first time. Clicking the link
-    for 739 opens the map in "all cafes" view with the panel open; Back
-    returns to the list; no sideways scroll at 375 px.
-- **Effect on data.** None.
-- **Known gaps.** The chosen cafe's pin can sit inside a group (draft
-  188). Draft 203 (guard test). New ideas 71 (a "Back to list" link that
-  keeps your filters) and 72 (dark theme; the app has none today).
-
-### Opportunity 62 stays open
-
-Criteria 1, 2 and 4 hold. Criterion 3 (Felix Roasting's pin visible at
-`/map?cafe=739`) is not met; it is draft task 188 (section 2). 2 tasks
-built for $4.63 of the $15 cap, including scoring and planning.
+- **Known gaps.** The cafe list and Conflicts still send a huge page
+  number to page 1 (draft 211). The browser tests that use the setting
+  are tasks 209 and 210, waiting on 207.
 
 ### Ideas scored this pass
 
-Both rejected, on low value: **68** a "What the rules mean" list (plain
-labels already show beside every rule, and draft 196 covers the last
-raw ones) and **69** sample rows for the longest and unknown rules (both
-cases are already covered by tests, and no live rule lacks a label).
+- **71 accepted**: a "Back to list" link on the map that keeps the cafe
+  list's filters (and a "Back to <cafe>" link when you came from a cafe
+  page). It completes the list-to-map round trip from opportunity 62.
+  Cap 10 tasks, $25.
+- **72 rejected**: a dark theme. The viewer is for you only, its colours
+  are placeholders, and a dark map background needs extra work.
+
+### New idea, waiting to be scored
+
+- **73, browser smoke test for `/map`**, raised by the planner: a test
+  that loads the map and fails on map errors or a missing map drawing.
+  About 11 queued map tasks change the same map file, and today's tests
+  cannot see the map draw.
 
 ## 4. Up next
 
-No task is approved, so the next pass builds nothing until you approve
-drafts. If you **approve 188**, it is built first: it closes opportunity
-62. Tested by: with the map simulated, choosing a cafe moves the view to
-it at a zoom where it leaves its group; no choice, or an unknown id,
-does not move the view or crash; the map is not rebuilt; in a real
-browser, a grouped sample cafe opened by link shows its highlight.
+No task is approved with its dependencies done, so the next pass builds
+nothing until you reply to section 2.
 
-The next accepted ideas to plan, in rank order:
+- **If you approve 207**, it is built first: the Playwright setup. Tested
+  by: the exact tool version is pinned; `npm --prefix web run e2e` passes
+  with no database settings and shows the "fixture" sample data; one
+  browser at a time, no retries; the normal test run does not load the
+  browser tool.
+- **Then 209**, two Explore browser tests that must catch the two bugs
+  fixed in task 110: ticking a filter keeps your scroll position (within
+  50 px) and focus; choosing a bar keeps the rows in view. Each test is
+  shown to fail when its fix is undone locally, and the suite passes 3
+  runs in a row.
+- **Then 210**, Back and Forward restore the filters in both the link and
+  the ticked boxes, and paging (with the page size set to 20) shows 12
+  rows from row 21 on page 2. Also 3 green runs in a row.
+- **If you approve 188**, it closes opportunity 62: choosing a cafe moves
+  the map to it at a zoom where it leaves its group.
 
-1. **44, browser test suite** (cap 15 tasks, $40). Real-browser tests on
-   `/explore` that must catch task 110's two old bugs, pass 3 runs in a
-   row, and need no paid service.
-2. **65, cafe list beside the map** (cap 15, $40). The only way to reach
-   a map cafe by keyboard or screen reader. Tested by: the list follows
-   the visible area and states its count; tab plus Enter opens a cafe's
-   panel; a fixed cap on items shown at once for 4,458 cafes; screenshots
-   at desktop and phone width.
-3. **66, filter chips** for wifi, outlets, open late (cap 10, $25). Data
-   is thin (last count: about 94, 38 and 23 cafes). Tested by exact counts
-   on the sample data and a plain message when nothing matches.
-4. **63** hover names (cap 6, $15), **67** maps and directions links (cap
-   6, $15), and **28** match reviews with no candidate cafe (cap 10, $25;
-   3,529 of 4,868 pending reviews).
-
-Two new ideas wait to be scored: **71** a "Back to list" link on the map
-that keeps the cafe list's filters, and **72** a dark theme.
+The next accepted ideas to plan, in rank order: **65** a cafe list beside
+the map (cap 15, $40), **66** filter chips for wifi, outlets, open late
+(cap 10, $25), **63** hover names (cap 6, $15), **71** "Back to list"
+link (cap 10, $25), **67** maps and directions links (cap 6, $15), and
+**28** match reviews with no candidate cafe (cap 10, $25).
 
 ## 5. Cost and effort
 
 Costs are hypothetical list prices worked out from token counts, for
 comparing features. **They are not a bill**: the factory runs on a
 subscription, and the figure ignores caching discounts, so it reads high.
-The orchestrator's own tokens are not captured.
+The orchestrator's own tokens and checks are not captured.
 
 | Run (UTC) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| 12-08, 7 runs: evaluate 24 and 28, plan, build 102 to 107, reports | about 3 h 10 min | 3,694,815 | $41.38 |
-| 12-09 00:18 to 08:24, 7 runs: evaluate, plan, build 108 to 112, 157, 158, reports | about 4 h 15 min | 5,897,169 | $48.68 |
-| 12-09 12:18 to 13:15, 3 runs: evaluate 53 to 55, plan 39, build 163 to 165, report | about 54 min | 1,497,942 | $8.39 |
-| 12-09 16:17 to 20:33, 4 runs: evaluate 56 to 58, plan 8, build 169 to 172, reports | about 1 h 13 min | 2,028,420 | $11.36 |
+| 12-08 to 12-09, 21 runs: opportunities 24, 28, 37, 39, 8 | about 9 h 30 min | 13,118,346 | $109.81 |
 | 12-10 to 12-17, 47 idle passes (waiting on your decisions) | seconds each | 0 | $0 |
-| 12-17 20:22 Build 173 and 174, report | about 3 h 14 min, of which about 1 h 45 min paused on the usage limit | 1,396,541 | $7.82 |
-| 12-18 00:21 Evaluate 62 to 67 and break a tie | 6 min 13 s | 525,878 | $2.94 |
-| 12-18 00:28 Refresh code map, plan 43 | 5 min 9 s | 173,301 | $0.97 |
-| 12-18 00:33 Build 194 and 195, report | about 36 min | 1,018,007 | $5.70 |
-| 12-18 04:22 Evaluate 68 and 69 | 1 min 54 s | 142,097 | $0.80 |
-| 12-18 04:24 Refresh code map, plan 62 | 4 min 54 s | 163,005 | $0.91 |
-| 12-18 04:28 Build 201 and 202 | about 30 min | 661,056 | $3.70 |
-| **Total** | about 14 h 10 min | 17,198,231 | **$132.65** |
+| 12-17 20:22 Build 173 and 174, report | about 3 h 14 min, of which about 1 h 45 min paused | 1,396,541 | $7.82 |
+| 12-18 00:21 to 01:10, pass 1: evaluate 62 to 67, plan 43, build 194 and 195, report | about 47 min | 1,717,186 | $9.61 |
+| 12-18 04:22 to 05:01, pass 2: evaluate 68 and 69, plan 62, build 201 and 202, report | about 39 min | 1,070,602 | $5.99 |
+| 12-18 08:22 Evaluate 71 and 72 | 1 min 37 s | 150,249 | $0.84 |
+| 12-18 08:23 Refresh code map, plan 44 | 6 min 29 s | 183,898 | $1.03 |
+| 12-18 08:30 Build 208 | about 11 min | 319,753 | $1.79 |
+| **Total** | about 14 h 30 min | 17,956,575 | **$136.90** |
 
-The 04:28 build figure excludes this report, which is still being
+The 08:30 build figure excludes this report, which is still being
 written.
 
-Inside the 04:28 build:
-
-- **Task 201** (343,257 tokens, $1.92; about 16 min): writing tests
-  $0.59, build $0.49, review $0.44, usability check $0.41.
-- **Task 202** (317,799 tokens, $1.78; about 13 min): writing tests
-  $0.60, build $0.42, review $0.36, usability check $0.40.
-- Checks and merges are run by the orchestrator and not counted.
+Inside task 208 (about 10 min): writing tests $0.64, build $0.46,
+review $0.40, comment fix $0.29.
 
 Per opportunity so far:
 
-- **"Show on map" links (62), open: $4.63** of its $15 cap, including its
-  scoring and planning; 2 tasks built, 1 criterion left (task 188).
+- **Browser tests (44), open: $2.79** of its $40 cap, including its
+  scoring and planning; 1 of 4 tasks built.
+- **"Show on map" links (62), open: $4.63** of its $15 cap; 1 criterion
+  left (task 188).
 - **Plain-words rule names (43), closed: $5.97** of its $15 cap.
-- **Cafe map (8), closed: $16.89** of its $80 cap; 6 tasks built.
+- **Cafe map (8), closed: $16.89** of its $80 cap.
 - **Data viewer (24), closed: $66.80** of its $100 cap.
-- **By-source view (37), closed: $5.79** of its $25 cap.
-- **Unlinked mention filters (39), closed: $7.03** of its $25 cap.
-- **Scoring ideas 68 and 69: $0.80** ($0.41 and $0.39).
+- **By-source view (37), closed: $5.79**; **unlinked mention filters
+  (39), closed: $7.03**.
+- **Scoring ideas 71 and 72: $0.84** ($0.37 and $0.47).
 - **Reports, code maps and earlier scoring:** the rest of the total.
