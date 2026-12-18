@@ -18,7 +18,12 @@ export interface UnmatchedChoice {
   sort: UnmatchedSort;
 }
 
-const FIELD = "flex flex-col gap-1";
+// On a phone each field takes its row and each select fills its field, so a
+// long option (a rule label with its count) truncates inside the control
+// instead of widening the page past the 16px gutter. From `sm` up they size to
+// their content as before; max-w-full still keeps them inside the form.
+const FIELD = "flex w-full min-w-0 max-w-full flex-col gap-1 sm:w-auto";
+const SELECT = "w-full max-w-full sm:w-auto";
 const LABEL = "text-xs font-bold";
 
 export function UnmatchedFilters({
@@ -46,7 +51,7 @@ export function UnmatchedFilters({
           name="rule"
           autoComplete="off"
           defaultValue={choice.rule ?? ""}
-          className="w-auto"
+          className={SELECT}
         >
           <option value="">All rules</option>
           {facets.rules.map((facet) => (
@@ -65,7 +70,7 @@ export function UnmatchedFilters({
           name="source"
           autoComplete="off"
           defaultValue={choice.source ?? ""}
-          className="w-auto"
+          className={SELECT}
         >
           <option value="">All sources</option>
           {facets.sources.map((facet) => (
@@ -84,7 +89,7 @@ export function UnmatchedFilters({
           name="sort"
           autoComplete="off"
           defaultValue={choice.sort}
-          className="w-auto"
+          className={SELECT}
         >
           <option value="as_listed">As listed</option>
           <option value="score">Match score, highest first</option>
