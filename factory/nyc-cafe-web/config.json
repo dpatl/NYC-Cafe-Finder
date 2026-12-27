@@ -20,6 +20,21 @@
     "approve": "clear",
     "stale_run_hours": 3
   },
+  "models": {
+    "default": "claude-opus-5-5",
+    "agents": {
+      "opportunity-evaluator": "claude-opus-5-5",
+      "task-planner": "claude-opus-5-5",
+      "test-writer": "claude-opus-5-5",
+      "implementer": "claude-sonnet-5-5",
+      "reviewer": "claude-opus-5-5",
+      "ux-validator": "claude-opus-5-5",
+      "codebase-mapper": "claude-sonnet-5-5",
+      "reporter": "claude-sonnet-5-5"
+    },
+    "escalate": "claude-opus-5-5",
+    "note": "Judgment stages (evaluate, plan, test design, review) on Opus; volume stages on Sonnet; rework escalates to Opus. Fable only by owner choice."
+  },
   "checks": {
     "lint": null,
     "typecheck": null,
