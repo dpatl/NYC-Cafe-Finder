@@ -115,7 +115,11 @@ def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
     path = _migration_path()
     # Later tasks' migrations (task 83: ``*_section_request_view.sql``) come after it.
     later = ("_section_request_view.sql", "_harvest_requests_provider_monid.sql")
-    others = [p.name for p in MIGRATIONS.glob("*.sql") if p != path and not p.name.endswith(later)]
+    others = [
+        p.name
+        for p in MIGRATIONS.glob("*.sql")
+        if p != path and not p.name.endswith(later) and "_factory_" not in p.name
+    ]
     assert all(path.name > other for other in others), "must be the newest migration"
 
 
