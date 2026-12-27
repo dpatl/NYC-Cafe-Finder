@@ -13,12 +13,14 @@
     "loaded": 5,
     "reason": "Parker Towers (Forest Hills), the sixth page the owner's answer named, ends with a bare-name byline and was dropped under the page rules.",
     "bronx": "No clean guide; no document loaded.",
-    "staten_island": "No clean guide; no document loaded."
+    "staten_island": "No clean guide; no document loaded.",
+    "owner_accepted_2026_12_27": 5,
+    "owner_answer": "Accept 5 documents"
   },
   "credits": {
     "total": 54,
     "new_in_attempt_3": 0,
-    "cap": 100,
+    "cap": 80,
     "billed_calls": 34,
     "by_capability": {
       "firecrawl_search": {
@@ -242,7 +244,7 @@
       "before": 428,
       "after": 428
     },
-    "method": "insert-select of the stored rows of this task with the loaders' on conflict targets"
+    "method": "Stands in for re-running the loads: the generated SQL files were already deleted, so the stored rows of this task were re-inserted with the loaders' own conflict targets (documents on conflict (url); mentions on the unique index (document_id, mention_key), all 108 with a non-null mention_key). Counts unchanged."
   },
   "criteria": {
     "order": [
