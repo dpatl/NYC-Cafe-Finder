@@ -1,0 +1,292 @@
+{
+  "task_id": 131,
+  "factory_run_id": 1260,
+  "opportunity_id": 21,
+  "date": "2026-12-27",
+  "purpose": "Opportunity 21 batch 1: harvest Queens, Bronx and Staten Island neighbourhood coffee guides and work-from-cafe guides as blog documents and extract their venues. Gathering only; no code change.",
+  "extractor_version": "agent-claude-sonnet-5-5-v1",
+  "extractor_version_note": "Label as the task brief set it; the mention load was done in the resumed attempt running claude-sonnet-5-6.",
+  "shortfall": {
+    "spec_target_documents": 15,
+    "criterion_1_text": 10,
+    "owner_lowered_target_2026_12_27": 6,
+    "loaded": 5,
+    "reason": "Parker Towers (Forest Hills), the sixth page the owner's answer named, ends with a bare-name byline and was dropped under the page rules.",
+    "bronx": "No clean guide; no document loaded.",
+    "staten_island": "No clean guide; no document loaded.",
+    "owner_accepted_2026_12_27": 5,
+    "owner_answer": "Accept 5 documents"
+  },
+  "credits": {
+    "total": 54,
+    "new_in_attempt_3": 0,
+    "cap": 80,
+    "billed_calls": 34,
+    "by_capability": {
+      "firecrawl_search": {
+        "calls": 20,
+        "credits": 40
+      },
+      "firecrawl_scrape": {
+        "calls": 14,
+        "credits": 14
+      }
+    },
+    "by_capability_note": "Derived from 34 calls and 54 credits at 2 per search and 1 per scrape; only the 5 scrapes of loaded documents have harvest_requests rows (547-551). All 54 were spent in attempt 1 (run 973).",
+    "source": "factory_external_spend, level=task, task_id=131",
+    "opportunity_21_budget": 1500,
+    "opportunity_21_spent": 394,
+    "opportunity_21_spent_note": "sum over task-level rows of factory_external_spend"
+  },
+  "fetched_at_note": "harvest_requests.fetched_at is the save time of the scrape file.",
+  "documents": [
+    {
+      "document_id": 537,
+      "harvest_request_id": 547,
+      "url": "https://easymeets-app.com/guides/astoria-coffee-shops",
+      "work_guide": false,
+      "mentions": 8,
+      "linked_cafes": 4,
+      "needs_review": 5,
+      "venue_only": 6
+    },
+    {
+      "document_id": 538,
+      "harvest_request_id": 548,
+      "url": "https://easymeets-app.com/guides/flushing-coffee-shops",
+      "work_guide": false,
+      "mentions": 9,
+      "linked_cafes": 7,
+      "needs_review": 3,
+      "venue_only": 5
+    },
+    {
+      "document_id": 539,
+      "harvest_request_id": 549,
+      "url": "https://theworkingline.com/best-cafes-to-work-in-astoria-queens-nyc-wifi",
+      "work_guide": true,
+      "mentions": 10,
+      "linked_cafes": 5,
+      "needs_review": 6,
+      "venue_only": 0
+    },
+    {
+      "document_id": 540,
+      "harvest_request_id": 550,
+      "url": "https://studynearby.com/best-places-to-study-in-queens-new-york",
+      "work_guide": true,
+      "mentions": 12,
+      "linked_cafes": 3,
+      "needs_review": 9,
+      "venue_only": 4
+    },
+    {
+      "document_id": 541,
+      "harvest_request_id": 551,
+      "url": "https://studynearby.com/study-spots-open-until-8pm-queens-ny",
+      "work_guide": true,
+      "mentions": 69,
+      "linked_cafes": 39,
+      "needs_review": 34,
+      "venue_only": 69
+    }
+  ],
+  "no_venue": [],
+  "skipped": [
+    {
+      "url": "https://www.parkertowers.com/neighborhood/guides/coffee-shops-in-forest-hills",
+      "reason": "bare-name byline (Written by Pam Ernst)"
+    },
+    {
+      "url": "https://blog.giftya.com/article/7-coziest-coffees-shops-in-the-bronx-where-you-can-get-your-caffeine-refill",
+      "reason": "bylined page"
+    },
+    {
+      "url": "https://delusionsinthedark.com (Best of Sunnyside series: Coffee shops)",
+      "reason": "personal account byline"
+    },
+    {
+      "url": "https://www.bronxmama.com (Coffee shops you must visit in the Bronx)",
+      "reason": "bylined page with an account link"
+    },
+    {
+      "url": "https://www.localbean.com (Coffee Shops in Staten Island)",
+      "reason": "directory listing, no text of its own per venue"
+    },
+    {
+      "url": "https://studynearby.com (Study Places in Queens directory page)",
+      "reason": "directory index page, not an article"
+    }
+  ],
+  "skipped_venues": {
+    "537": [
+      "Arepas Cafe (restaurant)",
+      "Samra Coffee (duplicate of Samrah Coffee)"
+    ],
+    "538": [
+      "Croffle House (bakery)"
+    ],
+    "540": [
+      "Court Square Diner",
+      "The Collective"
+    ],
+    "541": [
+      "Paris Baguette",
+      "Tous Les Jours",
+      "Avenue Restobar",
+      "Queens Coffee Shop Bar Restaurant",
+      "The Local Bar & Cafe",
+      "Benjamin S. Rosenthal Library",
+      "Queens College",
+      "Brookside Market Cafe & Bistro",
+      "Beans & Malt",
+      "4 further Starbucks rows that repeat a name and area already recorded"
+    ]
+  },
+  "counts": {
+    "documents_loaded": 5,
+    "work_guides_flagged": 3,
+    "mentions_loaded": 108,
+    "mentions_linked": 58,
+    "distinct_cafes_linked": 52,
+    "needs_review": 57,
+    "needs_review_share": 0.528,
+    "venue_only_mentions": 84,
+    "attributes_total": 96,
+    "newly_linked_cafes": {
+      "count": 35,
+      "definition": "cafes linked by an active mention of this task and by no other active mention at 2026-12-27 21:25Z",
+      "cafe_ids": [
+        76,
+        98,
+        145,
+        310,
+        314,
+        366,
+        370,
+        379,
+        411,
+        543,
+        755,
+        759,
+        1016,
+        1101,
+        1288,
+        1350,
+        1390,
+        1391,
+        1398,
+        1434,
+        1582,
+        1780,
+        1784,
+        1847,
+        2044,
+        2063,
+        2857,
+        3119,
+        3518,
+        3543,
+        3587,
+        3796,
+        3840,
+        4048,
+        4344
+      ]
+    },
+    "unresolved_area_hints": {
+      "Douglaston": 1,
+      "Hunters Point": 2,
+      "Kew Gardens": 1,
+      "Middle Village": 1,
+      "Richmond Hill": 2
+    }
+  },
+  "unchanged_checks": {
+    "cafes": {
+      "before": 4648,
+      "after": 4648
+    },
+    "content_creators": {
+      "before": 20,
+      "after": 20
+    },
+    "documents_md5_id_le_536": {
+      "rows": 333,
+      "before": "485bbbdbe75306ab8df728975e890f59",
+      "after": "485bbbdbe75306ab8df728975e890f59"
+    },
+    "cafe_mentions_md5_id_le_3072": {
+      "rows": 1807,
+      "before": "7d3df4d97fff583349e9f88e427a3144",
+      "after": "7d3df4d97fff583349e9f88e427a3144"
+    }
+  },
+  "load_checks": {
+    "content_hash_equals_sha256_of_body": "5/5",
+    "processed_at_set": "5/5",
+    "attributes_without_evidence": 0,
+    "quotes_not_in_body": 0,
+    "duplicate_document_urls": 0,
+    "loaded_rows_md5_equals_extract_prepare_rows": "deda708311d2efab18f2355a98cffcef",
+    "extract_prepare_last_exit": 0
+  },
+  "rerun": {
+    "documents": {
+      "before": 338,
+      "after": 338
+    },
+    "cafe_mentions": {
+      "before": 1915,
+      "after": 1915
+    },
+    "harvest_requests": {
+      "before": 428,
+      "after": 428
+    },
+    "method": "Stands in for re-running the loads: the generated SQL files were already deleted, so the stored rows of this task were re-inserted with the loaders' own conflict targets (documents on conflict (url); mentions on the unique index (document_id, mention_key), all 108 with a non-null mention_key). Counts unchanged."
+  },
+  "criteria": {
+    "order": [
+      "c1",
+      "c2",
+      "c3",
+      "c4_needs_review",
+      "c4_active"
+    ],
+    "before": [
+      434,
+      108,
+      199,
+      1280,
+      1743
+    ],
+    "after": [
+      466,
+      122,
+      206,
+      1337,
+      1851
+    ],
+    "without_this_task_after": [
+      434,
+      108,
+      199,
+      1280,
+      1743
+    ],
+    "gain": [
+      32,
+      14,
+      7,
+      57,
+      108
+    ],
+    "c1_gain_per_100_credits": 59.3,
+    "expected_gain": {
+      "c1": 45,
+      "c2": 5,
+      "c3": 20
+    }
+  }
+}

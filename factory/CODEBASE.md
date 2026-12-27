@@ -1227,6 +1227,13 @@ Harvest runs against the worklist (each manifest is in `supabase/loads/`):
   Brooklyn work guides name many venues missing from `cafes` (74 of 172 mentions
   unmatched), and the four studynearby guides repeat the same few cafes. brewatlas
   neighbourhood pages under 5 cafes were skipped.
+- Task 131 (2026-12-27, Queens, Bronx and Staten Island neighbourhood and work-cafe
+  guides): 5 blog documents (ids 537-541; 3 work guides), all Queens, 108 mentions, 52
+  cafes linked (35 with no mention before), 54 Firecrawl credits. Own gain c1 +32, c2
+  +14, c3 +7 (59.3 c1 per 100 credits); criteria after: 466, 122, 206, 1337, 1851. No
+  Bronx or Staten Island guide passed the page rules: search mostly returns
+  directories, bot walls and bylined or undated pages there. A load sent as a compact
+  JSON payload and rebuilt in SQL can be checked with an `md5` over the stored columns.
 
 ## 9. Known gaps and fragile points
 
