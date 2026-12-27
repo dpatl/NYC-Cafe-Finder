@@ -24,7 +24,12 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STEPS_DIR = REPO_ROOT / "pipeline" / "steps"
-EXISTING_STEPS = {"healthcheck", "osm_refresh", "overture_refresh"}  # as task 22's guard
+EXISTING_STEPS = {
+    "healthcheck",
+    "osm_refresh",
+    "overture_refresh",
+    "profiles_refresh",
+}  # as task 22
 PROBE_STEP = "task19_probe"
 PROBE_MODULE = f'''"""A step dropped in by the task 19 tests."""
 

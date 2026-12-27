@@ -493,7 +493,11 @@ def test_task24_criterion_5_new_tables_enable_rls(table: str) -> None:
 
 
 def test_task24_spec_no_policies_added() -> None:
+    # Task 204 adds the first read policy (cafe_profiles, anon select of linked rows); the
+    # no-policy rule still holds for every other migration.
     for path in _sql_files():
+        if path.name.endswith("_cafe_profiles.sql"):
+            continue
         assert "create policy" not in normalise(path.read_text(encoding="utf-8")), (
             f"{path.name}: no policies are in scope for task 24"
         )
