@@ -25,7 +25,9 @@ const RULES = [
   { path: "/cafes", status: 200, texts: ["cafes"] },
   { path: "/cafes/739", status: 200, texts: [CAFE_739_NAME, "outlets"] },
   // The HTML body is empty here; the heading of app/not-found.tsx is only in
-  // the script data, so it is matched as raw text.
+  // the script data, so it is matched as raw text. Next sends the not-found
+  // page with every route, so that heading is in every page's script data: the
+  // text only counts together with the 404 status.
   {
     path: "/cafes/999999",
     status: 404,
