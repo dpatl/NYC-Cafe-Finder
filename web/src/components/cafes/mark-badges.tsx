@@ -14,7 +14,7 @@ function NotSet() {
   return (
     <Badge
       variant="outline"
-      className="border-dashed border-border/40 bg-transparent font-normal text-muted-foreground"
+      className="border-dashed border-input bg-transparent font-normal text-muted-foreground"
     >
       not set
     </Badge>

@@ -53,7 +53,7 @@ function plural(count: number, one: string, many: string): string {
 function Mark({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <dt className="text-sm font-extrabold">{label} </dt>
+      <dt className="text-sm font-semibold">{label} </dt>
       <dd className="flex flex-col items-start gap-2 text-sm">{children}</dd>
     </div>
   );
@@ -113,7 +113,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
+        <h2 className="text-xl">{title}</h2>
         {aside === undefined ? null : (
           <p className="text-sm text-muted-foreground">{aside}</p>
         )}
@@ -154,7 +154,7 @@ function AttributeSections({ detail }: { detail: CafeDetail }) {
             {sections.other.map((group) => (
               <Card key={group.attribute}>
                 <CardHeader>
-                  <h3 className="text-lg leading-none font-extrabold">
+                  <h3 className="font-heading text-lg leading-none font-medium">
                     {attributeLabel(group.attribute)}
                   </h3>
                 </CardHeader>
@@ -171,7 +171,7 @@ function AttributeSections({ detail }: { detail: CafeDetail }) {
 }
 
 const TOGGLE_LINK =
-  "rounded-sm px-3 py-1 text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
+  "rounded-sm px-3 py-1 text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 
 /**
  * How the evidence is laid out: plain links that keep the choice in the URL.
@@ -188,7 +188,7 @@ function ViewToggle({ cafeId, view }: { cafeId: number; view: EvidenceView }) {
   ] as const;
   return (
     <nav aria-label="Evidence layout">
-      <ul className="flex w-fit gap-1 rounded-lg border-2 border-border p-1">
+      <ul className="flex w-fit gap-1 rounded-lg border border-border p-1">
         {options.map((option) => (
           <li key={option.value}>
             <Link
@@ -324,9 +324,7 @@ export default async function CafeDetailPage({
           All cafes
         </Link>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-extrabold tracking-tight">
-            {cafe.name}
-          </h1>
+          <h1 className="text-2xl">{cafe.name}</h1>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <p className="min-w-0 text-sm break-words text-muted-foreground">
               {place === "" ? "no address recorded" : place}

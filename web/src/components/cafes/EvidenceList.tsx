@@ -54,8 +54,8 @@ function EvidenceItem({ row }: { row: EvidenceRow }) {
   return (
     <li className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
       <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-        <span className="font-extrabold">{attributeLabel(row.attribute)}</span>{" "}
-        <span className="rounded-sm border-2 border-border bg-background px-2 py-0.5 font-mono text-xs font-bold">
+        <span className="font-semibold">{attributeLabel(row.attribute)}</span>{" "}
+        <span className="rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs">
           {formatValue(row.value)}
         </span>{" "}
       </p>

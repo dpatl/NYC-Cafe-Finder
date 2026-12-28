@@ -88,7 +88,7 @@ function Side({
   return (
     <div
       data-testid="conflict-side"
-      className="flex flex-col gap-3 rounded-md border-2 border-border bg-background p-4"
+      className="flex flex-col gap-3 rounded-md border border-border bg-background p-4"
     >
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         {age === "newer" ? <Badge variant="accent">Newer</Badge> : null}
@@ -96,12 +96,12 @@ function Side({
         {age === "undated" ? (
           <Badge
             variant="outline"
-            className="border-dashed border-border/40 bg-transparent font-normal text-muted-foreground"
+            className="border-dashed border-input bg-transparent font-normal text-muted-foreground"
           >
             Undated
           </Badge>
         ) : null}{" "}
-        <span className="rounded-sm border-2 border-border bg-card px-2 py-0.5 font-mono text-xs font-bold">
+        <span className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono text-xs">
           {side.value}
         </span>{" "}
         {age === "newer" || age === "older" ? (
@@ -148,7 +148,7 @@ function Disagreement({
   return (
     <Card data-testid="conflict-disagreement" className="border-warning">
       <CardHeader>
-        <h3 className="text-lg leading-none font-extrabold">
+        <h3 className="font-heading text-lg leading-none font-medium">
           {attributeLabel(disagreement.attribute)}
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -208,7 +208,9 @@ function IdentityDoubt({
   return (
     <Card className="border-warning">
       <CardHeader>
-        <h3 className="text-lg leading-none font-extrabold">Identity doubt</h3>
+        <h3 className="font-heading text-lg leading-none font-medium">
+          Identity doubt
+        </h3>
         <p className="text-sm text-muted-foreground">
           Why it is uncertain that these sources are about this cafe
         </p>
@@ -222,7 +224,7 @@ function IdentityDoubt({
               return (
                 <li key={doubt.mention_id} className="flex flex-col gap-1">
                   <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                    <span className="font-extrabold">
+                    <span className="font-semibold">
                       {mentionName(mention)}
                     </span>{" "}
                     <span className="font-mono text-muted-foreground">
@@ -248,7 +250,7 @@ function IdentityDoubt({
         )}
         {reviews.length === 0 ? null : (
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-extrabold">
+            <p className="text-sm font-semibold">
               {pendingReviewsText(reviews.length)}
             </p>
             <p className="text-sm text-muted-foreground">
@@ -288,7 +290,7 @@ export function ConflictsPanel({
   return (
     <section data-testid="conflicts-panel" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-xl font-extrabold tracking-tight">Conflicts</h2>
+        <h2 className="text-xl">Conflicts</h2>
         <p className="text-sm text-muted-foreground">
           Where sources disagree, or the match to this cafe is uncertain
         </p>

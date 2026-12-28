@@ -51,7 +51,7 @@ function MentionTable({
   attribute: string | null;
 }) {
   return (
-    <div className="rounded-lg border-2 border-border bg-card">
+    <div className="rounded-lg border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

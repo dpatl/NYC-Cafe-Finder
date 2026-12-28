@@ -106,7 +106,7 @@ export default async function ConflictsPage({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-extrabold tracking-tight">Conflicts</h1>
+        <h1 className="text-2xl">Conflicts</h1>
         <ConflictTabs active={query.tab} counts={counts} />
       </div>
       <div
@@ -117,7 +117,7 @@ export default async function ConflictsPage({
       >
         <section className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <h2 className="text-xl font-extrabold tracking-tight">Cafes</h2>
+            <h2 className="text-xl">Cafes</h2>
             <p className="text-sm text-muted-foreground">
               {plural(entries.length, "cafe", "cafes")} with this kind of
               conflict

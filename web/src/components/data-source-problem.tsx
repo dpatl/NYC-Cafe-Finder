@@ -10,9 +10,7 @@ export function DataSourceProblem({ message }: { message: string }) {
   return (
     <Card role="alert" className="max-w-3xl">
       <CardHeader>
-        <h1 className="text-2xl font-extrabold tracking-tight">
-          The viewer could not load its data
-        </h1>
+        <h1 className="text-2xl">The viewer could not load its data</h1>
       </CardHeader>
       <CardContent>
         <p className="text-base whitespace-pre-line">

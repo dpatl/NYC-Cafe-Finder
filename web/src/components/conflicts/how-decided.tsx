@@ -12,7 +12,7 @@ function Chips({ values }: { values: readonly string[] }) {
     <span className="inline-flex flex-wrap gap-1 align-middle">
       {values.map((value) => (
         <Fragment key={value}>
-          <span className="rounded-sm border-2 border-border bg-background px-2 py-0.5 font-mono text-xs font-bold">
+          <span className="rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs">
             {value}
           </span>{" "}
         </Fragment>
@@ -24,7 +24,7 @@ function Chips({ values }: { values: readonly string[] }) {
 function Rule({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <dt className="text-sm font-extrabold">{name} </dt>
+      <dt className="text-sm font-semibold">{name} </dt>
       <dd className="text-sm">{children}</dd>
     </div>
   );
@@ -38,9 +38,7 @@ function Rule({ name, children }: { name: string; children: React.ReactNode }) {
 export function HowDecided() {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-extrabold tracking-tight">
-        How conflicts are decided
-      </h2>
+      <h2 className="text-xl">How conflicts are decided</h2>
       <Card className="max-w-4xl">
         <CardContent>
           <dl className="flex flex-col gap-4">
