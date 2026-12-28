@@ -38,6 +38,8 @@ export interface SearchResults {
   textUsed: boolean;
   results: SearchResult[];
   total: number;
+  /** Asked-for wishes that are "yes" for none of the matches, on any page. */
+  unconfirmed: Wish[];
   page: number;
   pageCount: number;
 }
@@ -206,6 +208,10 @@ export function searchCafes(
       .slice((shown - 1) * PAGE_SIZE, shown * PAGE_SIZE)
       .map(({ result }) => result),
     total,
+    unconfirmed: parsed.wishes.filter(
+      (wish) =>
+        !ranked.some(({ result }) => result.verdicts[wish].verdict === "yes"),
+    ),
     page: shown,
     pageCount,
   };
