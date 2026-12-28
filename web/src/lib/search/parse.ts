@@ -224,12 +224,13 @@ export function parseSearch(q: string): ParsedSearch {
 
 /**
  * The search without the words behind `chip`. Only the part that is read is
- * kept, so that nothing from beyond the limit slides in.
+ * kept, so that nothing from beyond the limit slides in. A removal collapses
+ * spaces; when the chip is not in the search, spaces are left as typed.
  */
 export function withoutChip(q: string, chip: Chip): string {
   let rest = q.slice(0, MAX_LENGTH);
   // Again while the chip is there: a removal can bring its words together,
-  // as in "wi wifi fi". Every pass makes the text shorter.
+  // as in "wi wifi fi". It ends: every pass removes at least one word.
   for (;;) {
     const { words, found } = analyse(rest);
     const part = found.find(
