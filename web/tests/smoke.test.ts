@@ -53,6 +53,9 @@ const SMOKE = webPath("scripts", "smoke.mjs");
 const ORIGIN = "http://localhost:4123";
 
 const HOME = "/";
+// Task 284: the example search of the home page.
+const SEARCH = "/?q=quiet+cafe+with+outlets+in+Williamsburg";
+const HOME_H1 = "Find a cafe to work from";
 const CAFES = "/cafes";
 const CAFE = "/cafes/739";
 const MISSING = "/cafes/999999";
@@ -77,8 +80,15 @@ function html(inner: string): string {
 const GOOD: Record<string, FakeResponse> = {
   [HOME]: {
     status: 200,
-    url: `${ORIGIN}/cafes`,
-    body: html("<h1>All cafes</h1><p>4,648 cafes</p>"),
+    url: `${ORIGIN}/`,
+    body: html(`<h1>${HOME_H1}</h1><h2>Good places to start</h2>`),
+  },
+  [SEARCH]: {
+    status: 200,
+    url: `${ORIGIN}${SEARCH}`,
+    body: html(
+      `<h1>${HOME_H1}</h1><a aria-label="Remove Quiet" href="/">Quiet</a><h3>DEVOCION</h3><span>No info on noise</span>`,
+    ),
   },
   [CAFES]: {
     status: 200,
@@ -247,11 +257,13 @@ describe("criterion 1: the smoke script and its npm scripts", () => {
 describe("criterion 2: what the smoke run asserts", () => {
   // Amended by task 174 (was "exactly the seven pages"): task 174's
   // criterion 7 adds /map and /map?show=all&cafe=<a fixture id>.
-  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174", () => {
+  // Amended by task 284: adds the example search of the home page.
+  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174 and the search of task 284", () => {
     expect(mapCafePath, "a /map?show=all&cafe=<id> page").not.toBe("");
     expect([...smoke.PAGES.map((page) => page.path)].sort()).toEqual(
       [
         HOME,
+        SEARCH,
         CAFES,
         CAFE,
         MISSING,
@@ -289,22 +301,32 @@ describe("criterion 2: what the smoke run asserts", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("/ must end at /cafes", () => {
+  // Amended by task 284 (was: "/" must end at /cafes).
+  it("/ must end at / and contain its h1", () => {
     expect(smoke.checkPage(HOME, GOOD[HOME]!)).toEqual([]);
+    for (const url of ["/cafes", "/explore", "/cafes-old"]) {
+      expect(
+        smoke.checkPage(HOME, variant(HOME, { url: `${ORIGIN}${url}` })).length,
+        url,
+      ).toBeGreaterThan(0);
+    }
     expect(
-      smoke.checkPage(HOME, variant(HOME, { url: `${ORIGIN}/` })).length,
-    ).toBeGreaterThan(0);
-    expect(
-      smoke.checkPage(HOME, variant(HOME, { url: `${ORIGIN}/explore` })).length,
-    ).toBeGreaterThan(0);
-  });
-
-  it("/ ending at an address that only starts with /cafes fails", () => {
-    expect(
-      smoke.checkPage(HOME, variant(HOME, { url: `${ORIGIN}/cafes-old` }))
+      smoke.checkPage(HOME, variant(HOME, { body: html("<h1>Cafes</h1>") }))
         .length,
     ).toBeGreaterThan(0);
   });
+
+  it.each(["DEVOCION", "Remove Quiet", "No info on noise"])(
+    'task 284: the example search without "%s" fails',
+    (text) => {
+      const good = GOOD[SEARCH]!;
+      expect(smoke.checkPage(SEARCH, good)).toEqual([]);
+      const body = good.body.replace(text, "");
+      expect(
+        smoke.checkPage(SEARCH, variant(SEARCH, { body })).length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
   it('/cafes must be 200 and contain "cafes"', () => {
     expect(
@@ -439,7 +461,7 @@ describe("criterion 2: what the smoke run asserts", () => {
   });
 
   it("an empty body fails every page that expects text", () => {
-    for (const path of [CAFES, CAFE, CONFLICTS, WIFI_BAR]) {
+    for (const path of [HOME, SEARCH, CAFES, CAFE, CONFLICTS, WIFI_BAR]) {
       expect(
         smoke.checkPage(path, variant(path, { body: "" })).length,
         path,
@@ -661,6 +683,50 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       },
       30_000,
     );
+
+    it("task 284, criterion 1: / answers 200 itself, with the search form", async () => {
+      const response = await fetch(`${origin}/`, { redirect: "manual" });
+      expect(response.status).toBe(200);
+      const { page } = await open("/");
+      expect(page.match(/<h1\b/g)).toHaveLength(1);
+      const form = part(part(page, "main"), "form");
+      expect(form).toMatch(/<form\b[^>]*action="\/"/);
+      expect(form).toMatch(/<input\b[^>]*name="q"/);
+      expect(part(page, "title")).not.toMatch(/viewer/i);
+      const description = /<meta name="description"[^>]*>/.exec(page)?.[0];
+      expect(description).toMatch(/cafe/i);
+      expect(description).not.toMatch(/read-only|viewer/i);
+      expect(part(page, "header")).not.toContain("aria-current");
+    }, 30_000);
+
+    it("task 284, criterion 6: a script in the search is served as text", async () => {
+      const q = "</script><script>alert(284)</script>";
+      const response = await fetch(`${origin}/?q=${encodeURIComponent(q)}`);
+      expect(response.status).toBe(200);
+      const raw = await response.text();
+      expect(raw).toContain(HOME_H1);
+      expect(raw).not.toContain("<script>alert(284)");
+    }, 30_000);
+
+    it("task 284, criterion 8: no quote is served, not even in the script data", async () => {
+      const quotes = loadFixture().mentions.flatMap(({ attributes }) =>
+        Object.values(attributes).flatMap(({ evidence }) => evidence ?? []),
+      );
+      expect(quotes.length).toBeGreaterThan(50);
+      for (const path of [HOME, SEARCH]) {
+        const raw = await (await fetch(`${origin}${path}`)).text();
+        expect(raw, path).toContain(HOME_H1);
+        // A quote may be escaped in the script data, so its longest plain run
+        // of letters and spaces is looked for.
+        const leaked = quotes.filter((quote) => {
+          const [run = ""] = (quote.match(/[a-z ]+/gi) ?? []).sort(
+            (a, b) => b.length - a.length,
+          );
+          return run.length >= 12 && raw.includes(run);
+        });
+        expect(leaked, path).toEqual([]);
+      }
+    }, 30_000);
 
     it.each([MISSING, "/cafes/abc", "/cafes/0"])(
       "criterion 5: %s answers 404",

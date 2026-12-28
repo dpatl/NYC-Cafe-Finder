@@ -1,0 +1,96 @@
+// @vitest-environment node
+//
+// Task 284: the documents of the home page and the screenshots of criterion
+// 10. What the screenshots show is for the UX check.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { readWeb, walkWeb, webPath } from "./helpers/repo";
+
+/** The text under a heading that matches, up to the next one of its level. */
+function section(text: string, title: RegExp): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex(
+    (line) => /^#+ /.test(line) && title.test(line),
+  );
+  if (start === -1) return "";
+  const level = /^#+/.exec(lines[start]!)![0].length;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex(
+    (line) => (/^(#+) /.exec(line)?.[1]?.length ?? 99) <= level,
+  );
+  return rest.slice(0, end === -1 ? undefined : end).join("\n");
+}
+
+const row = (text: string, first: string): string =>
+  text
+    .split("\n")
+    .find((line) => line.split("|")[1]?.trim() === `\`${first}\``) ?? "";
+
+describe("web/README.md describes the home page", () => {
+  it("the / row no longer says that it sends you to /cafes", () => {
+    const pages = row(section(readWeb("README.md"), /what each page/i), "/");
+    expect(pages).not.toBe("");
+    expect(pages).not.toMatch(/nothing of its own|sends you|\/cafes/i);
+  });
+
+  it("the smoke table has the new rules", () => {
+    const smoke = section(readWeb("README.md"), /smoke run/i);
+    expect(row(smoke, "/")).not.toBe("");
+    expect(row(smoke, "/")).not.toMatch(/\/cafes/);
+    expect(smoke).toContain("/?q=quiet+cafe+with+outlets+in+Williamsburg");
+  });
+
+  it('"Home search" has the words, the ranking and what no info means', () => {
+    const home = section(readWeb("README.md"), /home search/i);
+    for (const word of [
+      /quiet/i,
+      /outlets/i,
+      /wi-?fi/i,
+      /laptop/i,
+      /seat/i,
+      /near me/i,
+      /open now/i,
+      /rank/i,
+      /no info/i,
+    ]) {
+      expect(home).toMatch(word);
+    }
+  });
+});
+
+describe("web/DESIGN.md describes the home page", () => {
+  it("has a layout for it under Page layouts", () => {
+    const layouts = section(readWeb("DESIGN.md"), /page layouts/i);
+    expect(layouts).toMatch(/\bhome\b[^\n]*`\/`/i);
+  });
+});
+
+describe("criterion 10: screenshots in web/design/home/", () => {
+  const FOLDER = "design/home";
+  const shots = () =>
+    walkWeb(...FOLDER.split("/"), "screenshots").filter((file) =>
+      file.endsWith(".png"),
+    );
+
+  it.each([390, 1440])("two different ones or more at %ipx", (width) => {
+    const images = shots()
+      .map((file) => readFileSync(webPath(file)))
+      .filter(
+        (png) =>
+          png.toString("latin1", 1, 4) === "PNG" &&
+          // One, two or three device pixels per CSS pixel.
+          [1, 2, 3].some((scale) => png.readUInt32BE(16) === scale * width),
+      )
+      .map((png) => png.toString("base64"));
+    expect(new Set(images).size).toBeGreaterThanOrEqual(2);
+  });
+
+  it("a README shows each of them", () => {
+    const readme = readWeb(FOLDER, "README.md");
+    expect(shots()).not.toEqual([]);
+    for (const file of shots()) {
+      expect(readme).toContain(`screenshots/${path.basename(file)}`);
+    }
+  });
+});

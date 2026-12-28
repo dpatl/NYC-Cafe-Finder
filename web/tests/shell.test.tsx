@@ -385,7 +385,8 @@ describe("criterion 5: the not-found page", () => {
       expect(textOf(headings[0]!)).not.toBe("");
 
       expect(hrefsOf(linksIn(main))).toEqual(["/"]);
-      expect(textOf(linksIn(main)[0]!)).not.toBe("");
+      // Amended by task 284 (was: any text): "/" is the search now.
+      expect(textOf(linksIn(main)[0]!)).toBe("Back to the search");
       expect(classesOf(linksIn(main)[0]!)).toEqual(
         expect.arrayContaining([
           "focus-visible:ring-2",

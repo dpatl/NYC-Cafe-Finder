@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // Task 102, criterion 3: a component test renders the app shell and finds nav
-// links with hrefs /cafes, /conflicts, /explore; / redirects to /cafes.
+// links with hrefs /cafes, /conflicts, /explore. Task 284: / is the search page.
 import { cleanup, render, within } from "@testing-library/react";
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -188,22 +188,22 @@ describe("criterion 3: pages behind the nav links", () => {
   });
 });
 
-describe("criterion 3: / redirects to /cafes", () => {
-  it("redirects to exactly /cafes", async () => {
-    const home = (await import("../src/app/page")).default as (
-      props: object,
-    ) => unknown;
+// Amended by task 284 (was "/ redirects to exactly /cafes"): "/" is the search
+// page. tests/home-page.test.tsx covers what it shows.
+describe("task 284: / is a page of its own", () => {
+  it("does not redirect and has one h1", async () => {
+    const home = (await import("../src/app/page"))
+      .default as unknown as Component<object>;
+    let view: ReturnType<typeof render> | undefined;
     let thrown: unknown;
     try {
-      await home({});
+      view = render(await toElement(home, emptyQuery()));
     } catch (error) {
       thrown = error;
     }
-    const targets = [
-      ...navigation.redirect.mock.calls,
-      ...navigation.permanentRedirect.mock.calls,
-    ].map((call) => call[0]);
-    expect(targets).toEqual(["/cafes"]);
-    expect(String(thrown)).toContain("NEXT_REDIRECT:/cafes");
+    expect(navigation.redirect.mock.calls).toEqual([]);
+    expect(navigation.permanentRedirect.mock.calls).toEqual([]);
+    expect(thrown).toBeUndefined();
+    expect(view?.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 });
