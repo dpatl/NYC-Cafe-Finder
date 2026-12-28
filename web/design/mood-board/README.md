@@ -2,8 +2,13 @@
 
 Three looks for the new NYC Cafe Finder. The words, the cafes and the parts are
 the same in all three, so only the look differs. Every cafe shown is a made-up
-sample. To see the page itself, double click `index.html` in this folder; it
-needs no server.
+sample.
+
+The screenshots below are enough to choose from. Reply **A**, **B** or **C**, or a
+mix such as "B with the colours of A".
+
+To open the live page instead, first download the repo (or this folder), then
+double-click `index.html`. Clicking it on GitHub only shows code.
 
 The block marked "photo" is a drawing, not a photograph: it shows where a
 cafe's photo would go. Every direction's main card is one without a photo,
@@ -23,11 +28,6 @@ masthead make it the most like a magazine.
 
 Oat cream, roast browns and caramel, with Fraunces headlines and Nunito Sans
 text. Round cards, pill buttons and soft warm shadows make it the cosiest.
-
-Note for whoever builds the design system: in B, the "secondary" button (such as
-"Near me") is caramel and takes its colours from `--accent` and
-`--accent-foreground`, not `--secondary`, because B's top panel already uses
-`--secondary`. A and C use `--secondary` for that button.
 
 | Phone (390 px)                                                                | Desktop (1440 px)                                                                |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -57,6 +57,12 @@ Ideas only: no image, logo or text from these sites is used here.
 All six families are under the SIL Open Font License; each licence text is in
 `fonts/` beside the files (latin subset, only the weights used), copied from the
 `@fontsource` packages.
+
+## For developers
+
+In B, the "secondary" button (such as "Near me") is caramel and takes its colours
+from `--accent` and `--accent-foreground`, not `--secondary`, because B's top
+panel already uses `--secondary`. A and C use `--secondary` for that button.
 
 ## How to answer
 
