@@ -86,7 +86,7 @@ lists) are square.
 - Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
   no Tailwind palette class, no inline colour styles.
 - Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
-  sections and rows. `shadow-soft` and `shadow-pop` draw nothing.
+  sections and rows. `shadow-soft` draws nothing.
 - The board also draws ink (`--foreground`) rules: 2px above each card (`Card`
   draws it), a 4px top rule and a 3px double rule below on the masthead, a 3px
   double rule above the footer and 1px above the row list.
@@ -175,9 +175,9 @@ centred column (see Spacing).
 
 - Chart colours are the same tokens, given to the chart library as CSS
   variables (`fill="var(--accent)"`), never as literal colours.
-- A bar is `--accent` with a `--border` outline; the chosen bar is
-  `--primary`, and its row also gets an outline and a heavier label, so the
-  choice is not shown by colour alone.
+- A bar is `--accent` with an `--input` outline; the chosen bar is
+  `--primary`, and its row also gets an `--input` outline and a heavier (600,
+  against 400) label, so the choice is not shown by colour alone.
 - A bucket that stands for "no value" (`(none)`, `(unmatched)`) is `--muted`
   with a dashed `--muted-foreground` outline and a muted italic label, listed
   after the real values; a line under the chart says what dashed means.

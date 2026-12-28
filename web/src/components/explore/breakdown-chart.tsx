@@ -51,7 +51,7 @@ const COUNT_WIDTH = 72;
  * newly chosen bar) it follows to their heading (`RowsHeading`). Each bar is
  * labelled directly, so there is no axis and no tooltip.
  *
- * Colours are design tokens: `--accent` bars with a `--border` outline, the
+ * Colours are design tokens: `--accent` bars with an `--input` outline, the
  * chosen bar in `--primary`, placeholder buckets in `--muted` with a dashed
  * outline.
  */
@@ -100,7 +100,7 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
                     stroke={
                       bar.placeholder
                         ? "var(--muted-foreground)"
-                        : "var(--border)"
+                        : "var(--input)"
                     }
                     strokeDasharray={bar.placeholder ? "4 3" : undefined}
                   />
@@ -118,7 +118,6 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
                     fill: "var(--foreground)",
                     fontFamily: "var(--font-code)",
                     fontSize: 13,
-                    fontWeight: 700,
                   }}
                 />
               </Bar>
@@ -138,14 +137,14 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
                 className={cn(
                   "flex h-full items-center rounded-md text-sm outline-none hover:ring-2 hover:ring-border/40 hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   bar.selected &&
-                    "ring-2 ring-border ring-inset hover:ring-border",
+                    "ring-2 ring-input ring-inset hover:ring-input",
                 )}
               >
                 <span
                   style={{ width: LABEL_WIDTH }}
                   className={cn(
                     "truncate px-3 text-right",
-                    bar.selected ? "font-extrabold" : "font-bold",
+                    bar.selected ? "font-semibold" : "font-normal",
                     bar.placeholder && "text-muted-foreground italic",
                   )}
                 >
@@ -160,7 +159,7 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <span
             aria-hidden="true"
-            className="inline-block h-3 w-6 rounded-sm border-2 border-dashed border-muted-foreground bg-muted"
+            className="inline-block h-3 w-6 rounded-sm border border-dashed border-muted-foreground bg-muted"
           />
           Dashed bars count rows with no value. They are listed last, whatever
           their size.
