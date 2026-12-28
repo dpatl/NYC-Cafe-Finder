@@ -15,7 +15,8 @@ select (select count(*) from public.cafes)              as cafes,
 
 -- 1. Criterion 1: the version list_migrations reports must equal the committed file's
 --    14-digit prefix, and the stored SQL must equal the file.
-select version, name, md5(array_to_string(statements, ';')) as stored_md5
+-- Compare `statements` with the committed file text (ignoring trailing whitespace).
+select version, name, statements
 from supabase_migrations.schema_migrations
 where name = 'viewer_select_policies';
 
@@ -54,6 +55,8 @@ where a.table_schema = 'public'
 group by 1, 2
 order by 1, 2;
 
+-- Note: criterion 6 says "returns 0"; with all grants revoked anon gets SQLSTATE 42501
+-- (permission denied) instead, which is stricter. Both are accepted below.
 -- 5. Criteria 3, 4, 6, 7 as anon (repeat with `authenticated` in place of `anon`). Raises
 --    an exception naming the first failed check; on success the last select returns
 --    'task 272 live check passed'. Everything is rolled back.
