@@ -21,12 +21,15 @@
 //       The problems with one fetched page; [] means it passed. `url` is the
 //       address the fetch ended at after redirects; `body` is the HTML.
 //
-// The last test runs the real script once (about 15 seconds: one `next build`).
-import { spawn } from "node:child_process";
+// The real script runs once (about 15 seconds: one `next build`). The last
+// tests (task 240) start `next start` on the build it leaves in `.next`.
+import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import net from "node:net";
 import { pathToFileURL } from "node:url";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createElement, type ComponentType } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { toPublicDataset } from "../src/lib/public/data";
 import { publicCafeProfile } from "../src/lib/public/profile";
 import { baseRef, gitStatus, readWeb, webPath } from "./helpers/repo";
@@ -92,7 +95,7 @@ const GOOD: Record<string, FakeResponse> = {
   [MISSING]: {
     status: 404,
     url: `${ORIGIN}${MISSING}`,
-    body: html("<h1>Cafe not found</h1>"),
+    body: "", // Set in beforeAll from the real not-found page (task 240).
   },
   [CONFLICTS]: {
     status: 200,
@@ -129,6 +132,34 @@ const MAP_CAFE_PATTERN = /^\/map\?show=all&cafe=([1-9][0-9]*)$/;
 let mapCafePath = "";
 let mapCafeName = "";
 
+// Task 240: the heading of `src/app/not-found.tsx`. The wording is free, so it
+// is read from the page itself.
+let missingHeading = "";
+
+/**
+ * `/cafes/999999` as `next start` sends it (captured 2026-12-28, Next 16.5.1):
+ * `notFound()` in a page gives a 404 whose HTML body is empty, with the page in
+ * the script data that the browser draws. There is no `<h1>` tag in it.
+ */
+function missingBody(heading: string): string {
+  const data = JSON.stringify(
+    `8:[["$","h1",null,{"children":${JSON.stringify(heading)}}]]`,
+  );
+  return `<!DOCTYPE html><html id="__next_error__"><head></head><body><script>self.__next_f.push([1,${data}])</script></body></html>`;
+}
+
+async function readMissingHeading(): Promise<string> {
+  const file = webPath("src", "app", "not-found.tsx");
+  if (!existsSync(file)) return "";
+  const page = (await import(/* @vite-ignore */ file)) as {
+    default: ComponentType;
+  };
+  const markup = renderToStaticMarkup(createElement(page.default));
+  return (/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(markup)?.[1] ?? "")
+    .replace(/<[^>]*>/g, "")
+    .trim();
+}
+
 function mapCafeBody(name: string): string {
   return html(
     `<h1>Map</h1><p>38 cafes</p><a href="/map">Show work-friendly only</a>` +
@@ -142,6 +173,12 @@ beforeAll(async () => {
     throw new Error("Expected web/scripts/smoke.mjs to exist");
   }
   smoke = (await import(pathToFileURL(SMOKE).href)) as SmokeModule;
+  missingHeading = await readMissingHeading();
+  GOOD[MISSING] = {
+    status: 404,
+    url: `${ORIGIN}${MISSING}`,
+    body: missingBody(missingHeading),
+  };
   GOOD[MAP] = {
     status: 200,
     url: `${ORIGIN}${MAP}`,
@@ -319,6 +356,33 @@ describe("criterion 2: what the smoke run asserts", () => {
     expect(
       smoke.checkPage(MISSING, variant(MISSING, { status: 500 })).length,
     ).toBeGreaterThan(0);
+  });
+
+  // Amended by task 240 (was: the status only).
+  it("task 240: the not-found page has a heading that is the same in HTML and script data", () => {
+    expect(missingHeading, "h1 of src/app/not-found.tsx").not.toBe("");
+    // checkPage matches raw text, and these characters are escaped in it.
+    expect(missingHeading).not.toMatch(/[&<>"'\\]/);
+  });
+
+  it.each([
+    ["an empty body", ""],
+    ["the shell alone", html("")],
+    [
+      "Next's own 404 page",
+      html("<h1>404</h1><h2>This page could not be found.</h2>"),
+    ],
+    ["another page's heading", html("<h1>All cafes</h1>")],
+  ])("task 240: /cafes/999999 with %s fails", (_label, body) => {
+    expect(
+      smoke.checkPage(MISSING, variant(MISSING, { body })).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("task 240: /cafes/999999 passes with the heading as plain HTML too", () => {
+    expect(missingHeading).not.toBe("");
+    const body = html(`<h1>${missingHeading}</h1>`);
+    expect(smoke.checkPage(MISSING, variant(MISSING, { body }))).toEqual([]);
   });
 
   it.each(LABELS)('/conflicts without the tab label "%s" fails', (label) => {
@@ -505,3 +569,124 @@ describe("criterion 7: npm test runs the unit tests and then the smoke run", () 
     },
   );
 });
+
+// Task 240, criteria 3 and 5, on the real server. An unknown address arrives as
+// full HTML. `/cafes/999999` does not (see `missingBody`): only its status and
+// its heading can be read here, and the drawn page needs a browser.
+describe.skipIf(existsSync(webPath(".env.local")))(
+  "task 240: the built app's shell and not-found page",
+  () => {
+    let server: ChildProcess | undefined;
+    let origin = "";
+
+    beforeAll(async () => {
+      if (!existsSync(webPath(".next", "BUILD_ID"))) {
+        throw new Error("No build in web/.next: run the whole file");
+      }
+      const port = await new Promise<number>((resolve, reject) => {
+        const probe = net.createServer();
+        probe.once("error", reject);
+        probe.listen(0, "127.0.0.1", () => {
+          const address = probe.address();
+          const free = typeof address === "object" ? address?.port : undefined;
+          probe.close(() =>
+            free === undefined ? reject(new Error("no port")) : resolve(free),
+          );
+        });
+      });
+      const env: Record<string, string | undefined> = {
+        ...process.env,
+        CAFE_DATA_SOURCE: "fixture",
+        NODE_ENV: "production",
+      };
+      delete env.SUPABASE_URL;
+      delete env.SUPABASE_SERVER_KEY;
+      server = spawn(
+        process.execPath,
+        [
+          webPath("node_modules", "next", "dist", "bin", "next"),
+          "start",
+          "--port",
+          String(port),
+          "--hostname",
+          "127.0.0.1",
+        ],
+        { cwd: webPath(), env: env as NodeJS.ProcessEnv, stdio: "ignore" },
+      );
+      origin = `http://127.0.0.1:${port}`;
+      const deadline = Date.now() + 30_000;
+      while (!(await listening(port, "127.0.0.1"))) {
+        if (server.exitCode !== null || Date.now() > deadline) {
+          throw new Error(`next start did not come up on port ${port}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }, 60_000);
+
+    afterAll(async () => {
+      if (server === undefined || server.exitCode !== null) return;
+      const running = server;
+      const exited = new Promise((resolve) => running.once("exit", resolve));
+      running.kill("SIGTERM");
+      const timer = setTimeout(() => running.kill("SIGKILL"), 5000);
+      await exited;
+      clearTimeout(timer);
+    }, 15_000);
+
+    async function open(
+      path: string,
+    ): Promise<{ status: number; page: string }> {
+      const response = await fetch(`${origin}${path}`);
+      const page = (await response.text()).replace(
+        /<script\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/g,
+        "",
+      );
+      return { status: response.status, page };
+    }
+
+    const part = (page: string, tag: string): string =>
+      new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`).exec(page)?.[0] ?? "";
+
+    it.each(["/nope", "/nope/deeper", "/cafes/739/extra", "/caf%C3%A9"])(
+      "criterion 5: %s answers 404 with the site header, an h1 and a link to /",
+      async (path) => {
+        const { status, page } = await open(path);
+        expect(status).toBe(404);
+        expect(part(page, "header")).toContain("NYC Cafe Finder");
+        expect(part(page, "header")).toContain('href="/conflicts"');
+        expect(page.match(/<h1\b/g)).toHaveLength(1);
+        expect(part(page, "main")).toContain("<h1");
+        expect(part(page, "main")).toMatch(/<a\b[^>]*href="\/"/);
+        expect(part(page, "footer")).toContain("fixture");
+      },
+      30_000,
+    );
+
+    it.each([MISSING, "/cafes/abc", "/cafes/0"])(
+      "criterion 5: %s answers 404",
+      async (path) => {
+        expect((await open(path)).status).toBe(404);
+      },
+      30_000,
+    );
+
+    it.each([
+      ["/conflicts", ["/conflicts"]],
+      ["/cafes/739", ["/cafes"]],
+      ["/nope", []],
+    ])(
+      "criterion 3: %s is served with %j marked in the header",
+      async (path, marked) => {
+        const header = part((await open(path)).page, "header");
+        const links = header.match(/<a\b[^>]*>/g) ?? [];
+        expect(links).toHaveLength(5);
+        expect(
+          links
+            .filter((link) => link.includes('aria-current="page"'))
+            .map((link) => /href="([^"]*)"/.exec(link)?.[1]),
+        ).toEqual(marked);
+      },
+      30_000,
+    );
+  },
+);

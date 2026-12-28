@@ -22,21 +22,21 @@ Each surface colour has a `-foreground` partner for text placed on it. The
 values are direction A's on the mood board. Text on its surface has a contrast of
 at least 4.5, and `--input` and `--ring` at least 3 on the page.
 
-| Token                                       | Class example    | Use                                    |
-| ------------------------------------------- | ---------------- | -------------------------------------- |
-| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)      |
-| `--card`, `--card-foreground`               | `bg-card`        | Cards                                  |
-| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                  |
-| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta)   |
-| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Today's header, secondary action (oat) |
-| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)      |
-| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text      |
-| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks              |
-| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                         |
-| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                        |
-| `--border`                                  | `border-border`  | Thin rules and card edges              |
-| `--input`                                   | `border-input`   | Outlines of controls                   |
-| `--ring`                                    | `ring-ring`      | Keyboard focus ring                    |
+| Token                                       | Class example    | Use                                  |
+| ------------------------------------------- | ---------------- | ------------------------------------ |
+| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)    |
+| `--card`, `--card-foreground`               | `bg-card`        | Cards                                |
+| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                |
+| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta) |
+| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Secondary action (oat)               |
+| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)    |
+| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text    |
+| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks            |
+| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                       |
+| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                      |
+| `--border`                                  | `border-border`  | Thin rules and card edges            |
+| `--input`                                   | `border-input`   | Outlines of controls                 |
+| `--ring`                                    | `ring-ring`      | Keyboard focus ring                  |
 
 `--border` is a quiet rule, too light to be the only sign of a control: a control
 is outlined with `--input`. There is no dark theme yet.
@@ -69,7 +69,7 @@ Strong text, controls and badges use the 600 weight.
 One unit, `--spacing` = 0.25rem; every `p-*`, `m-*` and `gap-*` step is a
 multiple of it. Use 2 (inside controls), 4 (between related items), 6 (card and
 page padding) and 8 (between sections). Page content sits in
-`mx-auto max-w-7xl px-6`.
+`mx-auto max-w-7xl`, with side padding `px-4` on phones and `sm:px-6`.
 
 ## Radius
 
@@ -112,8 +112,12 @@ lists) are square.
   `https` address.
 - Parts that sit side by side are also separated as text (a space between
   them), so copied text and screen readers do not run words together.
-- The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
-  only their own content, starting with one `h1`.
+- The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
+  header, nav and footer; pages render only their own content, starting with
+  one `h1`. Under `sm` the product name and the nav are two centred rows, from
+  `sm` up one row; the nav never wraps and its links are at least 44px high.
+  The current section is underlined. The footer, pushed to the bottom of the
+  window on short pages, says what the site is and where the data came from.
 
 ## Photography
 
