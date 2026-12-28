@@ -32,6 +32,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { toPublicDataset } from "../src/lib/public/data";
 import { publicCafeProfile } from "../src/lib/public/profile";
+import {
+  decodeEntities,
+  everythingServed,
+  leakedIn,
+  plainText,
+  secretsOf,
+} from "./helpers/cafe-page";
 import { baseRef, gitStatus, readWeb, webPath } from "./helpers/repo";
 import { loadFixture } from "./helpers/rows";
 
@@ -59,7 +66,8 @@ const HOME_H1 = "Find a cafe to work from";
 const CAFES = "/cafes";
 const CAFE = "/cafes/739";
 const MISSING = "/cafes/999999";
-// Task 307: the owner's page; the two addresses above redirect to it.
+// Task 307: the owner's page. The two addresses above are the public page
+// since task 311.
 const ADMIN_CAFE = "/admin/cafes/739";
 const ADMIN_MISSING = "/admin/cafes/999999";
 const CONFLICTS = "/conflicts";
@@ -100,9 +108,10 @@ const GOOD: Record<string, FakeResponse> = {
   },
   [CAFE]: {
     status: 200,
-    url: `${ORIGIN}${ADMIN_CAFE}`, // Where the redirect of task 307 ends.
+    url: `${ORIGIN}${CAFE}`,
+    // Amended by task 311 (was: the owner page, through a redirect).
     body: html(
-      `<h1>${CAFE_739_NAME}</h1><h2>Why work friendly</h2><dt>outlets</dt><dd>yes</dd>`,
+      `<h1>${CAFE_739_NAME}</h1><h2>Working here</h2><span>Wi-Fi</span><span>Reports vary on outlets</span>`,
     ),
   },
   [ADMIN_CAFE]: {
@@ -197,7 +206,7 @@ beforeAll(async () => {
   for (const path of [MISSING, ADMIN_MISSING]) {
     GOOD[path] = {
       status: 404,
-      url: `${ORIGIN}${ADMIN_MISSING}`,
+      url: `${ORIGIN}${path}`,
       body: missingBody(missingHeading),
     };
   }
@@ -378,6 +387,14 @@ describe("criterion 2: what the smoke run asserts", () => {
       ).toBeGreaterThan(0);
     },
   );
+
+  it("task 311: /cafes/739 with the owner page in its place fails", () => {
+    expect(smoke.checkPage(CAFE, GOOD[CAFE]!)).toEqual([]);
+    expect(
+      smoke.checkPage(CAFE, variant(CAFE, { body: GOOD[ADMIN_CAFE]!.body }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
 
   it.each([CAFE, ADMIN_CAFE])(
     "%s with only the start of the name fails",
@@ -615,67 +632,81 @@ describe("criterion 7: npm test runs the unit tests and then the smoke run", () 
   );
 });
 
+interface App {
+  origin: string;
+  stop: () => Promise<void>;
+}
+
+/** `next start` on the build the smoke run left, with this data source. */
+async function startApp(source: string): Promise<App> {
+  if (!existsSync(webPath(".next", "BUILD_ID"))) {
+    throw new Error("No build in web/.next: run the whole file");
+  }
+  const port = await new Promise<number>((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      const free = typeof address === "object" ? address?.port : undefined;
+      probe.close(() =>
+        free === undefined ? reject(new Error("no port")) : resolve(free),
+      );
+    });
+  });
+  const env: Record<string, string | undefined> = {
+    ...process.env,
+    CAFE_DATA_SOURCE: source,
+    NODE_ENV: "production",
+  };
+  delete env.SUPABASE_URL;
+  delete env.SUPABASE_SERVER_KEY;
+  const server: ChildProcess = spawn(
+    process.execPath,
+    [
+      webPath("node_modules", "next", "dist", "bin", "next"),
+      "start",
+      "--port",
+      String(port),
+      "--hostname",
+      "127.0.0.1",
+    ],
+    { cwd: webPath(), env: env as NodeJS.ProcessEnv, stdio: "ignore" },
+  );
+  const stop = async (): Promise<void> => {
+    if (server.exitCode !== null) return;
+    const exited = new Promise((resolve) => server.once("exit", resolve));
+    server.kill("SIGTERM");
+    const timer = setTimeout(() => server.kill("SIGKILL"), 5000);
+    await exited;
+    clearTimeout(timer);
+  };
+  const deadline = Date.now() + 30_000;
+  while (!(await listening(port, "127.0.0.1"))) {
+    if (server.exitCode !== null || Date.now() > deadline) {
+      await stop();
+      throw new Error(`next start did not come up on port ${port}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return { origin: `http://127.0.0.1:${port}`, stop };
+}
+
 // Task 240, criteria 3 and 5, on the real server. An unknown address arrives as
 // full HTML. `/cafes/999999` does not (see `missingBody`): only its status and
 // its heading can be read here, and the drawn page needs a browser.
 describe.skipIf(existsSync(webPath(".env.local")))(
   "task 240: the built app's shell and not-found page",
   () => {
-    let server: ChildProcess | undefined;
+    let app: App | undefined;
     let origin = "";
 
     beforeAll(async () => {
-      if (!existsSync(webPath(".next", "BUILD_ID"))) {
-        throw new Error("No build in web/.next: run the whole file");
-      }
-      const port = await new Promise<number>((resolve, reject) => {
-        const probe = net.createServer();
-        probe.once("error", reject);
-        probe.listen(0, "127.0.0.1", () => {
-          const address = probe.address();
-          const free = typeof address === "object" ? address?.port : undefined;
-          probe.close(() =>
-            free === undefined ? reject(new Error("no port")) : resolve(free),
-          );
-        });
-      });
-      const env: Record<string, string | undefined> = {
-        ...process.env,
-        CAFE_DATA_SOURCE: "fixture",
-        NODE_ENV: "production",
-      };
-      delete env.SUPABASE_URL;
-      delete env.SUPABASE_SERVER_KEY;
-      server = spawn(
-        process.execPath,
-        [
-          webPath("node_modules", "next", "dist", "bin", "next"),
-          "start",
-          "--port",
-          String(port),
-          "--hostname",
-          "127.0.0.1",
-        ],
-        { cwd: webPath(), env: env as NodeJS.ProcessEnv, stdio: "ignore" },
-      );
-      origin = `http://127.0.0.1:${port}`;
-      const deadline = Date.now() + 30_000;
-      while (!(await listening(port, "127.0.0.1"))) {
-        if (server.exitCode !== null || Date.now() > deadline) {
-          throw new Error(`next start did not come up on port ${port}`);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
+      app = await startApp("fixture");
+      origin = app.origin;
     }, 60_000);
 
     afterAll(async () => {
-      if (server === undefined || server.exitCode !== null) return;
-      const running = server;
-      const exited = new Promise((resolve) => running.once("exit", resolve));
-      running.kill("SIGTERM");
-      const timer = setTimeout(() => running.kill("SIGKILL"), 5000);
-      await exited;
-      clearTimeout(timer);
+      await app?.stop();
     }, 15_000);
 
     async function open(
@@ -769,7 +800,7 @@ describe.skipIf(existsSync(webPath(".env.local")))(
 
     it.each([
       ["/conflicts", ["/conflicts"]],
-      ["/cafes/739", ["/cafes"]], // Through the redirect of task 307.
+      ["/cafes/739", []], // The public page since task 311.
       ["/admin/cafes/739", ["/cafes"]],
       ["/nope", []],
     ])(
@@ -830,27 +861,6 @@ describe.skipIf(existsSync(webPath(".env.local")))(
     }, 30_000);
 
     it.each([
-      [CAFE, ADMIN_CAFE],
-      [`${CAFE}?view=source`, `${ADMIN_CAFE}?view=source`],
-      // The redirect does not look the cafe up; the owner page answers 404.
-      [MISSING, ADMIN_MISSING],
-    ])(
-      "task 307, criterion 3: %s answers 307 to %s",
-      async (from, to) => {
-        const response = await fetch(`${origin}${from}`, {
-          redirect: "manual",
-        });
-        expect(response.status).toBe(307);
-        const location = response.headers.get("location") ?? "";
-        expect(location).not.toBe("");
-        const url = new URL(location, origin);
-        expect(url.origin).toBe(origin);
-        expect(url.pathname + url.search).toBe(to);
-      },
-      30_000,
-    );
-
-    it.each([
       "/cafes/abc",
       "/cafes/0739",
       "/cafes/0739?view=source",
@@ -860,6 +870,12 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       "/cafes/%2F%2Fexample.test",
       "/cafes/739%2F..%2F..",
       "/cafes/%EF%BC%97%EF%BC%93%EF%BC%99", // Full-width 739.
+      // Task 311: unknown, and the match-excluded cafes of the fixture.
+      MISSING,
+      "/cafes/37",
+      "/cafes/45",
+      "/cafes/49",
+      "/cafes/268",
     ])(
       "task 307, criterion 3: %s answers 404 without a redirect",
       async (path) => {
@@ -901,5 +917,132 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       ).not.toEqual([]);
       expect(links.filter((href) => href.includes("/admin"))).toEqual([]);
     }, 30_000);
+
+    // ------------------------------------------------------------ task 311
+
+    /** A page that must answer 200 itself, raw and without its scripts. */
+    async function openDirect(path: string) {
+      const response = await fetch(`${origin}${path}`, { redirect: "manual" });
+      expect(response.status, path).toBe(200);
+      const raw = await response.text();
+      const page = raw.replace(
+        /<script\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/g,
+        "",
+      );
+      const h1s = page.match(/<h1\b[\s\S]*?<\/h1>/g) ?? [];
+      return { raw, page, main: part(page, "main"), h1s: h1s.map(plainText) };
+    }
+
+    it("task 311, criterion 1: /cafes/611 answers 200 itself, whole without scripts", async () => {
+      const { main, h1s } = await openDirect("/cafes/611");
+      expect(h1s).toEqual(["DEVOCION"]);
+      for (const text of [
+        "148 GRAND STREET",
+        "Work friendly",
+        "Plenty of outlets",
+        "No info yet on Wi-Fi, noise or seating.",
+      ]) {
+        expect(plainText(main), text).toContain(text);
+      }
+    }, 30_000);
+
+    it("task 311, criterion 2: /cafes/739 has its facts and its website, a new tab", async () => {
+      const { main } = await openDirect(CAFE);
+      expect(plainText(main)).toContain("Reports vary on outlets");
+      const link =
+        /<a\b[^>]*href="https:\/\/felixroastingco\.com\/?"[^>]*>/.exec(
+          main,
+        )?.[0];
+      expect(link).toContain('target="_blank"');
+      expect(link).toContain('rel="noopener noreferrer"');
+    }, 30_000);
+
+    it("task 311, criteria 5 and 7: every eligible fixture cafe is served with its title and no quote, source or owner link", async () => {
+      const data = loadFixture();
+      const secrets = secretsOf(data);
+      expect(secrets.length).toBeGreaterThan(100);
+      const cafes = data.cafes.filter((cafe) => cafe.match_exclude === null);
+      expect(cafes.length).toBeGreaterThan(40);
+      for (const { id, name } of cafes) {
+        const { raw, page, main, h1s } = await openDirect(`/cafes/${id}`);
+        const about = `cafe ${id}`;
+        expect(h1s, about).toEqual([name]);
+        expect(plainText(part(page, "title")), about).toBe(
+          `${name} | NYC Cafe Finder`,
+        );
+        const description = /<meta name="description" content="([^"]*)"/.exec(
+          page,
+        )?.[1];
+        expect(decodeEntities(description ?? ""), about).toContain(name);
+        const everything = everythingServed(raw);
+        // The script data was read, not only the HTML.
+        expect(everything.split(name).length, about).toBeGreaterThan(4);
+        expect(leakedIn(everything, secrets), about).toEqual([]);
+        expect(main, about).not.toMatch(/conflict|mention|evidence/i);
+        expect(
+          hrefsIn(main).filter((href) => href.includes("/admin")),
+          about,
+        ).toEqual([]);
+      }
+    }, 60_000);
+
+    it("task 311, criterion 5: the reading above does find quotes on the owner page", async () => {
+      const raw = await (await fetch(`${origin}${ADMIN_CAFE}`)).text();
+      expect(
+        leakedIn(everythingServed(raw), secretsOf(loadFixture())).length,
+      ).toBeGreaterThan(2);
+    }, 30_000);
+
+    it.each([HOME, SEARCH])(
+      "task 311, criterion 6: every result link of %s opens that cafe",
+      async (path) => {
+        const { main } = await openDirect(path);
+        const links = [
+          ...main.matchAll(
+            /<a\b[^>]*href="(\/cafes\/[1-9]\d*)"[^>]*>([\s\S]*?)<\/a>/g,
+          ),
+        ];
+        expect(links.length).toBeGreaterThan(2);
+        for (const [, href, name] of links) {
+          expect((await openDirect(href!)).h1s, href).toEqual([
+            plainText(name!),
+          ]);
+        }
+      },
+      60_000,
+    );
+
+    it("task 311, criterion 7: /cafes/739?view=source is the same page", async () => {
+      const { main } = await openDirect(CAFE);
+      expect(main).toContain("Reports vary on outlets");
+      expect((await openDirect(`${CAFE}?view=source`)).main).toBe(main);
+    }, 30_000);
+  },
+);
+
+describe.skipIf(existsSync(webPath(".env.local")))(
+  "task 311, criterion 8: the built app with a data source that does not exist",
+  () => {
+    it("/cafes/739 shows the problem in the shell", async () => {
+      const app = await startApp("bogus");
+      try {
+        const response = await fetch(`${app.origin}${CAFE}`, {
+          redirect: "manual",
+        });
+        expect(response.status).toBe(200);
+        const page = (await response.text()).replace(
+          /<script\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/g,
+          "",
+        );
+        expect(page).toMatch(
+          /<header\b[\s\S]*NYC Cafe Finder[\s\S]*<\/header>/,
+        );
+        const main = /<main\b[\s\S]*<\/main>/.exec(page)?.[0] ?? "";
+        expect(main).toContain("could not load its data");
+        expect(main).toContain("CAFE_DATA_SOURCE");
+      } finally {
+        await app.stop();
+      }
+    }, 60_000);
   },
 );

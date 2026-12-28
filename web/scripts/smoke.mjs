@@ -31,7 +31,12 @@ const RULES = [
     texts: ["DEVOCION", "Remove Quiet", "No info on noise"],
   },
   { path: "/cafes", status: 200, texts: ["cafes"] },
-  { path: "/cafes/739", status: 200, texts: [CAFE_739_NAME, "outlets"] },
+  // Task 311: the public cafe page.
+  {
+    path: "/cafes/739",
+    status: 200,
+    texts: [CAFE_739_NAME, "Reports vary on outlets"],
+  },
   // The HTML body is empty here; the heading of app/not-found.tsx is only in
   // the script data, so it is matched as raw text. Next sends the not-found
   // page with every route, so that heading is in every page's script data: the
@@ -41,8 +46,7 @@ const RULES = [
     status: 404,
     texts: ["Nothing at this address"],
   },
-  // Task 307: the owner's evidence page; the two /cafes rules above reach it
-  // through the redirect.
+  // Task 307: the owner's evidence page.
   {
     path: "/admin/cafes/739",
     status: 200,

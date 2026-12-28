@@ -8,7 +8,12 @@ import { noInfoOn, WORDING } from "@/lib/search/wording";
 
 type Verdicts = SearchResult["verdicts"];
 
-const LOOK = { yes: "success", partly: "outline", no: "secondary" } as const;
+/** The badge of each verdict; the cafe page (task 311) uses the same tones. */
+export const LOOK = {
+  yes: "success",
+  partly: "outline",
+  no: "secondary",
+} as const;
 
 /** The asked-for wishes in the order asked, then the other known ones. */
 export function wishesToShow(verdicts: Verdicts, asked: Wish[]): Wish[] {
