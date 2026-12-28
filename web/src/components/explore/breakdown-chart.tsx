@@ -29,9 +29,10 @@ export interface ChartBar {
 // exactly on the SVG bars: with both axes hidden and no vertical margin,
 // Recharts gives each bar a band of `height / bars.length` = ROW_HEIGHT.
 // This holds only while the container is wider than LABEL_WIDTH + COUNT_WIDTH
-// (296px), which leaves the plot some width. Below a page width of about
-// 414px the container is no wider than that: the plot has no room and no
-// bars are drawn, only the row links with the bucket names.
+// (296px), which leaves the plot some width. On a phone there is very little:
+// at a page width of 390px, in a real browser, the bars are still drawn but
+// are only about 5 to 13px wide, so there the counts and the row links with
+// the bucket names carry the comparison.
 const ROW_HEIGHT = 32;
 const BAR_SIZE = 18;
 /** Left of the plot: the bucket names, as HTML so long ones can be cut. */

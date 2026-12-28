@@ -10,8 +10,9 @@
 // binary reading. Criterion 7 needs a real browser and is not covered here.
 //
 // Task 241, criterion 1: the old bold look is gone from pages and components.
-// It also removed --shadow-pop, so the two task 238 tests that compared it
-// with --shadow-soft now cover --shadow-soft alone.
+// It also removed --shadow-pop, so of the task 238 tests that used it, one
+// ("shadow-soft and shadow-pop are the same") was removed and the other
+// ("draws nothing") was narrowed to --shadow-soft.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
