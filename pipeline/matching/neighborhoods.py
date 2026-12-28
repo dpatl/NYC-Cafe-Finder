@@ -360,6 +360,20 @@ def _token_aliases() -> list[tuple[tuple[str, ...], Neighborhood | Borough]]:
 _TOKEN_ALIASES = _token_aliases()
 
 
+def without_area_names(text: str) -> list[str]:
+    """The tokens of ``text`` that are not part of a neighbourhood or borough alias."""
+    tokens = normalize_hint(text).split()
+    for alias, _area in _TOKEN_ALIASES:
+        k = len(alias)
+        i = 0
+        while i + k <= len(tokens):
+            if tuple(tokens[i : i + k]) == alias:
+                del tokens[i : i + k]
+            else:
+                i += 1
+    return tokens
+
+
 def area_borough(area: Neighborhood | Borough) -> str:
     """The borough name of a neighbourhood or borough."""
     return area.borough if isinstance(area, Neighborhood) else area.name

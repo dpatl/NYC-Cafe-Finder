@@ -7,6 +7,10 @@ import unicodedata
 
 _APOSTROPHES = re.compile(r"['’`]")
 _NON_ALNUM = re.compile(r"[^0-9a-z]+")
+# Name separators: anything non-alphanumeric except a "." between two digits, so a
+# decimal ("18.5") stays one ordered token; the dot in "No.2" still separates.
+_NAME_SEPARATORS = re.compile(r"(?:[^0-9a-z.]|(?<![0-9])\.|\.(?![0-9]))+")
+_NUMBER_TOKEN = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 _HOUSE_NUMBER = re.compile(r"^(\d+(?:-\d+)?[a-z]?)\s+(.*)$")
 _ORDINAL = re.compile(r"^(\d+)(?:st|nd|rd|th)$")
 _STORE_NUMBER = re.compile(r"#\s*\d+")
@@ -84,9 +88,12 @@ def _fold(s: str) -> str:
 
 
 def _tokens(s: str) -> list[str]:
-    """Folded alphanumeric tokens of ``s``; apostrophes vanish, ``&`` becomes ``and``."""
+    """Folded alphanumeric tokens of ``s``; apostrophes vanish, ``&`` becomes ``and``.
+
+    A decimal ("18.5") is one token.
+    """
     text = _APOSTROPHES.sub("", _fold(s)).replace("&", " and ")
-    return _NON_ALNUM.sub(" ", text).split()
+    return _NAME_SEPARATORS.sub(" ", text).split()
 
 
 def _drop_stop_words(tokens: list[str]) -> list[str]:
@@ -112,7 +119,8 @@ def normalize_name(s: str) -> str:
     Casefolds, folds accents, turns ``&`` into ``and``, removes punctuation, drops stop
     tokens (``cafe``, ``caffe``, ``coffee``, ``coffee shop``, ``the``, ``inc``, ``llc``,
     ``nyc``, ``co``) and collapses spaces; cardinal number words up to twelve become
-    digits (``Five Flies`` is ``5 flies``, ``Cafe One`` is ``1``). Store numbers
+    digits (``Five Flies`` is ``5 flies``, ``Cafe One`` is ``1``). A decimal stays one
+    token (``18.5 GRAM`` is ``18.5 gram``, not ``18 5 gram``). Store numbers
     (``#49550``) and parenthesised parts (``(Grand Central)``) are removed first. When
     only stop tokens remain, the casefolded name (punctuation removed) is returned
     instead, so a real name is never empty.
@@ -251,8 +259,9 @@ def numbered_street(street: str | None) -> int | None:
 
 
 def number_tokens(normalized: str) -> frozenset[str]:
-    """The all-digit tokens of a ``normalize_name`` result (``"12 chairs"`` -> {"12"})."""
-    return frozenset(t for t in normalized.split() if t.isdigit())
+    """The number tokens of a ``normalize_name`` result, a decimal kept whole
+    (``"12 chairs"`` -> {"12"}, ``"18.5 gram"`` -> {"18.5"})."""
+    return frozenset(t for t in normalized.split() if _NUMBER_TOKEN.fullmatch(t))
 
 
 def numbers_differ(a: str, b: str) -> bool:
