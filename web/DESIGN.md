@@ -22,21 +22,21 @@ Each surface colour has a `-foreground` partner for text placed on it. The
 values are direction A's on the mood board. Text on its surface has a contrast of
 at least 4.5, and `--input` and `--ring` at least 3 on the page.
 
-| Token                                       | Class example    | Use                                  |
-| ------------------------------------------- | ---------------- | ------------------------------------ |
-| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)    |
-| `--card`, `--card-foreground`               | `bg-card`        | Cards                                |
-| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                |
-| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta) |
-| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Header, secondary action (oat)       |
-| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)    |
-| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text    |
-| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks            |
-| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                       |
-| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                      |
-| `--border`                                  | `border-border`  | Thin rules and card edges            |
-| `--input`                                   | `border-input`   | Outlines of controls                 |
-| `--ring`                                    | `ring-ring`      | Keyboard focus ring                  |
+| Token                                       | Class example    | Use                                    |
+| ------------------------------------------- | ---------------- | -------------------------------------- |
+| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)      |
+| `--card`, `--card-foreground`               | `bg-card`        | Cards                                  |
+| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                  |
+| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta)   |
+| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Today's header, secondary action (oat) |
+| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)      |
+| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text      |
+| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks              |
+| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                         |
+| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                        |
+| `--border`                                  | `border-border`  | Thin rules and card edges              |
+| `--input`                                   | `border-input`   | Outlines of controls                   |
+| `--ring`                                    | `ring-ring`      | Keyboard focus ring                    |
 
 `--border` is a quiet rule, too light to be the only sign of a control: a control
 is outlined with `--input`. There is no dark theme yet.
@@ -46,7 +46,8 @@ is outlined with `--input`. There is no dark theme yet.
 Two fonts, served by the app itself from `src/app/fonts/` (no other host):
 
 - **Newsreader** (500), a serif, for headings: `font-heading`. `h1` and `h2` use
-  it without any class, and are never drawn in a faked bold.
+  it without any class, and are never drawn in a faked bold. Elsewhere, pair
+  `font-heading` with `font-medium`, so no bold is faked from the one weight.
 - **Source Sans 3** (400 and 600) for everything else: `font-sans`.
 
 Ids and raw values use the device's monospace font (`font-mono`).
@@ -86,6 +87,9 @@ lists) are square.
   no Tailwind palette class, no inline colour styles.
 - Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
   sections and rows. `shadow-soft` and `shadow-pop` draw nothing.
+- The board also draws ink (`--foreground`) rules: 2px above each card, a 4px
+  top rule and a 3px double rule below on the masthead, a 3px double rule above
+  the footer and 1px above the row list.
 - Headings are serif (`font-heading`).
 - One primary action (`bg-primary`) per view; everything else is `secondary`,
   `outline` or `ghost`.
@@ -110,7 +114,8 @@ lists) are square.
 No cafe has a photo yet. When one is added:
 
 - **Crop.** A landscape 3:2 crop that fills its frame (`object-cover`), centred on
-  the cafe itself; never stretched.
+  the cafe itself; never stretched. The 3:2 ratio is a starting value, not taken
+  from the board.
 - **Credit.** A visible caption names the photographer and the licence, and links
   to the source.
 - **Licence.** Only free-licensed images may be committed: public domain, CC0,
