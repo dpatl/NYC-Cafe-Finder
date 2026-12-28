@@ -87,13 +87,19 @@ lists) are square.
   no Tailwind palette class, no inline colour styles.
 - Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
   sections and rows. `shadow-soft` and `shadow-pop` draw nothing.
-- The board also draws ink (`--foreground`) rules: 2px above each card, a 4px
-  top rule and a 3px double rule below on the masthead, a 3px double rule above
-  the footer and 1px above the row list.
+- The board also draws ink (`--foreground`) rules: 2px above each card (`Card`
+  draws it), a 4px top rule and a 3px double rule below on the masthead, a 3px
+  double rule above the footer and 1px above the row list.
+- A card outlined in a status colour (`border-success`, `border-warning`) takes
+  that colour on all four sides, the 2px top included: no ink rule above it.
 - Headings are serif (`font-heading`).
 - One primary action (`bg-primary`) per view; everything else is `secondary`,
   `outline` or `ghost`.
 - Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
+  Filled buttons and tab triggers add a 2px `ring-offset` in a surface token, so
+  the terracotta ring stays apart from a terracotta fill.
+- Filled buttons and badges have no visible edge; `outline` ones are edged in
+  `--input`.
 - Status is never colour alone: a badge always carries a text label.
 - A mark that is null is shown, not left blank: a dashed, muted badge reading
   "not set". Set marks are filled (`accent` for a category, `success` for work
