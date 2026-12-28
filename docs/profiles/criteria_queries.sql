@@ -1,8 +1,9 @@
 -- Opportunity 6 done criteria, measured on live data (task 206). Read-only: selects only.
 -- "Active linked mention": superseded_at is null and cafe_id is not null.
 -- "Confirmed": also needs_review = false. Rule v1: true when yes > limited + no.
--- Fixed literals below record the live baseline taken before the first run of the
--- work_friendly refresh (2026-12-28 02:53:06.173131+00): 4376 null, 272 true, 0 false.
+-- Fixed literals below record the live baseline taken just before the first run of the
+-- work_friendly refresh: 4376 null, 272 true, 0 false. That first run wrote its rows at
+-- 2026-12-28 02:53:06.173131+00; it ran during task 205's verification, not under task 206.
 
 -- done criterion 1: one profile row per cafe with an active linked mention
 with linked_cafes as (

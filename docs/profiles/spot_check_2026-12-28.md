@@ -157,4 +157,8 @@ the profile: cafe 4554 ("not much indoor seating") and 1444 ("hard to get a seat
 ## `pipeline.yml` `workflow_dispatch`
 
 Not triggered: it cannot be started from the build session. The record of the re-run is the
-second direct call of `refresh_cafe_profiles()` (every write count 0).
+second direct call of `refresh_cafe_profiles()` (every write count 0). Both direct calls were made
+by the orchestrator through Supabase MCP during task 205's verification, right after the owner
+approved that migration: the first wrote at 2026-12-28 02:53:06.173131+00 (94 set true, 9 set
+false, 428 unchanged, 0 evidence lost), the second at 02:53:17 wrote nothing. Task 206 did not
+call the refresh; it measured the result.
