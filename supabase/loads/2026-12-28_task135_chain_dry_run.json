@@ -1,6 +1,34 @@
 {
   "task_id": 135,
-  "status": "dry_run",
+  "status": "applied",
+  "verification": {
+    "applied_at": "2026-12-28",
+    "applied_by": "orchestrator via Supabase MCP execute_sql (committed SQL, wrapped to return per-chain counts)",
+    "cafes_count_before": 4648,
+    "cafes_count_after": 4648,
+    "snapshot_hash_before": "5d424483d319cd9b9afa2cca92ddae69",
+    "other_columns_hash_before": "7981a386c71fa0f4b5c26ae1ddbdd044",
+    "other_columns_hash_after": "7981a386c71fa0f4b5c26ae1ddbdd044",
+    "updated": 680,
+    "by_chain_matches_dry_run": true,
+    "labelled_before": 658,
+    "labelled_after": 1338,
+    "remaining_matches": 0,
+    "remaining_matches_note": "plan_chain_updates over a fresh export of all 4648 cafes returns []; a plain normalised-name query still returns exactly the reviewed skips 347 and 3000",
+    "rerun_updated": 0,
+    "independent_before": 3836,
+    "independent_after": 3156,
+    "criteria_query_before": {
+      "c1_independent_cafes_linked": 466
+    },
+    "criteria_query_after": {
+      "c1_independent_cafes_linked": 460,
+      "c2_two_source_types": 122,
+      "c3_laptop_or_wifi": 206,
+      "c4_needs_review": 1337,
+      "c4_active": 1851
+    }
+  },
   "counts": {
     "rows": 680,
     "by_chain": {
