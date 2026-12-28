@@ -1,5 +1,7 @@
 # Front end brief: data viewer (owner interview, 2026-12-02)
 
+> Superseded in part by [frontend_overhaul_brief.md](frontend_overhaul_brief.md) (2026-12-28): the app becomes a public finder plus an owner area, with a warm cafe look.
+
 Status (2026-12-08): owner decisions recorded. The front end is factory project
 `nyc-cafe-web`; this brief is opportunity 24 there. The setup items marked open
 below are not yet decided.
