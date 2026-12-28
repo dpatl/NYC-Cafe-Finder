@@ -120,6 +120,10 @@ needs to import `pipeline`.
   cafes); a closed or coffee-role record may be linked but never donates, so the
   cafe ends up the same whichever run links it. Invariant: every unlinked
   `cafe_sources` row the plan writes has a pending review.
+- `pipeline/places/encoding.py` (task 136): `looks_double_encoded(text)`, pure, finds
+  UTF-8 read as Latin-1 / Windows-1252 (Latin, punctuation, CJK and emoji ranges). Some
+  source names arrive double-encoded (Overture `2026-11-18.0`, e.g. cafe 3474); the load
+  path keeps them as delivered and does not call this check.
 - `pipeline/places/writer.py`: `apply_plan(client, plan, errors=None) ->
   dict[str, int]` with keys `source_rows`, `new_cafes`, `cafe_fills`,
   `relinked` (relink updates that landed, task 46), `reviews`,
