@@ -8,7 +8,17 @@ from __future__ import annotations
 
 from pipeline.steps import StepContext, StepResult, step
 
-COUNT_KEYS = ("inserted", "updated", "unlinked", "unchanged", "profiles")
+COUNT_KEYS = (
+    "inserted",
+    "updated",
+    "unlinked",
+    "unchanged",
+    "profiles",
+    "work_friendly_set_true",
+    "work_friendly_set_false",
+    "work_friendly_unchanged",
+    "work_friendly_evidence_lost",
+)
 
 
 @step("profiles_refresh")
@@ -23,6 +33,8 @@ def profiles_refresh(ctx: StepContext) -> StepResult:
     data: dict[str, object] = {key: counts[key] for key in COUNT_KEYS}
     summary = (
         f"profiles: {counts['profiles']} ({counts['inserted']} new, "
-        f"{counts['updated']} changed, {counts['unlinked']} unlinked)"
+        f"{counts['updated']} changed, {counts['unlinked']} unlinked); "
+        f"work_friendly set: {counts['work_friendly_set_true']} true, "
+        f"{counts['work_friendly_set_false']} false"
     )
     return StepResult(ok=True, summary=summary, data=data)

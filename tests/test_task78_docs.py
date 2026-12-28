@@ -91,6 +91,8 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and not p.name.endswith("_harvest_requests_provider_monid.sql")
         # Task 204 adds the cafe_profiles table and refresh_cafe_profiles().
         and not p.name.endswith("_cafe_profiles.sql")
+        # Task 205 adds work_friendly columns to cafe_profiles and extends the refresh.
+        and not p.name.endswith("_cafe_profiles_work_friendly.sql")
         # Factory-state migrations (factory_* tables) are not pipeline schema.
         and "_factory_" not in p.name
     ]

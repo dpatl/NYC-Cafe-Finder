@@ -51,9 +51,16 @@ def test_task204_criterion_9_whole_migrations_folder_still_clean() -> None:
 
 
 def test_task204_criterion_9_migration_is_newest_product_migration() -> None:
-    """Its version sorts after every migration already on main (it is applied last)."""
+    """Its version sorts after every migration already on main (it is applied last).
+
+    Task 205's ``*_cafe_profiles_work_friendly.sql`` extends this table and comes after it.
+    """
     name = _migration().name
-    others = [p.name for p in MIGRATIONS.glob("*.sql") if p.name != name]
+    others = [
+        p.name
+        for p in MIGRATIONS.glob("*.sql")
+        if p.name != name and not p.name.endswith("_cafe_profiles_work_friendly.sql")
+    ]
     assert all(o < name for o in others), others
 
 

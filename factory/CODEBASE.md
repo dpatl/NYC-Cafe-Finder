@@ -661,7 +661,7 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
 | `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
-| `cafe_profiles` | one per cafe with an active linked mention | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`. See "Cafe profiles" below |
+| `cafe_profiles` | one per cafe with an active linked mention | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
 | `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
 | `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
 | `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
@@ -715,8 +715,23 @@ cron. The aggregation rules live only in the function (migration
 - Rows are never deleted: a cafe with no active linked mention gets
   `linked = false` (hidden from clients), other columns untouched. A re-run over
   unchanged mentions writes nothing. Quotes and urls are not in the profile.
-- Returns `{inserted, updated, unlinked, unchanged, profiles}`; `profiles` counts
-  the linked profiles.
+- Returns `{inserted, updated, unlinked, unchanged, profiles}` plus the four
+  work_friendly counts below; `profiles` counts the linked profiles.
+- work_friendly (task 205, migration `cafe_profiles_work_friendly`), Decision
+  option A: over confirmed links and distinct documents, a document is `yes`,
+  `limited` or `no` by its `laptop_friendly` value (only those exact strings), and
+  `laptop_policy` `no_laptops` makes it a `no` document (once per document). True
+  only when `yes` outnumbers `limited` + `no`. The function's
+  `limited_counts_against` constant holds the Decision.
+  - With evidence: `cafes.work_friendly` is updated only when it differs; the
+    profile stores `work_friendly`, `work_friendly_source` `mentions` and
+    `work_friendly_evidence` `{rule: v1, yes, limited, no, mention_ids}`.
+  - Without: `cafes` is not touched; the profile copies the value, source `seed`
+    when true, else null. A `mentions` value whose evidence has gone is kept and
+    counted once in `work_friendly_evidence_lost` (the evidence gets `lost: true`),
+    also for a cafe that became unlinked.
+  - Counts: `work_friendly_set_true` / `_false` are `cafes` rows changed by this
+    refresh; `work_friendly_unchanged` is the other linked profiles.
 
 ## 8. Data sources (findings 2026-11-29, opportunities 13 and 14)
 

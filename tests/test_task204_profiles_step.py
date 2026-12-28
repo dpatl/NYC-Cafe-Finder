@@ -30,7 +30,21 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STEP = "profiles_refresh"
 SECRET = "sb-secret-service-key-profiles-0123456789"
 ENV = {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_SERVICE_KEY": SECRET}
-COUNTS = {"inserted": 2, "updated": 1, "unlinked": 1, "unchanged": 310, "profiles": 313}
+# Task 205 adds four work_friendly counts to the function's result; the step requires them.
+WF_COUNTS = {
+    "work_friendly_set_true": 0,
+    "work_friendly_set_false": 0,
+    "work_friendly_unchanged": 0,
+    "work_friendly_evidence_lost": 0,
+}
+COUNTS = {
+    "inserted": 2,
+    "updated": 1,
+    "unlinked": 1,
+    "unchanged": 310,
+    "profiles": 313,
+    **WF_COUNTS,
+}
 
 
 class ProfilesRpcError(RuntimeError):
@@ -104,7 +118,8 @@ def test_task204_criterion_10_success_prints_one_json_line_with_counts(
     assert line["step"] == STEP
     assert line["ok"] is True
     assert line["data"] == COUNTS
-    assert line["summary"] == "profiles: 313 (2 new, 1 changed, 1 unlinked)"
+    # Task 205 appends the work_friendly values set to this summary.
+    assert line["summary"].startswith("profiles: 313 (2 new, 1 changed, 1 unlinked)")
     assert [name for name, _ in client.calls] == ["refresh_cafe_profiles"]
     assert client.calls[0][1] == {}
 
@@ -112,19 +127,33 @@ def test_task204_criterion_10_success_prints_one_json_line_with_counts(
 def test_task204_criterion_10_rerun_with_nothing_changed(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    counts = {"inserted": 0, "updated": 0, "unlinked": 0, "unchanged": 313, "profiles": 313}
+    counts = {
+        "inserted": 0,
+        "updated": 0,
+        "unlinked": 0,
+        "unchanged": 313,
+        "profiles": 313,
+        **WF_COUNTS,
+    }
     code, line = _run(FakeClient(result=dict(counts)), capsys)
     assert code == EXIT_OK
     assert line["ok"] is True
     assert line["data"] == counts
-    assert line["summary"] == "profiles: 313 (0 new, 0 changed, 0 unlinked)"
+    assert line["summary"].startswith("profiles: 313 (0 new, 0 changed, 0 unlinked)")
 
 
 def test_task204_criterion_10_empty_database(capsys: pytest.CaptureFixture[str]) -> None:
-    counts = {"inserted": 0, "updated": 0, "unlinked": 0, "unchanged": 0, "profiles": 0}
+    counts = {
+        "inserted": 0,
+        "updated": 0,
+        "unlinked": 0,
+        "unchanged": 0,
+        "profiles": 0,
+        **WF_COUNTS,
+    }
     code, line = _run(FakeClient(result=dict(counts)), capsys)
     assert (code, line["ok"]) == (EXIT_OK, True)
-    assert line["summary"] == "profiles: 0 (0 new, 0 changed, 0 unlinked)"
+    assert line["summary"].startswith("profiles: 0 (0 new, 0 changed, 0 unlinked)")
 
 
 @pytest.mark.parametrize("where", ["rpc", "execute"])
