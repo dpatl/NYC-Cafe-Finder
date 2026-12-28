@@ -25,7 +25,7 @@ the live database).
 
 | Page          | The question it answers                                        |
 | ------------- | -------------------------------------------------------------- |
-| `/`           | Nothing of its own: it sends you to `/cafes`                   |
+| `/`           | Which cafes can I work from, given what I need and where?      |
 | `/cafes`      | What is each cafe marked as, and which cafes match a filter?   |
 | `/cafes/<id>` | Why is this cafe marked the way it is: which quotes, which     |
 |               | sources, which mentions?                                       |
@@ -88,7 +88,9 @@ and one expected text:
 
 | Page                                                  | Must                                          |
 | ----------------------------------------------------- | --------------------------------------------- |
-| `/`                                                   | end at `/cafes`                               |
+| `/`                                                   | stay at `/`, be 200, contain its heading      |
+| `/?q=quiet+cafe+with+outlets+in+Williamsburg`         | be 200, contain "DEVOCION", "Remove Quiet"    |
+|                                                       | and "No info on noise"                        |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
 | `/cafes/739`                                          | be 200 and contain the cafe's name, "outlets" |
 | `/cafes/999999`                                       | be 404 and contain the not-found heading      |
@@ -169,6 +171,41 @@ purpose, and later data pages should follow them (`/cafes/<id>` does):
   alike. A production server hides the message of any error that reaches
   `src/app/error.tsx`, so that page is only the fallback for unexpected
   failures, which the cafe page does not catch.
+
+## Home search (`/`)
+
+One search box, then the cafes that fit. It reads `getDataset()` and keeps only
+the public columns (`toPublicDataset`); it shows verdicts, never quotes,
+sources or conflicts. The whole state is in the address,
+`/?q=<search>&page=<n>` (20 cafes a page; only the first 200 characters of `q`
+are read), and it works without scripts. No AI reads the search: it looks for
+these words.
+
+| You type                                                  | It means                      |
+| --------------------------------------------------------- | ----------------------------- |
+| a neighborhood or borough, such as "Williamsburg" or "bk" | only cafes there              |
+| quiet, quieter, silent, peaceful, calm                    | wish: quiet                   |
+| outlet(s), plug(s), power, socket(s), charging            | wish: outlets                 |
+| wifi, wi-fi, internet, wireless                           | wish: Wi-Fi                   |
+| laptop(s), work, working, study, studying, remote work    | wish: laptop friendly         |
+| seating, seat(s), spacious, roomy                         | wish: seating                 |
+| near me, nearby, close to me, around me; open now         | read, not used yet            |
+| "no", "not" or "without" before a wish                    | ignored, and the page says so |
+| any other word                                            | part of a name or address     |
+
+A word such as "cafe", "with" or "good" says nothing. Name words that match no
+cafe are left out, and the page says so. Each thing understood is shown as a
+chip that removes it.
+
+**Ranking.** The place filters; the wishes only rank. Cafes with confirmed
+evidence or marked work friendly come first (as cards), then cafes with only
+unconfirmed mentions, then the rest (as rows). Within each group, each wish
+scores 2 for yes, 1 for partly, 0 for unknown and -1 for no; ties go to work
+friendly, then more things confirmed, more confirmed mentions, then the name.
+
+**"No info"** means no confirmed mention of that cafe says anything about it.
+It does not mean "no". When no matching cafe is confirmed for a wish, one line
+above the results says so.
 
 ## The cafe list (`/cafes`)
 
@@ -436,6 +473,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 | Path                    | What                                                     |
 | ----------------------- | -------------------------------------------------------- |
 | `src/app/layout.tsx`    | App shell: header, page frame and footer                 |
+| `src/app/page.tsx`      | The home search, `/`                                     |
 | `src/app/*/page.tsx`    | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
 |                         | `/map`                                                   |
 | `src/app/cafes/[id]/`   | The cafe detail page, `/cafes/<id>`                      |
@@ -447,6 +485,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 |                         | paging) and cafe detail (`detail.ts`: `cafeDetail()`)    |
 | `src/lib/conflicts/`    | Conflict rules: `computeConflicts()`, lists, thresholds  |
 | `src/lib/breakdown/`    | Breakdown engine: `breakdown()`, `rowsBehind()`, URL     |
+| `src/lib/search/`       | Home search: keyword parser, places and ranking          |
 | `src/components/`       | `cafes/` (table, badges, filters, paging, and the        |
 |                         | detail page's `EvidenceList` and `MentionMatchInfo`),    |
 |                         | `conflicts/` (badges, the detail panel, the parts of     |
@@ -454,7 +493,8 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 |                         | and URL helpers of `/explore`) and shared pieces such as |
 |                         | `DataSourceProblem`                                      |
 |                         | `shell/` holds the header, its nav links and the footer  |
-|                         | `search/` holds the search chips, notes, card and row    |
+|                         | `search/` holds the search form, chips, notes, results   |
+|                         | (card, row, list) and page links of `/`                  |
 | `fixtures/`             | Committed snapshot the viewer reads by default           |
 | `src/components/ui/`    | shadcn/ui primitives, restyled to use the tokens         |
 | `DESIGN.md`             | What the tokens mean and the rules for using them        |

@@ -172,6 +172,16 @@ centred column (see Spacing).
 
 ## Page layouts
 
+- **Home (`/`).** One centred column (`max-w-3xl`) inside the shell, so result
+  lines stay readable on a desktop. Top to bottom: the `h1`, the labelled
+  search box with the page's one primary button beside it (both 44px high);
+  with no search, three example searches as underlined links; the chips and
+  the notes directly under them; an `h2` with the number of cafes (or "Good
+  places to start"), and under it, when there are matches, one muted line for
+  each wish no matching cafe is confirmed for; the results as one ordered list;
+  Previous and Next. Cards
+  stand 16px apart; a 1px ink rule opens the run of rows. A search with no
+  cafe says so and links to `/`.
 - **Cafe detail (`/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed
