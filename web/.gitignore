@@ -9,3 +9,6 @@ next-env.d.ts
 # Environment files hold keys: only the empty template is tracked.
 .env*
 !.env.example
+/dist/
+.vinext/
+.cloudflare/
