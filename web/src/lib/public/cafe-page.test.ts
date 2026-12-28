@@ -523,6 +523,10 @@ describe("criterion 4: the website link", () => {
     "https://user@host.com",
     "https://name:word@host.com/a",
     "https://sey.coffee@evil.com",
+    // The same or a port, behind extra slashes (task 313).
+    "https:///user:pw@evil.com/",
+    "https:///google.com@evil.com",
+    "https:///x.com:8080/",
     "sey.coffee:x@evil.com",
     "sey.coffee%2F@evil.com",
     // A port.
@@ -632,6 +636,91 @@ describe("criterion 4: the website link", () => {
       const { website } = pageOf(data, cafe.id);
       expect(website !== null, String(cafe.id)).toBe(cafe.website !== null);
       if (website) expectSafe(website, cafe.website!);
+    }
+  });
+});
+
+// Task 313. URL parsers skip extra slashes after the scheme, so the host they
+// open is not the (empty) one in the text. No stored website has this shape
+// (all 2,921 checked), so the sweeps put real websites behind extra slashes.
+describe("task 313: a host behind extra slashes", () => {
+  const SLASHES = ["///", "////", "/////", "/".repeat(50)];
+  const SCHEMES = ["https:", "http:", "HTTPS:", "hTTp:"];
+  const HIDDEN = [
+    "user:pw@evil.com/",
+    "google.com@evil.com",
+    "x.com:8080/",
+    "user@evil.com",
+    ":pw@evil.com",
+    "@evil.com",
+    ":@evil.com",
+    "a@b@evil.com",
+    "google.com%2F@evil.com",
+    "us\u00e9r\u200b:\u2615@evil.com",
+    "user:pw@evil.com:8080/a?b=1#c",
+    "x.com:1",
+    "x.com:65535",
+    "x.com:443",
+    "x.com:80",
+    "x.com:",
+  ];
+
+  describe.each(SCHEMES)("criteria 1 and 2: %s", (scheme) => {
+    it.each(HIDDEN)("three or more slashes, then %j, give null", (rest) => {
+      for (const slashes of SLASHES) {
+        const raw = scheme + slashes + rest;
+        expect(websiteOf(raw), raw).toBeNull();
+      }
+    });
+  });
+
+  it.each(["https:///x.com", "http:////x.com/a", "https:///", "http:////"])(
+    "an empty host part gives null, with nothing hidden too: %j",
+    (raw) => {
+      expect(websiteOf(raw)).toBeNull();
+    },
+  );
+
+  it.each(HIDDEN)(
+    "criterion 2: no scheme, slashes, then %j, give null",
+    (rest) => {
+      for (const slashes of ["/", "//", ...SLASHES]) {
+        expect(websiteOf(slashes + rest), slashes + rest).toBeNull();
+      }
+    },
+  );
+
+  it.each([
+    ["https://x.com///user:pw@evil.com:8080/", "x.com"],
+    ["https://x.com//a", "x.com"],
+    ["http://www.x.com/https:///user@evil.com", "x.com"],
+    ["https://x.com?u=///user:pw@evil.com", "x.com"],
+    ["https://x.com#///evil.com:8080", "x.com"],
+  ])(
+    "criterion 3: extra slashes after the host still link: %j",
+    (raw, label) => {
+      expect(websiteOf(raw)).toEqual({ href: raw, label });
+    },
+  );
+
+  it("criterion 3, sweep: real websites keep their exact href and label", () => {
+    for (const raw of REAL_WEBSITES) {
+      const label = raw.split(/[/?#]/)[0];
+      expect(websiteOf(raw), raw).toEqual({ href: `https://${raw}`, label });
+      for (const href of [`https://${raw}`, `http://${raw}`]) {
+        expect(websiteOf(href), href).toEqual({ href, label });
+      }
+    }
+  });
+
+  it("sweep: no real website links from behind extra slashes", () => {
+    for (const site of REAL_WEBSITES) {
+      for (const start of ["https:///", "http:////", "///"]) {
+        for (const hidden of ["", "user:pw@", "google.com@"]) {
+          const raw = start + hidden + site;
+          expect(websiteOf(raw), raw).toBeNull();
+        }
+      }
     }
   });
 });

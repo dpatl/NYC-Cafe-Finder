@@ -55,10 +55,11 @@ function websiteLink(raw: string | null): PublicCafePage["website"] {
   }
   const href = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   // "@" or ":" before the path is a user name, a password, a port or another
-  // scheme.
+  // scheme. Empty means extra slashes, which URL parsers skip to find a host.
   const authority = href.slice(href.indexOf("//") + 2).split(/[/?#]/)[0]!;
-  if (/[@:]/.test(authority) || !URL.canParse(href)) return null;
-  const host = new URL(href).hostname;
+  if (!authority || /[@:]/.test(authority) || !URL.canParse(href)) return null;
+  const { hostname: host, username, password, port } = new URL(href);
+  if (username || password || port) return null;
   // At least one dot, and a last label that starts with a letter (no IP).
   if (!/^([^.]+\.)+[a-z][^.]*$/.test(host)) return null;
   return { href, label: host.replace(/^www\./, "") };
