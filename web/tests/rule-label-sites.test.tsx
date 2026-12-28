@@ -5,7 +5,7 @@
 // and keep the raw name only as secondary text:
 // - the "Rule" field of each unmatched mention on `/conflicts?tab=identity_doubt`
 //   (`[data-testid="unmatched-mention"]`, the `<dd>` after `<dt>Rule</dt>`);
-// - the "Rule" entry of each mention's match info on `/cafes/<id>` (the same
+// - the "Rule" entry of each mention's match info on `/admin/cafes/<id>` (the same
 //   `<dt>`/`<dd>` pair, outside the conflicts panel);
 // - each pending review row in the Conflicts panel (the `<li>` holding
 //   "review #<id>"; the row has no field label, so the whole row is the field).
@@ -105,13 +105,13 @@ async function openUnmatched(dataset: Dataset): Promise<void> {
   );
 }
 
-/** Opens `/cafes/<id>` over `dataset`. */
+/** Opens `/admin/cafes/<id>` over `dataset`. */
 async function openCafe(dataset: Dataset, id: number): Promise<void> {
   cleanup();
   state.dataset = dataset;
-  state.path = `/cafes/${id}`;
+  state.path = `/admin/cafes/${id}`;
   state.search = "";
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+  const page = (await import("@/app/admin/cafes/[id]/page")).default as unknown;
   render(
     await (page as DetailPage)({ params: Promise.resolve({ id: String(id) }) }),
   );
@@ -363,7 +363,7 @@ describe("criterion 1: unmatched mentions show ruleLabel as the Rule field's mai
 
 // ---------------------------------------------------------------- 2
 
-describe("criterion 2: mention match info on /cafes/<id> shows ruleLabel as the Rule entry's main text", () => {
+describe("criterion 2: mention match info on /admin/cafes/<id> shows ruleLabel as the Rule entry's main text", () => {
   it("fixture cafe 568: each mention's Rule entry is its label, raw only secondary", async () => {
     const fixture = loadFixture();
     const mentions = fixture.mentions.filter((m) => m.cafe_id === 568);

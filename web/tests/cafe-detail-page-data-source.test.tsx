@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Task 107: `/cafes/<id>` on the real data layer. Only `server-only`, the
+// Task 107: `/admin/cafes/<id>` on the real data layer. Only `server-only`, the
 // router hooks and `notFound()` are replaced, so these tests read
 // `fixtures/dataset.json` and nothing else.
 //
@@ -36,7 +36,7 @@ vi.mock("next/navigation", async (importOriginal) => {
     ...actual,
     notFound: state.notFound,
     useRouter: () => router,
-    usePathname: () => "/cafes/739",
+    usePathname: () => "/admin/cafes/739",
     useSearchParams: () => new URLSearchParams(),
   };
 });
@@ -53,12 +53,12 @@ interface PageModule {
 /** The page module as a newly started server would load it. */
 async function freshModule(): Promise<PageModule> {
   vi.resetModules();
-  const loaded = (await import("@/app/cafes/[id]/page")) as unknown;
+  const loaded = (await import("@/app/admin/cafes/[id]/page")) as unknown;
   expect(typeof (loaded as PageModule).default).toBe("function");
   return loaded as PageModule;
 }
 
-/** Opens `/cafes/<id>` and returns the text the owner would see. */
+/** Opens `/admin/cafes/<id>` and returns the text the owner would see. */
 async function open(id: string): Promise<string> {
   const page = (await freshModule()).default;
   render(await page({ params: Promise.resolve({ id }) }));
@@ -80,7 +80,7 @@ afterEach(() => {
 
 describe("spec: the page reads getDataset()", () => {
   it.each([undefined, "", "fixture"])(
-    "with CAFE_DATA_SOURCE=%j, /cafes/739 shows the committed fixture's cafe and quotes",
+    "with CAFE_DATA_SOURCE=%j, /admin/cafes/739 shows the committed fixture's cafe and quotes",
     async (setting) => {
       vi.stubEnv("CAFE_DATA_SOURCE", setting);
       const text = await open("739");
@@ -102,7 +102,7 @@ describe("spec: the page reads getDataset()", () => {
   });
 
   it.each(["999999", "abc", "738"])(
-    "criterion 8: /cafes/%s on the fixture calls notFound()",
+    "criterion 8: /admin/cafes/%s on the fixture calls notFound()",
     async (id) => {
       await expect(open(id)).rejects.toBeInstanceOf(NotFoundSignal);
       expect(state.notFound).toHaveBeenCalledTimes(1);
@@ -148,7 +148,8 @@ describe("spec: a data source problem is shown by the page itself", () => {
       getDataset: () => Promise.reject(new TypeError("boom")),
     }));
     try {
-      const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+      const page = (await import("@/app/admin/cafes/[id]/page"))
+        .default as unknown;
       await expect(
         (page as DetailPage)({ params: Promise.resolve({ id: "739" }) }),
       ).rejects.toThrow("boom");

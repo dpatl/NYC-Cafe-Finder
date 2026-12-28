@@ -58,7 +58,7 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
             <TableRow key={cafe.id}>
               <TableCell className="font-bold">
                 <Link
-                  href={`/cafes/${cafe.id}`}
+                  href={`/admin/cafes/${cafe.id}`}
                   className="rounded-sm underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {cafe.name}

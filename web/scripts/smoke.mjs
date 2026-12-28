@@ -41,6 +41,18 @@ const RULES = [
     status: 404,
     texts: ["Nothing at this address"],
   },
+  // Task 307: the owner's evidence page; the two /cafes rules above reach it
+  // through the redirect.
+  {
+    path: "/admin/cafes/739",
+    status: 200,
+    texts: [CAFE_739_NAME, "outlets"],
+  },
+  {
+    path: "/admin/cafes/999999",
+    status: 404,
+    texts: ["Nothing at this address"],
+  },
   {
     path: "/conflicts",
     status: 200,

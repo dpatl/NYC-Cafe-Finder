@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 //
 // Task 109, acceptance criteria 3, 4, 5 and 6: the "Conflicts" panel of the
-// rendered `/cafes/<id>` page.
+// rendered `/admin/cafes/<id>` page.
 //
-// Everything is tested through the page (`src/app/cafes/[id]/page.tsx`), so
+// Everything is tested through the page (`src/app/admin/cafes/[id]/page.tsx`), so
 // the components under `src/components/conflicts/` keep whatever props the
 // implementer gives them. What these tests rely on:
 // - The panel is one element with `data-testid="conflicts-panel"`. It holds a
@@ -89,7 +89,7 @@ vi.mock("next/navigation", async (importOriginal) => {
     ...actual,
     notFound: state.notFound,
     useRouter: () => router,
-    usePathname: () => "/cafes/1",
+    usePathname: () => "/admin/cafes/1",
     useSearchParams: () => new URLSearchParams(),
   };
 });
@@ -98,10 +98,10 @@ type DetailPage = (props: {
   params: Promise<{ id: string }>;
 }) => Promise<ReactElement>;
 
-/** Opens `/cafes/<id>` over `dataset`, as a direct page load would. */
+/** Opens `/admin/cafes/<id>` over `dataset`, as a direct page load would. */
 async function openCafe(dataset: Dataset, id: number) {
   state.dataset = dataset;
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+  const page = (await import("@/app/admin/cafes/[id]/page")).default as unknown;
   const element = await (page as DetailPage)({
     params: Promise.resolve({ id: String(id) }),
   });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Task 283, criterion 10: on /cafes/1172 over the committed fixture, the Rule
+// Task 283, criterion 10: on /admin/cafes/1172 over the committed fixture, the Rule
 // entry of mention 446 (rule `review_outside_area`) reads as its plain label,
 // with the raw rule name only as secondary (muted) text. What counts as main
 // and secondary text is described in `rule-label-sites.test.tsx`.
@@ -26,7 +26,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   notFound: vi.fn(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
-  usePathname: () => "/cafes/1172",
+  usePathname: () => "/admin/cafes/1172",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -34,16 +34,15 @@ afterEach(() => {
   cleanup();
 });
 
-it("criterion 10: /cafes/1172 shows the label of mention 446's rule, the raw name only as secondary text", async () => {
+it("criterion 10: /admin/cafes/1172 shows the label of mention 446's rule, the raw name only as secondary text", async () => {
   const mention = loadFixture().mentions.find((each) => each.id === 446);
   expect(mention).toMatchObject({
     cafe_id: 1172,
     match_reasons: { rule: RULE },
   });
 
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown as (
-    props: object,
-  ) => Promise<ReactElement>;
+  const page = (await import("@/app/admin/cafes/[id]/page"))
+    .default as unknown as (props: object) => Promise<ReactElement>;
   render(
     await page({
       params: Promise.resolve({ id: "1172" }),

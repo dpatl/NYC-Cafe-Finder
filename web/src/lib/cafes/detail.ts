@@ -1,4 +1,4 @@
-// What the cafe detail page (`/cafes/<id>`) shows: one cafe, its matched live
+// What the cafe detail page (`/admin/cafes/<id>`) shows: one cafe, its matched live
 // mentions, and the "why" behind each of its three marks. Pure and safe to
 // import from client code. Nothing here changes its input.
 import { evidenceRows, type EvidenceRow } from "../data/derive";
@@ -82,7 +82,7 @@ export function cafeDetail(dataset: Dataset, id: number): CafeDetail | null {
 }
 
 /**
- * The cafe id a `/cafes/<id>` path segment names, or null. Only a canonical
+ * The cafe id a `/admin/cafes/<id>` path segment names, or null. Only a canonical
  * positive whole number counts: plain ASCII digits with no sign, fraction,
  * exponent or leading zero, so each cafe has exactly one address.
  */

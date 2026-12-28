@@ -18,7 +18,7 @@
 //   `/conflicts?...` that renders with that tab open. The open tab has
 //   `aria-selected="true"` and exactly one `role="tabpanel"` is shown.
 // - A tab panel lists each affected cafe once, in its own `<li>`, `<tr>` or
-//   `<article>`, with one link to `/cafes/<id>` showing the cafe's name and
+//   `<article>`, with one link to `/admin/cafes/<id>` showing the cafe's name and
 //   a summary beside it. The two attribute tabs name the attribute in it.
 // - The identity-doubt tab also has a heading "Unmatched mentions" and one
 //   `data-testid="unmatched-mention"` element per mention of
@@ -197,24 +197,24 @@ function unmatchedItems(root: ParentNode = document): HTMLElement[] {
 function cafeLinks(root: ParentNode): HTMLAnchorElement[] {
   return Array.from(root.querySelectorAll<HTMLAnchorElement>("a[href]")).filter(
     (anchor) =>
-      /^\/cafes\/\d+$/.test(anchor.getAttribute("href") ?? "") &&
+      /^\/admin\/cafes\/\d+$/.test(anchor.getAttribute("href") ?? "") &&
       anchor.closest(UNMATCHED) === null,
   );
 }
 
 function listedIds(root: ParentNode): number[] {
   return cafeLinks(root).map((anchor) =>
-    Number((anchor.getAttribute("href") ?? "").slice("/cafes/".length)),
+    Number((anchor.getAttribute("href") ?? "").slice("/admin/cafes/".length)),
   );
 }
 
 /** The list item of one cafe in a tab panel. */
 function cafeItem(root: ParentNode, id: number): HTMLElement {
   const link = cafeLinks(root).find(
-    (anchor) => anchor.getAttribute("href") === `/cafes/${id}`,
+    (anchor) => anchor.getAttribute("href") === `/admin/cafes/${id}`,
   );
   const item = link?.closest<HTMLElement>("li, tr, article");
-  if (!item) throw new Error(`No list item links to /cafes/${id}`);
+  if (!item) throw new Error(`No list item links to /admin/cafes/${id}`);
   return item;
 }
 
@@ -407,7 +407,7 @@ describe("criterion 7: three tabs with counts", () => {
 
 describe("criterion 7: each tab lists the affected cafes, linking to the detail page", () => {
   it.each(KINDS)(
-    "the %s tab links to /cafes/<id> for exactly the cafes of that kind, once each",
+    "the %s tab links to /admin/cafes/<id> for exactly the cafes of that kind, once each",
     async (kind) => {
       const fixture = loadFixture();
       await openPage(fixture);

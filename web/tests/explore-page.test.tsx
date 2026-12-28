@@ -151,7 +151,7 @@ describe("criterion 1: with default URL state the page renders the cafes-by-boro
     await open(loadFixture());
     expect(rowsHeadings()).toEqual([]);
     expect(document.querySelector("table")).toBeNull();
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
     expect(pageText()).not.toContain(EMPTY_TEXT);
   });
 
@@ -427,7 +427,7 @@ describe('criterion 6: filters that match nothing render "No rows match these fi
     await open(loadFixture(), { borough: "Atlantis", bar: "Manhattan" });
     expect(pageText()).toContain(EMPTY_TEXT);
     expect(bars()).toEqual([]);
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
   });
 
   it("keeps the controls, so the filter can be changed", async () => {

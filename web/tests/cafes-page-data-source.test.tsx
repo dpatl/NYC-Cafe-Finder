@@ -87,13 +87,13 @@ describe("spec: the page reads getDataset()", () => {
       const size = fixture.cafes.length;
       expect(readCountLine()).toEqual({ shown: size, all: size });
       const linked = new Set(
-        Array.from(document.querySelectorAll('a[href^="/cafes/"]')).map(
+        Array.from(document.querySelectorAll('a[href^="/admin/cafes/"]')).map(
           (link) => link.getAttribute("href"),
         ),
       );
       expect(linked.size).toBe(size);
       for (const cafe of fixture.cafes) {
-        expect(linked.has(`/cafes/${cafe.id}`), cafe.name).toBe(true);
+        expect(linked.has(`/admin/cafes/${cafe.id}`), cafe.name).toBe(true);
       }
     },
   );
@@ -110,7 +110,7 @@ describe("spec: a bad CAFE_DATA_SOURCE reaches the owner as a message", () => {
     const text = await open();
     expect(text).toContain("CAFE_DATA_SOURCE");
     expect(text).toContain("bogus");
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
     expect(text).not.toMatch(/\s+at .+\(.+:\d+:\d+\)/);
   });
 
@@ -123,7 +123,7 @@ describe("spec: a bad CAFE_DATA_SOURCE reaches the owner as a message", () => {
     const text = await open({ borough: "Brooklyn" });
     expect(text).toContain("SUPABASE_SERVER_KEY");
     expect(text).toContain("web/.env.local");
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
   });
 
   it("recovers once the setting is fixed", async () => {
