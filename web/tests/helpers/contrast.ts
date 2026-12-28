@@ -1,0 +1,35 @@
+/**
+ * WCAG 2.x contrast ratio of two 6-digit hex colours (task 237). The mood
+ * board test uses it, and the token task reuses it.
+ *
+ * The result is not rounded, so compare it with the threshold as it is: a
+ * ratio of 4.499 does not meet 4.5.
+ */
+
+const HEX6 = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
+
+export function isHex6(value: string): boolean {
+  return HEX6.test(value);
+}
+
+/** Relative luminance, 0 (black) to 1 (white). Throws unless `#rrggbb`. */
+export function relativeLuminance(hex: string): number {
+  const parts = HEX6.exec(hex);
+  if (parts === null) {
+    throw new Error(`Expected a #rrggbb colour, got "${hex}"`);
+  }
+  const [red, green, blue] = parts.slice(1).map((pair) => {
+    const channel = Number.parseInt(pair, 16) / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/** Contrast ratio, 1 (equal) to 21 (black on white). Order does not matter. */
+export function contrastRatio(one: string, other: string): number {
+  const a = relativeLuminance(one);
+  const b = relativeLuminance(other);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
