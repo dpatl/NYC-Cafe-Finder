@@ -17,8 +17,8 @@
 //   below blank BOTH, so either reading passes;
 // - whether zero-width-only text counts as empty (not tested).
 //
-// Real data: the committed fixture projected with `toPublicDataset` (43
-// cafes, 33 matched mentions of which 16 need review, 73 attribute entries,
+// Real data: the committed fixture projected with `toPublicDataset` (47
+// cafes, 40 matched mentions of which 18 need review, 88 attribute entries,
 // match-excluded cafes 37, 45, 49, 268) and read-only selects on live
 // `cafes`, `cafe_mentions`, `documents` on 2026-12-09: 266 matched live
 // mentions, 140 with needs_review; 529 attribute entries over 19 keys (string,

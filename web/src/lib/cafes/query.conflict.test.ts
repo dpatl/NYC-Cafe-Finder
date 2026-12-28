@@ -77,8 +77,8 @@ describe("criterion 1: the conflict filter on the fixture", () => {
     }
     const { byCafe } = computeConflicts(fixture);
     expect(none.filter((id) => byCafe.has(id))).toEqual([]);
-    // 43 cafes, 13 with a conflict.
-    expect(none).toHaveLength(30);
+    // 47 cafes, 14 with a conflict.
+    expect(none).toHaveLength(33);
     expect(none).toEqual(everyCafe.filter((id) => !byCafe.has(id)));
   });
 
@@ -88,13 +88,14 @@ describe("criterion 1: the conflict filter on the fixture", () => {
       sortedNumbers([...byCafe.keys()]),
     );
     expect(matching(fixture, { conflict: "any" })).toEqual([
-      142, 417, 478, 568, 608, 739, 798, 1049, 1181, 1201, 1599, 3194, 3438,
+      142, 417, 478, 568, 608, 611, 739, 798, 1049, 1181, 1201, 1599, 3194,
+      3438,
     ]);
   });
 
   it("conflict=identity_doubt and conflict=newer_contradicts_older return the cafes of that kind", () => {
     expect(matching(fixture, { conflict: "identity_doubt" })).toEqual([
-      142, 417, 478, 568, 608, 739, 798, 1049, 1181, 1599, 3438,
+      142, 417, 478, 568, 608, 611, 739, 798, 1049, 1181, 1599, 3438,
     ]);
     expect(matching(fixture, { conflict: "newer_contradicts_older" })).toEqual(
       cafesWithKind(fixture, "newer_contradicts_older"),
@@ -112,7 +113,7 @@ describe("criterion 1: the conflict filter on the fixture", () => {
   });
 
   it('any is a filter, not "no filter"', () => {
-    expect(run(fixture, { conflict: "any" }).total).toBe(13);
+    expect(run(fixture, { conflict: "any" }).total).toBe(14);
     expect(run(fixture, {}).total).toBe(fixture.cafes.length);
   });
 
@@ -202,9 +203,10 @@ describe("criterion 1: the conflict filter combines with the others (AND)", () =
   });
 
   it("conflict=none with evidence=with gives the cafes whose mentions agree", () => {
-    // The seven fixture cafes with one clean mention needing review.
+    // Seven fixture cafes with one clean mention needing review, and the
+    // Williamsburg cafes 287, 1172 and 2562.
     expect(matching(fixture, { conflict: "none", evidence: "with" })).toEqual([
-      463, 980, 1109, 1516, 1987, 2037, 2435,
+      287, 463, 980, 1109, 1172, 1516, 1987, 2037, 2435, 2562,
     ]);
   });
 });
