@@ -323,7 +323,7 @@ describe("criterion 7: three tabs with counts", () => {
       expect(countOn(kind), kind).toBe(cafesWithKind(fixture, kind).length);
     }
     expect(countOn("attribute_disagreement")).toBe(7);
-    expect(countOn("identity_doubt")).toBe(11);
+    expect(countOn("identity_doubt")).toBe(12);
     expect(countOn("newer_contradicts_older")).toBe(7);
   });
 
@@ -725,7 +725,7 @@ describe("criterion 7: the unmatched-mentions list", () => {
       page: "abc",
     });
     expect(document.querySelector("script")).toBeNull();
-    expect(countOn("identity_doubt")).toBe(11);
+    expect(countOn("identity_doubt")).toBe(12);
     expect(unmatchedItems(await showTab("identity_doubt"))).toHaveLength(28);
   });
 

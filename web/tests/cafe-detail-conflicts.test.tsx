@@ -1074,7 +1074,7 @@ describe("criterion 5: identity doubt in plain words", () => {
       cleanup();
     }
     expect(wrong).toEqual([]);
-    expect(cafes).toBe(11);
+    expect(cafes).toBe(12);
   });
 
   it("fixture cafe 798: no mention, one pending review; the panel sits beside the empty evidence state", async () => {
@@ -1129,7 +1129,7 @@ describe("criterion 6: a cafe with no conflicts renders no conflicts panel", () 
       cleanup();
     }
     expect(wrong).toEqual([]);
-    expect(without).toBe(30);
+    expect(without).toBe(33);
   });
 
   it("synthetic cafes with a clean mention, with no mention and with no marks", async () => {

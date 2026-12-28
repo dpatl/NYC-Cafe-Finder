@@ -16,7 +16,7 @@
 // Where the link sits inside the row (the spec says the Name cell) is checked
 // loosely: the link must be in the row; the Name cell check is separate.
 //
-// Real data: the fixture (43 cafes, snapshot of live `cafes`) for criteria 4
+// Real data: the fixture (47 cafes, snapshot of live `cafes`) for criteria 4
 // and 5. The awkward-names dataset below is built from shapes seen in live
 // `cafes` (read-only selects, 2026-12-18): curly apostrophes and "CAFÉ", `&`
 // in names, 2 to 76 character names, two "BIRCH COFFEE" rows of which one has
@@ -143,16 +143,16 @@ afterEach(() => {
 });
 
 describe("criterion 4: /cafes on the fixture shows a map link exactly on the rows of mapped cafes", () => {
-  it("the fixture has 43 cafes on one page and 38 of them on the map", () => {
+  it("the fixture has 47 cafes on one page and 42 of them on the map", () => {
     const fixture = loadFixture();
-    expect(fixture.cafes).toHaveLength(43);
-    expect(fixture.cafes.filter(onMap)).toHaveLength(38);
+    expect(fixture.cafes).toHaveLength(47);
+    expect(fixture.cafes.filter(onMap)).toHaveLength(42);
   });
 
-  it('shows exactly 38 links whose href starts with "/map"', async () => {
+  it('shows exactly 42 links whose href starts with "/map"', async () => {
     await openPage(loadFixture());
-    expect(cafeRows()).toHaveLength(43);
-    expect(mapLinks()).toHaveLength(38);
+    expect(cafeRows()).toHaveLength(47);
+    expect(mapLinks()).toHaveLength(42);
   });
 
   it('each map link is "/map?cafe=<id>" and sits in the row of that cafe', async () => {
@@ -172,7 +172,7 @@ describe("criterion 4: /cafes on the fixture shows a map link exactly on the row
         expect(links, `cafe ${id}`).toHaveLength(0);
       }
     }
-    expect(seen.size).toBe(38);
+    expect(seen.size).toBe(42);
     // No map link outside the cafe rows (header, filters, paging).
     const inRows = cafeRows().flatMap((row) => mapLinks(row));
     expect(inRows).toHaveLength(mapLinks().length);
@@ -354,7 +354,7 @@ describe("criterion 5: each link reads 'Show on map' and is named for its cafe",
   it('every map link on the fixture page has visible text "Show on map"', async () => {
     await openPage(loadFixture());
     const links = mapLinks();
-    expect(links).toHaveLength(38);
+    expect(links).toHaveLength(42);
     for (const link of links) {
       expect(visibleText(link)).toBe("Show on map");
     }

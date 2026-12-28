@@ -101,6 +101,9 @@ export const RULE_WORDS: Record<string, string> = {
   review_no_candidates: "No cafe with a similar name in the area",
   // pipeline/matching/mention_match.py: no location hint or borough could be resolved.
   review_no_hint: "No usable location given",
+  // pipeline/matching/mention_match.py: no candidate in the hinted neighborhood;
+  // exactly one near-exact name in its borough; a suggestion only.
+  review_outside_area: "One cafe of that name, outside the neighborhood given",
   // pipeline/matching/mention_match.py: the name belongs to a chain with several cafes.
   review_chain: "Chain name, so the branch is unclear",
   // pipeline/matching/mention_match.py: one cafe has the exact name at the hinted address.
@@ -140,7 +143,7 @@ export const RULE_WORDS: Record<string, string> = {
   review_ambiguous_accept: "Strong match to several cafes, none clearly best",
 };
 
-/** The 22 rule names `RULE_WORDS` labels, shared with tests and later code. */
+/** The 23 rule names `RULE_WORDS` labels, shared with tests and later code. */
 export const KNOWN_RULES: readonly string[] = Object.keys(RULE_WORDS);
 
 /**

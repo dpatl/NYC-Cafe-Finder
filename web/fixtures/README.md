@@ -9,11 +9,16 @@ validated by `datasetSchema` in `src/lib/data/schema.ts`; the tests are in
 Snapshot taken on 2026-12-08. Cafe coordinates (`latitude`, `longitude`) were
 added on 2026-12-09 (task 169); no other value changed.
 
+On 2026-12-28 (task 283) four Williamsburg cafes (287, 611, 1172, 2562), their
+seven live mentions (373, 446, 529, 533, 2347, 2409, 2919) and four documents
+(197, 455, 467, 486) were added. Existing rows and `meta.generated_at` did not
+change.
+
 | Section        | Rows | Table                |
 | -------------- | ---- | -------------------- |
-| `cafes`        | 43   | `cafes`              |
-| `mentions`     | 65   | `cafe_mentions`      |
-| `documents`    | 35   | `documents`          |
+| `cafes`        | 47   | `cafes`              |
+| `mentions`     | 72   | `cafe_mentions`      |
+| `documents`    | 39   | `documents`          |
 | `creators`     | 5    | `content_creators`   |
 | `matchReviews` | 9    | `cafe_match_reviews` |
 
@@ -47,13 +52,23 @@ any future copy must run `set extra_float_digits = 3;` in the same read-only
 way, and a further read-only check found all 43 equal to the live
 `double precision` values.
 
+The 15 rows added on 2026-12-28 were read and checked the same way, with
+`set extra_float_digits = 3;`: the md5 of each file row matched the md5 of the
+live row.
+
 ## What is in it, and why
 
 - The 8 cafes whose mentions disagree on an attribute (417, 568, 608, 739, 1049,
   1201, 1599, 3194) with all 23 of their live mentions.
 - 10 more cafes that each have one matched mention needing review (142, 463,
   478, 980, 1109, 1181, 1516, 1987, 2037, 2435). With cafes 568, 1049, 1599 and
-  3194 that makes 14 cafes with a matched mention needing review.
+  3194, and cafes 1172 and 2562 below, that makes 16 cafes with a matched mention
+  needing review.
+- 4 Williamsburg cafes with all 7 of their live mentions, so that an example
+  search there has evidence-backed results: 287 (BRIGHT SIDE, no outlets or
+  wifi), 611 (DEVOCION, many outlets, laptop friendly), 1172 (LOAF ON PAPER,
+  quiet only on a mention needing review) and 2562 (Café Miguel). Cafe 611's
+  candidates tie on name score, so it is an identity-doubt cafe.
 - Every cafe's `latitude` and `longitude` (map coordinates) as stored, both
   null for cafe 163, which has no coordinates in the database (42 live cafes
   have none). All others lie inside New York City; at least three
@@ -93,6 +108,11 @@ moved on the day of the snapshot.
 Four more pairs differ only in free text and are not contradictions: cafe 568 on
 `what_to_order`, cafe 608 on `best_times`, and cafes 1049 and 3194 on `vibe`.
 
+The pairs statement below also returns cafe 611 on `seating_types`: mention 533
+says `couches` and mention 2919 says `communal_table`. A cafe can have both
+kinds of seating, and the app does not count this as a contradiction, so the
+pair is not in the list above.
+
 ## Privacy
 
 - Left out entirely: the full text and raw metadata of documents, cafe telephone
@@ -123,13 +143,15 @@ where c.id in (
   417, 568, 608, 739, 1049, 1201, 1599, 3194,
   142, 463, 478, 980, 1109, 1181, 1516, 1987, 2037, 2435,
   20, 22, 24, 37, 45, 49, 54, 58, 72, 73, 163, 179, 268, 434, 648, 798, 809,
-  985, 1234, 1449, 1551, 2210, 2211, 2368, 3438
+  985, 1234, 1449, 1551, 2210, 2211, 2368, 3438,
+  287, 611, 1172, 2562
 );
 ```
 
 Mentions (live only). It was run in five parts to keep each result small: the
-first two `cafe_id` halves, then the listed ids in three groups. The combined
-statement is:
+first two `cafe_id` halves, then the listed ids in three groups. The mentions
+added on 2026-12-28 are listed by id in the last group. The combined statement
+is:
 
 ```sql
 select jsonb_agg(jsonb_build_object(
@@ -148,7 +170,7 @@ where m.superseded_at is null
     or m.id in (
       52, 60, 78, 80, 82, 84, 86, 87, 92, 104, 107, 108, 159, 170, 201, 206,
       207, 224, 337, 384, 418, 480, 542, 551, 567, 586, 588, 594, 603, 644,
-      741, 760
+      741, 760, 373, 446, 529, 533, 2347, 2409, 2919
     )
   );
 ```
@@ -167,7 +189,7 @@ with chosen as (
       or m.id in (
         52, 60, 78, 80, 82, 84, 86, 87, 92, 104, 107, 108, 159, 170, 201, 206,
         207, 224, 337, 384, 418, 480, 542, 551, 567, 586, 588, 594, 603, 644,
-        741, 760
+        741, 760, 373, 446, 529, 533, 2347, 2409, 2919
       )
     )
 )
@@ -202,7 +224,7 @@ with chosen as (
       or m.id in (
         52, 60, 78, 80, 82, 84, 86, 87, 92, 104, 107, 108, 159, 170, 201, 206,
         207, 224, 337, 384, 418, 480, 542, 551, 567, 586, 588, 594, 603, 644,
-        741, 760
+        741, 760, 373, 446, 529, 533, 2347, 2409, 2919
       )
     )
 )

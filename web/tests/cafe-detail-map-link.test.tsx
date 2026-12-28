@@ -13,7 +13,7 @@
 //   the header block, under the h1 and above the marks; no second
 //   eligibility rule. `cafeDetail`'s return shape does not change.
 //
-// Real data: the fixture (43 cafes, a snapshot of live `cafes`): 38 on the
+// Real data: the fixture (47 cafes, a snapshot of live `cafes`): 42 on the
 // map; 37, 45, 49, 268 match-excluded with coordinates; 163 has none; 739
 // (FELIX ROASTING CO.) eligible and not work-friendly; two "787 COFFEE" and
 // two "GONG CHA" rows; "JOE & THE JUICE". A read-only aggregate over live
@@ -232,16 +232,16 @@ describe("criterion 2: cafes the map does not show have no /map link", () => {
   });
 });
 
-describe("criterion 3: sweep over all 43 fixture cafes", () => {
-  it("has a /map link exactly for the 38 cafes in mapPoints(showAll), each to /map?cafe=<that id>", async () => {
+describe("criterion 3: sweep over all 47 fixture cafes", () => {
+  it("has a /map link exactly for the 42 cafes in mapPoints(showAll), each to /map?cafe=<that id>", async () => {
     const fixture = loadFixture();
-    expect(fixture.cafes).toHaveLength(43);
+    expect(fixture.cafes).toHaveLength(47);
     const mapped = new Set(
       mapPoints(toPublicDataset(fixture), { showAll: true }).points.map(
         (p) => p.id,
       ),
     );
-    expect(mapped.size).toBe(38);
+    expect(mapped.size).toBe(42);
     const linked: number[] = [];
     for (const cafe of fixture.cafes) {
       await openCafe(fixture, cafe.id);
@@ -253,7 +253,7 @@ describe("criterion 3: sweep over all 43 fixture cafes", () => {
         expect(found, `cafe ${cafe.id}`).toEqual([]);
       }
     }
-    expect(linked).toHaveLength(38);
+    expect(linked).toHaveLength(42);
   });
 
   it("each link's accessible name holds its own cafe's name (duplicate names: 787 COFFEE, GONG CHA)", async () => {

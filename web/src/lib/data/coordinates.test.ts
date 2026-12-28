@@ -18,7 +18,7 @@
 // 4,606 with both set, 42 with both null (every one has `match_exclude`
 // null), none with exactly one set, none outside the NYC box (lat
 // 40.5099..40.9137, lon -74.2485..-73.7028), 269 `work_friendly` cafes with
-// coordinates and 3 without. The coordinates of the 43 fixture cafes are
+// coordinates and 3 without. The coordinates of the 47 fixture cafes are
 // recorded below (public business locations, no personal data); cafe 163 is
 // already in the fixture with null coordinates, so the spec's "add one" case
 // does not arise unless the snapshot changes.
@@ -45,7 +45,10 @@ const LAT_MAX = 41.0;
 const LON_MIN = -74.3;
 const LON_MAX = -73.6;
 
-/** `[id, latitude, longitude]` of the fixture cafes, live on 2026-12-09. */
+/**
+ * `[id, latitude, longitude]` of the fixture cafes, live on 2026-12-09 (287,
+ * 611, 1172 and 2562, added by task 283: live on 2026-12-28).
+ */
 const LIVE_COORDINATES: ReadonlyArray<
   readonly [number, number | null, number | null]
 > = [
@@ -63,12 +66,14 @@ const LIVE_COORDINATES: ReadonlyArray<
   [163, null, null],
   [179, 40.693726188934, -73.929500379251],
   [268, 40.815450126114, -73.91621694758],
+  [287, 40.718483480375, -73.963698098788],
   [417, 40.769211038156, -73.982114963099],
   [434, 40.750608332464, -73.994622278067],
   [463, 40.731178116199, -73.993844491157],
   [478, 40.635169191412, -74.023303827893],
   [568, 40.751842601337, -73.984855475817],
   [608, 40.738983892759, -73.989307785631],
+  [611, 40.714799471614, -73.962062415514],
   [648, 40.906889816312, -73.904365307527],
   [739, 40.744843196627, -73.982976838292],
   [798, 40.759777908235, -73.829235428489],
@@ -77,6 +82,7 @@ const LIVE_COORDINATES: ReadonlyArray<
   [985, 40.716001936603, -74.011016780261],
   [1049, 40.725792590717, -73.989724814174],
   [1109, 40.716812589198, -73.944753090851],
+  [1172, 40.715851632915, -73.964936848618],
   [1181, 40.700769526195, -73.929907649995],
   [1201, 40.783366200096, -73.947709223793],
   [1234, 40.719379153929, -73.958217798281],
@@ -90,6 +96,7 @@ const LIVE_COORDINATES: ReadonlyArray<
   [2211, 40.833274841308594, -73.82740783691406],
   [2368, 40.5109748840332, -74.2409553527832],
   [2435, 40.74639320373535, -73.89377975463867],
+  [2562, 40.71119689941406, -73.94672012329102],
   [3194, 40.71898651123047, -73.9846076965332],
   [3438, 40.75594139099121, -73.99431610107422],
 ];
