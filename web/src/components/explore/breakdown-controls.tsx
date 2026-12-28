@@ -84,7 +84,7 @@ export function BreakdownControls({
           <span className="text-xs font-bold">Rows</span>
           <nav
             aria-label="Row set"
-            className="inline-flex w-fit items-center gap-1 rounded-lg border-2 border-border bg-muted p-1 text-muted-foreground"
+            className="inline-flex w-fit items-center gap-1 rounded-lg border border-border bg-muted p-1 text-muted-foreground"
           >
             {ROW_SETS.map((rowSet) => {
               const current = rowSet === query.rowSet;
@@ -96,7 +96,7 @@ export function BreakdownControls({
                   )}
                   aria-current={current ? "true" : undefined}
                   className={cn(
-                    "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-bold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-bold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted",
                     current && "bg-primary text-primary-foreground",
                   )}
                 >

@@ -120,11 +120,10 @@
   --spacing: 0.25rem;
 
   /*
-   * Cards are flat, so both shadows draw nothing. Not `none`: Tailwind joins
+   * Cards are flat, so the shadow draws nothing. Not `none`: Tailwind joins
    * the shadow and the focus ring in one list, which `none` would break.
    */
   --shadow-soft: 0 0 #0000;
-  --shadow-pop: 0 0 #0000;
 }
 
 @layer base {

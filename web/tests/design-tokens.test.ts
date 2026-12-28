@@ -8,6 +8,11 @@
 // in design/mood-board/index.html. Expected values are read from the board, so
 // this file repeats no colour. "Under 400 KB" is decimal, which also meets the
 // binary reading. Criterion 7 needs a real browser and is not covered here.
+//
+// Task 241, criterion 1: the old bold look is gone from pages and components.
+// It also removed --shadow-pop, so of the task 238 tests that used it, one
+// ("shadow-soft and shadow-pop are the same") was removed and the other
+// ("draws nothing") was narrowed to --shadow-soft.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -35,6 +40,7 @@ import {
   shownMarkdown,
   squash,
 } from "./helpers/mood-board";
+import { findOldLook, headingTags } from "./helpers/old-look";
 import { git, lines, readWeb, walkWeb, webPath } from "./helpers/repo";
 
 /** 2026-12-28, 28 December 2026 or December 28, 2026. */
@@ -231,6 +237,165 @@ describe("criterion 6: every colour in web/src components is a token", () => {
   });
 });
 
+// ---------------------------------------------------------------- task 241
+
+describe("task 241 criterion 1: the old bold look is gone", () => {
+  const files = [
+    ...walkWeb("src", "app"),
+    ...walkWeb("src", "components"),
+  ].filter(
+    (file) => file.endsWith(".tsx") && !/\.(?:test|spec)\.tsx$/.test(file),
+  );
+  const CARD = "src/components/ui/card.tsx";
+
+  it("the sweep reads every page and every component folder", () => {
+    expect(files).toEqual(
+      expect.arrayContaining([
+        "src/app/error.tsx",
+        "src/app/cafes/page.tsx",
+        "src/app/cafes/[id]/page.tsx",
+        "src/app/conflicts/page.tsx",
+        "src/app/explore/page.tsx",
+        "src/app/map/page.tsx",
+        "src/components/data-source-problem.tsx",
+        "src/components/cafes/EvidenceList.tsx",
+        CARD,
+      ]),
+    );
+    for (const folder of ["conflicts", "explore", "map", "shell"]) {
+      expect(
+        files.filter((file) => file.startsWith(`src/components/${folder}/`)),
+        folder,
+      ).not.toEqual([]);
+    }
+  });
+
+  it("sweep: no 2px border, shadow-pop or font-extrabold", () => {
+    const found = files
+      .filter((file) => file !== CARD)
+      .flatMap((file) =>
+        findOldLook(readWeb(file)).map(
+          ({ line, match }) => `${file}:${line} ${match}`,
+        ),
+      );
+    expect(found).toEqual([]);
+  });
+
+  it("the one exception is the ink rule above a Card", () => {
+    // From the approved board: DESIGN.md asks for it and
+    // ui-primitives.test.tsx (task 239) checks it.
+    expect(findOldLook(readWeb(CARD)).map(({ match }) => match)).toEqual([
+      "border-t-2",
+    ]);
+  });
+
+  it.each(["src/app/globals.css", "DESIGN.md"])(
+    "%s no longer has shadow-pop",
+    (file) => {
+      const left = lines(readWeb(file)).filter((line) =>
+        line.includes("shadow-pop"),
+      );
+      expect(left).toEqual([]);
+    },
+  );
+
+  it("sweep: h1 and h2 have one style, and every h1 is text-2xl", () => {
+    const tags = files.flatMap((file) =>
+      headingTags(readWeb(file)).map((tag) => ({ file, tag })),
+    );
+    expect(tags.length).toBeGreaterThanOrEqual(10);
+    const wrong = tags.flatMap(({ file, tag }) => {
+      const names = tag.match(/[\w:[\]-]+/g) ?? [];
+      return names
+        .filter(
+          (name) =>
+            /^(?:tracking-tight|font-(?:semibold|bold|extrabold|black))$/.test(
+              name,
+            ) ||
+            (tag.startsWith("<h1") &&
+              /^text-(?:xs|sm|base|lg|xl|3xl)$/.test(name)),
+        )
+        .map((name) => `${file} ${tag.slice(0, 3)}> ${name}`);
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("sweep: a dashed outline is not faded away", () => {
+    // "not set" and "Undated": border-border/40 is 1.24:1 on the page.
+    const faded = files.filter((file) =>
+      (readWeb(file).match(/"[^"\n]*"/g) ?? []).some(
+        (text) =>
+          /\bborder-dashed\b/.test(text) && /\bborder-border\/\d/.test(text),
+      ),
+    );
+    expect(faded).toEqual([]);
+  });
+
+  it("sweep: a link or button filled with bg-primary has a ring offset", () => {
+    // Without it the terracotta focus ring is lost on the terracotta fill.
+    const lost = files.filter((file) => {
+      const source = readWeb(file);
+      return (
+        /(?<![\w-])bg-primary(?![\w/-])/.test(source) &&
+        source.includes("focus-visible:ring-2") &&
+        !/focus-visible:ring-offset-2(?!\d)/.test(source)
+      );
+    });
+    expect(lost).toEqual([]);
+  });
+});
+
+describe("task 241: the readers used by the sweep", () => {
+  it.each([
+    ['className="border-2 p-4"', ["border-2"]],
+    [
+      '"border-x-2 border-y-2 border-t-2 border-r-2 border-b-2 border-l-2"',
+      [
+        "border-x-2",
+        "border-y-2",
+        "border-t-2",
+        "border-r-2",
+        "border-b-2",
+        "border-l-2",
+      ],
+    ],
+    ["'sm:hover:border-b-2'", ["border-b-2"]],
+    ['"!border-2 shadow-pop!"', ["border-2", "shadow-pop"]],
+    ["`font-extrabold`", ["font-extrabold"]],
+    ['"border-[2px] font-[800]"', ["border-[2px]", "font-[800]"]],
+  ])("findOldLook flags %s", (source, expected) => {
+    expect(findOldLook(source).map(({ match }) => match)).toEqual(expected);
+  });
+
+  it.each([
+    "",
+    " \n\t",
+    '"border border-t border-4 border-l-4 border-20 border-2.5"',
+    '"border-border border-input ring-2 ring-offset-2 underline-offset-2"',
+    '"shadow-soft shadow-popover font-bold font-semibold"',
+    '"my-border-2 my-font-extrabold --shadow-pop-up"',
+  ])("findOldLook leaves %j alone", (source) => {
+    expect(findOldLook(source)).toEqual([]);
+  });
+
+  it("findOldLook gives the line, with either line ending", () => {
+    expect(findOldLook('a\r\n"border-2"\n"shadow-pop"')).toEqual([
+      { line: 2, match: "border-2" },
+      { line: 3, match: "shadow-pop" },
+    ]);
+  });
+
+  it("headingTags reads whole h1 and h2 tags, past a > in braces", () => {
+    const tag = '<h2\n  onClick={() => go({ a: 1 })}\n  className="x"\n>';
+    expect(headingTags(`<h1>a</h1>${tag}b</h2><h3 className="y">`)).toEqual([
+      "<h1>",
+      tag,
+    ]);
+    expect(headingTags("<header><hr />")).toEqual([]);
+    expect(() => headingTags("<h1 className={")).toThrow(/never closes/);
+  });
+});
+
 // ---------------------------------------------------------------- task 238
 
 const globals = (): string => readWeb("src/app/globals.css");
@@ -408,7 +573,6 @@ describe("task 238 criterion 4: Tailwind's classes show direction A", () => {
       "font-heading",
       "font-sans",
       "shadow-soft",
-      "shadow-pop",
     ]);
     variables = rootVariables(built);
   });
@@ -446,19 +610,10 @@ describe("task 238 criterion 4: Tailwind's classes show direction A", () => {
     expect(first(".font-sans")).toBe(BODY_FONT);
   });
 
-  it("shadow-soft and shadow-pop are the same", () => {
-    expect(shown(".shadow-soft", "--tw-shadow")).toBe(
-      shown(".shadow-pop", "--tw-shadow"),
-    );
+  it('shadow-soft draws nothing, and is not "none", which would remove the focus ring', () => {
+    const value = shown(".shadow-soft", "--tw-shadow");
+    expect(isFlatShadowList(value), value).toBe(true);
   });
-
-  it.each(["shadow-soft", "shadow-pop"])(
-    '%s draws nothing, and is not "none", which would remove the focus ring',
-    (name) => {
-      const value = shown(`.${name}`, "--tw-shadow");
-      expect(isFlatShadowList(value), value).toBe(true);
-    },
-  );
 
   it("corners are square: no radius step is over the board's 2px", () => {
     const sizes = RADII.map((name) => [

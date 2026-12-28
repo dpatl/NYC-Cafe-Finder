@@ -86,13 +86,13 @@ function CafePanel({
   return (
     <section
       aria-labelledby="cafe-panel-name"
-      className="flex min-w-0 flex-col gap-4 rounded-lg border-2 border-border bg-card p-4 text-card-foreground"
+      className="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground"
     >
       <div className="flex items-start justify-between gap-3">
         <h2
           id="cafe-panel-name"
           tabIndex={-1}
-          className="scroll-mt-4 rounded-sm text-xl font-extrabold tracking-tight break-words"
+          className="scroll-mt-4 rounded-sm text-xl break-words"
         >
           {profile.name}
         </h2>
@@ -128,12 +128,12 @@ function CafePanel({
         <ul className="flex flex-col gap-5">
           {profile.attributes.map((attribute) => (
             <li key={attribute.key} className="flex flex-col gap-2">
-              <h3 className="flex flex-wrap items-baseline gap-2 font-extrabold">
+              <h3 className="flex flex-wrap items-baseline gap-2 font-semibold">
                 {attribute.label}{" "}
                 {attribute.values.map((value) => (
                   <span
                     key={value}
-                    className="rounded-sm border-2 border-border bg-background px-2 py-0.5 font-mono text-xs font-bold"
+                    className="rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs font-normal"
                   >
                     {value}
                   </span>
@@ -188,7 +188,7 @@ export default async function MapPage({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight">Cafe map</h1>
+        <h1 className="text-2xl">Cafe map</h1>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base">
           <span>
             {showAll

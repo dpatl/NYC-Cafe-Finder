@@ -66,7 +66,7 @@ export function rootVariables(css: string): Map<string, string> {
 }
 
 /**
- * Declarations for a selector (`h1`, `.shadow-pop`) in source order: a later
+ * Declarations for a selector (`h1`, `.shadow-soft`) in source order: a later
  * rule replaces an earlier one, whichever layer it is in. Rules inside
  * `@media` and `@supports` are left out.
  */
