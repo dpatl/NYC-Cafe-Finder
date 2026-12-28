@@ -287,8 +287,8 @@ needs to import `pipeline`.
   (`supabase/loads/2026-11-29_pilot_harvest_manifest.json`) still uses the old name.
 
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
-(`healthcheck` counts the four product tables and `cafe_sources`). The `overture_refresh` step writes
-`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
+(`healthcheck` counts the four product tables and `cafe_sources`). The
+`overture_refresh` step writes `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
 `osm_refresh` (task 29) for source `osm`.
 
 ### Social text privacy: accounts stay visible (task 68)
