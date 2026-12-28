@@ -189,8 +189,18 @@ def test_criterion_4_every_search_record_is_rendered_once_in_the_sql(tmp_path: P
         {"001.json": _search("a"), "002.json": _comments(), "003.json": _search("b")},
     )
     sql = sql_text(out)
-    for record in requests_file(out):
+    inserts = "\n".join(
+        part.split("on conflict (request_key) do nothing", 1)[0]
+        for part in sql.split("insert into harvest_requests")[1:]
+    )
+    records = requests_file(out)
+    # A search record links no document, so its key appears only in the insert.
+    for record in _by_capability(records, SEARCH):
         assert sql.count(f"'{record['request_key']}'") == 1, record["request_key"]
+    # A post-comments key is also looked up by its document (task 78); it is still
+    # inserted exactly once.
+    for record in records:
+        assert inserts.count(f"'{record['request_key']}'") == 1, record["request_key"]
 
 
 def test_criterion_4_search_results_make_no_documents(tmp_path: Path) -> None:
