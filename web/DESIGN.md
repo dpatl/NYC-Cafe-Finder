@@ -119,6 +119,34 @@ lists) are square.
   The current section is underlined. The footer, pushed to the bottom of the
   window on short pages, says what the site is and where the data came from.
 
+### Search chips and results
+
+The components are in `src/components/search/`, all server components.
+
+- **Chips.** A wrapping list labelled "Your filters". Each chip is an `outline`
+  button that is a link to the search without it: its label and an X icon,
+  named "Remove <label>", at least 44px high. "Near me" and "Open now" do not
+  change the results yet, so their chips are `muted` with a dashed edge. The
+  name chip is there only when the name words narrowed the results. No chips,
+  no list.
+- **Notes.** At most one line of `text-muted-foreground` for each: name words
+  that were left out, "Near me" and "Open now" (one shared line when both),
+  and negated words.
+- **Result card** (cafes with evidence or marked work friendly). A `Card`: the
+  name as an `h3` link, address and borough, a "Work friendly" `success` badge
+  only when that is true, then the verdicts: the wishes asked for, in the order
+  asked and unknown ones included, then the other known ones. With none to
+  show, one muted sentence says there are no details yet.
+- **Result row** (the other cafes). No card, a 1px `border-border` rule below:
+  name link (bold, not a heading), address and borough, side by side where they
+  fit; then any known verdicts; then one muted line naming the wishes asked for
+  that are unknown ("No info on noise or outlets").
+- **Verdicts** are words, never colour alone: yes is a `success` badge, partly
+  and "Reports vary on ..." `outline`, no `secondary`, unknown plain muted
+  text. No quotes, sources, counts, scores, conflicts or photos.
+- Cards and rows stack; there is no table. Names and addresses wrap anywhere
+  they must, and a name link is at least 44px high.
+
 ## Photography
 
 No cafe has a photo yet. When one is added:

@@ -454,6 +454,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 |                         | and URL helpers of `/explore`) and shared pieces such as |
 |                         | `DataSourceProblem`                                      |
 |                         | `shell/` holds the header, its nav links and the footer  |
+|                         | `search/` holds the search chips, notes, card and row    |
 | `fixtures/`             | Committed snapshot the viewer reads by default           |
 | `src/components/ui/`    | shadcn/ui primitives, restyled to use the tokens         |
 | `DESIGN.md`             | What the tokens mean and the rules for using them        |
