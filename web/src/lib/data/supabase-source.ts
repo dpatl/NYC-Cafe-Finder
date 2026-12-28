@@ -95,6 +95,8 @@ export const supabaseSource: DataSource = {
       ...doc,
       published_at: normaliseTimestamp(doc.published_at),
     }));
+    // No `photos`: the database has no photo column yet. Opportunity 90's
+    // photo columns will be mapped to that section here.
     return {
       meta: {
         generated_at: new Date().toISOString(),

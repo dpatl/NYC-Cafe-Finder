@@ -56,6 +56,10 @@ The 15 rows added on 2026-12-28 were read and checked the same way, with
 `set extra_float_digits = 3;`: the md5 of each file row matched the md5 of the
 live row.
 
+`cafes.opening_hours` (task 310) is null for all cafes in the database, so the
+file and the cafes statement below leave it out. Add it to that statement's
+select list at the next regeneration.
+
 ## What is in it, and why
 
 - The 8 cafes whose mentions disagree on an attribute (417, 568, 608, 739, 1049,

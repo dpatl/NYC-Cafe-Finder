@@ -40,6 +40,22 @@ export const cafeSchema = z.object({
    */
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
+  /**
+   * Text as stored, not parsed (task 310). Optional: the committed fixture
+   * leaves it out. Null on every live row until the pipeline fills it.
+   */
+  opening_hours: optionalText.optional(),
+});
+
+/**
+ * A cafe photo with its credit (task 310). The database has no photo column
+ * yet, so no live reader produces one.
+ */
+export const photoSchema = z.object({
+  cafe_id: id,
+  image_url: text,
+  source_url: text,
+  credit: text,
 });
 
 /** What an attribute says: `"yes"`, `true`, `120`, `["couches"]`. */
@@ -148,4 +164,5 @@ export const datasetSchema = z.object({
   documents: z.array(documentSchema),
   creators: z.array(creatorSchema),
   matchReviews: z.array(matchReviewSchema),
+  photos: z.array(photoSchema).optional(),
 });
