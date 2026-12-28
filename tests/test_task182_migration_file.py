@@ -50,11 +50,13 @@ def test_criterion_4_migration_committed_and_newest() -> None:
     path = _migration()
     assert FILENAME_RE.match(path.name), path.name
     # Factory-state migrations (``*_factory_*.sql``) are not pipeline schema; task 204's
-    # ``*_cafe_profiles.sql`` comes after this one.
+    # ``*_cafe_profiles.sql`` and task 205's ``*_cafe_profiles_work_friendly.sql`` come
+    # after this one.
+    later = ("_cafe_profiles.sql", "_cafe_profiles_work_friendly.sql")
     others = [
         p.name
         for p in MIGRATIONS.glob("*.sql")
-        if p != path and "_factory_" not in p.name and not p.name.endswith("_cafe_profiles.sql")
+        if p != path and "_factory_" not in p.name and not p.name.endswith(later)
     ]
     assert all(path.name[:14] > other[:14] for other in others), "must be the newest migration"
 

@@ -1,0 +1,2626 @@
+{
+ "note": "Task 205 sample of project uxyvxepuscjnqdboptzg on 2026-12-28 (read-only selects): every cafe_mentions row linked to a cafe that states laptop_friendly or laptop_policy (active, suggested and superseded, including the legacy boolean shape, kept as legacy_laptop_friendly), plus every active mention of the seed cafes (cafes.work_friendly = true) that have a profile. Only the two laptop attribute values are kept; mention, document and cafe ids are remapped from 861001. seed_work_friendly is cafes.work_friendly per remapped cafe id.",
+ "seed_work_friendly": {
+  "861001": true,
+  "861002": true,
+  "861003": true,
+  "861004": true,
+  "861005": true,
+  "861006": true,
+  "861007": true,
+  "861008": null,
+  "861009": null,
+  "861010": null,
+  "861011": null,
+  "861012": null,
+  "861013": null,
+  "861014": null,
+  "861015": null,
+  "861016": null,
+  "861017": null,
+  "861018": null,
+  "861019": null,
+  "861020": null,
+  "861021": null,
+  "861022": null,
+  "861023": null,
+  "861024": null,
+  "861025": null,
+  "861026": null,
+  "861027": null,
+  "861028": null,
+  "861029": null,
+  "861030": null,
+  "861031": null,
+  "861032": null,
+  "861033": null,
+  "861034": null,
+  "861035": null,
+  "861036": null,
+  "861037": null,
+  "861038": null,
+  "861039": null,
+  "861040": null,
+  "861041": null,
+  "861042": null,
+  "861043": null,
+  "861044": null,
+  "861045": null,
+  "861046": null,
+  "861047": null,
+  "861048": null,
+  "861049": null,
+  "861050": null,
+  "861051": null,
+  "861052": null,
+  "861053": null,
+  "861054": null,
+  "861055": null,
+  "861056": null,
+  "861057": null,
+  "861058": null,
+  "861059": null,
+  "861060": null,
+  "861061": null,
+  "861062": null,
+  "861063": null,
+  "861064": null,
+  "861065": null,
+  "861066": null,
+  "861067": null,
+  "861068": null,
+  "861069": null,
+  "861070": null,
+  "861071": null,
+  "861072": null,
+  "861073": null,
+  "861074": null,
+  "861075": null,
+  "861076": null,
+  "861077": null,
+  "861078": null,
+  "861079": null,
+  "861080": null,
+  "861081": null,
+  "861082": null,
+  "861083": null,
+  "861084": null,
+  "861085": null,
+  "861086": null,
+  "861087": null,
+  "861088": null,
+  "861089": null,
+  "861090": null,
+  "861091": null,
+  "861092": null,
+  "861093": null,
+  "861094": null,
+  "861095": null,
+  "861096": null,
+  "861097": null,
+  "861098": null,
+  "861099": null,
+  "861100": null,
+  "861101": null,
+  "861102": null,
+  "861103": null,
+  "861104": null,
+  "861105": null,
+  "861106": null,
+  "861107": null,
+  "861108": null,
+  "861109": true,
+  "861110": true,
+  "861111": true,
+  "861112": true,
+  "861113": true,
+  "861114": true,
+  "861115": true,
+  "861116": null,
+  "861117": null,
+  "861118": null,
+  "861119": null,
+  "861120": null,
+  "861121": null,
+  "861122": null,
+  "861123": null,
+  "861124": null,
+  "861125": null,
+  "861126": null,
+  "861127": null,
+  "861128": null,
+  "861129": null,
+  "861130": null,
+  "861131": null,
+  "861132": null,
+  "861133": null,
+  "861134": null,
+  "861135": null,
+  "861136": null,
+  "861137": null,
+  "861138": null,
+  "861139": null,
+  "861140": null,
+  "861141": null,
+  "861142": null,
+  "861143": null,
+  "861144": null,
+  "861145": null,
+  "861146": null,
+  "861147": null,
+  "861148": null,
+  "861149": null,
+  "861150": null,
+  "861151": null,
+  "861152": null,
+  "861153": null,
+  "861154": null,
+  "861155": null,
+  "861156": null,
+  "861157": null,
+  "861158": null,
+  "861159": null,
+  "861160": null,
+  "861161": null,
+  "861162": null,
+  "861163": null,
+  "861164": null,
+  "861165": null,
+  "861166": null,
+  "861167": null,
+  "861168": null,
+  "861169": null,
+  "861170": null,
+  "861171": null,
+  "861172": null,
+  "861173": null,
+  "861174": null,
+  "861175": null,
+  "861176": null,
+  "861177": null,
+  "861178": null,
+  "861179": null
+ },
+ "mentions": [
+  {
+   "id": 861001,
+   "document_id": 861001,
+   "cafe_id": 861086,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861002,
+   "document_id": 861001,
+   "cafe_id": 861132,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861003,
+   "document_id": 861002,
+   "cafe_id": 861127,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861004,
+   "document_id": 861002,
+   "cafe_id": 861072,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861005,
+   "document_id": 861003,
+   "cafe_id": 861074,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861006,
+   "document_id": 861004,
+   "cafe_id": 861040,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861007,
+   "document_id": 861005,
+   "cafe_id": 861086,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861008,
+   "document_id": 861006,
+   "cafe_id": 861132,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861009,
+   "document_id": 861008,
+   "cafe_id": 861039,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {},
+   "legacy_laptop_friendly": true
+  },
+  {
+   "id": 861010,
+   "document_id": 861009,
+   "cafe_id": 861142,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861011,
+   "document_id": 861009,
+   "cafe_id": 861161,
+   "needs_review": true,
+   "superseded": true,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861012,
+   "document_id": 861009,
+   "cafe_id": 861138,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861013,
+   "document_id": 861010,
+   "cafe_id": 861123,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861014,
+   "document_id": 861011,
+   "cafe_id": 861172,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861015,
+   "document_id": 861011,
+   "cafe_id": 861009,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no",
+    "laptop_policy": "no_laptops"
+   }
+  },
+  {
+   "id": 861016,
+   "document_id": 861011,
+   "cafe_id": 861041,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "no_laptops"
+   }
+  },
+  {
+   "id": 861017,
+   "document_id": 861011,
+   "cafe_id": 861054,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861018,
+   "document_id": 861011,
+   "cafe_id": 861070,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861019,
+   "document_id": 861011,
+   "cafe_id": 861075,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861020,
+   "document_id": 861011,
+   "cafe_id": 861108,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "no_laptops"
+   }
+  },
+  {
+   "id": 861021,
+   "document_id": 861012,
+   "cafe_id": 861075,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861022,
+   "document_id": 861012,
+   "cafe_id": 861116,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861023,
+   "document_id": 861001,
+   "cafe_id": 861086,
+   "needs_review": false,
+   "superseded": true,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861024,
+   "document_id": 861003,
+   "cafe_id": 861145,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861025,
+   "document_id": 861003,
+   "cafe_id": 861074,
+   "needs_review": false,
+   "superseded": true,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861026,
+   "document_id": 861005,
+   "cafe_id": 861086,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861027,
+   "document_id": 861007,
+   "cafe_id": 861167,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861028,
+   "document_id": 861003,
+   "cafe_id": 861074,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861029,
+   "document_id": 861009,
+   "cafe_id": 861161,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861030,
+   "document_id": 861013,
+   "cafe_id": 861047,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861031,
+   "document_id": 861014,
+   "cafe_id": 861030,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861032,
+   "document_id": 861015,
+   "cafe_id": 861132,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861033,
+   "document_id": 861016,
+   "cafe_id": 861139,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861034,
+   "document_id": 861017,
+   "cafe_id": 861062,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861035,
+   "document_id": 861018,
+   "cafe_id": 861092,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861036,
+   "document_id": 861018,
+   "cafe_id": 861177,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861037,
+   "document_id": 861019,
+   "cafe_id": 861019,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861038,
+   "document_id": 861019,
+   "cafe_id": 861065,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861039,
+   "document_id": 861019,
+   "cafe_id": 861088,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861040,
+   "document_id": 861019,
+   "cafe_id": 861092,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861041,
+   "document_id": 861019,
+   "cafe_id": 861119,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861042,
+   "document_id": 861020,
+   "cafe_id": 861007,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861043,
+   "document_id": 861020,
+   "cafe_id": 861048,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "weekends_no_laptops"
+   }
+  },
+  {
+   "id": 861044,
+   "document_id": 861020,
+   "cafe_id": 861060,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861045,
+   "document_id": 861020,
+   "cafe_id": 861064,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861046,
+   "document_id": 861020,
+   "cafe_id": 861093,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861047,
+   "document_id": 861021,
+   "cafe_id": 861037,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861048,
+   "document_id": 861021,
+   "cafe_id": 861042,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861049,
+   "document_id": 861021,
+   "cafe_id": 861051,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861050,
+   "document_id": 861021,
+   "cafe_id": 861179,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861051,
+   "document_id": 861021,
+   "cafe_id": 861120,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861052,
+   "document_id": 861021,
+   "cafe_id": 861165,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861053,
+   "document_id": 861021,
+   "cafe_id": 861134,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861054,
+   "document_id": 861022,
+   "cafe_id": 861010,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861055,
+   "document_id": 861022,
+   "cafe_id": 861166,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861056,
+   "document_id": 861022,
+   "cafe_id": 861042,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861057,
+   "document_id": 861022,
+   "cafe_id": 861089,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861058,
+   "document_id": 861022,
+   "cafe_id": 861173,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861059,
+   "document_id": 861022,
+   "cafe_id": 861150,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861060,
+   "document_id": 861022,
+   "cafe_id": 861021,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861061,
+   "document_id": 861022,
+   "cafe_id": 861126,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861062,
+   "document_id": 861022,
+   "cafe_id": 861133,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861063,
+   "document_id": 861023,
+   "cafe_id": 861029,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861064,
+   "document_id": 861023,
+   "cafe_id": 861147,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861065,
+   "document_id": 861023,
+   "cafe_id": 861174,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861066,
+   "document_id": 861023,
+   "cafe_id": 861066,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861067,
+   "document_id": 861023,
+   "cafe_id": 861072,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861068,
+   "document_id": 861023,
+   "cafe_id": 861079,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861069,
+   "document_id": 861023,
+   "cafe_id": 861081,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861070,
+   "document_id": 861023,
+   "cafe_id": 861084,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861071,
+   "document_id": 861023,
+   "cafe_id": 861176,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861072,
+   "document_id": 861023,
+   "cafe_id": 861090,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861073,
+   "document_id": 861023,
+   "cafe_id": 861099,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861074,
+   "document_id": 861023,
+   "cafe_id": 861121,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861075,
+   "document_id": 861024,
+   "cafe_id": 861108,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861076,
+   "document_id": 861025,
+   "cafe_id": 861013,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861077,
+   "document_id": 861025,
+   "cafe_id": 861067,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861078,
+   "document_id": 861026,
+   "cafe_id": 861002,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861079,
+   "document_id": 861026,
+   "cafe_id": 861026,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "weekends_no_laptops"
+   }
+  },
+  {
+   "id": 861080,
+   "document_id": 861026,
+   "cafe_id": 861032,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861081,
+   "document_id": 861026,
+   "cafe_id": 861118,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861082,
+   "document_id": 861026,
+   "cafe_id": 861129,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861083,
+   "document_id": 861027,
+   "cafe_id": 861018,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861084,
+   "document_id": 861027,
+   "cafe_id": 861033,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861085,
+   "document_id": 861027,
+   "cafe_id": 861101,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861086,
+   "document_id": 861028,
+   "cafe_id": 861010,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861087,
+   "document_id": 861028,
+   "cafe_id": 861159,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861088,
+   "document_id": 861028,
+   "cafe_id": 861028,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861089,
+   "document_id": 861028,
+   "cafe_id": 861033,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861090,
+   "document_id": 861028,
+   "cafe_id": 861053,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861091,
+   "document_id": 861028,
+   "cafe_id": 861067,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861092,
+   "document_id": 861028,
+   "cafe_id": 861124,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861093,
+   "document_id": 861028,
+   "cafe_id": 861125,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861094,
+   "document_id": 861028,
+   "cafe_id": 861133,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861095,
+   "document_id": 861029,
+   "cafe_id": 861023,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861096,
+   "document_id": 861029,
+   "cafe_id": 861108,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited",
+    "laptop_policy": "time_limit"
+   }
+  },
+  {
+   "id": 861097,
+   "document_id": 861030,
+   "cafe_id": 861175,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861098,
+   "document_id": 861031,
+   "cafe_id": 861152,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861099,
+   "document_id": 861032,
+   "cafe_id": 861169,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861100,
+   "document_id": 861033,
+   "cafe_id": 861132,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861101,
+   "document_id": 861034,
+   "cafe_id": 861033,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861102,
+   "document_id": 861035,
+   "cafe_id": 861042,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861103,
+   "document_id": 861036,
+   "cafe_id": 861082,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861104,
+   "document_id": 861037,
+   "cafe_id": 861087,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861105,
+   "document_id": 861038,
+   "cafe_id": 861126,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861106,
+   "document_id": 861039,
+   "cafe_id": 861080,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861107,
+   "document_id": 861039,
+   "cafe_id": 861106,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861108,
+   "document_id": 861040,
+   "cafe_id": 861163,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861109,
+   "document_id": 861041,
+   "cafe_id": 861163,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861110,
+   "document_id": 861043,
+   "cafe_id": 861126,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861111,
+   "document_id": 861044,
+   "cafe_id": 861106,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861112,
+   "document_id": 861042,
+   "cafe_id": 861073,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861113,
+   "document_id": 861042,
+   "cafe_id": 861091,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no"
+   }
+  },
+  {
+   "id": 861114,
+   "document_id": 861045,
+   "cafe_id": 861006,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861115,
+   "document_id": 861046,
+   "cafe_id": 861095,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "weekends_no_laptops"
+   }
+  },
+  {
+   "id": 861116,
+   "document_id": 861047,
+   "cafe_id": 861007,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861117,
+   "document_id": 861047,
+   "cafe_id": 861050,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no"
+   }
+  },
+  {
+   "id": 861118,
+   "document_id": 861048,
+   "cafe_id": 861031,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861119,
+   "document_id": 861050,
+   "cafe_id": 861091,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no"
+   }
+  },
+  {
+   "id": 861120,
+   "document_id": 861054,
+   "cafe_id": 861130,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861121,
+   "document_id": 861055,
+   "cafe_id": 861014,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861122,
+   "document_id": 861049,
+   "cafe_id": 861003,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861123,
+   "document_id": 861049,
+   "cafe_id": 861141,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861124,
+   "document_id": 861049,
+   "cafe_id": 861146,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861125,
+   "document_id": 861057,
+   "cafe_id": 861158,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861126,
+   "document_id": 861059,
+   "cafe_id": 861107,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861127,
+   "document_id": 861062,
+   "cafe_id": 861069,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "time_limit"
+   }
+  },
+  {
+   "id": 861128,
+   "document_id": 861062,
+   "cafe_id": 861155,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861129,
+   "document_id": 861051,
+   "cafe_id": 861012,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861130,
+   "document_id": 861052,
+   "cafe_id": 861044,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861131,
+   "document_id": 861053,
+   "cafe_id": 861005,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861132,
+   "document_id": 861053,
+   "cafe_id": 861166,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes",
+    "laptop_policy": "time_limit"
+   }
+  },
+  {
+   "id": 861133,
+   "document_id": 861053,
+   "cafe_id": 861044,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861134,
+   "document_id": 861053,
+   "cafe_id": 861179,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861135,
+   "document_id": 861053,
+   "cafe_id": 861102,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861136,
+   "document_id": 861056,
+   "cafe_id": 861136,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861137,
+   "document_id": 861058,
+   "cafe_id": 861005,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861138,
+   "document_id": 861058,
+   "cafe_id": 861021,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861139,
+   "document_id": 861058,
+   "cafe_id": 861045,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861140,
+   "document_id": 861058,
+   "cafe_id": 861151,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861141,
+   "document_id": 861058,
+   "cafe_id": 861085,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861142,
+   "document_id": 861058,
+   "cafe_id": 861125,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861143,
+   "document_id": 861060,
+   "cafe_id": 861159,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861144,
+   "document_id": 861060,
+   "cafe_id": 861020,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861145,
+   "document_id": 861060,
+   "cafe_id": 861151,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861146,
+   "document_id": 861060,
+   "cafe_id": 861067,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861147,
+   "document_id": 861060,
+   "cafe_id": 861074,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861148,
+   "document_id": 861060,
+   "cafe_id": 861089,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861149,
+   "document_id": 861060,
+   "cafe_id": 861173,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861150,
+   "document_id": 861060,
+   "cafe_id": 861150,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861151,
+   "document_id": 861060,
+   "cafe_id": 861164,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861152,
+   "document_id": 861061,
+   "cafe_id": 861001,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861153,
+   "document_id": 861061,
+   "cafe_id": 861034,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861154,
+   "document_id": 861061,
+   "cafe_id": 861037,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861155,
+   "document_id": 861061,
+   "cafe_id": 861162,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861156,
+   "document_id": 861061,
+   "cafe_id": 861061,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861157,
+   "document_id": 861063,
+   "cafe_id": 861008,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861158,
+   "document_id": 861063,
+   "cafe_id": 861016,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861159,
+   "document_id": 861065,
+   "cafe_id": 861154,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861160,
+   "document_id": 861066,
+   "cafe_id": 861123,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861161,
+   "document_id": 861067,
+   "cafe_id": 861160,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861162,
+   "document_id": 861068,
+   "cafe_id": 861104,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861163,
+   "document_id": 861069,
+   "cafe_id": 861167,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861164,
+   "document_id": 861070,
+   "cafe_id": 861123,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861165,
+   "document_id": 861074,
+   "cafe_id": 861094,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861166,
+   "document_id": 861085,
+   "cafe_id": 861137,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861167,
+   "document_id": 861086,
+   "cafe_id": 861128,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861168,
+   "document_id": 861087,
+   "cafe_id": 861178,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861169,
+   "document_id": 861088,
+   "cafe_id": 861027,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861170,
+   "document_id": 861089,
+   "cafe_id": 861153,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_policy": "allowed"
+   }
+  },
+  {
+   "id": 861171,
+   "document_id": 861092,
+   "cafe_id": 861070,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861172,
+   "document_id": 861093,
+   "cafe_id": 861140,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861173,
+   "document_id": 861095,
+   "cafe_id": 861052,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes",
+    "laptop_policy": "allowed"
+   }
+  },
+  {
+   "id": 861174,
+   "document_id": 861096,
+   "cafe_id": 861156,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861175,
+   "document_id": 861064,
+   "cafe_id": 861115,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861176,
+   "document_id": 861098,
+   "cafe_id": 861063,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861177,
+   "document_id": 861071,
+   "cafe_id": 861077,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no",
+    "laptop_policy": "no_laptops"
+   }
+  },
+  {
+   "id": 861178,
+   "document_id": 861072,
+   "cafe_id": 861144,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861179,
+   "document_id": 861072,
+   "cafe_id": 861068,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861180,
+   "document_id": 861072,
+   "cafe_id": 861105,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861181,
+   "document_id": 861073,
+   "cafe_id": 861138,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861182,
+   "document_id": 861075,
+   "cafe_id": 861100,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861183,
+   "document_id": 861075,
+   "cafe_id": 861132,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861184,
+   "document_id": 861076,
+   "cafe_id": 861132,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861185,
+   "document_id": 861077,
+   "cafe_id": 861103,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861186,
+   "document_id": 861078,
+   "cafe_id": 861055,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861187,
+   "document_id": 861078,
+   "cafe_id": 861071,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes",
+    "laptop_policy": "weekends_no_laptops"
+   }
+  },
+  {
+   "id": 861188,
+   "document_id": 861078,
+   "cafe_id": 861131,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861189,
+   "document_id": 861079,
+   "cafe_id": 861059,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861190,
+   "document_id": 861080,
+   "cafe_id": 861030,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861191,
+   "document_id": 861080,
+   "cafe_id": 861171,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861192,
+   "document_id": 861081,
+   "cafe_id": 861143,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861193,
+   "document_id": 861082,
+   "cafe_id": 861157,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no"
+   }
+  },
+  {
+   "id": 861194,
+   "document_id": 861082,
+   "cafe_id": 861117,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861195,
+   "document_id": 861097,
+   "cafe_id": 861056,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861196,
+   "document_id": 861097,
+   "cafe_id": 861123,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861197,
+   "document_id": 861083,
+   "cafe_id": 861135,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861198,
+   "document_id": 861084,
+   "cafe_id": 861076,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861199,
+   "document_id": 861084,
+   "cafe_id": 861114,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861200,
+   "document_id": 861099,
+   "cafe_id": 861058,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861201,
+   "document_id": 861090,
+   "cafe_id": 861022,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861202,
+   "document_id": 861090,
+   "cafe_id": 861011,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861203,
+   "document_id": 861091,
+   "cafe_id": 861142,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861204,
+   "document_id": 861091,
+   "cafe_id": 861035,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861205,
+   "document_id": 861091,
+   "cafe_id": 861038,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861206,
+   "document_id": 861094,
+   "cafe_id": 861113,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861207,
+   "document_id": 861100,
+   "cafe_id": 861096,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861208,
+   "document_id": 861100,
+   "cafe_id": 861097,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861209,
+   "document_id": 861101,
+   "cafe_id": 861004,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861210,
+   "document_id": 861101,
+   "cafe_id": 861168,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861211,
+   "document_id": 861102,
+   "cafe_id": 861103,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861212,
+   "document_id": 861103,
+   "cafe_id": 861038,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861213,
+   "document_id": 861104,
+   "cafe_id": 861049,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861214,
+   "document_id": 861104,
+   "cafe_id": 861043,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861215,
+   "document_id": 861104,
+   "cafe_id": 861098,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861216,
+   "document_id": 861105,
+   "cafe_id": 861024,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861217,
+   "document_id": 861105,
+   "cafe_id": 861036,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861218,
+   "document_id": 861105,
+   "cafe_id": 861149,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861219,
+   "document_id": 861105,
+   "cafe_id": 861057,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861220,
+   "document_id": 861105,
+   "cafe_id": 861068,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861221,
+   "document_id": 861105,
+   "cafe_id": 861090,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861222,
+   "document_id": 861105,
+   "cafe_id": 861108,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861223,
+   "document_id": 861105,
+   "cafe_id": 861111,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861224,
+   "document_id": 861105,
+   "cafe_id": 861138,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861225,
+   "document_id": 861105,
+   "cafe_id": 861169,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861226,
+   "document_id": 861106,
+   "cafe_id": 861004,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861227,
+   "document_id": 861106,
+   "cafe_id": 861017,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861228,
+   "document_id": 861106,
+   "cafe_id": 861025,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861229,
+   "document_id": 861106,
+   "cafe_id": 861030,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861230,
+   "document_id": 861106,
+   "cafe_id": 861090,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861231,
+   "document_id": 861106,
+   "cafe_id": 861108,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861232,
+   "document_id": 861107,
+   "cafe_id": 861030,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861233,
+   "document_id": 861108,
+   "cafe_id": 861030,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861234,
+   "document_id": 861108,
+   "cafe_id": 861149,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861235,
+   "document_id": 861109,
+   "cafe_id": 861078,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "no",
+    "laptop_policy": "no_laptops"
+   }
+  },
+  {
+   "id": 861236,
+   "document_id": 861110,
+   "cafe_id": 861046,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861237,
+   "document_id": 861110,
+   "cafe_id": 861015,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861238,
+   "document_id": 861111,
+   "cafe_id": 861148,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861239,
+   "document_id": 861111,
+   "cafe_id": 861052,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861240,
+   "document_id": 861111,
+   "cafe_id": 861170,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861241,
+   "document_id": 861111,
+   "cafe_id": 861083,
+   "needs_review": true,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "limited"
+   }
+  },
+  {
+   "id": 861242,
+   "document_id": 861112,
+   "cafe_id": 861122,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861243,
+   "document_id": 861112,
+   "cafe_id": 861152,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {
+    "laptop_friendly": "yes"
+   }
+  },
+  {
+   "id": 861244,
+   "document_id": 861113,
+   "cafe_id": 861110,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861245,
+   "document_id": 861113,
+   "cafe_id": 861109,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {}
+  },
+  {
+   "id": 861246,
+   "document_id": 861113,
+   "cafe_id": 861112,
+   "needs_review": false,
+   "superseded": false,
+   "attributes": {}
+  }
+ ]
+}
