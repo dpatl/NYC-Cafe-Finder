@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 //
 // Task 112, UX round 1: at 375px the source label pushed the header past the
-// viewport (horizontal scroll, nav links off-screen, the load time wrapped
-// onto four lines). jsdom does no layout, so this checks the rules that keep
-// the header inside a phone screen: its rows wrap and the load time does not.
-// The real width is checked in Chromium at 375px (see the task 112 notes).
+// viewport. Amended by task 240: the label is in the footer now, and the header
+// is the product name above a nav that is one row and does not wrap (it was:
+// title row and nav both `flex-wrap`). jsdom does no layout, so this checks the
+// rules only; the real width is checked in Chromium at 390px (task 240,
+// criterion 7). The 44px link height is in `shell.test.tsx`.
 import { within } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-async function renderHeader(): Promise<HTMLElement> {
+async function renderShell(): Promise<HTMLElement> {
   vi.resetModules();
   const layout = (await import("../src/app/layout"))
     .default as unknown as (props: {
@@ -23,7 +24,7 @@ async function renderHeader(): Promise<HTMLElement> {
     markup,
     "text/html",
   ).body.innerHTML;
-  return within(document.body).getByRole("banner");
+  return document.body;
 }
 
 function classesOf(element: Element | null): string[] {
@@ -39,22 +40,29 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("the header fits a 375px screen", () => {
-  it("the title row and the nav wrap instead of overflowing", async () => {
-    const header = await renderHeader();
+describe("the shell fits a phone screen", () => {
+  it("the nav is one row that does not wrap, apart from the product name", async () => {
+    const header = within(await renderShell()).getByRole("banner");
     const nav = within(header).getByRole("navigation");
     const title = within(header).getByRole("link", { name: /NYC Cafe Finder/ });
-    expect(classesOf(nav.parentElement)).toContain("flex-wrap");
-    expect(classesOf(title.parentElement)).toContain("flex-wrap");
-    expect(classesOf(nav)).toContain("flex-wrap");
+    expect(nav.contains(title)).toBe(false);
+    expect(within(nav).getAllByRole("link")).toHaveLength(4);
+    for (const element of [nav, ...nav.querySelectorAll("*")]) {
+      expect(classesOf(element)).not.toContain("flex-wrap");
+    }
+  });
+
+  it("the header holds no load time that could widen it", async () => {
+    const header = within(await renderShell()).getByRole("banner");
+    expect(header.querySelector("time")).toBeNull();
   });
 
   it("the load time stays on one line", async () => {
-    const header = await renderHeader();
-    const time = header.querySelector("time");
+    const footer = within(await renderShell()).getByRole("contentinfo");
+    const time = footer.querySelector("time");
     expect(time).not.toBeNull();
     const line = time!.closest(".whitespace-nowrap");
     expect(line).not.toBeNull();
-    expect(header.contains(line)).toBe(true);
+    expect(footer.contains(line)).toBe(true);
   });
 });
