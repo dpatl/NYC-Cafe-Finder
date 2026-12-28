@@ -455,6 +455,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 | `fixtures/`           | Committed snapshot the viewer reads by default           |
 | `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens         |
 | `DESIGN.md`           | What the tokens mean and the rules for using them        |
+| `design/mood-board/`  | Three candidate looks for the owner to compare (static)  |
 | `tests/`              | Vitest tests                                             |
 
 Colours come from tokens only. A test fails on a hex literal, a literal
