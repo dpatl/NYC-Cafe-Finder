@@ -9,12 +9,8 @@ home) and the first build run for it. Numbers were read live from Supabase.
 Run `npm --prefix web run viewer`. There is **no public app**: nothing is
 hosted.
 
-What you can do today:
-
-- `/map`: a map of NYC cafes (work-friendly by default, a switch for all), with
-  a panel of each cafe's attributes, quotes and source links;
-- the cafe list, a page per cafe, Conflicts and Explore;
-- a "Show on map" link on list rows and cafe pages.
+Today you can use a map of NYC cafes with quotes and source links (`/map`), the
+cafe list, a page per cafe, Conflicts and Explore.
 
 **You cannot search in plain words yet.** Half of the search home (part 2) is
 built: 3 of its 6 tasks. It can now recognise a place name and read a typed
@@ -24,17 +20,9 @@ table.
 **New in the viewer:** the sample data has four more Williamsburg cafes (43
 became 47).
 
-**Not built yet:** the search-first home page, the public cafe page, "near me"
-and "open now", and the owner area under `/admin`.
-
-**On a phone the owner pages load but are hard to use in places:**
-
-- the cafe list table is more than twice as wide as the screen, with nothing to
-  say it scrolls sideways;
-- the Explore chart bars are thin slivers, and its table hides the quote column;
-- on the map, the cafe panel opens below the bottom of the screen.
-
-These are noted on the later parts that redesign those pages.
+**Not built yet:** the search home page, the public cafe page, "near me" and
+"open now", and the owner area under `/admin`. On a phone the owner pages load
+but the list table, chart and map panel are hard to use; later parts fix this.
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
@@ -48,16 +36,11 @@ previous report:
 
 | Data | Now |
 | --- | --- |
-| Cafes | 4,648 |
-| Cafes with a map position | 4,606 |
-| Cafes with a website | 2,921 |
-| Cafes with opening hours | 0 |
-| Cafes with a photo | 0 (no place to store one yet) |
-| Cafes marked work-friendly | 366 |
-| Cafes that a post or video mentions | 541 |
+| Cafes / with a map position / with a website | 4,648 / 4,606 / 2,921 |
+| Cafes with opening hours / with a photo | 0 / 0 (no place for photos yet) |
+| Cafes marked work-friendly / mentioned by a post or video | 366 / 541 |
 | Creators / documents | 20 / 338 |
-| Mentions (current) | 1,851 |
-| Mentions linked to a cafe / not linked | 1,016 / 835 |
+| Mentions (current): linked to a cafe / not linked | 1,851: 1,016 / 835 |
 | Linked mentions that are only suggestions | 493 |
 | Mentions flagged for review | 1,328 |
 | Cafe match reviews pending | 4,868 |
@@ -223,8 +206,6 @@ loading nine pages.
 - **Effect on data:** none.
 - **Known gaps:** drafts 285, 286, 287. The list is a hand copy of the
   pipeline's, so later changes there do not carry over by themselves.
-
-Earlier work (part 1, the new look) was in the previous report.
 
 ## 4. Up next
 
