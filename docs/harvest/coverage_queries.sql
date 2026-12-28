@@ -18,16 +18,11 @@ select (select count(distinct cafe_id) from am where cafe_id in (select id from 
 -- 2. Worklist export: one row per independent eligible cafe, its ZIP folded to five digits (ZIP+4 included), and whether it has an active linked mention.
 -- Grouping these rows by (borough, zip5) gives the areas of the worklist JSON; a cafe
 -- with no ZIP or no borough keeps a null there.
--- The `name` case repairs a double-encoded name (UTF-8 read as Latin-1: cafe 3474,
--- stored as "Caonabo CafÃ©"); every other name comes back as stored.
--- The repair can raise: a name that mixes a double-encoded sequence with a real Latin-1
--- accent makes `convert_from` fail and the whole export error out (no such row on 2026-12-08).
 -- To move the result without retyping it,
 -- wrap the select in `json_agg(...)` and add a `repeat('#', 70000) as pad` column (see
 -- "Moving large inputs" in factory/CODEBASE.md).
 select c.id,
-       case when c.name ~ 'Ã[\u0080-\u00BF]' and c.name !~ '[^\u0001-\u00FF]'
-            then convert_from(convert_to(c.name, 'LATIN1'), 'UTF8') else c.name end as name,
+       c.name,
        c.address, c.borough,
        substring(c.zipcode from '^\s*(\d{5})(?:-\d{4})?\s*$') as zip5,
        exists (select 1 from cafe_mentions m
