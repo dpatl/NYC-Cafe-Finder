@@ -222,10 +222,18 @@ reaches the components, in `src/components/cafe/`.
 Top to bottom: "Back to the search"; the name, with a line under it giving the
 borough and zip code (the address when there is no borough); "Working here",
 with one badge per known fact and one line naming the subjects with no
-information, or one sentence when nothing is known; "Find it", with the address,
+information, or one sentence when nothing is known; "Hours", when opening hours
+are stored (one line per stored part, worded as stored); "Find it", with the address,
 the website (shown as its host, opened in a new tab) and a small map. A cafe
 without a website or usable coordinates has no such part, and with none of the
 three the section is left out. Everything but the map works without scripts.
+
+A cafe with a row in the dataset's `photos` section (two absolute `http` or
+`https` addresses and a credit) has that photo above the name, cropped to 3:2,
+with the credit linking to its source. The browser loads it straight from its
+address, without a referrer; the app never downloads or stores it. A photo that
+fails to load is removed (this needs scripts). No real cafe has hours or a photo
+yet.
 
 An unknown, match-excluded or badly written id is "not found". Query parameters
 are ignored. The title is "<name> | NYC Cafe Finder", and the description is

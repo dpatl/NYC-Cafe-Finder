@@ -167,6 +167,9 @@ describe("criterion 1: fixture facts, as labels in order", () => {
         "location",
         "facts",
         "noInfoOn",
+        // Task 312, tested in cafe-page-hours-photo.test.ts.
+        "hours",
+        "photo",
       ].sort(),
     );
     expect(page.id).toBe(2562);

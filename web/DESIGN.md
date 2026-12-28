@@ -195,8 +195,13 @@ centred column (see Spacing).
   and "Reports vary on ..." `outline`, no `secondary`) and one muted line for
   the unknown subjects, or only one muted sentence when nothing is known; "Find
   it" (`h2`) with the address, the website as an external link showing its host
-  (44px high) and the small map. No card, photo box or stand-in: a part with
-  nothing to show is left out. Designed for the sparse cafe first.
+  (44px high) and the small map. With stored opening hours, "Hours" (`h2`) sits
+  just above "Find it", in the same column: a plain list, one line per stored
+  part, worded as stored. With a photo, a figure above the `h1`, at most
+  `max-w-2xl`: a 3:2 crop (`object-cover`), and under it the caption
+  "Photo: <credit>", a muted external link to the source (44px high). A photo
+  that fails to load takes its frame and caption with it. No card or stand-in: a
+  part with nothing to show is left out. Designed for the sparse cafe first.
 - **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed

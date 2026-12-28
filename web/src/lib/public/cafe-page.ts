@@ -1,6 +1,7 @@
 // Task 308: what the public cafe page says about one cafe: one verdict per
 // subject, what is unknown, and a safe website link. No quotes, sources or
-// counts. Pure, client safe, the input is not changed.
+// counts. Task 312 adds the opening hours lines and one credited photo. Pure,
+// client safe, the input is not changed.
 
 import { isOnMap } from "../map/map";
 import type { Wish } from "../search/parse";
@@ -22,6 +23,9 @@ export interface PublicCafePage {
   location: { latitude: number; longitude: number } | null;
   facts: CafeFact[];
   noInfoOn: string[];
+  /** The stored opening hours, one line per ";" part, wording unchanged. */
+  hours: string[] | null;
+  photo: { imageUrl: string; sourceUrl: string; credit: string } | null;
 }
 
 /** The page's subjects in order, each with the search wish it comes from. */
@@ -63,6 +67,33 @@ function websiteLink(raw: string | null): PublicCafePage["website"] {
   // At least one dot, and a last label that starts with a letter (no IP).
   if (!/^([^.]+\.)+[a-z][^.]*$/.test(host)) return null;
   return { href, label: host.replace(/^www\./, "") };
+}
+
+function hoursOf(raw: string | null | undefined): PublicCafePage["hours"] {
+  const lines = (raw ?? "")
+    .split(";")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  return lines.length > 0 ? lines : null;
+}
+
+/** A safe website link that already has its scheme, so it is used as stored. */
+function isAbsoluteLink(raw: string): boolean {
+  return /^https?:\/\//i.test(raw) && websiteLink(raw) !== null;
+}
+
+/** The cafe's first row with two safe addresses and a credit, or null. */
+function photoOf(data: PublicDataset, id: number): PublicCafePage["photo"] {
+  const row = data.photos?.find(
+    (photo) =>
+      photo.cafe_id === id &&
+      photo.credit.trim() !== "" &&
+      isAbsoluteLink(photo.image_url) &&
+      isAbsoluteLink(photo.source_url),
+  );
+  if (row === undefined) return null;
+  const { image_url: imageUrl, source_url: sourceUrl, credit } = row;
+  return { imageUrl, sourceUrl, credit };
 }
 
 function placeOf(
@@ -115,5 +146,7 @@ export function publicCafePage(
       : null,
     facts,
     noInfoOn: unknown,
+    hours: hoursOf(cafe.opening_hours),
+    photo: photoOf(data, id),
   };
 }

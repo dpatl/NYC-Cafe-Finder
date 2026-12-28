@@ -1,11 +1,20 @@
 // @vitest-environment node
 //
 // Task 311: the documents of the public cafe page and the screenshots of
-// criterion 10. What the screenshots show is for the UX check.
+// criterion 10. What the screenshots show is for the UX check. Task 312 adds
+// its own at the end.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { readWeb, walkWeb, webPath } from "./helpers/repo";
+import {
+  baseRef,
+  git,
+  gitStatus,
+  lines,
+  readWeb,
+  walkWeb,
+  webPath,
+} from "./helpers/repo";
 
 const rowsFor = (text: string, first: string): string[] =>
   text
@@ -75,5 +84,72 @@ describe("criterion 10: screenshots in web/design/cafe/", () => {
     for (const id of [417, 611, 2210, 163]) {
       expect(readme).toContain(`/cafes/${id}`);
     }
+  });
+});
+
+describe("task 312: hours and photo", () => {
+  const readme = () => readWeb("design", "cafe", "README.md");
+
+  it("DESIGN.md describes both parts in the public cafe page layout", () => {
+    const text = readWeb("DESIGN.md").replace(/\s+/g, " ");
+    const [, layout = ""] =
+      /- \*\*Public cafe page([\s\S]*?)(?= - \*\*| ## |$)/.exec(text) ?? [];
+    expect(layout).toMatch(/"Hours"/);
+    expect(layout).toMatch(/3:2/);
+    expect(layout).toMatch(/caption|credit/i);
+  });
+
+  it("design/cafe/README.md says that the test rows are made up", () => {
+    expect(readme()).toMatch(/made[- ]up/i);
+    expect(readme()).toMatch(/hours/i);
+    expect(readme()).toMatch(/photo/i);
+  });
+
+  // Task 311 has four at each width. New: hours and photo, and a failing image.
+  // The failing one may equal another picture, so only files are counted.
+  it.each([390, 1440])("two more screenshots at %ipx", (width) => {
+    const files = walkWeb("design", "cafe").filter((file) => {
+      const png = file.endsWith(".png") && readFileSync(webPath(file));
+      return (
+        png && [1, 2, 3].some((scale) => png.readUInt32BE(16) === scale * width)
+      );
+    });
+    expect(files.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("criterion 8: Next.js has no images setting", () => {
+    expect(readWeb("next.config.ts")).not.toMatch(/\bimages\b/);
+  });
+
+  it.skipIf(baseRef() === null)(
+    "criterion 8: git has no image file outside web/design/",
+    () => {
+      const files = lines(
+        git("ls-files", "--cached", "--others", "--exclude-standard", "web"),
+      );
+      expect(files.length).toBeGreaterThan(100);
+      expect(
+        files.filter(
+          (file) =>
+            /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?|heic)$/i.test(file) &&
+            !file.startsWith("web/design/"),
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  // A check on this task's branch, not a rule for ever: later tasks may change
+  // these files.
+  const onBranch = (git("branch", "--show-current") ?? "").startsWith(
+    "factory/task-312-",
+  );
+  it
+    .skipIf(baseRef() === null || !onBranch)
+    .each([
+      "web/fixtures/dataset.json",
+      "web/package.json",
+      "web/next.config.ts",
+    ])("criterion 8: %s is byte-identical to main", (file) => {
+    expect(gitStatus("diff", "--quiet", baseRef() ?? "", "--", file)).toBe(0);
   });
 });
