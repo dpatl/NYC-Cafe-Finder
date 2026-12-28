@@ -219,7 +219,8 @@ columns, as `/` and `/map` do, and `publicCafePage`
 (`src/lib/public/cafe-page.ts`) decides what is said. Only that page model
 reaches the components, in `src/components/cafe/`.
 
-Top to bottom: "Back to the search"; the name and the borough; "Working here",
+Top to bottom: "Back to the search"; the name, with a line under it giving the
+borough and zip code (the address when there is no borough); "Working here",
 with one badge per known fact and one line naming the subjects with no
 information, or one sentence when nothing is known; "Find it", with the address,
 the website (shown as its host, opened in a new tab) and a small map. A cafe
