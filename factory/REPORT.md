@@ -199,7 +199,7 @@ If you want a starting point:
 
 | Draft | Why | How it would be tested |
 | --- | --- | --- |
-| 233 | Profiles can show a false wifi disagreement | No formal criteria quoted here; see the task |
+| 233 | Profiles can show a false wifi disagreement | "available" plus "good" reads "good" with no conflict; real disagreements still show; a second refresh writes 0 rows |
 | 251 | Prevents duplicate TikTok records on a re-load | Re-preparing pilot files adds 0 rows (or a guard blocks it); links still work; checks pass |
 | 269 | Keeps a likely suggestion the re-match would drop | Mention 2955 keeps cafe 29 as a suggestion; no new automatic link; labelled set not worse |
 
