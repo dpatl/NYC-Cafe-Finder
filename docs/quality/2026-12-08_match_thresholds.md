@@ -16,13 +16,16 @@ above the 0.95 floor, so **no constant moves**. The Overture matcher accepts
 ## 1. Measured lines
 
 Exactly as `report` prints them on the committed files
-(`tests/test_task117_match_labels.py` compares these lines with a fresh run):
+(`tests/test_task117_match_labels.py` compares these lines with a fresh run).
+Task 186 (2026-12-28) added neighbourhoods: m176 moved from a suggestion to a correct
+auto-accept, so the two Wilson bounds below are now 0.950 (was 0.949) and 0.906 (was
+0.904). The other numbers in this document are the 2026-12-08 run.
 
 ```
 mentions.auto_accept.precision = 0.991
-mentions.auto_accept.precision_wilson_lower = 0.949
+mentions.auto_accept.precision_wilson_lower = 0.950
 mentions.auto_accept.holdout.precision = 0.982
-mentions.auto_accept.holdout.precision_wilson_lower = 0.904
+mentions.auto_accept.holdout.precision_wilson_lower = 0.906
 places.one_token.false_accept_rate = 0.033
 places.multi_token.false_accept_rate = 0.000
 mention_match.AUTO_MATCH_NAME_SCORE = 92  kept
