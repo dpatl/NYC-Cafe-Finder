@@ -24,7 +24,13 @@ const RULES = [
   { path: "/", status: 200, texts: [], endsAt: "/cafes" },
   { path: "/cafes", status: 200, texts: ["cafes"] },
   { path: "/cafes/739", status: 200, texts: [CAFE_739_NAME, "outlets"] },
-  { path: "/cafes/999999", status: 404, texts: [] },
+  // The HTML body is empty here; the heading of app/not-found.tsx is only in
+  // the script data, so it is matched as raw text.
+  {
+    path: "/cafes/999999",
+    status: 404,
+    texts: ["Nothing at this address"],
+  },
   {
     path: "/conflicts",
     status: 200,
