@@ -1,40 +1,65 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. PLACEHOLDERS for a "playful and bold" look: the owner's
- * reference sites are not yet supplied, and these values will be replaced.
- * See DESIGN.md. Components use the token classes (bg-primary, text-muted-
- * foreground, rounded-lg ...), never a literal colour.
+ * Design tokens: mood board direction A, "Morning paper", approved by the owner
+ * on 2026-12-28. See DESIGN.md. Components use the token classes (bg-primary,
+ * text-muted-foreground, rounded-lg ...), never a literal colour.
  */
+
+/* Self-hosted fonts (SIL Open Font License; the texts are in ./fonts). */
+@font-face {
+  font-family: "Newsreader";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/newsreader-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+}
+
 :root {
-  --background: oklch(0.98 0.02 90);
-  --foreground: oklch(0.2 0.03 280);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 280);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 280);
-  --primary: oklch(0.62 0.24 20);
-  --primary-foreground: oklch(0.99 0.01 90);
-  --secondary: oklch(0.9 0.12 95);
-  --secondary-foreground: oklch(0.2 0.03 280);
-  --accent: oklch(0.86 0.12 190);
-  --accent-foreground: oklch(0.2 0.03 280);
-  --muted: oklch(0.94 0.02 90);
-  --muted-foreground: oklch(0.45 0.03 280);
-  --destructive: oklch(0.55 0.22 28);
-  --destructive-foreground: oklch(0.99 0.01 90);
-  --warning: oklch(0.82 0.16 75);
-  --warning-foreground: oklch(0.2 0.03 280);
-  --success: oklch(0.62 0.16 150);
-  --success-foreground: oklch(0.99 0.01 90);
-  --border: oklch(0.2 0.03 280);
-  --input: oklch(0.2 0.03 280);
-  --ring: oklch(0.62 0.24 20);
+  --background: #f8f1e3;
+  --foreground: #2b1d14;
+  --card: #fdf8ee;
+  --card-foreground: #2b1d14;
+  --popover: #fffaf1;
+  --popover-foreground: #2b1d14;
+  --primary: #a4452a;
+  --primary-foreground: #fff8ee;
+  --secondary: #ecdfc6;
+  --secondary-foreground: #2b1d14;
+  --accent: #f0d2c0;
+  --accent-foreground: #4a1f10;
+  --muted: #efe6d3;
+  --muted-foreground: #66503f;
+  --destructive: #8f1d1d;
+  --destructive-foreground: #fff5f0;
+  --warning: #e8b54a;
+  --warning-foreground: #2b1d14;
+  --success: #3f6136;
+  --success-foreground: #f7f5e9;
+  --border: #cdbb9c;
+  --input: #8a735a;
+  --ring: #a4452a;
 
-  --radius: 0.75rem;
+  /* The corners of controls and badges. Cards are square. */
+  --radius: 2px;
 
+  --font-heading: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body:
-    ui-rounded, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -66,12 +91,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: calc(var(--radius) - 0.375rem);
-  --radius-md: calc(var(--radius) - 0.25rem);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.5rem);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 
   --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
   --font-mono: var(--font-code);
 
   /* Type scale (size / line height). */
@@ -93,8 +119,12 @@
   /* Spacing: every p-*, m-*, gap-* step is a multiple of this unit. */
   --spacing: 0.25rem;
 
-  /* The "bold" hard-edged shadow, in the border colour. */
-  --shadow-pop: 3px 3px 0 0 var(--border);
+  /*
+   * Cards are flat, so both shadows draw nothing. Not `none`: Tailwind joins
+   * the shadow and the focus ring in one list, which `none` would break.
+   */
+  --shadow-soft: 0 0 #0000;
+  --shadow-pop: 0 0 #0000;
 }
 
 @layer base {
@@ -106,5 +136,12 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-body);
+  }
+
+  /* One serif weight is loaded: never fake a bold one. */
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+    font-synthesis: none;
   }
 }
