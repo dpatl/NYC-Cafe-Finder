@@ -37,10 +37,10 @@
 // `ssr: false` in a server component, so that call belongs in a small client
 // file, which the source check below allows.
 //
-// Real data: `fixtures/dataset.json` through the real data layer: 43 cafes,
-// 39 eligible, 38 with coordinates, 3 work-friendly with coordinates (ids 20,
-// 22, 24, all named "787 COFFEE"), cafe 163 eligible without coordinates or
-// borough, 4 match-excluded (37, 45, 49, 268), 8 cafes with confirmed
+// Real data: `fixtures/dataset.json` through the real data layer: 47 cafes,
+// 43 eligible, 42 with coordinates, 5 work-friendly with coordinates (ids 20,
+// 22, 24, all named "787 COFFEE", 611 and 2562), cafe 163 eligible without
+// coordinates or borough, 4 match-excluded (37, 45, 49, 268), 8 cafes with confirmed
 // attributes (608, 417, 739, 1049, 1201, 1599, 3194, 568), every fixture
 // website a bare domain (no scheme, so no website link). Live shapes are in
 // `map-page-live-shaped.test.tsx`.
@@ -124,8 +124,8 @@ vi.mock("next/navigation", async (importOriginal) => {
 // ------------------------------------------------------------ fixture facts
 
 let pub: PublicDataset;
-const WORK_FRIENDLY_IDS = [20, 22, 24];
-const MAPPED = 38;
+const WORK_FRIENDLY_IDS = [20, 22, 24, 611, 2562];
+const MAPPED = 42;
 const WITH_ATTRIBUTES = [608, 417, 739, 1049, 1201, 1599, 3194, 568];
 const EXCLUDED = [37, 45, 49, 268];
 const NO_COORDINATES = 163;
@@ -172,7 +172,7 @@ afterEach(() => {
 // ------------------------------------------------------------- the fixture
 
 describe("fixture facts these tests rely on", () => {
-  it("3 work-friendly cafes with coordinates and 38 eligible with coordinates", () => {
+  it("5 work-friendly cafes with coordinates and 42 eligible with coordinates", () => {
     expect(mapPoints(pub, { showAll: false }).points.map((p) => p.id)).toEqual(
       WORK_FRIENDLY_IDS,
     );
@@ -190,22 +190,22 @@ describe("fixture facts these tests rely on", () => {
 // ------------------------------------------------------------- criterion 1
 
 describe("criterion 1: /map shows the work-friendly count and passes that many features", () => {
-  it("passes the 3 fixture work-friendly cafes with coordinates to PublicMap", async () => {
+  it("passes the 5 fixture work-friendly cafes with coordinates to PublicMap", async () => {
     await open();
     expect(featureIds()).toEqual(WORK_FRIENDLY_IDS);
     expect(mapRecord().props.length).toBeGreaterThan(0);
   });
 
-  it('says "3 work-friendly cafes"', async () => {
+  it('says "5 work-friendly cafes"', async () => {
     const text = await open();
-    expect(text).toMatch(/(^|\D)3 work-friendly cafes\b/i);
+    expect(text).toMatch(/(^|\D)5 work-friendly cafes\b/i);
   });
 
-  it('the toggle reads "Show all 38 cafes" and links to /map?show=all', async () => {
+  it('the toggle reads "Show all 42 cafes" and links to /map?show=all', async () => {
     await open();
     const link = toggleLink();
     expect(link.textContent?.replace(/\s+/g, " ")).toMatch(
-      /show all 38 cafes/i,
+      /show all 42 cafes/i,
     );
     expect(link.getAttribute("href")).toBe("/map?show=all");
   });
@@ -254,7 +254,7 @@ describe("criterion 1: /map shows the work-friendly count and passes that many f
 // ------------------------------------------------------------- criterion 2
 
 describe("criterion 2: /map?show=all", () => {
-  it("passes the 38 eligible cafes with coordinates, sorted by id", async () => {
+  it("passes the 42 eligible cafes with coordinates, sorted by id", async () => {
     await open({ show: "all" });
     const ids = featureIds();
     expect(ids).toHaveLength(MAPPED);
@@ -278,9 +278,9 @@ describe("criterion 2: /map?show=all", () => {
     expect(link.getAttribute("href")).toBe("/map");
   });
 
-  it("the page says it is showing 38 cafes", async () => {
+  it("the page says it is showing 42 cafes", async () => {
     const text = await open({ show: "all" });
-    expect(text).toMatch(/(^|\D)38 cafes\b/i);
+    expect(text).toMatch(/(^|\D)42 cafes\b/i);
   });
 
   it("the toggle's text differs between the two views (state is said in words)", async () => {
@@ -417,7 +417,7 @@ describe("criterion 3: /map?cafe=<id> renders the detail panel", () => {
 
 describe("decision: an eligible cafe not on the default map switches to show-all", () => {
   it.each(WITH_ATTRIBUTES)(
-    "cafe=%i without show: all 38 features, the cafe selected, its panel shown",
+    "cafe=%i without show: all 42 features, the cafe selected, its panel shown",
     async (id) => {
       await open({ cafe: String(id) });
       expect(featureIds()).toHaveLength(MAPPED);
@@ -481,7 +481,7 @@ describe("criterion 4: unknown ids and bad values", () => {
     expect(hrefs().filter((h) => /^https?:/.test(h))).toEqual([]);
   });
 
-  it('show=all&cafe=999999999 renders "Cafe not found" with the 38 features', async () => {
+  it('show=all&cafe=999999999 renders "Cafe not found" with the 42 features', async () => {
     const text = await open({ show: "all", cafe: "999999999" });
     expect(text).toMatch(/cafe not found/i);
     expect(featureIds()).toHaveLength(MAPPED);
