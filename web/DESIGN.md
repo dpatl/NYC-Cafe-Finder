@@ -159,6 +159,10 @@ No cafe has a photo yet. When one is added:
   to the source.
 - **Licence.** Only free-licensed images may be committed: public domain, CC0,
   CC BY, CC BY-SA, or the owner's own.
+- **Shown by link.** A cafe's own website share image may be shown by linking to
+  it, hotlinked from the cafe's site, only while the app runs locally. Such an
+  image is never downloaded, stored or committed. Revisit this rule before the
+  site goes public.
 - **No photo.** A cafe with no photo gets a layout that looks finished without
   one: the name leads in large serif under a rule. No broken image, no grey box
   and no "no photo" text.

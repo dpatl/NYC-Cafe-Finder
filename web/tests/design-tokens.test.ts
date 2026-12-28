@@ -513,6 +513,64 @@ describe("task 238 criterion 3: DESIGN.md describes the new look", () => {
   });
 });
 
+describe("task 252 criterion 2: Photography has the rule for images shown by link", () => {
+  // The owner's answer of 2026-12-28. Each check looks inside one sentence, so
+  // words that were in the section before ("public domain", "committed") do
+  // not count, and the wording stays free.
+  const sentences = (): string[] =>
+    (markdownSection(readWeb("DESIGN.md"), /^#+\s+photography\b/i) ?? "")
+      .replace(/[\s*`]+/g, " ")
+      .split(/(?<=[.;])\s/);
+  const oneSentenceHas = (...patterns: RegExp[]): void => {
+    const hits = sentences().filter((text) =>
+      patterns.every((pattern) => pattern.test(text)),
+    );
+    expect(hits, patterns.join(" and ")).not.toEqual([]);
+  };
+
+  it("a cafe's own website share image may be shown by link", () => {
+    oneSentenceHas(
+      /\bshare image/i,
+      /\bown (?:web)?site\b/i,
+      /\bmay\b(?! not\b| never\b)/i,
+      /\b(?:hot-?)?link(?:s|ed|ing)?\b/i,
+    );
+  });
+
+  it.each([
+    ["downloaded", /\bdownload/i],
+    ["stored", /\bstor(?:e|ed|ing)\b/i],
+    ["committed", /\bcommit/i],
+  ])("a linked image is never %s", (_label, verb) => {
+    oneSentenceHas(/\b(?:never|not)\b/i, verb);
+  });
+
+  it("the rule holds only while the app runs locally", () => {
+    oneSentenceHas(/\b(?:only|while|as long as)\b/i, /\blocal(?:ly)?\b/i);
+  });
+
+  it("the rule is looked at again before the site goes public", () => {
+    oneSentenceHas(
+      /\b(?:revisit|review|reconsider|decide|again)/i,
+      /\bbefore\b.*\bpublic\b(?! domain)/i,
+    );
+  });
+
+  it("committed images stay free-licensed or the owner's own", () => {
+    // Passes before the task too: the new rule must not loosen this one.
+    oneSentenceHas(
+      /\bonly\b/i,
+      /\bfree-licensed\b/i,
+      /\bcommitted\b/i,
+      /\bpublic domain\b/i,
+      /\bCC0\b/,
+      /\bCC BY\b(?!-)/,
+      /\bCC BY-SA\b/,
+      /\bowner's own\b/i,
+    );
+  });
+});
+
 describe("task 238 criterion 4: the colour tokens", () => {
   it("keep all their names, and globals.css has one :root block", () => {
     expect(colourTokens(globals()).sort()).toEqual([...COLOUR_NAMES].sort());
