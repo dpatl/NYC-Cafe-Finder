@@ -588,24 +588,55 @@ def test_criterion_2_labelled_mentions_have_the_baseline_denominators() -> None:
     assert report["with_same_pair"] == 190
 
 
-@pytest.mark.parametrize("total", ["auto_accept", "suggested"])
-def test_criterion_2_labelled_mention_precision_and_recall_do_not_regress(total: str) -> None:
-    got = _labelled()["mentions"][total]
-    base = MENTION_BASELINE[total]
+def linked(totals: dict[str, Any]) -> dict[str, float]:
+    """Auto-accepted and suggested together: every mention given a cafe.
+
+    Amended by task 186: a correct suggestion that becomes a correct auto-accept (task
+    186's Lenox Hill pair m176) leaves ``suggested`` one correct short while nothing got
+    worse, so ``suggested`` correct, precision and recall are judged on the two totals
+    together; wrong counts stay pinned for each total on its own.
+    """
+    auto, sugg = totals["auto_accept"], totals["suggested"]
+    correct = auto["correct"] + sugg["correct"]
+    wrong = auto["wrong"] + sugg["wrong"]
+    return {"correct": correct, "wrong": wrong, "precision": correct / (correct + wrong)}
+
+
+def test_criterion_2_labelled_mention_precision_and_recall_do_not_regress_auto() -> None:
+    got = _labelled()["mentions"]["auto_accept"]
+    base = MENTION_BASELINE["auto_accept"]
     assert got["wrong"] <= base["wrong"], got
     assert got["correct"] >= base["correct"], got
     assert got["precision"] >= base["precision"] - EPS, got
     assert got["recall"] >= base["recall"] - EPS, got
 
 
-@pytest.mark.parametrize("total", ["auto_accept", "suggested"])
-def test_criterion_2_labelled_mention_holdout_does_not_regress(total: str) -> None:
-    got = _labelled()["mentions"][total]["holdout"]
-    base = MENTION_HOLDOUT_BASELINE[total]
+def test_criterion_2_labelled_mention_precision_and_recall_do_not_regress_linked() -> None:
+    mentions = _labelled()["mentions"]
+    assert mentions["suggested"]["wrong"] <= MENTION_BASELINE["suggested"]["wrong"]
+    got, base = linked(mentions), linked(MENTION_BASELINE)
+    assert got["correct"] >= base["correct"], got
+    assert got["wrong"] <= base["wrong"], got
+    assert got["precision"] >= base["precision"] - EPS, got
+
+
+def test_criterion_2_labelled_mention_holdout_does_not_regress_auto() -> None:
+    got = _labelled()["mentions"]["auto_accept"]["holdout"]
+    base = MENTION_HOLDOUT_BASELINE["auto_accept"]
     assert got["wrong"] <= base["wrong"], got
     assert got["correct"] >= base["correct"], got
     assert got["precision"] >= base["precision"] - EPS, got
     assert got["recall"] >= base["recall"] - EPS, got
+
+
+def test_criterion_2_labelled_mention_holdout_does_not_regress_linked() -> None:
+    mentions = _labelled()["mentions"]
+    holdout = {k: mentions[k]["holdout"] for k in ("auto_accept", "suggested")}
+    assert holdout["suggested"]["wrong"] <= MENTION_HOLDOUT_BASELINE["suggested"]["wrong"]
+    got, base = linked(holdout), linked(MENTION_HOLDOUT_BASELINE)
+    assert got["correct"] >= base["correct"], got
+    assert got["wrong"] <= base["wrong"], got
+    assert got["precision"] >= base["precision"] - EPS, got
 
 
 def test_criterion_2_no_mention_rule_gains_a_wrong_match() -> None:

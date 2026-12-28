@@ -1,0 +1,5523 @@
+{
+  "applied": {
+    "applied_at": "2026-12-28",
+    "excluded_ids": [473, 2955],
+    "excluded_reasons": {"473": "Verve inside the Capital One Cafe, Midtown East: candidate 2137 at 853 Broadway is a different location", "2955": "787 Coffee hinted Montrose: would drop the current suggestion of cafe 29, the only Brooklyn branch"},
+    "rows_updated": 66,
+    "rerun_updated": 0,
+    "rows_matching_expected_values_after": 66,
+    "method": "execute_sql in 3 chunks with the same new values, each row guarded by an md5 of its exported old values (equivalent to the committed guards); both committed files have the two excluded rows removed",
+    "live_after": {"active": 1851, "linked": 1016, "needs_review": 1328, "linked_not_needs_review": 523},
+    "new_auto_links": [176, 814, 991, 999, 1243, 1987, 2029, 2031, 2311]
+  },
+  "considered": 1848,
+  "skipped_human_reviewed": 0,
+  "skipped_review_document": 3,
+  "changed": 68,
+  "changed_by_field": {
+    "cafe_id": 37,
+    "match_score": 34,
+    "match_reasons": 67,
+    "match_candidates": 64,
+    "needs_review": 9
+  },
+  "cafe_id_changed": 37,
+  "rule_changed": 60,
+  "transitions": {
+    "review_no_candidates -> review_outside_area": 29,
+    "review_borough_only -> review_chain": 9,
+    "review_borough_only -> name_in_neighborhood": 8,
+    "review_no_candidates -> review_no_candidates": 4,
+    "review_borough_only -> review_ambiguous": 3,
+    "review_borough_only -> review_no_candidates": 3,
+    "address_match -> address_match": 2,
+    "review_borough_only -> review_other_branch": 2,
+    "review_borough_only -> review_outside_area": 2,
+    "review_no_candidates -> name_in_neighborhood": 2,
+    "review_borough_only -> review_address_conflict": 1,
+    "review_borough_only -> review_borough_only": 1,
+    "review_borough_only -> review_flagged_generic": 1,
+    "street_match -> street_match": 1
+  },
+  "before": {
+    "rows": 1851,
+    "linked": 981,
+    "needs_review": 1337,
+    "auto_matched": 514
+  },
+  "after": {
+    "rows": 1851,
+    "linked": 1016,
+    "needs_review": 1328,
+    "auto_matched": 523
+  },
+  "changes": [
+    {
+      "id": 60,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2063,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2063
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2194.5
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2063,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "The Well coffee",
+      "location_hint": "Flushing",
+      "address_hint": null,
+      "hinted_area": "Flushing",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2063,
+        "name": "THE WELL COFFEE",
+        "address": "43-29 162 STREET",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 2194,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 176,
+      "old": {
+        "cafe_id": 980,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 980,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Lenox Hill",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 224.4
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Lenox Hill",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 980,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 980,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "java girl",
+      "location_hint": "Lenox Hill",
+      "address_hint": null,
+      "hinted_area": "Lenox Hill",
+      "old_cafe": {
+        "cafe_id": 980,
+        "name": "JAVA GIRL",
+        "address": "348 EAST 66 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 224,
+        "area_radius_m": 600
+      },
+      "new_cafe": {
+        "cafe_id": 980,
+        "name": "JAVA GIRL",
+        "address": "348 EAST 66 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 224,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 263,
+      "old": {
+        "cafe_id": 886,
+        "rule": "street_match",
+        "needs_review": false
+      },
+      "new": {
+        "cafe_id": 886,
+        "rule": "street_match",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Navy Yard",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 349.8
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Navy Yard",
+              "borough": "Brooklyn"
+            }
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 886,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 886,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Head Hi",
+      "location_hint": "Brooklyn Navy Yard",
+      "address_hint": "Flushing Ave",
+      "hinted_area": "Navy Yard",
+      "old_cafe": {
+        "cafe_id": 886,
+        "name": "HEAD HI",
+        "address": "146 FLUSHING AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 350,
+        "area_radius_m": 600
+      },
+      "new_cafe": {
+        "cafe_id": 886,
+        "name": "HEAD HI",
+        "address": "146 FLUSHING AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 350,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 338,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2921,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2921
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2240.8
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2921,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Littleneck Outpost",
+      "location_hint": "Greenpoint",
+      "address_hint": null,
+      "hinted_area": "Greenpoint",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2921,
+        "name": "Littleneck Outpost",
+        "address": "855 Grand St",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 2241,
+        "area_radius_m": 1000
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 376,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 757,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 757
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2310.5
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 757,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Flower Cat",
+      "location_hint": "Williamsburg",
+      "address_hint": null,
+      "hinted_area": "Williamsburg",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 757,
+        "name": "FLOWER CAT",
+        "address": "837 MANHATTAN AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 2310,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 382,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4215,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 4215
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1676.3
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 4215,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Ringolevio",
+      "location_hint": "Williamsburg",
+      "address_hint": null,
+      "hinted_area": "Williamsburg",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 4215,
+        "name": "Ringolevio",
+        "address": "490 Humboldt St",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1676,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 388,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2885,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2885
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2090.7
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2885,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "cafe amrita",
+      "location_hint": "Upper West Side",
+      "address_hint": null,
+      "hinted_area": "Upper West Side",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2885,
+        "name": "Cafe Amrita",
+        "address": "301 W 110th St",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 2091,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 408,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4215,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 4215
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1676.3
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 4215,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Ringolevio",
+      "location_hint": "Williamsburg",
+      "address_hint": null,
+      "hinted_area": "Williamsburg",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 4215,
+        "name": "Ringolevio",
+        "address": "490 Humboldt St",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1676,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 446,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1172,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1172
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1974.6
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1172,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "loaf on paper",
+      "location_hint": "Greenpoint",
+      "address_hint": null,
+      "hinted_area": "Greenpoint",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1172,
+        "name": "LOAF ON PAPER",
+        "address": "64 GRAND ST",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1975,
+        "area_radius_m": 1000
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 447,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1231,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1231
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2012.9
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1231,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Maru coffee",
+      "location_hint": "Greenpoint",
+      "address_hint": null,
+      "hinted_area": "Greenpoint",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1231,
+        "name": "MARU COFFEE",
+        "address": "320 WYTHE AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 2013,
+        "area_radius_m": 1000
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 473,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2137,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2137
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2776.3
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2137,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Verve Coffee",
+      "location_hint": "Midtown East",
+      "address_hint": null,
+      "hinted_area": "Midtown East",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2137,
+        "name": "VERVE",
+        "address": "853 BROADWAY",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 2776,
+        "area_radius_m": 900
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 569,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1168,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1168
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 3786.5
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1168,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Little Zelda",
+      "location_hint": "Bushwick",
+      "address_hint": null,
+      "hinted_area": "Bushwick",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1168,
+        "name": "LITTLE ZELDA",
+        "address": "728 FRANKLIN AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 3787,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 611,
+      "old": {
+        "cafe_id": 417,
+        "rule": "address_match",
+        "needs_review": false
+      },
+      "new": {
+        "cafe_id": 417,
+        "rule": "address_match",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Lincoln Square",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 563.4
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Lincoln Square",
+              "borough": "Manhattan"
+            }
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 415,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 416,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 417,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 419,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 4002,
+              "name_score": 87.5
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 417,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Capital One Café",
+      "location_hint": "Lincoln Square",
+      "address_hint": "1843 Broadway",
+      "hinted_area": "Lincoln Square",
+      "old_cafe": {
+        "cafe_id": 417,
+        "name": "CAPITAL ONE CAFE",
+        "address": "1843 BROADWAY",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 563,
+        "area_radius_m": 600
+      },
+      "new_cafe": {
+        "cafe_id": 417,
+        "name": "CAPITAL ONE CAFE",
+        "address": "1843 BROADWAY",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 563,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 791,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1340,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1340
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1340,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "NBHD Brûlée",
+      "location_hint": "Harlem",
+      "address_hint": null,
+      "hinted_area": "Harlem",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1340,
+        "name": "NBHD BRULEE",
+        "address": "2620 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan"
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 798,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1340,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1340
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1340,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "NBHD Brûlée",
+      "location_hint": "Harlem",
+      "address_hint": null,
+      "hinted_area": "Harlem",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1340,
+        "name": "NBHD BRULEE",
+        "address": "2620 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan"
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 814,
+      "old": {
+        "cafe_id": 4217,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4217,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Lenox Hill",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 296.1
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Lenox Hill",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 4217,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 4217,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "Coffee Inn",
+      "location_hint": "Lenox Hill",
+      "address_hint": null,
+      "hinted_area": "Lenox Hill",
+      "old_cafe": {
+        "cafe_id": 4217,
+        "name": "The Coffee Inn",
+        "address": "1314 1st Ave",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 296,
+        "area_radius_m": 600
+      },
+      "new_cafe": {
+        "cafe_id": 4217,
+        "name": "The Coffee Inn",
+        "address": "1314 1st Ave",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 296,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 879,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2288,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2288
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Lincoln Square",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 279.3
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Lincoln Square",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 2288,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 2605,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 3847,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 2288,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Rosetta Bakery",
+      "location_hint": "Lincoln Square",
+      "address_hint": null,
+      "hinted_area": "Lincoln Square",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2288,
+        "name": "Rosetta Bakery",
+        "address": "1928 Broadway",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 279,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 928,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 374,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 374
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 6230.9
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 374,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Cafe Lyria",
+      "location_hint": "Upper East Side",
+      "address_hint": null,
+      "hinted_area": "Upper East Side",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 374,
+        "name": "CAFE LYRIA",
+        "address": "166 CROSBY STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 6231,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 942,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Sutton Place",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 134.2
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Sutton Place",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 2896,
+              "name_score": 91.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 2896,
+              "name_score": 91.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Tenz espresso",
+      "location_hint": "Sutton Place",
+      "address_hint": "59th St & 1st Ave",
+      "hinted_area": "Sutton Place",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 981,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_score": {
+          "old": 80.0,
+          "new": 0.0
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "name_score": {
+            "old": 80.0,
+            "new": 0.0
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_no_candidates"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 61,
+              "name_score": 80.0
+            }
+          ],
+          "new": []
+        }
+      },
+      "raw_name": "Asano",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 982,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 595.7
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 161,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 162,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 164,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 165,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 166,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 166,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 171,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Birch Coffee",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 983,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 200.6
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 192,
+              "name_score": 91.0
+            },
+            {
+              "cafe_id": 193,
+              "name_score": 91.0
+            },
+            {
+              "cafe_id": 2602,
+              "name_score": 80.0
+            },
+            {
+              "cafe_id": 3970,
+              "name_score": 80.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 193,
+              "name_score": 91.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Black Star Cafe",
+      "location_hint": "Yorkville",
+      "address_hint": "York Ave between 84th and 85th St",
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 984,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_score": {
+          "old": 89.66,
+          "new": 0.0
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "name_score": {
+            "old": 89.66,
+            "new": 0.0
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_no_candidates"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 501,
+              "name_score": 89.66
+            }
+          ],
+          "new": []
+        }
+      },
+      "raw_name": "Breads bakery",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 985,
+      "old": {
+        "cafe_id": 1215,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1215,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 1123.6
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1215,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1215,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "cafe Malta",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": {
+        "cafe_id": 1215,
+        "name": "MALTA COFFEE",
+        "address": "1045 LEXINGTON AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 1124,
+        "area_radius_m": 800
+      },
+      "new_cafe": {
+        "cafe_id": 1215,
+        "name": "MALTA COFFEE",
+        "address": "1045 LEXINGTON AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 1124,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 986,
+      "old": {
+        "cafe_id": 708,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 708,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 830.4
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 708,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 708,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Ella's Cafe",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": {
+        "cafe_id": 708,
+        "name": "ELLA'S CAFE",
+        "address": "1465 2 AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 830,
+        "area_radius_m": 800
+      },
+      "new_cafe": {
+        "cafe_id": 708,
+        "name": "ELLA'S CAFE",
+        "address": "1465 2 AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 830,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 987,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          }
+        }
+      },
+      "raw_name": "Fancy Kook",
+      "location_hint": "Yorkville",
+      "address_hint": "1st Ave & 74th St",
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 988,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 768,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 768
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 1032.5
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 768,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 769,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 47,
+              "name_score": 83.33
+            },
+            {
+              "cafe_id": 2450,
+              "name_score": 52.63
+            },
+            {
+              "cafe_id": 3447,
+              "name_score": 40.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 768,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Frame",
+      "location_hint": "Yorkville",
+      "address_hint": "2nd Ave & 75th St",
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 768,
+        "name": "FRAME",
+        "address": "1413 2 AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 1033,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 989,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 941,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 941
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 545.8
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_other_branch"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 941,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 4109,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 941,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Hutch and Waldo",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 941,
+        "name": "HUTCH & WALDO COFFEE",
+        "address": "247 EAST 81 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 546,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 991,
+      "old": {
+        "cafe_id": 1116,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1116,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 535.6
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1116,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1116,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "L'Avion Cafe",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": {
+        "cafe_id": 1116,
+        "name": "L'AVION CAFÉ",
+        "address": "338 EAST 92 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 536,
+        "area_radius_m": 800
+      },
+      "new_cafe": {
+        "cafe_id": 1116,
+        "name": "L'AVION CAFÉ",
+        "address": "338 EAST 92 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 536,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 992,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1087,
+        "rule": "review_other_branch",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1087
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 768.8
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_other_branch"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1087,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1088,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1087,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "La Bomboniera",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1087,
+        "name": "LA BOMBONIERA",
+        "address": "1378 LEXINGTON AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 769,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 993,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 789.1
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_ambiguous"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1140,
+              "name_score": 90.0
+            },
+            {
+              "cafe_id": 1121,
+              "name_score": 36.36
+            },
+            {
+              "cafe_id": 1122,
+              "name_score": 36.36
+            },
+            {
+              "cafe_id": 1123,
+              "name_score": 36.36
+            },
+            {
+              "cafe_id": 1124,
+              "name_score": 36.36
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1140,
+              "name_score": 90.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Le Moulin",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 994,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          }
+        }
+      },
+      "raw_name": "Michaeli's",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 995,
+      "old": {
+        "cafe_id": 1415,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1415,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 885.6
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1415,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 3610,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1412,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1415,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 3610,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 1412,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Oslo",
+      "location_hint": "Yorkville",
+      "address_hint": "75th St",
+      "hinted_area": "Yorkville",
+      "old_cafe": {
+        "cafe_id": 1415,
+        "name": "OSLO COFFEE ROASTERS",
+        "address": "422 EAST 75 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 886,
+        "area_radius_m": 800
+      },
+      "new_cafe": {
+        "cafe_id": 1415,
+        "name": "OSLO COFFEE ROASTERS",
+        "address": "422 EAST 75 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 886,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 996,
+      "old": {
+        "cafe_id": 1425,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1425,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 1599.4
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1425,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1425,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Padoca bakery",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": {
+        "cafe_id": 1425,
+        "name": "PADOCA BAKERY",
+        "address": "210 EAST 67 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 1599,
+        "area_radius_m": 800
+      },
+      "new_cafe": {
+        "cafe_id": 1425,
+        "name": "PADOCA BAKERY",
+        "address": "210 EAST 67 STREET",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 1599,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 997,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          }
+        }
+      },
+      "raw_name": "Patisserie Vanessa",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 998,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 152.6
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_ambiguous"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1588,
+              "name_score": 60.61
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1588,
+              "name_score": 60.61
+            }
+          ]
+        }
+      },
+      "raw_name": "Sebastian's",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 999,
+      "old": {
+        "cafe_id": 1918,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1918,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 216.4
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1918,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1918,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "Stella and Fly",
+      "location_hint": "Yorkville",
+      "address_hint": null,
+      "hinted_area": "Yorkville",
+      "old_cafe": {
+        "cafe_id": 1918,
+        "name": "STELLA & FLY",
+        "address": "1705 1 AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 216,
+        "area_radius_m": 800
+      },
+      "new_cafe": {
+        "cafe_id": 1918,
+        "name": "STELLA & FLY",
+        "address": "1705 1 AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 216,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 1000,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_ambiguous",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Yorkville",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 747.8
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Yorkville",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_ambiguous"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 2209,
+              "name_score": 88.89
+            },
+            {
+              "cafe_id": 4406,
+              "name_score": 88.89
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 4406,
+              "name_score": 88.89
+            }
+          ]
+        }
+      },
+      "raw_name": "Zueri cafe",
+      "location_hint": "Yorkville",
+      "address_hint": "York Ave in the 70s",
+      "hinted_area": "Yorkville",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 1053,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 479,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 479
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2370.8
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 479,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Claire's Kitchen Cafe",
+      "location_hint": "Upper West Side",
+      "address_hint": null,
+      "hinted_area": "Upper West Side",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 479,
+        "name": "CLAIRES KITCHEN CAFE",
+        "address": "19 SAINT NICHOLAS AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 2371,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1120,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1617,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1617
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 3022.5
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1617,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Sipsteria",
+      "location_hint": "Upper West Side",
+      "address_hint": null,
+      "hinted_area": "Upper West Side",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1617,
+        "name": "SIPSTERIA",
+        "address": "1264 AMSTERDAM AVENUE",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 3022,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1243,
+      "old": {
+        "cafe_id": 3015,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3015,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Lincoln Square",
+                "borough": "Manhattan"
+              },
+              {
+                "kind": "borough",
+                "name": "Manhattan"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 331.4
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Manhattan"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Lincoln Square",
+              "borough": "Manhattan"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 3015,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 3015,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "The Independent Cafe",
+      "location_hint": "Lincoln Square",
+      "address_hint": "Broadway & 62nd St",
+      "hinted_area": "Lincoln Square",
+      "old_cafe": {
+        "cafe_id": 3015,
+        "name": "The Independent Cafe",
+        "address": "The David Rubenstein, Atrium at Lincoln Center, 61 W 62nd St",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 331,
+        "area_radius_m": 600
+      },
+      "new_cafe": {
+        "cafe_id": 3015,
+        "name": "The Independent Cafe",
+        "address": "The David Rubenstein, Atrium at Lincoln Center, 61 W 62nd St",
+        "borough": "Manhattan",
+        "distance_to_hinted_area_m": 331,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 1691,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4523,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 4523
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1555.0
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 4523,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Artpresso Cafe",
+      "location_hint": "Long Island City",
+      "address_hint": null,
+      "hinted_area": "Long Island City",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 4523,
+        "name": "Artpresso Cafe",
+        "address": "29-09 39th Ave",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 1555,
+        "area_radius_m": 1200
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1698,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 281,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 281
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 783.8
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 281,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "BORED",
+      "location_hint": "Cobble Hill",
+      "address_hint": null,
+      "hinted_area": "Cobble Hill",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 281,
+        "name": "BORED COFFEE",
+        "address": "289 COLUMBIA STREET",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 784,
+        "area_radius_m": 400
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1705,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3708,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 3708
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2410.7
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 3708,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Crossroads Cafe",
+      "location_hint": "Williamsburg",
+      "address_hint": null,
+      "hinted_area": "Williamsburg",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 3708,
+        "name": "Crossroads Cafe",
+        "address": "119 Knickerbocker Ave",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 2411,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1742,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1164,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1164
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1979.7
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1164,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Little Flower Cafe",
+      "location_hint": "Long Island City",
+      "address_hint": null,
+      "hinted_area": "Long Island City",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1164,
+        "name": "LITTLE FLOWER CAFE",
+        "address": "25-35 36 AVENUE",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 1980,
+        "area_radius_m": 1200
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1964,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3390,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 3390
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1339.3
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 3390,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Poppy's Cafe",
+      "location_hint": "Brooklyn Heights",
+      "address_hint": null,
+      "hinted_area": "Brooklyn Heights",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 3390,
+        "name": "Poppy's",
+        "address": "243 Degraw St",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1339,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1976,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 4
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2226.5
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 4,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "18.5 gram coffee",
+      "location_hint": "Flushing",
+      "address_hint": null,
+      "hinted_area": "Flushing",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 4,
+        "name": "18.5 GRAM COFFEE",
+        "address": "161-01 NORTHERN BOULEVARD",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 2226,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 1987,
+      "old": {
+        "cafe_id": 2029,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2029,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Bath Beach",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 614.9
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Bath Beach",
+              "borough": "Brooklyn"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 2029,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 2029,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "the kova",
+      "location_hint": "Bath Beach",
+      "address_hint": null,
+      "hinted_area": "Bath Beach",
+      "old_cafe": {
+        "cafe_id": 2029,
+        "name": "THE KOVA",
+        "address": "1653 BATH AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 615,
+        "area_radius_m": 900
+      },
+      "new_cafe": {
+        "cafe_id": 2029,
+        "name": "THE KOVA",
+        "address": "1653 BATH AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 615,
+        "area_radius_m": 900
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2029,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2631,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2631
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 94.12
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 437.1
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 94.12
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2631,
+              "name_score": 94.12
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "Caphe Den",
+      "location_hint": "Flushing",
+      "address_hint": null,
+      "hinted_area": "Flushing",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2631,
+        "name": "Càphê Đen",
+        "address": "134-16 36th Rd",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 437,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2031,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2631,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2631
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 94.12
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 437.1
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 94.12
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2631,
+              "name_score": 94.12
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "Caphe Den",
+      "location_hint": "Flushing",
+      "address_hint": null,
+      "hinted_area": "Flushing",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2631,
+        "name": "Càphê Đen",
+        "address": "134-16 36th Rd",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 437,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2034,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1390,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1390
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 96.97
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 5201.3
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 96.97
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1390,
+              "name_score": 96.97
+            }
+          ]
+        }
+      },
+      "raw_name": "Off Grids Commons",
+      "location_hint": "Flushing",
+      "address_hint": null,
+      "hinted_area": "Flushing",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1390,
+        "name": "OFF GRIDS COMMON",
+        "address": "45-54 BELL BOULEVARD",
+        "borough": "Queens",
+        "distance_to_hinted_area_m": 5201,
+        "area_radius_m": 1500
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2090,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 387,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 387
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1946.5
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 387,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Cafe Volkan",
+      "location_hint": "Park Slope",
+      "address_hint": null,
+      "hinted_area": "Park Slope",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 387,
+        "name": "CAFE VOLKAN",
+        "address": "85 BERGEN STREET",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1946,
+        "area_radius_m": 1200
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2134,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2780,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2780
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1624.9
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2780,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Caffe Vita",
+      "location_hint": "Bushwick",
+      "address_hint": null,
+      "hinted_area": "Bushwick",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2780,
+        "name": "Caffe Vita",
+        "address": "576 Johnson Ave",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1625,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2149,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1922,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 1922
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2909.2
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 1922,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Stonefruit",
+      "location_hint": "Bushwick",
+      "address_hint": null,
+      "hinted_area": "Bushwick",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 1922,
+        "name": "STONEFRUIT",
+        "address": "1058 BEDFORD AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 2909,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2172,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 38,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 38
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 2023.8
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 38,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Abeja Coffee",
+      "location_hint": "Bushwick",
+      "address_hint": null,
+      "hinted_area": "Bushwick",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 38,
+        "name": "ABEJA COFFEE",
+        "address": "349 SCHOLES STREET",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 2024,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2266,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2780,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2780
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1624.9
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2780,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Caffe Vita",
+      "location_hint": "Bushwick",
+      "address_hint": null,
+      "hinted_area": "Bushwick",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2780,
+        "name": "Caffe Vita",
+        "address": "576 Johnson Ave",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1625,
+        "area_radius_m": 1300
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2280,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Navy Yard",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 532.1
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Navy Yard",
+              "borough": "Brooklyn"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 297,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 298,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 300,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 301,
+              "name_score": 97.96
+            },
+            {
+              "cafe_id": 944,
+              "name_score": 84.21
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 300,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 297,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 298,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 301,
+              "name_score": 97.96
+            }
+          ]
+        }
+      },
+      "raw_name": "Brooklyn Roasting Company",
+      "location_hint": "Navy Yard",
+      "address_hint": "Flushing Ave",
+      "hinted_area": "Navy Yard",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2311,
+      "old": {
+        "cafe_id": 1995,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1995,
+        "rule": "name_in_neighborhood",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates",
+        "needs_review"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Bronx"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Hunts Point",
+                "borough": "Bronx"
+              },
+              {
+                "kind": "borough",
+                "name": "Bronx"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 871.0
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Bronx"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Hunts Point",
+              "borough": "Bronx"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1995,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 3448,
+              "name_score": 80.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1995,
+              "name_score": 100.0
+            }
+          ]
+        },
+        "needs_review": {
+          "old": true,
+          "new": false
+        }
+      },
+      "raw_name": "Boogie Down Grind",
+      "location_hint": "Hunts Point",
+      "address_hint": null,
+      "hinted_area": "Hunts Point",
+      "old_cafe": {
+        "cafe_id": 1995,
+        "name": "THE BOOGIE DOWN GRIND CAFE",
+        "address": "1200 SENECA AVENUE",
+        "borough": "Bronx",
+        "distance_to_hinted_area_m": 871,
+        "area_radius_m": 1000
+      },
+      "new_cafe": {
+        "cafe_id": 1995,
+        "name": "THE BOOGIE DOWN GRIND CAFE",
+        "address": "1200 SENECA AVENUE",
+        "borough": "Bronx",
+        "distance_to_hinted_area_m": 871,
+        "area_radius_m": 1000
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2317,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Bronx"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Throggs Neck",
+                "borough": "Bronx"
+              },
+              {
+                "kind": "borough",
+                "name": "Bronx"
+              }
+            ]
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Bronx"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Throggs Neck",
+              "borough": "Bronx"
+            }
+          }
+        }
+      },
+      "raw_name": "The Miles",
+      "location_hint": "Throggs Neck",
+      "address_hint": null,
+      "hinted_area": "Throggs Neck",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2329,
+      "old": {
+        "cafe_id": 285,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 285,
+        "rule": "review_flagged_generic",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Staten Island"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Great Kills",
+                "borough": "Staten Island"
+              },
+              {
+                "kind": "borough",
+                "name": "Staten Island"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 292.2
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Staten Island"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Great Kills",
+              "borough": "Staten Island"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_flagged_generic"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 285,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 285,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "brew bar",
+      "location_hint": "Great Kills",
+      "address_hint": null,
+      "hinted_area": "Great Kills",
+      "old_cafe": {
+        "cafe_id": 285,
+        "name": "BREW BAR",
+        "address": "11 GIFFORDS LANE",
+        "borough": "Staten Island",
+        "distance_to_hinted_area_m": 292,
+        "area_radius_m": 1000
+      },
+      "new_cafe": {
+        "cafe_id": 285,
+        "name": "BREW BAR",
+        "address": "11 GIFFORDS LANE",
+        "borough": "Staten Island",
+        "distance_to_hinted_area_m": 292,
+        "area_radius_m": 1000
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2342,
+      "old": {
+        "cafe_id": 4355,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 4355,
+        "rule": "name_in_neighborhood",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Staten Island"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Eltingville",
+                "borough": "Staten Island"
+              },
+              {
+                "kind": "borough",
+                "name": "Staten Island"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 263.8
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Staten Island"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Eltingville",
+              "borough": "Staten Island"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "name_in_neighborhood"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 4355,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 4355,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Filoncino Cafe",
+      "location_hint": "Eltingville",
+      "address_hint": null,
+      "hinted_area": "Eltingville",
+      "old_cafe": {
+        "cafe_id": 4355,
+        "name": "Filoncino",
+        "address": "4569 Amboy Rd",
+        "borough": "Staten Island",
+        "distance_to_hinted_area_m": 264,
+        "area_radius_m": 1000
+      },
+      "new_cafe": {
+        "cafe_id": 4355,
+        "name": "Filoncino",
+        "address": "4569 Amboy Rd",
+        "borough": "Staten Island",
+        "distance_to_hinted_area_m": 264,
+        "area_radius_m": 1000
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2406,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 2769,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 2769
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 1119.1
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 2769,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Ange Noir",
+      "location_hint": "East Williamsburg",
+      "address_hint": null,
+      "hinted_area": "East Williamsburg",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 2769,
+        "name": "Ange Noir Cafe",
+        "address": "247 Varet St",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1119,
+        "area_radius_m": 800
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 2816,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_address_conflict",
+        "needs_review": true
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Brooklyn Bridge Park",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 427.7
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Brooklyn Bridge Park",
+              "borough": "Brooklyn"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_address_conflict"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1024,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1024,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Kaigo Coffee Room",
+      "location_hint": "Brooklyn Bridge Park",
+      "address_hint": "139 Bridge Park Dr",
+      "hinted_area": "Brooklyn Bridge Park",
+      "old_cafe": null,
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2851,
+      "old": {
+        "cafe_id": 571,
+        "rule": "address_match",
+        "needs_review": false
+      },
+      "new": {
+        "cafe_id": 571,
+        "rule": "address_match",
+        "needs_review": false
+      },
+      "fields": [
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "South Slope",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 290.2
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "South Slope",
+              "borough": "Brooklyn"
+            }
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 571,
+              "name_score": 100.0
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 571,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Cuppa Hive Coffee",
+      "location_hint": "South Slope",
+      "address_hint": "428 15th St",
+      "hinted_area": "South Slope",
+      "old_cafe": {
+        "cafe_id": 571,
+        "name": "CUPPA HIVE COFFEE",
+        "address": "428 15 STREET",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 290,
+        "area_radius_m": 650
+      },
+      "new_cafe": {
+        "cafe_id": 571,
+        "name": "CUPPA HIVE COFFEE",
+        "address": "428 15 STREET",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 290,
+        "area_radius_m": 650
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2955,
+      "old": {
+        "cafe_id": 29,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": 29,
+          "new": null
+        },
+        "match_score": {
+          "old": 100.0,
+          "new": 0.0
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Montrose",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "name_score": {
+            "old": 100.0,
+            "new": 0.0
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Montrose",
+              "borough": "Brooklyn"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_no_candidates"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 29,
+              "name_score": 100.0
+            }
+          ],
+          "new": []
+        }
+      },
+      "raw_name": "787 Coffee",
+      "location_hint": "Montrose",
+      "address_hint": null,
+      "hinted_area": "Montrose",
+      "old_cafe": {
+        "cafe_id": 29,
+        "name": "787 COFFEE",
+        "address": "595 METROPOLITAN AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 1108,
+        "area_radius_m": 500
+      },
+      "new_cafe": null,
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2974,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 300,
+        "rule": "review_chain",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 300
+        },
+        "match_reasons": {
+          "areas": {
+            "old": [
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ],
+            "new": [
+              {
+                "kind": "neighborhood",
+                "name": "Navy Yard",
+                "borough": "Brooklyn"
+              },
+              {
+                "kind": "borough",
+                "name": "Brooklyn"
+              }
+            ]
+          },
+          "distance_m": {
+            "old": null,
+            "new": 532.1
+          },
+          "resolved_area": {
+            "old": {
+              "kind": "borough",
+              "name": "Brooklyn"
+            },
+            "new": {
+              "kind": "neighborhood",
+              "name": "Navy Yard",
+              "borough": "Brooklyn"
+            }
+          },
+          "rule": {
+            "old": "review_borough_only",
+            "new": "review_chain"
+          }
+        },
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 297,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 298,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 300,
+              "name_score": 100.0
+            },
+            {
+              "cafe_id": 301,
+              "name_score": 97.96
+            },
+            {
+              "cafe_id": 944,
+              "name_score": 84.21
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 300,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Brooklyn Roasting Company",
+      "location_hint": "Navy Yard",
+      "address_hint": null,
+      "hinted_area": "Navy Yard",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 300,
+        "name": "BROOKLYN ROASTING COMPANY",
+        "address": "38 WASHINGTON AVENUE",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 532,
+        "area_radius_m": 600
+      },
+      "also_changes_on_main": false
+    },
+    {
+      "id": 2988,
+      "old": {
+        "cafe_id": null,
+        "rule": "review_no_candidates",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 3726,
+        "rule": "review_outside_area",
+        "needs_review": true
+      },
+      "fields": [
+        "cafe_id",
+        "match_score",
+        "match_reasons",
+        "match_candidates"
+      ],
+      "values": {
+        "cafe_id": {
+          "old": null,
+          "new": 3726
+        },
+        "match_score": {
+          "old": 0.0,
+          "new": 100.0
+        },
+        "match_reasons": {
+          "distance_m": {
+            "old": null,
+            "new": 3223.6
+          },
+          "name_score": {
+            "old": 0.0,
+            "new": 100.0
+          },
+          "rule": {
+            "old": "review_no_candidates",
+            "new": "review_outside_area"
+          }
+        },
+        "match_candidates": {
+          "old": [],
+          "new": [
+            {
+              "cafe_id": 3726,
+              "name_score": 100.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Vineapple Cafe",
+      "location_hint": "Park Slope",
+      "address_hint": null,
+      "hinted_area": "Park Slope",
+      "old_cafe": null,
+      "new_cafe": {
+        "cafe_id": 3726,
+        "name": "Vineapple",
+        "address": "71 Pineapple St",
+        "borough": "Brooklyn",
+        "distance_to_hinted_area_m": 3224,
+        "area_radius_m": 1200
+      },
+      "also_changes_on_main": true
+    },
+    {
+      "id": 3064,
+      "old": {
+        "cafe_id": 1270,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "new": {
+        "cafe_id": 1270,
+        "rule": "review_borough_only",
+        "needs_review": true
+      },
+      "fields": [
+        "match_candidates"
+      ],
+      "values": {
+        "match_candidates": {
+          "old": [
+            {
+              "cafe_id": 1270,
+              "name_score": 92.86
+            },
+            {
+              "cafe_id": 1271,
+              "name_score": 83.87
+            }
+          ],
+          "new": [
+            {
+              "cafe_id": 1270,
+              "name_score": 92.86
+            },
+            {
+              "cafe_id": 1271,
+              "name_score": 83.87
+            },
+            {
+              "cafe_id": 3803,
+              "name_score": 80.0
+            }
+          ]
+        }
+      },
+      "raw_name": "Milk & Homey",
+      "location_hint": null,
+      "address_hint": null,
+      "hinted_area": null,
+      "old_cafe": {
+        "cafe_id": 1270,
+        "name": "MILK & HONEY CAFE",
+        "address": "1119 NEWKIRK AVENUE",
+        "borough": "Brooklyn"
+      },
+      "new_cafe": {
+        "cafe_id": 1270,
+        "name": "MILK & HONEY CAFE",
+        "address": "1119 NEWKIRK AVENUE",
+        "borough": "Brooklyn"
+      },
+      "also_changes_on_main": true
+    }
+  ],
+  "new_auto_links": [
+    176,
+    814,
+    991,
+    999,
+    1243,
+    1987,
+    2029,
+    2031,
+    2311
+  ],
+  "rows_changed_by_task_186": [
+    176,
+    263,
+    611,
+    814,
+    879,
+    942,
+    981,
+    982,
+    983,
+    984,
+    985,
+    986,
+    987,
+    988,
+    989,
+    991,
+    992,
+    993,
+    994,
+    995,
+    996,
+    997,
+    998,
+    999,
+    1000,
+    1243,
+    1987,
+    2280,
+    2311,
+    2317,
+    2329,
+    2342,
+    2816,
+    2851,
+    2955,
+    2974
+  ],
+  "rows_already_pending_on_main": [
+    60,
+    338,
+    376,
+    382,
+    388,
+    408,
+    446,
+    447,
+    473,
+    569,
+    791,
+    798,
+    928,
+    1053,
+    1120,
+    1691,
+    1698,
+    1705,
+    1742,
+    1964,
+    1976,
+    2029,
+    2031,
+    2034,
+    2090,
+    2134,
+    2149,
+    2172,
+    2266,
+    2406,
+    2988,
+    3064
+  ],
+  "export": {
+    "taken": "2026-12-28",
+    "active_mentions": 1851,
+    "mentions_md5": "e801b60816e58ed240ddd3a32963ec7c",
+    "cafes": 4648,
+    "cafes_md5": "ea84fed6d7cd992a4b1284cf5172de21",
+    "applied": false
+  }
+}

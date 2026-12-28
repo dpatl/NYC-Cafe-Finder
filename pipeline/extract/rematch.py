@@ -4,7 +4,7 @@ Usage::
 
     python -m pipeline.extract.rematch --mentions <mentions.json> \\
         --cafes <cafes.json> --sql <rematch.sql> --report <report.json> \\
-        [--rows-per-statement N]
+        [--revert-sql <revert.sql>] [--rows-per-statement N]
 
 Pure: no network and no database access. ``--mentions`` is the export below (every
 active mention); ``--cafes`` is prepare's ``--cafes`` export of the **whole** table
@@ -37,8 +37,11 @@ guard with one ``is distinct from`` line per protected rule.
 ``--sql`` receives one ``update`` per ``--rows-per-statement`` changed rows (default
 ``ROWS_PER_STATEMENT``), separated by blank lines. Each sets ``cafe_id``,
 ``match_score``, ``match_reasons``, ``match_candidates``, ``needs_review`` and
-``updated_at`` only where the row is still active, not protected and some value
-differs, so a second run updates 0 rows. Nothing is deleted or inserted.
+``updated_at`` only where the row is still active, not protected, still holds its
+exported values (task 186) and some value differs, so a second run updates 0 rows.
+Nothing is deleted or inserted. ``--revert-sql`` (optional) receives the same
+statements with old and new swapped: they restore the exported values where the row
+still holds the new ones.
 
 ``--report`` receives counts (considered, skipped as human-reviewed, skipped as review
 documents, changed, by field,
@@ -355,18 +358,25 @@ def plan_rematch(mentions: Sequence[StoredMention], cafes: Iterable[ExistingCafe
     )
 
 
-def _values(change: Change) -> str:
-    new = change.new
+def _columns(fields: MatchFields) -> str:
     return (
-        f"({int_literal(change.id)}, {int_literal(new.cafe_id)}::bigint, "
-        f"{float_literal(new.match_score)}::real, {jsonb_literal(new.match_reasons)}, "
-        f"{jsonb_literal(new.match_candidates)}, {'true' if new.needs_review else 'false'})"
+        f"{int_literal(fields.cafe_id)}::bigint, {float_literal(fields.match_score)}::real, "
+        f"{jsonb_literal(fields.match_reasons)}, {jsonb_literal(fields.match_candidates)}, "
+        f"{'true' if fields.needs_review else 'false'}"
     )
 
 
+def _values(mention_id: int, target: MatchFields, expected: MatchFields) -> str:
+    return f"({int_literal(mention_id)}, {_columns(target)}, {_columns(expected)})"
+
+
 def _update_statement(values: Sequence[str]) -> str:
+    names = ", ".join(FIELDS)
+    expected = ", ".join(f"v.old_{f}" for f in FIELDS)
+    current = ", ".join(f"m.{f}" for f in FIELDS)
+    targets = ", ".join(f"v.{f}" for f in FIELDS)
     return (
-        "with v (id, cafe_id, match_score, match_reasons, match_candidates, needs_review) as (\n"
+        f"with v (id, {names}, {', '.join(f'old_{f}' for f in FIELDS)}) as (\n"
         "  values\n  " + ",\n  ".join(values) + "\n)\nupdate cafe_mentions m\n"
         "set cafe_id = v.cafe_id,\n"
         "    match_score = v.match_score,\n"
@@ -381,23 +391,40 @@ def _update_statement(values: Sequence[str]) -> str:
             f"  and m.match_reasons->>'rule' is distinct from '{rule}'\n"
             for rule in sorted(PROTECTED_RULES)
         )
-        + "  and (m.cafe_id, m.match_score, m.match_reasons, m.match_candidates, m.needs_review)\n"
+        + f"  and ({current})\n"
+        "      is not distinct from\n"
+        f"      ({expected})\n"
+        f"  and ({current})\n"
         "      is distinct from\n"
-        "      (v.cafe_id, v.match_score, v.match_reasons, v.match_candidates, v.needs_review);"
+        f"      ({targets});"
     )
+
+
+def _render(values: Sequence[str], rows_per_statement: int) -> list[str]:
+    if rows_per_statement < 1:
+        raise ValueError("rows_per_statement must be at least 1")
+    return [
+        _update_statement(values[i : i + rows_per_statement])
+        for i in range(0, len(values), rows_per_statement)
+    ]
 
 
 def render_rematch_sql(
     changes: Sequence[Change], rows_per_statement: int = ROWS_PER_STATEMENT
 ) -> list[str]:
-    """One idempotent ``update`` per ``rows_per_statement`` changes, ordered by id."""
-    if rows_per_statement < 1:
-        raise ValueError("rows_per_statement must be at least 1")
-    values = [_values(c) for c in sorted(changes, key=lambda c: c.id)]
-    return [
-        _update_statement(values[i : i + rows_per_statement])
-        for i in range(0, len(values), rows_per_statement)
-    ]
+    """One idempotent ``update`` per ``rows_per_statement`` changes, ordered by id. A row
+    is updated only while it still holds its exported (old) match columns."""
+    ordered = sorted(changes, key=lambda c: c.id)
+    return _render([_values(c.id, c.new, c.old) for c in ordered], rows_per_statement)
+
+
+def render_revert_sql(
+    changes: Sequence[Change], rows_per_statement: int = ROWS_PER_STATEMENT
+) -> list[str]:
+    """The statements that put the old values back, only where the row still holds the
+    new ones; same batches and protected-rule guard as ``render_rematch_sql``."""
+    ordered = sorted(changes, key=lambda c: c.id)
+    return _render([_values(c.id, c.old, c.new) for c in ordered], rows_per_statement)
 
 
 def _brief(fields: MatchFields) -> dict[str, object]:
@@ -505,6 +532,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--cafes", type=Path, required=True)
     parser.add_argument("--sql", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--revert-sql", type=Path, help="write the statements that undo --sql")
     parser.add_argument("--rows-per-statement", type=int, default=ROWS_PER_STATEMENT)
     return parser
 
@@ -512,6 +540,10 @@ def _parser() -> argparse.ArgumentParser:
 def _fail(message: str) -> int:
     print(f"error: {message}", file=sys.stderr)
     return EXIT_USAGE
+
+
+def _sql_file(statements: Sequence[str]) -> str:
+    return "\n\n".join(statements) + ("\n" if statements else "")
 
 
 def _load(path: Path) -> object:
@@ -537,7 +569,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     plan = plan_rematch(mentions, cafes)
     statements = render_rematch_sql(plan.changes, args.rows_per_statement)
     report = build_report(plan)
-    args.sql.write_text("\n\n".join(statements) + ("\n" if statements else ""), encoding="utf-8")
+    args.sql.write_text(_sql_file(statements), encoding="utf-8")
+    if args.revert_sql is not None:
+        revert = render_revert_sql(plan.changes, args.rows_per_statement)
+        args.revert_sql.write_text(_sql_file(revert), encoding="utf-8")
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     summary = {k: v for k, v in report.items() if k != "changes"}
     summary["statements"] = len(statements)
