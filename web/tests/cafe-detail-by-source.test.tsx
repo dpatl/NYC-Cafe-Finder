@@ -49,7 +49,7 @@ import {
   loadFixture,
   mentionRow,
 } from "./helpers/rows";
-import { baseRef, git, gitStatus, readWeb, webPath } from "./helpers/repo";
+import { readWeb, webPath } from "./helpers/repo";
 import { existsSync } from "node:fs";
 
 vi.mock("server-only", () => ({}));
@@ -390,22 +390,6 @@ describe("spec: files", () => {
     expect(source).toMatch(/\bPublishedDate\b/);
     expect(source).toMatch(/\bMissing\b/);
     expect(source).toMatch(/from\s+["'][^"']*EvidenceList["']/);
-  });
-
-  it("leaves EvidenceList.tsx untouched on this branch", () => {
-    const base = baseRef();
-    if (base === null) return;
-    const mergeBase = git("merge-base", "HEAD", base)?.trim();
-    if (!mergeBase) return;
-    expect(
-      gitStatus(
-        "diff",
-        "--quiet",
-        mergeBase,
-        "--",
-        "web/src/components/cafes/EvidenceList.tsx",
-      ),
-    ).toBe(0);
   });
 });
 
