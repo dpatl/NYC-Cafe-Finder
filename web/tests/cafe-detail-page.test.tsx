@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 //
-// Task 107, acceptance criteria 2 to 8: the rendered `/cafes/<id>` page.
+// Task 107, acceptance criteria 2 to 8: the rendered `/admin/cafes/<id>` page.
 //
-// Everything is tested through the page (`src/app/cafes/[id]/page.tsx`), so
+// Everything is tested through the page (`src/app/admin/cafes/[id]/page.tsx`), so
 // the props of `EvidenceList` and `MentionMatchInfo` stay the implementer's
 // choice. What these tests rely on:
 // - The page is the default export, an async server component taking Next's
@@ -70,7 +70,7 @@ vi.mock("next/navigation", async (importOriginal) => {
     ...actual,
     notFound: state.notFound,
     useRouter: () => router,
-    usePathname: () => "/cafes/1",
+    usePathname: () => "/admin/cafes/1",
     useSearchParams: () => new URLSearchParams(),
   };
 });
@@ -81,11 +81,11 @@ type DetailPage = (props: {
 
 async function pageFor(dataset: Dataset, id: string | number) {
   state.dataset = dataset;
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+  const page = (await import("@/app/admin/cafes/[id]/page")).default as unknown;
   return (page as DetailPage)({ params: Promise.resolve({ id: String(id) }) });
 }
 
-/** Opens `/cafes/<id>` over `dataset`, as a direct page load would. */
+/** Opens `/admin/cafes/<id>` over `dataset`, as a direct page load would. */
 async function openCafe(dataset: Dataset, id: string | number) {
   return render(await pageFor(dataset, id));
 }
@@ -611,7 +611,7 @@ describe("criterion 8: an id that is no cafe", () => {
     "５００",
     "500/../7",
     "9".repeat(400),
-  ])("/cafes/%s calls notFound()", async (id) => {
+  ])("/admin/cafes/%s calls notFound()", async (id) => {
     await expect(pageFor(detailDataset(), id)).rejects.toBeInstanceOf(
       NotFoundSignal,
     );

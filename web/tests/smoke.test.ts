@@ -59,6 +59,9 @@ const HOME_H1 = "Find a cafe to work from";
 const CAFES = "/cafes";
 const CAFE = "/cafes/739";
 const MISSING = "/cafes/999999";
+// Task 307: the owner's page; the two addresses above redirect to it.
+const ADMIN_CAFE = "/admin/cafes/739";
+const ADMIN_MISSING = "/admin/cafes/999999";
 const CONFLICTS = "/conflicts";
 const EXPLORE = "/explore";
 const WIFI_BAR = "/explore?rowSet=mentions&groupBy=attribute&bar=wifi";
@@ -97,7 +100,14 @@ const GOOD: Record<string, FakeResponse> = {
   },
   [CAFE]: {
     status: 200,
-    url: `${ORIGIN}${CAFE}`,
+    url: `${ORIGIN}${ADMIN_CAFE}`, // Where the redirect of task 307 ends.
+    body: html(
+      `<h1>${CAFE_739_NAME}</h1><h2>Why work friendly</h2><dt>outlets</dt><dd>yes</dd>`,
+    ),
+  },
+  [ADMIN_CAFE]: {
+    status: 200,
+    url: `${ORIGIN}${ADMIN_CAFE}`,
     body: html(
       `<h1>${CAFE_739_NAME}</h1><h2>Why work friendly</h2><dt>outlets</dt><dd>yes</dd>`,
     ),
@@ -184,11 +194,13 @@ beforeAll(async () => {
   }
   smoke = (await import(pathToFileURL(SMOKE).href)) as SmokeModule;
   missingHeading = await readMissingHeading();
-  GOOD[MISSING] = {
-    status: 404,
-    url: `${ORIGIN}${MISSING}`,
-    body: missingBody(missingHeading),
-  };
+  for (const path of [MISSING, ADMIN_MISSING]) {
+    GOOD[path] = {
+      status: 404,
+      url: `${ORIGIN}${ADMIN_MISSING}`,
+      body: missingBody(missingHeading),
+    };
+  }
   GOOD[MAP] = {
     status: 200,
     url: `${ORIGIN}${MAP}`,
@@ -258,7 +270,8 @@ describe("criterion 2: what the smoke run asserts", () => {
   // Amended by task 174 (was "exactly the seven pages"): task 174's
   // criterion 7 adds /map and /map?show=all&cafe=<a fixture id>.
   // Amended by task 284: adds the example search of the home page.
-  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174 and the search of task 284", () => {
+  // Amended by task 307: adds the owner's cafe page, found and not found.
+  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174, the search of task 284 and the owner pages of task 307", () => {
     expect(mapCafePath, "a /map?show=all&cafe=<id> page").not.toBe("");
     expect([...smoke.PAGES.map((page) => page.path)].sort()).toEqual(
       [
@@ -267,6 +280,8 @@ describe("criterion 2: what the smoke run asserts", () => {
         CAFES,
         CAFE,
         MISSING,
+        ADMIN_CAFE,
+        ADMIN_MISSING,
         CONFLICTS,
         EXPLORE,
         WIFI_BAR,
@@ -338,45 +353,53 @@ describe("criterion 2: what the smoke run asserts", () => {
     ).toBeGreaterThan(0);
   });
 
-  it('/cafes/739 must be 200 and contain the cafe\'s name and "outlets"', () => {
-    expect(smoke.checkPage(CAFE, GOOD[CAFE]!)).toEqual([]);
-    expect(
-      smoke.checkPage(CAFE, variant(CAFE, { status: 404 })).length,
-    ).toBeGreaterThan(0);
-    expect(
-      smoke.checkPage(
-        CAFE,
-        variant(CAFE, { body: html(`<h1>${CAFE_739_NAME}</h1><dt>wifi</dt>`) }),
-      ).length,
-    ).toBeGreaterThan(0);
-    expect(
-      smoke.checkPage(
-        CAFE,
-        variant(CAFE, {
-          body: html("<h1>Some other cafe</h1><dt>outlets</dt>"),
-        }),
-      ).length,
-    ).toBeGreaterThan(0);
-  });
+  it.each([CAFE, ADMIN_CAFE])(
+    '%s must be 200 and contain the cafe\'s name and "outlets"',
+    (path) => {
+      expect(smoke.checkPage(path, GOOD[CAFE]!)).toEqual([]);
+      expect(
+        smoke.checkPage(path, variant(CAFE, { status: 404 })).length,
+      ).toBeGreaterThan(0);
+      expect(
+        smoke.checkPage(
+          path,
+          variant(CAFE, {
+            body: html(`<h1>${CAFE_739_NAME}</h1><dt>wifi</dt>`),
+          }),
+        ).length,
+      ).toBeGreaterThan(0);
+      expect(
+        smoke.checkPage(
+          path,
+          variant(CAFE, {
+            body: html("<h1>Some other cafe</h1><dt>outlets</dt>"),
+          }),
+        ).length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
-  it("/cafes/739 with only the start of the name fails", () => {
-    expect(
-      smoke.checkPage(
-        CAFE,
-        variant(CAFE, {
-          body: html("<h1>FELIX ROASTING</h1><dt>outlets</dt>"),
-        }),
-      ).length,
-    ).toBeGreaterThan(0);
-  });
+  it.each([CAFE, ADMIN_CAFE])(
+    "%s with only the start of the name fails",
+    (path) => {
+      expect(
+        smoke.checkPage(
+          path,
+          variant(CAFE, {
+            body: html("<h1>FELIX ROASTING</h1><dt>outlets</dt>"),
+          }),
+        ).length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
-  it("/cafes/999999 must be 404", () => {
-    expect(smoke.checkPage(MISSING, GOOD[MISSING]!)).toEqual([]);
+  it.each([MISSING, ADMIN_MISSING])("%s must be 404", (path) => {
+    expect(smoke.checkPage(path, GOOD[MISSING]!)).toEqual([]);
     expect(
-      smoke.checkPage(MISSING, variant(MISSING, { status: 200 })).length,
+      smoke.checkPage(path, variant(path, { status: 200 })).length,
     ).toBeGreaterThan(0);
     expect(
-      smoke.checkPage(MISSING, variant(MISSING, { status: 500 })).length,
+      smoke.checkPage(path, variant(path, { status: 500 })).length,
     ).toBeGreaterThan(0);
   });
 
@@ -728,7 +751,15 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       }
     }, 30_000);
 
-    it.each([MISSING, "/cafes/abc", "/cafes/0"])(
+    it.each([
+      MISSING,
+      "/cafes/abc",
+      "/cafes/0",
+      ADMIN_MISSING,
+      "/admin/cafes/0739",
+      "/admin/cafes/abc",
+      "/admin/cafes/0",
+    ])(
       "criterion 5: %s answers 404",
       async (path) => {
         expect((await open(path)).status).toBe(404);
@@ -738,7 +769,8 @@ describe.skipIf(existsSync(webPath(".env.local")))(
 
     it.each([
       ["/conflicts", ["/conflicts"]],
-      ["/cafes/739", ["/cafes"]],
+      ["/cafes/739", ["/cafes"]], // Through the redirect of task 307.
+      ["/admin/cafes/739", ["/cafes"]],
       ["/nope", []],
     ])(
       "criterion 3: %s is served with %j marked in the header",
@@ -754,5 +786,120 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       },
       30_000,
     );
+
+    // ------------------------------------------------------------ task 307
+
+    /** The hrefs of a page's links, as the browser reads them. */
+    const hrefsIn = (page: string): string[] =>
+      [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) =>
+        match[1]!.replaceAll("&amp;", "&"),
+      );
+
+    it("task 307, criterion 1: /admin/cafes/739 answers 200 itself, with the marks, conflicts, quotes and Mentions", async () => {
+      const response = await fetch(`${origin}${ADMIN_CAFE}`, {
+        redirect: "manual",
+      });
+      expect(response.status).toBe(200);
+      const main = part((await open(ADMIN_CAFE)).page, "main");
+      for (const text of [
+        CAFE_739_NAME,
+        "Category",
+        "Work friendly",
+        "Match exclude",
+        "Conflicts",
+        "Why work friendly",
+        "Mentions",
+      ]) {
+        expect(main, text).toContain(text);
+      }
+      expect(main).toContain("<blockquote");
+      expect(main).not.toContain("Evidence by source");
+      const links = hrefsIn(main);
+      expect(links).toContain("/cafes");
+      expect(links.filter((href) => /\/cafes\/\d/.test(href))).toEqual([
+        ADMIN_CAFE,
+        `${ADMIN_CAFE}?view=source`,
+      ]);
+    }, 30_000);
+
+    it("task 307, criterion 1: /admin/cafes/739?view=source is the by-source view", async () => {
+      const { status, page } = await open(`${ADMIN_CAFE}?view=source`);
+      expect(status).toBe(200);
+      expect(page).toContain("Evidence by source");
+      expect(page).not.toContain("Why work friendly");
+    }, 30_000);
+
+    it.each([
+      [CAFE, ADMIN_CAFE],
+      [`${CAFE}?view=source`, `${ADMIN_CAFE}?view=source`],
+      // The redirect does not look the cafe up; the owner page answers 404.
+      [MISSING, ADMIN_MISSING],
+    ])(
+      "task 307, criterion 3: %s answers 307 to %s",
+      async (from, to) => {
+        const response = await fetch(`${origin}${from}`, {
+          redirect: "manual",
+        });
+        expect(response.status).toBe(307);
+        const location = response.headers.get("location") ?? "";
+        expect(location).not.toBe("");
+        const url = new URL(location, origin);
+        expect(url.origin).toBe(origin);
+        expect(url.pathname + url.search).toBe(to);
+      },
+      30_000,
+    );
+
+    it.each([
+      "/cafes/abc",
+      "/cafes/0739",
+      "/cafes/0739?view=source",
+      "/cafes/0",
+      "/cafes/-739",
+      "/cafes/739.0",
+      "/cafes/%2F%2Fexample.test",
+      "/cafes/739%2F..%2F..",
+      "/cafes/%EF%BC%97%EF%BC%93%EF%BC%99", // Full-width 739.
+    ])(
+      "task 307, criterion 3: %s answers 404 without a redirect",
+      async (path) => {
+        const response = await fetch(`${origin}${path}`, {
+          redirect: "manual",
+        });
+        expect(response.status).toBe(404);
+        expect(response.headers.get("location")).toBeNull();
+      },
+      30_000,
+    );
+
+    it.each([
+      "/cafes",
+      "/conflicts",
+      "/conflicts?tab=attribute_disagreement",
+      "/conflicts?tab=identity_doubt",
+      "/conflicts?tab=newer_contradicts_older",
+      "/explore?bar=Brooklyn",
+      WIFI_BAR,
+    ])(
+      "task 307, criterion 4: every cafe link of %s goes to the owner page",
+      async (path) => {
+        const cafes = hrefsIn((await open(path)).page).filter((href) =>
+          /\/cafes\/[^?]/.test(href),
+        );
+        expect(cafes).not.toEqual([]);
+        expect(
+          cafes.filter((href) => !/^\/admin\/cafes\/[1-9]\d*$/.test(href)),
+        ).toEqual([]);
+      },
+      30_000,
+    );
+
+    it("task 307, criterion 4: the home search links to /cafes/<id> and never to /admin", async () => {
+      const links = hrefsIn((await open(SEARCH)).page);
+      expect(
+        links.filter((href) => /^\/cafes\/[1-9]\d*$/.test(href)),
+      ).not.toEqual([]);
+      expect(links.filter((href) => href.includes("/admin"))).toEqual([]);
+    }, 30_000);
   },
 );

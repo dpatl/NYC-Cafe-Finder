@@ -242,8 +242,9 @@ describe("criterion 2: the header's links; no links in the footer", () => {
 describe('criterion 3: aria-current="page" marks the current section', () => {
   it.each([
     ["/cafes", "/cafes"],
-    ["/cafes/739", "/cafes"],
-    ["/cafes/999999", "/cafes"],
+    // Task 307: the owner's cafe page moved from /cafes/<id>.
+    ["/admin/cafes/739", "/cafes"],
+    ["/admin/cafes/999999", "/cafes"],
     ["/conflicts", "/conflicts"],
     ["/explore", "/explore"],
     ["/map", "/map"],
@@ -264,6 +265,14 @@ describe('criterion 3: aria-current="page" marks the current section', () => {
     ["another case", "/Cafes"],
     ["an accented look-alike", "/caf%C3%A9s"],
     ["a zero-width character", "/cafes\u200b"],
+    // Task 307: /cafes/<id> is for visitors now, not part of the owner's list.
+    ["the public cafe address", "/cafes/739"],
+    ["a public cafe address with an unknown id", "/cafes/999999"],
+    ["a public cafe address with one digit", "/cafes/1"],
+    ["the start of the owner's address", "/admin"],
+    ["a longer word starting with /admin/cafes", "/admin/cafes-old/739"],
+    ["the owner's address deeper in the path", "/nope/admin/cafes/739"],
+    ["the owner's address in another case", "/Admin/Cafes/739"],
   ])("%s (%j): no link is marked", async (_label, path) => {
     expect(current(await renderShell(path))).toEqual([]);
   });
@@ -371,7 +380,7 @@ describe("criterion 4: the data label is in the footer, not the header", () => {
 });
 
 describe("criterion 5: the not-found page", () => {
-  it.each(["/nope", "/cafes/999999"])(
+  it.each(["/nope", "/cafes/999999", "/admin/cafes/999999"])(
     "at %s: the site header, one h1, a sentence and a link to /",
     async (path) => {
       const body = await renderShell(path, await notFoundElement());

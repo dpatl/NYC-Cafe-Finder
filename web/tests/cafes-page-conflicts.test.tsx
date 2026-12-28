@@ -104,22 +104,25 @@ function cafeRows(): HTMLTableRowElement[] {
   const table = screen.queryByRole("table");
   if (!table) return [];
   return Array.from(table.querySelectorAll("tr")).filter(
-    (row) => row.querySelector('a[href^="/cafes/"]') !== null,
+    (row) => row.querySelector('a[href^="/admin/cafes/"]') !== null,
   );
 }
 
 function shownIds(): number[] {
   return cafeRows().map((row) => {
-    const href = row.querySelector('a[href^="/cafes/"]')?.getAttribute("href");
-    return Number((href ?? "").slice("/cafes/".length));
+    const href = row
+      .querySelector('a[href^="/admin/cafes/"]')
+      ?.getAttribute("href");
+    return Number((href ?? "").slice("/admin/cafes/".length));
   });
 }
 
 function rowFor(id: number): HTMLTableRowElement {
   const row = cafeRows().find(
-    (candidate) => candidate.querySelector(`a[href="/cafes/${id}"]`) !== null,
+    (candidate) =>
+      candidate.querySelector(`a[href="/admin/cafes/${id}"]`) !== null,
   );
-  if (!row) throw new Error(`No table row links to /cafes/${id}`);
+  if (!row) throw new Error(`No table row links to /admin/cafes/${id}`);
   return row;
 }
 

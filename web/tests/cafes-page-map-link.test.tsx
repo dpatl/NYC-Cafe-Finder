@@ -6,7 +6,7 @@
 // What these tests rely on (spec):
 // - The page is the default export of `src/app/cafes/page.tsx`, gets its data
 //   from `getDataset()` in `@/lib/data`, and renders one `<table>` with a
-//   header row and one `<tr>` per cafe (rows hold a link to `/cafes/<id>`).
+//   header row and one `<tr>` per cafe (rows hold a link to `/admin/cafes/<id>`).
 // - A cafe the map shows (match_exclude null, both coordinates finite) has one
 //   link to exactly `/map?cafe=<id>` in its row, with visible text "Show on
 //   map" and an accessible name containing the cafe's name; every other cafe
@@ -87,22 +87,23 @@ function cafeRows(): HTMLTableRowElement[] {
   const table = screen.queryByRole("table");
   if (!table) return [];
   return Array.from(table.querySelectorAll("tr")).filter(
-    (row) => row.querySelector('a[href^="/cafes/"]') !== null,
+    (row) => row.querySelector('a[href^="/admin/cafes/"]') !== null,
   );
 }
 
 function rowFor(id: number): HTMLTableRowElement {
   const row = cafeRows().find(
-    (candidate) => candidate.querySelector(`a[href="/cafes/${id}"]`) !== null,
+    (candidate) =>
+      candidate.querySelector(`a[href="/admin/cafes/${id}"]`) !== null,
   );
-  if (!row) throw new Error(`No table row links to /cafes/${id}`);
+  if (!row) throw new Error(`No table row links to /admin/cafes/${id}`);
   return row;
 }
 
 function idOfRow(row: HTMLTableRowElement): number {
   const href =
-    row.querySelector('a[href^="/cafes/"]')?.getAttribute("href") ?? "";
-  return Number(href.slice("/cafes/".length));
+    row.querySelector('a[href^="/admin/cafes/"]')?.getAttribute("href") ?? "";
+  return Number(href.slice("/admin/cafes/".length));
 }
 
 /** Every link on the page whose href starts with "/map". */
@@ -396,21 +397,21 @@ describe("criterion 5: each link reads 'Show on map' and is named for its cafe",
     }
   });
 
-  it("each name still links to /cafes/<id>, and the map link sits in the Name cell", async () => {
+  it("each name still links to /admin/cafes/<id>, and the map link sits in the Name cell", async () => {
     const fixture = loadFixture();
     await openPage(fixture);
     for (const cafe of fixture.cafes) {
       const nameCell = rowFor(cafe.id).children[0] as HTMLElement;
       const detail = within(nameCell)
         .getAllByRole("link")
-        .filter((l) => l.getAttribute("href")?.startsWith("/cafes/"));
+        .filter((l) => l.getAttribute("href")?.startsWith("/admin/cafes/"));
       expect(detail).toHaveLength(1);
-      expect(detail[0]?.getAttribute("href")).toBe(`/cafes/${cafe.id}`);
+      expect(detail[0]?.getAttribute("href")).toBe(`/admin/cafes/${cafe.id}`);
       expect(detail[0]?.textContent).toContain(cafe.name);
       expect(mapLinks(nameCell)).toHaveLength(onMap(cafe) ? 1 : 0);
       // The map link is its own element, not nested in the name link.
       for (const link of mapLinks(nameCell)) {
-        expect(link.closest('a[href^="/cafes/"]')).toBeNull();
+        expect(link.closest('a[href*="/cafes/"]')).toBeNull();
       }
     }
   });

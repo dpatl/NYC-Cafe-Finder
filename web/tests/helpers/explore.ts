@@ -16,7 +16,7 @@
 //   SVG. A link's `href`, or the address a button gives `router.push` /
 //   `router.replace`, is `/explore?...` with `bar=<value>`.
 // - Rows. With `bar` in the URL the page shows a heading "<value>: N rows"
-//   and, after it, the rows `<table>`. Cafe rows link to `/cafes/<id>`.
+//   and, after it, the rows `<table>`. Cafe rows link to `/admin/cafes/<id>`.
 //   A link named "Next" leads to the following page of 50 rows.
 // - Controls. The row set is two elements named "Cafes" and "Mentions"
 //   (role link, radio, tab or button). Group-by is a native `<select>` whose
@@ -343,11 +343,11 @@ export function rowText(row: Element): string {
 /** The cafe each row of a cafes table links to, in the order shown. */
 export function shownCafeIds(table: HTMLTableElement): number[] {
   return dataRows(table).map((row) => {
-    const links = Array.from(row.querySelectorAll('a[href^="/cafes/"]'));
+    const links = Array.from(row.querySelectorAll('a[href*="/cafes/"]'));
     expect(links, "one cafe link per row").toHaveLength(1);
     const href = links[0]?.getAttribute("href") ?? "";
-    expect(href).toMatch(/^\/cafes\/\d+$/);
-    return Number(href.slice("/cafes/".length));
+    expect(href).toMatch(/^\/admin\/cafes\/\d+$/);
+    return Number(href.slice("/admin/cafes/".length));
   });
 }
 
@@ -415,8 +415,10 @@ export function cafeListRows(dataset: Dataset): {
   if (!table) throw new Error("CafeTable rendered no table");
   const rows = new Map<number, string>();
   for (const row of dataRows(table)) {
-    const href = row.querySelector('a[href^="/cafes/"]')?.getAttribute("href");
-    rows.set(Number((href ?? "").slice("/cafes/".length)), rowText(row));
+    const href = row
+      .querySelector('a[href^="/admin/cafes/"]')
+      ?.getAttribute("href");
+    rows.set(Number((href ?? "").slice("/admin/cafes/".length)), rowText(row));
   }
   return { header: rowText(table.rows[0] as Element), rows };
 }
@@ -461,7 +463,7 @@ export function mentionRowProblems(
   const { mention, document: doc, cafe } = expected;
   const { text, hrefs } = row;
   const problems: string[] = [];
-  const cafeLinks = hrefs.filter((href) => href?.startsWith("/cafes/"));
+  const cafeLinks = hrefs.filter((href) => href?.includes("/cafes/"));
 
   if (norm(mention.raw_name) !== "" && !text.includes(norm(mention.raw_name))) {
     problems.push(`raw name "${mention.raw_name}"`);
@@ -470,10 +472,10 @@ export function mentionRowProblems(
     if (cafeLinks.length > 0) problems.push("a cafe link on an unmatched row");
     if (!/unmatched/i.test(text)) problems.push('the word "unmatched"');
   } else if (cafe !== null) {
-    if (!cafeLinks.includes(`/cafes/${cafe.id}`)) {
-      problems.push(`a link to /cafes/${cafe.id}`);
+    if (!cafeLinks.includes(`/admin/cafes/${cafe.id}`)) {
+      problems.push(`a link to /admin/cafes/${cafe.id}`);
     }
-    if (cafeLinks.some((href) => href !== `/cafes/${cafe.id}`)) {
+    if (cafeLinks.some((href) => href !== `/admin/cafes/${cafe.id}`)) {
       problems.push("a link to another cafe");
     }
   }

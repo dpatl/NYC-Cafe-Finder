@@ -56,7 +56,12 @@ describe("criterion 6 (spec items): what else the README says", () => {
   });
 
   it("says each of the pages it answers for", () => {
-    for (const page of ["/cafes", "/cafes/<id>", "/conflicts", "/explore"]) {
+    for (const page of [
+      "/cafes",
+      "/admin/cafes/<id>",
+      "/conflicts",
+      "/explore",
+    ]) {
       expect(readme(), page).toContain(page);
     }
   });

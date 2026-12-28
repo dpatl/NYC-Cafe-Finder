@@ -254,6 +254,7 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
         "src/app/error.tsx",
         "src/app/cafes/page.tsx",
         "src/app/cafes/[id]/page.tsx",
+        "src/app/admin/cafes/[id]/page.tsx",
         "src/app/conflicts/page.tsx",
         "src/app/explore/page.tsx",
         "src/app/map/page.tsx",

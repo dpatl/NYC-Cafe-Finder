@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // Task 158: acceptance tests for the "By attribute" / "By source" evidence
-// toggle of the cafe detail page (`src/app/cafes/[id]/page.tsx`) and the
+// toggle of the cafe detail page (`src/app/admin/cafes/[id]/page.tsx`) and the
 // by-source cards (`src/components/cafes/evidence-by-source.tsx`).
 //
 // Everything is tested through the page. What these tests rely on:
@@ -79,7 +79,7 @@ vi.mock("next/navigation", async (importOriginal) => {
     ...actual,
     notFound: state.notFound,
     useRouter: () => router,
-    usePathname: () => "/cafes/1",
+    usePathname: () => "/admin/cafes/1",
     useSearchParams: () => new URLSearchParams(),
   };
 });
@@ -92,7 +92,7 @@ type DetailPage = (props: {
 }) => Promise<ReactElement>;
 
 /**
- * Opens `/cafes/<id>?<search>` over `dataset`. `search` undefined calls the
+ * Opens `/admin/cafes/<id>?<search>` over `dataset`. `search` undefined calls the
  * page without `searchParams`, as the older tests do.
  */
 async function openCafe(
@@ -102,7 +102,7 @@ async function openCafe(
 ): Promise<void> {
   cleanup();
   state.dataset = dataset;
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+  const page = (await import("@/app/admin/cafes/[id]/page")).default as unknown;
   const props: Parameters<DetailPage>[0] = {
     params: Promise.resolve({ id: String(id) }),
   };
@@ -393,13 +393,13 @@ describe("spec: files", () => {
   });
 });
 
-describe("criterion 1: the toggle on /cafes/739", () => {
-  it('renders "By attribute" (current, href /cafes/739) and "By source" (href /cafes/739?view=source)', async () => {
+describe("criterion 1: the toggle on /admin/cafes/739", () => {
+  it('renders "By attribute" (current, href /admin/cafes/739) and "By source" (href /admin/cafes/739?view=source)', async () => {
     await openCafe(loadFixture(), 739, {});
     const byAttribute = toggle("By attribute");
     const bySource = toggle("By source");
-    expect(byAttribute.getAttribute("href")).toBe("/cafes/739");
-    expect(bySource.getAttribute("href")).toBe("/cafes/739?view=source");
+    expect(byAttribute.getAttribute("href")).toBe("/admin/cafes/739");
+    expect(bySource.getAttribute("href")).toBe("/admin/cafes/739?view=source");
     expect(byAttribute.getAttribute("aria-current")).toBe("page");
     expect(bySource.getAttribute("aria-current")).not.toBe("page");
   });
@@ -424,16 +424,16 @@ describe("criterion 1: the toggle on /cafes/739", () => {
     const dataset = detailDataset();
     await openCafe(dataset, IDS.evidence, { view: "source" });
     expect(toggle("By attribute").getAttribute("href")).toBe(
-      `/cafes/${IDS.evidence}`,
+      `/admin/cafes/${IDS.evidence}`,
     );
     expect(toggle("By source").getAttribute("href")).toBe(
-      `/cafes/${IDS.evidence}?view=source`,
+      `/admin/cafes/${IDS.evidence}?view=source`,
     );
   });
 });
 
 describe("criterion 2: view=source is current and replaces the by-attribute list", () => {
-  it('/cafes/739?view=source marks "By source" as current', async () => {
+  it('/admin/cafes/739?view=source marks "By source" as current', async () => {
     await openCafe(loadFixture(), 739, { view: "source" });
     expect(toggle("By source").getAttribute("aria-current")).toBe("page");
     expect(toggle("By attribute").getAttribute("aria-current")).not.toBe(
