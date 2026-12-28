@@ -27,6 +27,7 @@ the live database).
 | ------------------- | -------------------------------------------------------------- |
 | `/`                 | Which cafes can I work from, given what I need and where?      |
 | `/cafes`            | What is each cafe marked as, and which cafes match a filter?   |
+| `/cafes/<id>`       | Can I work at this cafe, and how do I find it?                 |
 | `/admin/cafes/<id>` | Why is this cafe marked the way it is: which quotes, which     |
 |                     | sources, which mentions?                                       |
 | `/conflicts`        | Where does the evidence disagree, doubt a match, or contradict |
@@ -35,8 +36,6 @@ the live database).
 |                     | rows sit behind a bar?                                         |
 | `/map`              | Where are the work-friendly cafes (or all cafes), and what do  |
 |                     | the quotes say about one of them?                              |
-
-Until the public cafe page is built, `/cafes/<id>` redirects (temporarily, 307) to `/admin/cafes/<id>`, keeping `view=source`.
 
 Each page is described in detail further down.
 
@@ -94,7 +93,8 @@ and one expected text:
 | `/?q=quiet+cafe+with+outlets+in+Williamsburg`         | be 200, contain "DEVOCION", "Remove Quiet"    |
 |                                                       | and "No info on noise"                        |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
-| `/cafes/739`                                          | be 200 and contain the cafe's name, "outlets" |
+| `/cafes/739`                                          | be 200 and contain the cafe's name and        |
+|                                                       | "Reports vary on outlets"                     |
 | `/cafes/999999`                                       | be 404 and contain the not-found heading      |
 | `/admin/cafes/739`                                    | be 200 and contain the cafe's name, "outlets" |
 | `/admin/cafes/999999`                                 | be 404 and contain the not-found heading      |
@@ -211,6 +211,25 @@ friendly, then more things confirmed, more confirmed mentions, then the name.
 It does not mean "no". When no matching cafe is confirmed for a wish, one line
 above the results says so.
 
+## The public cafe page (`/cafes/<id>`)
+
+What a visitor sees for one cafe (task 311): verdicts and where it is, never a
+quote, source, count or conflict. It reads the owner dataset cut to the public
+columns, as `/` and `/map` do, and `publicCafePage`
+(`src/lib/public/cafe-page.ts`) decides what is said. Only that page model
+reaches the components, in `src/components/cafe/`.
+
+Top to bottom: "Back to the search"; the name and the borough; "Working here",
+with one badge per known fact and one line naming the subjects with no
+information, or one sentence when nothing is known; "Find it", with the address,
+the website (shown as its host, opened in a new tab) and a small map. A cafe
+without a website or usable coordinates has no such part, and with none of the
+three the section is left out. Everything but the map works without scripts.
+
+An unknown, match-excluded or badly written id is "not found". Query parameters
+are ignored. The title is "<name> | NYC Cafe Finder", and the description is
+made of the name, the place and the facts.
+
 ## The cafe list (`/cafes`)
 
 Everything the list shows is decided by the URL, so any view can be linked or
@@ -300,7 +319,7 @@ Choices made where the task left room:
 - **Only the canonical id is an address.** `/admin/cafes/739` opens the
   cafe; `/admin/cafes/0739`, `/admin/cafes/739.0`, `/admin/cafes/+739` and
   anything else that is not plain digits without a leading zero show "not found", as an unknown id does.
-  `/cafes/<id>` redirects a canonical id and is "not found" for the rest.
+  `/cafes/<id>` follows the same rule.
 
 ## Conflicts (`src/lib/conflicts/`)
 
@@ -482,7 +501,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 | `src/app/*/page.tsx`        | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
 |                             | `/map`                                                   |
 | `src/app/admin/cafes/[id]/` | The cafe detail page, `/admin/cafes/<id>`                |
-| `src/app/cafes/[id]/`       | Temporary redirect from `/cafes/<id>` to it              |
+| `src/app/cafes/[id]/`       | The public cafe page, `/cafes/<id>`                      |
 | `src/app/globals.css`       | Design tokens (CSS variables) wired into Tailwind        |
 | `src/app/error.tsx`         | Shown when a page fails, such as a data source problem   |
 | `src/app/not-found.tsx`     | Shown for an unknown address or cafe                     |

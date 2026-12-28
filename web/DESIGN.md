@@ -182,6 +182,17 @@ centred column (see Spacing).
   Previous and Next. Cards
   stand 16px apart; a 1px ink rule opens the run of rows. A search with no
   cafe says so and links to `/`.
+- **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
+  `max-w-5xl` with "Working here" on the left and "Find it" on the right.
+  Top to bottom: "Back to the search" (44px high, arrow icon); under a 1px ink
+  rule the `h1` (`text-2xl`, `text-3xl` from `sm`) and a muted line with the
+  borough and zip code (the address when there is no borough); "Working here"
+  (`h2`) with the facts as badges in the search's tones (yes `success`, partly
+  and "Reports vary on ..." `outline`, no `secondary`) and one muted line for
+  the unknown subjects, or only one muted sentence when nothing is known; "Find
+  it" (`h2`) with the address, the website as an external link showing its host
+  (44px high) and the small map. No card, photo box or stand-in: a part with
+  nothing to show is left out. Designed for the sparse cafe first.
 - **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed
