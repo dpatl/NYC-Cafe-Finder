@@ -426,6 +426,13 @@ New York City" sections, and `2026-12-02_noncity_bar_supersede.sql` (5 Chicago c
 in doc 191, Burp Castle, Evil Twin; active mentions 514 -> 507, manifest
 `2026-12-02_noncity_bar_manifest.json`). Tests: `tests/test_task71_match_exclude.py`.
 
+### Chain branches (task 135)
+
+- `pipeline/matching/chains.py` (task 135): `plan_chain_updates` labels `chain`-null cafes
+  whose name equals a chain value or a labelled branch name. Exact only, and the opening
+  stop words must agree too ("Cafe Coco" is not CoCo). `render_chain_sql` gives the
+  guarded load: `supabase/loads/2026-12-28_task135_*` (681 rows, dry run).
+
 ### Mention matcher hardening (task 44)
 
 `pipeline/matching/mention_match.py` (module docstring is the full rule list):
