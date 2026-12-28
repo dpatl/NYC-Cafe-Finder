@@ -1,4 +1,4 @@
-"""Check that a Supabase client has real read access to the product tables."""
+"""Check that a Supabase client has real, service-level read access."""
 
 from __future__ import annotations
 
@@ -14,10 +14,18 @@ from pipeline.db import count_rows
 
 PRODUCT_TABLES: tuple[str, ...] = ("cafes", "content_creators", "documents", "cafe_mentions")
 
+# Row level security is on with no policy, so only a key that bypasses it reads any rows.
+SERVICE_ONLY_CANARY = "cafe_sources"
+
 ZERO_CAFES_PROBLEM = (
-    "cafes has 0 rows: the wrong key was probably supplied. Row level security is on "
-    "with no policies, so a publishable (browser) key reads 0 rows without an error; "
-    "use the service role key in SUPABASE_SERVICE_KEY."
+    "cafes has 0 rows: it is empty or unreadable with this key. Check that "
+    "SUPABASE_SERVICE_KEY holds the service role key."
+)
+
+WRONG_KEY_PROBLEM = (
+    f"{SERVICE_ONLY_CANARY} has 0 rows: the key cannot read this service-only table, so a "
+    "publishable/anon key was probably supplied. Use the service role key in "
+    "SUPABASE_SERVICE_KEY."
 )
 
 UNKNOWN_ROLE = "unknown"
@@ -60,9 +68,12 @@ class HealthReport:
 
 
 def run_healthcheck(client: Client) -> HealthReport:
-    """Count rows in every product table; ``ok`` is false on any error or 0 cafes."""
+    """Count rows in the product tables and the service-only canary.
+
+    ``ok`` is false on any failed count, 0 cafes or an empty canary.
+    """
     report = HealthReport()
-    for table in PRODUCT_TABLES:
+    for table in (*PRODUCT_TABLES, SERVICE_ONLY_CANARY):
         try:
             report.counts[table] = count_rows(client, table)
         except Exception as exc:  # report every table, keep going
@@ -70,5 +81,7 @@ def run_healthcheck(client: Client) -> HealthReport:
             report.problems.append(f"{table}: count failed ({type(exc).__name__})")
     if report.counts.get("cafes") == 0:
         report.problems.append(ZERO_CAFES_PROBLEM)
+    if report.counts.get(SERVICE_ONLY_CANARY) == 0:
+        report.problems.append(WRONG_KEY_PROBLEM)
     report.ok = not report.problems
     return report
