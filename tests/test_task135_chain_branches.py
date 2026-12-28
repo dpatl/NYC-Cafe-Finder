@@ -15,6 +15,9 @@ Criteria:
    and the rule that matched.
 2. After the run, no cafe whose normalised name equals an existing chain name has
    ``chain`` null (query returns 0), and ``select count(*) from cafes`` is unchanged.
+   Read as: 0 outside the reviewed skips (``chains.REVIEWED_SKIPS``, listed in the dry
+   run's ``skipped``). A plain normalised-name query after the load returns exactly those
+   (347 CAFE COCO and 3000 Joe Coffee Shop); ``plan_chain_updates`` returns nothing.
 3. A re-run changes 0 rows.
 4. The criteria query in ``docs/harvest/coverage_queries.sql`` is re-run and the new
    independent count is recorded.
@@ -117,6 +120,7 @@ MUST_NOT_TAG: dict[int, str] = {
     2526: "The Thinkubator Café",
     2473: "Emilia by Nai x Coffee Project NY",
     2960: "Academy at Coffee Project NY",
+    3000: "Joe Coffee Shop",  # review: website and address are not Joe Coffee's
 }
 
 
@@ -546,7 +550,7 @@ def _verification() -> dict[str, Any]:
 def test_task135_criterion_2_applied_run_leaves_no_matching_null_and_same_count() -> None:
     v = _verification()
     assert v.get("cafes_count_before") == v.get("cafes_count_after"), v
-    assert v.get("remaining_matches") == 0, v
+    assert v.get("remaining_matches") == 0, v  # outside the reviewed skips (347, 3000)
     assert v.get("updated") == _dry_run()["counts"]["rows"], v
 
 
@@ -641,6 +645,11 @@ def test_task135_criteria_2_3_committed_load_on_postgres(db: Any) -> None:
         for r in db.execute("select id, name, chain from cafes order by id").fetchall()
     ]
     assert mod.plan_chain_updates(stored) == []
+    # A plain normalised-name query: what is left is exactly the reviewed skips.
+    left_rows = [[c.id, c.name, c.chain] for c in stored]
+    keys = _keys(left_rows)
+    left = {c.id for c in stored if c.chain is None and keys.get(normalize_name(c.name))}
+    assert left == {s["cafe_id"] for s in _dry_run()["skipped"]} == {347, 3000}, left
     assert db.execute("select count(*) from cafes").fetchone()[0] == CAFES_BEFORE
 
     # Criterion 3: a re-run changes 0 rows.
