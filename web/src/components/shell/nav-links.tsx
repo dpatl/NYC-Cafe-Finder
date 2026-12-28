@@ -18,8 +18,11 @@ export function NavLinks() {
   return (
     <nav aria-label="Main" className="flex items-center gap-2 sm:gap-4">
       {NAV_LINKS.map((link) => {
+        // "Cafes" is the owner's list: its cafe pages are under /admin, and
+        // /cafes/<id> is for visitors (task 307).
+        const under = link.href === "/cafes" ? "/admin/cafes" : link.href;
         const current =
-          path === link.href || (path?.startsWith(`${link.href}/`) ?? false);
+          path === link.href || (path?.startsWith(`${under}/`) ?? false);
         return (
           <Link
             key={link.href}

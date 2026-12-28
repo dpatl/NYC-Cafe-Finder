@@ -182,7 +182,7 @@ centred column (see Spacing).
   Previous and Next. Cards
   stand 16px apart; a 1px ink rule opens the run of rows. A search with no
   cafe says so and links to `/`.
-- **Cafe detail (`/cafes/<id>`).** Top to bottom: a link back to the list, the
+- **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed
   by an `h2`: "Why work friendly" (one card with a `border-success` outline,
@@ -190,7 +190,7 @@ centred column (see Spacing).
   key, two columns on wide screens) and "Mentions" (one card per mention, with
   its candidates table). A quote is a `blockquote` with a left rule; its value
   sits in a small outlined `font-mono` chip next to the attribute name.
-- **Conflicts panel (on `/cafes/<id>`).** Between the marks card and "Why
+- **Conflicts panel (on `/admin/cafes/<id>`).** Between the marks card and "Why
   work friendly", only when the cafe has a conflict: an `h2` "Conflicts", then
   one card per attribute in dispute and one "Identity doubt" card, all with a
   `border-warning` outline. The values of a disagreement sit side by side in

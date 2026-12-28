@@ -143,7 +143,7 @@ export function ConflictCafeList({
                   </span>
                 ) : (
                   <Link
-                    href={`/cafes/${cafe.id}`}
+                    href={`/admin/cafes/${cafe.id}`}
                     className="rounded-sm font-bold underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     {cafe.name}

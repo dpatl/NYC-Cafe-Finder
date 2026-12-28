@@ -179,10 +179,14 @@ const TOGGLE_LINK =
  */
 function ViewToggle({ cafeId, view }: { cafeId: number; view: EvidenceView }) {
   const options = [
-    { label: "By attribute", href: `/cafes/${cafeId}`, value: "attribute" },
+    {
+      label: "By attribute",
+      href: `/admin/cafes/${cafeId}`,
+      value: "attribute",
+    },
     {
       label: "By source",
-      href: `/cafes/${cafeId}?view=source`,
+      href: `/admin/cafes/${cafeId}?view=source`,
       value: "source",
     },
   ] as const;
