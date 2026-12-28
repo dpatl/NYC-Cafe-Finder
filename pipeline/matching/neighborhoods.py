@@ -104,6 +104,8 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Upper West Side", MANHATTAN, 40.7870, -73.9754, 1500, "UWS"),
     _n("Upper East Side", MANHATTAN, 40.7736, -73.9566, 1500, "UES"),
     _n("Yorkville", MANHATTAN, 40.7765, -73.9490, 800),  # inside Upper East Side
+    # Lenox Hill and Sutton Place circles overlap each other and Roosevelt Island.
+    # Lincoln Square overlaps Hell's Kitchen.
     _n("Lenox Hill", MANHATTAN, 40.7665, -73.9600, 600, "Lennox Hill"),  # inside Upper East Side
     _n("Lincoln Square", MANHATTAN, 40.7740, -73.9843, 600, "Lincoln Sq"),  # overlaps UWS
     _n("Sutton Place", MANHATTAN, 40.7582, -73.9622, 400, "Sutton Pl"),  # inside Midtown East
@@ -152,9 +154,11 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Bensonhurst", BROOKLYN, 40.6045, -73.9965, 1300),
     _n("Bath Beach", BROOKLYN, 40.6020, -74.0035, 900),  # inside Bensonhurst
     _n("Cypress Hills", BROOKLYN, 40.6830, -73.8770, 1000),
+    # Navy Yard overlap: Fort Greene, Williamsburg
     _n("Navy Yard", BROOKLYN, 40.7008, -73.9722, 600, "Brooklyn Navy Yard", "BK Navy Yard"),
+    # Brooklyn Bridge Park overlaps DUMBO and Downtown Brooklyn.
     _n("Brooklyn Bridge Park", BROOKLYN, 40.6965, -73.9965, 700),  # inside Brooklyn Heights
-    _n("South Slope", BROOKLYN, 40.6620, -73.9852, 650),  # overlaps Park Slope
+    _n("South Slope", BROOKLYN, 40.6620, -73.9852, 650),  # overlaps Park Slope, Windsor Terrace
     _n("Montrose", BROOKLYN, 40.7072, -73.9395, 500),  # inside East Williamsburg
     # Queens
     _n("Astoria", QUEENS, 40.7644, -73.9235, 1500),
@@ -189,8 +193,8 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Stapleton", STATEN_ISLAND, 40.6270, -74.0770, 700),
     _n("West Brighton", STATEN_ISLAND, 40.6310, -74.1100, 900),
     _n("New Dorp", STATEN_ISLAND, 40.5730, -74.1170, 1000),
-    _n("Eltingville", STATEN_ISLAND, 40.5448, -74.1645, 1000),
-    _n("Great Kills", STATEN_ISLAND, 40.5535, -74.1515, 1000),
+    _n("Eltingville", STATEN_ISLAND, 40.5448, -74.1645, 1000),  # overlaps Great Kills
+    _n("Great Kills", STATEN_ISLAND, 40.5535, -74.1515, 1000),  # overlaps Eltingville
     _n("Tottenville", STATEN_ISLAND, 40.5083, -74.2357, 1500),
 )
 # fmt: on

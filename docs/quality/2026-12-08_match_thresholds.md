@@ -5,11 +5,12 @@ pairs and for the thresholds to be set from the numbers. This is that measuremen
 223 mention pairs and 140 Overture place pairs, sampled with seed 15, labelled from
 the evidence and run through `python -m pipeline.matching.evaluate report`.
 
-**Headline.** The mention matcher links 111 of the 223 sampled mentions
-without review; 107 of the 108 that could be judged are the right cafe
-(precision 0.991, 95% Wilson lower bound 0.949); on the `holdout`
-half it is 54 of 55 (0.982, lower bound 0.904). Both are at or
-above the 0.95 floor, so **no constant moves**. The Overture matcher accepts
+**Headline** (updated 2026-12-28 after task 186). The mention matcher links 112 of
+the 223 sampled mentions without review; 108 of the 109 that could be judged are the
+right cafe (precision 0.991, 95% Wilson lower bound 0.950, which is 0.9499 rounded);
+on the `holdout` half it is 55 of 56 (0.982, lower bound 0.906). At task 117 these
+were 107 of 108 (0.949) and 54 of 55 (0.904). The precision is at the 0.95 floor
+target, so **no constant moves**. The Overture matcher accepts
 30 one-token pairs of the set and 1 is wrong (false-accept rate
 0.033, not above 0.05), so `cafe_match.py` is unchanged too.
 

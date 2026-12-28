@@ -1,4 +1,15 @@
 {
+  "applied": {
+    "applied_at": "2026-12-28",
+    "excluded_ids": [473, 2955],
+    "excluded_reasons": {"473": "Verve inside the Capital One Cafe, Midtown East: candidate 2137 at 853 Broadway is a different location", "2955": "787 Coffee hinted Montrose: would drop the current suggestion of cafe 29, the only Brooklyn branch"},
+    "rows_updated": 66,
+    "rerun_updated": 0,
+    "rows_matching_expected_values_after": 66,
+    "method": "execute_sql in 3 chunks with the same new values, each row guarded by an md5 of its exported old values (equivalent to the committed guards); both committed files have the two excluded rows removed",
+    "live_after": {"active": 1851, "linked": 1016, "needs_review": 1328, "linked_not_needs_review": 523},
+    "new_auto_links": [176, 814, 991, 999, 1243, 1987, 2029, 2031, 2311]
+  },
   "considered": 1848,
   "skipped_human_reviewed": 0,
   "skipped_review_document": 3,
