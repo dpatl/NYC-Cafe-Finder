@@ -127,6 +127,18 @@ def normalize_name(s: str) -> str:
     return " ".join(s.casefold().split())
 
 
+def leading_stop_words(s: str) -> str:
+    """The stop words ``s`` opens with, which ``normalize_name`` drops ("cafe", "the").
+
+    Empty when ``s`` opens with a distinctive word. All of them for a generic name.
+    """
+    tokens = _tokens(_PARENTHESISED.sub(" ", _STORE_NUMBER.sub(" ", s)))
+    end = 0
+    while end < len(tokens) and not _drop_stop_words(tokens[: end + 1]):
+        end += 1
+    return " ".join(tokens[:end])
+
+
 def is_generic_name(s: str) -> bool:
     """True when every token of ``s`` is a stop token ("Coffee", "The Cafe", "Coffee #12").
 
