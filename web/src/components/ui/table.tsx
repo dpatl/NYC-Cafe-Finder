@@ -20,7 +20,7 @@ function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b-2", className)}
+      className={cn("[&_tr]:border-b", className)}
       {...props}
     />
   );
@@ -40,7 +40,7 @@ function TableFooter({ className, ...props }: ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t-2 bg-muted font-bold", className)}
+      className={cn("border-t bg-muted font-semibold", className)}
       {...props}
     />
   );
@@ -51,7 +51,7 @@ function TableRow({ className, ...props }: ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border/20 transition-colors hover:bg-muted data-[state=selected]:bg-accent",
+        "border-b border-border transition-colors hover:bg-muted data-[state=selected]:bg-accent",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ function TableHead({ className, ...props }: ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-left align-middle font-extrabold whitespace-nowrap text-foreground",
+        "h-10 px-3 text-left align-middle font-semibold whitespace-nowrap text-foreground",
         className,
       )}
       {...props}
