@@ -406,7 +406,11 @@ describe("criterion 2: filters and explicit column lists, on the recorded calls"
     const fixture = loadFixture();
     install(realisticTables());
     const dataset = await load();
-    expect(byId(dataset.cafes)).toEqual(byId(fixture.cafes));
+    // Task 310: the live reader also selects opening_hours, null in the
+    // database and left out of the fixture.
+    expect(byId(dataset.cafes)).toEqual(
+      byId(fixture.cafes).map((cafe) => ({ opening_hours: null, ...cafe })),
+    );
     expect(byId(dataset.mentions)).toEqual(byId(fixture.mentions));
     expect(byId(dataset.documents)).toEqual(byId(fixture.documents));
     expect(byId(dataset.creators)).toEqual(byId(fixture.creators));

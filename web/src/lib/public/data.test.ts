@@ -84,6 +84,8 @@ const CAFE_KEYS = [
   "website",
   "latitude",
   "longitude",
+  // Task 310.
+  "opening_hours",
 ];
 const MENTION_KEYS = [
   "id",
@@ -436,7 +438,8 @@ describe("criterion 2: mentions without a cafe are dropped; every cafe is kept",
     const fixture = loadFixture();
     const output = toPublicDataset(fixture);
     const sources: Record<string, Row[]> = {
-      cafes: fixture.cafes,
+      // Task 310: the fixture leaves opening_hours out; it is public as null.
+      cafes: fixture.cafes.map((cafe) => ({ opening_hours: null, ...cafe })),
       mentions: fixture.mentions,
       documents: fixture.documents,
       creators: fixture.creators,
