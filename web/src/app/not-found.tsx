@@ -14,7 +14,7 @@ export default function NotFound() {
         href="/"
         className="rounded-sm font-semibold text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        Back to the cafe list
+        Back to the search
       </Link>
     </div>
   );

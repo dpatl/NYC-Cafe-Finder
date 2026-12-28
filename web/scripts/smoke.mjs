@@ -15,13 +15,21 @@ const NEXT_BIN = path.join(WEB, "node_modules", "next", "dist", "bin", "next");
 
 // Cafe 739 in fixtures/dataset.json.
 const CAFE_739_NAME = "FELIX ROASTING CO.";
+// The h1 of app/page.tsx.
+const HOME_HEADING = "Find a cafe to work from";
 
 /**
  * The pages fetched, each with the status it must end at and the texts it
  * must contain (matched ignoring case, after HTML comments are removed).
  */
 const RULES = [
-  { path: "/", status: 200, texts: [], endsAt: "/cafes" },
+  // Task 284: the home search, empty and with its first example.
+  { path: "/", status: 200, texts: [HOME_HEADING], endsAt: "/" },
+  {
+    path: "/?q=quiet+cafe+with+outlets+in+Williamsburg",
+    status: 200,
+    texts: ["DEVOCION", "Remove Quiet", "No info on noise"],
+  },
   { path: "/cafes", status: 200, texts: ["cafes"] },
   { path: "/cafes/739", status: 200, texts: [CAFE_739_NAME, "outlets"] },
   // The HTML body is empty here; the heading of app/not-found.tsx is only in
