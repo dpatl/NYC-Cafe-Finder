@@ -51,8 +51,12 @@ def test_criterion_4_migration_committed_and_newest() -> None:
     assert FILENAME_RE.match(path.name), path.name
     # Factory-state migrations (``*_factory_*.sql``) are not pipeline schema; task 204's
     # ``*_cafe_profiles.sql`` and task 205's ``*_cafe_profiles_work_friendly.sql`` come
-    # after this one.
-    later = ("_cafe_profiles.sql", "_cafe_profiles_work_friendly.sql")
+    # after this one, and so does task 272's ``*_viewer_select_policies.sql``.
+    later = (
+        "_cafe_profiles.sql",
+        "_cafe_profiles_work_friendly.sql",
+        "_viewer_select_policies.sql",
+    )
     others = [
         p.name
         for p in MIGRATIONS.glob("*.sql")

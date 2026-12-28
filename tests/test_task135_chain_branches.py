@@ -509,8 +509,13 @@ def test_task135_criterion_2_load_never_deletes_and_writes_chain_only() -> None:
 
 def test_task135_no_new_migration() -> None:
     """Task 135 writes data only (``cafes.chain`` exists): task 205's migration stays newest,
-    so the newest-migration guards of tasks 77, 78, 182, 204 and 205 hold."""
-    migrations = sorted(p.name for p in MIGRATIONS.glob("*.sql"))
+    so the newest-migration guards of tasks 77, 78, 182, 204 and 205 hold. Task 272's
+    ``*_viewer_select_policies.sql`` (grants and policies only) comes after it."""
+    migrations = sorted(
+        p.name
+        for p in MIGRATIONS.glob("*.sql")
+        if not p.name.endswith("_viewer_select_policies.sql")
+    )
     assert migrations[-1].endswith("_cafe_profiles_work_friendly.sql"), migrations[-1]
     assert DRY_RUN.exists(), "the dry run is committed under supabase/loads/, not migrations"
 
