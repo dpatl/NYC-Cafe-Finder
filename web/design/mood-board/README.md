@@ -24,6 +24,11 @@ masthead make it the most like a magazine.
 Oat cream, roast browns and caramel, with Fraunces headlines and Nunito Sans
 text. Round cards, pill buttons and soft warm shadows make it the cosiest.
 
+Note for whoever builds the design system: in B, the "secondary" button (such as
+"Near me") is caramel and takes its colours from `--accent` and
+`--accent-foreground`, not `--secondary`, because B's top panel already uses
+`--secondary`. A and C use `--secondary` for that button.
+
 | Phone (390 px)                                                                | Desktop (1440 px)                                                                |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | <img src="screenshots/b-390.png" width="240" alt="Corner coffeehouse, phone"> | <img src="screenshots/b-1440.png" width="560" alt="Corner coffeehouse, desktop"> |
