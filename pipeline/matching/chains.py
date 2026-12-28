@@ -7,7 +7,7 @@ compares equal to a chain value, or to the name of a cafe already labelled with 
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from pipeline.matching.normalize import leading_stop_words, normalize_name
@@ -23,6 +23,30 @@ class ChainCafe:
     id: int
     name: str
     chain: str | None
+
+
+@dataclass(frozen=True)
+class ReviewedSkip:
+    """A cafe whose name points at a chain but that is left alone, and why."""
+
+    name: str
+    reason: str
+
+
+# Cafes judged by review not to be branches, by cafe id. A skip holds only while the
+# cafe keeps this name. 347 also fails the name comparison (``chain_key``).
+REVIEWED_SKIPS: Mapping[int, ReviewedSkip] = {
+    347: ReviewedSkip(
+        "CAFE COCO",
+        "Queens coffee shop (category coffee), not the CoCo bubble tea chain: its name "
+        "opens with 'Cafe', which no CoCo chain or branch name does.",
+    ),
+    3000: ReviewedSkip(
+        "Joe Coffee Shop",
+        "name matches the Joe Coffee chain but the listing's website is not Joe Coffee's "
+        "and no labelled Joe Coffee branch shares its address or phone; likely not a branch",
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -44,8 +68,13 @@ def chain_key(name: str) -> str:
     return f"{leading_stop_words(name)}|{normalize_name(name)}"
 
 
-def plan_chain_updates(cafes: Iterable[ChainCafe]) -> list[ChainUpdate]:
-    """The chain-null rows that match exactly one chain, sorted by cafe id."""
+def plan_chain_updates(
+    cafes: Iterable[ChainCafe], skips: Mapping[int, ReviewedSkip] = REVIEWED_SKIPS
+) -> list[ChainUpdate]:
+    """The chain-null rows that match exactly one chain, sorted by cafe id.
+
+    Rows in ``skips`` are left out.
+    """
     rows = list(cafes)
     chain_names: defaultdict[str, set[str]] = defaultdict(set)
     branch_names: defaultdict[str, set[str]] = defaultdict(set)
@@ -57,6 +86,9 @@ def plan_chain_updates(cafes: Iterable[ChainCafe]) -> list[ChainUpdate]:
     updates: list[ChainUpdate] = []
     for cafe in sorted(rows, key=lambda c: c.id):
         if cafe.chain is not None or not normalize_name(cafe.name):
+            continue
+        skip = skips.get(cafe.id)
+        if skip is not None and skip.name == cafe.name:
             continue
         key = chain_key(cafe.name)
         named = chain_names.get(key, set())

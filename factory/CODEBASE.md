@@ -429,9 +429,10 @@ in doc 191, Burp Castle, Evil Twin; active mentions 514 -> 507, manifest
 ### Chain branches (task 135)
 
 - `pipeline/matching/chains.py` (task 135): `plan_chain_updates` labels `chain`-null cafes
-  whose name equals a chain value or a labelled branch name. Exact only, and the opening
-  stop words must agree too ("Cafe Coco" is not CoCo). `render_chain_sql` gives the
-  guarded load: `supabase/loads/2026-12-28_task135_*` (681 rows, dry run).
+  whose name equals a chain value or a labelled branch name. Exact only, and the *leading*
+  stop words must agree too: "Cafe Coco" is not CoCo, but "Coco Cafe" would still match.
+  `REVIEWED_SKIPS` lists cafes left out after review (347, 3000). `render_chain_sql` gives
+  the guarded load: `supabase/loads/2026-12-28_task135_*` (680 rows, dry run).
 
 ### Mention matcher hardening (task 44)
 
