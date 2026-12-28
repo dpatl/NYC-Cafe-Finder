@@ -17,7 +17,11 @@ export interface Verdict {
   verdict: VerdictName;
   /** The readings are of different classes; the verdict is then "partly". */
   varies: boolean;
-  /** The one attribute value behind the verdict, or null. */
+  /**
+   * The one attribute value behind the verdict. Null when the verdict is
+   * unknown, when it comes from work_friendly, or when more than one distinct
+   * value is behind it, even of the same class (such as "many" and "some").
+   */
   value: Value | null;
 }
 
