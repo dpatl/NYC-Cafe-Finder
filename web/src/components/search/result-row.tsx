@@ -3,8 +3,9 @@
 
 import type { Wish } from "@/lib/search/parse";
 import type { SearchResult } from "@/lib/search/search";
+import { noInfoOn } from "@/lib/search/wording";
 import { CafeNameLink, CafePlace } from "./cafe-name-link";
-import { noInfoOn, VerdictList, wishesToShow } from "./verdicts";
+import { VerdictList, wishesToShow } from "./verdicts";
 
 interface ResultRowProps {
   result: SearchResult;
