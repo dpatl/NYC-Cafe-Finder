@@ -33,3 +33,30 @@ export function contrastRatio(one: string, other: string): number {
   const b = relativeLuminance(other);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
+
+const SURFACES = [
+  "card",
+  "popover",
+  "primary",
+  "secondary",
+  "accent",
+  "muted",
+  "destructive",
+  "warning",
+  "success",
+];
+
+/**
+ * The pairs the mood board (task 237) and the app's tokens (task 238) must
+ * meet: [foreground token, background token, least ratio].
+ */
+export const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
+  ["--foreground", "--background", 4.5],
+  ["--muted-foreground", "--background", 4.5],
+  ["--muted-foreground", "--card", 4.5],
+  ...SURFACES.map(
+    (name) => [`--${name}-foreground`, `--${name}`, 4.5] as const,
+  ),
+  ["--input", "--background", 3],
+  ["--ring", "--background", 3],
+];
