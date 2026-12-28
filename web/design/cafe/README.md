@@ -15,12 +15,12 @@ OpenFreeMap.
 
 No real cafe has opening hours or a photo yet, so these are made-up test rows:
 hours and photo rows added to the working copy of `fixtures/dataset.json` for one
-production build (2026-12-28) and not committed. The names, photographer and
-addresses of the photos are invented. The pictures are generated drawings that
-the screenshot script served in place of the image addresses: a tall one
-(800x1800) and a wide one (3000x800), each with a circle that stays round in the
-3:2 crop. The third image address answered 404. For a cafe with neither, see
-`/cafes/163` above.
+production build (2026-12-28) and not committed. The cafes are real; their
+hours, photos, photo credits and photo addresses here are invented. The
+pictures are generated drawings that the screenshot script served in place of
+the image addresses: a tall one (800x1800) and a wide one (3000x800), each with
+a circle that stays round in the 3:2 crop. The third image address answered 404.
+For a cafe with neither, see `/cafes/163` above.
 
 | Page                                               | Phone (390 px)                                                                                        | Desktop (1440 px)                                                                                        |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
