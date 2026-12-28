@@ -4,8 +4,9 @@ Three looks for the new NYC Cafe Finder. The words, the cafes and the parts are
 the same in all three, so only the look differs. Every cafe shown is a made-up
 sample.
 
-The screenshots below are enough to choose from. Reply **A**, **B** or **C**, or a
-mix such as "B with the colours of A".
+Approved by the owner on 2026-12-28: A "Morning paper", as drawn on the mood board (palette, Newsreader headings, Source Sans 3 text, thin rules, square corners, flat cards).
+
+The screenshots below were enough to choose from.
 
 To open the live page instead, first download the repo (or this folder), then
 double-click `index.html`. Clicking it on GitHub only shows code.
@@ -66,4 +67,5 @@ panel already uses `--secondary`. A and C use `--secondary` for that button.
 
 ## How to answer
 
-Reply A, B or C, or a mix such as "B with the colours of A".
+The owner was asked to reply A, B or C, or a mix such as "B with the colours of
+A", and chose A.

@@ -17,7 +17,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { contrastRatio, isHex6 } from "./helpers/contrast";
+import { contrastRatio, isHex6, PAIRS } from "./helpers/contrast";
 import {
   colourTokens,
   cssRefs,
@@ -66,30 +66,6 @@ const DIRECTIONS = [
     text: "DM Sans",
   },
 ] as const;
-
-const SURFACES = [
-  "card",
-  "popover",
-  "primary",
-  "secondary",
-  "accent",
-  "muted",
-  "destructive",
-  "warning",
-  "success",
-];
-
-/** [foreground token, background token, least ratio] */
-const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
-  ["--foreground", "--background", 4.5],
-  ["--muted-foreground", "--background", 4.5],
-  ["--muted-foreground", "--card", 4.5],
-  ...SURFACES.map(
-    (name) => [`--${name}-foreground`, `--${name}`, 4.5] as const,
-  ),
-  ["--input", "--background", 3],
-  ["--ring", "--background", 3],
-];
 
 const readBoard = (file: string): string => readWeb(BOARD, file);
 const page = (): Document => parsePage(readBoard("index.html"));

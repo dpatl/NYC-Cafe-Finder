@@ -1,9 +1,10 @@
 # Design
 
-> **Placeholder.** The owner's reference sites are not yet supplied. Every
-> token below is a placeholder for a "playful and bold" look and will be
-> replaced once those sites arrive. Replace the values in
-> `src/app/globals.css`; components should not need to change.
+The look is "Morning paper", direction A of the
+[mood board](design/mood-board/), approved by the owner on 2026-12-28: paper
+cream, espresso ink and a terracotta accent, serif headlines, thin rules, square
+corners and flat cards, like a magazine. The tokens are in
+`src/app/globals.css`.
 
 ## How tokens work
 
@@ -17,29 +18,39 @@ never a literal colour. Tailwind's built-in palette is switched off
 
 ## Colours
 
-Each surface colour has a `-foreground` partner for text placed on it.
+Each surface colour has a `-foreground` partner for text placed on it. The
+values are direction A's on the mood board. Text on its surface has a contrast of
+at least 4.5, and `--input` and `--ring` at least 3 on the page.
 
-| Token                    | Class example              | Use                                         |
-| ------------------------ | -------------------------- | ------------------------------------------- |
-| `--background`           | `bg-background`            | Page background (warm cream)                |
-| `--foreground`           | `text-foreground`          | Body text (ink)                             |
-| `--card`, `--popover`    | `bg-card`, `bg-popover`    | Raised surfaces and menus                   |
-| `--primary`              | `bg-primary`               | Main action, active tab (hot coral)         |
-| `--secondary`            | `bg-secondary`             | Header, secondary action (sunny yellow)     |
-| `--accent`               | `bg-accent`                | Hover and selected states (aqua)            |
-| `--muted`                | `bg-muted`                 | Quiet surfaces; `text-muted-foreground` for |
-|                          |                            | secondary text                              |
-| `--destructive`          | `bg-destructive`           | Errors and negative marks                   |
-| `--warning`, `--success` | `bg-warning`, `bg-success` | Conflict flags and confirmed marks          |
-| `--border`, `--input`    | `border-border`            | Outlines (ink, drawn 2px thick)             |
-| `--ring`                 | `ring-ring`                | Keyboard focus ring                         |
+| Token                                       | Class example    | Use                                    |
+| ------------------------------------------- | ---------------- | -------------------------------------- |
+| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)      |
+| `--card`, `--card-foreground`               | `bg-card`        | Cards                                  |
+| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                  |
+| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta)   |
+| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Today's header, secondary action (oat) |
+| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)      |
+| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text      |
+| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks              |
+| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                         |
+| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                        |
+| `--border`                                  | `border-border`  | Thin rules and card edges              |
+| `--input`                                   | `border-input`   | Outlines of controls                   |
+| `--ring`                                    | `ring-ring`      | Keyboard focus ring                    |
 
-There is no dark theme yet.
+`--border` is a quiet rule, too light to be the only sign of a control: a control
+is outlined with `--input`. There is no dark theme yet.
 
 ## Type scale
 
-System fonts only (no web font download): a rounded sans stack for everything
-(`font-sans`) and a monospace stack for ids and raw values (`font-mono`).
+Two fonts, served by the app itself from `src/app/fonts/` (no other host):
+
+- **Newsreader** (500), a serif, for headings: `font-heading`. `h1` and `h2` use
+  it without any class, and are never drawn in a faked bold. Elsewhere, pair
+  `font-heading` with `font-medium`, so no bold is faked from the one weight.
+- **Source Sans 3** (400 and 600) for everything else: `font-sans`.
+
+Ids and raw values use the device's monospace font (`font-mono`).
 
 | Class       | Size     | Use                         |
 | ----------- | -------- | --------------------------- |
@@ -51,8 +62,7 @@ System fonts only (no web font download): a rounded sans stack for everything
 | `text-2xl`  | 2rem     | Page heading (`h1`)         |
 | `text-3xl`  | 2.75rem  | Big numbers                 |
 
-Headings are `font-extrabold tracking-tight`; controls and badges are
-`font-bold`.
+Strong text, controls and badges use the 600 weight.
 
 ## Spacing
 
@@ -63,9 +73,9 @@ page padding) and 8 (between sections). Page content sits in
 
 ## Radius
 
-`--radius` = 0.75rem is the base. `rounded-sm` (badges), `rounded-md`
-(buttons, inputs), `rounded-lg` (cards, tab lists) and `rounded-xl` are derived
-from it.
+Corners are square. `--radius` = 2px is the only rounding, for controls and
+badges (`rounded-sm`, `rounded-md`). `rounded-lg` and `rounded-xl` (cards, tab
+lists) are square.
 
 ## Component rules
 
@@ -75,10 +85,14 @@ from it.
   components there and restyle them to token classes.
 - Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
   no Tailwind palette class, no inline colour styles.
-- "Bold" means a 2px `border-border` outline on controls and cards, plus the
-  hard `shadow-pop` offset shadow on raised things (cards, filled buttons).
-- One `bg-primary` action per view; everything else is `secondary`, `outline`
-  or `ghost`.
+- Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
+  sections and rows. `shadow-soft` and `shadow-pop` draw nothing.
+- The board also draws ink (`--foreground`) rules: 2px above each card, a 4px
+  top rule and a 3px double rule below on the masthead, a 3px double rule above
+  the footer and 1px above the row list.
+- Headings are serif (`font-heading`).
+- One primary action (`bg-primary`) per view; everything else is `secondary`,
+  `outline` or `ghost`.
 - Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
 - Status is never colour alone: a badge always carries a text label.
 - A mark that is null is shown, not left blank: a dashed, muted badge reading
@@ -94,6 +108,28 @@ from it.
   them), so copied text and screen readers do not run words together.
 - The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
   only their own content, starting with one `h1`.
+
+## Photography
+
+No cafe has a photo yet. When one is added:
+
+- **Crop.** A landscape 3:2 crop that fills its frame (`object-cover`), centred on
+  the cafe itself; never stretched. The 3:2 ratio is a starting value, not taken
+  from the board.
+- **Credit.** A visible caption names the photographer and the licence, and links
+  to the source.
+- **Licence.** Only free-licensed images may be committed: public domain, CC0,
+  CC BY, CC BY-SA, or the owner's own.
+- **No photo.** A cafe with no photo gets a layout that looks finished without
+  one: the name leads in large serif under a rule. No broken image, no grey box
+  and no "no photo" text.
+
+## Shell and widths
+
+Designed at 390px (phone) and 1440px (desktop), with neither treated as the
+afterthought. No page scrolls in the horizontal direction at either width: rows
+wrap, and a wide table scrolls inside its own box. Page content sits in one
+centred column (see Spacing).
 
 ## Page layouts
 
@@ -129,7 +165,7 @@ from it.
 
 - Chart colours are the same tokens, given to the chart library as CSS
   variables (`fill="var(--accent)"`), never as literal colours.
-- A bar is `--accent` with a 2px `--border` outline; the chosen bar is
+- A bar is `--accent` with a `--border` outline; the chosen bar is
   `--primary`, and its row also gets an outline and a heavier label, so the
   choice is not shown by colour alone.
 - A bucket that stands for "no value" (`(none)`, `(unmatched)`) is `--muted`
