@@ -113,8 +113,13 @@ function verdictFor(wish: Wish, confirmed: readonly Mention[]): Verdict {
   };
 }
 
-function verdictsFor(
-  cafe: Cafe,
+/**
+ * The verdicts of one cafe from its confirmed mentions, as the search and the
+ * public cafe page both say them. With no laptop mention, work_friendly gives
+ * the laptop verdict.
+ */
+export function verdictsFor(
+  cafe: Pick<Cafe, "work_friendly">,
   confirmed: readonly Mention[],
 ): Record<Wish, Verdict> {
   const laptop = verdictFor("laptop", confirmed);

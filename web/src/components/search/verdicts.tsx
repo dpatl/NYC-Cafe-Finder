@@ -4,49 +4,9 @@
 import { Badge } from "@/components/ui/badge";
 import type { Wish } from "@/lib/search/parse";
 import type { SearchResult, Verdict } from "@/lib/search/search";
+import { noInfoOn, WORDING } from "@/lib/search/wording";
 
 type Verdicts = SearchResult["verdicts"];
-
-interface Wording {
-  /** Completes "No info on" and "Reports vary on". */
-  subject: string;
-  yes: string;
-  partly: string;
-  no: string;
-}
-
-const WORDING: Readonly<Record<Wish, Wording>> = {
-  quiet: {
-    subject: "noise",
-    yes: "Quiet",
-    partly: "Moderate noise",
-    no: "Loud",
-  },
-  outlets: {
-    subject: "outlets",
-    yes: "Outlets",
-    partly: "Few outlets",
-    no: "No outlets",
-  },
-  wifi: {
-    subject: "Wi-Fi",
-    yes: "Wi-Fi",
-    partly: "Limited Wi-Fi",
-    no: "No Wi-Fi",
-  },
-  laptop: {
-    subject: "laptops",
-    yes: "Laptop friendly",
-    partly: "Laptops limited",
-    no: "No laptops",
-  },
-  seating: {
-    subject: "seating",
-    yes: "Plenty of seats",
-    partly: "Limited seating",
-    no: "Very few seats",
-  },
-};
 
 const LOOK = { yes: "success", partly: "outline", no: "secondary" } as const;
 
@@ -56,14 +16,6 @@ export function wishesToShow(verdicts: Verdicts, asked: Wish[]): Wish[] {
     (wish) => !asked.includes(wish) && verdicts[wish].verdict !== "unknown",
   );
   return [...asked, ...others];
-}
-
-/** "No info on noise, outlets or Wi-Fi". */
-export function noInfoOn(wishes: Wish[]): string {
-  const subjects = wishes.map((wish) => WORDING[wish].subject);
-  const last = subjects.pop();
-  const before = subjects.length > 0 ? `${subjects.join(", ")} or ` : "";
-  return `No info on ${before}${last}`;
 }
 
 function VerdictMark({ wish, verdict }: { wish: Wish; verdict: Verdict }) {
