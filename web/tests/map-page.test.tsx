@@ -29,7 +29,7 @@
 // work-friendly cafe it keeps `cafe`. The close link keeps the view the page
 // is showing. Unknown or match-excluded ids show "Cafe not found" in the
 // default view. Reason: 207 of the 211 live cafes with confirmed evidence are
-// not work-friendly, and so are all 8 fixture cafes with attributes; ignoring
+// not work-friendly, and so are 10 of the 12 fixture cafes with attributes; ignoring
 // them would make almost every shared detail link open an empty panel.
 //
 // `PublicMap` is mocked (see `helpers/map-page.tsx`): it needs WebGL. The page
@@ -40,8 +40,9 @@
 // Real data: `fixtures/dataset.json` through the real data layer: 47 cafes,
 // 43 eligible, 42 with coordinates, 5 work-friendly with coordinates (ids 20,
 // 22, 24, all named "787 COFFEE", 611 and 2562), cafe 163 eligible without
-// coordinates or borough, 4 match-excluded (37, 45, 49, 268), 8 cafes with confirmed
-// attributes (608, 417, 739, 1049, 1201, 1599, 3194, 568), every fixture
+// coordinates or borough, 4 match-excluded (37, 45, 49, 268), 12 cafes with confirmed
+// attributes (608, 417, 739, 1049, 1201, 1599, 3194, 568, 287, 1172, and the
+// work-friendly 611 and 2562), every fixture
 // website a bare domain (no scheme, so no website link). Live shapes are in
 // `map-page-live-shaped.test.tsx`.
 //
@@ -126,7 +127,7 @@ vi.mock("next/navigation", async (importOriginal) => {
 let pub: PublicDataset;
 const WORK_FRIENDLY_IDS = [20, 22, 24, 611, 2562];
 const MAPPED = 42;
-const WITH_ATTRIBUTES = [608, 417, 739, 1049, 1201, 1599, 3194, 568];
+const WITH_ATTRIBUTES = [608, 417, 739, 1049, 1201, 1599, 3194, 568, 287, 1172];
 const EXCLUDED = [37, 45, 49, 268];
 const NO_COORDINATES = 163;
 
