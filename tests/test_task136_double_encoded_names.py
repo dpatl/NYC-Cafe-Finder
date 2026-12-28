@@ -7,9 +7,10 @@ What the test writer found (read-only, 2026-12-28):
 - The source is at fault, not our load path: Overture release ``2026-11-18.0`` itself
   holds ``names.primary`` = ``Caonabo CafÃ©`` (same bytes) for place
   ``880dcd91-b06e-419c-916b-caab12b38b9a``. The same release gives 113 other Overture
-  cafe names with accents, CJK or curly quotes that all arrived intact. Four other
-  ``cafe_sources`` names (unlinked) are double-encoded in the source too; they are
-  in ``tests/fixtures/task136_live_names.json``.
+  cafe names with accents, CJK or curly quotes that all arrived intact. Four
+  ``cafe_sources`` rows are double-encoded in the source: 18067 (3474's own linked
+  source) and three unlinked rows (13995, 14053, 15809); their names are in
+  ``tests/fixtures/task136_live_names.json``.
 
 Interface these tests assume (the implementer creates it):
 
@@ -122,6 +123,8 @@ REAL_TEXT = [
     pytest.param("Caf\u00e9", id="cafe"),
     pytest.param("\u00d1", id="n-tilde-alone"),
     pytest.param("S\u00e3o Paulo Caf\u00e9", id="sao-paulo"),
+    # Why two-byte leads stop at C5: "É’" reads as bytes C9 92, a valid UTF-8 pair.
+    pytest.param("CAF\u00c9\u2019S", id="capital-e-acute-then-curly-apostrophe"),
     pytest.param("\u00c3", id="a-tilde-alone"),
     pytest.param("S\u00c3O PAULO CAF\u00c9", id="portuguese-capitals"),
     pytest.param("P\u00c3O DE QUEIJO", id="pao-capitals"),
@@ -159,6 +162,14 @@ def test_criterion_2_mojibake_mixed_with_a_real_latin1_accent_is_flagged_without
 
 @pytest.mark.parametrize("text", REAL_TEXT)
 def test_criterion_2_real_accented_names_are_not_flagged(text: str) -> None:
+    assert _flag(text) is False
+
+
+def test_criterion_2_known_miss_double_encoded_cyrillic_is_not_flagged() -> None:
+    # Deliberate blind spot: Cyrillic uses two-byte leads D0/D1, outside C2-C5, so a
+    # double-encoded Cyrillic name is not caught. Widening the lead range to catch it
+    # also flags "CAFÉ’S" above; change this test only on purpose.
+    text = "\u041e\u0434\u0435\u0441\u0441\u0430".encode().decode("latin-1")
     assert _flag(text) is False
 
 
