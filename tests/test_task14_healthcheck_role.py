@@ -252,7 +252,12 @@ def test_task14_criterion_2_undecodable_key_says_role_unknown(case: str) -> None
     assert_no_key(text, key)
 
 
-@pytest.mark.parametrize("case", sorted(UNDECODABLE_KEYS))
+# Task 271 amended this case list: a key starting "sb_publishable_" now fails the step
+# on its shape even with real counts (task 271 criterion 5), so it is left out here and
+# covered in tests/test_healthcheck_canary.py.
+@pytest.mark.parametrize(
+    "case", sorted(c for c in UNDECODABLE_KEYS if c != "opaque_publishable_format")
+)
 def test_task14_criterion_2_undecodable_key_does_not_break_the_healthcheck(case: str) -> None:
     """Counts still decide ``ok``: real counts prove access whatever the key looks like."""
     result, _ = run_step(UNDECODABLE_KEYS[case], REAL_COUNTS)
