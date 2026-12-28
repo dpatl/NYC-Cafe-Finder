@@ -71,13 +71,15 @@ candidates recorded, and a mention never creates a cafe.
    ``DESCRIPTIVE_WORDS`` ("Roast", "Corner Cafe", "The Bean") is held to the same
    address rule (``review_descriptive_name``) but may still be suggested.
    - ``review_outside_area`` (task 199): a neighbourhood hint left no candidate at
-     all, and exactly one cafe in the neighbourhood's borough is a near-exact name
-     (name score, ``token_sort_ratio`` and the plain-name score all at least
+     all, and in the neighbourhood's borough exactly one cafe reaches
+     ``CANDIDATE_NAME_SCORE`` (subset and longer names count), and it is a near-exact
+     name (name score, ``token_sort_ratio`` and the plain-name score all at least
      ``AUTO_MATCH_NAME_SCORE``, not a subset; "18.5 gram coffee" hinted Flushing,
      2.2 km from its centroid). It is the only candidate added and is a suggestion,
-     never an auto-match. Not for a chain, generic or descriptive name, nor with a
-     bare street hint or an ``address_hint`` that gives another street key. Two or
-     more such cafes: none.
+     never an auto-match. Not for a chain name, with a bare street hint or any
+     ``address_hint``, or when the name has no distinctive word outside
+     neighbourhood and borough names ("Astoria Coffee"). Generic and descriptive
+     names never reach it: their rules come first.
 3. Otherwise ``needs_review`` is true and ``cafe_id`` is the best candidate only when
    both its ``token_set_ratio`` and ``token_sort_ratio`` are at least
    ``SUGGEST_NAME_SCORE`` and it beats the next by at least ``SUGGEST_MARGIN`` points.
@@ -137,6 +139,7 @@ from pipeline.matching.neighborhoods import (
     nearest_borough,
     resolve_all,
     resolve_hint,
+    without_area_names,
 )
 from pipeline.matching.normalize import (
     is_generic_name,
@@ -585,7 +588,7 @@ def match_mention(
     street_hits: list[_Candidate] = []
     extra: list[_Candidate] = []  # same-name branches outside the hint, for the reviewer
     branches: list[_Candidate] = []  # strong name matches anywhere, for the branch rule
-    nearby: list[_Candidate] = []  # near-exact names in the borough, outside the area
+    nearby: list[_Candidate] = []  # every name match in the borough, outside the area
     for cafe in index.cafes:
         cafe_name = index.names[cafe.id]
         set_score = float(fuzz.token_set_ratio(form, index.forms[cafe.id]))
@@ -639,10 +642,8 @@ def match_mention(
                 continue
         if (
             not inside
-            and not subset
             and isinstance(area, Neighborhood)
             and index.boroughs[cafe.id] == area.borough
-            and min(score, sort_score, candidate.raw_score) >= AUTO_MATCH_NAME_SCORE
         ):
             distance = _in_area(cafe, area, index)[1]
             nearby.append(replace(candidate, distance_m=distance, inside=False))
@@ -724,10 +725,12 @@ def match_mention(
     if (
         rule == RULE_NO_CANDIDATES
         and street is None  # outside-area branches on a street hint are never suggested
+        and not (mention.address_hint or "").strip()  # a match is ``address_match``
         and not chain
         and len(nearby) == 1
+        and _near_exact(nearby[0])
         and index.chain_size(index.names[nearby[0].cafe.id]) < CHAIN_MIN_CAFES
-        and not _address_differs(hint_key, nearby[0].cafe)
+        and set(without_area_names(form)) - _PLAIN_TOKENS
     ):
         # Suggestion only: ``needs_review`` stays true.
         rule, chosen = RULE_OUTSIDE_AREA, nearby[0]
@@ -798,6 +801,11 @@ def match_mention(
         reasons=reasons,
         candidates=[c.as_json() for c in candidates[:MAX_CANDIDATES]],
     )
+
+
+def _near_exact(c: _Candidate) -> bool:
+    """Every name score reaches ``AUTO_MATCH_NAME_SCORE`` and neither name is a subset."""
+    return not c.subset and min(c.name_score, c.sort_score, c.raw_score) >= AUTO_MATCH_NAME_SCORE
 
 
 def _street_pick(
