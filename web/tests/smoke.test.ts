@@ -993,6 +993,15 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       ).toBeGreaterThan(2);
     }, 30_000);
 
+    it("task 312, criterion 5: no eligible fixture cafe is served an image or a word on photos or hours", async () => {
+      for (const { id, match_exclude } of loadFixture().cafes) {
+        if (match_exclude !== null) continue;
+        const { main } = await openDirect(`/cafes/${id}`);
+        expect(main, `cafe ${id}`).not.toMatch(/<(?:img|figure)\b/i);
+        expect(plainText(main), `cafe ${id}`).not.toMatch(/photo|hours/i);
+      }
+    }, 60_000);
+
     it.each([HOME, SEARCH])(
       "task 311, criterion 6: every result link of %s opens that cafe",
       async (path) => {
