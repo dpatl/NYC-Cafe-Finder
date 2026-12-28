@@ -115,12 +115,14 @@ def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
     path = _migration_path()
     # Later tasks' migrations (task 83: ``*_section_request_view.sql``, task 182: the monid
     # provider check, task 204: ``*_cafe_profiles.sql``, task 205:
-    # ``*_cafe_profiles_work_friendly.sql``) come after it.
+    # ``*_cafe_profiles_work_friendly.sql``, task 272: ``*_viewer_select_policies.sql``) come
+    # after it.
     later = (
         "_section_request_view.sql",
         "_harvest_requests_provider_monid.sql",
         "_cafe_profiles.sql",
         "_cafe_profiles_work_friendly.sql",
+        "_viewer_select_policies.sql",
     )
     others = [
         p.name

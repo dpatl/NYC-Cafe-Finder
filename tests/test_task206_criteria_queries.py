@@ -246,8 +246,15 @@ def test_task206_criterion_4_anon_read_is_rolled_back() -> None:
 
 
 def test_task206_no_new_migration() -> None:
-    """Task 206 adds no migration: task 205's stays newest, so the newest guards hold."""
-    migrations = sorted(p.name for p in (ROOT / "supabase" / "migrations").glob("*.sql"))
+    """Task 206 adds no migration: task 205's stays newest, so the newest guards hold.
+
+    Task 272's ``*_viewer_select_policies.sql`` (grants and policies only) comes after it.
+    """
+    migrations = sorted(
+        p.name
+        for p in (ROOT / "supabase" / "migrations").glob("*.sql")
+        if not p.name.endswith("_viewer_select_policies.sql")
+    )
     assert migrations[-1].endswith("_cafe_profiles_work_friendly.sql"), migrations[-1]
 
 
