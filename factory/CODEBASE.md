@@ -544,7 +544,10 @@ Suggestions only (`needs_review` rows); no auto-match rule changed. In
   (correct/wrong), one-token false accepts 1, multi-token 0. Without the street-hint
   exclusion one more labelled mention would be suggested ("here bk", Bushwick Ave,
   correct), but task 44's far-branch tests fail.
-- Stored mentions were not re-matched.
+- Stored mentions were not re-matched. A read-only rematch dry run of the 1851 active
+  mentions (2026-12-28) would change 32 rows: 29 `review_no_candidates` ->
+  `review_outside_area` (27 hand-checked correct, 2 doubtful branches: mentions 473
+  and 1120), 2 -> `name_in_neighborhood`, 1 candidate-list change; linked 981 -> 1012.
 
 ### Provenance going forward and `trace` (task 78)
 
