@@ -654,14 +654,14 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 
 | Table | Rows | Read/written by code | Notes |
 | --- | --- | --- | --- |
-| `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (272 true, rest null), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null) |
+| `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (366 true, 9 false, 4,273 null on 2026-12-28; 272 of the true are the seed), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null) |
 | `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles |
 | `documents` | 325 | read (count) | Read 2026-12-18 03:01 UTC (task 133, while tasks 130 and 184 were still loading): 168 TikTok, 17 Instagram, 94 Reddit, 43 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body) |
 | `cafe_mentions` | 1,688 | read (count) | 1,624 not superseded, 861 of those linked to a cafe (2026-12-18 03:01 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews` |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
 | `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
-| `cafe_profiles` | one per cafe with an active linked mention | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
+| `cafe_profiles` | 531 (all linked; 2026-12-28; one per cafe with an active linked mention) | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
 | `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
 | `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
 | `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
@@ -699,6 +699,8 @@ role only, `security invoker`), which the step `profiles_refresh`
 (`uv run python -m pipeline run profiles_refresh`) calls; it is not in the daily
 cron. The aggregation rules live only in the function (migration
 `cafe_profiles`), with no Python copy.
+Live checks of opportunity 6 are read-only queries in `docs/profiles/criteria_queries.sql`
+(task 206; spot check in `docs/profiles/spot_check_2026-12-28.md`).
 
 - Confirmed link: active (`superseded_at` null), `cafe_id` set, `needs_review`
   false; suggested link: the same with `needs_review` true.
