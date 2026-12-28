@@ -24,6 +24,8 @@ REAL_COUNTS: dict[str, int] = {
     "content_creators": 20,
     "documents": 14,
     "cafe_mentions": 23,
+    # Task 271: the service-only canary table the healthcheck also counts.
+    "cafe_sources": 10316,
 }
 
 
@@ -185,18 +187,25 @@ def test_criterion_5_healthy_counts_report_ok() -> None:
 
 
 def test_criterion_5_healthcheck_only_reads_product_tables() -> None:
-    from pipeline.healthcheck import run_healthcheck
+    """Widened by task 271: the product tables plus the service-only canary."""
+    from pipeline.healthcheck import PRODUCT_TABLES, run_healthcheck
 
     client = make_client(REAL_COUNTS)
     run_healthcheck(client)
 
-    assert {c.table for c in client.select_calls} == set(REAL_COUNTS)
+    assert {c.table for c in client.select_calls} == {*PRODUCT_TABLES, "cafe_sources"}
 
 
 def test_criterion_5_other_tables_may_be_empty() -> None:
     from pipeline.healthcheck import run_healthcheck
 
-    counts = {"cafes": 2209, "content_creators": 0, "documents": 0, "cafe_mentions": 0}
+    counts = {
+        "cafes": 2209,
+        "content_creators": 0,
+        "documents": 0,
+        "cafe_mentions": 0,
+        "cafe_sources": 10316,
+    }
     report = run_healthcheck(make_client(counts))
 
     assert report.ok is True
