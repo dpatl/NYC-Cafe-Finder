@@ -4,6 +4,8 @@ Three looks for the new NYC Cafe Finder. The words, the cafes and the parts are
 the same in all three, so only the look differs. Every cafe shown is a made-up
 sample.
 
+Approved by the owner on 2026-12-28: A "Morning paper", as drawn on the mood board (palette, Newsreader headings, Source Sans 3 text, thin rules, square corners, flat cards).
+
 The screenshots below are enough to choose from. Reply **A**, **B** or **C**, or a
 mix such as "B with the colours of A".
 
