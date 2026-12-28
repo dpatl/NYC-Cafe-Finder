@@ -24,7 +24,7 @@
 // Real data: every live rule name (cafe_mentions.match_reasons.rule, live
 // rows, and cafe_match_reviews.reasons.rule, pending with a candidate) was
 // read on 2026-12-18; the 20 distinct names are all in KNOWN_RULES, so the
-// sweeps run over KNOWN_RULES (22) and over the whole fixture.
+// sweeps run over KNOWN_RULES (23) and over the whole fixture.
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -347,7 +347,7 @@ describe("criterion 1: unmatched mentions show ruleLabel as the Rule field's mai
     expect(wrong).toEqual([]);
   });
 
-  it("sweep: each of the 22 known rules reads as its label in an unmatched row", async () => {
+  it("sweep: each of the 23 known rules reads as its label in an unmatched row", async () => {
     await openUnmatched(unmatchedWithRules(KNOWN_RULES));
     const wrong: string[] = [];
     KNOWN_RULES.forEach((rule, index) => {
@@ -421,7 +421,7 @@ describe("criterion 2: mention match info on /cafes/<id> shows ruleLabel as the 
     expect(wrong).toEqual([]);
   });
 
-  it("sweep: MentionMatchInfo shows each of the 22 known rules as its label", () => {
+  it("sweep: MentionMatchInfo shows each of the 23 known rules as its label", () => {
     const wrong: string[] = [];
     for (const rule of KNOWN_RULES) {
       cleanup();
@@ -485,7 +485,7 @@ describe("criterion 3: review rows in the Conflicts panel show ruleLabel as main
     expect(wrong).toEqual([]);
   });
 
-  it("sweep: each of the 22 known rules reads as its label in a review row", async () => {
+  it("sweep: each of the 23 known rules reads as its label in a review row", async () => {
     // At most REVIEW_LIST_LIMIT (20) rows are listed, so two halves.
     const halves = [KNOWN_RULES.slice(0, 11), KNOWN_RULES.slice(11)];
     const wrong: string[] = [];

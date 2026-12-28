@@ -5,7 +5,9 @@
 // seven live mentions and the four documents that were not there yet.
 //
 // Expected from the implementation: rows added to `fixtures/dataset.json`,
-// `meta.counts` and `fixtures/README.md`. No code outside tests changes.
+// `meta.counts` and `fixtures/README.md`, and one label for the match rule of
+// mention 446 (tested in `src/components/conflicts/wording.test.ts` and
+// `tests/rule-label-outside-area.test.tsx`).
 //
 // Real data: the live rows of those cafes, mentions and documents, read with
 // read-only selects on 2026-12-28. All seven mentions are live (none
@@ -286,6 +288,30 @@ describe("criterion 6: the seven disagreeing pairs and the size limits", () => {
     ).toEqual(sorted(PAIRS));
   });
 
+  it("the README describes cafe 611 on seating_types in prose below the list", () => {
+    const section =
+      readme()
+        .split(/^## /m)
+        .find((part) => part.startsWith("Pairs that disagree")) ?? "";
+    const afterList = section.slice(section.indexOf("(3194, wifi)"));
+    const prose = afterList
+      .split(/\n\s*\n/)
+      .filter((block) => /\b611\b/.test(block) && /seating_types/.test(block));
+    expect(prose).toHaveLength(1);
+    expect(prose[0]).not.toMatch(/^\s*[-*] /);
+    expect(prose[0]).toMatch(/contradict|conflict|disagree/i);
+  });
+
+  it("the fixture's two seating_types of cafe 611 are couches and communal_table", () => {
+    const values = mentionsOf(611)
+      .filter((mention) => mention.attributes.seating_types)
+      .map((mention) => [mention.id, mention.attributes.seating_types?.value]);
+    expect(values).toEqual([
+      [533, ["couches"]],
+      [2919, ["communal_table"]],
+    ]);
+  });
+
   it("computeConflicts finds exactly those pairs, none on an added cafe", () => {
     const found = [...computeConflicts(loadFixture()).byCafe.values()]
       .flatMap((cafe) => cafe.disagreements)
@@ -359,6 +385,22 @@ describe("the fixture README describes the added rows", () => {
           lacks(mentions, [cafeId]).length > 0,
       ),
     ).toEqual([]);
+  });
+
+  it("it says 16 cafes have a matched mention needing review, as the file does", () => {
+    // 14 before; mentions 373 and 446 add cafes 2562 and 1172.
+    const cafes = new Set(
+      loadFixture()
+        .mentions.filter((m) => m.needs_review && m.cafe_id !== null)
+        .map((m) => m.cafe_id),
+    );
+    expect(cafes.size).toBe(16);
+    const said = [
+      ...readme()
+        .replace(/\s+/g, " ")
+        .matchAll(/(\d+) cafes with a matched mention needing review/g),
+    ].map((match) => match[1]);
+    expect(said).toEqual(["16"]);
   });
 
   it("it gives the date of the addition", () => {
