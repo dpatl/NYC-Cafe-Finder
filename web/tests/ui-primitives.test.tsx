@@ -204,6 +204,38 @@ async function look(element: Element, ...states: string[]) {
 }
 type Look = Awaited<ReturnType<typeof look>>;
 
+const SIDES = ["top", "right", "bottom", "left"] as const;
+
+/**
+ * Each side's border as "2px #rrggbb". Classes apply in stylesheet order, as
+ * in the browser, so `border-t-2` beats `border` wherever it is written.
+ */
+async function borderSides(element: Element): Promise<Record<string, string>> {
+  const names = tokensOf(element).filter((name) => splitClass(name)[0] === "");
+  const css = await compileCss(readWeb("src/app/globals.css"), names);
+  const all = rootVariables(css);
+  const at = (name: string): number => css.indexOf(`${selectorOf(name)} {`);
+  const width = new Map<string, string>();
+  const colour = new Map<string, string>();
+  for (const name of names.sort((a, b) => at(a) - at(b))) {
+    for (const [prop, value] of declarationsFor(css, selectorOf(name))) {
+      const hit = /^border(?:-(.+))?-(width|color)$/.exec(prop);
+      if (hit === null) continue;
+      const sides = SIDES.filter((side) => (hit[1] ?? side) === side);
+      if (sides.length === 0) throw new Error(`Cannot place ${prop}`);
+      // A see-through "/20" stays in the result, so it equals no plain token.
+      const faded = /\/[^/]+$/.exec(name)?.[0] ?? "";
+      for (const side of sides) {
+        if (hit[2] === "width") width.set(side, resolveVars(value, all));
+        else colour.set(side, resolveVars(value, all) + faded);
+      }
+    }
+  }
+  return Object.fromEntries(
+    SIDES.map((side) => [side, `${width.get(side)} ${colour.get(side)}`]),
+  );
+}
+
 function blend(front: string, back: string, alpha: number): string {
   const channel = (hex: string, at: number): number =>
     Number.parseInt(hex.slice(at, at + 2), 16);
@@ -674,6 +706,31 @@ describe("DESIGN.md's component rules", () => {
     expect(shown.get("border-color")).toBe(token("--border"));
     expect(radiusPx(shown.get("border-radius") ?? "0")).toBe(0);
   });
+
+  it("a plain Card has a 2px ink top and 1px border-border elsewhere", async () => {
+    render(<Card />);
+    const edge = `1px ${token("--border")}`;
+    expect(await borderSides(slot("card"))).toEqual({
+      top: `2px ${token("--foreground")}`,
+      right: edge,
+      bottom: edge,
+      left: edge,
+    });
+  });
+
+  it.each(["success", "warning"])(
+    "a Card with border-%s is that colour on all four sides, top still 2px",
+    async (status) => {
+      render(<Card className={`border-${status}`} />);
+      const colour = token(`--${status}`);
+      expect(await borderSides(slot("card"))).toEqual({
+        top: `2px ${colour}`,
+        right: `1px ${colour}`,
+        bottom: `1px ${colour}`,
+        left: `1px ${colour}`,
+      });
+    },
+  );
 
   it("table rows are parted by a full-strength border-border rule", async () => {
     // At 20% the new, lighter --border would all but vanish.

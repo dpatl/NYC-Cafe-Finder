@@ -88,9 +88,10 @@ lists) are square.
 - Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
   sections and rows. `shadow-soft` and `shadow-pop` draw nothing.
 - The board also draws ink (`--foreground`) rules: 2px above each card (`Card`
-  draws it, and keeps it when a page outlines the card in another colour), a 4px
-  top rule and a 3px double rule below on the masthead, a 3px double rule above
-  the footer and 1px above the row list.
+  draws it), a 4px top rule and a 3px double rule below on the masthead, a 3px
+  double rule above the footer and 1px above the row list.
+- A card outlined in a status colour (`border-success`, `border-warning`) takes
+  that colour on all four sides, the 2px top included: no ink rule above it.
 - Headings are serif (`font-heading`).
 - One primary action (`bg-primary`) per view; everything else is `secondary`,
   `outline` or `ghost`.
