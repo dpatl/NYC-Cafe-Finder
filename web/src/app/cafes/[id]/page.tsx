@@ -1,12 +1,15 @@
 // The public cafe page (task 311): verdicts, place, website and map, and never
-// a quote or source. Only the page model of `publicCafePage` reaches the
+// a quote or source; opening hours and a credited photo when known (task 312).
+// Only the page model of `publicCafePage` reaches the
 // components, so nothing else reaches the browser. Query parameters are
 // ignored.
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CafePhoto } from "@/components/cafe/cafe-photo";
 import { FindIt } from "@/components/cafe/find-it";
+import { OpeningHours } from "@/components/cafe/opening-hours";
 import { WorkingHere } from "@/components/cafe/working-here";
 import { DataSourceProblem } from "@/components/data-source-problem";
 import { parseCafeId } from "@/lib/cafes/detail";
@@ -83,6 +86,10 @@ export default async function CafePage({ params }: CafeProps) {
         <ArrowLeft aria-hidden="true" className="size-4" />
         Back to the search
       </Link>
+      {cafe.photo !== null && (
+        // Keyed: a failed image must not hide the next cafe's photo.
+        <CafePhoto key={cafe.photo.imageUrl} name={cafe.name} {...cafe.photo} />
+      )}
       <header className="flex flex-col gap-2 border-t border-foreground pt-4">
         <h1 className="text-2xl wrap-anywhere sm:text-3xl">{cafe.name}</h1>
         {where !== undefined && (
@@ -91,7 +98,14 @@ export default async function CafePage({ params }: CafeProps) {
       </header>
       <div className="mt-2 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
         <WorkingHere facts={cafe.facts} noInfoOn={cafe.noInfoOn} />
-        <FindIt cafe={cafe} />
+        {cafe.hours === null ? (
+          <FindIt cafe={cafe} />
+        ) : (
+          <div className="flex min-w-0 flex-col gap-8">
+            <OpeningHours lines={cafe.hours} />
+            <FindIt cafe={cafe} />
+          </div>
+        )}
       </div>
     </div>
   );
