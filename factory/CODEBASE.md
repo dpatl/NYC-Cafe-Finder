@@ -1003,6 +1003,10 @@ agent run should know:
   block; monid prepare sets both on every record, outside `request_key`, so a call keeps
   one `harvest_requests` row (the first load's tags stay). The CLI does not write the
   block, and rewriting a bundle drops it: add it after the last harvest run.
+  Exception: the 186 live rows from the task 184 pilot were keyed by a scratch prepare
+  that put `factory_run_id` (942/1029) into the fingerprint, so re-preparing a pilot
+  bundle gives different keys. Never re-load the pilot bundles: it would insert duplicate
+  `harvest_requests` rows.
 - `pipeline/harvest/monid_tiktok.py` converts a bundle; `prepare --kind tiktok` reads
   bundles next to scrapecreators pages. Body: caption, `Transcript:` (one segment per
   line, else the run's `text`; the live `text` is the segments joined, so never both),

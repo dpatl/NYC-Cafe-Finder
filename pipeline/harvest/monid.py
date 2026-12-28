@@ -352,7 +352,9 @@ def _read_object(path: Path) -> dict[str, Any]:
 
 def _held_video_run(out: Path, vid: str) -> dict[str, Any] | None:
     """A video run for ``vid`` already on disk: its bundle's (so a re-run keeps the same
-    caption source), else a stored ``/video`` run, else a stored search trimmed to it."""
+    caption source), else a stored ``/video`` run, else a stored search trimmed to it.
+    Among several stored searches holding ``vid`` the first by file name wins (file
+    names are hashes, so this is deterministic but not the newest search)."""
     block = _read_object(out / f"{vid}.json").get("monid")
     held = block.get("video") if isinstance(block, dict) else None
     if isinstance(held, dict) and _item_for(held, vid) is not None:
