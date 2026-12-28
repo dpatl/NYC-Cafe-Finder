@@ -315,7 +315,7 @@ describe("criterion 2: conflict badges in a list row", () => {
       }
     }
     expect(wrong).toEqual([]);
-    expect(flagged).toBe(13);
+    expect(flagged).toBe(14);
   });
 
   it("a same-date disagreement shows attribute disagreement without newer contradicts older", async () => {
@@ -466,7 +466,7 @@ describe("criterion 1 on the page: the conflict filter control and the URL", () 
 
   it("/cafes?conflict=none lists no row with a badge", async () => {
     await openPage(loadFixture(), { conflict: "none" });
-    expect(cafeRows()).toHaveLength(30);
+    expect(cafeRows()).toHaveLength(33);
     for (const row of cafeRows()) expect(shownKinds(row)).toEqual([]);
   });
 

@@ -3,7 +3,7 @@
 // Task 208, acceptance criteria 2 and 3: EXPLORE_ROWS_PAGE_SIZE lowers the
 // rows page size of `/explore` for the browser tests only. Unset, the page
 // lists 50 rows a page as before; set to 20, the fixture's largest bucket
-// (mentions by sentiment, "positive", 32 rows) becomes two pages.
+// (mentions by sentiment, "positive", 39 rows) becomes two pages.
 //
 // Readings chosen where the spec left room:
 // - The variable is read on each request, not once when the page module is
@@ -94,7 +94,7 @@ const POSITIVE = {
   groupBy: "sentiment",
   bar: "positive",
 } as const;
-const POSITIVE_COUNT = 32;
+const POSITIVE_COUNT = 39;
 
 function setSize(value: string | undefined): void {
   vi.stubEnv(VARIABLE, value);
@@ -150,7 +150,7 @@ async function walk(
 }
 
 describe("real data: the frozen fixture has the bucket the criteria name", () => {
-  it("mentions by sentiment, positive, holds 32 rows", () => {
+  it("mentions by sentiment, positive, holds 39 rows", () => {
     const fixture = loadFixture();
     const query = parseBreakdownQuery(POSITIVE);
     expect(mentionRowsBehind(fixture, query, "positive")).toHaveLength(
@@ -159,15 +159,15 @@ describe("real data: the frozen fixture has the bucket the criteria name", () =>
   });
 });
 
-describe("criterion 2: with EXPLORE_ROWS_PAGE_SIZE unset, the positive bucket is one page of 32 rows", () => {
-  it("lists all 32 rows, with no pager and no Next link", async () => {
+describe("criterion 2: with EXPLORE_ROWS_PAGE_SIZE unset, the positive bucket is one page of 39 rows", () => {
+  it("lists all 39 rows, with no pager and no Next link", async () => {
     await open(loadFixture(), POSITIVE);
     expect(positiveRows()).toHaveLength(POSITIVE_COUNT);
     expect(pagerText()).toBeNull();
     expect(nextLink()).toBeNull();
   });
 
-  it("page=2 with the variable unset still shows the one page of 32 rows", async () => {
+  it("page=2 with the variable unset still shows the one page of 39 rows", async () => {
     const fixture = loadFixture();
     const all = await defaultOrder(fixture);
     await open(fixture, { ...POSITIVE, page: "2" });
@@ -185,7 +185,7 @@ describe("criterion 2: with EXPLORE_ROWS_PAGE_SIZE unset, the positive bucket is
     ["full-width 20", "\uFF12\uFF10"],
     ["20 after a zero-width space", "\u200B20"],
   ])(
-    "an unusable value (%s) behaves as unset: one page of 32",
+    "an unusable value (%s) behaves as unset: one page of 39",
     async (_label, value) => {
       const fixture = loadFixture();
       const all = await defaultOrder(fixture);
@@ -206,23 +206,23 @@ describe("criterion 2: with EXPLORE_ROWS_PAGE_SIZE unset, the positive bucket is
   });
 });
 
-describe("criterion 3: with EXPLORE_ROWS_PAGE_SIZE=20, page 2 holds rows 21 to 32 and page 3 clamps to page 2", () => {
-  it("page=2 renders exactly 12 rows, the first being the 21st row of page-size-50 order", async () => {
+describe("criterion 3: with EXPLORE_ROWS_PAGE_SIZE=20, page 2 holds rows 21 to 39 and page 3 clamps to page 2", () => {
+  it("page=2 renders exactly 19 rows, the first being the 21st row of page-size-50 order", async () => {
     const fixture = loadFixture();
     const all = await defaultOrder(fixture);
     setSize("20");
     await open(fixture, { ...POSITIVE, page: "2" });
     const rows = positiveRows();
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(19);
     expect(rows[0]).toBe(all[20]);
     expect(rows).toEqual(all.slice(20));
   });
 
-  it('page=2 says "Page 2 of 2" and "showing 21 to 32", with Previous and no Next', async () => {
+  it('page=2 says "Page 2 of 2" and "showing 21 to 39", with Previous and no Next', async () => {
     setSize("20");
     await open(loadFixture(), { ...POSITIVE, page: "2" });
     expect(pagerText()).toBe("Page 2 of 2");
-    expect(pageText()).toMatch(/showing 21 to 32/i);
+    expect(pageText()).toMatch(/showing 21 to 39/i);
     expect(nextLink()).toBeNull();
     const previous = previousLink();
     expect(previous).not.toBeNull();
@@ -245,7 +245,7 @@ describe("criterion 3: with EXPLORE_ROWS_PAGE_SIZE=20, page 2 holds rows 21 to 3
   });
 
   it.each(["3", "4", "99", "9007199254740993"])(
-    "page=%s clamps to page 2: the same 12 rows and Page 2 of 2",
+    "page=%s clamps to page 2: the same 19 rows and Page 2 of 2",
     async (page) => {
       const fixture = loadFixture();
       const all = await defaultOrder(fixture);
@@ -271,8 +271,8 @@ describe("criterion 3: with EXPLORE_ROWS_PAGE_SIZE=20, page 2 holds rows 21 to 3
   it("the heading still counts every row of the bucket, not one page", async () => {
     setSize("20");
     await open(loadFixture(), { ...POSITIVE, page: "2" });
-    // rowsTable finds the heading "positive: 32 rows" or fails.
-    expect(dataRows(rowsTable("positive", POSITIVE_COUNT))).toHaveLength(12);
+    // rowsTable finds the heading "positive: 39 rows" or fails.
+    expect(dataRows(rowsTable("positive", POSITIVE_COUNT))).toHaveLength(19);
   });
 
   it("the setting is read per request: changing it between page loads changes the paging", async () => {
@@ -282,7 +282,7 @@ describe("criterion 3: with EXPLORE_ROWS_PAGE_SIZE=20, page 2 holds rows 21 to 3
     expect(positiveRows()).toHaveLength(20);
     setSize(undefined);
     await open(fixture, POSITIVE);
-    expect(positiveRows()).toHaveLength(32);
+    expect(positiveRows()).toHaveLength(39);
     setSize("10");
     await open(fixture, POSITIVE);
     expect(positiveRows()).toHaveLength(10);
@@ -291,7 +291,7 @@ describe("criterion 3: with EXPLORE_ROWS_PAGE_SIZE=20, page 2 holds rows 21 to 3
 });
 
 describe("criterion 3, sweep: every page size splits the bucket into full pages that together are the page-size-50 order", () => {
-  it.each([1, 2, 7, 16, 20, 31, 32, 33, 49])(
+  it.each([1, 2, 7, 16, 20, 31, 32, 33, 38, 39, 40, 49])(
     "EXPLORE_ROWS_PAGE_SIZE=%i",
     async (size) => {
       const fixture = loadFixture();

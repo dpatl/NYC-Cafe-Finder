@@ -2,7 +2,7 @@
 //
 // Task 108, acceptance criteria 2 and 6, and the sweeps over real rows:
 // `breakdown` and `rowsBehind` run on `fixtures/dataset.json`, the committed
-// snapshot of real rows (43 cafes, 65 live mentions, 35 documents). The file
+// snapshot of real rows (47 cafes, 72 live mentions, 39 documents). The file
 // is read from disk; no table is read here.
 //
 // The expected buckets were worked out by hand from the snapshot of
@@ -155,7 +155,7 @@ describe("criterion 2: every dimension on the fixture", () => {
     // Bronx and Queens tie on 5.
     expect(pairs(fixture, "cafes", "borough")).toEqual([
       ["Manhattan", 20],
-      ["Brooklyn", 9],
+      ["Brooklyn", 13],
       ["Bronx", 5],
       ["Queens", 5],
       ["Staten Island", 3],
@@ -166,8 +166,8 @@ describe("criterion 2: every dimension on the fixture", () => {
   it("cafes by category", () => {
     // bakery, matcha and tea tie on 2.
     expect(pairs(fixture, "cafes", "category")).toEqual([
-      ["coffee", 23],
-      [NONE, 6],
+      ["coffee", 26],
+      [NONE, 7],
       ["bubble_tea", 4],
       ["bagel_donut", 3],
       ["bakery", 2],
@@ -177,11 +177,11 @@ describe("criterion 2: every dimension on the fixture", () => {
     ]);
   });
 
-  it("cafes by work_friendly: 40 unmarked and 3 marked true (never false in the data)", () => {
+  it("cafes by work_friendly: 42 unmarked and 5 marked true (never false in the data)", () => {
     const result = pairs(fixture, "cafes", "work_friendly");
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual([NONE, 40]);
-    expect(result[1]![1]).toBe(3);
+    expect(result[0]).toEqual([NONE, 42]);
+    expect(result[1]![1]).toBe(5);
     expect(result[1]![0]).not.toBe(NONE);
     expect(idsBehind(fixture, "cafes", "work_friendly", result[1]![0])).toEqual(
       fixture.cafes
@@ -193,7 +193,7 @@ describe("criterion 2: every dimension on the fixture", () => {
 
   it("cafes by match_exclude", () => {
     expect(pairs(fixture, "cafes", "match_exclude")).toEqual([
-      [NONE, 39],
+      [NONE, 43],
       ["generic_name", 2],
       ["not_a_cafe", 2],
     ]);
@@ -203,24 +203,24 @@ describe("criterion 2: every dimension on the fixture", () => {
     expect(pairs(fixture, "mentions", "borough")).toEqual([
       [UNMATCHED, 32],
       ["Manhattan", 25],
-      ["Brooklyn", 6],
+      ["Brooklyn", 13],
       ["Queens", 2],
     ]);
   });
 
-  it("mentions by category: 3 matched mentions sit on cafes with no category", () => {
+  it("mentions by category: 5 matched mentions sit on cafes with no category", () => {
     expect(pairs(fixture, "mentions", "category")).toEqual([
+      ["coffee", 35],
       [UNMATCHED, 32],
-      ["coffee", 30],
-      [NONE, 3],
+      [NONE, 5],
     ]);
   });
 
   it("mentions by source counts mentions, not documents", () => {
-    // blog and video tie on 20. The snapshot has 35 documents for 65 mentions.
+    // The snapshot has 39 documents for 72 mentions.
     expect(pairs(fixture, "mentions", "source")).toEqual([
-      ["reddit", 22],
-      ["blog", 20],
+      ["reddit", 25],
+      ["blog", 24],
       ["video", 20],
       ["review", 3],
     ]);
@@ -228,7 +228,7 @@ describe("criterion 2: every dimension on the fixture", () => {
 
   it("mentions by sentiment", () => {
     expect(pairs(fixture, "mentions", "sentiment")).toEqual([
-      ["positive", 32],
+      ["positive", 39],
       ["neutral", 23],
       ["mixed", 8],
       ["negative", 2],
@@ -238,39 +238,39 @@ describe("criterion 2: every dimension on the fixture", () => {
   it("mentions by match_status", () => {
     expect(pairs(fixture, "mentions", "match_status")).toEqual([
       ["unmatched", 32],
-      ["matched", 17],
-      ["matched_needs_review", 16],
+      ["matched", 22],
+      ["matched_needs_review", 18],
     ]);
   });
 
-  it("mentions by attribute: 18 keys, counts summing past the 32 mentions that have any", () => {
+  it("mentions by attribute: 18 keys, counts summing past the 38 mentions that have any", () => {
     const result = pairs(fixture, "mentions", "attribute");
     expect(named(result)).toEqual([
-      ["laptop_friendly", 13],
-      ["wifi", 12],
-      ["vibe", 9],
-      ["outlets", 8],
+      ["laptop_friendly", 16],
+      ["wifi", 14],
+      ["outlets", 10],
+      ["vibe", 10],
+      ["what_to_order", 7],
+      ["best_times", 6],
       ["seating", 6],
-      ["what_to_order", 6],
-      ["best_times", 5],
+      ["closes", 4],
       ["laptop_policy", 4],
+      ["noise", 4],
+      ["opens", 4],
       ["bathroom", 3],
-      ["closes", 3],
       ["crowding", 3],
-      ["noise", 3],
       ["open_late", 3],
-      ["opens", 3],
+      ["seating_types", 3],
       ["food", 1],
-      ["seating_types", 1],
       ["time_limit_minutes", 1],
       ["wifi_password_required", 1],
     ]);
-    // 33 of the 65 mentions have no attribute. They are in no named bucket;
-    // if the engine shows them, it is as "(none)" with all 33.
+    // 34 of the 72 mentions have no attribute. They are in no named bucket;
+    // if the engine shows them, it is as "(none)" with all 34.
     const none = toCounts(result)[NONE];
-    if (none !== undefined) expect(none).toBe(33);
-    expect(sum(named(result))).toBe(85);
-    expect(totalRows(fixture, "mentions", "attribute")).toBe(65);
+    if (none !== undefined) expect(none).toBe(34);
+    expect(sum(named(result))).toBe(100);
+    expect(totalRows(fixture, "mentions", "attribute")).toBe(72);
   });
 });
 
@@ -421,11 +421,11 @@ describe("sweep: every filter value against every grouping, on the real mentions
     }
   });
 
-  it("criterion 5 on real rows: reddit AND (positive OR mixed) is 12 mentions", () => {
+  it("criterion 5 on real rows: reddit AND (positive OR mixed) is 15 mentions", () => {
     const filters = { source: ["reddit"], sentiment: ["positive", "mixed"] };
-    expect(totalRows(fixture, "mentions", "source", filters)).toBe(12);
+    expect(totalRows(fixture, "mentions", "source", filters)).toBe(15);
     expect(pairs(fixture, "mentions", "source", filters)).toEqual([
-      ["reddit", 12],
+      ["reddit", 15],
     ]);
     expect(
       Object.keys(counts(fixture, "mentions", "sentiment", filters)).sort(),

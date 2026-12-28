@@ -463,14 +463,14 @@ describe("criterion 3: the projected fixture", () => {
       .sort((a, b) => a - b);
     const { points, counts } = mod.mapPoints(data, { showAll: false });
     expect(ids(points)).toEqual(expected);
-    // Facts about the 2026-12-08 snapshot.
-    expect(ids(points)).toEqual([20, 22, 24]);
+    // Facts about the snapshot (2026-12-08, four cafes added by task 283).
+    expect(ids(points)).toEqual([20, 22, 24, 611, 2562]);
     expect(counts).toEqual({
-      eligible: 39,
-      mapped: 38,
+      eligible: 43,
+      mapped: 42,
       missingCoordinates: 1,
-      workFriendlyMapped: 3,
-      shown: 3,
+      workFriendlyMapped: 5,
+      shown: 5,
     });
   });
 
@@ -485,8 +485,8 @@ describe("criterion 3: the projected fixture", () => {
         .map((c) => c.id)
         .sort((a, b) => a - b),
     );
-    expect(all).toHaveLength(38);
-    expect(counts.shown).toBe(38);
+    expect(all).toHaveLength(42);
+    expect(counts.shown).toBe(42);
     // The four match-excluded fixture cafes and the one without coordinates.
     for (const id of [37, 45, 49, 268, 163]) expect(all).not.toContain(id);
   });

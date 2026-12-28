@@ -225,7 +225,7 @@ describe("criterion 3: activating a bar puts bar=X in the URL, and that page sho
 
   it("a bar chosen from the keyboard leads to the same address as a click", async () => {
     await open(loadFixture());
-    const bar = barFor("Brooklyn", 9);
+    const bar = barFor("Brooklyn", 13);
     bar.focus();
     expect(document.activeElement).toBe(bar);
     // A focused button or link is activated by Enter in a browser; jsdom
@@ -467,7 +467,7 @@ describe("criterion 5: cafe rows link to /cafes/<id>", () => {
   it("each row of the rows table links to its cafe by id, once", async () => {
     const fixture = loadFixture();
     await open(fixture, { bar: "Brooklyn" });
-    const table = rowsTable("Brooklyn", 9);
+    const table = rowsTable("Brooklyn", 13);
     for (const row of dataRows(table)) {
       const links = row.querySelectorAll('a[href^="/cafes/"]');
       expect(links).toHaveLength(1);
@@ -649,9 +649,9 @@ describe("criterion 7: the state is fully in the URL", () => {
       parseBreakdownQuery(params),
       "wifi",
     );
-    expect(behind).toHaveLength(12);
-    const rows = dataRows(rowsTable("wifi", 12));
-    expect(rows).toHaveLength(12);
+    expect(behind).toHaveLength(14);
+    const rows = dataRows(rowsTable("wifi", 14));
+    expect(rows).toHaveLength(14);
     expect(unpairedMentions(rows, behind)).toEqual([]);
     expectChart(fixture, params);
   });
@@ -699,7 +699,7 @@ describe("criterion 7: the state is fully in the URL", () => {
   it("the '(none)' attribute bar lists the mentions that carry no attribute", async () => {
     const fixture = loadFixture();
     const params = { rowSet: MENTIONS, groupBy: "attribute" };
-    await expectRowsBehind(fixture, params, { value: "(none)", count: 33 });
+    await expectRowsBehind(fixture, params, { value: "(none)", count: 34 });
   });
 
   it("the same URL opened twice shows the same page", async () => {

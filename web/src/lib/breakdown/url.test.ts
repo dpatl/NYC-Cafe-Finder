@@ -202,7 +202,7 @@ describe("criterion 8: parseBreakdownQuery(toSearchParams(q)) equals q", () => {
     const original = query("mentions", "borough", filters);
     const back = roundTrip("mentions", "borough", filters);
     expect(breakdown(fixture, back)).toEqual(breakdown(fixture, original));
-    expect(breakdown(fixture, back).totalRows).toBe(12);
+    expect(breakdown(fixture, back).totalRows).toBe(15);
   });
 });
 
