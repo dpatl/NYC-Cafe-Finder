@@ -177,8 +177,9 @@ centred column (see Spacing).
   search box with the page's one primary button beside it (both 44px high);
   with no search, three example searches as underlined links; the chips and
   the notes directly under them; an `h2` with the number of cafes (or "Good
-  places to start"), and under it one muted line for each wish no matching cafe
-  is confirmed for; the results as one ordered list; Previous and Next. Cards
+  places to start"), and under it, when there are matches, one muted line for
+  each wish no matching cafe is confirmed for; the results as one ordered list;
+  Previous and Next. Cards
   stand 16px apart; a 1px ink rule opens the run of rows. A search with no
   cafe says so and links to `/`.
 - **Cafe detail (`/cafes/<id>`).** Top to bottom: a link back to the list, the
