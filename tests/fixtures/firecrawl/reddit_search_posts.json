@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "posts": [
+    {
+      "id": "1s9yv01",
+      "name": "t3_1s9yv01",
+      "author": "searchauthorone",
+      "author_fullname": "t2_5se4rc",
+      "subreddit": "uppereastside",
+      "title": "Laptop friendly cafes in Yorkville?",
+      "selftext": "Looking for somewhere with wifi near York Ave.",
+      "score": 41,
+      "ups": 41,
+      "downs": 0,
+      "upvote_ratio": 0.97,
+      "num_comments": 37,
+      "created": 1765900000,
+      "created_utc": 1765900000,
+      "total_awards_received": 0,
+      "is_video": false,
+      "url": "https://www.reddit.com/r/uppereastside/comments/1s9yv01/laptop_friendly_cafes_in_yorkville/"
+    },
+    {
+      "id": "1s9yv02",
+      "name": "t3_1s9yv02",
+      "author": "searchauthortwo",
+      "author_fullname": "t2_7ab1cd",
+      "subreddit": "uppereastside",
+      "title": "Quiet coffee shop to work, Lenox Hill",
+      "selftext": "",
+      "score": 12,
+      "ups": 12,
+      "downs": 0,
+      "upvote_ratio": 0.9,
+      "num_comments": 22,
+      "created": 1765000000,
+      "created_utc": 1765000000,
+      "total_awards_received": 0,
+      "is_video": false,
+      "url": "https://www.reddit.com/r/uppereastside/comments/1s9yv02/quiet_coffee_shop_to_work_lenox_hill/"
+    }
+  ],
+  "after": "t3_1s9yv02"
+}
