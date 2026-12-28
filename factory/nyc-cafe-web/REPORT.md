@@ -1,7 +1,8 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-28. Covers the pass that planned the first part of your front end
-overhaul and built the mood board. Numbers were read live from Supabase.
+Dated 2026-12-28. Covers the pass that built the new look you chose (direction A,
+"Morning paper"), and the scoring run just before it. Numbers were read live from
+Supabase.
 
 ## 1. Where the product stands
 
@@ -16,15 +17,23 @@ What you can do today:
 - the cafe list, a page per cafe, Conflicts and Explore;
 - a "Show on map" link on list rows and cafe pages.
 
-**New:** a mood board with three looks for the new app, to choose from. It is a
-design sample, not part of the app. The app itself still looks as before. **The
-overhaul waits on your choice** (section 2, item 1).
+**New:** the app now has the "Morning paper" look: paper cream and terracotta,
+serif headlines, thin rules, square corners. It has a new header, footer and
+"page not found" page that fit a phone. See the
+[shell screenshots](../../web/design/shell/README.md).
+
+**Not finished:** some older pages still have heavy boxes and bold headings.
+The next task (241) cleans them up. The new search-first home and public cafe
+page are not built.
+
+**One older fault to know:** on a phone narrower than about 414 px the Explore
+chart draws no bars or counts.
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
-| Tasks merged | 28 | 27 |
-| Tasks approved and waiting | 0 | 0 |
-| Draft tasks waiting for you | 30 (4 overhaul, 26 follow-ups) | 54 |
+| Tasks merged | 31 | 28 |
+| Tasks approved and waiting | 1 (241) | 0 |
+| Draft tasks waiting for you | 30 | 30 |
 | Tasks blocked | 0 | 0 |
 
 Live data (kept by the pipeline project, `nyc-cafe-finder`):
@@ -36,46 +45,48 @@ Live data (kept by the pipeline project, `nyc-cafe-finder`):
 | Cafes with a website | 2,921 | 2,921 |
 | Cafes with opening hours | 0 | 0 |
 | Cafes with a photo | 0 (no place to store one yet) | 0 |
-| Cafes marked work-friendly | 366 | 272 |
-| Cafes that a post or video mentions | 531 | 531 |
+| Cafes marked work-friendly | 366 | 366 |
+| Cafes that a post or video mentions | 541 | 531 |
 | Creators / documents | 20 / 338 | 20 / 338 |
 | Mentions (current) | 1,851 | 1,851 |
-| Mentions linked to a cafe / not linked | 981 / 870 | 981 / 870 |
-| Mentions flagged for review | 1,337 | 1,337 |
+| Mentions linked to a cafe / not linked | 1,016 / 835 | 981 / 870 |
+| Linked mentions that are only suggestions | 493 | not reported |
+| Mentions flagged for review | 1,328 | 1,337 |
 | Cafe match reviews pending | 4,868 | 4,868 |
 
 ## 2. Needs the owner
 
-**Blocked tasks:** none.
+**Blocked tasks:** none. Nothing stops task 241 from being built.
 
-### 1. Choose a look (task 238). The whole overhaul waits on this.
+### 1. Desktop header (draft task 266)
 
-Look at the [mood board](../../web/design/mood-board/README.md). Screenshots
-are on that page; no download is needed.
+On a wide screen the header is one row: name on the left, links on the right.
+The mood board you chose showed a large centred name with the links beneath.
+Phones already match the board. Compare
+[as built](../../web/design/shell/screenshots/cafes-1440.png) with
+[the board](../../web/design/mood-board/screenshots/a-1440.png).
 
-- **A "Morning paper"**: magazine-like, paper cream and terracotta, thin rules.
-- **B "Corner coffeehouse"**: cosy, oat and roast brown, round cards.
-- **C "Tiled counter"**: graphic, cream and olive green, hard shadows.
+Reply **"266: one row"** (keep as built, more room for content) or
+**"266: centred"** (follow the board, taller header).
 
-The planner recommends **B**: no cafe has a photo yet, so colour, type and soft
-cards have to carry the warmth. It made that recommendation before the board
-was drawn, so judge by the pictures.
+### 2. Cafe photos (draft task 252)
 
-Reply **"238: A"**, **"238: B"**, **"238: C"**, or a mix such as **"238: B with
-the colours of A"**.
+May the site show a cafe's own website share image (the preview picture a link
+shows) by linking to it, without storing it? Such images are normally not
+free to reuse. The other choice is free-licensed photos and your own only.
+This is needed before any photo is built (ideas 86 and 87).
 
-The board has **no real photos**: the free photo sources refused downloads, so
-the photo block is a drawing. Tasks 239, 240 and 241 depend on your answer.
+Reply **"252: link share images"** or **"252: free and own photos only"**.
 
-### 2. Browser tests (opportunity 44): close or re-plan?
+### 3. Browser tests (opportunity 44): close or re-plan?
 
 It is still marked in progress but has no open tasks to finish it. You rejected
-its tasks, saying browser tests come with the new pages. Its finish lines are
-unmet: there is no browser test suite. (One small follow-up, 211, is in item 4.)
+its tasks, saying browser tests come with the new pages. There is no browser test
+suite yet. (One small follow-up, 211, is in item 5.)
 
 Reply **"close 44"** or **"re-plan 44"**.
 
-### 3. "Show on map" (opportunity 62): close or re-plan?
+### 4. "Show on map" (opportunity 62): close or re-plan?
 
 The links are built. Three of four finish lines are met. The unmet one: opening
 the map for one cafe should show its pin, not hide it in a group of dots. The
@@ -83,12 +94,15 @@ task for it (188) was rejected as overtaken by the overhaul.
 
 Reply **"close 62"** or **"re-plan 62"**.
 
-### 4. Old follow-ups to sort (26 drafts)
+### 5. Draft follow-ups to sort (28 more drafts)
 
-These are small fixes noticed during reviews. None blocks the overhaul.
+Small fixes noticed during reviews. None blocks the overhaul.
 
 | Idea | Drafts | What they are about |
 | --- | --- | --- |
+| New look (85), new | 267 | Header links get cut off on a phone with enlarged text |
+| New look (85), new | 268 | Unknown cafe page is blank with scripts off |
+| Mood board (85) | 243 | Say the photo is a drawing; American spelling |
 | Data viewer (24), tests and setup | 113, 114, 124, 127, 151, 152, 153 | Test cleanup, sample-data script, faster checks |
 | Data viewer (24), errors | 125, 126, 154 | "Try again" button, clearer failures |
 | Data viewer (24), choices for you | 123, 140, 141 | See below; 141 compares lists in any order |
@@ -98,7 +112,6 @@ These are small fixes noticed during reviews. None blocks the overhaul.
 | Rule names (43) | 197, 198 | Labels and mentions with no recorded rule |
 | Browser tests (44) | 211 | Very large page numbers |
 | "Show on map" (62) | 203 | Guard test; needs the new page addresses |
-| Mood board (85) | 243 | Say on the page that the photo is a drawing; American spelling |
 
 Reply **"approve <ids>"** or **"reject <ids>"**. Leaving them is also fine.
 
@@ -107,79 +120,107 @@ Reply **"approve <ids>"** or **"reject <ids>"**. Leaving them is also fine.
 - **140**, two posts tied for newest date: **"140: option b"** (show the tie) or
   **"140: keep as is"**.
 
-### 5. For your information and small items
+### 6. For your information and small items
 
-- **Proposed idea 92, a private preview link** so you can open design pages on
-  your phone. It gets scored next pass. Reply **"reject 92"** only if you do not
+- **New proposed idea 94:** running the tests can overwrite an app build that is
+  in use in the same folder. It happened once in this pass and the check was
+  redone. It gets scored next pass. Reply **"reject 94"** only if you do not
   want it.
-- **Model prices are missing.** Today's build ran on `claude-opus-5-6` and
-  `claude-sonnet-5-6`, which have no price in
-  `factory/nyc-cafe-web/config.json`. Costs used the 5-5 prices. Add the 5-6
-  prices under `cost` if you want exact figures.
-- **Two old branches remain on GitHub** (`factory/task-237-mood-board` and
-  `factory/codebase-map-nyc-cafe-web-2026-12-28`). The session is not allowed
-  to delete them. Delete them there if you like.
+- **Model prices are missing** for `claude-opus-5-6` and `claude-sonnet-5-6` in
+  `factory/nyc-cafe-web/config.json`. Costs used the 5-5 prices. Add them under
+  `cost` if you want exact figures.
+- **Merged task branches remain on GitHub.** The session is not allowed to
+  delete them. Delete them there if you like.
 - **First live run of the viewer** (only you can). Copy `web/.env.example` to
   `web/.env.local`, fill in `SUPABASE_URL` and `SUPABASE_SERVER_KEY`, set
   `CAFE_DATA_SOURCE=supabase`, run `npm --prefix web run viewer`. You should
-  see "live" and 4,648 cafes.
+  see "live" (now at the bottom of the page) and 4,648 cafes.
 - **Automatic checks** are still not set in the config, so the factory runs them
   by hand. Reply **"set the checks as proposed"** (lint, typecheck, test).
 
 ## 3. Recent changes
 
-### 2026-12-28: mood board with three looks (task 237)
+"Smoke run" below means starting the built app and loading nine pages.
 
-[PR #159](https://github.com/dpatl/NYC-Cafe-Finder/pull/159)
+### 2026-12-28: new header, footer and "not found" page (task 240)
 
-- **What changed:** a mood board with three directions, each shown at phone and
-  desktop width, with fonts and four design references. The cafes shown are
-  made-up samples. The app's code did not change.
-- **Why:** opportunity 85 (warm design system) requires your approval of a look
-  before anything is built on it.
+[PR #168](https://github.com/dpatl/NYC-Cafe-Finder/pull/168)
+
+- **What changed:** a new header that marks the current section, a footer that
+  now carries the "sample or live data" label, one page frame, and a styled
+  "page not found".
+- **Why:** opportunity 85 asks for a shell that works on phone and desktop.
 - **How it was tested:**
-  - Required: three complete looks, readable colour contrast, nothing loaded
-    from other websites, licences for fonts, screenshots that match, no sideways
-    scrolling, under 3 MB (it is 2.3 MB).
-  - 51 new tests were written first. Lint, type check and all tests passed
-    (2,862 tests; 9 of 9 start-up checks).
-  - Review passed on the first round, with one small note (fixed) and one
-    follow-up. The reviewer broke the board five ways on purpose and each
-    matching test failed.
-  - A real browser at phone and desktop widths: no sideways scroll, fonts
-    loaded, nothing failed to load. It passed. Its two wording notes were fixed
-    before merging.
+  - Required: one header, content and footer; four links once each; current
+    section marked; no sideways scroll; links easy to tap on a phone.
+  - 60 new or changed tests failed first. At merge, 3,123 tests, lint, type
+    check and the smoke run passed (9 of 9).
+  - Review passed on the first round with one small note, fixed.
+  - Real browser at 390 px and 1440 px: passed, including keyboard focus on all
+    header links.
 - **Effect on data:** none.
-- **Known gaps:** no real photos; task 243; idea 92.
+- **Known gaps:** tasks 266, 267, 268 (section 2).
 
-### 2026-12-28: plan and project map
+### 2026-12-28: buttons, cards, inputs and tables restyled (task 239)
 
-- Opportunity 85 was split into tasks 237 to 241. The factory approved 237 on
-  its own, as it needed no decision.
-- The factory's map of the front end code was refreshed
-  ([PR #157](https://github.com/dpatl/NYC-Cafe-Finder/pull/157)).
+[PR #167](https://github.com/dpatl/NYC-Cafe-Finder/pull/167)
 
-### 2026-12-28: your decisions were recorded
+- **What changed:** the eight shared building blocks now follow the new look.
+- **Why:** so real pages change, not only the colour settings.
+- **How it was tested:**
+  - Required: every button and label type still works; keyboard focus and
+    disabled states still visible; old tests pass unchanged.
+  - 106 new tests, then 3 more. 3,052 tests and the smoke run passed.
+  - **Two review rounds.** The first found that coloured cards lose their dark
+    top line, although the design notes said they keep it. The notes were
+    corrected to match the screen and tests added. The second round passed.
+  - The browser check raised the same point and passed everything else. It was
+    not repeated, because the fix changed no screen output.
+- **Effect on data:** none.
+- **Known gaps:** leftovers on individual pages are written into task 241.
 
-- Drafts 207, 209 and 210 (browser tests of the old viewer) rejected.
-- 26 old follow-up drafts that the overhaul makes pointless were rejected.
-- Search filters by place and ranks by the other words, saying what is not
-  confirmed (for example "no info on noise").
-- The public cafe page is `/cafes/<id>`; your owner page moves to
-  `/admin/cafes/<id>`.
-- Holiday rules in opening hours are ignored for now.
+### 2026-12-28: colours, fonts and design notes (task 238)
+
+[PR #166](https://github.com/dpatl/NYC-Cafe-Finder/pull/166)
+
+- **What changed:** the direction A colours and two fonts, stored inside the
+  project, and rewritten design notes. Your approval is recorded.
+- **Why:** you chose "A" on 2026-12-28; everything else builds on it.
+- **How it was tested:**
+  - Required: readable contrast, fonts stored locally, nothing loaded from
+    other websites.
+  - 45 new tests failed first. 2,943 tests and the smoke run passed.
+  - Review passed on the first round; four wording notes were fixed.
+  - Real browser at both widths: right fonts and background, no sideways scroll.
+- **Effect on data:** none.
+- **Known gaps:** task 252; faint outlines and chart bars are in task 241.
+
+### 2026-12-28: scoring of two ideas
+
+- **92, private preview link: rejected.** You had already chosen from
+  screenshots, and a real preview needs hosting, which you put off. It can be
+  reopened when you decide to go online.
+- **93, label suggested mentions: accepted, rank 8.** 493 linked mentions are
+  only suggestions, and the quotes on your cafe page do not say so. Best built
+  with the owner-area redesign (89).
+- The factory approved tasks 239, 240 and 241 on its own, as none needed a
+  decision from you.
+
+Earlier the same day: the mood board
+([PR #159](https://github.com/dpatl/NYC-Cafe-Finder/pull/159), task 237) and
+the plan for the new look were reported in the previous report.
 
 ## 4. Up next
 
-Nothing is approved yet. After you answer task 238, the next pass builds it,
-then 239 and 240, then 241. After that it plans idea 86, the search-first home.
+**Task 241: the older pages in the new look.** Approved and ready. It was left
+for the next pass because a pass builds at most three tasks.
 
-| Task | What and why | Tested by |
-| --- | --- | --- |
-| 238 | Colours, fonts and design notes in your chosen look; everything else builds on them | Your choice is recorded; text is readable against its background; fonts are stored in the project; real browser check at both widths |
-| 239 | Restyle buttons, cards, inputs and tables | All button and label types still work; keyboard focus still visible; old tests pass unchanged |
-| 240 | New header, footer, page frame and "not found" page, fitting phones | One row of links on a phone, easy to tap; current section marked; no sideways scroll |
-| 241 | Bring every existing page into the new look | Every page at both widths, with search, filters and map panel still working |
+- Why: it removes the heavy leftover styling. After it, the finish lines of
+  opportunity 85 can be checked.
+- Tested by: no heavy styling left in the code; old page tests still pass; each
+  page at both widths with no sideways scroll and no errors; search, tabs,
+  filters and map panel still work; chart bars readable without colour;
+  screenshots of every page.
 
 Then, from your overhaul brief (already scored and accepted):
 
@@ -190,7 +231,8 @@ Then, from your overhaul brief (already scored and accepted):
   now" has no hours to work with yet.
 - **89** owner pages under `/admin`, old links redirect.
 
-Idea 28 (match reviews with no suggested cafe) is also accepted and not planned.
+Also accepted, not planned: 93 (above) and 28 (match reviews with no suggested
+cafe).
 
 ## 5. Cost and effort
 
@@ -201,17 +243,17 @@ not captured.
 
 | Run (UTC) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| 12-08 to 12-28 01:55, everything up to the last report | about 15 h | 18,561,933 | $140.29 |
-| 12-28 02:00 last report | about 2 min | 115,236 | $0.32 |
-| 12-28 04:22 idle pass | none | 0 | $0 |
-| 12-28 04:38 code map and plan | about 7 min | 263,546 | $1.12 |
-| 12-28 04:45 build, review, check and merge 237 | about 28 min | 595,134 | $2.60 |
-| **Total** | about 16 h | 19,535,849 | **$144.34** |
+| Everything up to the previous report's table | about 16 h | 19,535,849 | $144.34 |
+| 12-28 05:13 previous report | about 2 min | 102,100 | $0.29 |
+| 12-28 07:40 score ideas 92 and 93 | about 2 min | 204,150 | $1.14 |
+| 12-28 07:43 build and merge 238, 239, 240 | about 1 h 25 min | 1,646,139 | $7.87 |
+| **Total** | about 17 h | 21,488,238 | **$153.64** |
 
 This report is not yet counted.
 
-- **Overhaul so far: $5.90** ($3.86 for part 85, of its $35 cap; $2.04 to score
-  86 to 89). Caps for the five parts total $175.
+- **This build by task:** 238 $2.46, 239 $2.96, 240 $2.45.
+- **Overhaul so far: $13.77** ($11.73 for part 85, of its $35 cap; $2.04 to
+  score 86 to 89). Caps for the five parts total $175.
 - **Earlier features:** data viewer $66.80, cafe map $16.89, unmatched filters
   $7.03, rule names $5.97, by-source view $5.79, "Show on map" $4.63 of $15,
   browser tests $2.79 of $40.
