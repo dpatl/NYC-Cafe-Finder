@@ -991,6 +991,18 @@ agent run should know:
   `--out` inside the git checkout (resolved: relative, `..`, symlinks)
   exits 2 before any request or write. Live calls from the cloud session: `MONID_API_KEY=proxy-injected`
   for that command only.
+- Pick mode (task 200): `--pick <id or /video/ url>` (repeatable, not with `--query`)
+  fetches transcript and comments for those videos only and never searches. Values are
+  ASCII-digit ids or urls on `tiktok.com`, `www.` or `m.` (query never sent); one bad
+  value exits 2 before any request. The caption comes from the video's bundle or a run
+  stored in `<out>/.monid-runs`, so reusing a search result needs that search stored in
+  the same `--out`; otherwise one `/video` call (404 skips the id). Whether Monid's
+  transcript and comments endpoints accept a bare id is unconfirmed live (sent only when
+  `/video` returns no url).
+- A bundle may carry a top-level `"harvest": {"factory_task_id", "factory_run_id"}`
+  block; monid prepare sets both on every record, outside `request_key`, so a call keeps
+  one `harvest_requests` row (the first load's tags stay). The CLI does not write the
+  block, and rewriting a bundle drops it: add it after the last harvest run.
 - `pipeline/harvest/monid_tiktok.py` converts a bundle; `prepare --kind tiktok` reads
   bundles next to scrapecreators pages. Body: caption, `Transcript:` (one segment per
   line, else the run's `text`; the live `text` is the segments joined, so never both),
@@ -1034,13 +1046,12 @@ and no work facts. Manifest: `supabase/loads/2026-12-17_task184_monid_pilot_mani
 What a run should know:
 
 - Do not run the CLI with `--query` for a pilot: it fetches transcript and comments for
-  every search result (20 per query). Search first, pick videos by caption, then fetch
-  parts for the picks only (attempt 2 used `_Store` from a scratch script; same bundle
-  layout, so `prepare --kind tiktok` reads them).
+  every search result (20 per query). Search first, pick videos by caption, then run it
+  with `--pick` (task 200) and the same `--out`.
 - The hourly limit is a sliding window: after 49 calls in 15 minutes, wait until the
   first call is an hour old.
-- The monid prepare path leaves `harvest_requests.factory_task_id` and
-  `factory_run_id` null; set them right after the load.
+- Put the `harvest` block (above) in each bundle before prepare, so
+  `harvest_requests.factory_task_id` and `factory_run_id` are set by the load.
 - About one video in four has no transcript (404) even with speech; pick videos that
   already show comments in the search item.
 
