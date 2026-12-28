@@ -531,11 +531,43 @@ def test_task24_spec_backfill_after_cafe_sources_created() -> None:
 # ---------------------------------------------------------------------------
 
 
+# Task 205: ``refresh_cafe_profiles()`` sets ``cafes.work_friendly`` from confirmed laptop
+# evidence when the function runs; applying the migration changes no rows. Only in that file,
+# only inside that function's body, and only an ``update cafes`` whose ``set`` targets are
+# exactly ``work_friendly`` and/or ``updated_at`` is exempt.
+_WORK_FRIENDLY_FILE = "_cafe_profiles_work_friendly.sql"
+_FUNCTION_BODY = re.compile(
+    r"(create or replace function refresh_cafe_profiles\(\) [^$]*? as \$\$)(.*?)(\$\$)"
+)
+_CAFES_UPDATE = re.compile(r"\bupdate cafes(?: (?:as )?\w+)? set (.*?) (?=from |where )")
+
+
+def _without_work_friendly_update(name: str, sql: str) -> str:
+    """``sql`` with task 205's exempt ``update cafes`` statements removed (that file only)."""
+    if not name.endswith(_WORK_FRIENDLY_FILE):
+        return sql
+
+    def body(match: re.Match[str]) -> str:
+        def update(stmt: re.Match[str]) -> str:
+            targets = {
+                part.split("=")[0].strip().split(".")[-1]
+                for part in re.split(r", (?![^()]*\))", stmt.group(1))
+            }
+            return "" if targets and targets <= {"work_friendly", "updated_at"} else stmt.group(0)
+
+        return match.group(1) + _CAFES_UPDATE.sub(update, match.group(2)) + match.group(3)
+
+    return _FUNCTION_BODY.sub(body, sql)
+
+
 @pytest.mark.parametrize("table", PROTECTED_TABLES)
 def test_task24_criterion_2_no_update_or_delete_of_product_rows(table: str) -> None:
     for path in _sql_files():
         sql = normalise(path.read_text(encoding="utf-8"))
-        assert not re.search(rf"\bupdate (only )?{table}\b", sql), f"{path.name} updates {table}"
+        updates = _without_work_friendly_update(path.name, sql)
+        assert not re.search(rf"\bupdate (only )?{table}\b", updates), (
+            f"{path.name} updates {table}"
+        )
         assert not re.search(rf"\bdelete from (only )?{table}\b", sql), (
             f"{path.name} deletes from {table}"
         )
