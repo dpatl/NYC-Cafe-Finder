@@ -91,7 +91,7 @@ and one expected text:
 | `/`                                                   | end at `/cafes`                               |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
 | `/cafes/739`                                          | be 200 and contain the cafe's name, "outlets" |
-| `/cafes/999999`                                       | be 404                                        |
+| `/cafes/999999`                                       | be 404 and contain the not-found heading      |
 | `/conflicts`                                          | be 200 and contain the three tab labels       |
 | `/explore`                                            | be 200                                        |
 | `/explore?rowSet=mentions&groupBy=attribute&bar=wifi` | be 200 and contain "wifi:"                    |
@@ -139,7 +139,7 @@ Reads the live database instead of the snapshot, still read-only:
 3. In the same file, set `CAFE_DATA_SOURCE=supabase`.
 4. Run the same one command: `npm --prefix web run viewer`.
 
-The header then says "live" with the load time (it says "fixture" in fixture
+The footer then says "live" with the load time (it says "fixture" in fixture
 mode). The data is loaded once per server process; restart the viewer to see
 newer rows. A missing variable, a rejected key or a row that does not match the
 schema is shown on the page, naming the variable or table, never the key.
@@ -433,30 +433,32 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 
 ## Layout
 
-| Path                  | What                                                     |
-| --------------------- | -------------------------------------------------------- |
-| `src/app/layout.tsx`  | App shell: header, product name, nav                     |
-| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
-|                       | `/map`                                                   |
-| `src/app/cafes/[id]/` | The cafe detail page, `/cafes/<id>`                      |
-| `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind        |
-| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem   |
-| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows        |
-| `src/lib/cafes/`      | Cafe list query (`query.ts`: URL parsing, filtering,     |
-|                       | paging) and cafe detail (`detail.ts`: `cafeDetail()`)    |
-| `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds  |
-| `src/lib/breakdown/`  | Breakdown engine: `breakdown()`, `rowsBehind()`, URL     |
-| `src/components/`     | `cafes/` (table, badges, filters, paging, and the        |
-|                       | detail page's `EvidenceList` and `MentionMatchInfo`),    |
-|                       | `conflicts/` (badges, the detail panel, the parts of     |
-|                       | `/conflicts`), `explore/` (controls, chart, rows table   |
-|                       | and URL helpers of `/explore`) and shared pieces such as |
-|                       | `DataSourceProblem`                                      |
-| `fixtures/`           | Committed snapshot the viewer reads by default           |
-| `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens         |
-| `DESIGN.md`           | What the tokens mean and the rules for using them        |
-| `design/mood-board/`  | Three candidate looks for the owner to compare (static)  |
-| `tests/`              | Vitest tests                                             |
+| Path                    | What                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| `src/app/layout.tsx`    | App shell: header, page frame and footer                 |
+| `src/app/*/page.tsx`    | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
+|                         | `/map`                                                   |
+| `src/app/cafes/[id]/`   | The cafe detail page, `/cafes/<id>`                      |
+| `src/app/globals.css`   | Design tokens (CSS variables) wired into Tailwind        |
+| `src/app/error.tsx`     | Shown when a page fails, such as a data source problem   |
+| `src/app/not-found.tsx` | Shown for an unknown address or cafe                     |
+| `src/lib/data/`         | Data layer: `getDataset()`, sources, derived rows        |
+| `src/lib/cafes/`        | Cafe list query (`query.ts`: URL parsing, filtering,     |
+|                         | paging) and cafe detail (`detail.ts`: `cafeDetail()`)    |
+| `src/lib/conflicts/`    | Conflict rules: `computeConflicts()`, lists, thresholds  |
+| `src/lib/breakdown/`    | Breakdown engine: `breakdown()`, `rowsBehind()`, URL     |
+| `src/components/`       | `cafes/` (table, badges, filters, paging, and the        |
+|                         | detail page's `EvidenceList` and `MentionMatchInfo`),    |
+|                         | `conflicts/` (badges, the detail panel, the parts of     |
+|                         | `/conflicts`), `explore/` (controls, chart, rows table   |
+|                         | and URL helpers of `/explore`) and shared pieces such as |
+|                         | `DataSourceProblem`                                      |
+|                         | `shell/` holds the header, its nav links and the footer  |
+| `fixtures/`             | Committed snapshot the viewer reads by default           |
+| `src/components/ui/`    | shadcn/ui primitives, restyled to use the tokens         |
+| `DESIGN.md`             | What the tokens mean and the rules for using them        |
+| `design/mood-board/`    | Three candidate looks for the owner to compare (static)  |
+| `tests/`                | Vitest tests                                             |
 
 Colours come from tokens only. A test fails on a hex literal, a literal
 `rgb()`/`hsl()`/`oklch()` or a Tailwind palette class in `src/components` or
