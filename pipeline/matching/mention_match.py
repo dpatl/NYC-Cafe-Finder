@@ -70,6 +70,14 @@ candidates recorded, and a mention never creates a cafe.
    normalised name at the hinted address (``address_match``). A one-word name from
    ``DESCRIPTIVE_WORDS`` ("Roast", "Corner Cafe", "The Bean") is held to the same
    address rule (``review_descriptive_name``) but may still be suggested.
+   - ``review_outside_area`` (task 199): a neighbourhood hint left no candidate at
+     all, and exactly one cafe in the neighbourhood's borough is a near-exact name
+     (name score, ``token_sort_ratio`` and the plain-name score all at least
+     ``AUTO_MATCH_NAME_SCORE``, not a subset; "18.5 gram coffee" hinted Flushing,
+     2.2 km from its centroid). It is the only candidate added and is a suggestion,
+     never an auto-match. Not for a chain, generic or descriptive name, nor with a
+     bare street hint or an ``address_hint`` that gives another street key. Two or
+     more such cafes: none.
 3. Otherwise ``needs_review`` is true and ``cafe_id`` is the best candidate only when
    both its ``token_set_ratio`` and ``token_sort_ratio`` are at least
    ``SUGGEST_NAME_SCORE`` and it beats the next by at least ``SUGGEST_MARGIN`` points.
@@ -167,6 +175,7 @@ RULE_STREET = "street_match"
 RULE_DESCRIPTIVE_NAME = "review_descriptive_name"
 RULE_STREET_CONFLICT = "review_street_conflict"
 RULE_FLAGGED_GENERIC = "review_flagged_generic"
+RULE_OUTSIDE_AREA = "review_outside_area"
 
 # One ordinary word that many unrelated cafes are called ("Corner Cafe", "The Bean",
 # "Roast"): such a name only auto-matches at its address.
@@ -277,8 +286,11 @@ def _name_hint(cafe_name: str) -> str | None:
 
 
 def _chain_key(normalized: str) -> str:
-    """Space-free name without a trailing branch number ("frisson espresso 44")."""
+    """Space-free name without a trailing branch number ("frisson espresso 44"). A
+    trailing decimal ("cafe 1.5") is part of the name, not a branch number."""
     compact = normalized.replace(" ", "")
+    if "." in normalized.rsplit(" ", 1)[-1]:
+        return compact
     return _TRAILING_DIGITS.sub("", compact) or compact
 
 
@@ -286,10 +298,12 @@ def _chain_groups(names: Iterable[str]) -> dict[str, int]:
     """Fuzzy name group id per normalised name: names whose ``_chain_key`` forms score at
     least ``CHAIN_NAME_SCORE`` (``fuzz.ratio``) are linked, transitively, so "KUNG FU TEA"
     and "KUNGFU TEA", "MOGE TEE"/"MOGE TEA"/"MOGEE TEA", or "FRISSON ESPRESSO" and
-    "FRISSON ESPRESSO 44" are one group.
+    "FRISSON ESPRESSO 44" are one group. Names whose decimals differ are never linked
+    ("1.5 GRAM" / "15 GRAM").
     """
     ordered = sorted(set(names))
     keys = [_chain_key(n) for n in ordered]
+    decimals = [[t for t in n.split() if "." in t] for n in ordered]
     parent = list(range(len(ordered)))
 
     def find(i: int) -> int:
@@ -302,6 +316,8 @@ def _chain_groups(names: Iterable[str]) -> dict[str, int]:
         for _match, _score, j in process.extract(
             query, keys, scorer=fuzz.ratio, score_cutoff=CHAIN_NAME_SCORE, limit=None
         ):
+            if decimals[i] != decimals[j]:
+                continue
             ri, rj = find(i), find(j)
             if ri != rj:
                 parent[max(ri, rj)] = min(ri, rj)
@@ -569,6 +585,7 @@ def match_mention(
     street_hits: list[_Candidate] = []
     extra: list[_Candidate] = []  # same-name branches outside the hint, for the reviewer
     branches: list[_Candidate] = []  # strong name matches anywhere, for the branch rule
+    nearby: list[_Candidate] = []  # near-exact names in the borough, outside the area
     for cafe in index.cafes:
         cafe_name = index.names[cafe.id]
         set_score = float(fuzz.token_set_ratio(form, index.forms[cafe.id]))
@@ -620,6 +637,15 @@ def match_mention(
             if not inside:
                 candidates.append(replace(candidate, inside=True))
                 continue
+        if (
+            not inside
+            and not subset
+            and isinstance(area, Neighborhood)
+            and index.boroughs[cafe.id] == area.borough
+            and min(score, sort_score, candidate.raw_score) >= AUTO_MATCH_NAME_SCORE
+        ):
+            distance = _in_area(cafe, area, index)[1]
+            nearby.append(replace(candidate, distance_m=distance, inside=False))
         if inside:
             candidates.append(candidate)
         elif (
@@ -695,6 +721,18 @@ def match_mention(
     if chosen is not None and chosen.cafe.match_exclude == GENERIC_NAME:
         # A generic-name row (task 71) is only ever a suggestion, whatever matched it.
         needs_review, rule = True, RULE_FLAGGED_GENERIC
+    if (
+        rule == RULE_NO_CANDIDATES
+        and street is None  # outside-area branches on a street hint are never suggested
+        and not chain
+        and len(nearby) == 1
+        and index.chain_size(index.names[nearby[0].cafe.id]) < CHAIN_MIN_CAFES
+        and not _address_differs(hint_key, nearby[0].cafe)
+    ):
+        # Suggestion only: ``needs_review`` stays true.
+        rule, chosen = RULE_OUTSIDE_AREA, nearby[0]
+        candidates = [chosen]
+        extra = [c for c in extra if c.cafe.id != chosen.cafe.id]
     if extra:
         # Every same-name branch is listed when a street hint may point outside the area.
         candidates = sorted([*candidates, *extra], key=_rank)

@@ -509,6 +509,40 @@ Suggestions only (`needs_review` rows); no auto-match rule changed. In
   needs_review and auto-matched unchanged). The 3 `review_document` rows (task 38
   `PROTECTED_RULES`) are skipped.
 
+### Decimal names and the outside-area suggestion (task 199)
+
+- A decimal is one ordered token: `normalize_name("18.5 GRAM COFFEE")` is
+  `18.5 gram` (was `18 5 gram`), so "5.18" no longer equals "18.5". The dot in "No.2"
+  still separates. `number_tokens` / `numbers_differ` compare decimals whole;
+  `_chain_key` never strips a trailing decimal as a branch number, and names whose
+  decimals differ are never one chain group. On the cafes snapshot only two
+  normalised names change (cafes 4 and 888) and no chain group does.
+- `review_outside_area` (`mention_match.RULE_OUTSIDE_AREA`): a neighbourhood hint
+  left no candidate, and exactly one cafe in that borough is a near-exact name (all
+  name scores >= `AUTO_MATCH_NAME_SCORE`, not a subset, not a chain, no differing
+  address, no bare street hint: task 44 lists such far branches but never suggests
+  them). Suggested with `needs_review` true, never confirmed. No radius changed.
+  The web app has no wording for this rule yet.
+- Near spellings stay suggestions or nothing, never confirmed: "Mo Cafe" scores 50
+  against MOKAFÉ (below `CANDIDATE_NAME_SCORE` 80, so nothing); "Off Grids Commons"
+  scores 97 but cafe 1390 is in Bayside, so hinted Flushing it is a
+  `review_outside_area` suggestion.
+- Labelled set (`evaluate report`, opportunity 15 files): the report is identical
+  before and after, mentions and places.
+
+  | total | correct | wrong | precision | recall |
+  |---|---|---|---|---|
+  | `auto_accept` | 107 -> 107 | 1 -> 1 | 0.9907 -> 0.9907 | 0.5632 -> 0.5632 |
+  | `auto_accept` holdout | 54 -> 54 | 1 -> 1 | 0.9818 -> 0.9818 | 0.5567 -> 0.5567 |
+  | `suggested` | 64 -> 64 | 1 -> 1 | 0.9846 -> 0.9846 | 0.3368 -> 0.3368 |
+  | `suggested` holdout | 34 -> 34 | 1 -> 1 | 0.9714 -> 0.9714 | 0.3505 -> 0.3505 |
+
+  Place rules: `accept_name_distance` 26/0, `accept_phone_name_distance` 4/1
+  (correct/wrong), one-token false accepts 1, multi-token 0. Without the street-hint
+  exclusion one more labelled mention would be suggested ("here bk", Bushwick Ave,
+  correct), but task 44's far-branch tests fail.
+- Stored mentions were not re-matched.
+
 ### Provenance going forward and `trace` (task 78)
 
 Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
