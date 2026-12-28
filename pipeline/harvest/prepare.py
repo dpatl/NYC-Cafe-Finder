@@ -27,7 +27,9 @@ raw response for ``--kind``:
   ``pipeline.harvest.monid_tiktok``): one document with ``Transcript:`` and
   ``Comments:`` blocks, and one ``monid`` request per section's run (``runId`` as the
   provider request id; ``section_requests`` maps ``caption``, ``transcript`` and
-  ``comment``). A bundle without a usable video exits 1.
+  ``comment``). Of a bundle's optional ``"harvest"`` object only ``factory_task_id`` and
+  ``factory_run_id`` are read; they tag every record and do not change its
+  ``request_key``. A bundle without a usable video exits 1.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
   [...]}``; live responses wrap each item as ``{"media": {...}}``, which is unwrapped)
   or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with
@@ -652,7 +654,16 @@ def _monid_provenance(
     page: Mapping[str, object], rows: Sequence[DocumentRow]
 ) -> list[tuple[DocumentRow, list[RequestRecord]]]:
     """Task 182: one ``monid`` record per section's run (the video's search or video run
-    for the caption, the transcript run, the comments run), each keyed by the video id."""
+    for the caption, the transcript run, the comments run), each keyed by the video id.
+    Task 200: the ``harvest`` block's factory ids are set on the records afterwards, so
+    they stay out of ``request_key`` (a stored run is the same call under any factory
+    run)."""
+    block = page.get("harvest")
+    block = {} if block is None else block
+    if not isinstance(block, Mapping):
+        raise InputError("harvest must be a JSON object")
+    task = _opt_int(block.get("factory_task_id"), "factory_task_id")
+    factory_run = _opt_int(block.get("factory_run_id"), "factory_run_id")
     bundle: MonidBundle = parse_bundle(page)
     out: list[tuple[DocumentRow, list[RequestRecord]]] = []
     for row in rows:
@@ -686,7 +697,8 @@ def _monid_provenance(
             account_handle=handle,
             account_url=url,
         )
-        out.append((new, records))
+        tagged = [replace(r, factory_task_id=task, factory_run_id=factory_run) for r in records]
+        out.append((new, tagged))
     return out
 
 
