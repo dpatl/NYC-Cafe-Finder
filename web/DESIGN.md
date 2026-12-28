@@ -103,7 +103,8 @@ lists) are square.
 - Status is never colour alone: a badge always carries a text label.
 - A mark that is null is shown, not left blank: a dashed, muted badge reading
   "not set". Set marks are filled (`accent` for a category, `success` for work
-  friendly, `destructive` for a match exclusion).
+  friendly, `destructive` for a match exclusion). Search results are the
+  exception: a null work friendly mark is not mentioned.
 - A fact a source did not give (date, creator, sentiment, source link, score)
   is said in words in `text-muted-foreground` ("no date", "no usable source
   link", "not recorded"), never left blank or shown as a dash.
