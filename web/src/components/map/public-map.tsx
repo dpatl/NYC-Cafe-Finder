@@ -4,6 +4,11 @@
 // cafe is drawn on top. Below the map, a text note gives the number of cafes
 // shown, since screen readers cannot use the canvas.
 //
+// With `focus` (task 309, the one-cafe map of the public page) it starts at
+// street level on that point, asks for two fingers or a modifier key to move
+// (`cooperativeGestures`), so the page still scrolls, has no count note and
+// takes its height from the caller.
+//
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId` and `onSelectHref` changes reach it
 // through refs and effects. Colours are the design tokens of `globals.css`,
@@ -40,6 +45,11 @@ export interface PublicMapProps {
   geojson: PublicMapGeoJson;
   selectedId: number | null;
   onSelectHref: (id: number) => string;
+  /**
+   * `[longitude, latitude]` of the one-cafe map, read when the map is made.
+   * A click then goes nowhere: `onSelectHref` is never called.
+   */
+  focus?: [number, number];
 }
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
@@ -65,6 +75,9 @@ const NYC_BOUNDS: LngLatBoundsLike = [
   [-74.26, 40.49],
   [-73.7, 40.92],
 ];
+
+/** Street level, for the one-cafe map. */
+const FOCUS_ZOOM = 15;
 
 /**
  * Credit shown in our own attribution control. The liberty style's tilejson
@@ -218,6 +231,7 @@ export function PublicMap({
   geojson,
   selectedId,
   onSelectHref,
+  focus,
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -226,6 +240,7 @@ export function PublicMap({
   const selectedRef = useRef(selectedId);
   const hrefRef = useRef(onSelectHref);
   const routerRef = useRef(router);
+  const focusRef = useRef(focus);
   const [noWebGl, setNoWebGl] = useState(false);
 
   useEffect(() => {
@@ -239,12 +254,16 @@ export function PublicMap({
   const attachMap = useCallback((container: HTMLDivElement | null) => {
     if (container === null) return;
     setWorkerUrl(WORKER_URL);
+    const center = focusRef.current;
     let map: MapLibreMap;
     try {
       map = new MapLibreMap({
         container,
         style: STYLE_URL,
-        bounds: NYC_BOUNDS,
+        // Not both: MapLibre would use `bounds` instead of the center.
+        ...(center === undefined
+          ? { bounds: NYC_BOUNDS }
+          : { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }),
         attributionControl: { compact: false, customAttribution: ATTRIBUTION },
       });
     } catch {
@@ -284,11 +303,12 @@ export function PublicMap({
 
     map.on("click", POINTS, (event: MapLayerMouseEvent) => {
       const id = Number(event.features?.[0]?.properties?.id);
-      if (!Number.isInteger(id) || id <= 0) return;
+      if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
       routerRef.current.push(hrefRef.current(id), { scroll: false });
     });
 
-    for (const layer of [CLUSTERS, POINTS]) {
+    // No pointer cursor where a click does nothing.
+    for (const layer of center === undefined ? [CLUSTERS, POINTS] : []) {
       map.on("mouseenter", layer, () => {
         map.getCanvas().style.cursor = "pointer";
       });
@@ -322,10 +342,12 @@ export function PublicMap({
   }, [selectedId]);
 
   return (
-    <div className="flex h-full min-h-80 flex-col gap-2">
+    <div
+      className={`flex h-full flex-col gap-2 ${focus ? "" : "min-h-80"}`.trim()}
+    >
       <div
         ref={attachMap}
-        className="min-h-80 w-full flex-1 overflow-hidden rounded-lg border border-border"
+        className={`w-full flex-1 overflow-hidden rounded-lg border border-border ${focus ? "" : "min-h-80"}`.trim()}
       >
         {noWebGl ? (
           <p role="status" className="p-4 text-sm text-muted-foreground">
@@ -333,9 +355,11 @@ export function PublicMap({
           </p>
         ) : null}
       </div>
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        {cafeCountNote(geojson.features.length)}
-      </p>
+      {focus ? null : (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {cafeCountNote(geojson.features.length)}
+        </p>
+      )}
     </div>
   );
 }

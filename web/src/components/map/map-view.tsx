@@ -3,6 +3,9 @@
 // the page's plain props into its `onSelectHref` (a server page cannot pass a
 // function to a client component).
 //
+// The lazy component is exported so the one-cafe map (task 309) shares this
+// one loader.
+//
 // Client only. It must not import `@/lib/map/map`: that module type-imports
 // the server-only public dataset, and the client-file guard follows type
 // imports. So the page passes `selectHrefBase`, the `/map` URL of the current
@@ -13,7 +16,7 @@
 import dynamic from "next/dynamic";
 import type { PublicMapGeoJson } from "@/components/map/public-map";
 
-const PublicMap = dynamic(
+export const LazyPublicMap = dynamic(
   () => import("@/components/map/public-map").then((mod) => mod.PublicMap),
   {
     ssr: false,
@@ -36,7 +39,7 @@ export function MapView({
 }) {
   const separator = selectHrefBase.includes("?") ? "&" : "?";
   return (
-    <PublicMap
+    <LazyPublicMap
       geojson={geojson}
       selectedId={selectedId}
       onSelectHref={(id: number) =>
