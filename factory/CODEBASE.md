@@ -1140,6 +1140,37 @@ and `_manifest.json` (32 named rows decided, 22 changed: 4 cleared, 9 `not_a_caf
 list); the final flag state is task 71's manifest overlaid with its `decisions`. The re-match
 after it (`2026-12-02_task73_rematch_*`) changed 0 of 508 active rows.
 
+### New areas, rematch revert and Reddit search records (task 186)
+
+- `neighborhoods.py` adds Yorkville, Lenox Hill, Lincoln Square, Sutton Place, Bath
+  Beach, Navy Yard, Brooklyn Bridge Park, South Slope, Montrose, Hunts Point, Throggs
+  Neck, Eltingville and Great Kills, with aliases "Lennox Hill", "Throgs Neck",
+  "Brooklyn Navy Yard", "BK Navy Yard", "Lincoln Sq" and "Sutton Pl". There is no bare
+  Lenox, York, Sutton or Lincoln alias, and "Montrose Ave" is a street. A comment on an
+  entry's line names the neighbour circle it sits in or overlaps.
+- `pipeline.extract.rematch` updates a row only while it still holds its exported match
+  columns, so a row changed since the export is skipped (re-export and re-run). The
+  optional `--revert-sql <file>` writes the same statements with old and new swapped.
+- Labelled set (opportunity 15 files), before -> after. m176 moved from suggestion to
+  auto-accept; place rules are unchanged.
+
+  | result set | correct | wrong | precision | recall |
+  |---|---|---|---|---|
+  | `auto_accept` | 107 -> 108 | 1 -> 1 | 0.991 -> 0.991 | 0.563 -> 0.568 |
+  | `auto_accept` holdout | 54 -> 55 | 1 -> 1 | 0.982 -> 0.982 | 0.557 -> 0.567 |
+  | `suggested` | 64 -> 63 | 1 -> 1 | 0.985 -> 0.984 | 0.337 -> 0.332 |
+  | `suggested` holdout | 34 -> 33 | 1 -> 1 | 0.971 -> 0.971 | 0.351 -> 0.340 |
+
+- Rematch dry run of the 1851 active mentions (2026-12-28, not applied):
+  `supabase/loads/2026-12-28_task186_rematch_mentions.sql`, `_revert.sql` and
+  `_report.json`. 68 rows change, 9 of them to a new auto-link; 32 of the 68 were
+  already pending from task 199 (`rows_already_pending_on_main` in the report).
+- `harvest prepare --kind reddit` also takes saved `reddit/search-posts` responses
+  (`harvest.capability`, or a `posts` list and no `post`): one `scrapecreators`
+  `harvest_requests` record per call holding `harvest.params` only, no document and no
+  post list. Save each search response with a `harvest` block (`params`, `credits`,
+  `factory_task_id`, `factory_run_id`) in the run's `--raw` directory.
+
 ### Match evaluation: label files and `pipeline.matching.evaluate` (task 116)
 
 Tooling to measure both matchers against hand-labelled pairs. Code only; the labelled
