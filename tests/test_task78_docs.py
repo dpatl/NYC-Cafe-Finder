@@ -89,6 +89,8 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and not p.name.endswith("_section_request_view.sql")
         # Task 182 adds provider 'monid' to the harvest_requests check.
         and not p.name.endswith("_harvest_requests_provider_monid.sql")
+        # Task 204 adds the cafe_profiles table and refresh_cafe_profiles().
+        and not p.name.endswith("_cafe_profiles.sql")
         # Factory-state migrations (factory_* tables) are not pipeline schema.
         and "_factory_" not in p.name
     ]

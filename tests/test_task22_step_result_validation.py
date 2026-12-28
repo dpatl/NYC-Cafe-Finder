@@ -39,7 +39,7 @@ BAD_DATA_STEP = "_test_task22_bad_data"
 SMUGGLED_DATA_STEP = "_test_task22_smuggled_data"
 SMUGGLED_OK_STEP = "_test_task22_smuggled_ok"
 TASK22_STEPS = (BAD_DATA_STEP, SMUGGLED_DATA_STEP, SMUGGLED_OK_STEP)
-EXISTING_STEPS = {"healthcheck", "osm_refresh", "overture_refresh"}
+EXISTING_STEPS = {"healthcheck", "osm_refresh", "overture_refresh", "profiles_refresh"}  # task 204
 VALIDATION_ERRORS = (TypeError, ValueError)
 
 
@@ -315,3 +315,12 @@ def test_existing_step_overture_refresh_builds_valid_results(
 
     monkeypatch.setattr(module, "query_places", _read_fails)
     assert _run_step("overture_refresh", FakeDB()).ok is False
+
+
+def test_existing_step_profiles_refresh_builds_valid_results() -> None:
+    """Task 204: the step returns a valid StepResult on success and on a failing rpc."""
+    from tests.test_task204_profiles_step import FakeClient
+
+    assert _run_step("profiles_refresh", FakeClient()).ok is True
+    failing = FakeClient(raise_on_execute=RuntimeError("rpc failed"))
+    assert _run_step("profiles_refresh", failing).ok is False

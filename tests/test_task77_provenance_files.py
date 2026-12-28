@@ -113,8 +113,13 @@ def _code(sql: str) -> str:
 
 def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
     path = _migration_path()
-    # Later tasks' migrations (task 83: ``*_section_request_view.sql``) come after it.
-    later = ("_section_request_view.sql", "_harvest_requests_provider_monid.sql")
+    # Later tasks' migrations (task 83: ``*_section_request_view.sql``, task 182: the monid
+    # provider check, task 204: ``*_cafe_profiles.sql``) come after it.
+    later = (
+        "_section_request_view.sql",
+        "_harvest_requests_provider_monid.sql",
+        "_cafe_profiles.sql",
+    )
     others = [
         p.name
         for p in MIGRATIONS.glob("*.sql")

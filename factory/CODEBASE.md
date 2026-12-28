@@ -661,12 +661,15 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
 | `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
+| `cafe_profiles` | one per cafe with an active linked mention | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`. See "Cafe profiles" below |
 | `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
 | `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
 | `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
 
-RLS is on for every table with **zero policies**: only the service role (and
-the MCP) can read or write. A browser client needs read policies via migration.
+RLS is on for every table. Only `cafe_profiles` has a policy (select of linked
+rows for `anon` and `authenticated`); every other table has none, so only the
+service role (and the MCP) can read or write it. A browser client needs read
+policies via migration.
 Product schema is committed under `supabase/migrations/`
 (`<14-digit version>_<name>.sql`, versions as `list_migrations` reports them):
 `baseline_product_tables` (the five product tables, a no-op on the live DB) and
@@ -688,6 +691,32 @@ least one capital letter, or all lower case only when `cafe_name` is too
 `venue_line_errors`). A venue-only row whose line is little more than the name, or
 that is `positive` with a negation word outside the name, has `needs_review` and
 `match_reasons.weak_venue_line`.
+
+### Cafe profiles (task 204)
+
+`cafe_profiles` is rebuilt by the SQL function `refresh_cafe_profiles()` (service
+role only, `security invoker`), which the step `profiles_refresh`
+(`uv run python -m pipeline run profiles_refresh`) calls; it is not in the daily
+cron. The aggregation rules live only in the function (migration
+`cafe_profiles`), with no Python copy.
+
+- Confirmed link: active (`superseded_at` null), `cafe_id` set, `needs_review`
+  false; suggested link: the same with `needs_review` true.
+- The counting unit is the distinct `document_id`. Venue-only mentions count
+  toward `mention_count` / `document_count` only.
+- `attributes.<name>` = `{value, basis, agree, conflict, values}`. `basis` is
+  `confirmed` when any confirmed document states the attribute, else
+  `suggested`. Scalars: most basis documents, then most suggested, then text
+  ascending; `conflict` counts basis documents stating another value; `values`
+  holds `{confirmed, suggested}` document counts per value (the work_friendly
+  rule, task 205, reads `laptop_friendly` from these). Lists: sorted union,
+  `conflict` 0. Free text (the function's array, today `best_times`; extend it
+  when the vocabulary gains a `text` attribute): top 5 strings, no `values`.
+- Rows are never deleted: a cafe with no active linked mention gets
+  `linked = false` (hidden from clients), other columns untouched. A re-run over
+  unchanged mentions writes nothing. Quotes and urls are not in the profile.
+- Returns `{inserted, updated, unlinked, unchanged, profiles}`; `profiles` counts
+  the linked profiles.
 
 ## 8. Data sources (findings 2026-11-29, opportunities 13 and 14)
 

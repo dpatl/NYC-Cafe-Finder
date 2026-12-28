@@ -1,0 +1,11187 @@
+{
+"_note": "Task 204 sample of cafe_mentions read 2026-12-27 from project uxyvxepuscjnqdboptzg: every active linked mention plus 40 superseded and 40 unlinked. Ids remapped from 860001; quotes, locators, urls and names removed, only attribute values kept.",
+"mentions": [
+{
+"id": 860001,
+"document_id": 860001,
+"cafe_id": 860001,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"open_late": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860002,
+"document_id": 860001,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"wifi": null,
+"open_late": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860003,
+"document_id": 860002,
+"cafe_id": 860003,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"noise": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860004,
+"document_id": 860002,
+"cafe_id": 860004,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"noise": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860005,
+"document_id": 860003,
+"cafe_id": 860005,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"laptop_friendly": null
+}
+},
+{
+"id": 860006,
+"document_id": 860004,
+"cafe_id": 860006,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"open_late": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860007,
+"document_id": 860005,
+"cafe_id": 860001,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"open_late": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860008,
+"document_id": 860006,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"wifi": null,
+"opens": null,
+"outlets": null,
+"open_late": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860009,
+"document_id": 860007,
+"cafe_id": 860007,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"opens": null,
+"outlets": null,
+"seating": null,
+"laptop_friendly": null
+}
+},
+{
+"id": 860010,
+"document_id": 860008,
+"cafe_id": 860008,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860011,
+"document_id": 860008,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860012,
+"document_id": 860008,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860013,
+"document_id": 860008,
+"cafe_id": 860009,
+"needs_review": true,
+"superseded": true,
+"attributes": {
+"vibe": [
+"music"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860014,
+"document_id": 860008,
+"cafe_id": 860010,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many"
+}
+},
+{
+"id": 860015,
+"document_id": 860008,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860016,
+"document_id": 860009,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "limited",
+"open_late": true
+}
+},
+{
+"id": 860017,
+"document_id": 860009,
+"cafe_id": 860013,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860018,
+"document_id": 860009,
+"cafe_id": 860014,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860019,
+"document_id": 860009,
+"cafe_id": 860015,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"closes": "24:00",
+"outlets": "many",
+"seating": "ample",
+"bathroom": "yes",
+"open_late": true
+}
+},
+{
+"id": 860020,
+"document_id": 860009,
+"cafe_id": 860016,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "23:00",
+"open_late": true
+}
+},
+{
+"id": 860021,
+"document_id": 860010,
+"cafe_id": 860017,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"seating": "ample",
+"bathroom": "yes",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860022,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860023,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"best_times": "early"
+}
+},
+{
+"id": 860024,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860025,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860026,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"best_times": "weekdays; busy for weekend brunch"
+}
+},
+{
+"id": 860027,
+"document_id": 860010,
+"cafe_id": 860018,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860028,
+"document_id": 860010,
+"cafe_id": 860019,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860029,
+"document_id": 860010,
+"cafe_id": 860020,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860030,
+"document_id": 860010,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860031,
+"document_id": 860011,
+"cafe_id": 860022,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860032,
+"document_id": 860011,
+"cafe_id": 860023,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_policy": "no_laptops",
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860033,
+"document_id": 860011,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "no_laptops"
+}
+},
+{
+"id": 860034,
+"document_id": 860011,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "no_laptops"
+}
+},
+{
+"id": 860035,
+"document_id": 860011,
+"cafe_id": 860024,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_policy": "no_laptops"
+}
+},
+{
+"id": 860036,
+"document_id": 860011,
+"cafe_id": 860025,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860037,
+"document_id": 860011,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "none",
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860038,
+"document_id": 860011,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "weekends_no_laptops"
+}
+},
+{
+"id": 860039,
+"document_id": 860011,
+"cafe_id": 860026,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860040,
+"document_id": 860011,
+"cafe_id": 860027,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860041,
+"document_id": 860011,
+"cafe_id": 860028,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "no_laptops"
+}
+},
+{
+"id": 860042,
+"document_id": 860011,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "weekends_no_laptops"
+}
+},
+{
+"id": 860043,
+"document_id": 860012,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860044,
+"document_id": 860012,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+]
+}
+},
+{
+"id": 860045,
+"document_id": 860013,
+"cafe_id": 860029,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"wifi_password_required": true
+}
+},
+{
+"id": 860046,
+"document_id": 860013,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860047,
+"document_id": 860013,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"tea"
+]
+}
+},
+{
+"id": 860048,
+"document_id": 860014,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860049,
+"document_id": 860014,
+"cafe_id": 860030,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860050,
+"document_id": 860014,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860051,
+"document_id": 860015,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860052,
+"document_id": 860015,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860053,
+"document_id": 860015,
+"cafe_id": 860027,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860054,
+"document_id": 860015,
+"cafe_id": 860032,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860055,
+"document_id": 860015,
+"cafe_id": 860033,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"crowding": "busy",
+"best_times": "a bit early"
+}
+},
+{
+"id": 860056,
+"document_id": 860016,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860057,
+"document_id": 860017,
+"cafe_id": 860034,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860058,
+"document_id": 860018,
+"cafe_id": 860034,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860059,
+"document_id": 860019,
+"cafe_id": 860034,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860060,
+"document_id": 860020,
+"cafe_id": 860035,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"chocolate chip cookie"
+]
+}
+},
+{
+"id": 860061,
+"document_id": 860021,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"what_to_order": [
+"crepe cakes",
+"fruit-infused teas"
+]
+}
+},
+{
+"id": 860062,
+"document_id": 860021,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"minimal"
+],
+"what_to_order": [
+"black sesame desserts"
+]
+}
+},
+{
+"id": 860063,
+"document_id": 860022,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"peanut butter cookie milk latte"
+]
+}
+},
+{
+"id": 860064,
+"document_id": 860023,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"vibe": [
+"aesthetic"
+],
+"what_to_order": [
+"dark chocolate tart",
+"cheesecake",
+"Mille-feuille",
+"chocolate chip cookie"
+]
+}
+},
+{
+"id": 860065,
+"document_id": 860024,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"salt breads"
+]
+}
+},
+{
+"id": 860066,
+"document_id": 860001,
+"cafe_id": 860013,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "27:00",
+"open_late": true
+}
+},
+{
+"id": 860067,
+"document_id": 860001,
+"cafe_id": 860001,
+"needs_review": false,
+"superseded": true,
+"attributes": {
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860068,
+"document_id": 860002,
+"cafe_id": 860004,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860069,
+"document_id": 860002,
+"cafe_id": 860036,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860070,
+"document_id": 860003,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860071,
+"document_id": 860003,
+"cafe_id": 860034,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860072,
+"document_id": 860003,
+"cafe_id": 860005,
+"needs_review": false,
+"superseded": true,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860073,
+"document_id": 860003,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860074,
+"document_id": 860004,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "23:00",
+"open_late": true,
+"what_to_order": [
+"chai lattes",
+"the totoro"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860075,
+"document_id": 860005,
+"cafe_id": 860001,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "24:00",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860076,
+"document_id": 860006,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "26:00",
+"outlets": "some",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860077,
+"document_id": 860025,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "06:00",
+"outlets": "some",
+"what_to_order": [
+"banana foster latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860078,
+"document_id": 860026,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "weekdays_only",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860079,
+"document_id": 860027,
+"cafe_id": 860037,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "full_menu",
+"wifi": "available",
+"what_to_order": [
+"margherita"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860080,
+"document_id": 860028,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"seating_types": [
+"booths"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860081,
+"document_id": 860007,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"opens": "06:00",
+"outlets": "many",
+"seating": "ample",
+"what_to_order": [
+"cold brew"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860082,
+"document_id": 860029,
+"cafe_id": 860038,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860083,
+"document_id": 860001,
+"cafe_id": 860001,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860084,
+"document_id": 860001,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"closes": "26:00",
+"open_late": true
+}
+},
+{
+"id": 860085,
+"document_id": 860003,
+"cafe_id": 860005,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860086,
+"document_id": 860008,
+"cafe_id": 860039,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860087,
+"document_id": 860008,
+"cafe_id": 860009,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860088,
+"document_id": 860008,
+"cafe_id": 860040,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860089,
+"document_id": 860010,
+"cafe_id": 860041,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860090,
+"document_id": 860010,
+"cafe_id": 860042,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860091,
+"document_id": 860010,
+"cafe_id": 860029,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860092,
+"document_id": 860010,
+"cafe_id": 860043,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860093,
+"document_id": 860010,
+"cafe_id": 860044,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860094,
+"document_id": 860010,
+"cafe_id": 860045,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860095,
+"document_id": 860010,
+"cafe_id": 860046,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860096,
+"document_id": 860010,
+"cafe_id": 860030,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860097,
+"document_id": 860010,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860098,
+"document_id": 860010,
+"cafe_id": 860048,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860099,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860100,
+"document_id": 860010,
+"cafe_id": 860049,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860101,
+"document_id": 860010,
+"cafe_id": 860050,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860102,
+"document_id": 860010,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860103,
+"document_id": 860010,
+"cafe_id": 860051,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860104,
+"document_id": 860010,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860105,
+"document_id": 860012,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "none"
+}
+},
+{
+"id": 860106,
+"document_id": 860012,
+"cafe_id": 860052,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860107,
+"document_id": 860012,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860108,
+"document_id": 860012,
+"cafe_id": 860053,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860109,
+"document_id": 860012,
+"cafe_id": 860054,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860110,
+"document_id": 860012,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"best_times": "early morning, before 10 AM"
+}
+},
+{
+"id": 860111,
+"document_id": 860012,
+"cafe_id": 860055,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860112,
+"document_id": 860012,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"best_times": "midday on a weekday"
+}
+},
+{
+"id": 860113,
+"document_id": 860014,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860114,
+"document_id": 860014,
+"cafe_id": 860013,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860115,
+"document_id": 860014,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860116,
+"document_id": 860014,
+"cafe_id": null,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860117,
+"document_id": 860016,
+"cafe_id": 860043,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860118,
+"document_id": 860017,
+"cafe_id": 860056,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860119,
+"document_id": 860018,
+"cafe_id": 860056,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860120,
+"document_id": 860019,
+"cafe_id": 860057,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860121,
+"document_id": 860011,
+"cafe_id": 860058,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860122,
+"document_id": 860011,
+"cafe_id": 860059,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860123,
+"document_id": 860011,
+"cafe_id": 860060,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860124,
+"document_id": 860011,
+"cafe_id": 860061,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860125,
+"document_id": 860030,
+"cafe_id": 860062,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"cappuccino"
+]
+}
+},
+{
+"id": 860126,
+"document_id": 860031,
+"cafe_id": 860063,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860127,
+"document_id": 860031,
+"cafe_id": 860064,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860128,
+"document_id": 860031,
+"cafe_id": 860065,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860129,
+"document_id": 860031,
+"cafe_id": 860066,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"vibe": [
+"study"
+],
+"wifi": "good",
+"noise": "quiet",
+"closes": "19:30",
+"seating": "ample",
+"open_late": false
+}
+},
+{
+"id": 860130,
+"document_id": 860031,
+"cafe_id": 860067,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860131,
+"document_id": 860031,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860132,
+"document_id": 860032,
+"cafe_id": 860065,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860133,
+"document_id": 860032,
+"cafe_id": 860066,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860134,
+"document_id": 860032,
+"cafe_id": 860040,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860135,
+"document_id": 860033,
+"cafe_id": 860068,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "unreliable",
+"outlets": "few"
+}
+},
+{
+"id": 860136,
+"document_id": 860033,
+"cafe_id": 860069,
+"needs_review": true,
+"superseded": true,
+"attributes": {}
+},
+{
+"id": 860137,
+"document_id": 860033,
+"cafe_id": 860070,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "few",
+"what_to_order": [
+"adeni chai"
+]
+}
+},
+{
+"id": 860138,
+"document_id": 860033,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860139,
+"document_id": 860034,
+"cafe_id": 860071,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860140,
+"document_id": 860034,
+"cafe_id": 860072,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860141,
+"document_id": 860034,
+"cafe_id": 860073,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860142,
+"document_id": 860034,
+"cafe_id": 860074,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860143,
+"document_id": 860034,
+"cafe_id": 860075,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860144,
+"document_id": 860034,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860145,
+"document_id": 860034,
+"cafe_id": 860076,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860146,
+"document_id": 860035,
+"cafe_id": 860077,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860147,
+"document_id": 860035,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860148,
+"document_id": 860035,
+"cafe_id": 860079,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860149,
+"document_id": 860035,
+"cafe_id": 860051,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860150,
+"document_id": 860036,
+"cafe_id": 860080,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"wifi": "unreliable"
+}
+},
+{
+"id": 860151,
+"document_id": 860036,
+"cafe_id": 860081,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860152,
+"document_id": 860036,
+"cafe_id": 860082,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860153,
+"document_id": 860036,
+"cafe_id": 860075,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860154,
+"document_id": 860036,
+"cafe_id": 860083,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "busy",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860155,
+"document_id": 860036,
+"cafe_id": 860084,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860156,
+"document_id": 860037,
+"cafe_id": 860085,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860157,
+"document_id": 860037,
+"cafe_id": 860086,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860158,
+"document_id": 860037,
+"cafe_id": 860087,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"bathroom": "yes"
+}
+},
+{
+"id": 860159,
+"document_id": 860037,
+"cafe_id": 860088,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"bathroom": "yes"
+}
+},
+{
+"id": 860160,
+"document_id": 860037,
+"cafe_id": 860089,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860161,
+"document_id": 860037,
+"cafe_id": 860090,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860162,
+"document_id": 860037,
+"cafe_id": 860091,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"crowding": "packed"
+}
+},
+{
+"id": 860163,
+"document_id": 860038,
+"cafe_id": 860013,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "limited"
+}
+},
+{
+"id": 860164,
+"document_id": 860038,
+"cafe_id": 860027,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860165,
+"document_id": 860039,
+"cafe_id": 860066,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860166,
+"document_id": 860039,
+"cafe_id": 860092,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "loud"
+}
+},
+{
+"id": 860167,
+"document_id": 860039,
+"cafe_id": 860075,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860168,
+"document_id": 860039,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860169,
+"document_id": 860039,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "some"
+}
+},
+{
+"id": 860170,
+"document_id": 860040,
+"cafe_id": 860093,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"opens": "06:00",
+"closes": "15:00",
+"open_late": false
+}
+},
+{
+"id": 860171,
+"document_id": 860041,
+"cafe_id": 860094,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "ample"
+}
+},
+{
+"id": 860172,
+"document_id": 860042,
+"cafe_id": 860081,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "ample",
+"what_to_order": [
+"single-origin pour over",
+"New Orleans iced coffee"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860173,
+"document_id": 860042,
+"cafe_id": 860095,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "available",
+"what_to_order": [
+"cortado",
+"drip",
+"scone"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860174,
+"document_id": 860042,
+"cafe_id": 860096,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"signature espresso",
+"single-origin pour over"
+]
+}
+},
+{
+"id": 860175,
+"document_id": 860042,
+"cafe_id": 860097,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"noise": "quiet",
+"what_to_order": [
+"batch brew",
+"small-batch espresso"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860176,
+"document_id": 860042,
+"cafe_id": 860083,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "ample",
+"what_to_order": [
+"pour over",
+"flat white"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860177,
+"document_id": 860042,
+"cafe_id": 860098,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"noise": "moderate",
+"what_to_order": [
+"cold brew",
+"espresso"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860178,
+"document_id": 860043,
+"cafe_id": 860099,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "available",
+"opens": "07:00",
+"closes": "19:00",
+"seating": "limited",
+"open_late": false,
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860179,
+"document_id": 860043,
+"cafe_id": 860100,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "10:00",
+"closes": "20:00",
+"outlets": "few",
+"open_late": false,
+"seating_types": [
+"small_tables"
+]
+}
+},
+{
+"id": 860180,
+"document_id": 860043,
+"cafe_id": 860101,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "none",
+"opens": "07:00",
+"closes": "16:00",
+"outlets": "none",
+"bathroom": "yes",
+"open_late": false
+}
+},
+{
+"id": 860181,
+"document_id": 860043,
+"cafe_id": 860102,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "07:00",
+"closes": "21:30",
+"seating": "ample",
+"open_late": true,
+"laptop_policy": "weekends_no_laptops"
+}
+},
+{
+"id": 860182,
+"document_id": 860043,
+"cafe_id": 860103,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "18:00",
+"outlets": "few",
+"open_late": false,
+"best_times": "early, for a good table"
+}
+},
+{
+"id": 860183,
+"document_id": 860043,
+"cafe_id": 860104,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "17:00",
+"bathroom": "yes",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860184,
+"document_id": 860043,
+"cafe_id": 860105,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"closes": "20:00",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860185,
+"document_id": 860043,
+"cafe_id": 860106,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "17:00",
+"outlets": "few",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860186,
+"document_id": 860044,
+"cafe_id": 860107,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "19:00",
+"seating": "ample",
+"bathroom": "yes",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860187,
+"document_id": 860044,
+"cafe_id": 860108,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"crowding": "packed",
+"best_times": "right at opening",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860188,
+"document_id": 860044,
+"cafe_id": 860109,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+],
+"wifi": "available",
+"opens": "08:00",
+"closes": "17:00",
+"outlets": "none",
+"open_late": false
+}
+},
+{
+"id": 860189,
+"document_id": 860044,
+"cafe_id": 860110,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"wifi": "available",
+"opens": "06:30",
+"closes": "18:00",
+"seating": "ample",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860190,
+"document_id": 860044,
+"cafe_id": 860019,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860191,
+"document_id": 860044,
+"cafe_id": 860111,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"vibe": [
+"minimal"
+],
+"wifi": "available",
+"opens": "07:00",
+"closes": "18:00",
+"open_late": false
+}
+},
+{
+"id": 860192,
+"document_id": 860044,
+"cafe_id": 860112,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"closes": "16:00",
+"seating": "ample",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860193,
+"document_id": 860044,
+"cafe_id": 860113,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "21:00",
+"seating": "ample",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860194,
+"document_id": 860044,
+"cafe_id": 860114,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "06:30",
+"closes": "19:00",
+"seating": "ample",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860195,
+"document_id": 860044,
+"cafe_id": 860115,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "good",
+"opens": "07:00",
+"closes": "21:00",
+"bathroom": "yes",
+"open_late": true
+}
+},
+{
+"id": 860196,
+"document_id": 860045,
+"cafe_id": 860116,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"vibe": [
+"cozy"
+],
+"wifi": "available",
+"noise": "quiet",
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860197,
+"document_id": 860045,
+"cafe_id": 860117,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"dim"
+],
+"wifi": "good",
+"outlets": "few"
+}
+},
+{
+"id": 860198,
+"document_id": 860045,
+"cafe_id": 860118,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "06:30",
+"closes": "18:00",
+"open_late": false,
+"best_times": "early",
+"what_to_order": [
+"Americanos",
+"iced lattes"
+]
+}
+},
+{
+"id": 860199,
+"document_id": 860045,
+"cafe_id": 860029,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"bright"
+],
+"wifi": "available",
+"closes": "21:00",
+"outlets": "many",
+"open_late": true
+}
+},
+{
+"id": 860200,
+"document_id": 860045,
+"cafe_id": 860119,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"vibe": [
+"cozy"
+],
+"wifi": "available",
+"opens": "06:30",
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860201,
+"document_id": 860045,
+"cafe_id": 860108,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:30",
+"closes": "18:00",
+"open_late": false,
+"best_times": "weekdays",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860202,
+"document_id": 860045,
+"cafe_id": 860109,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "17:00",
+"outlets": "few",
+"open_late": false
+}
+},
+{
+"id": 860203,
+"document_id": 860045,
+"cafe_id": 860120,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"opens": "06:00",
+"closes": "17:00",
+"crowding": "busy",
+"open_late": false
+}
+},
+{
+"id": 860204,
+"document_id": 860045,
+"cafe_id": 860121,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "many",
+"seating": "ample"
+}
+},
+{
+"id": 860205,
+"document_id": 860045,
+"cafe_id": 860122,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860206,
+"document_id": 860045,
+"cafe_id": 860019,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "18:00",
+"outlets": "some",
+"open_late": false
+}
+},
+{
+"id": 860207,
+"document_id": 860045,
+"cafe_id": 860054,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860208,
+"document_id": 860045,
+"cafe_id": 860123,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"closes": "21:00",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860209,
+"document_id": 860045,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "24:00",
+"outlets": "some",
+"open_late": true,
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860210,
+"document_id": 860045,
+"cafe_id": 860124,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "07:00",
+"closes": "17:00",
+"outlets": "some",
+"open_late": false,
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860211,
+"document_id": 860045,
+"cafe_id": 860125,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "good",
+"opens": "08:00",
+"closes": "19:00",
+"seating": "ample",
+"open_late": false,
+"seating_types": [
+"communal_table"
+]
+}
+},
+{
+"id": 860212,
+"document_id": 860045,
+"cafe_id": 860126,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"crowding": "busy",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860213,
+"document_id": 860046,
+"cafe_id": 860127,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited",
+"seating_types": [
+"communal_table",
+"bar"
+]
+}
+},
+{
+"id": 860214,
+"document_id": 860046,
+"cafe_id": 860128,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860215,
+"document_id": 860046,
+"cafe_id": 860072,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860216,
+"document_id": 860046,
+"cafe_id": 860013,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"historic"
+],
+"seating": "limited",
+"open_late": true,
+"seating_types": [
+"small_tables"
+]
+}
+},
+{
+"id": 860217,
+"document_id": 860046,
+"cafe_id": 860129,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860218,
+"document_id": 860046,
+"cafe_id": 860130,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"seating_types": [
+"communal_table",
+"small_tables"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860219,
+"document_id": 860046,
+"cafe_id": 860131,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860220,
+"document_id": 860046,
+"cafe_id": 860132,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating": "ample",
+"bathroom": "yes",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860221,
+"document_id": 860046,
+"cafe_id": 860004,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "good",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860222,
+"document_id": 860046,
+"cafe_id": 860133,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"plants"
+],
+"seating_types": [
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860223,
+"document_id": 860046,
+"cafe_id": 860134,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860224,
+"document_id": 860046,
+"cafe_id": 860135,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "few",
+"what_to_order": [
+"Tibetan butter tea"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860225,
+"document_id": 860046,
+"cafe_id": 860136,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Vietnamese iced coffee",
+"pandan snickerdoodles",
+"bánh mì"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860226,
+"document_id": 860046,
+"cafe_id": 860075,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "ample",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860227,
+"document_id": 860046,
+"cafe_id": 860137,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "good",
+"outlets": "some"
+}
+},
+{
+"id": 860228,
+"document_id": 860046,
+"cafe_id": 860138,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"closes": "23:00",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860229,
+"document_id": 860046,
+"cafe_id": 860139,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"seating_types": [
+"couches"
+],
+"what_to_order": [
+"Japanese tea"
+]
+}
+},
+{
+"id": 860230,
+"document_id": 860046,
+"cafe_id": 860140,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating_types": [
+"bar"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860231,
+"document_id": 860046,
+"cafe_id": 860141,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"vibe": [
+"bright"
+],
+"wifi": "available"
+}
+},
+{
+"id": 860232,
+"document_id": 860046,
+"cafe_id": 860142,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "available",
+"outlets": "some",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860233,
+"document_id": 860046,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "good",
+"seating": "ample"
+}
+},
+{
+"id": 860234,
+"document_id": 860046,
+"cafe_id": 860091,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"what_to_order": [
+"iced matcha einspanner"
+]
+}
+},
+{
+"id": 860235,
+"document_id": 860047,
+"cafe_id": 860143,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"best_times": "mornings and early afternoons"
+}
+},
+{
+"id": 860236,
+"document_id": 860047,
+"cafe_id": 860028,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "limited",
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860237,
+"document_id": 860048,
+"cafe_id": 860144,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860238,
+"document_id": 860048,
+"cafe_id": 860121,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright",
+"minimal"
+],
+"wifi": "weekdays_only",
+"outlets": "many",
+"seating": "ample",
+"best_times": "weekdays",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860239,
+"document_id": 860048,
+"cafe_id": 860145,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"wifi": "available",
+"outlets": "few",
+"crowding": "usually_empty"
+}
+},
+{
+"id": 860240,
+"document_id": 860049,
+"cafe_id": 860146,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"seating": "limited",
+"what_to_order": [
+"coquito latte"
+]
+}
+},
+{
+"id": 860241,
+"document_id": 860049,
+"cafe_id": 860147,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"vibe": [
+"bright"
+],
+"wifi": "available",
+"laptop_policy": "weekends_no_laptops",
+"seating_types": [
+"small_tables",
+"outdoor"
+],
+"what_to_order": [
+"cold brew"
+]
+}
+},
+{
+"id": 860242,
+"document_id": 860049,
+"cafe_id": 860148,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "available",
+"seating": "ample",
+"crowding": "busy",
+"what_to_order": [
+"iced latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860243,
+"document_id": 860049,
+"cafe_id": 860056,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "full_menu",
+"wifi": "good",
+"outlets": "many",
+"seating": "ample",
+"seating_types": [
+"couches",
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860244,
+"document_id": 860049,
+"cafe_id": 860048,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"best_times": "weekday afternoons",
+"what_to_order": [
+"creative lattes"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860245,
+"document_id": 860050,
+"cafe_id": 860149,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860246,
+"document_id": 860050,
+"cafe_id": 860150,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860247,
+"document_id": 860050,
+"cafe_id": 860151,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "full_menu",
+"seating": "ample"
+}
+},
+{
+"id": 860248,
+"document_id": 860050,
+"cafe_id": 860152,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "full_menu",
+"what_to_order": [
+"specialty lattes",
+"croffles"
+]
+}
+},
+{
+"id": 860249,
+"document_id": 860050,
+"cafe_id": 860153,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Cold Brew & Yuzu",
+"Strawberry Foam Matcha",
+"Cinnamon Bun on Ice"
+]
+}
+},
+{
+"id": 860250,
+"document_id": 860050,
+"cafe_id": 860154,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860251,
+"document_id": 860050,
+"cafe_id": 860155,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860252,
+"document_id": 860050,
+"cafe_id": 860156,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries"
+}
+},
+{
+"id": 860253,
+"document_id": 860050,
+"cafe_id": 860157,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Black Orange",
+"Okinawa",
+"Typhoon Special"
+]
+}
+},
+{
+"id": 860254,
+"document_id": 860050,
+"cafe_id": 860158,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860255,
+"document_id": 860051,
+"cafe_id": 860116,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"what_to_order": [
+"Rocket Coffee"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860256,
+"document_id": 860051,
+"cafe_id": 860117,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860257,
+"document_id": 860051,
+"cafe_id": 860127,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating": "limited",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860258,
+"document_id": 860051,
+"cafe_id": 860150,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860259,
+"document_id": 860051,
+"cafe_id": 860159,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "unreliable",
+"noise": "loud",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860260,
+"document_id": 860051,
+"cafe_id": 860121,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"wifi": "weekdays_only",
+"noise": "quiet",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860261,
+"document_id": 860051,
+"cafe_id": 860098,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860262,
+"document_id": 860051,
+"cafe_id": 860160,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "limited",
+"best_times": "early",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860263,
+"document_id": 860051,
+"cafe_id": 860161,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860264,
+"document_id": 860051,
+"cafe_id": 860126,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"bathroom": "yes",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860265,
+"document_id": 860052,
+"cafe_id": 860080,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860266,
+"document_id": 860052,
+"cafe_id": 860162,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"best_times": "weekdays"
+}
+},
+{
+"id": 860267,
+"document_id": 860052,
+"cafe_id": 860163,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860268,
+"document_id": 860052,
+"cafe_id": 860164,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860269,
+"document_id": 860052,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_policy": "time_limit",
+"laptop_friendly": "limited",
+"time_limit_minutes": 120
+}
+},
+{
+"id": 860270,
+"document_id": 860052,
+"cafe_id": 860165,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860271,
+"document_id": 860053,
+"cafe_id": 860166,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+]
+}
+},
+{
+"id": 860272,
+"document_id": 860053,
+"cafe_id": 860167,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860273,
+"document_id": 860053,
+"cafe_id": 860168,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860274,
+"document_id": 860053,
+"cafe_id": 860040,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "ample",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860275,
+"document_id": 860053,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860276,
+"document_id": 860053,
+"cafe_id": 860084,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860277,
+"document_id": 860054,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860278,
+"document_id": 860055,
+"cafe_id": 860169,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860279,
+"document_id": 860055,
+"cafe_id": 860170,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860280,
+"document_id": 860055,
+"cafe_id": 860171,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860281,
+"document_id": 860055,
+"cafe_id": 860172,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860282,
+"document_id": 860055,
+"cafe_id": 860135,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860283,
+"document_id": 860055,
+"cafe_id": 860173,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860284,
+"document_id": 860055,
+"cafe_id": 860174,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"wifi": "available",
+"outlets": "many",
+"seating_types": [
+"booths"
+]
+}
+},
+{
+"id": 860285,
+"document_id": 860056,
+"cafe_id": 860144,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860286,
+"document_id": 860056,
+"cafe_id": 860009,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "22:00",
+"open_late": true
+}
+},
+{
+"id": 860287,
+"document_id": 860056,
+"cafe_id": 860001,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "24:00",
+"open_late": true
+}
+},
+{
+"id": 860288,
+"document_id": 860056,
+"cafe_id": 860155,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860289,
+"document_id": 860057,
+"cafe_id": 860175,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860290,
+"document_id": 860057,
+"cafe_id": 860155,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860291,
+"document_id": 860058,
+"cafe_id": 860176,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"study"
+],
+"seating": "ample",
+"crowding": "busy"
+}
+},
+{
+"id": 860292,
+"document_id": 860058,
+"cafe_id": 860177,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"best_times": "before 5:30pm"
+}
+},
+{
+"id": 860293,
+"document_id": 860058,
+"cafe_id": 860046,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"chai"
+]
+}
+},
+{
+"id": 860294,
+"document_id": 860058,
+"cafe_id": 860124,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860295,
+"document_id": 860058,
+"cafe_id": 860178,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"seating_types": [
+"couches"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860296,
+"document_id": 860059,
+"cafe_id": 860013,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "none",
+"crowding": "packed"
+}
+},
+{
+"id": 860297,
+"document_id": 860059,
+"cafe_id": 860177,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860298,
+"document_id": 860059,
+"cafe_id": 860179,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "22:00",
+"open_late": true
+}
+},
+{
+"id": 860299,
+"document_id": 860059,
+"cafe_id": 860032,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860300,
+"document_id": 860059,
+"cafe_id": 860113,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"study"
+]
+}
+},
+{
+"id": 860301,
+"document_id": 860059,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860302,
+"document_id": 860060,
+"cafe_id": 860150,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "good",
+"outlets": "many",
+"seating": "ample",
+"bathroom": "yes",
+"crowding": "busy",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860303,
+"document_id": 860061,
+"cafe_id": 860108,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright",
+"plants"
+],
+"wifi": "available",
+"seating": "limited",
+"bathroom": "yes",
+"crowding": "busy",
+"seating_types": [
+"couches"
+],
+"what_to_order": [
+"guava croissant"
+],
+"laptop_friendly": "yes",
+"wifi_password_required": true
+}
+},
+{
+"id": 860304,
+"document_id": 860062,
+"cafe_id": 860027,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"what_to_order": [
+"Honey Oat Latte"
+]
+}
+},
+{
+"id": 860305,
+"document_id": 860063,
+"cafe_id": 860053,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860306,
+"document_id": 860064,
+"cafe_id": 860035,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860307,
+"document_id": 860065,
+"cafe_id": 860034,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"whipped honey latte"
+]
+}
+},
+{
+"id": 860308,
+"document_id": 860066,
+"cafe_id": 860035,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"chocolate chip cookies"
+]
+}
+},
+{
+"id": 860309,
+"document_id": 860067,
+"cafe_id": 860180,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"what_to_order": [
+"black sesame shortbread",
+"pandan lattes"
+]
+}
+},
+{
+"id": 860310,
+"document_id": 860068,
+"cafe_id": 860181,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "full_menu",
+"price": "$$",
+"what_to_order": [
+"cinnamon maple latte"
+]
+}
+},
+{
+"id": 860311,
+"document_id": 860069,
+"cafe_id": 860182,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "very_limited",
+"what_to_order": [
+"dulce de leche latte"
+]
+}
+},
+{
+"id": 860312,
+"document_id": 860070,
+"cafe_id": 860183,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"churro waffle"
+]
+}
+},
+{
+"id": 860313,
+"document_id": 860071,
+"cafe_id": 860041,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+]
+}
+},
+{
+"id": 860314,
+"document_id": 860072,
+"cafe_id": 860184,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860315,
+"document_id": 860073,
+"cafe_id": 860185,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860316,
+"document_id": 860073,
+"cafe_id": 860186,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860317,
+"document_id": 860072,
+"cafe_id": 860187,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"orange cold brew"
+]
+}
+},
+{
+"id": 860318,
+"document_id": 860073,
+"cafe_id": 860188,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860319,
+"document_id": 860073,
+"cafe_id": 860091,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860320,
+"document_id": 860074,
+"cafe_id": 860189,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860321,
+"document_id": 860075,
+"cafe_id": 860052,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available"
+}
+},
+{
+"id": 860322,
+"document_id": 860075,
+"cafe_id": 860190,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available"
+}
+},
+{
+"id": 860323,
+"document_id": 860075,
+"cafe_id": 860055,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available"
+}
+},
+{
+"id": 860324,
+"document_id": 860076,
+"cafe_id": 860191,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860325,
+"document_id": 860076,
+"cafe_id": 860192,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860326,
+"document_id": 860076,
+"cafe_id": 860193,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860327,
+"document_id": 860076,
+"cafe_id": 860091,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860328,
+"document_id": 860077,
+"cafe_id": 860194,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860329,
+"document_id": 860078,
+"cafe_id": 860195,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860330,
+"document_id": 860079,
+"cafe_id": 860196,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860331,
+"document_id": 860079,
+"cafe_id": 860197,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860332,
+"document_id": 860080,
+"cafe_id": 860124,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "unreliable",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860333,
+"document_id": 860081,
+"cafe_id": 860130,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860334,
+"document_id": 860082,
+"cafe_id": 860198,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860335,
+"document_id": 860082,
+"cafe_id": 860018,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860336,
+"document_id": 860082,
+"cafe_id": 860199,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860337,
+"document_id": 860083,
+"cafe_id": 860200,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860338,
+"document_id": 860084,
+"cafe_id": 860201,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860339,
+"document_id": 860084,
+"cafe_id": 860202,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860340,
+"document_id": 860085,
+"cafe_id": 860201,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating_types": [
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860341,
+"document_id": 860086,
+"cafe_id": 860203,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"banana split latte"
+]
+}
+},
+{
+"id": 860342,
+"document_id": 860087,
+"cafe_id": 860124,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "unreliable",
+"noise": "quiet",
+"outlets": "some",
+"bathroom": "yes",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860343,
+"document_id": 860088,
+"cafe_id": 860204,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860344,
+"document_id": 860088,
+"cafe_id": 860205,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860345,
+"document_id": 860089,
+"cafe_id": 860199,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860346,
+"document_id": 860090,
+"cafe_id": 860206,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860347,
+"document_id": 860090,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "none"
+}
+},
+{
+"id": 860348,
+"document_id": 860091,
+"cafe_id": 860207,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"opens": "06:00"
+}
+},
+{
+"id": 860349,
+"document_id": 860091,
+"cafe_id": 860208,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"opens": "07:00"
+}
+},
+{
+"id": 860350,
+"document_id": 860091,
+"cafe_id": 860032,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860351,
+"document_id": 860091,
+"cafe_id": 860033,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860352,
+"document_id": 860092,
+"cafe_id": 860209,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860353,
+"document_id": 860092,
+"cafe_id": 860208,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860354,
+"document_id": 860092,
+"cafe_id": 860102,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860355,
+"document_id": 860092,
+"cafe_id": 860210,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "very_limited",
+"what_to_order": [
+"matcha latte"
+]
+}
+},
+{
+"id": 860356,
+"document_id": 860092,
+"cafe_id": 860104,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860357,
+"document_id": 860092,
+"cafe_id": 860211,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860358,
+"document_id": 860092,
+"cafe_id": 860027,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860359,
+"document_id": 860092,
+"cafe_id": 860212,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860360,
+"document_id": 860092,
+"cafe_id": 860213,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "limited",
+"bathroom": "no",
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860361,
+"document_id": 860093,
+"cafe_id": 860214,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "loud"
+}
+},
+{
+"id": 860362,
+"document_id": 860093,
+"cafe_id": 860020,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"seating": "ample"
+}
+},
+{
+"id": 860363,
+"document_id": 860093,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860364,
+"document_id": 860094,
+"cafe_id": 860215,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860365,
+"document_id": 860094,
+"cafe_id": 860216,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860366,
+"document_id": 860094,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860367,
+"document_id": 860094,
+"cafe_id": 860217,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860368,
+"document_id": 860094,
+"cafe_id": 860153,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860369,
+"document_id": 860094,
+"cafe_id": 860218,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860370,
+"document_id": 860094,
+"cafe_id": 860219,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "pastries"
+}
+},
+{
+"id": 860371,
+"document_id": 860095,
+"cafe_id": 860220,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860372,
+"document_id": 860095,
+"cafe_id": 860221,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860373,
+"document_id": 860095,
+"cafe_id": 860222,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860374,
+"document_id": 860095,
+"cafe_id": 860223,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860375,
+"document_id": 860095,
+"cafe_id": 860208,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860376,
+"document_id": 860095,
+"cafe_id": 860210,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860377,
+"document_id": 860095,
+"cafe_id": 860224,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860378,
+"document_id": 860095,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860379,
+"document_id": 860095,
+"cafe_id": 860027,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860380,
+"document_id": 860095,
+"cafe_id": 860225,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860381,
+"document_id": 860095,
+"cafe_id": 860213,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860382,
+"document_id": 860096,
+"cafe_id": 860077,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some"
+}
+},
+{
+"id": 860383,
+"document_id": 860096,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860384,
+"document_id": 860096,
+"cafe_id": 860152,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"bathroom": "yes"
+}
+},
+{
+"id": 860385,
+"document_id": 860096,
+"cafe_id": 860226,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "weekends_no_laptops"
+}
+},
+{
+"id": 860386,
+"document_id": 860096,
+"cafe_id": 860155,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860387,
+"document_id": 860096,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "none"
+}
+},
+{
+"id": 860388,
+"document_id": 860097,
+"cafe_id": 860215,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860389,
+"document_id": 860097,
+"cafe_id": 860216,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860390,
+"document_id": 860097,
+"cafe_id": 860227,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860391,
+"document_id": 860097,
+"cafe_id": 860228,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860392,
+"document_id": 860097,
+"cafe_id": 860077,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"social"
+]
+}
+},
+{
+"id": 860393,
+"document_id": 860097,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860394,
+"document_id": 860097,
+"cafe_id": 860152,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Thai coffee",
+"croffles"
+]
+}
+},
+{
+"id": 860395,
+"document_id": 860097,
+"cafe_id": 860229,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860396,
+"document_id": 860097,
+"cafe_id": 860218,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860397,
+"document_id": 860097,
+"cafe_id": 860226,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Americanos"
+]
+}
+},
+{
+"id": 860398,
+"document_id": 860097,
+"cafe_id": 860219,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860399,
+"document_id": 860097,
+"cafe_id": 860230,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860400,
+"document_id": 860097,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860401,
+"document_id": 860097,
+"cafe_id": 860231,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860402,
+"document_id": 860098,
+"cafe_id": 860101,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860403,
+"document_id": 860098,
+"cafe_id": 860207,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860404,
+"document_id": 860098,
+"cafe_id": 860209,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860405,
+"document_id": 860098,
+"cafe_id": 860223,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860406,
+"document_id": 860098,
+"cafe_id": 860232,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860407,
+"document_id": 860098,
+"cafe_id": 860210,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860408,
+"document_id": 860098,
+"cafe_id": 860233,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860409,
+"document_id": 860098,
+"cafe_id": 860104,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860410,
+"document_id": 860098,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860411,
+"document_id": 860098,
+"cafe_id": 860027,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860412,
+"document_id": 860098,
+"cafe_id": 860234,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860413,
+"document_id": 860098,
+"cafe_id": 860213,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860414,
+"document_id": 860098,
+"cafe_id": 860235,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860415,
+"document_id": 860098,
+"cafe_id": 860033,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860416,
+"document_id": 860099,
+"cafe_id": 860236,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860417,
+"document_id": 860099,
+"cafe_id": 860209,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"cortado"
+]
+}
+},
+{
+"id": 860418,
+"document_id": 860099,
+"cafe_id": 860223,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860419,
+"document_id": 860099,
+"cafe_id": 860210,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860420,
+"document_id": 860099,
+"cafe_id": 860233,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860421,
+"document_id": 860099,
+"cafe_id": 860104,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860422,
+"document_id": 860099,
+"cafe_id": 860045,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"flavored lattes"
+]
+}
+},
+{
+"id": 860423,
+"document_id": 860099,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"drip coffee"
+]
+}
+},
+{
+"id": 860424,
+"document_id": 860099,
+"cafe_id": 860212,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860425,
+"document_id": 860099,
+"cafe_id": 860213,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860426,
+"document_id": 860099,
+"cafe_id": 860237,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860427,
+"document_id": 860099,
+"cafe_id": 860033,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Cappuccino"
+]
+}
+},
+{
+"id": 860428,
+"document_id": 860100,
+"cafe_id": 860099,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860429,
+"document_id": 860100,
+"cafe_id": 860221,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860430,
+"document_id": 860100,
+"cafe_id": 860238,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860431,
+"document_id": 860100,
+"cafe_id": 860208,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860432,
+"document_id": 860100,
+"cafe_id": 860210,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "very_limited",
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860433,
+"document_id": 860100,
+"cafe_id": 860104,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860434,
+"document_id": 860100,
+"cafe_id": 860045,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "very_limited"
+}
+},
+{
+"id": 860435,
+"document_id": 860100,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860436,
+"document_id": 860100,
+"cafe_id": 860032,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860437,
+"document_id": 860101,
+"cafe_id": 860239,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"open_late": true,
+"what_to_order": [
+"iced passion fruit latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860438,
+"document_id": 860102,
+"cafe_id": 860240,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860439,
+"document_id": 860102,
+"cafe_id": 860214,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860440,
+"document_id": 860102,
+"cafe_id": 860241,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860441,
+"document_id": 860102,
+"cafe_id": 860242,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860442,
+"document_id": 860102,
+"cafe_id": 860198,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860443,
+"document_id": 860102,
+"cafe_id": 860018,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"chocolate croissants"
+]
+}
+},
+{
+"id": 860444,
+"document_id": 860102,
+"cafe_id": 860243,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860445,
+"document_id": 860103,
+"cafe_id": 860102,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860446,
+"document_id": 860103,
+"cafe_id": 860045,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860447,
+"document_id": 860104,
+"cafe_id": 860244,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860448,
+"document_id": 860104,
+"cafe_id": 860208,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860449,
+"document_id": 860104,
+"cafe_id": 860045,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860450,
+"document_id": 860104,
+"cafe_id": 860224,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860451,
+"document_id": 860104,
+"cafe_id": 860213,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860452,
+"document_id": 860104,
+"cafe_id": 860235,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860453,
+"document_id": 860104,
+"cafe_id": 860032,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860454,
+"document_id": 860105,
+"cafe_id": 860023,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860455,
+"document_id": 860105,
+"cafe_id": 860012,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"crowding": "packed"
+}
+},
+{
+"id": 860456,
+"document_id": 860105,
+"cafe_id": 860245,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "23:00",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860457,
+"document_id": 860105,
+"cafe_id": 860050,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "none"
+}
+},
+{
+"id": 860458,
+"document_id": 860105,
+"cafe_id": 860190,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860459,
+"document_id": 860105,
+"cafe_id": 860055,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860460,
+"document_id": 860106,
+"cafe_id": 860246,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860461,
+"document_id": 860106,
+"cafe_id": 860223,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860462,
+"document_id": 860106,
+"cafe_id": 860102,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860463,
+"document_id": 860106,
+"cafe_id": 860210,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860464,
+"document_id": 860106,
+"cafe_id": 860045,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860465,
+"document_id": 860106,
+"cafe_id": 860235,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860466,
+"document_id": 860106,
+"cafe_id": 860033,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860467,
+"document_id": 860106,
+"cafe_id": 860225,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860468,
+"document_id": 860107,
+"cafe_id": 860247,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"bathroom": "customers_only",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860469,
+"document_id": 860107,
+"cafe_id": 860077,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860470,
+"document_id": 860107,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"bathroom": "yes"
+}
+},
+{
+"id": 860471,
+"document_id": 860107,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"bathroom": "yes"
+}
+},
+{
+"id": 860472,
+"document_id": 860108,
+"cafe_id": 860077,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860473,
+"document_id": 860108,
+"cafe_id": 860151,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860474,
+"document_id": 860108,
+"cafe_id": 860248,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"hot chocolate"
+]
+}
+},
+{
+"id": 860475,
+"document_id": 860108,
+"cafe_id": 860218,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "20:00"
+}
+},
+{
+"id": 860476,
+"document_id": 860108,
+"cafe_id": 860155,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "23:00",
+"open_late": true
+}
+},
+{
+"id": 860477,
+"document_id": 860108,
+"cafe_id": 860249,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "21:00",
+"open_late": true
+}
+},
+{
+"id": 860478,
+"document_id": 860109,
+"cafe_id": 860077,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "few",
+"crowding": "packed",
+"best_times": "Tuesday through Thursday"
+}
+},
+{
+"id": 860479,
+"document_id": 860109,
+"cafe_id": 860152,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860480,
+"document_id": 860110,
+"cafe_id": 860206,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+]
+}
+},
+{
+"id": 860481,
+"document_id": 860110,
+"cafe_id": 860250,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860482,
+"document_id": 860110,
+"cafe_id": 860251,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860483,
+"document_id": 860110,
+"cafe_id": 860252,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860484,
+"document_id": 860111,
+"cafe_id": 860253,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"americano",
+"pandan coco latte",
+"coco cotti"
+]
+}
+},
+{
+"id": 860485,
+"document_id": 860111,
+"cafe_id": 860035,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"corn cookie"
+]
+}
+},
+{
+"id": 860486,
+"document_id": 860111,
+"cafe_id": 860254,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"vegan pastrami sandwich",
+"vegan pulled pork sandwich"
+]
+}
+},
+{
+"id": 860487,
+"document_id": 860111,
+"cafe_id": 860255,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"breakfast burritos",
+"sandwiches",
+"pastries"
+]
+}
+},
+{
+"id": 860488,
+"document_id": 860111,
+"cafe_id": 860256,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860489,
+"document_id": 860111,
+"cafe_id": 860257,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Maple matcha latte",
+"Hojicha latte",
+"Blueberry Rosemary Bombolone"
+]
+}
+},
+{
+"id": 860490,
+"document_id": 860112,
+"cafe_id": 860258,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"seating_types": [
+"couches"
+],
+"what_to_order": [
+"Iced Mazapan Latte",
+"Horchata Iced Latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860491,
+"document_id": 860112,
+"cafe_id": 860259,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"birch spiced latte"
+]
+}
+},
+{
+"id": 860492,
+"document_id": 860112,
+"cafe_id": 860260,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"banana cream matcha",
+"secret cream latte"
+]
+}
+},
+{
+"id": 860493,
+"document_id": 860112,
+"cafe_id": 860261,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Herb Omelette Sandwich",
+"Shakshuka",
+"Scrambled Cheddar Biscuit"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860494,
+"document_id": 860112,
+"cafe_id": 860262,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"matcha"
+]
+}
+},
+{
+"id": 860495,
+"document_id": 860112,
+"cafe_id": 860093,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"blueberry scone",
+"almond croissant"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860496,
+"document_id": 860112,
+"cafe_id": 860122,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Oat milk latte",
+"Flat white",
+"Matcha"
+]
+}
+},
+{
+"id": 860497,
+"document_id": 860112,
+"cafe_id": 860048,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"vanilla latte"
+]
+}
+},
+{
+"id": 860498,
+"document_id": 860113,
+"cafe_id": 860223,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Espresso",
+"Cortado",
+"Flat White"
+]
+}
+},
+{
+"id": 860499,
+"document_id": 860113,
+"cafe_id": 860210,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Matcha",
+"Matcha Spritz",
+"Oat Milk Latte"
+]
+}
+},
+{
+"id": 860500,
+"document_id": 860109,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860501,
+"document_id": 860109,
+"cafe_id": 860231,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860502,
+"document_id": 860114,
+"cafe_id": 860263,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860503,
+"document_id": 860114,
+"cafe_id": 860216,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860504,
+"document_id": 860114,
+"cafe_id": 860077,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860505,
+"document_id": 860114,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860506,
+"document_id": 860114,
+"cafe_id": 860214,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"laptop_friendly": "yes",
+"wifi_password_required": false
+}
+},
+{
+"id": 860507,
+"document_id": 860115,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860508,
+"document_id": 860115,
+"cafe_id": 860264,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860509,
+"document_id": 860115,
+"cafe_id": 860265,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860510,
+"document_id": 860115,
+"cafe_id": 860266,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860511,
+"document_id": 860115,
+"cafe_id": 860203,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860512,
+"document_id": 860115,
+"cafe_id": 860245,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860513,
+"document_id": 860115,
+"cafe_id": 860267,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860514,
+"document_id": 860115,
+"cafe_id": 860055,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860515,
+"document_id": 860116,
+"cafe_id": 860268,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860516,
+"document_id": 860116,
+"cafe_id": 860269,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860517,
+"document_id": 860113,
+"cafe_id": 860270,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"specialty coffee",
+"fresh pastries"
+]
+}
+},
+{
+"id": 860518,
+"document_id": 860113,
+"cafe_id": 860271,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"avocado toast",
+"signature espresso",
+"almond croissant"
+]
+}
+},
+{
+"id": 860519,
+"document_id": 860113,
+"cafe_id": 860272,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"what_to_order": [
+"freddo cappuccino",
+"cold brew ice cream",
+"banana shaken espresso"
+]
+}
+},
+{
+"id": 860520,
+"document_id": 860117,
+"cafe_id": 860273,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Baby Cakes",
+"Blue Tea Latte",
+"Lavender Coffee"
+]
+}
+},
+{
+"id": 860521,
+"document_id": 860117,
+"cafe_id": 860274,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"coffee"
+]
+}
+},
+{
+"id": 860522,
+"document_id": 860117,
+"cafe_id": 860275,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Chocolate croissant",
+"Margarita pizza",
+"Tiramisu latte"
+]
+}
+},
+{
+"id": 860523,
+"document_id": 860117,
+"cafe_id": 860276,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"Matcha",
+"Espresso",
+"Cappuccino"
+]
+}
+},
+{
+"id": 860524,
+"document_id": 860117,
+"cafe_id": 860277,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860525,
+"document_id": 860118,
+"cafe_id": 860278,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"einspänner latte",
+"Cortado",
+"Flat White"
+]
+}
+},
+{
+"id": 860526,
+"document_id": 860118,
+"cafe_id": 860279,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"iced tiramisu latte"
+]
+}
+},
+{
+"id": 860527,
+"document_id": 860118,
+"cafe_id": 860280,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"roma latte",
+"Conchas",
+"Mexican coffee"
+]
+}
+},
+{
+"id": 860528,
+"document_id": 860118,
+"cafe_id": 860281,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"matcha drink",
+"signature coffee",
+"yuzu drink"
+]
+}
+},
+{
+"id": 860529,
+"document_id": 860116,
+"cafe_id": 860233,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860530,
+"document_id": 860116,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860531,
+"document_id": 860119,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860532,
+"document_id": 860119,
+"cafe_id": 860153,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860533,
+"document_id": 860119,
+"cafe_id": 860282,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860534,
+"document_id": 860119,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860535,
+"document_id": 860119,
+"cafe_id": 860283,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "pastries",
+"opens": "08:00",
+"closes": "16:00"
+}
+},
+{
+"id": 860536,
+"document_id": 860120,
+"cafe_id": 860047,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860537,
+"document_id": 860120,
+"cafe_id": 860033,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860538,
+"document_id": 860121,
+"cafe_id": 860077,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860539,
+"document_id": 860121,
+"cafe_id": 860078,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860540,
+"document_id": 860121,
+"cafe_id": 860152,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860541,
+"document_id": 860121,
+"cafe_id": 860248,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "time_limit",
+"time_limit_minutes": 60
+}
+},
+{
+"id": 860542,
+"document_id": 860121,
+"cafe_id": 860284,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860543,
+"document_id": 860121,
+"cafe_id": 860051,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860544,
+"document_id": 860121,
+"cafe_id": 860285,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860545,
+"document_id": 860121,
+"cafe_id": 860231,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860546,
+"document_id": 860122,
+"cafe_id": 860052,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860547,
+"document_id": 860122,
+"cafe_id": 860286,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available"
+}
+},
+{
+"id": 860548,
+"document_id": 860122,
+"cafe_id": 860287,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860549,
+"document_id": 860122,
+"cafe_id": 860161,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860550,
+"document_id": 860122,
+"cafe_id": 860114,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860551,
+"document_id": 860123,
+"cafe_id": 860263,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"what_to_order": [
+"Matcha",
+"Cappuccino with oat milk",
+"Latte"
+]
+}
+},
+{
+"id": 860552,
+"document_id": 860123,
+"cafe_id": 860215,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Cherry Blossom Latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860553,
+"document_id": 860123,
+"cafe_id": 860227,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"honey cinnamon latte"
+]
+}
+},
+{
+"id": 860554,
+"document_id": 860123,
+"cafe_id": 860228,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"New Orleans Iced Coffee",
+"Cappuccino",
+"Pour Over Coffee"
+]
+}
+},
+{
+"id": 860555,
+"document_id": 860123,
+"cafe_id": 860248,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"hot espresso poured over cold gelato"
+]
+}
+},
+{
+"id": 860556,
+"document_id": 860123,
+"cafe_id": 860282,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"lattes"
+]
+}
+},
+{
+"id": 860557,
+"document_id": 860123,
+"cafe_id": 860230,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"bacon egg and cheese bagel",
+"smoothies",
+"almond croissant"
+]
+}
+},
+{
+"id": 860558,
+"document_id": 860123,
+"cafe_id": 860051,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"tomato soup",
+"grilled cheese",
+"cardamom bun"
+]
+}
+},
+{
+"id": 860559,
+"document_id": 860124,
+"cafe_id": 860148,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Freddo Cappuccino",
+"matcha"
+]
+}
+},
+{
+"id": 860560,
+"document_id": 860124,
+"cafe_id": 860288,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860561,
+"document_id": 860124,
+"cafe_id": 860289,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860562,
+"document_id": 860124,
+"cafe_id": 860290,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"sandwiches",
+"matchas",
+"lattes"
+]
+}
+},
+{
+"id": 860563,
+"document_id": 860124,
+"cafe_id": 860291,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Almond cookie",
+"Balkan coffee",
+"Scones"
+]
+}
+},
+{
+"id": 860564,
+"document_id": 860124,
+"cafe_id": 860292,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"baked goods"
+]
+}
+},
+{
+"id": 860565,
+"document_id": 860125,
+"cafe_id": 860293,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"closes": "20:00",
+"seating": "limited",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860566,
+"document_id": 860125,
+"cafe_id": 860119,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "19:30",
+"seating": "ample",
+"open_late": false,
+"laptop_policy": "time_limit",
+"laptop_friendly": "yes",
+"time_limit_minutes": 90
+}
+},
+{
+"id": 860567,
+"document_id": 860125,
+"cafe_id": 860288,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860568,
+"document_id": 860125,
+"cafe_id": 860019,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"opens": "07:00",
+"closes": "18:00",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860569,
+"document_id": 860125,
+"cafe_id": 860294,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860570,
+"document_id": 860125,
+"cafe_id": 860098,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "19:00",
+"outlets": "many",
+"crowding": "packed",
+"open_late": false,
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860571,
+"document_id": 860126,
+"cafe_id": 860071,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright",
+"plants"
+],
+"seating": "ample",
+"what_to_order": [
+"Olive Oil Muffin"
+]
+}
+},
+{
+"id": 860572,
+"document_id": 860126,
+"cafe_id": 860295,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+],
+"what_to_order": [
+"signature matcha"
+]
+}
+},
+{
+"id": 860573,
+"document_id": 860126,
+"cafe_id": 860296,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"plants"
+]
+}
+},
+{
+"id": 860574,
+"document_id": 860126,
+"cafe_id": 860297,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860575,
+"document_id": 860126,
+"cafe_id": 860109,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+]
+}
+},
+{
+"id": 860576,
+"document_id": 860126,
+"cafe_id": 860021,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860577,
+"document_id": 860126,
+"cafe_id": 860292,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"plants"
+],
+"seating": "limited",
+"what_to_order": [
+"floral latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860578,
+"document_id": 860127,
+"cafe_id": 860035,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"what_to_order": [
+"vanilla latte with oat milk",
+"chunky chocolate chip cookies"
+]
+}
+},
+{
+"id": 860579,
+"document_id": 860127,
+"cafe_id": 860298,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"minimal"
+],
+"what_to_order": [
+"traditional macchiato",
+"espresso of the day"
+]
+}
+},
+{
+"id": 860580,
+"document_id": 860127,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"what_to_order": [
+"pour-over"
+]
+}
+},
+{
+"id": 860581,
+"document_id": 860128,
+"cafe_id": 860299,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860582,
+"document_id": 860128,
+"cafe_id": 860189,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860583,
+"document_id": 860128,
+"cafe_id": 860300,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860584,
+"document_id": 860128,
+"cafe_id": 860301,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860585,
+"document_id": 860128,
+"cafe_id": 860302,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860586,
+"document_id": 860128,
+"cafe_id": 860303,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860587,
+"document_id": 860128,
+"cafe_id": 860304,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860588,
+"document_id": 860128,
+"cafe_id": 860305,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860589,
+"document_id": 860128,
+"cafe_id": 860306,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860590,
+"document_id": 860128,
+"cafe_id": 860307,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860591,
+"document_id": 860128,
+"cafe_id": 860308,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860592,
+"document_id": 860128,
+"cafe_id": 860166,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860593,
+"document_id": 860128,
+"cafe_id": 860309,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860594,
+"document_id": 860128,
+"cafe_id": 860310,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860595,
+"document_id": 860128,
+"cafe_id": 860311,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860596,
+"document_id": 860128,
+"cafe_id": 860312,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860597,
+"document_id": 860128,
+"cafe_id": 860137,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860598,
+"document_id": 860128,
+"cafe_id": 860313,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860599,
+"document_id": 860128,
+"cafe_id": 860314,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860600,
+"document_id": 860128,
+"cafe_id": 860315,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860601,
+"document_id": 860128,
+"cafe_id": 860316,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860602,
+"document_id": 860128,
+"cafe_id": 860317,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860603,
+"document_id": 860128,
+"cafe_id": 860318,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860604,
+"document_id": 860128,
+"cafe_id": 860319,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860605,
+"document_id": 860128,
+"cafe_id": 860320,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860606,
+"document_id": 860128,
+"cafe_id": 860321,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860607,
+"document_id": 860129,
+"cafe_id": 860293,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "07:00",
+"closes": "20:00",
+"open_late": false
+}
+},
+{
+"id": 860608,
+"document_id": 860129,
+"cafe_id": 860012,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"study"
+],
+"opens": "08:00",
+"closes": "24:00",
+"crowding": "busy",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860609,
+"document_id": 860129,
+"cafe_id": 860322,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "few",
+"seating": "limited",
+"what_to_order": [
+"Deconstructed Latte"
+]
+}
+},
+{
+"id": 860610,
+"document_id": 860129,
+"cafe_id": 860265,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "19:00",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860611,
+"document_id": 860129,
+"cafe_id": 860323,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright",
+"minimal"
+],
+"wifi": "available"
+}
+},
+{
+"id": 860612,
+"document_id": 860129,
+"cafe_id": 860324,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "good",
+"opens": "08:00",
+"closes": "19:00",
+"seating": "ample",
+"open_late": false,
+"what_to_order": [
+"Lavender coffee"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860613,
+"document_id": 860129,
+"cafe_id": 860121,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"closes": "19:00",
+"seating": "ample",
+"open_late": false
+}
+},
+{
+"id": 860614,
+"document_id": 860129,
+"cafe_id": 860325,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860615,
+"document_id": 860129,
+"cafe_id": 860054,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"wifi": "available",
+"opens": "07:00",
+"closes": "20:00",
+"outlets": "few",
+"seating": "ample",
+"open_late": false
+}
+},
+{
+"id": 860616,
+"document_id": 860129,
+"cafe_id": 860161,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "21:00",
+"outlets": "some",
+"seating": "ample",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860617,
+"document_id": 860130,
+"cafe_id": 860117,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"dim"
+],
+"wifi": "available",
+"opens": "07:00",
+"closes": "22:00",
+"outlets": "some",
+"seating": "ample",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860618,
+"document_id": 860130,
+"cafe_id": 860326,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "11:00",
+"closes": "19:00",
+"seating": "limited",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860619,
+"document_id": 860130,
+"cafe_id": 860322,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:30",
+"closes": "17:00",
+"outlets": "few",
+"open_late": false
+}
+},
+{
+"id": 860620,
+"document_id": 860130,
+"cafe_id": 860324,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "19:00",
+"outlets": "some",
+"open_late": false,
+"seating_types": [
+"couches"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860621,
+"document_id": 860130,
+"cafe_id": 860121,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"closes": "19:00",
+"outlets": "some",
+"seating": "ample",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860622,
+"document_id": 860130,
+"cafe_id": 860005,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"closes": "19:00",
+"seating": "ample",
+"open_late": false,
+"what_to_order": [
+"Iced matcha latte",
+"maple latte",
+"Viet coffee"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860623,
+"document_id": 860130,
+"cafe_id": 860122,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"wifi": "available",
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860624,
+"document_id": 860130,
+"cafe_id": 860054,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "20:00",
+"outlets": "few",
+"seating": "ample",
+"open_late": false,
+"seating_types": [
+"small_tables",
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860625,
+"document_id": 860130,
+"cafe_id": 860123,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "07:00",
+"closes": "21:00",
+"outlets": "many",
+"seating": "ample",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860626,
+"document_id": 860130,
+"cafe_id": 860125,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "08:00",
+"closes": "19:00",
+"outlets": "few",
+"seating": "ample",
+"open_late": false,
+"seating_types": [
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860627,
+"document_id": 860130,
+"cafe_id": 860126,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"dim"
+],
+"wifi": "available",
+"opens": "08:00",
+"closes": "18:00",
+"outlets": "some",
+"seating": "ample",
+"open_late": false
+}
+},
+{
+"id": 860628,
+"document_id": 860131,
+"cafe_id": 860327,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "18:00",
+"outlets": "some",
+"seating": "limited",
+"open_late": false
+}
+},
+{
+"id": 860629,
+"document_id": 860131,
+"cafe_id": 860029,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+],
+"wifi": "available",
+"opens": "08:00",
+"closes": "21:00",
+"outlets": "few",
+"open_late": true,
+"seating_types": [
+"small_tables"
+]
+}
+},
+{
+"id": 860630,
+"document_id": 860131,
+"cafe_id": 860296,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860631,
+"document_id": 860131,
+"cafe_id": 860107,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"minimal"
+],
+"wifi": "available",
+"opens": "07:00",
+"closes": "19:00",
+"outlets": "few",
+"seating": "ample",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860632,
+"document_id": 860131,
+"cafe_id": 860328,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "17:00",
+"outlets": "few",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860633,
+"document_id": 860131,
+"cafe_id": 860251,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "few",
+"crowding": "busy",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860634,
+"document_id": 860131,
+"cafe_id": 860329,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating": "ample"
+}
+},
+{
+"id": 860635,
+"document_id": 860131,
+"cafe_id": 860019,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "18:00",
+"outlets": "some",
+"open_late": false,
+"seating_types": [
+"communal_table"
+]
+}
+},
+{
+"id": 860636,
+"document_id": 860131,
+"cafe_id": 860111,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "18:00",
+"outlets": "few",
+"seating": "limited",
+"open_late": false
+}
+},
+{
+"id": 860637,
+"document_id": 860131,
+"cafe_id": 860160,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860638,
+"document_id": 860131,
+"cafe_id": 860115,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "21:00",
+"outlets": "some",
+"seating": "ample",
+"open_late": true
+}
+},
+{
+"id": 860639,
+"document_id": 860132,
+"cafe_id": 860263,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"small_tables",
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860640,
+"document_id": 860132,
+"cafe_id": 860216,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:30",
+"closes": "16:00",
+"outlets": "few",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860641,
+"document_id": 860132,
+"cafe_id": 860227,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"opens": "07:00",
+"closes": "19:00",
+"seating": "limited",
+"open_late": false
+}
+},
+{
+"id": 860642,
+"document_id": 860132,
+"cafe_id": 860330,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"minimal"
+],
+"wifi": "good",
+"opens": "07:00",
+"closes": "19:00",
+"outlets": "few",
+"open_late": false,
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860643,
+"document_id": 860132,
+"cafe_id": 860078,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"closes": "19:30",
+"outlets": "some",
+"open_late": false
+}
+},
+{
+"id": 860644,
+"document_id": 860132,
+"cafe_id": 860079,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"wifi": "none",
+"opens": "07:30",
+"closes": "17:00",
+"outlets": "many",
+"seating": "ample",
+"open_late": false
+}
+},
+{
+"id": 860645,
+"document_id": 860132,
+"cafe_id": 860219,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "some"
+}
+},
+{
+"id": 860646,
+"document_id": 860133,
+"cafe_id": 860331,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860647,
+"document_id": 860133,
+"cafe_id": 860332,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860648,
+"document_id": 860133,
+"cafe_id": 860333,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"plants",
+"bright"
+]
+}
+},
+{
+"id": 860649,
+"document_id": 860133,
+"cafe_id": 860334,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860650,
+"document_id": 860133,
+"cafe_id": 860174,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860651,
+"document_id": 860133,
+"cafe_id": 860138,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860652,
+"document_id": 860133,
+"cafe_id": 860335,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860653,
+"document_id": 860134,
+"cafe_id": 860336,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860654,
+"document_id": 860135,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860655,
+"document_id": 860136,
+"cafe_id": 860085,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860656,
+"document_id": 860137,
+"cafe_id": 860337,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "few",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860657,
+"document_id": 860138,
+"cafe_id": 860037,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860658,
+"document_id": 860139,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "packed",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860659,
+"document_id": 860140,
+"cafe_id": 860338,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "moderate",
+"outlets": "few",
+"crowding": "packed",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860660,
+"document_id": 860141,
+"cafe_id": 860178,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860661,
+"document_id": 860142,
+"cafe_id": 860115,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860662,
+"document_id": 860143,
+"cafe_id": 860339,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "available",
+"outlets": "few",
+"seating": "ample",
+"bathroom": "yes",
+"crowding": "busy",
+"what_to_order": [
+"pistachio latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860663,
+"document_id": 860144,
+"cafe_id": 860340,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860664,
+"document_id": 860145,
+"cafe_id": 860341,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"wifi": "available",
+"outlets": "some",
+"seating": "ample",
+"bathroom": "yes",
+"crowding": "busy",
+"what_to_order": [
+"tiramisu latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860665,
+"document_id": 860146,
+"cafe_id": 860342,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"laptop_policy": "allowed"
+}
+},
+{
+"id": 860666,
+"document_id": 860147,
+"cafe_id": 860026,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"study"
+],
+"wifi": "available",
+"outlets": "few",
+"best_times": "early morning",
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860667,
+"document_id": 860148,
+"cafe_id": 860343,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "good",
+"outlets": "many",
+"seating": "ample",
+"best_times": "before noon on weekends",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860668,
+"document_id": 860149,
+"cafe_id": 860344,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860669,
+"document_id": 860150,
+"cafe_id": 860345,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"outlets": "many",
+"laptop_policy": "allowed",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860670,
+"document_id": 860151,
+"cafe_id": 860029,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"plants"
+],
+"wifi": "available",
+"noise": "moderate",
+"outlets": "many",
+"seating_types": [
+"couches",
+"small_tables"
+],
+"laptop_friendly": "yes",
+"wifi_password_required": true
+}
+},
+{
+"id": 860671,
+"document_id": 860152,
+"cafe_id": 860346,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860672,
+"document_id": 860152,
+"cafe_id": 860347,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860673,
+"document_id": 860152,
+"cafe_id": 860348,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860674,
+"document_id": 860152,
+"cafe_id": 860349,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860675,
+"document_id": 860152,
+"cafe_id": 860350,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860676,
+"document_id": 860152,
+"cafe_id": 860351,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860677,
+"document_id": 860152,
+"cafe_id": 860352,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860678,
+"document_id": 860152,
+"cafe_id": 860353,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860679,
+"document_id": 860153,
+"cafe_id": 860354,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860680,
+"document_id": 860153,
+"cafe_id": 860355,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860681,
+"document_id": 860153,
+"cafe_id": 860356,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860682,
+"document_id": 860153,
+"cafe_id": 860097,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860683,
+"document_id": 860153,
+"cafe_id": 860165,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860684,
+"document_id": 860153,
+"cafe_id": 860357,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860685,
+"document_id": 860153,
+"cafe_id": 860358,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860686,
+"document_id": 860153,
+"cafe_id": 860178,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860687,
+"document_id": 860154,
+"cafe_id": 860039,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860688,
+"document_id": 860155,
+"cafe_id": 860359,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860689,
+"document_id": 860156,
+"cafe_id": 860360,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"coconut latte"
+]
+}
+},
+{
+"id": 860690,
+"document_id": 860154,
+"cafe_id": 860361,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860691,
+"document_id": 860154,
+"cafe_id": 860362,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860692,
+"document_id": 860154,
+"cafe_id": 860333,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860693,
+"document_id": 860154,
+"cafe_id": 860363,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860694,
+"document_id": 860154,
+"cafe_id": 860364,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860695,
+"document_id": 860154,
+"cafe_id": 860365,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860696,
+"document_id": 860154,
+"cafe_id": 860353,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860697,
+"document_id": 860157,
+"cafe_id": 860366,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860698,
+"document_id": 860157,
+"cafe_id": 860163,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860699,
+"document_id": 860157,
+"cafe_id": 860039,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860700,
+"document_id": 860157,
+"cafe_id": 860196,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860701,
+"document_id": 860157,
+"cafe_id": 860367,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860702,
+"document_id": 860157,
+"cafe_id": 860368,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860703,
+"document_id": 860157,
+"cafe_id": 860369,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_policy": "no_laptops",
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860704,
+"document_id": 860157,
+"cafe_id": 860049,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860705,
+"document_id": 860157,
+"cafe_id": 860336,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860706,
+"document_id": 860157,
+"cafe_id": 860370,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860707,
+"document_id": 860157,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860708,
+"document_id": 860157,
+"cafe_id": 860371,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860709,
+"document_id": 860157,
+"cafe_id": 860372,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860710,
+"document_id": 860157,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860711,
+"document_id": 860157,
+"cafe_id": 860178,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860712,
+"document_id": 860158,
+"cafe_id": 860039,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating": "ample"
+}
+},
+{
+"id": 860713,
+"document_id": 860158,
+"cafe_id": 860196,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860714,
+"document_id": 860158,
+"cafe_id": 860373,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "packed",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860715,
+"document_id": 860158,
+"cafe_id": 860333,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860716,
+"document_id": 860158,
+"cafe_id": 860374,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860717,
+"document_id": 860158,
+"cafe_id": 860375,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860718,
+"document_id": 860158,
+"cafe_id": 860376,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860719,
+"document_id": 860158,
+"cafe_id": 860377,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating": "ample"
+}
+},
+{
+"id": 860720,
+"document_id": 860158,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860721,
+"document_id": 860158,
+"cafe_id": 860378,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many"
+}
+},
+{
+"id": 860722,
+"document_id": 860159,
+"cafe_id": 860196,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860723,
+"document_id": 860159,
+"cafe_id": 860379,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860724,
+"document_id": 860159,
+"cafe_id": 860367,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860725,
+"document_id": 860159,
+"cafe_id": 860380,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860726,
+"document_id": 860159,
+"cafe_id": 860381,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860727,
+"document_id": 860159,
+"cafe_id": 860382,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860728,
+"document_id": 860159,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860729,
+"document_id": 860159,
+"cafe_id": 860383,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860730,
+"document_id": 860159,
+"cafe_id": 860384,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860731,
+"document_id": 860160,
+"cafe_id": 860385,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860732,
+"document_id": 860160,
+"cafe_id": 860386,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860733,
+"document_id": 860160,
+"cafe_id": 860333,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860734,
+"document_id": 860160,
+"cafe_id": 860382,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860735,
+"document_id": 860160,
+"cafe_id": 860387,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860736,
+"document_id": 860160,
+"cafe_id": 860374,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860737,
+"document_id": 860160,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "21:00",
+"open_late": true
+}
+},
+{
+"id": 860738,
+"document_id": 860161,
+"cafe_id": 860388,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860739,
+"document_id": 860161,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "21:00",
+"open_late": true
+}
+},
+{
+"id": 860740,
+"document_id": 860162,
+"cafe_id": 860389,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860741,
+"document_id": 860162,
+"cafe_id": 860070,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860742,
+"document_id": 860162,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860743,
+"document_id": 860162,
+"cafe_id": 860076,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860744,
+"document_id": 860163,
+"cafe_id": 860068,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860745,
+"document_id": 860163,
+"cafe_id": 860073,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860746,
+"document_id": 860163,
+"cafe_id": 860057,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860747,
+"document_id": 860163,
+"cafe_id": 860083,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "loud"
+}
+},
+{
+"id": 860748,
+"document_id": 860163,
+"cafe_id": 860168,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860749,
+"document_id": 860163,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860750,
+"document_id": 860164,
+"cafe_id": 860068,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860751,
+"document_id": 860164,
+"cafe_id": 860070,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"noise": "loud"
+}
+},
+{
+"id": 860752,
+"document_id": 860164,
+"cafe_id": 860031,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860753,
+"document_id": 860165,
+"cafe_id": 860390,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860754,
+"document_id": 860165,
+"cafe_id": 860391,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860755,
+"document_id": 860165,
+"cafe_id": 860392,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some"
+}
+},
+{
+"id": 860756,
+"document_id": 860165,
+"cafe_id": 860309,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860757,
+"document_id": 860165,
+"cafe_id": 860393,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating": "ample",
+"laptop_policy": "weekends_no_laptops",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860758,
+"document_id": 860165,
+"cafe_id": 860049,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860759,
+"document_id": 860165,
+"cafe_id": 860394,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860760,
+"document_id": 860165,
+"cafe_id": 860395,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860761,
+"document_id": 860165,
+"cafe_id": 860343,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"seating": "ample",
+"open_late": true
+}
+},
+{
+"id": 860762,
+"document_id": 860166,
+"cafe_id": 860396,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860763,
+"document_id": 860166,
+"cafe_id": 860397,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860764,
+"document_id": 860166,
+"cafe_id": 860391,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860765,
+"document_id": 860166,
+"cafe_id": 860049,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"crowding": "busy"
+}
+},
+{
+"id": 860766,
+"document_id": 860166,
+"cafe_id": 860398,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860767,
+"document_id": 860166,
+"cafe_id": 860140,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860768,
+"document_id": 860166,
+"cafe_id": 860394,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860769,
+"document_id": 860166,
+"cafe_id": 860399,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860770,
+"document_id": 860166,
+"cafe_id": 860343,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860771,
+"document_id": 860167,
+"cafe_id": 860400,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860772,
+"document_id": 860167,
+"cafe_id": 860401,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860773,
+"document_id": 860167,
+"cafe_id": 860391,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860774,
+"document_id": 860167,
+"cafe_id": 860309,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860775,
+"document_id": 860167,
+"cafe_id": 860026,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860776,
+"document_id": 860167,
+"cafe_id": 860310,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860777,
+"document_id": 860167,
+"cafe_id": 860140,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860778,
+"document_id": 860167,
+"cafe_id": 860343,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860779,
+"document_id": 860167,
+"cafe_id": 860402,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860780,
+"document_id": 860168,
+"cafe_id": 860092,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"price": "$$$"
+}
+},
+{
+"id": 860781,
+"document_id": 860168,
+"cafe_id": 860403,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860782,
+"document_id": 860168,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many"
+}
+},
+{
+"id": 860783,
+"document_id": 860169,
+"cafe_id": 860066,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860784,
+"document_id": 860169,
+"cafe_id": 860404,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860785,
+"document_id": 860169,
+"cafe_id": 860082,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860786,
+"document_id": 860169,
+"cafe_id": 860075,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860787,
+"document_id": 860169,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860788,
+"document_id": 860169,
+"cafe_id": 860405,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"communal_table"
+]
+}
+},
+{
+"id": 860789,
+"document_id": 860170,
+"cafe_id": 860193,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860790,
+"document_id": 860170,
+"cafe_id": 860406,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860791,
+"document_id": 860170,
+"cafe_id": 860407,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860792,
+"document_id": 860171,
+"cafe_id": 860408,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "18:00",
+"open_late": false
+}
+},
+{
+"id": 860793,
+"document_id": 860171,
+"cafe_id": 860409,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860794,
+"document_id": 860171,
+"cafe_id": 860410,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"closes": "20:00",
+"open_late": false
+}
+},
+{
+"id": 860795,
+"document_id": 860171,
+"cafe_id": 860094,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"closes": "22:00",
+"open_late": true
+}
+},
+{
+"id": 860796,
+"document_id": 860172,
+"cafe_id": 860411,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860797,
+"document_id": 860172,
+"cafe_id": 860171,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860798,
+"document_id": 860172,
+"cafe_id": 860412,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860799,
+"document_id": 860173,
+"cafe_id": 860413,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"seating": "limited"
+}
+},
+{
+"id": 860800,
+"document_id": 860173,
+"cafe_id": 860414,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"price": "$",
+"seating": "limited",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860801,
+"document_id": 860173,
+"cafe_id": 860415,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860802,
+"document_id": 860173,
+"cafe_id": 860416,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860803,
+"document_id": 860173,
+"cafe_id": 860085,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860804,
+"document_id": 860173,
+"cafe_id": 860193,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860805,
+"document_id": 860173,
+"cafe_id": 860086,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"seating": "limited",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860806,
+"document_id": 860173,
+"cafe_id": 860417,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"crowding": "busy"
+}
+},
+{
+"id": 860807,
+"document_id": 860173,
+"cafe_id": 860418,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"outlets": "few",
+"seating": "ample"
+}
+},
+{
+"id": 860808,
+"document_id": 860173,
+"cafe_id": 860419,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860809,
+"document_id": 860173,
+"cafe_id": 860191,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860810,
+"document_id": 860173,
+"cafe_id": 860407,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"price": "$",
+"crowding": "busy"
+}
+},
+{
+"id": 860811,
+"document_id": 860174,
+"cafe_id": 860420,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860812,
+"document_id": 860174,
+"cafe_id": 860137,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860813,
+"document_id": 860174,
+"cafe_id": 860421,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"open_late": true,
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860814,
+"document_id": 860174,
+"cafe_id": 860316,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860815,
+"document_id": 860175,
+"cafe_id": 860068,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860816,
+"document_id": 860175,
+"cafe_id": 860422,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860817,
+"document_id": 860175,
+"cafe_id": 860421,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860818,
+"document_id": 860175,
+"cafe_id": 860423,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860819,
+"document_id": 860176,
+"cafe_id": 860026,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860820,
+"document_id": 860176,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"light-roast single origins",
+"filter coffees"
+]
+}
+},
+{
+"id": 860821,
+"document_id": 860176,
+"cafe_id": 860343,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+]
+}
+},
+{
+"id": 860822,
+"document_id": 860177,
+"cafe_id": 860066,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860823,
+"document_id": 860177,
+"cafe_id": 860424,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"plants"
+],
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860824,
+"document_id": 860177,
+"cafe_id": 860021,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860825,
+"document_id": 860178,
+"cafe_id": 860081,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860826,
+"document_id": 860178,
+"cafe_id": 860425,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"palm juice espresso",
+"dirty Thai tea lattes",
+"butterfly pea flower lattes"
+]
+}
+},
+{
+"id": 860827,
+"document_id": 860179,
+"cafe_id": 860426,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860828,
+"document_id": 860179,
+"cafe_id": 860427,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860829,
+"document_id": 860179,
+"cafe_id": 860133,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860830,
+"document_id": 860179,
+"cafe_id": 860428,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860831,
+"document_id": 860179,
+"cafe_id": 860429,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "none",
+"seating": "limited",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860832,
+"document_id": 860180,
+"cafe_id": 860430,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860833,
+"document_id": 860180,
+"cafe_id": 860431,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860834,
+"document_id": 860181,
+"cafe_id": 860432,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860835,
+"document_id": 860181,
+"cafe_id": 860433,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860836,
+"document_id": 860181,
+"cafe_id": 860201,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860837,
+"document_id": 860181,
+"cafe_id": 860138,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860838,
+"document_id": 860181,
+"cafe_id": 860434,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860839,
+"document_id": 860182,
+"cafe_id": 860435,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860840,
+"document_id": 860182,
+"cafe_id": 860436,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860841,
+"document_id": 860182,
+"cafe_id": 860437,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860842,
+"document_id": 860182,
+"cafe_id": 860335,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860843,
+"document_id": 860182,
+"cafe_id": 860438,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860844,
+"document_id": 860183,
+"cafe_id": 860439,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860845,
+"document_id": 860183,
+"cafe_id": 860435,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860846,
+"document_id": 860183,
+"cafe_id": 860436,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860847,
+"document_id": 860183,
+"cafe_id": 860440,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860848,
+"document_id": 860183,
+"cafe_id": 860441,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860849,
+"document_id": 860183,
+"cafe_id": 860442,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860850,
+"document_id": 860183,
+"cafe_id": 860443,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860851,
+"document_id": 860183,
+"cafe_id": 860444,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Spanish Latte"
+]
+}
+},
+{
+"id": 860852,
+"document_id": 860183,
+"cafe_id": 860445,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860853,
+"document_id": 860183,
+"cafe_id": 860446,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860854,
+"document_id": 860183,
+"cafe_id": 860447,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"lavender latte"
+]
+}
+},
+{
+"id": 860855,
+"document_id": 860183,
+"cafe_id": 860448,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860856,
+"document_id": 860184,
+"cafe_id": 860435,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860857,
+"document_id": 860184,
+"cafe_id": 860449,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860858,
+"document_id": 860184,
+"cafe_id": 860436,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860859,
+"document_id": 860184,
+"cafe_id": 860450,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860860,
+"document_id": 860184,
+"cafe_id": 860437,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"cold brew"
+]
+}
+},
+{
+"id": 860861,
+"document_id": 860178,
+"cafe_id": 860451,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"what_to_order": [
+"Turkish eggs"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860862,
+"document_id": 860178,
+"cafe_id": 860452,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"miso banana bread",
+"black sesame loaf"
+]
+}
+},
+{
+"id": 860863,
+"document_id": 860178,
+"cafe_id": 860096,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"pour overs",
+"signature espresso drinks"
+]
+}
+},
+{
+"id": 860864,
+"document_id": 860178,
+"cafe_id": 860453,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Colombia Huila single-origin espresso",
+"Japanese matcha"
+]
+}
+},
+{
+"id": 860865,
+"document_id": 860178,
+"cafe_id": 860070,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860866,
+"document_id": 860178,
+"cafe_id": 860454,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"aesthetic"
+]
+}
+},
+{
+"id": 860867,
+"document_id": 860178,
+"cafe_id": 860084,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860868,
+"document_id": 860178,
+"cafe_id": 860076,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860869,
+"document_id": 860185,
+"cafe_id": 860455,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "full_menu",
+"wifi": "good",
+"seating": "ample"
+}
+},
+{
+"id": 860870,
+"document_id": 860185,
+"cafe_id": 860456,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu"
+}
+},
+{
+"id": 860871,
+"document_id": 860185,
+"cafe_id": 860457,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860872,
+"document_id": 860184,
+"cafe_id": 860444,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860873,
+"document_id": 860184,
+"cafe_id": 860335,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860874,
+"document_id": 860186,
+"cafe_id": 860440,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"crowding": "busy",
+"best_times": "9am-3pm",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860875,
+"document_id": 860186,
+"cafe_id": 860439,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860876,
+"document_id": 860186,
+"cafe_id": 860441,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860877,
+"document_id": 860187,
+"cafe_id": 860436,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860878,
+"document_id": 860187,
+"cafe_id": 860443,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860879,
+"document_id": 860187,
+"cafe_id": 860444,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860880,
+"document_id": 860187,
+"cafe_id": 860458,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860881,
+"document_id": 860187,
+"cafe_id": 860446,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860882,
+"document_id": 860188,
+"cafe_id": 860008,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860883,
+"document_id": 860188,
+"cafe_id": 860459,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860884,
+"document_id": 860188,
+"cafe_id": 860196,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860885,
+"document_id": 860188,
+"cafe_id": 860367,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860886,
+"document_id": 860188,
+"cafe_id": 860381,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "many",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860887,
+"document_id": 860188,
+"cafe_id": 860382,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860888,
+"document_id": 860189,
+"cafe_id": 860460,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "none",
+"outlets": "none"
+}
+},
+{
+"id": 860889,
+"document_id": 860189,
+"cafe_id": 860073,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860890,
+"document_id": 860189,
+"cafe_id": 860074,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating": "ample",
+"seating_types": [
+"outdoor"
+]
+}
+},
+{
+"id": 860891,
+"document_id": 860189,
+"cafe_id": 860461,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860892,
+"document_id": 860189,
+"cafe_id": 860082,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches"
+]
+}
+},
+{
+"id": 860893,
+"document_id": 860189,
+"cafe_id": 860002,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"dim"
+],
+"crowding": "busy"
+}
+},
+{
+"id": 860894,
+"document_id": 860189,
+"cafe_id": 860084,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860895,
+"document_id": 860185,
+"cafe_id": 860462,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"plants"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860896,
+"document_id": 860185,
+"cafe_id": 860363,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"plants"
+],
+"wifi": "good",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860897,
+"document_id": 860190,
+"cafe_id": 860463,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"Coquito Latte",
+"Horchata Latte",
+"Tres Leches Latte"
+]
+}
+},
+{
+"id": 860898,
+"document_id": 860190,
+"cafe_id": 860464,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"minimal",
+"plants"
+],
+"what_to_order": [
+"egg tart",
+"iced strawberry matcha"
+]
+}
+},
+{
+"id": 860899,
+"document_id": 860190,
+"cafe_id": 860401,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"focaccia pizza",
+"Focaccia Sandwich",
+"Matcha"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860900,
+"document_id": 860190,
+"cafe_id": 860308,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Croissants",
+"Matcha",
+"Gluten-Free Bagels"
+]
+}
+},
+{
+"id": 860901,
+"document_id": 860190,
+"cafe_id": 860465,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860902,
+"document_id": 860190,
+"cafe_id": 860466,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Coquito cold foam",
+"Coquito latte with oat milk",
+"Espresso"
+]
+}
+},
+{
+"id": 860903,
+"document_id": 860190,
+"cafe_id": 860398,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"Passionfruit pound cake"
+]
+}
+},
+{
+"id": 860904,
+"document_id": 860190,
+"cafe_id": 860402,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"chai cruffin",
+"pistachio pain suisse",
+"strawberry matcha"
+]
+}
+},
+{
+"id": 860905,
+"document_id": 860191,
+"cafe_id": 860467,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"what_to_order": [
+"holiday blend"
+]
+}
+},
+{
+"id": 860906,
+"document_id": 860191,
+"cafe_id": 860468,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860907,
+"document_id": 860191,
+"cafe_id": 860469,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860908,
+"document_id": 860191,
+"cafe_id": 860470,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"humita",
+"cassava bread",
+"croissant"
+]
+}
+},
+{
+"id": 860909,
+"document_id": 860192,
+"cafe_id": 860471,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Fluffy egg sandwich",
+"Dirty chai",
+"Iced Americano"
+]
+}
+},
+{
+"id": 860910,
+"document_id": 860192,
+"cafe_id": 860472,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860911,
+"document_id": 860192,
+"cafe_id": 860065,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"strawberry iced matcha",
+"espresso tonic",
+"Almond Croissant"
+]
+}
+},
+{
+"id": 860912,
+"document_id": 860192,
+"cafe_id": 860473,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy",
+"plants"
+],
+"what_to_order": [
+"Jasmine matcha",
+"Egg salad sandwich"
+]
+}
+},
+{
+"id": 860913,
+"document_id": 860192,
+"cafe_id": 860474,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"matcha chocolate danish",
+"wagyu croissant"
+]
+}
+},
+{
+"id": 860914,
+"document_id": 860192,
+"cafe_id": 860031,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches",
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860915,
+"document_id": 860192,
+"cafe_id": 860475,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Iced Vanilla Latte",
+"Iced Americano"
+]
+}
+},
+{
+"id": 860916,
+"document_id": 860192,
+"cafe_id": 860476,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"White Chocolate Mocha",
+"Black Ice Chai",
+"Caramel Latte"
+]
+}
+},
+{
+"id": 860917,
+"document_id": 860193,
+"cafe_id": 860477,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"what_to_order": [
+"croissants",
+"coffee"
+]
+}
+},
+{
+"id": 860918,
+"document_id": 860193,
+"cafe_id": 860385,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"caramel apple pie latte"
+]
+}
+},
+{
+"id": 860919,
+"document_id": 860193,
+"cafe_id": 860478,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"Flat White",
+"Espresso",
+"Dirty Chai"
+]
+}
+},
+{
+"id": 860920,
+"document_id": 860193,
+"cafe_id": 860367,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"what_to_order": [
+"Pastries",
+"Coffee",
+"Matcha Latte"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860921,
+"document_id": 860193,
+"cafe_id": 860479,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"gf focaccia sandwiches",
+"gf breakfast biscuits"
+]
+}
+},
+{
+"id": 860922,
+"document_id": 860193,
+"cafe_id": 860480,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Banana milk hojicha",
+"Banana milk coffee",
+"Sake"
+]
+}
+},
+{
+"id": 860923,
+"document_id": 860193,
+"cafe_id": 860337,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"what_to_order": [
+"dirty martini",
+"espresso",
+"mushroom Parmesan quiche"
+]
+}
+},
+{
+"id": 860924,
+"document_id": 860193,
+"cafe_id": 860378,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"what_to_order": [
+"Pistachio Croissant",
+"Pastries",
+"Chorizo Sandwich"
+]
+}
+},
+{
+"id": 860925,
+"document_id": 860193,
+"cafe_id": 860384,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Nutella Latte",
+"Iced Matcha",
+"Pistachio Croissant"
+]
+}
+},
+{
+"id": 860926,
+"document_id": 860193,
+"cafe_id": 860481,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"cinnamon roll",
+"fun lattes",
+"babka",
+"burnt cheesecake"
+]
+}
+},
+{
+"id": 860927,
+"document_id": 860194,
+"cafe_id": 860482,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"house blend espresso",
+"single-origin pourover",
+"latte"
+]
+}
+},
+{
+"id": 860928,
+"document_id": 860194,
+"cafe_id": 860425,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"dirty thai tea latte"
+]
+}
+},
+{
+"id": 860929,
+"document_id": 860194,
+"cafe_id": 860068,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"food": "light_menu",
+"what_to_order": [
+"lavender latte",
+"Portuguese egg tart"
+]
+}
+},
+{
+"id": 860930,
+"document_id": 860194,
+"cafe_id": 860483,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"acai bowls"
+]
+}
+},
+{
+"id": 860931,
+"document_id": 860194,
+"cafe_id": 860484,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Koji Salmon Onigiri"
+]
+}
+},
+{
+"id": 860932,
+"document_id": 860194,
+"cafe_id": 860485,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"what_to_order": [
+"Kotor Café",
+"latte"
+]
+}
+},
+{
+"id": 860933,
+"document_id": 860195,
+"cafe_id": 860388,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "23:00",
+"open_late": true
+}
+},
+{
+"id": 860934,
+"document_id": 860195,
+"cafe_id": 860389,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860935,
+"document_id": 860195,
+"cafe_id": 860486,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860936,
+"document_id": 860195,
+"cafe_id": 860166,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "26:00",
+"open_late": true
+}
+},
+{
+"id": 860937,
+"document_id": 860195,
+"cafe_id": 860487,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860938,
+"document_id": 860195,
+"cafe_id": 860070,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "25:00",
+"open_late": true
+}
+},
+{
+"id": 860939,
+"document_id": 860195,
+"cafe_id": 860488,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"open_late": true
+}
+},
+{
+"id": 860940,
+"document_id": 860195,
+"cafe_id": 860011,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860941,
+"document_id": 860196,
+"cafe_id": 860489,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"closes": "17:00",
+"open_late": false,
+"best_times": "quiet weekday mornings"
+}
+},
+{
+"id": 860942,
+"document_id": 860196,
+"cafe_id": 860490,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"seating": "limited",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860943,
+"document_id": 860196,
+"cafe_id": 860129,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright",
+"plants"
+],
+"opens": "07:00",
+"closes": "18:00",
+"outlets": "many",
+"best_times": "before 9am",
+"seating_types": [
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860944,
+"document_id": 860196,
+"cafe_id": 860491,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"seating": "limited"
+}
+},
+{
+"id": 860945,
+"document_id": 860196,
+"cafe_id": 860492,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "moderate",
+"seating": "limited",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860946,
+"document_id": 860196,
+"cafe_id": 860493,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "limited"
+}
+},
+{
+"id": 860947,
+"document_id": 860196,
+"cafe_id": 860043,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet"
+}
+},
+{
+"id": 860948,
+"document_id": 860197,
+"cafe_id": 860494,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860949,
+"document_id": 860197,
+"cafe_id": 860495,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "few",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860950,
+"document_id": 860197,
+"cafe_id": 860297,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "weekdays_only",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860951,
+"document_id": 860197,
+"cafe_id": 860082,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860952,
+"document_id": 860197,
+"cafe_id": 860333,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "17:00",
+"open_late": false,
+"best_times": "avoid 12-3 pm weekdays, 10-4 weekends",
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860953,
+"document_id": 860197,
+"cafe_id": 860075,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860954,
+"document_id": 860197,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860955,
+"document_id": 860197,
+"cafe_id": 860496,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860956,
+"document_id": 860197,
+"cafe_id": 860011,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"seating": "ample",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860957,
+"document_id": 860197,
+"cafe_id": 860378,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"opens": "07:00",
+"closes": "18:00",
+"open_late": false,
+"seating_types": [
+"communal_table"
+]
+}
+},
+{
+"id": 860958,
+"document_id": 860197,
+"cafe_id": 860178,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860959,
+"document_id": 860198,
+"cafe_id": 860463,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"closes": "19:00",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860960,
+"document_id": 860198,
+"cafe_id": 860080,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860961,
+"document_id": 860198,
+"cafe_id": 860497,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860962,
+"document_id": 860198,
+"cafe_id": 860066,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating_types": [
+"bar",
+"small_tables"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860963,
+"document_id": 860198,
+"cafe_id": 860075,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860964,
+"document_id": 860198,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+],
+"wifi": "available",
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860965,
+"document_id": 860198,
+"cafe_id": 860498,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"food": "full_menu"
+}
+},
+{
+"id": 860966,
+"document_id": 860198,
+"cafe_id": 860405,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright"
+]
+}
+},
+{
+"id": 860967,
+"document_id": 860199,
+"cafe_id": 860066,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860968,
+"document_id": 860199,
+"cafe_id": 860297,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "many",
+"seating_types": [
+"communal_table"
+]
+}
+},
+{
+"id": 860969,
+"document_id": 860199,
+"cafe_id": 860083,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "good"
+}
+},
+{
+"id": 860970,
+"document_id": 860199,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "some"
+}
+},
+{
+"id": 860971,
+"document_id": 860200,
+"cafe_id": 860066,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"outlets": "many",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860972,
+"document_id": 860200,
+"cafe_id": 860297,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good",
+"closes": "19:00",
+"outlets": "many",
+"open_late": false,
+"seating_types": [
+"communal_table"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860973,
+"document_id": 860200,
+"cafe_id": 860028,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"closes": "17:00",
+"outlets": "some",
+"open_late": false
+}
+},
+{
+"id": 860974,
+"document_id": 860201,
+"cafe_id": 860499,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"laptop_policy": "no_laptops",
+"laptop_friendly": "no"
+}
+},
+{
+"id": 860975,
+"document_id": 860202,
+"cafe_id": 860341,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"music"
+],
+"wifi": "good",
+"seating": "ample",
+"bathroom": "yes",
+"what_to_order": [
+"tiramisu latte"
+]
+}
+},
+{
+"id": 860976,
+"document_id": 860203,
+"cafe_id": 860500,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"bright",
+"cozy"
+],
+"what_to_order": [
+"cappuccino"
+]
+}
+},
+{
+"id": 860977,
+"document_id": 860204,
+"cafe_id": 860501,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860978,
+"document_id": 860204,
+"cafe_id": 860502,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860979,
+"document_id": 860204,
+"cafe_id": 860345,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860980,
+"document_id": 860204,
+"cafe_id": 860503,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860981,
+"document_id": 860204,
+"cafe_id": 860504,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860982,
+"document_id": 860204,
+"cafe_id": 860505,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating": "ample"
+}
+},
+{
+"id": 860983,
+"document_id": 860204,
+"cafe_id": 860506,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"seating_types": [
+"couches"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860984,
+"document_id": 860205,
+"cafe_id": 860507,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860985,
+"document_id": 860205,
+"cafe_id": 860508,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+]
+}
+},
+{
+"id": 860986,
+"document_id": 860205,
+"cafe_id": 860195,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860987,
+"document_id": 860205,
+"cafe_id": 860509,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860988,
+"document_id": 860206,
+"cafe_id": 860133,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "07:00",
+"closes": "16:00",
+"outlets": "few",
+"seating": "ample",
+"open_late": false
+}
+},
+{
+"id": 860989,
+"document_id": 860206,
+"cafe_id": 860086,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"vibe": [
+"cozy"
+],
+"wifi": "available",
+"opens": "06:00",
+"closes": "20:00",
+"outlets": "some",
+"open_late": false,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860990,
+"document_id": 860206,
+"cafe_id": 860345,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"noise": "quiet",
+"opens": "08:00",
+"closes": "23:00",
+"open_late": true,
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860991,
+"document_id": 860206,
+"cafe_id": 860510,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "18:00",
+"outlets": "few",
+"open_late": false,
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860992,
+"document_id": 860206,
+"cafe_id": 860511,
+"needs_review": true,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"opens": "08:00",
+"closes": "19:00",
+"outlets": "some",
+"open_late": false,
+"seating_types": [
+"outdoor"
+],
+"laptop_friendly": "limited"
+}
+},
+{
+"id": 860993,
+"document_id": 860207,
+"cafe_id": 860406,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"outlets": "some",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860994,
+"document_id": 860207,
+"cafe_id": 860512,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "good"
+}
+},
+{
+"id": 860995,
+"document_id": 860207,
+"cafe_id": 860171,
+"needs_review": false,
+"superseded": false,
+"attributes": {
+"wifi": "available",
+"laptop_friendly": "yes"
+}
+},
+{
+"id": 860996,
+"document_id": 860208,
+"cafe_id": 860513,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860997,
+"document_id": 860208,
+"cafe_id": 860514,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860998,
+"document_id": 860208,
+"cafe_id": 860191,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 860999,
+"document_id": 860208,
+"cafe_id": 860515,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861000,
+"document_id": 860208,
+"cafe_id": 860516,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861001,
+"document_id": 860208,
+"cafe_id": 860517,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861002,
+"document_id": 860208,
+"cafe_id": 860094,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861003,
+"document_id": 860208,
+"cafe_id": 860090,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861004,
+"document_id": 860208,
+"cafe_id": 860410,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861005,
+"document_id": 860208,
+"cafe_id": 860205,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861006,
+"document_id": 860208,
+"cafe_id": 860502,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861007,
+"document_id": 860208,
+"cafe_id": 860518,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861008,
+"document_id": 860208,
+"cafe_id": 860428,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861009,
+"document_id": 860208,
+"cafe_id": 860135,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861010,
+"document_id": 860208,
+"cafe_id": 860418,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861011,
+"document_id": 860208,
+"cafe_id": 860086,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861012,
+"document_id": 860208,
+"cafe_id": 860519,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861013,
+"document_id": 860208,
+"cafe_id": 860172,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861014,
+"document_id": 860208,
+"cafe_id": 860520,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861015,
+"document_id": 860208,
+"cafe_id": 860521,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861016,
+"document_id": 860208,
+"cafe_id": 860522,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861017,
+"document_id": 860208,
+"cafe_id": 860503,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861018,
+"document_id": 860208,
+"cafe_id": 860171,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861019,
+"document_id": 860208,
+"cafe_id": 860523,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861020,
+"document_id": 860208,
+"cafe_id": 860524,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861021,
+"document_id": 860208,
+"cafe_id": 860525,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861022,
+"document_id": 860208,
+"cafe_id": 860526,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861023,
+"document_id": 860208,
+"cafe_id": 860527,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861024,
+"document_id": 860208,
+"cafe_id": 860414,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861025,
+"document_id": 860208,
+"cafe_id": 860528,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861026,
+"document_id": 860208,
+"cafe_id": 860529,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861027,
+"document_id": 860208,
+"cafe_id": 860530,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861028,
+"document_id": 860208,
+"cafe_id": 860531,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861029,
+"document_id": 860208,
+"cafe_id": 860532,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861030,
+"document_id": 860208,
+"cafe_id": 860169,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861031,
+"document_id": 860208,
+"cafe_id": 860533,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861032,
+"document_id": 860208,
+"cafe_id": 860511,
+"needs_review": true,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861033,
+"document_id": 860208,
+"cafe_id": 860534,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+},
+{
+"id": 861034,
+"document_id": 860208,
+"cafe_id": 860535,
+"needs_review": false,
+"superseded": false,
+"attributes": {}
+}
+]
+}
