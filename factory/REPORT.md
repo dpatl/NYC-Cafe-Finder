@@ -1,202 +1,201 @@
 # Factory report: NYC Cafe Finder (project `nyc-cafe-finder`)
 
-Dated 2026-12-27, about 23:00 UTC. It covers everything since the last report
-(2026-12-18): one merged data task (131) and two factory improvements. Numbers
+Dated 2026-12-28, about 03:30 UTC. It covers the build run since the last report
+(2026-12-27): tasks 204, 205 and 206, which finished "Cafe profiles". Counts
 were read live from Supabase. The front end is a separate factory project,
 `nyc-cafe-web`, with its own report in `factory/nyc-cafe-web/REPORT.md`.
 
 ## 1. Where the product stands
 
 **This project is the data pipeline; it has no user-facing app of its own.**
-The viewer and map are built by `nyc-cafe-web`. The data holds 4,648 NYC cafes
-and quotes about 531 of them, up from 496.
+The viewer and map are built by `nyc-cafe-web`.
 
-| What | 12-18 | Now |
+**New: every cafe with linked evidence now has a profile.** A profile is one
+row per cafe that sums up what sources say (wifi, outlets, seating, hours and
+so on), with how many sources agree and disagree. The web app may read them
+(public read of the 531 rows).
+
+| What | 12-27 | Now |
 | --- | --- | --- |
-| Cafes | 4,648 | 4,648 (no cafe rows added or changed) |
-| - independent and eligible (not a chain, not flagged, not airport) | 3,836 | 3,836 |
-| Documents (posts, threads, articles, videos) | 333 | 338 |
-| - Reddit / blogs / reviews / video | 94 / 43 / 3 / 193 | 94 / 48 / 3 / 193 |
-| Active cafe mentions | 1,743 | 1,851 |
-| - with at least one attribute | 1,039 | 1,063 |
-| - linked to a cafe (confirmed + suggested) | 923 | 981 |
-| - confirmed match (no review needed) | 463 | 514 |
-| - flagged for review | 1,280 (73%) | 1,337 (72%) |
-| - from Reddit / blogs / reviews / video | 991 / 564 / 3 / 185 | 991 / 672 / 3 / 185 |
-| Cafes with any linked mention | 496 | 531 |
-| Cafes with at least one confirmed mention | 315 | 354 |
-| Superseded mentions (kept, not deleted) | 64 | 64 |
-| Cafes with opening hours | 0 | 0 |
+| Cafes | 4,648 | 4,648 |
+| Cafe profiles | 0 | 531 (358 hold at least one fact) |
+| Work-friendly: yes | 272 (all from the original seed) | 366 |
+| Work-friendly: no | 0 | 9 |
+| Work-friendly: unknown | 4,376 | 4,273 |
+| Documents (posts, threads, articles, videos) | 338 | 338 |
+| Active mentions (one post about one cafe, with the quote) | 1,851 | 1,851 |
+| Cafes with a linked mention | 531 | 531 |
+| Cafes with at least one confirmed mention (no review needed) | 354 | 354 |
+| Mentions waiting for review | 1,337 (72%) | 1,337 (72%) |
+| Cafes with opening hours in the cafe record | 0 | 0 |
 
-A "mention" is one post saying something about one cafe, kept with the exact
-quote as evidence. Some are "venue-only": the page names the cafe but says
-nothing about it.
+- "Work-friendly" is now set from confirmed laptop statements, under your
+  option A: it is yes only when "yes" sources outnumber "limited" plus "no".
+- 107 cafes have such statements. The 272 seed values were not changed.
+- Profiles do not update on their own yet (see section 2).
+- Weak spot: a profile can report a wifi disagreement where none exists
+  (task 233).
 
-### Progress on the main goal (opportunity 21, evidence for most independent cafes)
-
-| Goal | Target | 12-18 | Now |
-| --- | --- | --- | --- |
-| Independent cafes with a linked mention (called "c1") | 1,500 | 434 | 466 |
-| Cafes with mentions from two or more source types | 600 | 108 | 122 |
-| Cafes with a laptop or wifi fact and its quote | 1,000 | 199 | 206 |
-| Share of active mentions waiting for review | 25% or less | 73% | 72% |
-
-By borough, independent cafes with a mention: Manhattan 189 of 1,663, Brooklyn
-163 of 1,131, Queens 86 of 721 (was 54), Staten Island 17 of 100, the Bronx 11
-of 217.
-
-**Harvest batch 129 to 134 is complete.** Opportunity 21 has used 394 of its
-1,500 Firecrawl credits (Firecrawl is the metered web search and page fetch
-service). Per task, from the `factory_external_spend` view: 129: 88, 130: 112,
-131: 54, 132: 46, 133: 59, 134: 35.
+The main harvest goal (opportunity 21) did not move in this run: 466 of 1,500
+independent cafes have a linked mention.
 
 ## 2. Needs the owner
 
-**No task is blocked.** Thirteen draft tasks and some questions wait for you.
+**No task is blocked.** Nine draft tasks and some questions wait for you.
 
-Questions from task 131:
+Draft tasks from this run:
 
-1. **Bronx and Staten Island need another kind of source.** No guide page found
-   there passes the page rules; search mostly returns directories, blocked sites,
-   and bylined or undated pages.
-   Reply "find another source for Bronx and Staten Island" or "leave them".
-2. **Should pages that are only a table of hours count?** They raise the main
-   goal number without adding facts. 20 of task 131's 32 new cafes come only
-   from one such page (studynearby, "open until 8pm"). Reply "count them" or
-   "don't count hours tables".
-3. **Optional: relabel task 131's 108 mentions.** They are tagged
-   `agent-claude-sonnet-5-5-v1`, but Claude Sonnet 5.6 extracted them. Reply
-   "relabel to agent-claude-sonnet-5-6-v1" or ignore.
+1. **233: "wifi available" and "wifi good" are counted as disagreeing.** 9 of 13
+   profiles with a wifi conflict have both. Reply "approve 233" or "drop 233".
+2. **232: close a hole in a safety test** that guards product rows. A disguised
+   write could pass it; the shipped code is clean. Reply "approve 232" or "drop 232".
+3. **235: make the live-check queries prove they catch bad data.** Reply
+   "approve 235" or "drop 235".
+4. **228: show how many sources say each item** in lists such as seating types.
+   Needed only if the front end wants it. Reply "approve 228" or "drop 228".
 
-Draft tasks:
+Older draft tasks:
 
-4. **204, 205, 206: cafe profiles (opportunity 6).** One decision first: how a
-   "limited laptop use" fact sets `work_friendly`. A (recommended): it counts
-   against (91 true, 9 false on 12-18). B: it counts as yes (98 true, 2 false).
-   Reply "approve 204-206, A" (or B). 206 writes live `cafes` values.
-5. **186: teach the matcher Yorkville, Lincoln Square, Lenox Hill and Sutton
-   Place.** Reply "approve 186" or "drop 186".
-6. **199: matcher misses names with a decimal or close spelling.** Reply
-   "approve 199" or "drop 199".
-7. **200: Monid (free TikTok service) "pick" mode**, to fetch transcripts only
-   for chosen videos. Reply "approve 200" or "drop 200".
-8. **135 writes `cafes.chain`** on chain branches counted as independent (for
-   example a Dunkin', cafe 4113). Reply "approve 135" or "drop 135".
-9. **136 fixes one broken cafe name** (cafe 3474). Reply "approve 136" or "drop 136".
-10. **119 changes live rows:** unlink mention 58 and un-merge a wrong Starbucks
-    place. Reply "approve 119" or "leave 119".
-11. **118, 120, 121: matcher measurement (opportunity 15).** It is over its cap:
-    $20.21 against $15 (list price, not a bill). Reply "raise 15 to $30 and
-    approve 118, 120, 121" (any subset), or "close 15 after the spot-check".
-12. **82: harden the secret scrubber** against rare encodings. Reply "approve 82"
-    or "drop 82".
+5. **119 changes live rows:** unlink mention 58 and un-merge a wrong Starbucks
+   place. Reply "approve 119" or "leave 119".
+6. **118, 120, 121: matcher measurement (opportunity 15).** It is **over
+   budget**: $20.21 against $15 (list price, not a bill). Reply "raise 15 to $30
+   and approve 118, 120, 121" (any subset), or "close 15 after the spot-check".
+7. **82: harden the secret scrubber** against rare encodings. Reply "approve 82"
+   or "drop 82".
 
 Other items:
 
-13. **Spot-check 20 match labels (opportunity 15), still unanswered.** Open
-    `docs/quality/2026-12-08_match_labels_spotcheck.md`, write `y` or `n` in the
-    last column. Reply "spot-check: all agree" or "spot-check: disagree on <ids>".
-14. **Opportunity 13 needs one real OpenStreetMap run** from GitHub Actions
-    (workflow "pipeline", step `osm_refresh`); agent sessions cannot reach the
-    server. Reply "I ran osm_refresh" or "plan 13".
+8. **The new `profiles_refresh` step has never been run from GitHub.** Sessions
+   cannot start it. Run workflow "pipeline" (`pipeline.yml`) with step
+   `profiles_refresh`; it should report 0 changes if no mentions changed.
+   Reply "I ran profiles_refresh".
+9. **Idea: add `profiles_refresh` to the daily schedule,** so profiles follow new
+   mentions. Reply "add profiles_refresh to the daily run" or "keep it manual".
+10. **Add a price for model `claude-sonnet-5-6`** to `factory/config.json`. The
+    builder ran on it and was priced as Sonnet 5.5. Reply "price 5.6 as 5.5" or
+    give the rates.
+11. **Opportunity 13 (coverage) needs a source for the Bronx and Staten Island.**
+    No guide page found there passed the page rules (task 131). Its own goals
+    also still need one real OpenStreetMap run (step `osm_refresh`). Reply "find
+    another source for Bronx and Staten Island" or "leave them"; and "I ran
+    osm_refresh" or "plan 13".
+12. **Should pages that are only a table of hours count** toward the main goal?
+    20 of task 131's 32 new cafes came only from one. Reply "count them" or
+    "don't count hours tables".
+13. **Spot-check 20 match labels (opportunity 15), no answer recorded.** Open
+    `docs/quality/2026-12-08_match_labels_spotcheck.md` and write `y` or `n` in
+    the last column. Reply "spot-check: all agree" or "disagree on <ids>".
+14. Optional: task 131's 108 mentions carry a Sonnet 5.5 label but Sonnet 5.6
+    extracted them. Reply "relabel" or ignore.
 
-No reply needed yet: opportunities 60 (blog converter drops bylines and photo
-credits) and 70 (keep raw responses, mark lost fetches) are accepted and not yet
-planned. Opportunity 79 (new) is proposed and waits for evaluation. 61
-(pre-filter guide pages) was rejected on 12-18.
+Proposed opportunities waiting for evaluation: **91** (new: capture "hard to get
+a seat" style statements, so seating does not look better than it is), 90
+(opening hours and a photo per cafe from free sources) and 79 (load harvested
+pages with a command instead of pasted SQL).
 
 ## 3. Recent changes (newest first)
 
-Older entries are in earlier versions of this file.
+All three belong to opportunity 6 (Cafe profiles), now **closed**. Older entries
+are in earlier versions of this file.
 
-### Task 131, Queens coffee and work-cafe guides ([PR #150](https://github.com/dpatl/NYC-Cafe-Finder/pull/150))
+### Task 206, proof on live data ([PR #155](https://github.com/dpatl/NYC-Cafe-Finder/pull/155))
 
-- **What changed.** Loaded 5 Queens guide pages, 3 of them work or study guides.
-- **Why.** Opportunity 21: the outer boroughs have the least evidence, and one
-  guide names many cafes.
-- **How it was tested.** 8 criteria recomputed by the reviewer on the live
-  database: no duplicate links, every page has mentions, quotes verbatim,
-  earlier rows unchanged by checksum, only the manifest (load record) and
-  codebase notes changed. 4,241 tests pass. The repeat-load check re-inserted
-  the stored rows, because the load files had already been deleted; counts did
-  not change.
-- **Review.** One round. It found 5 pages against a target of 6 and two wording
-  and number slips in the manifest. The slips were fixed, and you accepted 5.
-- **History.** The target was 10, then lowered to 6, then 5. The sixth page
-  (Parker Towers) was dropped for its byline. The task was paused by you on
-  12-27 at 07:46 UTC and resumed the same day.
-- **Effect on data.** 5 documents and 108 mentions added (58 linked to 52 cafes,
-  35 of them new; 84 venue-only). Main goal +32 (45 expected). 0 new credits;
-  54 in total, all from the first attempt.
-- **Known gaps.** No Bronx or Staten Island page. Loading by pasting page text
-  into SQL dropped characters from document 537 and gave document 538 a wrong
-  content fingerprint; both were repaired by hand (opportunity 79).
+- **What changed.** Added read-only check queries, a written spot check of 15
+  profiles and current counts in the codebase notes.
+- **Why.** To show on real data that the four "done" conditions hold.
+- **How it was tested.** All four hold:
+  - 531 cafes with a linked mention have 531 profiles.
+  - All 107 cafes with a confirmed laptop statement are set, with 0 violators.
+  - Unknown values fell from 4,376 to 4,273, and "no" rose from 0 to 9.
+  - Public read sees the 531 rows, and a second refresh wrote nothing.
+- **Spot check.** 15 profiles (5 with conflicts, 5 set from mentions, 5 random):
+  79 facts matched and 5 did not. All 5 are the wifi case, now draft task 233.
+- **Review.** One round, passed. It re-ran the queries and re-checked some spot
+  rows; two wording nits were fixed. 4,646 tests pass.
+- **Effect on data.** None.
+- **Known gaps.** 233, 235, and the GitHub run in section 2.
 
-### Factory: task ownership and per-agent models ([factory PR #5](https://github.com/dpatl/Software-Factory/pull/5), installed by [PR #148](https://github.com/dpatl/NYC-Cafe-Finder/pull/148))
+### Task 205, work-friendly from evidence ([PR #154](https://github.com/dpatl/NYC-Cafe-Finder/pull/154))
 
-- **What changed.** A task now belongs to the run that claimed it, so another
-  session cannot overwrite it. The config picks each agent's model: planning,
-  test design and review on Opus; building and reporting on Sonnet.
-- **Why.** A resumed session had restarted agents for tasks already finished.
-- **How it was tested.** Claim, takeover and refused writes checked on a scratch
-  database. An independent review asked for 9 fixes, which were made.
-- **Effect on data.** No product rows.
-- **Known gaps.** Task 131's builder ran on Sonnet 5.6, which has no price in
-  the config; it was priced as Sonnet 5.5.
+- **What changed.** The profile refresh now sets the work-friendly value from
+  confirmed laptop statements and records where each value came from.
+- **Why.** It was unknown for 4,376 of 4,648 cafes. Suggested (unreviewed) links
+  never set it.
+- **How it was tested.** Tests on a real Postgres database cover the rule, ties,
+  seed values, suggested links, repeat runs and a failure mid-way. The reviewer
+  made 8 deliberate breakages and the tests caught each. Live: the first refresh
+  set 94 yes and 9 no, as estimated; the second wrote nothing.
+- **Review.** One round, passed. Before it, the tests went back once to narrow an
+  exception in the safety test that forbids changes to product rows.
+- **Effect on data.** 103 cafe rows changed (94 yes, 9 no). Seed values untouched.
+  Database change 20261228025243 was applied with you watching.
+- **Known gaps.** 232.
 
-### Factory: pause, usage limits, spend counting ([factory PR #6](https://github.com/dpatl/Software-Factory/pull/6), installed by [PR #149](https://github.com/dpatl/NYC-Cafe-Finder/pull/149))
+### Task 204, cafe profiles ([PR #152](https://github.com/dpatl/NYC-Cafe-Finder/pull/152))
 
-- **What changed.** "pause task <id>" and "resume task <id>" now work. A run
-  that hits a usage limit releases its tasks and stops, without counting a
-  failed attempt. At most 2 build runs at once. Credits are counted once, in the
-  `factory_external_spend` view, with a warning when recorded wrongly.
-- **Why.** There was no clean way to pause or resume, and one run's credit
-  figure had been copied onto another.
-- **How it was tested.** On a scratch database. An independent review asked for
-  8 fixes, which were made.
-- **Effect on data.** Factory log only: one copied 5-credit figure (run 173) was
-  zeroed.
+- **What changed.** A new `cafe_profiles` table, a function that rebuilds it and
+  a pipeline step, `profiles_refresh`, that calls it.
+- **Why.** The front end needs one summary per cafe.
+- **How it was tested.** Tests on Postgres and on a sample of real mention values.
+  Live: 531 rows created, then 0 changes on the second run; public read sees
+  linked rows only. 4,441 tests pass.
+- **Review.** One round, passed. The tests went back once because an old safety
+  test did not allow the new table.
+- **Effect on data.** 531 profile rows. No existing rows changed. Database change
+  20261228015520 was applied with you watching, after two apply attempts timed
+  out waiting for your confirmation.
+- **Known gaps.** 228.
+
+### Who did what
+
+| Task | Tests written by | Built by | Reviewed by | Applied and merged by |
+| --- | --- | --- | --- | --- |
+| 204 | Opus 5.5 | Sonnet 5.6 | Opus 5.5 | coordinator (Opus 5.5) |
+| 205 | Opus 5.5 | Sonnet 5.6 | Opus 5.5 | coordinator (Opus 5.5) |
+| 206 | Opus 5.5 | Sonnet 5.6 | Opus 5.5 | coordinator (Opus 5.5) |
+
+Tests were written first and failed before the code existed. The coordinator
+also ran the full checks on 205 and 206.
 
 ## 4. Up next
 
-**No task is approved**, so nothing builds until you answer section 2. If approved:
+Five tasks are approved and **all are ready** (none waits on another task). One
+run takes up to 3. Listed by priority:
 
-- **204 to 206:** one profile per cafe, then `work_friendly` set from evidence.
-  Tested by: a second refresh changes 0 rows, and 15 profiles spot-checked.
-- **186:** tested by new matcher tests and a count of task 132 mentions that
-  move from review to linked.
-- **199:** tested by "18.5 gram coffee" in Flushing matching cafe 4, with no
-  regression on the labelled match set.
-- **200:** tested with a fake client, and by fetch records carrying task and run ids.
+| Task | Why | How it will be tested |
+| --- | --- | --- |
+| 135: mark chain branches still counted as independent (e.g. a Dunkin') | They inflate the independent count and the harvest worklist | A dry-run list first; no matching name left unmarked; cafe count unchanged; repeat changes 0 rows |
+| 136: fix one garbled cafe name (cafe 3474) | The stored name is wrong | Name reads "Caonabo Café"; no other garbled names; export tests pass |
+| 199: matcher misses names with a decimal or close spelling | "18.5 gram coffee" finds no cafe | A test matches it to cafe 4; no loss on the labelled match set |
+| 200: TikTok fetch for chosen videos only (free Monid service) | The pilot fetched everything and needed a hand fix | Tests with a fake client; records carry task and run ids |
+| 186: teach the matcher more neighbourhood names | Mentions fall to review for lack of a place | No formal criteria recorded; spec asks for tests and a count of mentions that become linked |
 
-Then: plan opportunity 60 before more guide runs (it should recover bylined
-pages), and evaluate 79 (less hand repair and fewer tokens per harvest).
+135 and 136 change live cafe rows.
 
 ## 5. Cost and effort
 
-Hypothetical list-price API cost, not a bill: the factory runs on a
+Hypothetical list-price API cost, **not a bill**: the factory runs on a
 subscription, prompt-cache discounts are ignored (so it reads high), and the
-orchestrator's own tokens are not captured. From `factory_runs`, agent and step
-rows only.
+coordinator's own tokens are not captured.
 
-| Run (date, UTC) | Wall time | Subagent tokens | Hypothetical cost |
+This run (about 4 hours from 12-27 23:24 to 12-28 03:27 UTC, including waits
+for your approval):
+
+| Task | Wall time | Subagent tokens | Hypothetical cost |
 | --- | --- | --- | --- |
-| All runs before 12-08 19:00 | | 43,809,116 | $252.42 |
-| Evaluations (12-08, 12-09) | 7 min | 534,251 | $5.21 |
-| Run, tasks 182, 183, 134, 132, 129, abandoned (12-17) | 8 h 25 min | 2,995,622 | $16.78 |
-| Evaluate 60, 61 (12-18) | 2 min | 149,090 | $0.83 |
-| Run, tasks 133, 130, 184, and report (12-18) | 92 min | 1,696,366 | $9.50 |
-| Evaluate 70, plan 6 (12-18) | 6 min | 197,446 | $1.11 |
-| Run, task 131 (12-27 21:17 to 22:56) | 99 min | 282,697 | $1.13 |
-| **Total** | | **49,664,588** | **$286.99** |
+| 204 | 2 h 35 min | 522,230 | $2.41 |
+| 205 | 57 min | 520,682 | $2.50 |
+| 206 | 29 min | 444,252 | $1.99 |
+| **Run so far** (this report not included) | | **1,487,164** | **$6.90** |
 
-- The 12-17 run's cost was $6.97 in the last report; missing figures were filled
-  in since.
-- Today's run: builder 161,152 tokens ($0.45), reviewer 121,545 ($0.68). Its 99
-  minutes include the wait for your answer on 5 documents. This report's own
-  cost is not yet recorded.
-- The build loop passes from 12-18 to 12-27 found nothing to build and recorded
-  no subagent tokens. Task 131's two earlier attempts (12-20, 12-27 morning)
-  recorded none either.
-- By opportunity, all time: 13 $37.80 of $50; 15 $20.21 of $15 (over); 21
-  $18.55 of $40, 7 of 10 tasks done; 59 $15.09, closed.
+The previous report cost 187,452 tokens ($0.52). No outside credits were spent.
+
+All runs to date: **51,339,204 tokens, $294.41**.
+
+| Opportunity | Spent | Budget | Tasks done |
+| --- | --- | --- | --- |
+| 6 Cafe profiles (closed) | $8.51 | $20 | 3 of 7 (4 are optional drafts) |
+| 13 Coverage | $37.80 | $50 | 12 of 12 |
+| 15 Match measurement | $20.21 | $15 (**over**) | 2 of 6 |
+| 21 Evidence coverage | $18.55 | $40 | 7 of 10 |
