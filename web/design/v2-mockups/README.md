@@ -1,8 +1,10 @@
 # V2 mockups: pick a look for the new map-first app
 
 Three looks for the new NYC Cafe Finder, following
-[the redesign brief](../../../docs/frontend_redesign_v2_brief.md). Please look
-at them and say which one you like; the questions are
+[the redesign brief](../../../docs/frontend_redesign_v2_brief.md).
+
+**Which one do you like? Reply with one letter: A, B or C.** The three pictures
+below are enough to choose; the rest is detail. The full questions are
 [at the end](#decision-needed).
 
 - Every cafe, street, account and quote shown here is made up.
@@ -15,12 +17,13 @@ Click a picture to see it full size.
 
 ## The three side by side
 
-A, B and C, from left to right: the home screen on a phone.
+The home screen on a phone. Left to right: **A** (blue), **B** (green),
+**C** (raspberry).
 
 <p>
-  <img src="screenshots/a-home-390-light.png" width="260" alt="Option A, Quiet list: the home screen on a phone">
-  <img src="screenshots/b-home-390-light.png" width="260" alt="Option B, Floating cards: the home screen on a phone">
-  <img src="screenshots/c-home-390-light.png" width="260" alt="Option C, Big map: the home screen on a phone">
+  <img src="screenshots/a-home-390-light.png" width="32%" alt="Option A, Quiet list: the home screen on a phone">
+  <img src="screenshots/b-home-390-light.png" width="32%" alt="Option B, Floating cards: the home screen on a phone">
+  <img src="screenshots/c-home-390-light.png" width="32%" alt="Option C, Big map: the home screen on a phone">
 </p>
 
 ## A. Quiet list
@@ -159,7 +162,7 @@ Desktop, dark:
 
 ## C. Big map
 
-A raspberry accent. The map gets the most room and each pin carries the cafe's name. On a phone the list stands low, showing three cafes; on desktop the list is narrow and a cafe opens in a second panel beside it, so the list stays. Only the cafe sheet has a small picture.
+A raspberry accent. The map gets the most room. Each pin is a label with the cafe's name in it, and the names stay on the map when a cafe is open; in A and B the other cafes then turn into small dots. On a phone the list stands low, showing three cafes; on desktop the list is narrow and a cafe opens in a second panel beside it, so the list stays. Only the cafe sheet has a small picture.
 
 ### C: map and list
 
@@ -268,8 +271,9 @@ which is how nearly every cafe is today.
 and the mentions, as in the extra pictures? Yes, no, or only some (for example
 "the summary, not the score").
 
-The redesign brief says "verdict only" on the public side, while your later
-requests ask for these.
+The redesign brief says to show only the short facts, such as "Fast, free
+Wi-Fi", on the public side (it calls this "verdict only"). Your later requests
+ask for more.
 
 Recommendation: yes: the score, one line and the mention count in the list; the
 score, summary and timeline in the cafe sheet.

@@ -1246,6 +1246,23 @@ describe("task 402, criteria 7 to 9: the README the owner answers", () => {
     expect(together).toContainEqual(wanted);
   });
 
+  it("7: they stay side by side on a phone, and the text names them", () => {
+    const start = markdownSection(
+      read("README.md"),
+      /^#+\s+The three side by side\s*$/i,
+    );
+    const widths = [...(start ?? "").matchAll(/<img\b[^>]*\bwidth="([^"]*)"/g)];
+    // Shares of the page: fixed widths stack on a phone.
+    expect(widths.map((match) => match[1])).toEqual(["32%", "32%", "32%"]);
+    expect(plain(start ?? "").replaceAll("*", "")).toMatch(
+      /left to right: A \(blue\), B \(green\), C \(raspberry\)/i,
+    );
+  });
+
+  it("8: the start already asks for one letter", () => {
+    expect(plain(intro())).toMatch(/reply with one letter: A, B or C\b/i);
+  });
+
   it("7: the extras have their own section, on option A's look", () => {
     const text = section(/^#+\s+Score, summary and mentions\s*$/i);
     const wanted = SCREENSHOTS.map(({ file }) => file).filter((file) =>
