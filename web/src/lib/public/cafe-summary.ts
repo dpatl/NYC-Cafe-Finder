@@ -449,7 +449,7 @@ function vibePhrase(values: readonly FactValue[]): Phrase | null {
 }
 
 /** A stored text that can be repeated without breaking the line's rules. */
-const sayable = (values: readonly FactValue[]) =>
+export const sayable = (values: readonly FactValue[]) =>
   values
     .map((value) => tidy(String(value)))
     .filter((text) => text !== "" && !/null|undefined|\.\.|…/i.test(text))

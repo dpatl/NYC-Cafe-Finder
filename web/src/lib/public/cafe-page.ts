@@ -8,6 +8,12 @@ import type { Wish } from "../search/parse";
 import { verdictsFor, type Verdict } from "../search/search";
 import { VALUE_LABELS, WORDING } from "../search/wording";
 import type { PublicDataset } from "./data";
+import {
+  photoOf,
+  websiteLink,
+  type CafePhoto,
+  type WebsiteLink,
+} from "./links";
 
 export interface CafeFact {
   subject: string;
@@ -19,13 +25,13 @@ export interface PublicCafePage {
   id: number;
   name: string;
   place: { address?: string; borough?: string; zipcode?: string };
-  website: { href: string; label: string } | null;
+  website: WebsiteLink | null;
   location: { latitude: number; longitude: number } | null;
   facts: CafeFact[];
   noInfoOn: string[];
   /** The stored opening hours, one line per ";" part, wording unchanged. */
   hours: string[] | null;
-  photo: { imageUrl: string; sourceUrl: string; credit: string } | null;
+  photo: CafePhoto | null;
 }
 
 /** The page's subjects in order, each with the search wish it comes from. */
@@ -58,49 +64,12 @@ export function verdictLabel(
   return VALUE_LABELS.get(value) ?? WORDING[wish][verdict];
 }
 
-/** The website as a link, or null when the stored text is not a safe address. */
-function websiteLink(raw: string | null): PublicCafePage["website"] {
-  // A backslash is read as "/" by URL parsers, so it could move the host.
-  if (raw === null || /[\s\p{Cc}\\]/u.test(raw) || raw.startsWith("/")) {
-    return null;
-  }
-  const href = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-  // "@" or ":" before the path is a user name, a password, a port or another
-  // scheme. Empty means extra slashes, which URL parsers skip to find a host.
-  const authority = href.slice(href.indexOf("//") + 2).split(/[/?#]/)[0]!;
-  if (!authority || /[@:]/.test(authority) || !URL.canParse(href)) return null;
-  const { hostname: host, username, password, port } = new URL(href);
-  if (username || password || port) return null;
-  // At least one dot, and a last label that starts with a letter (no IP).
-  if (!/^([^.]+\.)+[a-z][^.]*$/.test(host)) return null;
-  return { href, label: host.replace(/^www\./, "") };
-}
-
 function hoursOf(raw: string | null | undefined): PublicCafePage["hours"] {
   const lines = (raw ?? "")
     .split(";")
     .map((line) => line.trim())
     .filter((line) => line !== "");
   return lines.length > 0 ? lines : null;
-}
-
-/** A safe website link that already has its scheme, so it is used as stored. */
-function isAbsoluteLink(raw: string): boolean {
-  return /^https?:\/\//i.test(raw) && websiteLink(raw) !== null;
-}
-
-/** The cafe's first row with two safe addresses and a credit, or null. */
-function photoOf(data: PublicDataset, id: number): PublicCafePage["photo"] {
-  const row = data.photos?.find(
-    (photo) =>
-      photo.cafe_id === id &&
-      photo.credit.trim() !== "" &&
-      isAbsoluteLink(photo.image_url) &&
-      isAbsoluteLink(photo.source_url),
-  );
-  if (row === undefined) return null;
-  const { image_url: imageUrl, source_url: sourceUrl, credit } = row;
-  return { imageUrl, sourceUrl, credit };
 }
 
 function placeOf(

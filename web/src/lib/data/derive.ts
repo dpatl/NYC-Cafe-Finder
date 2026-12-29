@@ -35,8 +35,10 @@ export function documentById(dataset: Dataset): Map<number, SourceDocument> {
 }
 
 /** Matched mentions grouped by `cafe_id`, in dataset order. */
-export function mentionsByCafe(dataset: Dataset): Map<number, Mention[]> {
-  const byCafe = new Map<number, Mention[]>();
+export function mentionsByCafe<M extends Pick<Mention, "cafe_id">>(dataset: {
+  mentions: readonly M[];
+}): Map<number, M[]> {
+  const byCafe = new Map<number, M[]>();
   for (const mention of dataset.mentions) {
     if (mention.cafe_id === null) continue;
     const list = byCafe.get(mention.cafe_id);
