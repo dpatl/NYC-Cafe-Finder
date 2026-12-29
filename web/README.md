@@ -579,3 +579,41 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 Colours come from tokens only. A test fails on a hex literal, a literal
 `rgb()`/`hsl()`/`oklch()` or a Tailwind palette class in `src/components` or
 `src/app/**/*.tsx`.
+
+## Cafe summary line
+
+`src/lib/public/cafe-summary.ts` (task 362) is pure and client safe.
+`cafeFacts(cafe, confirmedMentions)` lists what is known, one entry per subject,
+with its values, label, tone, whether sources disagree and the mention and
+document ids behind it. `summaryLine(cafe, facts)` words it, or returns null
+when nothing can be said. No page shows it yet.
+
+**Noun**, from the category: Coffee shop, Bubble tea shop, Tea shop, Bakery,
+Bagel and donut shop, Matcha cafe, Juice bar. Anything else is Cafe.
+
+**At most three facts and 70 characters**, in this order: vibe, laptops, seats
+and kinds of seating, crowding, late opening, price. Noise, Wi-Fi, outlets and
+food are added only when none of those is known, because a result row shows
+them. Then items to order, time limit, bathroom, when to go and Wi-Fi password.
+
+**Words.** Laptops, seats, noise, Wi-Fi and outlets use the labels of
+`src/lib/search/wording.ts`. The rest:
+
+| Fact                | Words                                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Vibe (two at most)  | cozy, minimal, bright, dim, aesthetic, social, historic (before the noun); with plants, with music; good for studying |
+| Seating kinds (two) | counter stools, a communal table, small tables, couches, outdoor tables, booths                                       |
+| Crowding            | rarely crowded, moderately crowded, often busy, often packed                                                          |
+| Late, price         | open late, not open late; low, mid-range or high prices                                                               |
+| Food, bathroom      | no food, has pastries, light menu, full menu; has a bathroom, no bathroom, bathroom for customers only                |
+| Tips                | try the (item), when to go: (text), (number)-minute time limit                                                        |
+| Password            | Wi-Fi needs a password, no Wi-Fi password needed                                                                      |
+
+**Choices.** A subject that sources disagree on is left out, and is said as
+"reports vary on ..." only when there is nothing else. Busy and packed agree
+(both crowded), as do all menus. Different times to go or items to order do not
+disagree: one is used, the shortest. Bright with dim drops both, and a cafe
+known only that way gets "reports vary on lighting". Items to order rank with
+the minor facts, not as food. A text too long to fit is not cut: the line says
+"has tips on what to order" or "has tips on when to go". `work_friendly` is not
+used.
