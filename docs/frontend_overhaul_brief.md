@@ -1,5 +1,7 @@
 # Front end overhaul brief (owner interview, 2026-12-28)
 
+> The look and home page described here are replaced by [frontend_redesign_v2_brief.md](frontend_redesign_v2_brief.md) (2026-12-29): map first, Apple Maps clean. Everything else here still holds.
+
 The owner wants a complete overhaul of `web/`. This replaces the "internal
 viewer only" scope of [frontend_brief.md](frontend_brief.md); everything in that
 brief not contradicted here still holds (stack, read path, fixture, factory

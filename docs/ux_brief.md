@@ -1,5 +1,7 @@
 # UX brief: making the cafe finder great to use (owner request, 2026-12-29)
 
+> Look and layout are now set by [frontend_redesign_v2_brief.md](frontend_redesign_v2_brief.md) (2026-12-29). Ignore "Morning paper" and "warm" below; the journeys and principles still apply.
+
 The owner asked to keep iterating until this is the best front end it can be,
 following UI and UX best practice and optimizing for how people actually use it.
 This brief is the yardstick for every `nyc-cafe-web` opportunity from now on. It
