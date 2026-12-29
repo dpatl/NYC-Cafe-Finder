@@ -44,6 +44,7 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `pipeline/` | The Python package (`__version__ = "0.1.0"`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
 | `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
+| `pipeline/creators/` | Creator discovery: candidates, score, documents route, SQL, `discover` CLI (task 374) |
 | `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
 | `scripts/` | One-off reproducible build scripts (`build_nyc_boroughs.py`), stdlib only |
 | `supabase/migrations/` | Committed migration SQL; only `.gitkeep` so far |
@@ -721,6 +722,7 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | `cafe_sources` | 10,316 (2026-12-28) | read (count) by `healthcheck` | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 4,868 (2026-12-28) | written by `overture_refresh`; 7 columns read by `anon`/`authenticated` | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three. Anon/authenticated: select 7 columns only (task 272) |
 | `cafe_profiles` | 531 (all linked; 2026-12-28; one per cafe with an active linked mention) | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
+| `creator_candidates` | 0 (new, task 374) | loaded and promoted by the SQL from `pipeline.creators.discover` | Scored creator candidates, unique (`platform`, `handle`); service only (RLS, no policy). See "Creator candidates" below |
 | `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
 | `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
 | `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
@@ -779,6 +781,44 @@ leading `@`, equals (ignoring case) the creator's handle for the platform in
 `source_name` (`tiktok`, `instagram`, `youtube`); it never changes a non-null
 `creator_id` and returns the rows linked. Run it with
 `uv run python -m pipeline run creators_link`; it is not in the daily cron.
+
+### Creator candidates (task 374)
+
+Table `creator_candidates` (migration `creator_candidates`, service only): `platform`
+(`tiktok`/`instagram`/`youtube`), `handle` (lower case, no `@`), `display_name`,
+`score` numeric(4,3), `score_parts` (`nyc_focus`, `naming`, `recency`, `items_seen`),
+`sources` (`documents`, `monid_search`, `monid_handle`, `youtube_search`), `evidence`,
+`evidence_urls` (at most 5), `status` (`candidate`/`promoted`/`rejected`), `creator_id`,
+`first_seen_at`, `last_scored_at`. Set `status = 'rejected'` to stop a candidate from
+ever being promoted. A re-run replaces `score`, `score_parts` and `evidence` with
+what that run saw (`sources` accumulate, so pass every route's files together);
+`display_name` is kept from the first run that saw the candidate and never refreshed.
+Promotion links an existing creator with the same handle without changing its row, and
+`link_creator_documents()` may then fill `creator_id` on that creator's unlinked documents.
+Search-route candidates need the precision safeguards in task 375 before they are promoted.
+
+`pipeline/creators/` (no network, no database; not a pipeline step):
+`candidates.aggregate` (one candidate per platform and handle; the same url counts once),
+`score.score` (0.4 NYC share + 0.4 cafe-naming share + 0.2 recency: 1 up to 180 days,
+0 from 730; `THRESHOLD` 0.5; generic names in `GENERIC_NAMES` and names under 4
+characters never count), `documents_route`, `sql.render_candidates_sql` /
+`render_promote_sql`, and the CLI:
+
+`uv run python -m pipeline.creators.discover --documents <json> [--observations <jsonl>...]
+--cafes <json> --out <dir outside the repo> [--threshold X]`
+
+`--documents` is a JSON array exported with `execute_sql`: `select d.account_handle,
+d.source_name, d.url, d.published_at, d.body, exists (select 1 from cafe_mentions m where
+m.document_id = d.id and m.cafe_id is not null and m.superseded_at is null) as
+has_active_cafe_mention from documents d where d.source_name in
+('tiktok','instagram','youtube')`. `--cafes` is `[{"name": ...}]`; an `--observations`
+line has `platform`, `handle`, `display_name`, `url`, `text`, `posted_at`, `source`.
+Run `candidates.sql`, then `promote.sql`, each as one `execute_sql` call (atomic, safe to
+repeat). Promotion needs status `candidate`, score at or above the threshold, naming
+above 0 and, for Instagram, a document with an active cafe-linked mention; an existing
+creator with the handle is linked, never changed. A re-run replaces score, parts and
+evidence with what that run saw (`sources` accumulate), so pass every route's files
+together.
 
 ### Cafe profiles (task 204)
 

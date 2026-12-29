@@ -127,6 +127,8 @@ def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
         "_default_privileges.sql",
         # Task 372: creator handle indexes and link_creator_documents().
         "_creator_handles_unique.sql",
+        # Task 374: the service-only creator_candidates table.
+        "_creator_candidates.sql",
     )
     others = [
         p.name
