@@ -7,13 +7,13 @@ import { ResultList } from "@/components/search/result-list";
 import { SearchChips } from "@/components/search/search-chips";
 import { SearchForm } from "@/components/search/search-form";
 import { SearchNotes } from "@/components/search/search-notes";
-import { SearchPages } from "@/components/search/search-pages";
+import { ShowMore } from "@/components/search/show-more";
 import { getDataset } from "@/lib/data";
 import type { Dataset } from "@/lib/data/types";
 import { toPublicDataset } from "@/lib/public/data";
 import { homeHref, readHomeParams, type Wish } from "@/lib/search/parse";
 import type { Place } from "@/lib/search/places";
-import { searchCafes } from "@/lib/search/search";
+import { MAX_PAGES, searchCafes } from "@/lib/search/search";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +97,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <SearchChips q={q} chips={parsed.chips} textUsed={textUsed} />
       <SearchNotes parsed={parsed} textUsed={textUsed} />
       <div className="flex flex-col gap-2">
-        <h2 className="text-xl">
+        <h2
+          id="results-heading"
+          tabIndex={-1}
+          className="rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {q === ""
             ? "Good places to start"
             : countHeading(total, parsed.places)}
@@ -118,7 +122,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       )}
       <ResultList results={results} wishes={parsed.wishes} />
-      <SearchPages q={q} page={found.page} pageCount={found.pageCount} />
+      <ShowMore
+        q={q}
+        page={found.page}
+        count={results.length}
+        total={total}
+        moreHref={
+          results.length < total && found.page < MAX_PAGES
+            ? homeHref({ q, page: found.page + 1 })
+            : null
+        }
+      />
     </div>
   );
 }

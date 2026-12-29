@@ -183,7 +183,8 @@ centred column (see Spacing).
   the notes directly under them; an `h2` with the number of cafes (or "Good
   places to start"), and under it, when there are matches, one muted line for
   each wish no matching cafe is confirmed for; the results as one ordered list;
-  Previous and Next. Cards
+  "Show more" (outline, 44px high) with "Showing 20 of 43" beside it; at the
+  limit of 200 a line says how to narrow the list instead. Cards
   stand 16px apart; a 1px ink rule opens the run of rows. A search with no
   cafe says so and links to `/`.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
