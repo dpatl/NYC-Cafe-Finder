@@ -1,0 +1,52 @@
+/*
+ * Option A, "Quiet list": a blue accent, compact rows with hairlines between
+ * them, a half-height sheet on a phone and a full-height panel on desktop.
+ * Tokens keep the names of the app's globals.css so the design system can
+ * reuse them.
+ */
+
+:root {
+  --background: #f5f5f7;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --muted: #f0f0f3;
+  --muted-foreground: #5f5f66;
+  --primary: #0a66d6;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f0fd;
+  --secondary-foreground: #0a4a96;
+  --border: #e3e3e8;
+  --input: #85858d;
+  --ring: #0a66d6;
+  --map-land: #f1efea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111113;
+    --foreground: #f4f4f6;
+    --card: #1c1c1f;
+    --card-foreground: #f4f4f6;
+    --muted: #2a2a2e;
+    --muted-foreground: #a8a8b1;
+    --primary: #4a9dff;
+    --primary-foreground: #04172e;
+    --secondary: #14304f;
+    --secondary-foreground: #b5d6ff;
+    --border: #303036;
+    --input: #74747d;
+    --ring: #4a9dff;
+    --map-land: #17181b;
+  }
+}
+
+/* Compact rows, divided by inset hairlines. */
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 20px;
+  border-top: 1px solid var(--border);
+}
