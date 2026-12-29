@@ -57,7 +57,12 @@ def test_task204_criterion_9_migration_is_newest_product_migration() -> None:
     and so does task 272's ``*_viewer_select_policies.sql``.
     """
     name = _migration().name
-    later = ("_cafe_profiles_work_friendly.sql", "_viewer_select_policies.sql")
+    # Task 275's ``*_default_privileges.sql`` (grants only) comes after it too.
+    later = (
+        "_cafe_profiles_work_friendly.sql",
+        "_viewer_select_policies.sql",
+        "_default_privileges.sql",
+    )
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)
     ]

@@ -49,11 +49,11 @@ def test_task205_criterion_9_whole_migrations_folder_still_clean() -> None:
 
 def test_task205_criterion_9_migration_is_the_newest() -> None:
     name = _migration().name
-    # Task 272's ``*_viewer_select_policies.sql`` (grants and policies only) comes after it.
+    # Task 272's ``*_viewer_select_policies.sql`` (grants and policies only) and task 275's
+    # ``*_default_privileges.sql`` (grants only) come after it.
+    later = ("_viewer_select_policies.sql", "_default_privileges.sql")
     others = [
-        p.name
-        for p in MIGRATIONS.glob("*.sql")
-        if p.name != name and not p.name.endswith("_viewer_select_policies.sql")
+        p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)
     ]
     assert all(o[:14] < name[:14] for o in others), others
 
