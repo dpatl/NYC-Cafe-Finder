@@ -64,6 +64,8 @@ def test_task204_criterion_9_migration_is_newest_product_migration() -> None:
         "_default_privileges.sql",
         # The factory's own ``*_factory_plan_reports.sql`` (factory state only, no product table).
         "_factory_plan_reports.sql",
+        # Task 372: creator handle indexes and link_creator_documents().
+        "_creator_handles_unique.sql",
     )
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)

@@ -516,8 +516,14 @@ def test_task135_no_new_migration() -> None:
         for p in MIGRATIONS.glob("*.sql")
         # Task 275's ``*_default_privileges.sql`` (grants only) comes after it too.
         # The factory's own ``*_factory_plan_reports.sql`` (factory state only) is left out too.
+        # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) too.
         if not p.name.endswith(
-            ("_viewer_select_policies.sql", "_default_privileges.sql", "_factory_plan_reports.sql")
+            (
+                "_viewer_select_policies.sql",
+                "_default_privileges.sql",
+                "_factory_plan_reports.sql",
+                "_creator_handles_unique.sql",
+            )
         )
     )
     assert migrations[-1].endswith("_cafe_profiles_work_friendly.sql"), migrations[-1]

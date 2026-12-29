@@ -404,7 +404,13 @@ def test_task275_criterion_3_migration_committed_with_version() -> None:
 def test_task275_criterion_3_is_the_newest_migration() -> None:
     name = _files()[0].name if _files() else ""
     assert name, f"no *_{MIGRATION_NAME}.sql"
-    others = [p.name for p in MIGRATIONS_DIR.glob("*.sql") if p.name != name]
+    # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) comes after.
+    later = ("_creator_handles_unique.sql",)
+    others = [
+        p.name
+        for p in MIGRATIONS_DIR.glob("*.sql")
+        if p.name != name and not p.name.endswith(later)
+    ]
     assert all(o[:14] < name[:14] for o in others), others
 
 

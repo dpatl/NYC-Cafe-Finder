@@ -563,11 +563,44 @@ def _without_work_friendly_update(name: str, sql: str) -> str:
     return _FUNCTION_BODY.sub(body, sql)
 
 
+# Task 372: ``link_creator_documents()`` sets ``documents.creator_id`` where it is null when the
+# function runs (step ``creators_link``); applying the migration changes no rows. Only in that
+# file, only inside that function's body, and only an ``update documents`` whose ``set``
+# target is exactly ``creator_id`` is exempt.
+_CREATOR_LINK_FILE = "_creator_handles_unique.sql"
+_LINK_FUNCTION_BODY = re.compile(
+    r"(create or replace function link_creator_documents\(\) [^$]*? as (\$[a-z0-9_]*\$))(.*?)(\2)"
+)
+_DOCUMENTS_UPDATE = re.compile(
+    r"\bupdate (?:only )?documents(?: (?:as )?\w+)? set (.*?) (?=from |where |returning )"
+)
+
+
+def _without_creator_link_update(name: str, sql: str) -> str:
+    """``sql`` with task 372's exempt ``update documents`` statements removed (that file only)."""
+    if not name.endswith(_CREATOR_LINK_FILE):
+        return sql
+
+    def body(match: re.Match[str]) -> str:
+        def update(stmt: re.Match[str]) -> str:
+            targets = {
+                part.split("=")[0].strip().split(".")[-1]
+                for part in re.split(r", (?![^()]*\))", stmt.group(1))
+            }
+            return "" if targets == {"creator_id"} else stmt.group(0)
+
+        return match.group(1) + _DOCUMENTS_UPDATE.sub(update, match.group(3)) + match.group(4)
+
+    return _LINK_FUNCTION_BODY.sub(body, sql)
+
+
 @pytest.mark.parametrize("table", PROTECTED_TABLES)
 def test_task24_criterion_2_no_update_or_delete_of_product_rows(table: str) -> None:
     for path in _sql_files():
         sql = normalise(path.read_text(encoding="utf-8"))
-        updates = _without_work_friendly_update(path.name, sql)
+        updates = _without_creator_link_update(
+            path.name, _without_work_friendly_update(path.name, sql)
+        )
         assert not re.search(rf"\bupdate (only )?{table}\b", updates), (
             f"{path.name} updates {table}"
         )
@@ -575,6 +608,67 @@ def test_task24_criterion_2_no_update_or_delete_of_product_rows(table: str) -> N
             f"{path.name} deletes from {table}"
         )
         assert not re.search(rf"\btruncate (table )?(only )?{table}\b", sql)
+
+
+_LINK_HEAD = (
+    "create or replace function public.link_creator_documents() returns integer"
+    " language plpgsql security invoker as $fn$ begin "
+)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "update public.documents d set creator_id = c.id from content_creators c"
+        " where d.creator_id is null;",
+        "update documents as d set creator_id = c.id from content_creators c where true;",
+        "with u as (update documents set creator_id = 1 where creator_id is null returning 1)"
+        " select 1;",
+    ],
+)
+def test_task372_amends_task24_link_function_may_set_creator_id_only(body: str) -> None:
+    """Task 372: inside ``link_creator_documents()`` an update of creator_id alone is allowed."""
+    sql = normalise(_LINK_HEAD + body + " return 0; end; $fn$;")
+    left = _without_creator_link_update("20261229120000_creator_handles_unique.sql", sql)
+    assert not re.search(r"\bupdate (only )?documents\b", left), left
+
+
+@pytest.mark.parametrize(
+    ("name", "sql"),
+    [
+        # Another column is set next to creator_id.
+        (
+            "20261229120000_creator_handles_unique.sql",
+            _LINK_HEAD + "update documents set creator_id = 1, title = 'x' where true;"
+            " return 0; end; $fn$;",
+        ),
+        # Only another column.
+        (
+            "20261229120000_creator_handles_unique.sql",
+            _LINK_HEAD + "update documents set account_handle = lower(account_handle) where true;"
+            " return 0; end; $fn$;",
+        ),
+        # Outside the function body: the migration itself would change rows.
+        (
+            "20261229120000_creator_handles_unique.sql",
+            "update documents set creator_id = 12 where creator_id is null;",
+        ),
+        # The same function body in any other migration file.
+        (
+            "20261229120000_something_else.sql",
+            _LINK_HEAD + "update documents set creator_id = 1 where true; return 0; end; $fn$;",
+        ),
+        # Another function in the task 372 file.
+        (
+            "20261229120000_creator_handles_unique.sql",
+            "create or replace function public.relink() returns integer language plpgsql as $fn$"
+            " begin update documents set creator_id = 1 where true; return 0; end; $fn$;",
+        ),
+    ],
+)
+def test_task372_amends_task24_other_document_updates_still_rejected(name: str, sql: str) -> None:
+    left = _without_creator_link_update(name, normalise(sql))
+    assert re.search(r"\bupdate (only )?documents\b", left), left
 
 
 def test_task24_criterion_2_no_drop_column_or_alter_type() -> None:
