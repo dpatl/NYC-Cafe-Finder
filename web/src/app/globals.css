@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../design";
 
 /*
  * Design tokens: mood board direction A, "Morning paper", approved by the owner
