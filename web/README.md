@@ -628,8 +628,9 @@ Prints the source read and the time, then how many cafes are eligible, have a
 descriptive fact (any confirmed attribute except `opens` and `closes`) and have
 a line, with the share. It lists every cafe with a fact but no line, with its
 attribute keys, then every line, to read for sense. It exits 1 when under 90%
-of the cafes with a fact have a line, or when the data cannot be read. It only
-reads, and prints no key or project URL.
+of the cafes with a fact have a line, when the longer summaries have a gap (see
+"Longer summaries" below), or when the data cannot be read. It only reads, and
+prints no key or project URL.
 
 - **Fixture** (the default, no key): leave `CAFE_DATA_SOURCE` empty or set it
   to `fixture`.
@@ -694,6 +695,33 @@ The other values are neither.
   "A coffee shop with tips on when to go." (with the cafe's noun).
 - A cafe above the floor whose values all have no words is still `"summary"`,
   with `sentences: []`, so callers must handle an empty list.
+
+### Longer summaries
+
+```sh
+npm --prefix web run summaries
+```
+
+After the report on summary lines, the same command prints a "Longer summaries"
+section, with the same settings (fixture by default, or live). Match-excluded
+cafes and mentions that need review are not counted.
+
+| Count                   | Cafes                                                |
+| ----------------------- | ---------------------------------------------------- |
+| Above the floor         | that pass the floor, read straight from the mentions |
+| With a summary          | that `cafeOverview` gives a non-blank sentence       |
+| With a bad point        | of those with a summary, that have a bad point       |
+| With a stored bad value | of those with a summary, holding a bad value (table) |
+
+It then lists each cafe above the floor without a summary (with its attribute
+keys), each cafe with a stored bad value but no bad point, and every summary
+with its sentences, good points, bad points and liking line, to read for sense.
+No quote is printed.
+
+The command exits 1 when either part fails. This section fails for one of two
+errors: a cafe above the floor has no summary (or the first two counts differ),
+or a stored bad value has no bad point (or the last two counts differ). There is
+no share that is good enough, as there is for the lines.
 
 ## At a glance
 
