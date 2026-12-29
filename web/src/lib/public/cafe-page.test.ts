@@ -110,10 +110,8 @@ const WISHES: readonly Wish[] = [
 
 /** What the search says of every eligible cafe. */
 function searchVerdicts(data: PublicDataset) {
-  const pages = searchCafes(data, "", 1).pageCount;
-  return Array.from({ length: pages }, (_, i) =>
-    searchCafes(data, "", i + 1),
-  ).flatMap(({ results }) => results);
+  // Since task 332 the last page lists every cafe, up to 200.
+  return searchCafes(data, "", 10).results;
 }
 
 const toneOf = (verdict: Verdict) =>

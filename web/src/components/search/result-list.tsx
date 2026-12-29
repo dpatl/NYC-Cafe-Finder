@@ -16,7 +16,7 @@ export function ResultList({ results, wishes }: ResultListProps) {
   const firstRow = results.findIndex(({ tier }) => tier !== 1);
 
   return (
-    <ol className="flex flex-col">
+    <ol id="results" className="flex flex-col">
       {results.map((result, index) =>
         result.tier === 1 ? (
           <li key={result.cafe.id} className="mb-4">

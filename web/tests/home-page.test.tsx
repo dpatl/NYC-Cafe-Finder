@@ -12,6 +12,9 @@
 // Left open: the wording of that line for the other wishes, the heading of
 // "near me" and "open now", and the wording of the empty message.
 //
+// Amended by task 332: `page=N` lists the first N x 20 results and "Show more"
+// replaces Previous and Next. What is new there is in home-show-more.test.tsx.
+//
 // Writes: none (the page only reads).
 import { cleanup, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -29,15 +32,15 @@ import {
   H1,
   homeElement,
   homeParams,
-  idsByFollowingNext,
+  listsByShowingMore,
   NO_SEARCH_HEADING,
   notConfirmedLines,
   openHome,
-  pageLink,
   resultIds,
   resultItems,
   resultsHeading,
   searchInput,
+  showMoreLink,
   textOf,
 } from "./helpers/home-page";
 import { deepFreeze, loadFixture } from "./helpers/rows";
@@ -57,6 +60,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/data", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getDataset: () => state.load(),
+}));
+// The page may hold a client component that asks for the router (task 332).
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ...(await import("./helpers/home-navigation")).fakeNavigation,
 }));
 // It returns nothing until the anon policies exist (pipeline opportunity 52).
 vi.mock("@/lib/public/data", async (importOriginal) => ({
@@ -220,8 +228,7 @@ describe("criterion 2: the example search on the fixture", () => {
     ]);
     expect(resultsHeading(root)).toBe("6 cafes in Williamsburg");
     expect(searchInput(root).value).toBe(EXAMPLE);
-    expect(pageLink(root, "Previous")).toBeNull();
-    expect(pageLink(root, "Next")).toBeNull();
+    expect(showMoreLink(root)).toBeNull();
   });
 
   it("reads from top to bottom: search, chips, heading, results", async () => {
@@ -259,9 +266,9 @@ describe("the heading with the number of cafes", () => {
     expect(resultsHeading(await openHome(q))).toBe(heading);
   });
 
-  it("counts every page, not the page shown", async () => {
-    const root = await openHome({ q: "wifi", page: "3" });
-    expect(resultIds(root)).toHaveLength(3);
+  it("counts every match, not the ones listed", async () => {
+    const root = await openHome({ q: "wifi", page: "2" });
+    expect(resultIds(root)).toHaveLength(40);
     expect(resultsHeading(root)).toBe("43 cafes");
   });
 
@@ -433,54 +440,44 @@ describe("criterion 5: near me and open now", () => {
       `“${label}” does not change the results yet.`,
     );
     expect(notConfirmedLines(root)).toEqual([]);
-    expect(await idsByFollowingNext(q)).toEqual(await idsByFollowingNext({}));
+    expect(await listsByShowingMore(q)).toEqual(await listsByShowingMore({}));
   });
 });
 
 describe("criterion 6: pages", () => {
   it.each(["wifi", "", "wifi & outlets + 100% zzyzx #1 café/thé?"])(
-    "for %j Next and Previous walk over all 43 cafes and keep q",
+    "for %j Show more goes on to all 43 cafes and keeps q",
     async (q) => {
       const first = await openHome(q);
       const kept = q === "" ? {} : { q };
-      expect(pageLink(first, "Previous")).toBeNull();
-      expect(homeParams(pageLink(first, "Next")!)).toEqual({
-        ...kept,
-        page: "2",
-      });
+      expect(homeParams(showMoreLink(first)!)).toEqual({ ...kept, page: "2" });
 
-      const second = await follow(pageLink(first, "Next")!);
+      const second = await follow(showMoreLink(first)!);
       expect(searchInput(second).value).toBe(q);
-      const { page = "1", ...rest } = homeParams(pageLink(second, "Previous")!);
-      expect(page).toBe("1");
-      expect(rest).toEqual(kept);
+      expect(homeParams(showMoreLink(second)!)).toEqual({ ...kept, page: "3" });
 
-      const pages = await idsByFollowingNext(q);
-      expect(pages.map((ids) => ids.length)).toEqual([20, 20, 3]);
-      expect(new Set(pages.flat()).size).toBe(43);
-      expect(pages).toEqual([1, 2, 3].map((n) => fixtureIds(q, n)));
+      const lists = await listsByShowingMore(q);
+      expect(lists.map((ids) => ids.length)).toEqual([20, 40, 43]);
+      expect(new Set(lists[2]).size).toBe(43);
+      expect(lists).toEqual([1, 2, 3].map((n) => fixtureIds(q, n)));
     },
   );
 
   it.each([
     [20, false],
     [21, true],
-  ])("%i cafes: links to other pages %s", async (count, linked) => {
+  ])("%i cafes: a Show more link %s", async (count, linked) => {
     serve(dataset(someCafes(count)));
     const root = await openHome("wifi");
     expect(resultIds(root)).toHaveLength(20);
-    expect(pageLink(root, "Next") !== null).toBe(linked);
-    expect(pageLink(root, "Previous")).toBeNull();
+    expect(showMoreLink(root) !== null).toBe(linked);
   });
 
-  it("page=999 shows the last page, and Previous goes to the one before", async () => {
+  it("page=999 lists all 43, with no Show more", async () => {
     const root = await openHome({ q: "wifi", page: "999" });
+    expect(resultIds(root)).toHaveLength(43);
     expect(resultIds(root)).toEqual(fixtureIds("wifi", 3));
-    expect(pageLink(root, "Next")).toBeNull();
-    expect(homeParams(pageLink(root, "Previous")!)).toEqual({
-      q: "wifi",
-      page: "2",
-    });
+    expect(showMoreLink(root)).toBeNull();
   });
 
   it.each(["0", "-1", "1.5", "abc", "", "1e3", "99999999999999999999"])(
@@ -496,7 +493,7 @@ describe("criterion 6: pages", () => {
     expect(chipLabels(root)).toEqual(["Wi-Fi"]);
     expect(searchInput(root).value).toBe("wifi");
     expect(resultIds(root)).toEqual(fixtureIds("wifi", 2));
-    expect(homeParams(pageLink(root, "Next")!)).toEqual({
+    expect(homeParams(showMoreLink(root)!)).toEqual({
       q: "wifi",
       page: "3",
     });
@@ -519,8 +516,7 @@ describe("criterion 6: a place with no cafe", () => {
     ).toBeGreaterThan(0);
     expect(chipLabels(root)).toContain(label);
     expect(searchInput(root).value).toBe(q);
-    expect(pageLink(root, "Next")).toBeNull();
-    expect(pageLink(root, "Previous")).toBeNull();
+    expect(showMoreLink(root)).toBeNull();
   }
 
   it("says so and links to /", async () => {
@@ -575,17 +571,17 @@ describe("criterion 6: hostile searches", () => {
     ["right-to-left marks", "\u202ewifi\u202c"],
     ["only signs", "?!&=#%+"],
     ["names of object members", "constructor __proto__ toString"],
-  ])("%s: all pages can be reached", async (_label, q) => {
+  ])("%s: all cafes can be reached", async (_label, q) => {
     const typed = searchInput(await openHome(q)).value;
     expect(q.trim().startsWith(typed.slice(0, 100))).toBe(true);
-    const pages = await idsByFollowingNext(q);
-    expect(new Set(pages.flat()).size).toBe(43);
+    const lists = await listsByShowingMore(q);
+    expect(new Set(lists.at(-1)).size).toBe(43);
   });
 
   it("other parameters change nothing", async () => {
     const root = await openHome({ q: "wifi", borough: "Queens", sort: "name" });
     expect(resultIds(root)).toEqual(fixtureIds("wifi"));
-    expect(homeParams(pageLink(root, "Next")!)).toEqual({
+    expect(homeParams(showMoreLink(root)!)).toEqual({
       q: "wifi",
       page: "2",
     });

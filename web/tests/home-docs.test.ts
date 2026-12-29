@@ -59,6 +59,25 @@ describe("web/README.md describes the home page", () => {
   });
 });
 
+describe("task 332: the documents describe Show more", () => {
+  const layout = () =>
+    /^- \*\*Home \(`\/`\)[\s\S]*?(?=^- \*\*)/m.exec(
+      section(readWeb("DESIGN.md"), /page layouts/i),
+    )?.[0] ?? "";
+
+  it("README's home search: Show more, and the limit of 200", () => {
+    const home = section(readWeb("README.md"), /home search/i);
+    expect(home).toMatch(/show more/i);
+    // Not the 200 characters that are read of a search.
+    expect(home).toMatch(/\b200\b(?!\s+characters)/);
+  });
+
+  it("DESIGN's home layout: Show more, no Previous and Next", () => {
+    expect(layout()).toMatch(/show more/i);
+    expect(layout()).not.toMatch(/\bPrevious\b|\bNext\b/);
+  });
+});
+
 describe("web/DESIGN.md describes the home page", () => {
   it("has a layout for it under Page layouts", () => {
     const layouts = section(readWeb("DESIGN.md"), /page layouts/i);
