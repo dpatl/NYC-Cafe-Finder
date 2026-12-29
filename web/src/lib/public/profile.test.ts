@@ -133,6 +133,8 @@ function doc(overrides: Partial<PublicDocument> = {}): PublicDocument {
     creator_id: 100,
     title: "a test video",
     published_at: "2026-11-26T21:14:16+00:00",
+    account_handle: null,
+    account_url: null,
     ...overrides,
   };
 }
@@ -946,6 +948,8 @@ function liveShapedDataset(): PublicDataset {
         d % 17 === 0
           ? null
           : new Date(Date.UTC(2024, 0, 1) + d * 86_400_000 * 3).toISOString(),
+      account_handle: null,
+      account_url: null,
     });
   }
   let mentionId = 1;

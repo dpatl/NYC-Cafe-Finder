@@ -618,6 +618,25 @@ the minor facts, not as food. A text too long to fit is not cut: the line says
 "has tips on what to order" or "has tips on when to go". `work_friendly` is not
 used.
 
+### How many cafes get a line
+
+```sh
+npm --prefix web run summaries
+```
+
+Prints the source read and the time, then how many cafes are eligible, have a
+descriptive fact (any confirmed attribute except `opens` and `closes`) and have
+a line, with the share. It lists every cafe with a fact but no line, with its
+attribute keys, then every line, to read for sense. It exits 1 when under 90%
+of the cafes with a fact have a line, or when the data cannot be read. It only
+reads, and prints no key or project URL.
+
+- **Fixture** (the default, no key): leave `CAFE_DATA_SOURCE` empty or set it
+  to `fixture`.
+- **Live:** set `CAFE_DATA_SOURCE` to `supabase`, with `SUPABASE_URL` and
+  `SUPABASE_ANON_KEY`, in the environment or in `web/.env.local`. The
+  environment wins over the file. The server key is not used.
+
 ## At a glance
 
 `src/lib/public/glance.ts` (task 363) is pure and client safe.
@@ -633,3 +652,39 @@ each cafe, in the order of the ids. No page shows it yet.
 - **Mentions:** confirmed mention rows; none gives no count. The rule is the
   one line `counted`.
 - **Photo:** the cafe page's photo (`src/lib/public/links.ts`).
+
+## Mentions timeline
+
+`src/lib/public/timeline.ts` (task 368) is pure and client safe. No page shows
+it yet. `cafeTimeline(data, cafeId)` returns `{ dated, undated, total }`, or null
+for an unknown or match-excluded cafe.
+
+- **Entries:** one per confirmed mention row, by the same rule as the mention
+  count of "At a glance" (`counted`). Unconfirmed matches are left out.
+- **Order:** `dated` newest first by `published_at`, ties by mention id;
+  `undated` (no readable date) by mention id.
+- **Anchor:** `mention-<mention id>`, from `mentionAnchor`. Other features link
+  to it, so its form must not change.
+- **Source:** TikTok, Instagram, Reddit, Blog, Review, Video or Other.
+- **Who:** for Reddit always the subreddit, never another handle. Otherwise the
+  linked creator, the account handle, a blog's site, "Google Maps" or the source
+  label. `who.key` groups one account or creator, for filtering.
+- **Quotes:** the mention's own first, then attribute quotes not already
+  contained in an earlier one.
+- **Original:** the document address when it is a safe http(s) link, else null;
+  also null for `maps.firecrawl.dev`, which is not the original.
+
+The public dataset includes the documents' `account_handle` and `account_url`
+for this.
+
+`src/lib/public/timeline-filter.ts` (task 369) filters that result; also pure,
+client safe and not yet shown. The state is in the page address:
+
+- `source`: one source key, such as `reddit`.
+- `who`: one account key (`who.key`).
+- `find`: search text, cut at 200 characters. Every word must be found in the
+  mention's quotes, ignoring case and accents.
+
+The first value of a repeated parameter counts, and other parameters are kept. A
+key the cafe does not have is ignored. With fewer than 3 mentions there are no
+controls and the whole state is ignored.
