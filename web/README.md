@@ -628,8 +628,9 @@ Prints the source read and the time, then how many cafes are eligible, have a
 descriptive fact (any confirmed attribute except `opens` and `closes`) and have
 a line, with the share. It lists every cafe with a fact but no line, with its
 attribute keys, then every line, to read for sense. It exits 1 when under 90%
-of the cafes with a fact have a line, or when the data cannot be read. It only
-reads, and prints no key or project URL.
+of the cafes with a fact have a line, when the longer summaries have a gap (see
+"Longer summaries" below), or when the data cannot be read. It only reads, and
+prints no key or project URL.
 
 - **Fixture** (the default, no key): leave `CAFE_DATA_SOURCE` empty or set it
   to `fixture`.
