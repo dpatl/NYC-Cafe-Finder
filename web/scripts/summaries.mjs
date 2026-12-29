@@ -1,9 +1,11 @@
-// How many cafes get a summary line (task 364). Reads only, writes no file.
+// How many cafes get a summary line (task 364), then the "Longer summaries"
+// section (task 382). Reads only, writes no file.
 //
 //   npm --prefix web run summaries
 //
 // Settings come from the environment, else from web/.env.local. Exits 1 when
-// under 90% of the cafes with a descriptive fact have a line, or on a failure.
+// under 90% of the cafes with a descriptive fact have a line, when the longer
+// summaries have a gap, or on a failure.
 // No key or project URL is ever printed.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,16 +53,21 @@ async function main() {
   readEnvFile();
   const { text, exitCode } = await withModules(async (load) => {
     const { getPublicDataset } = await load("src/lib/public/data.ts");
-    const { summaryCoverage, summaryReport } = await load(
+    const { longerSummaries, summaryCoverage, summaryReport } = await load(
       "src/lib/public/summary-coverage.ts",
     );
     const data = await getPublicDataset();
     // The read succeeded, so the setting is empty, "fixture" or "supabase".
     const live = (process.env.CAFE_DATA_SOURCE ?? "").trim() === "supabase";
-    return summaryReport(summaryCoverage(data), {
+    const lines = summaryReport(summaryCoverage(data), {
       source: live ? "live" : "fixture",
       time: new Date(),
     });
+    const longer = longerSummaries(data);
+    return {
+      text: `${lines.text}\n\n${longer.text}`,
+      exitCode: Math.max(lines.exitCode, longer.exitCode),
+    };
   });
   console.log(scrub(text));
   process.exitCode = exitCode;

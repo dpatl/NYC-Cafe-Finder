@@ -695,6 +695,33 @@ The other values are neither.
 - A cafe above the floor whose values all have no words is still `"summary"`,
   with `sentences: []`, so callers must handle an empty list.
 
+### Longer summaries
+
+```sh
+npm --prefix web run summaries
+```
+
+After the report on summary lines, the same command prints a "Longer summaries"
+section, with the same settings (fixture by default, or live). Match-excluded
+cafes and mentions that need review are not counted.
+
+| Count                   | Cafes                                                |
+| ----------------------- | ---------------------------------------------------- |
+| Above the floor         | that pass the floor, read straight from the mentions |
+| With a summary          | that `cafeOverview` gives a non-blank sentence       |
+| With a bad point        | of those with a summary, that have a bad point       |
+| With a stored bad value | of those with a summary, holding a bad value (table) |
+
+It then lists each cafe above the floor without a summary (with its attribute
+keys), each cafe with a stored bad value but no bad point, and every summary
+with its sentences, good points, bad points and liking line, to read for sense.
+No quote is printed.
+
+The command exits 1 when either part fails. This section fails for one of two
+errors: a cafe above the floor has no summary (or the first two counts differ),
+or a stored bad value has no bad point (or the last two counts differ). There is
+no share that is good enough, as there is for the lines.
+
 ## At a glance
 
 `src/lib/public/glance.ts` (task 363) is pure and client safe.
