@@ -97,6 +97,8 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and not p.name.endswith("_viewer_select_policies.sql")
         # Task 275 revokes default, view and trace_cafe client privileges.
         and not p.name.endswith("_default_privileges.sql")
+        # Task 372 adds creator handle indexes and link_creator_documents().
+        and not p.name.endswith("_creator_handles_unique.sql")
         # Factory-state migrations (factory_* tables) are not pipeline schema.
         and "_factory_" not in p.name
     ]
