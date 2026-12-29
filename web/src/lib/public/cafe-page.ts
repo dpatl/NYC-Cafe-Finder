@@ -43,12 +43,19 @@ function factOf(
   { verdict, varies, value }: Verdict,
 ): CafeFact | null {
   if (verdict === "unknown") return null;
-  if (varies) {
-    const label = `Reports vary on ${WORDING[wish].subject}`;
-    return { subject, label, tone: "varies" };
+  const label = verdictLabel(wish, { verdict, varies, value });
+  return { subject, label, tone: varies ? "varies" : verdict };
+}
+
+/** What a known verdict is called, here and in the cafe summary (task 362). */
+export function verdictLabel(
+  wish: Wish,
+  { verdict, varies, value }: Verdict,
+): string {
+  if (verdict === "unknown" || varies) {
+    return `Reports vary on ${WORDING[wish].subject}`;
   }
-  const label = VALUE_LABELS.get(value) ?? WORDING[wish][verdict];
-  return { subject, label, tone: verdict };
+  return VALUE_LABELS.get(value) ?? WORDING[wish][verdict];
 }
 
 /** The website as a link, or null when the stored text is not a safe address. */

@@ -60,7 +60,7 @@ function classes(yes: Value[], partly: Value[], no: Value[]) {
   ]);
 }
 
-const RULES: Readonly<Record<Wish, Rules>> = {
+export const RULES: Readonly<Record<Wish, Rules>> = {
   quiet: [["noise", classes(["quiet"], ["moderate"], ["loud"])]],
   outlets: [["outlets", classes(["many", "some"], ["few"], ["none"])]],
   wifi: [
