@@ -222,6 +222,11 @@ heading. The list stops at 200 cafes (`page=10`) and says to narrow the search.
 | "no", "not" or "without" before a wish                    | ignored, and the page says so |
 | any other word                                            | part of a name or address     |
 
+Each result is one link: tapping anywhere on its card or row opens the cafe's
+page. It says where the cafe is in one line (neighborhood, else borough, then
+the address), shows the known verdicts, and names the wishes nobody has reported
+on in one line.
+
 A word such as "cafe", "with" or "good" says nothing. Name words that match no
 cafe are left out, and the page says so. Each thing understood is shown as a
 chip that removes it.

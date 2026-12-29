@@ -138,19 +138,25 @@ The components are in `src/components/search/`, all server components.
   that were left out, "Near me" and "Open now" (one shared line when both),
   and negated words.
 - **Result card** (cafes with evidence or marked work friendly). A `Card`: the
-  name as an `h3` link, address and borough, a "Work friendly" `success` badge
-  only when that is true, then the verdicts: the wishes asked for, in the order
-  asked and unknown ones included, then the other known ones. With none to
-  show, one muted sentence says there are no details yet.
+  name as an `h3` link, the place line (neighborhood and address), then the badges: "Work friendly"
+  (`success`, only when that is true) and the known verdicts, the wishes asked
+  for first, in the order asked; then one muted line naming the wishes asked
+  for that are unknown ("No info on noise or outlets"). With no wish asked and
+  nothing known, one muted sentence says there are no details yet. Padding 3,
+  gaps 1, so five results fit a phone screen.
 - **Result row** (the other cafes). No card, a 1px `border-border` rule below:
-  name link (bold, not a heading), address and borough, side by side where they
-  fit; then any known verdicts; then one muted line naming the wishes asked for
-  that are unknown ("No info on noise or outlets").
+  name link (bold, not a heading) and the place line (neighborhood and
+  address), side by side where they fit; then any known verdicts and the same line of unknown wishes.
+- **Place line.** One muted line, cut at its end with an ellipsis: the
+  neighborhood (one named in the search first), else the borough, then " · "
+  and the address. With nothing known there is no line.
+- **The whole result is the link.** Each card and row holds one link, the cafe
+  name, always underlined; its `::after` covers the card or row, which changes
+  to `accent` on hover, takes the focus ring and is at least 44px high.
 - **Verdicts** are words, never colour alone: yes is a `success` badge, partly
   and "Reports vary on ..." `outline`, no `secondary`, unknown plain muted
   text. No quotes, sources, counts, scores, conflicts or photos.
-- Cards and rows stack; there is no table. Names and addresses wrap anywhere
-  they must, and a name link is at least 44px high.
+- Cards and rows stack; there is no table. Names wrap anywhere they must.
 
 ### Search map
 
@@ -209,7 +215,7 @@ centred column (see Spacing).
   list is the good places to start: at most 12 cards of cafes with something
   good confirmed or marked work friendly, a chain once, spread over
   neighborhoods, with no paging or "Show more". Cards
-  stand 16px apart; a 1px ink rule opens the run of rows. A search with no
+  stand 8px apart; a 1px ink rule opens the run of rows. A search with no
   cafe says so and links to `/`.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
   `max-w-5xl` with "Working here" on the left and "Find it" on the right.
