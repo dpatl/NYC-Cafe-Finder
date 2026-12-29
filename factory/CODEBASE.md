@@ -44,7 +44,7 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `pipeline/` | The Python package (`__version__ = "0.1.0"`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
 | `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
-| `pipeline/creators/` | Creator discovery: candidates, score, documents route, SQL, `discover` CLI (task 374) |
+| `pipeline/creators/` | Creator discovery: candidates, score, documents route, SQL, `discover` CLI (task 374), Monid route (task 375) |
 | `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
 | `scripts/` | One-off reproducible build scripts (`build_nyc_boroughs.py`), stdlib only |
 | `supabase/migrations/` | Committed migration SQL; only `.gitkeep` so far |
@@ -795,9 +795,8 @@ what that run saw (`sources` accumulate, so pass every route's files together);
 `display_name` is kept from the first run that saw the candidate and never refreshed.
 Promotion links an existing creator with the same handle without changing its row, and
 `link_creator_documents()` may then fill `creator_id` on that creator's unlinked documents.
-Search-route candidates need the precision safeguards in task 375 before they are promoted.
-
-`pipeline/creators/` (no network, no database; not a pipeline step):
+`pipeline/creators/` (no database; not a pipeline step; only `monid_route handle` uses the
+network, through the harvest's Monid client):
 `candidates.aggregate` (one candidate per platform and handle; the same url counts once),
 `score.score` (0.4 NYC share + 0.4 cafe-naming share + 0.2 recency: 1 up to 180 days,
 0 from 730; `THRESHOLD` 0.5; generic names in `GENERIC_NAMES` and names under 4
@@ -811,7 +810,9 @@ characters never count), `documents_route`, `sql.render_candidates_sql` /
 d.source_name, d.url, d.published_at, d.body, exists (select 1 from cafe_mentions m where
 m.document_id = d.id and m.cafe_id is not null and m.superseded_at is null) as
 has_active_cafe_mention from documents d where d.source_name in
-('tiktok','instagram','youtube')`. `--cafes` is `[{"name": ...}]`; an `--observations`
+('tiktok','instagram','youtube')`. `--cafes` is `[{"name": ...}]` with one entry per `cafes` row (`select name from cafes`,
+never `distinct`: repeats are how a chain is recognised, so a deduplicated export switches
+the chain rule off); an `--observations`
 line has `platform`, `handle`, `display_name`, `url`, `text`, `posted_at`, `source`.
 Run `candidates.sql`, then `promote.sql`, each as one `execute_sql` call (atomic, safe to
 repeat). Promotion needs status `candidate`, score at or above the threshold, naming
@@ -819,6 +820,27 @@ above 0 and, for Instagram, a document with an active cafe-linked mention; an ex
 creator with the handle is linked, never changed. A re-run replaces score, parts and
 evidence with what that run saw (`sources` accumulate), so pass every route's files
 together.
+
+Search items (`--observations`) use stricter text rules than documents, because a
+promotion is permanent (`score.search_names`, `score.search_signals`): an item names a cafe
+only when it also has an NYC signal; names on 3 or more `cafes` rows (apostrophes ignored)
+and single ordinary words (`score.ORDINARY_WORDS`, extend it when needed) never name; the
+`score.AMBIGUOUS_AREAS` aliases (soho, chelsea, les, ...) are no NYC signal without nyc,
+New York or a borough name. The documents route's rules are unchanged.
+
+#### Monid route (task 375)
+
+`python -m pipeline.creators.monid_route` reuses `pipeline.harvest.monid`'s client and
+stored runs (`<out>/.monid-runs/`); `--out` must be outside the repo.
+
+- `handle --handle H [--handle H ...] --out DIR [--max-videos 5]` (needs `MONID_API_KEY`):
+  one free search per handle, only that author's videos, newest first, written to
+  `<out>/picks-<handle>.json` (`ids`, `counts`) for `pipeline.harvest.monid --pick` with
+  the same `--out`. A re-run calls only for handles not yet searched; the limit exits 3.
+  Whether a search for a bare handle returns that author's videos is unverified: read
+  `counts.own_videos`.
+- `observations --runs DIR --cafes <json> --out <file.jsonl>` (no key): one line per video
+  in the stored searches, for `discover --observations`.
 
 ### Cafe profiles (task 204)
 
