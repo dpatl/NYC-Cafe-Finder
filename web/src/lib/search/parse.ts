@@ -25,6 +25,8 @@ export interface ParsedSearch {
 export interface HomeParams {
   q: string;
   page: number;
+  /** Task 335: a phone shows the list or the map. */
+  view: "list" | "map";
 }
 
 const MAX_LENGTH = 200;
@@ -247,10 +249,15 @@ export function withoutChip(q: string, chip: Chip): string {
   }
 }
 
-export function homeHref({ q, page }: HomeParams): string {
+export function homeHref({
+  q,
+  page,
+  view,
+}: Omit<HomeParams, "view"> & Partial<HomeParams>): string {
   const params = new URLSearchParams();
   if (q !== "") params.set("q", q);
   if (page > 1) params.set("page", String(page));
+  if (view === "map") params.set("view", view);
   const query = params.toString();
   return query === "" ? "/" : `/?${query}`;
 }
@@ -258,14 +265,16 @@ export function homeHref({ q, page }: HomeParams): string {
 export function readHomeParams(
   searchParams: Record<string, string | string[] | undefined>,
 ): HomeParams {
-  const first = (name: string) => {
+  const raw = (name: string) => {
     const value = searchParams[name];
-    return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
+    return (Array.isArray(value) ? value[0] : value) ?? "";
   };
+  const first = (name: string) => raw(name).trim();
   const typed = first("page");
   const page = /^\d+$/.test(typed) ? Number(typed) : 1;
   return {
     q: first("q"),
     page: Number.isSafeInteger(page) && page >= 1 ? page : 1,
+    view: raw("view") === "map" ? "map" : "list",
   };
 }

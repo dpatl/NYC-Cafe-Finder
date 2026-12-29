@@ -1,5 +1,5 @@
 // Task 333: a map of a list of cafes. Tapping a pin shows a preview under the
-// map instead of leaving the page.
+// map instead of leaving the page. It fills the height its parent gives it.
 //
 // The map is mounted only where it is seen (from `lg`, or with `openOnPhone`),
 // decided with `matchMedia`, since a map hidden by CSS still downloads
@@ -8,7 +8,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { LazyPublicMap } from "@/components/map/map-view";
 import type { PublicMapGeoJson } from "@/components/map/public-map";
 import { Button } from "@/components/ui/button";
@@ -62,6 +68,7 @@ export function SearchMap({
   const wide = useSyncExternalStore(watchWidth, isWide, isWideOnServer);
   const [chosenId, setChosenId] = useState<number | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const mapped = useMemo(() => cafes.filter(isMapped), [cafes]);
   const geojson = useMemo<PublicMapGeoJson>(
     () => ({
@@ -74,6 +81,11 @@ export function SearchMap({
     }),
     [mapped],
   );
+
+  // On a phone the preview can open below the screen.
+  useEffect(() => {
+    previewRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [chosenId]);
 
   const chosen = mapped.find((c) => c.id === chosenId);
   // Forget a cafe that left the list, so it does not reopen if it comes back.
@@ -92,14 +104,14 @@ export function SearchMap({
 
   const shown = wide || openOnPhone;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex h-full flex-col gap-2">
       {shown ? (
         <div
           ref={areaRef}
           tabIndex={-1}
           role="group"
           aria-label="Map of the cafes"
-          className="min-h-80 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-80 flex-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <LazyPublicMap
             fit
@@ -111,7 +123,10 @@ export function SearchMap({
         </div>
       ) : null}
       {shown && chosen !== undefined ? (
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground">
+        <div
+          ref={previewRef}
+          className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground"
+        >
           <div className="min-w-0">
             <Link
               href={chosen.href}

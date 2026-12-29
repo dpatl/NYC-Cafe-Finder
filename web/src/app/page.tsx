@@ -1,20 +1,28 @@
 // The home page (task 284): search for a cafe to work from. All state is in
-// the address, `/?q=...&page=...`.
+// the address, `/?q=...&page=...&view=map`. From `lg` the results stand beside
+// a map (task 335); below it, `view=map` shows the map in the list's place.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataSourceProblem } from "@/components/data-source-problem";
 import { ResultList } from "@/components/search/result-list";
 import { SearchChips } from "@/components/search/search-chips";
 import { SearchForm } from "@/components/search/search-form";
+import { SearchMap, type SearchMapCafe } from "@/components/search/search-map";
 import { SearchNotes } from "@/components/search/search-notes";
 import { ShowMore } from "@/components/search/show-more";
+import { Button } from "@/components/ui/button";
 import { getDataset } from "@/lib/data";
 import type { Dataset } from "@/lib/data/types";
 import { toPublicDataset } from "@/lib/public/data";
 import { homeHref, readHomeParams, type Wish } from "@/lib/search/parse";
-import type { Place } from "@/lib/search/places";
-import { MAX_PAGES, searchCafes } from "@/lib/search/search";
+import {
+  neighborhoodOf,
+  type Neighborhood,
+  type Place,
+} from "@/lib/search/places";
+import { MAX_PAGES, searchCafes, type SearchResult } from "@/lib/search/search";
 import { goodPlacesToStart } from "@/lib/search/starters";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +75,25 @@ function starters(dataset: Dataset) {
   });
 }
 
+/** What the map is told of each listed cafe, and nothing more. */
+function mapCafes(results: SearchResult[], places: Place[]): SearchMapCafe[] {
+  const asked = places.filter(
+    (place): place is Neighborhood => place.kind === "neighborhood",
+  );
+  return results.map(({ cafe }) => {
+    const area = neighborhoodOf(cafe, asked)?.name ?? cafe.borough;
+    return {
+      id: cafe.id,
+      name: cafe.name,
+      place: [cafe.address, area].filter(Boolean).join(", "),
+      href: `/cafes/${cafe.id}`,
+      latitude: cafe.latitude,
+      longitude: cafe.longitude,
+      workFriendly: cafe.work_friendly === true,
+    };
+  });
+}
+
 /** "6 cafes in Williamsburg". */
 function countHeading(total: number, places: Place[]): string {
   const count = `${total.toLocaleString("en-US")} ${total === 1 ? "cafe" : "cafes"}`;
@@ -84,7 +111,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     return <DataSourceProblem message={dataset.problem} />;
   }
 
-  const { q: typed, page } = readHomeParams(params);
+  const { q: typed, page, view } = readHomeParams(params);
   // Nothing past the limit is read, so it is not kept in the box or links.
   const q = typed.slice(0, 200);
   const found = searchCafes(toPublicDataset(dataset), q, page);
@@ -93,18 +120,30 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const results = q === "" ? starters(dataset) : found.results;
   const total = q === "" ? results.length : found.total;
   const shownPage = q === "" ? 1 : found.page;
+  const hasMap = results.length > 0;
+  // Below `lg` only one of the list and the map is shown.
+  const onMap = view === "map";
+  const listOnly = onMap && hasMap ? "max-lg:hidden" : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-3xl flex-col gap-6",
+        hasMap && "lg:max-w-none",
+      )}
+    >
       <h1 className="text-2xl">Find a cafe to work from</h1>
-      <SearchForm q={q} />
+      <SearchForm q={q} view={view} />
       {q === "" && (
         <div>
           <p className="text-sm text-muted-foreground">Try a search:</p>
           <ul>
             {EXAMPLES.map((example) => (
               <li key={example}>
-                <Link href={homeHref({ q: example, page: 1 })} className={LINK}>
+                <Link
+                  href={homeHref({ q: example, page: 1, view })}
+                  className={LINK}
+                >
                   {example}
                 </Link>
               </li>
@@ -112,45 +151,89 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </ul>
         </div>
       )}
-      <SearchChips q={q} chips={parsed.chips} textUsed={textUsed} />
+      <SearchChips q={q} chips={parsed.chips} textUsed={textUsed} view={view} />
       <SearchNotes parsed={parsed} textUsed={textUsed} />
-      <div className="flex flex-col gap-2">
-        <h2
-          id="results-heading"
-          tabIndex={-1}
-          className="rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {q === ""
-            ? "Good places to start"
-            : countHeading(total, parsed.places)}
-        </h2>
-        {total > 0 &&
-          found.unconfirmed.map((wish) => (
-            <p key={wish} className="text-sm text-muted-foreground">
-              No cafe here is confirmed {CONFIRMED_AS[wish]} yet.
-            </p>
-          ))}
-      </div>
-      {total === 0 && (
-        <div className="flex flex-col items-start gap-2">
-          <p>We have no cafes to show for this yet.</p>
-          <Link href="/" className={LINK}>
-            Start a new search
+      {hasMap && (
+        <Button asChild variant="outline" className="h-11 self-start lg:hidden">
+          <Link
+            href={homeHref({
+              q,
+              page: shownPage,
+              view: onMap ? "list" : "map",
+            })}
+          >
+            {onMap ? "List" : "Map"}
           </Link>
-        </div>
+        </Button>
       )}
-      <ResultList results={results} wishes={parsed.wishes} />
-      <ShowMore
-        q={q}
-        page={shownPage}
-        count={results.length}
-        total={total}
-        moreHref={
-          results.length < total && shownPage < MAX_PAGES
-            ? homeHref({ q, page: found.page + 1 })
-            : null
-        }
-      />
+      <div
+        className={cn(
+          "flex flex-col gap-6",
+          hasMap && "lg:grid lg:grid-cols-2 lg:items-start",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h2
+              id="results-heading"
+              tabIndex={-1}
+              className="rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {q === ""
+                ? "Good places to start"
+                : countHeading(total, parsed.places)}
+            </h2>
+            {total > 0 &&
+              found.unconfirmed.map((wish) => (
+                <p key={wish} className="text-sm text-muted-foreground">
+                  No cafe here is confirmed {CONFIRMED_AS[wish]} yet.
+                </p>
+              ))}
+          </div>
+          {total === 0 && (
+            <div className="flex flex-col items-start gap-2">
+              <p>We have no cafes to show for this yet.</p>
+              <Link href={homeHref({ q: "", page: 1, view })} className={LINK}>
+                Start a new search
+              </Link>
+            </div>
+          )}
+          <div className={cn("flex flex-col gap-6", listOnly)}>
+            <ResultList results={results} wishes={parsed.wishes} />
+            <ShowMore
+              q={q}
+              page={shownPage}
+              count={results.length}
+              total={total}
+              moreHref={
+                results.length < total && shownPage < MAX_PAGES
+                  ? homeHref({ q, page: found.page + 1, view })
+                  : null
+              }
+            />
+          </div>
+        </div>{" "}
+        {hasMap && (
+          <div
+            className={cn(
+              "min-w-0 lg:sticky lg:top-4 lg:block lg:h-[calc(100dvh-2rem)]",
+              onMap ? "max-lg:h-[75dvh]" : "max-lg:hidden",
+            )}
+          >
+            <SearchMap
+              cafes={mapCafes(results, parsed.places)}
+              openOnPhone={onMap}
+            />
+            {onMap && (
+              <noscript>
+                <p className="text-sm text-muted-foreground">
+                  The map needs scripts. Use “List” to see the cafes.
+                </p>
+              </noscript>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
