@@ -6,12 +6,18 @@
 // title row and nav both `flex-wrap`). jsdom does no layout, so this checks the
 // rules only; the real width is checked in Chromium at 390px (task 240,
 // criterion 7). The 44px link height is in `shell.test.tsx`.
+// Amended by task 336: the nav and the load time are on the owner's pages only,
+// so the shell is opened at /cafes.
 import { within } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  usePathname: () => "/cafes",
+}));
 
 async function renderShell(): Promise<HTMLElement> {
   vi.resetModules();

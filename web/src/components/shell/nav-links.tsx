@@ -1,8 +1,10 @@
 "use client";
 
-// The header's section links, with the current section marked (task 240).
+// The header's section links, with the current section marked (task 240), on
+// the owner's pages only (task 336).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isOwnerPath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -13,8 +15,9 @@ const NAV_LINKS = [
 ] as const;
 
 export function NavLinks() {
-  // Null when there is no router: then no link is marked.
+  // Null when there is no router: that is a public page.
   const path: string | null = usePathname();
+  if (!isOwnerPath(path)) return null;
   return (
     <nav aria-label="Main" className="flex items-center gap-2 sm:gap-4">
       {NAV_LINKS.map((link) => {

@@ -6,6 +6,9 @@
 // Amended by task 240: the label moved from the header to the footer, so it is
 // looked for in the footer (`role="contentinfo"`). The other checks are kept.
 //
+// Amended by task 336: only the owner's pages have the label and the nav, so
+// the shell is opened at /cafes; at a public path it has neither.
+//
 // Surface assumed (chosen by the test writer; the spec leaves the markup
 // open):
 // - The label is inside the footer (`role="contentinfo"`) that the root layout
@@ -31,7 +34,15 @@ import { loadFixture } from "./helpers/rows";
 
 vi.mock("server-only", () => ({}));
 
-const state = vi.hoisted(() => ({ client: null as unknown }));
+const state = vi.hoisted(() => ({
+  client: null as unknown,
+  path: "/cafes" as string | null,
+}));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  usePathname: () => state.path,
+}));
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => {
@@ -108,6 +119,7 @@ function goLive(): void {
 
 beforeEach(() => {
   state.client = null;
+  state.path = "/cafes";
   vi.stubEnv("CAFE_DATA_SOURCE", undefined);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(NOW));
@@ -187,6 +199,23 @@ describe("criterion 7: the footer says fixture or live, with the load time", () 
       );
       expect(says(header, /\blive\b/i)).toBe(false);
       expect(says(footer, /\blive\b/i)).toBe(false);
+    },
+  );
+
+  it.each(["fixture", "live", "bogus"])(
+    "task 336: a public page names no source and no load time (%s)",
+    async (mode) => {
+      if (mode === "live") goLive();
+      if (mode === "bogus") vi.stubEnv("CAFE_DATA_SOURCE", "bogus");
+      for (const path of ["/", "/cafes/739", "/nope", null]) {
+        state.path = path;
+        const { header, footer } = await renderShell();
+        for (const landmark of [header, footer]) {
+          expect(says(landmark, /\b(?:fixture|live|loaded)\b/i)).toBe(false);
+          expect(landmark.querySelector("time")).toBeNull();
+        }
+        expect(document.body.innerHTML).not.toContain(KEY);
+      }
     },
   );
 });

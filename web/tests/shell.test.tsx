@@ -2,6 +2,8 @@
 //
 // Task 240, criteria 1 to 6: the responsive shell (header, nav, footer, page
 // frame) and the not-found page. Criterion 7 needs a real browser.
+// Amended by task 336: this is the shell of the owner's pages; the visitors'
+// is in `visitor-shell.test.tsx`.
 //
 // Surface assumed, all of it named in the spec:
 // - `src/components/shell/{site-header,nav-links,site-footer}.tsx` and
@@ -166,7 +168,7 @@ describe("criterion 1: one banner, one main and one contentinfo", () => {
   });
 });
 
-describe("criterion 2: the header's links; no links in the footer", () => {
+describe("criterion 2: the header's links on the owner's pages; no links in the footer", () => {
   it("the header has the product name and the four sections, nothing else", async () => {
     const header = banner(await renderShell());
     expect(hrefsOf(linksIn(header)).sort()).toEqual(["/", ...ROUTES].sort());
@@ -274,7 +276,13 @@ describe('criterion 3: aria-current="page" marks the current section', () => {
     ["the owner's address deeper in the path", "/nope/admin/cafes/739"],
     ["the owner's address in another case", "/Admin/Cafes/739"],
   ])("%s (%j): no link is marked", async (_label, path) => {
-    expect(current(await renderShell(path))).toEqual([]);
+    const body = await renderShell(path);
+    expect(current(body)).toEqual([]);
+    // Task 336: the section links are on the owner's pages only.
+    const owner = path === "/admin" || path?.startsWith("/admin/") === true;
+    expect(hrefsOf(linksIn(banner(body)))).toEqual(
+      owner ? ["/", ...ROUTES] : ["/"],
+    );
   });
 
   it("the mark is not colour alone", async () => {

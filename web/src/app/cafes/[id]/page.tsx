@@ -11,7 +11,7 @@ import { CafePhoto } from "@/components/cafe/cafe-photo";
 import { FindIt } from "@/components/cafe/find-it";
 import { OpeningHours } from "@/components/cafe/opening-hours";
 import { WorkingHere } from "@/components/cafe/working-here";
-import { DataSourceProblem } from "@/components/data-source-problem";
+import { PublicDataProblem } from "@/components/public-data-problem";
 import { parseCafeId } from "@/lib/cafes/detail";
 import { getDataset } from "@/lib/data";
 import { publicCafePage, type PublicCafePage } from "@/lib/public/cafe-page";
@@ -74,7 +74,7 @@ function placeLine({ address, borough, zipcode }: PublicCafePage["place"]) {
 export default async function CafePage({ params }: CafeProps) {
   const cafe = await loadCafe((await params).id);
   if (cafe === null) notFound();
-  if ("problem" in cafe) return <DataSourceProblem message={cafe.problem} />;
+  if ("problem" in cafe) return <PublicDataProblem message={cafe.problem} />;
   const where = placeLine(cafe.place);
 
   return (

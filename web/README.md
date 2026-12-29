@@ -145,10 +145,12 @@ Reads the live database instead of the snapshot, still read-only:
 3. In the same file, set `CAFE_DATA_SOURCE=supabase`.
 4. Run the same one command: `npm --prefix web run viewer`.
 
-The footer then says "live" with the load time (it says "fixture" in fixture
-mode). The data is loaded once per server process; restart the viewer to see
+The footer of the owner's pages then says "live" with the load time (it says
+"fixture" in fixture mode). The data is loaded once per server process; restart the viewer to see
 newer rows. A missing variable, a rejected key or a row that does not match the
-schema is shown on the page, naming the variable or table, never the key.
+schema is shown on the owner's pages (for example `/cafes`), naming the variable
+or table, never the key. On `/` the visitor sees the plain message and the
+detail goes to the server log.
 
 How it reads: `src/lib/data/supabase-source.ts` loads `cafes`, live
 `cafe_mentions` (`superseded_at is null`), `documents`, `content_creators` and
@@ -170,11 +172,15 @@ purpose, and later data pages should follow them (`/admin/cafes/<id>` does):
   the dataset on the first request and keeps it until it stops; restart the
   viewer to pick up a new fixture or setting.
 - **A data source problem is shown by the page itself.** The page catches
-  `DataSourceError` and renders its message (`DataSourceProblem`), so the owner
-  reads the real message under `next dev` and under `next build` + `next start`
-  alike. A production server hides the message of any error that reaches
+  `DataSourceError`. An owner page renders its message (`DataSourceProblem`), so
+  the owner reads the real message under `next dev` and under `next build` +
+  `next start` alike. A visitor's page (`/`, `/cafes/<id>`) shows a plain
+  message (`PublicDataProblem`) and the detail goes to the server log (in a
+  production build it is never sent to the browser; `next dev` replays server
+  logs to the browser console). A
+  production server hides the message of any error that reaches
   `src/app/error.tsx`, so that page is only the fallback for unexpected
-  failures, which the cafe page does not catch.
+  failures, which the cafe page does not catch. It too words itself by the path.
 
 ## Home search (`/`)
 

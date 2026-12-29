@@ -35,6 +35,7 @@ import {
   loadFixture,
   mentionRow,
 } from "./helpers/rows";
+import { logged, PLAIN_PROBLEM } from "./helpers/visitor-words";
 
 const state = vi.hoisted(() => ({
   data: null as unknown,
@@ -562,15 +563,20 @@ describe("criterion 7: title, description and old addresses", () => {
 });
 
 describe("criterion 8: a data source problem", () => {
+  // Amended by task 336 (was: the page shows the setting).
   it("is shown by the page, and the title does not crash", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     state.error = new DataSourceError("CAFE_DATA_SOURCE is bogus.");
     const root = await open(739);
-    expect(within(root).getByRole("alert").textContent).toContain(
-      "CAFE_DATA_SOURCE is bogus.",
+    expect(oneSpace(within(root).getByRole("alert").textContent)).toContain(
+      PLAIN_PROBLEM,
     );
+    expect(root.innerHTML).not.toMatch(/CAFE_DATA_SOURCE|bogus/);
+    expect(logged(log.mock.calls)).toContain("CAFE_DATA_SOURCE is bogus.");
     expect(root.querySelectorAll("h1")).toHaveLength(1);
     expect(root.textContent).not.toContain("FELIX");
     await expect(metadataOf("739")).resolves.toBeDefined();
+    log.mockRestore();
   });
 
   it("another failure is not hidden as one", async () => {

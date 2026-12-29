@@ -2,6 +2,7 @@
 //
 // Task 102, criterion 3: a component test renders the app shell and finds nav
 // links with hrefs /cafes, /conflicts, /explore. Task 284: / is the search page.
+// Task 336: the nav links are on the owner's pages only.
 import { cleanup, render, within } from "@testing-library/react";
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,6 +14,8 @@ import { installMatchMedia } from "./helpers/search-map";
 // file lets `server-only` load, gives the router hooks something to return,
 // and passes each page an empty query string. The assertions are unchanged.
 vi.mock("server-only", () => ({}));
+
+const address = vi.hoisted(() => ({ path: "/cafes" }));
 
 const navigation = vi.hoisted(() => {
   const router = {
@@ -31,7 +34,7 @@ const navigation = vi.hoisted(() => {
       throw new Error(`NEXT_REDIRECT:${url}`);
     }),
     useRouter: () => router,
-    usePathname: () => "/cafes",
+    usePathname: () => address.path,
     useSearchParams: () => new URLSearchParams(),
   };
 });
@@ -99,6 +102,7 @@ class ResizeObserverStub {
 }
 
 beforeEach(() => {
+  address.path = "/cafes";
   vi.stubGlobal("ResizeObserver", ResizeObserverStub);
   navigation.redirect.mockClear();
   navigation.permanentRedirect.mockClear();
@@ -160,6 +164,20 @@ describe("criterion 3: app shell renders with nav links", () => {
     expect(child.textContent).toBe("Zażółć café ☕ content");
     expect(within(body).getByRole("banner").contains(child)).toBe(false);
   });
+
+  it.each(["/", "/cafes/739", "/nope"])(
+    "task 336: at %s the shell links only to / and, for the owner, /cafes",
+    async (path) => {
+      address.path = path;
+      const body = await renderShell("page content");
+      expect(
+        within(body)
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toEqual(["/", "/cafes"]);
+      expect(within(body).queryAllByRole("navigation")).toEqual([]);
+    },
+  );
 
   it("renders with no page content at all", async () => {
     const body = await renderShell(null);
