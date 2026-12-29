@@ -216,6 +216,14 @@ friendly, then more things confirmed, more confirmed mentions, then the name.
 It does not mean "no". When no matching cafe is confirmed for a wish, one line
 above the results says so.
 
+### Search map
+
+`src/components/search/search-map.tsx` (not yet on a page) draws a list of
+cafes, zoomed to fit them. Tapping a pin shows a preview under the map instead
+of leaving the page. Cafes without usable coordinates get no pin and are
+counted in one line. Below the `lg` breakpoint the map, and MapLibre's script,
+load only when `openOnPhone` is true.
+
 ## The public cafe page (`/cafes/<id>`)
 
 What a visitor sees for one cafe (task 311): verdicts and where it is, never a

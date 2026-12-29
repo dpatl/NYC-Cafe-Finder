@@ -9,9 +9,13 @@
 // (`cooperativeGestures`), so the page still scrolls, has no count note and
 // takes its height from the caller.
 //
+// With `fit` (task 333) it shows the bounds of the features, at the start and
+// again when their places change. With `onSelect` a cafe click calls it
+// instead of navigating.
+//
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
-// is created once; `geojson`, `selectedId` and `onSelectHref` changes reach it
-// through refs and effects. Colours are the design tokens of `globals.css`,
+// is created once; `geojson`, `selectedId`, `onSelectHref` and `onSelect`
+// changes reach it through refs and effects. Colours are the design tokens of `globals.css`,
 // resolved from the CSS custom properties (MapLibre cannot read `var()`) and
 // converted to rgba (MapLibre cannot read the `lab()`/`oklch()` the browser
 // returns). Without WebGL the map shows a short message instead of throwing.
@@ -50,6 +54,9 @@ export interface PublicMapProps {
    * A click then goes nowhere: `onSelectHref` is never called.
    */
   focus?: [number, number];
+  /** Show the bounds of the features; read when the map is made. */
+  fit?: boolean;
+  onSelect?: (id: number) => void;
 }
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
@@ -76,8 +83,35 @@ const NYC_BOUNDS: LngLatBoundsLike = [
   [-73.7, 40.92],
 ];
 
-/** Street level, for the one-cafe map. */
+/** Street level, for the one-cafe map and the closest a fit goes. */
 const FOCUS_ZOOM = 15;
+
+const FIT_OPTIONS = { padding: 40, maxZoom: FOCUS_ZOOM };
+
+/** The box around the features, or all of NYC when there are none. */
+function featureBounds({ features }: PublicMapGeoJson): LngLatBoundsLike {
+  if (features.length === 0) return NYC_BOUNDS;
+  let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { geometry } of features) {
+    const [lng, lat] = geometry.coordinates;
+    west = Math.min(west, lng);
+    south = Math.min(south, lat);
+    east = Math.max(east, lng);
+    north = Math.max(north, lat);
+  }
+  return [
+    [west, south],
+    [east, north],
+  ];
+}
+
+/** The features' places in any order: the map refits only when this changes. */
+function placesKey({ features }: PublicMapGeoJson): string {
+  return features
+    .map(({ geometry }) => geometry.coordinates.join())
+    .sort()
+    .join(";");
+}
 
 /**
  * Credit shown in our own attribution control. The liberty style's tilejson
@@ -232,6 +266,8 @@ export function PublicMap({
   selectedId,
   onSelectHref,
   focus,
+  fit,
+  onSelect,
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -241,12 +277,16 @@ export function PublicMap({
   const hrefRef = useRef(onSelectHref);
   const routerRef = useRef(router);
   const focusRef = useRef(focus);
+  const fitRef = useRef(fit);
+  const fittedRef = useRef("");
+  const onSelectRef = useRef(onSelect);
   const [noWebGl, setNoWebGl] = useState(false);
 
   useEffect(() => {
     hrefRef.current = onSelectHref;
     routerRef.current = router;
-  }, [onSelectHref, router]);
+    onSelectRef.current = onSelect;
+  }, [onSelectHref, router, onSelect]);
 
   // Create the map once, when its container mounts (a ref callback with a
   // cleanup, so a missing WebGL can be shown without a state update inside an
@@ -256,13 +296,19 @@ export function PublicMap({
     setWorkerUrl(WORKER_URL);
     const center = focusRef.current;
     let map: MapLibreMap;
+    fittedRef.current = placesKey(geojsonRef.current);
     try {
       map = new MapLibreMap({
         container,
         style: STYLE_URL,
         // Not both: MapLibre would use `bounds` instead of the center.
         ...(center === undefined
-          ? { bounds: NYC_BOUNDS }
+          ? fitRef.current
+            ? {
+                bounds: featureBounds(geojsonRef.current),
+                fitBoundsOptions: FIT_OPTIONS,
+              }
+            : { bounds: NYC_BOUNDS }
           : { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }),
         attributionControl: { compact: false, customAttribution: ATTRIBUTION },
       });
@@ -304,6 +350,10 @@ export function PublicMap({
     map.on("click", POINTS, (event: MapLayerMouseEvent) => {
       const id = Number(event.features?.[0]?.properties?.id);
       if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
+      if (onSelectRef.current !== undefined) {
+        onSelectRef.current(id);
+        return;
+      }
       routerRef.current.push(hrefRef.current(id), { scroll: false });
     });
 
@@ -328,7 +378,13 @@ export function PublicMap({
   useEffect(() => {
     geojsonRef.current = geojson;
     const map = mapRef.current;
-    if (map === null || !loadedRef.current) return;
+    if (map === null) return;
+    // The camera can move before the style has loaded; the data cannot.
+    if (fitRef.current && placesKey(geojson) !== fittedRef.current) {
+      fittedRef.current = placesKey(geojson);
+      map.fitBounds(featureBounds(geojson), FIT_OPTIONS);
+    }
+    if (!loadedRef.current) return;
     map.getSource<GeoJSONSource>(SOURCE)?.setData(geojson);
   }, [geojson]);
 
