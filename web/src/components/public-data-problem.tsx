@@ -1,6 +1,7 @@
 // What a visitor's page shows in place of its content when the data layer
 // raised a `DataSourceError` (task 336). A server component: the detail is
-// written to the server log and is never sent to the browser.
+// written to the server log and, in a production build, is never sent to the
+// browser.
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PLAIN_PROBLEM } from "@/lib/site";
 
