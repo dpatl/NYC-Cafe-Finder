@@ -327,6 +327,16 @@ describe("criterion 7: a failed read prints no key or project URL", () => {
     expect(ran.all).not.toContain(host);
   });
 
+  it("the URL has literal quotes around it", { timeout: SLOW }, async () => {
+    expectScript();
+    const host = `project-${random()}.invalid`;
+    const ran = await runSummaries(web, live(`"https://${host}"`));
+    expect(ran.code).not.toBe(0);
+    expect(ran.all).toContain("SUPABASE_URL");
+    expectNoCounts(ran);
+    expect(ran.all).not.toContain(host);
+  });
+
   it(
     "the server refuses, and repeats the key and the URL",
     { timeout: SLOW },

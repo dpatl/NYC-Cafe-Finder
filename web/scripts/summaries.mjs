@@ -31,16 +31,20 @@ function scrub(text) {
   if (URL.canParse(url)) {
     const { host, hostname } = new URL(url);
     forms.push(host, hostname);
+  } else {
+    // Not a URL, for example quoted twice: hide what looks like its host.
+    forms.push(/:\/\/([^\s/?#"'\\]+)/.exec(url)?.[1] ?? "");
   }
   // Longest first, so a whole URL goes before the host inside it.
   forms.sort((a, b) => b.length - a.length);
   hidden.push(...forms.map((form) => [form, "[project URL]"]));
-  return hidden.reduce(
+  return hidden.reduce((out, [value, mask]) => {
     // A few characters identify nothing and would garble the text.
-    (out, [value, mask]) =>
-      value.length < 4 ? out : out.replaceAll(value, mask),
-    text,
-  );
+    if (value.length < 4) return out;
+    // An error message may quote the value as JSON, which escapes it.
+    const escaped = JSON.stringify(value).slice(1, -1);
+    return out.replaceAll(escaped, mask).replaceAll(value, mask);
+  }, text);
 }
 
 async function main() {
