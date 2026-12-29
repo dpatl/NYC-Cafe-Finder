@@ -304,6 +304,9 @@ def test_task374_spec_rendered_sql_never_deletes_and_never_updates_a_creator(
     assert re.search(r"on conflict \(platform, ?handle\) do update", candidates)
     assert re.search(r"\binsert into (public\.)?content_creators\b", promote)
     assert "link_creator_documents()" in promote
+    # Criterion 8: promotion also needs naming > 0, so promote.sql reads that part.
+    raw = (out / "promote.sql").read_text("utf-8")
+    assert "naming" in raw, "promote.sql must require score_parts naming > 0"
 
 
 def test_task374_criterion_4_same_inputs_render_the_same_sql(tmp_path: Path) -> None:

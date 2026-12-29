@@ -9,6 +9,11 @@ places; ``THRESHOLD = 0.5``. Search items name a cafe when the text holds an exa
 (case-insensitive) cafe name from the supplied list; names under 4 characters are ignored.
 An NYC signal in text is a borough, a neighbourhood, or 'nyc' / 'new york'.
 
+Criterion 9 (decided 2026-12-29): a cafe name whose normalised form (lower case, accents
+kept, surrounding spaces dropped) is one stoplist word (cafe, café, coffee, espresso, bakery,
+tea, deli, bar, kitchen, the), or that has fewer than 4 characters once spaces are removed,
+never counts. The stoplist is a module-level collection in ``pipeline/creators/score.py``.
+
 Pinned here: a cafe name counts as a whole word or phrase (it is not found inside a longer
 word); accents are part of the name ("Cafe Grumpy" is not "Café Grumpy"), letter case is not;
 regex characters in a name are literal.
@@ -294,3 +299,106 @@ def test_task374_live_cafe_names_short_ones_never_name() -> None:
     assert len(short) == 9
     for name in short:
         assert mod("score").text_names_cafe(f"coffee at {name} today", [name]) is False, name
+
+
+# ---------------------------------------------------------------------------
+# Criterion 9: generic names do not count as naming.
+# ---------------------------------------------------------------------------
+
+STOPLIST = ("cafe", "café", "coffee", "espresso", "bakery", "tea", "deli", "bar", "kitchen", "the")
+
+
+def test_task374_criterion_9_stoplist_lives_in_score_module() -> None:
+    score = mod("score")
+    found = [
+        value
+        for value in vars(score).values()
+        if isinstance(value, (set, frozenset, tuple, list))
+        and all(isinstance(v, str) for v in value)
+        and set(STOPLIST) <= {v.lower() for v in value}
+    ]
+    assert found, "no module-level stoplist holding the ten generic words"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Cafe",
+        "Café",
+        "CAFE",
+        "CAFÉ",
+        "cafe",
+        " Cafe ",
+        "Coffee",
+        "COFFEE",
+        "Espresso",
+        "Bakery",
+        "TEA",
+        "Deli",
+        "Bar",
+        "Kitchen",
+        "The",
+        "N 25",  # 3 characters once spaces are removed
+        "A B C",
+        "N25",
+        "茶水站",
+    ],
+)
+def test_task374_criterion_9_generic_or_short_name_never_names(name: str) -> None:
+    text = f"we loved {name.strip()} today"
+    assert mod("score").text_names_cafe(text, [name]) is False, name
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("went to cafe grumpy today", "Cafe Grumpy"),
+        ("café grumpy again", "Café Grumpy"),
+        ("the 85°c bakery cafe line", "85°C Bakery Cafe"),  # stoplist words inside a name
+        ("bar pisellino espresso", "Bar Pisellino"),
+        ("tea house crawl: bào tea house", "BÀO Tea House"),
+        ("joe coffee on 13th", "Joe Coffee"),
+        ("the coffee inn", "The Coffee Inn"),
+        ("ab cd is open late", "AB CD"),  # 4 characters once spaces are removed
+        ("kafi on 3rd", "Kafi"),
+    ],
+)
+def test_task374_criterion_9_longer_names_with_stoplist_words_still_name(
+    text: str, name: str
+) -> None:
+    assert mod("score").text_names_cafe(text, [name]) is True, name
+
+
+@pytest.mark.parametrize(
+    "caption",
+    [
+        "best Cafe in nyc",
+        "Café vibes only",
+        "coffee coffee coffee",
+        "espresso and a bakery run, then the bar",
+        "NA, Rex, REX and 茶水站",
+        "cafe café CAFE coffee",
+    ],
+)
+def test_task374_criterion_9_caption_with_only_generic_names_has_naming_0(caption: str) -> None:
+    """Against the real cafe names (they include 'Cafe', 'Café' and every short name)."""
+    assert mod("score").text_names_cafe(caption, CAFE_NAMES) is False, caption
+
+
+def test_task374_criterion_9_real_names_still_found_next_to_generic_ones() -> None:
+    caption = "cafe hopping: café grumpy then a coffee"
+    assert mod("score").text_names_cafe(caption, CAFE_NAMES) is True
+
+
+def test_task374_criterion_9_sweep_live_cafe_names() -> None:
+    """Each real name in the sample names a caption that quotes it, unless it is generic or
+    short; then it names nothing, even a caption that is only that name."""
+    score = mod("score")
+    generic = {w.lower() for w in STOPLIST}
+    for name in CAFE_NAMES:
+        normalised = name.strip().lower()
+        ignored = normalised in generic or len(normalised.replace(" ", "")) < 4
+        got = score.text_names_cafe(f"visited {name} today", [name])
+        assert got is (not ignored), (name, got)
+        if ignored:
+            assert score.text_names_cafe(name, [name]) is False, name

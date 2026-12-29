@@ -210,6 +210,7 @@ def _add_candidate(
     display_name: str | None = None,
     creator_id: int | None = None,
     evidence: str = "3 videos, 2 naming a cafe, latest 2026-12-01",
+    naming: float = 0.5,
 ) -> None:
     conn.execute(
         "insert into creator_candidates (platform, handle, display_name, score, score_parts,"
@@ -220,7 +221,7 @@ def _add_candidate(
             handle,
             display_name,
             score,
-            json.dumps({"nyc_focus": 1, "naming": 0.5, "recency": 1, "items_seen": 3}),
+            json.dumps({"nyc_focus": 1, "naming": naming, "recency": 1, "items_seen": 3}),
             ["documents"],
             evidence,
             json.dumps([f"https://example.invalid/{platform}/{handle}"]),
@@ -1000,11 +1001,11 @@ def test_task374_sweep_live_sample_promotes_by_the_rules_only(
 ) -> None:
     """Every live author, scored today, through candidates.sql and promote.sql (twice).
 
-    Property: promoted <=> status was 'candidate', score >= 0.5 and (not instagram, or an
-    instagram document with an active cafe-linked mention); a promoted candidate that already
-    had a creator on its platform is linked to that creator; every other promoted candidate
-    has a creator made for it; creators 1-55 do not change; no handle repeats on a platform;
-    a second run changes nothing.
+    Property: promoted <=> status was 'candidate', score >= 0.5, naming > 0 (criterion 8) and
+    (not instagram, or an instagram document with an active cafe-linked mention); a promoted
+    candidate that already had a creator on its platform is linked to that creator; every
+    other promoted candidate has a creator made for it; creators 1-55 do not change; no
+    handle repeats on a platform; a second run changes nothing.
     """
     conn, schema = db
     before = _rows(conn, "content_creators")
@@ -1025,8 +1026,10 @@ def test_task374_sweep_live_sample_promotes_by_the_rules_only(
     made = 0
     for key, row in after.items():
         platform, handle = key
-        eligible = float(scored[key]["score"]) >= 0.5 and (
-            platform != "instagram" or _has_cafe_doc(conn, handle)
+        eligible = (
+            float(scored[key]["score"]) >= 0.5
+            and float(scored[key]["score_parts"]["naming"]) > 0  # criterion 8
+            and (platform != "instagram" or _has_cafe_doc(conn, handle))
         )
         if (row["status"] == "promoted") != eligible:
             wrong[key] = f"status {row['status']}, eligible {eligible}"
@@ -1217,3 +1220,139 @@ def test_task374_live_check_block_6_reports_a_missing_check(db: tuple[Any, str])
         _run_block(conn, schema, "6")
     assert str(raised.value).startswith("T374 LIVE CHECK FAILED"), str(raised.value)
     assert "twitter" in str(raised.value)
+
+
+# ---------------------------------------------------------------------------
+# Criterion 8: a candidate that has never named a cafe is never promoted.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("score", "threshold"),
+    [(0.6, 0.5), (0.9, 0.5), (1.0, 0.5), (0.6, 0.0), (0.0, 0.0)],
+)
+def test_task374_criterion_8_naming_0_is_never_promoted(
+    db: tuple[Any, str], score: float, threshold: float
+) -> None:
+    conn, schema = db
+    _add_candidate(conn, "tiktok", "nyc.only.fan", score, naming=0)
+    before = _rows(conn, "content_creators")
+    _promote(conn, schema, threshold)
+    row = _candidates(conn)[("tiktok", "nyc.only.fan")]
+    assert (row["status"], row["creator_id"]) == ("candidate", None)
+    assert _rows(conn, "content_creators") == before
+
+
+def test_task374_criterion_8_smallest_naming_above_0_is_promoted(db: tuple[Any, str]) -> None:
+    conn, schema = db
+    _add_candidate(conn, "tiktok", "rare.namer", 0.6, naming=0.001)
+    _promote(conn, schema)
+    assert _candidates(conn)[("tiktok", "rare.namer")]["status"] == "promoted"
+
+
+def test_task374_criterion_8_existing_creator_with_naming_0_is_not_linked(
+    db: tuple[Any, str],
+) -> None:
+    conn, schema = db
+    before = _rows(conn, "content_creators")
+    _add_candidate(conn, "tiktok", "stamped.by.ana", 0.9, naming=0)
+    _promote(conn, schema)
+    row = _candidates(conn)[("tiktok", "stamped.by.ana")]
+    assert (row["status"], row["creator_id"]) == ("candidate", None)
+    assert _rows(conn, "content_creators") == before
+
+
+def test_task374_criterion_8_instagram_with_cafe_document_but_naming_0_not_promoted(
+    db: tuple[Any, str],
+) -> None:
+    conn, schema = db
+    _ig_doc(conn, 992001, "ig.fan")
+    _mention(conn, 992001)
+    _add_candidate(conn, "instagram", "ig.fan", 0.9, naming=0)
+    _promote(conn, schema)
+    assert _candidates(conn)[("instagram", "ig.fan")]["status"] == "candidate"
+
+
+def test_task374_criterion_8_mixed_batch_only_namers_promoted(db: tuple[Any, str]) -> None:
+    conn, schema = db
+    _add_candidate(conn, "tiktok", "namer.a", 0.6, naming=0.25)
+    _add_candidate(conn, "tiktok", "silent.b", 0.6, naming=0)
+    _add_candidate(conn, "youtube", "silent.c", 0.8, naming=0)
+    _promote(conn, schema)
+    _promote(conn, schema)
+    status = {k[1]: v["status"] for k, v in _candidates(conn).items()}
+    assert status == {"namer.a": "promoted", "silent.b": "candidate", "silent.c": "candidate"}
+    assert _creator_with(conn, "tiktok", "silent.b") == []
+    assert _creator_with(conn, "youtube", "silent.c") == []
+
+
+def test_task374_criterion_8_untracked_live_authors_are_not_promoted(
+    db: tuple[Any, str], tmp_path: Path
+) -> None:
+    """The 15 untracked TikTok authors of 2026-12-29 (no cafe-linked document) stay
+    candidates with naming 0, even those whose NYC and recency parts reach 0.5."""
+    conn, schema = db
+    untracked = {d["account_handle"] for d in DOCUMENTS if d["creator_id"] is None}
+    assert len(untracked) == 15
+    out = _discover(tmp_path, _live_export())
+    for _ in range(2):
+        _run(conn, schema, (out / "candidates.sql").read_text("utf-8"))
+        _run(conn, schema, (out / "promote.sql").read_text("utf-8"))
+    rows = _candidates(conn)
+    for handle in sorted(untracked):
+        row = rows[("tiktok", handle)]
+        assert float(row["score_parts"]["naming"]) == 0, handle
+        assert (row["status"], row["creator_id"]) == ("candidate", None), handle
+        assert _creator_with(conn, "tiktok", handle) == [], handle
+    high = [h for h in untracked if float(rows[("tiktok", h)]["score"]) >= 0.5]
+    assert high, "the live sample has untracked authors at or above 0.5 (the case this guards)"
+
+
+# ---------------------------------------------------------------------------
+# Criterion 9 end to end: generic names in search captions give naming 0.
+# ---------------------------------------------------------------------------
+
+
+def test_task374_criterion_9_generic_captions_score_naming_0_and_stay(
+    db: tuple[Any, str], tmp_path: Path
+) -> None:
+    conn, schema = db
+    captions = [
+        "best cafe in nyc",
+        "Café vibes in Brooklyn",
+        "coffee and espresso in the west village",
+        "NA and Rex and 茶水站 in queens",
+    ]
+    observations = [
+        {
+            "platform": "tiktok",
+            "handle": "generic.fan",
+            "display_name": None,
+            "url": f"https://www.tiktok.com/@generic.fan/video/{i}",
+            "text": text,
+            "posted_at": iso_days_ago(5 + i),
+            "source": "monid_search",
+        }
+        for i, text in enumerate(captions)
+    ] + [
+        {
+            "platform": "tiktok",
+            "handle": "grumpy.fan",
+            "display_name": None,
+            "url": "https://www.tiktok.com/@grumpy.fan/video/1",
+            "text": "café grumpy in greenpoint, nyc",
+            "posted_at": iso_days_ago(5),
+            "source": "monid_search",
+        }
+    ]
+    out = _discover(tmp_path, [], observations=observations)
+    _run(conn, schema, (out / "candidates.sql").read_text("utf-8"))
+    _run(conn, schema, (out / "promote.sql").read_text("utf-8"))
+    rows = _candidates(conn)
+    generic = rows[("tiktok", "generic.fan")]
+    assert float(generic["score_parts"]["naming"]) == 0
+    assert float(generic["score"]) >= 0.5, "NYC and recent: high score, still not promoted"
+    assert (generic["status"], generic["creator_id"]) == ("candidate", None)
+    grumpy = rows[("tiktok", "grumpy.fan")]
+    assert float(grumpy["score_parts"]["naming"]) == 1
+    assert grumpy["status"] == "promoted"
