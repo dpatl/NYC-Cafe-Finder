@@ -20,7 +20,7 @@ the kind of menu and what to order.
 
 - **1**: the reports agree that you cannot work there: no laptops, no Wi-Fi, no outlets, hardly a seat and loud.
 - **5**: what we know is neither good nor bad for working, or the good and the bad cancel out.
-- **10**: laptops, Wi-Fi, outlets, seating and noise are all good, each backed by two or more documents.
+- **10**: laptops, Wi-Fi, outlets, seating and noise are all good, and nearly all backed by two or more documents.
 
 ## 2. Inputs and weights
 
@@ -77,6 +77,9 @@ What is left out:
 | Lowest score                  | 1     |
 | Highest score                 | 10    |
 
+A stored value that is not in the points table in section 2 is ignored and does
+not make the subject known.
+
 For each subject (laptops, Wi-Fi, outlets, seating, noise):
 
 1. Everything one document says about it is averaged first. A document is
@@ -111,7 +114,8 @@ work from. Noise is known for only 8.
 
 A cafe below the floor gets no number. Every option asks for at least two known
 subjects and at least two documents; they differ in which documents count. Only
-confirmed, live mentions on cafes we match are used.
+mentions that do not need review, have not been replaced, and belong to a cafe
+we have not excluded are used.
 
 | Option | Known facts | Documents | Which documents count                                        | Cafes |
 | ------ | ----------- | --------- | ------------------------------------------------------------ | ----- |
@@ -478,7 +482,9 @@ Status: waiting for the owner
 ## Appendix: the query
 
 Read only. It lists every confirmed fact behind the trial table; the floor
-counts come from grouping these rows by cafe.
+counts come from grouping these rows by cafe. The query counts any stored value
+as known; today's data has none outside the points table, so it matches the rule
+in section 3.
 
 ```sql
 with m as (
