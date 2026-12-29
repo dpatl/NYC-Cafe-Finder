@@ -37,9 +37,9 @@
     "note": "Judgment stages (evaluate, plan, test design, review) on Opus; volume stages on Sonnet; rework escalates to Opus. Fable only by owner choice."
   },
   "checks": {
-    "lint": null,
-    "typecheck": null,
-    "test": null
+    "lint": "npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck",
+    "test": "npm --prefix web test"
   },
   "cost": {
     "default_model": "claude-fable-5-2",
