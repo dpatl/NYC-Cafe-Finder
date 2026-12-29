@@ -1,7 +1,7 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-29 (third report of the day, about 06:35 UTC). Numbers were read live from Supabase.
-Some factory work was still running, so idea states may have moved since.
+Dated 2026-12-29 (fourth report of the day, about 06:50 UTC). Numbers were read live from Supabase.
+Drafts were being approved while this was written, so task states may have moved since.
 
 ## 1. Where the product stands
 
@@ -16,9 +16,9 @@ static mockups (pictures) before any page is rebuilt.
 Since the previous report:
 
 - **No front end task was merged.** The app behaves as it did.
-- Your new requests became ideas 119 to 122 (glance rows, mentions timeline, summary, 1-10 score).
-  All four are now planned, as 21 draft tasks. None is approved.
-- Work polishing the old look was set aside, including nearby suggestions and one-tap need buttons.
+- **9 tasks were approved** (06:46 and 06:48 UTC) for your four new ideas, 119 to 122 (glance rows,
+  mentions timeline, summary, 1-10 score). The log does not record who approved them.
+- None of the 9 changes what you see on screen. They build the logic and the score proposal.
 
 **Not built:** the map-first home, one-tap need buttons, "near me", "open now", the score, the
 summary line, the mentions timeline. **No real cafe has opening hours or a photo.**
@@ -26,9 +26,9 @@ summary line, the mentions timeline. **No real cafe has opening hours or a photo
 | Front end work | Now | Previous report |
 | --- | --- | --- |
 | Tasks merged | 52 | 52 |
-| Tasks approved and waiting | 0 | 3 |
-| Draft tasks | 83 | 70 |
-| Tasks blocked | 0 | 2 |
+| Tasks approved and waiting | 9 | 0 |
+| Draft tasks | 74 | 83 |
+| Tasks blocked | 0 | 0 |
 
 Live data (kept by the pipeline project, `nyc-cafe-finder`):
 
@@ -56,55 +56,44 @@ Mockups, design system, map-first home, cafe sheet and owner pages are **propose
 scored**. A run started at 06:00 UTC was left to do that and was still open. If it has stopped,
 reply **"/factory-evaluate nyc-cafe-web"**.
 
-### 2. Approve the data work that does not depend on the new look
-
-Reply **"approve 357 362 363 364 368 369"** (the score proposal, the summary line and the mentions
-timeline logic). Nothing on screen changes from these.
-
-### 3. New draft tasks and their questions (21 drafts)
+### 2. Questions on the 12 drafts left from ideas 119 to 122
 
 | Task | What it is | Reply that unblocks it |
 | --- | --- | --- |
-| 357 | Written score proposal for you to read | "approve 357" |
-| 358 | Your yes to the score rule, floor and meaning (after 357) | "358: approve as written" or your changes |
+| 358 | Your yes to the score rule, floor and meaning (after 357 is built) | "358: approve as written" or your changes |
 | 359, 360 | Score code and a command that lists scores (after 358) | "approve 359 360" |
 | 361 | Score run on live data | "approve 361", and put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `web/.env.local` |
-| 362 | One-line cafe summary built by rule | "approve 362" |
-| 363 | What a result row says, as data. Counts confirmed mentions only by default | "approve 363" or "363: count all linked" |
-| 364, 365 | Summary coverage command and live check | "approve 364 365" (365 needs the same two keys) |
+| 365 | Summary line check on live data | "approve 365" (needs the same two keys) |
 | 366 | New result row. Build now, or wait for the new list (idea 126)? | "366: wait" (recommended) or "366: build on today's cards" |
 | 367 | Score on the row. What shows when there is no score? | "367: option 1" (show nothing, recommended) or "367: option 2" |
-| 368 | Mentions list as data. Leaves out unconfirmed matches by default | "approve 368" or "368: show them, labelled" |
-| 369 | Filter and search for that list | "approve 369" |
 | 370 | (a) May the public page show quotes and creators? (b) Build now or wait for idea 127? | "370: yes to quotes, wait for 127" (recommended) |
 | 371 | Filter and search controls on screen (after 370) | "approve 371" |
-| 380, 381 | Longer cafe summary: facts and rule-built sentences. Default: 2 facts from 2 sources needed | "approve 380 381" |
-| 382, 384 | Its coverage command and live check | "approve 382 384" (384 needs the same two keys) |
 | 383 | May the public page show praise, complaints, counts and source links? | "383: yes, in the summary section" (recommended) |
+| 384 | Longer summary check on live data | "approve 384" (needs the same two keys) |
 | 385 | Score with what raised and lowered it | "approve 385" |
 
 Questions 370 (a) and 383 each reverse part of your earlier "verdict only on the public side" rule.
 
-### 4. A safety gate is waiting to be merged ([PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207))
+### 3. A safety gate is waiting to be merged ([PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207))
 
 It makes lint, type check and tests run on front end changes. Today the factory merges them with no
 automatic check. Both code checks on the PR pass. Reply **"merge 207"**.
 
-### 5. Cloudflare builds are failing
+### 4. Cloudflare builds are failing
 
 PRs show "Workers Builds" checks from Cloudflare that fail (both on #207; one on #199 and #205).
 The reason has not been checked. The app has **no login**, so a working deployment would also expose
 your owner pages. Reply **"disconnect Cloudflare builds"** (you do that in Cloudflare) or
 **"look into the Cloudflare build"**.
 
-### 6. Two old ideas: close or re-plan?
+### 5. Two old ideas: close or re-plan?
 
 - **44, browser tests:** there is no browser test suite and no task left to build one.
   Reply **"close 44"** or **"re-plan 44"**.
 - **62, "Show on map":** the links work; opening one cafe can still leave its pin hidden in a group
   of dots. Reply **"close 62"** or **"re-plan 62"**.
 
-### 7. Older drafts (62 more)
+### 6. Older drafts (62 more)
 
 None blocks anything. Several polish pages the redesign will replace. This is a judgment, not a
 check: reply **"reject 266 301 303 304 305 306 314 315 318 319 320 325 326"** to clear them.
@@ -119,7 +108,7 @@ check: reply **"reject 266 301 303 304 305 306 314 315 318 319 320 325 326"** to
 
 Before the site goes public, decide **324** (stop linked photos showing) and **323** (their credit).
 
-### 8. Small items
+### 7. Small items
 
 - **Two model prices are missing** from `factory/nyc-cafe-web/config.json`: `claude-opus-5-6` and
   `claude-sonnet-5-6`. Reply **"add the 5-6 prices: <input>/<output> per million tokens"** for
@@ -151,15 +140,17 @@ None of them changed product data. All were checked on sample data.
 
 ## 4. Up next
 
-**No task is approved, so the factory has nothing to build.** These are the first ones once you
-approve them (items 2 and 3):
+**9 tasks are approved.** 357, 362 and 368 can start now. The rest follow in order.
 
-| Draft | Why it matters | How it will be tested |
+| Task | Why it matters | How it will be tested |
 | --- | --- | --- |
-| 357 score proposal | Your answer is the slow step for the score | 10 real examples whose parts add up; at least 4 different scores; unknown adds nothing |
+| 357 score proposal | Your answer on it is the slow step for the score | 10 real examples whose parts add up; at least 4 different scores; unknown adds nothing |
 | 362 summary line | Judge a cafe without opening it | No line without a confirmed fact; at most 70 characters; disagreements never stated as fact |
 | 368 mentions list | Shows who said what | Every confirmed mention once, newest first; undated ones kept apart; no invented dates |
-| 363, 364, 369 | Row data, coverage command, filter logic | Built on the two above |
+| 363, 364 (after 362) | Result row data and a coverage command | Built on the summary line |
+| 369 (after 368) | Filter and search for the mentions | Built on the mentions list |
+| 380, then 381 (after 362) | Facts, good and bad points, then 1 to 3 rule-built sentences | Floor of 2 facts from 2 sources; every point names its mention; no invented complaint |
+| 382 (after 364 and 381) | Prints how many cafes get a summary | 5 of 5 on the sample cafes; the two counts must match |
 
 Accepted and not yet planned: 88 near me and open now, 89 owner area, 99, 100,
 102, 112 (walk the journeys), 93, 28. Proposed and not scored: 117, 124 to 128.
@@ -169,7 +160,7 @@ Accepted and not yet planned: 88 near me and open now, 89 owner area, 99, 100,
 Costs are list prices worked out from token counts, to compare features. **They are not a bill**:
 the factory runs on a subscription, and the figure ignores caching discounts, so it reads high.
 
-**The total is incomplete.** 166 of 492 work steps recorded no token use.
+**The total is incomplete.** 164 of 492 finished work steps recorded no token use.
 
 | Run (UTC) | Time | Tokens recorded | Cost (list price) |
 | --- | --- | --- | --- |
@@ -182,7 +173,8 @@ the factory runs on a subscription, and the figure ignores caching discounts, so
 | 12-29 04:25 build 335, 336, 337 and report | about 84 min | not recorded | unknown |
 | 12-29 06:01 record your requests | about 3 min | no subagents | $0 |
 | 12-29 06:15 score 119 to 122 | about 6 min | 492,914 | $2.76 |
-| 12-29 06:21 map the code, plan 119 to 122 (121 cost not yet recorded) | over 12 min | 709,761 | $3.49 |
-| **Total recorded** | | 32,950,373 | **$207.48** |
+| 12-29 06:21 map the code, plan 119 to 122 | about 16 min | 900,536 | $4.56 |
+| 12-29 06:33 report and 12 idea reports | about 9 min | 245,858 | $0.69 |
+| **Total recorded** | | 33,387,006 | **$209.24** |
 
 This report's own step is still open, so it is not counted.
