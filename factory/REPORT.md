@@ -167,7 +167,7 @@ Nothing has merged since this morning. Older entries are in earlier versions of 
   checks passed. One check that would have created objects live was not run.
   One review round, passed; it led to the stricter "no default read" rule.
 - **Effect on data.** No rows changed.
-- **Known gaps.** New functions (task 331) and Supabase's own defaults (item 8).
+- **Known gaps.** New functions (task 331) and Supabase's own defaults (item 7).
 
 ### Task 272, the public keys can only read ([PR #197](https://github.com/dpatl/NYC-Cafe-Finder/pull/197))
 
