@@ -453,13 +453,68 @@ class FakeControl {
   onRemove(): void {}
 }
 
+type Corner = [lng: number, lat: number];
+
+/** `[lng, lat]` of a pair, `{ lng, lat }` or `{ lon, lat }`; throws as MapLibre does. */
+function corner(value: unknown): Corner {
+  const point = value as { lng?: number; lon?: number; lat?: number };
+  const [lng, lat] = Array.isArray(value)
+    ? (value as number[])
+    : [point.lng ?? point.lon, point.lat];
+  if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lat!) > 90) {
+    throw new Error(`Invalid LngLat object: (${lng}, ${lat})`);
+  }
+  return [lng!, lat!];
+}
+
+/** Grows like the real one (task 333), so tests can read the box it holds. */
 class FakeLngLatBounds {
-  constructor(
-    public sw?: unknown,
-    public ne?: unknown,
-  ) {}
-  extend(): this {
+  sw?: Corner;
+  ne?: Corner;
+
+  constructor(sw?: unknown, ne?: unknown) {
+    if (sw === undefined) return;
+    const flat = sw as unknown[];
+    const [first, second] =
+      ne !== undefined
+        ? [sw, ne]
+        : flat.length === 4
+          ? [flat.slice(0, 2), flat.slice(2)]
+          : flat;
+    this.sw = corner(first);
+    this.ne = corner(second);
+  }
+
+  extend(value: unknown): this {
+    const isBox =
+      value instanceof FakeLngLatBounds ||
+      (Array.isArray(value) && value.every(Array.isArray));
+    const box =
+      value instanceof FakeLngLatBounds ? [value.sw, value.ne] : value;
+    const points = isBox ? (box as unknown[]) : [value];
+    for (const point of points) {
+      if (point === undefined) continue;
+      const [lng, lat] = corner(point);
+      const [w, s] = this.sw ?? [lng, lat];
+      const [e, n] = this.ne ?? [lng, lat];
+      this.sw = [Math.min(w, lng), Math.min(s, lat)];
+      this.ne = [Math.max(e, lng), Math.max(n, lat)];
+    }
     return this;
+  }
+
+  isEmpty(): boolean {
+    return this.sw === undefined;
+  }
+
+  toArray(): (Corner | undefined)[] {
+    return [this.sw, this.ne];
+  }
+
+  getCenter(): { lng: number; lat: number } {
+    const [w, s] = this.sw!;
+    const [e, n] = this.ne!;
+    return { lng: (w + e) / 2, lat: (s + n) / 2 };
   }
 }
 
