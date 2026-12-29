@@ -144,7 +144,7 @@ function hasWords(cafe: Cafe, words: readonly string[]): boolean {
 }
 
 /** A name without case and accents. */
-const foldName = (name: string) =>
+export const foldName = (name: string) =>
   name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function searchCafes(
@@ -163,15 +163,49 @@ export function searchCafes(
       : [];
   const textUsed = named.length > 0;
 
+  const ranked = rankCafes(
+    textUsed ? named : eligible,
+    data.mentions,
+    parsed.wishes,
+  );
+
+  const total = ranked.length;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const shown = Math.min(
+    Math.max(Math.trunc(page) || 1, 1),
+    pageCount,
+    MAX_PAGES,
+  );
+  return {
+    parsed,
+    textUsed,
+    // The first N pages, not the Nth: "Show more" adds to the list.
+    results: ranked.slice(0, shown * PAGE_SIZE),
+    total,
+    unconfirmed: parsed.wishes.filter(
+      (wish) =>
+        !ranked.some(({ verdicts }) => verdicts[wish].verdict === "yes"),
+    ),
+    page: shown,
+    pageCount,
+  };
+}
+
+/** All of `cafes` as results, best first for `wishes`. */
+export function rankCafes(
+  cafes: readonly Cafe[],
+  allMentions: readonly Mention[],
+  wishes: readonly Wish[],
+): SearchResult[] {
   const mentionsByCafe = new Map<number, Mention[]>();
-  for (const mention of data.mentions) {
+  for (const mention of allMentions) {
     if (mention.cafe_id === null) continue;
     const known = mentionsByCafe.get(mention.cafe_id);
     if (known) known.push(mention);
     else mentionsByCafe.set(mention.cafe_id, [mention]);
   }
 
-  const ranked = (textUsed ? named : eligible).map((cafe) => {
+  const ranked = cafes.map((cafe) => {
     const mentions = mentionsByCafe.get(cafe.id) ?? [];
     const confirmed = mentions.filter((mention) => !mention.needs_review);
     const verdicts = verdictsFor(cafe, confirmed);
@@ -181,7 +215,7 @@ export function searchCafes(
         : mentions.length > 0
           ? 2
           : 3;
-    const score = parsed.wishes.reduce(
+    const score = wishes.reduce(
       (sum, wish) => sum + POINTS[verdicts[wish].verdict],
       0,
     );
@@ -204,25 +238,5 @@ export function searchCafes(
       (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) ||
       a.result.cafe.id - b.result.cafe.id,
   );
-
-  const total = ranked.length;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const shown = Math.min(
-    Math.max(Math.trunc(page) || 1, 1),
-    pageCount,
-    MAX_PAGES,
-  );
-  return {
-    parsed,
-    textUsed,
-    // The first N pages, not the Nth: "Show more" adds to the list.
-    results: ranked.slice(0, shown * PAGE_SIZE).map(({ result }) => result),
-    total,
-    unconfirmed: parsed.wishes.filter(
-      (wish) =>
-        !ranked.some(({ result }) => result.verdicts[wish].verdict === "yes"),
-    ),
-    page: shown,
-    pageCount,
-  };
+  return ranked.map(({ result }) => result);
 }

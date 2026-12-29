@@ -378,6 +378,28 @@ export function cafeInPlace(cafe: CafeLocation, place: Place): boolean {
 }
 
 /**
+ * The neighborhood to call a cafe's own: of those that hold it, one named in
+ * `preferred`, else the one with the nearest centre (ties by name). Null when
+ * none holds it.
+ */
+export function neighborhoodOf(
+  cafe: CafeLocation,
+  preferred: readonly Neighborhood[] = [],
+): Neighborhood | null {
+  const inside = NEIGHBORHOODS.filter((place) => cafeInPlace(cafe, place));
+  const named = inside.filter(({ name }) =>
+    preferred.some((place) => place.name === name),
+  );
+  // Only a cafe with coordinates is inside a neighborhood.
+  const metres = (place: Neighborhood) =>
+    distanceMeters(cafe.latitude!, cafe.longitude!, place);
+  const [nearest] = (named.length > 0 ? named : inside).sort(
+    (a, b) => metres(a) - metres(b) || a.name.localeCompare(b.name, "en"),
+  );
+  return nearest ?? null;
+}
+
+/**
  * True with no places, or when the cafe is in any of them. A borough is ignored
  * when a neighborhood inside it is also named: "Williamsburg, Brooklyn" means
  * Williamsburg.
