@@ -99,6 +99,8 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and not p.name.endswith("_default_privileges.sql")
         # Task 372 adds creator handle indexes and link_creator_documents().
         and not p.name.endswith("_creator_handles_unique.sql")
+        # Task 374 adds the service-only creator_candidates table.
+        and not p.name.endswith("_creator_candidates.sql")
         # Factory-state migrations (factory_* tables) are not pipeline schema.
         and "_factory_" not in p.name
     ]

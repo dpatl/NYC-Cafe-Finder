@@ -405,7 +405,8 @@ def test_task275_criterion_3_is_the_newest_migration() -> None:
     name = _files()[0].name if _files() else ""
     assert name, f"no *_{MIGRATION_NAME}.sql"
     # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) comes after.
-    later = ("_creator_handles_unique.sql",)
+    # So does task 374's ``*_creator_candidates.sql`` (the service-only candidates table).
+    later = ("_creator_handles_unique.sql", "_creator_candidates.sql")
     others = [
         p.name
         for p in MIGRATIONS_DIR.glob("*.sql")

@@ -256,12 +256,14 @@ def test_task206_no_new_migration() -> None:
         # Task 275's ``*_default_privileges.sql`` (grants only) comes after it too.
         # The factory's own ``*_factory_plan_reports.sql`` (factory state only) is left out too.
         # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) too.
+        # Task 374's ``*_creator_candidates.sql`` (the service-only candidates table) too.
         if not p.name.endswith(
             (
                 "_viewer_select_policies.sql",
                 "_default_privileges.sql",
                 "_factory_plan_reports.sql",
                 "_creator_handles_unique.sql",
+                "_creator_candidates.sql",
             )
         )
     )

@@ -53,11 +53,13 @@ def test_task205_criterion_9_migration_is_the_newest() -> None:
     # ``*_default_privileges.sql`` (grants only) come after it.
     # So does the factory's own ``*_factory_plan_reports.sql`` (factory state only).
     # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) too.
+    # Task 374's ``*_creator_candidates.sql`` (the service-only candidates table) too.
     later = (
         "_viewer_select_policies.sql",
         "_default_privileges.sql",
         "_factory_plan_reports.sql",
         "_creator_handles_unique.sql",
+        "_creator_candidates.sql",
     )
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)

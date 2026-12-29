@@ -210,7 +210,13 @@ def test_task372_spec_is_the_newest_migration() -> None:
     files = _files()
     assert files, f"no *_{MIGRATION_NAME}.sql"
     name = files[0]
-    others = [p.name for p in MIGRATIONS_DIR.glob("*.sql") if p.name != name]
+    # Task 374's ``*_creator_candidates.sql`` (the service-only candidates table) comes after.
+    later = ("_creator_candidates.sql",)
+    others = [
+        p.name
+        for p in MIGRATIONS_DIR.glob("*.sql")
+        if p.name != name and not p.name.endswith(later)
+    ]
     assert all(o[:14] < name[:14] for o in others), others
 
 
