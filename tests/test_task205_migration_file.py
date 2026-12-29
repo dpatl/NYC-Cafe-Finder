@@ -51,7 +51,8 @@ def test_task205_criterion_9_migration_is_the_newest() -> None:
     name = _migration().name
     # Task 272's ``*_viewer_select_policies.sql`` (grants and policies only) and task 275's
     # ``*_default_privileges.sql`` (grants only) come after it.
-    later = ("_viewer_select_policies.sql", "_default_privileges.sql")
+    # So does the factory's own ``*_factory_plan_reports.sql`` (factory state only).
+    later = ("_viewer_select_policies.sql", "_default_privileges.sql", "_factory_plan_reports.sql")
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)
     ]
