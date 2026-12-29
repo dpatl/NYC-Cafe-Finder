@@ -28,10 +28,10 @@ FRESH_DAYS = 180
 STALE_DAYS = 730
 CHAIN_ROWS = 3  # a name on this many ``cafes`` rows says nothing about which cafe
 
-# Single-word cafe names that a caption uses as an ordinary word. Chosen by reading the
-# single-word names of the live ``cafes`` table (2026-12-29) and keeping English words and
-# everyday food and coffee words; coined spellings, surnames and given names stay names.
-# Add a word here when a new cafe brings one.
+# Single-word cafe names that a caption uses as an ordinary word. A hand-kept list, picked
+# from the single-word names of the live ``cafes`` table (2026-12-29): English, food and
+# coffee words. It is not complete and needs extending as cafes arrive; a word that is not
+# here still counts as a cafe name.
 ORDINARY_WORDS = frozenset(
     """artisan banter bittersweet bluestockings butler cafecito canteen cascade charms coco
     coffeed commune creme crossbar cusp daytime demitasse dimes drip early elevenses

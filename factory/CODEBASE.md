@@ -795,6 +795,7 @@ what that run saw (`sources` accumulate, so pass every route's files together);
 `display_name` is kept from the first run that saw the candidate and never refreshed.
 Promotion links an existing creator with the same handle without changing its row, and
 `link_creator_documents()` may then fill `creator_id` on that creator's unlinked documents.
+
 `pipeline/creators/` (no database; not a pipeline step; only `monid_route handle` uses the
 network, through the harvest's Monid client):
 `candidates.aggregate` (one candidate per platform and handle; the same url counts once),
