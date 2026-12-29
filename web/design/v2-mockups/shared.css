@@ -557,11 +557,11 @@ body[data-screen="cafe"] .map {
   align-items: flex-start;
   gap: 12px;
   font-style: normal;
-  padding: 0 14px;
 }
 
 .address svg {
-  margin-top: 2px;
+  /* The drawing starts 3px inside its box; line it up with the heading. */
+  margin: 2px 0 0 -3px;
   color: var(--muted-foreground);
 }
 
