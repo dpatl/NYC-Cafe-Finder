@@ -6,6 +6,7 @@ import { cleanup, render, within } from "@testing-library/react";
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { installMatchMedia } from "./helpers/search-map";
 
 // Task 106 made /cafes a server component that reads the data layer and takes
 // `searchParams`, with client filter controls that use the router. So this
@@ -192,6 +193,8 @@ describe("criterion 3: pages behind the nav links", () => {
 // page. tests/home-page.test.tsx covers what it shows.
 describe("task 284: / is a page of its own", () => {
   it("does not redirect and has one h1", async () => {
+    // Task 335: the page's map asks for the width, which jsdom cannot answer.
+    installMatchMedia(390);
     const home = (await import("../src/app/page"))
       .default as unknown as Component<object>;
     let view: ReturnType<typeof render> | undefined;

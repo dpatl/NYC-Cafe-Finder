@@ -21,6 +21,8 @@
 //   else ("no near me wifi" without Near me is "no wifi"). The sweep keeps a
 //   filler word between parts, so there every other chip must survive.
 //
+// Amended by task 335: the address also has a view, "list" or "map".
+//
 // Real data (read-only selects, 2026-12-28): `cafes.name` and
 // `cafe_mentions.location_hint`, see tests/helpers/searches.ts.
 //
@@ -58,6 +60,7 @@ interface Parsed {
 interface HomeParams {
   q: string;
   page: number;
+  view: "list" | "map";
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -65,7 +68,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 interface ParseModule {
   parseSearch(q: string): Parsed;
   withoutChip(q: string, chip: Chip): string;
-  homeHref(params: HomeParams): string;
+  homeHref(params: Omit<HomeParams, "view"> & Partial<HomeParams>): string;
   readHomeParams(searchParams: SearchParams): HomeParams;
 }
 
@@ -936,8 +939,10 @@ describe("criterion 8: the home page's address", () => {
     "<b>",
   ])("%j comes back with its page", (q) => {
     for (const page of [1, 2, 37]) {
-      const href = mod.homeHref({ q, page });
-      expect(mod.readHomeParams(paramsOf(href))).toEqual({ q, page });
+      for (const view of ["list", "map"] as const) {
+        const href = mod.homeHref({ q, page, view });
+        expect(mod.readHomeParams(paramsOf(href))).toEqual({ q, page, view });
+      }
     }
   });
 
@@ -962,6 +967,7 @@ describe("criterion 8: the home page's address", () => {
       expect(mod.readHomeParams({ q: "quiet", page })).toEqual({
         q: "quiet",
         page: 1,
+        view: "list",
       });
     },
   );
@@ -972,7 +978,7 @@ describe("criterion 8: the home page's address", () => {
   });
 
   it("no parameters give no search on page 1", () => {
-    const nothing = { q: "", page: 1 };
+    const nothing = { q: "", page: 1, view: "list" };
     expect(mod.readHomeParams({})).toEqual(nothing);
     expect(mod.readHomeParams({ q: undefined, page: undefined })).toEqual(
       nothing,
@@ -984,7 +990,94 @@ describe("criterion 8: the home page's address", () => {
   it("a repeated parameter keeps the first, and q is trimmed", () => {
     expect(
       mod.readHomeParams({ q: ["  quiet ", "wifi"], page: ["2", "3"] }),
-    ).toEqual({ q: "quiet", page: 2 });
+    ).toEqual({ q: "quiet", page: 2, view: "list" });
     expect(mod.readHomeParams({ q: ["", "wifi"] }).q).toBe("");
+  });
+});
+
+describe("task 335, criterion 1: the view in the address", () => {
+  const viewOf = (view: string | string[] | undefined) =>
+    mod.readHomeParams({ q: "quiet", page: "2", view }).view;
+
+  it("view=map is the map, and changes neither q nor page", () => {
+    expect(mod.readHomeParams({ q: "quiet", page: "2", view: "map" })).toEqual({
+      q: "quiet",
+      page: 2,
+      view: "map",
+    });
+  });
+
+  it.each([
+    [["map", "list"], "map"],
+    [["map", "map"], "map"],
+    [["list", "map"], "list"],
+    [["", "map"], "list"],
+    [["maps", "map"], "list"],
+    [[], "list"],
+  ])("%j: the first value counts", (view, expected) => {
+    expect(viewOf(view)).toBe(expected);
+  });
+
+  it.each([
+    undefined,
+    "",
+    " ",
+    "list",
+    "MAP",
+    "Map",
+    "maps",
+    "ma",
+    "map,list",
+    "map&x=1",
+    "m\u0430p",
+    "map\u200b",
+    "\u{1f5fa}",
+    "1",
+    "true",
+    "null",
+    "constructor",
+    "__proto__",
+  ])("%j is the list", (view) => {
+    expect(viewOf(view)).toBe("list");
+  });
+
+  const SEARCHES = [
+    "",
+    "quiet & calm",
+    "view=map",
+    "a&view=map",
+    "caf\u00e9 #1",
+  ];
+
+  it("only the map view is written, once, beside the same q and page", () => {
+    for (const q of SEARCHES) {
+      for (const page of [1, 2, 37]) {
+        const params = (href: string) => [
+          ...new URL(href, "http://localhost").searchParams,
+        ];
+        const plain = mod.homeHref({ q, page });
+        const list = mod.homeHref({ q, page, view: "list" });
+        const map = mod.homeHref({ q, page, view: "map" });
+        expect(list).toBe(plain);
+        expect(params(map).sort()).toEqual(
+          [...params(plain), ["view", "map"]].sort(),
+        );
+      }
+    }
+    expect(mod.homeHref({ q: "", page: 1, view: "map" })).toBe("/?view=map");
+  });
+
+  it("the list keeps the addresses of before", () => {
+    const view = "list";
+    expect(mod.homeHref({ q: "", page: 1, view })).toBe("/");
+    expect(mod.homeHref({ q: "quiet wifi", page: 1, view })).toBe(
+      "/?q=quiet+wifi",
+    );
+    expect(mod.homeHref({ q: "wifi", page: 2, view })).toBe("/?q=wifi&page=2");
+  });
+
+  it("a view that is not one is left out of the address", () => {
+    const view = "grid" as unknown as "list";
+    expect(mod.homeHref({ q: "wifi", page: 1, view })).toBe("/?q=wifi");
   });
 });

@@ -4,7 +4,12 @@
 import { XIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { homeHref, withoutChip, type Chip } from "@/lib/search/parse";
+import {
+  homeHref,
+  withoutChip,
+  type Chip,
+  type HomeParams,
+} from "@/lib/search/parse";
 import { cn } from "@/lib/utils";
 
 interface SearchChipsProps {
@@ -12,9 +17,10 @@ interface SearchChipsProps {
   chips: Chip[];
   /** The name words narrowed the results; without it they have no chip. */
   textUsed: boolean;
+  view?: HomeParams["view"];
 }
 
-export function SearchChips({ q, chips, textUsed }: SearchChipsProps) {
+export function SearchChips({ q, chips, textUsed, view }: SearchChipsProps) {
   const shown = chips.filter((chip) => chip.kind !== "text" || textUsed);
   if (shown.length === 0) return null;
 
@@ -33,7 +39,7 @@ export function SearchChips({ q, chips, textUsed }: SearchChipsProps) {
             )}
           >
             <Link
-              href={homeHref({ q: withoutChip(q, chip), page: 1 })}
+              href={homeHref({ q: withoutChip(q, chip), page: 1, view })}
               aria-label={`Remove ${chip.label}`}
             >
               {chip.label}

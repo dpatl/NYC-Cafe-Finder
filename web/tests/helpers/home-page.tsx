@@ -10,6 +10,7 @@ import type { Dataset } from "@/lib/data/types";
 import type { PublicDataset } from "@/lib/public/data";
 import { makeDataset } from "@/lib/data/testing";
 import { cafeRow, mentionRow } from "./rows";
+import { installMatchMedia } from "./search-map";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -19,8 +20,13 @@ export const NO_SEARCH_HEADING = "Good places to start";
 /** What "/" lists on the fixture, in order (task 334). */
 export const STARTER_IDS = [611, 20, 417, 1049, 3194, 1201, 739, 2562];
 
-/** The page element, as the server would render it. */
+/**
+ * The page element, as the server would render it. Task 335: the page has a
+ * map that asks `matchMedia` for the width, which jsdom lacks; a test that sets
+ * no width gets a phone.
+ */
 export async function homeElement(params: SearchParams): Promise<ReactElement> {
+  if (typeof window.matchMedia !== "function") installMatchMedia(390);
   const page = (await import("@/app/page")).default as unknown as (props: {
     searchParams: Promise<SearchParams>;
   }) => Promise<ReactElement>;
@@ -107,6 +113,12 @@ export const notConfirmedLines = (root: HTMLElement): string[] =>
 /** The link under the results that lists more of them (task 332). */
 export const showMoreLink = (root: HTMLElement): HTMLElement | null =>
   within(root).queryByRole("link", { name: /^show more\b/i });
+
+/** The phone's link to the map, and the one back to the list (task 335). */
+export const mapLink = (root: HTMLElement): HTMLElement | null =>
+  within(root).queryByRole("link", { name: "Map" });
+export const listLink = (root: HTMLElement): HTMLElement | null =>
+  within(root).queryByRole("link", { name: "List" });
 
 /** The ids listed at first and after each "Show more", opened as a page. */
 export async function listsByShowingMore(
