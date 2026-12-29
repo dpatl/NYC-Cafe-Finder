@@ -158,3 +158,22 @@ describe("criterion 10: screenshots in web/design/home/", () => {
     }
   });
 });
+
+describe("task 337: DESIGN.md describes the new cards and rows", () => {
+  const bullet = (name: string): string =>
+    (
+      section(readWeb("DESIGN.md"), /search chips and results/i)
+        .split(/^- /m)
+        .find((part) => part.startsWith(`**${name}**`)) ?? ""
+    ).replace(/\s+/g, " ");
+
+  it.each(["Result card", "Result row"])("%s: the place line", (name) => {
+    expect(bullet(name)).not.toBe("");
+    expect(bullet(name)).toMatch(/neighborhood/i);
+    expect(bullet(name)).not.toMatch(/address and borough/i);
+  });
+
+  it("unknown wishes no longer stand among a card's verdicts", () => {
+    expect(bullet("Result card")).not.toMatch(/unknown ones included/i);
+  });
+});

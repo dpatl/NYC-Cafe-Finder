@@ -2,36 +2,35 @@
 // 3).
 
 import type { Wish } from "@/lib/search/parse";
+import type { Place } from "@/lib/search/places";
 import type { SearchResult } from "@/lib/search/search";
-import { noInfoOn } from "@/lib/search/wording";
+import { cn } from "@/lib/utils";
 import { CafeNameLink, CafePlace } from "./cafe-name-link";
-import { VerdictList, wishesToShow } from "./verdicts";
+import { VerdictList, WHOLE_LINK } from "./verdicts";
 
 interface ResultRowProps {
   result: SearchResult;
   wishes: Wish[];
+  places: Place[];
 }
 
-export function ResultRow({ result, wishes }: ResultRowProps) {
+export function ResultRow({ result, wishes, places }: ResultRowProps) {
   const { cafe, verdicts } = result;
-  const isUnknown = (wish: Wish) => verdicts[wish].verdict === "unknown";
-  const known = wishesToShow(verdicts, wishes).filter(
-    (wish) => !isUnknown(wish),
-  );
-  const unknown = wishes.filter(isUnknown);
 
   return (
-    <div className="flex flex-col gap-1 border-b border-border py-2">
-      <div className="flex flex-wrap items-center gap-x-4">
+    <div
+      className={cn(
+        WHOLE_LINK,
+        "flex flex-col justify-center gap-1 border-b border-border px-3 py-2",
+      )}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-4">
         <div className="max-w-full font-semibold">
           <CafeNameLink cafe={cafe} />
         </div>{" "}
-        <CafePlace cafe={cafe} />
+        <CafePlace cafe={cafe} places={places} />
       </div>{" "}
-      <VerdictList verdicts={verdicts} wishes={known} />
-      {unknown.length > 0 && (
-        <p className="text-sm text-muted-foreground">{noInfoOn(unknown)}</p>
-      )}
+      <VerdictList verdicts={verdicts} wishes={wishes} />
     </div>
   );
 }

@@ -18,6 +18,8 @@
 // Amended by task 334: with no search the page lists the good places to start
 // (src/lib/search/starters.test.ts), not every cafe, and has no Show more.
 //
+// Amended by task 337: the link of a result rings the whole card, not itself.
+//
 // Writes: none (the page only reads).
 import { cleanup, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -365,10 +367,9 @@ describe("criterion 3: what the example search says about each cafe", () => {
         readItem(element).said.map(({ text }) => text),
       ]),
     );
-    expect(said.get(611)).toEqual(
-      expect.arrayContaining(["Outlets", "No info on noise"]),
-    );
-    expect(said.get(1172)).toContain("No info on noise");
+    expect(said.get(611)).toContain("Outlets");
+    expect(said.get(611)!.at(-1)).toBe("No info on noise");
+    expect(said.get(1172)).toContain("No info on noise or outlets");
     expect(said.get(287)).toContain("No outlets");
     // The rows were given the wishes too.
     for (const id of [1234, 2210]) {
@@ -696,7 +697,10 @@ describe("criterion 7: a data source problem", () => {
 describe("DESIGN.md's rules on this page", () => {
   it.each(["", EXAMPLE, "wifi"])("for %j", async (q) => {
     const root = await openHome(q);
-    const controls = [...root.querySelectorAll("a, button, input")];
+    // The ring of a result's link is checked in result-cards.test.tsx.
+    const controls = [...root.querySelectorAll("a, button, input")].filter(
+      (each) => each.closest("#results") === null,
+    );
     const withoutRing = controls.filter(
       (each) =>
         !each.classList.contains("focus-visible:ring-2") ||

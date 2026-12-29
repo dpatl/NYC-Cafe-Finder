@@ -4,8 +4,13 @@
 // acceptance criteria 3 to 8 and 10. Props: see helpers/search-items.ts.
 //
 // Left open, because the spec does not decide it: the order of the verdicts
-// that were not asked for, the mark between address and borough, and a comma
-// before "or" in a row's line of unknown wishes.
+// that were not asked for, and a comma before "or" in the line of unknown
+// wishes.
+//
+// Amended by task 337: the place line is "neighborhood · address" (else the
+// borough), on one line; a card says all unknown wishes in one line after its
+// badges, as a row does; the focus ring and the tap area are the whole card's,
+// not the name's. What is new there is in result-cards.test.tsx.
 //
 // Real data (read-only selects, 2026-12-28): `cafes` and `cafe_mentions` as in
 // helpers/search-cafes.ts, more odd `cafes` rows in helpers/search-items.ts,
@@ -24,6 +29,7 @@ import {
 } from "vitest";
 import { toPublicDataset, type PublicDataset } from "@/lib/public/data";
 import type { Wish } from "@/lib/search/parse";
+import type { Place } from "@/lib/search/places";
 import {
   searchCafes,
   type SearchResult,
@@ -39,12 +45,11 @@ import {
 } from "./helpers/search-cafes";
 import {
   everythingIn,
-  isPlaceOf,
   loadComponent,
-  minHeightOf,
   NO_DETAILS,
   noInfoLine,
   ODD_CAFES,
+  placeLine,
   readItem,
   resultOf,
   textRuns,
@@ -82,10 +87,19 @@ afterEach(() => {
 type Kind = "card" | "row";
 const KINDS: Kind[] = ["card", "row"];
 
-function show(kind: Kind, result: SearchResult, wishes: Wish[] = []) {
+function show(
+  kind: Kind,
+  result: SearchResult,
+  wishes: Wish[] = [],
+  places: Place[] = [],
+) {
   const Item = kind === "card" ? ResultCard : ResultRow;
   const { container } = render(
-    <Item result={deepFreeze(result)} wishes={deepFreeze([...wishes])} />,
+    <Item
+      result={deepFreeze(result)}
+      wishes={deepFreeze([...wishes])}
+      places={deepFreeze([...places])}
+    />,
   );
   const item = readItem(container);
   return { container, ...item, texts: item.said.map(({ text }) => text) };
@@ -95,15 +109,20 @@ function show(kind: Kind, result: SearchResult, wishes: Wish[] = []) {
 const plainOr = (text: string) => text.replace(/, or /g, " or ");
 
 /** Checks all the text of a card or row against the spec. */
-function expectAsSpecified(kind: Kind, result: SearchResult, wishes: Wish[]) {
+function expectAsSpecified(
+  kind: Kind,
+  result: SearchResult,
+  wishes: Wish[],
+  places: Place[] = [],
+) {
   const { cafe, verdicts } = result;
   const about = `${kind} of cafe ${cafe.id}, asked ${wishes.join()}`;
-  const { container, links, texts, place } = show(kind, result, wishes);
+  const { container, links, texts, place } = show(kind, result, wishes, places);
 
   expect(links, about).toHaveLength(1);
   expect(links[0]!.getAttribute("href"), about).toBe(`/cafes/${cafe.id}`);
   expect(links[0]!.textContent, about).toBe(cafe.name);
-  expect(isPlaceOf(cafe, place), `${about}: "${place}"`).toBe(true);
+  expect(place, about).toBe(placeLine(cafe, places));
 
   const isKnown = (wish: Wish) => verdicts[wish].verdict !== "unknown";
   const words = (list: readonly Wish[]) =>
@@ -116,22 +135,20 @@ function expectAsSpecified(kind: Kind, result: SearchResult, wishes: Wish[]) {
     expect(texts.length - said.length, `${about}: badge`).toBe(
       cafe.work_friendly === true ? 1 : 0,
     );
-    expect(said.slice(0, wishes.length), about).toEqual(words(wishes));
-    const none = wishes.length === 0 && others.length === 0;
-    expect(said.slice(wishes.length).sort(), about).toEqual(
-      none ? [NO_DETAILS] : others.sort(),
-    );
-  } else {
-    const known = said.filter((text) => !text.startsWith("No info on "));
-    const asked = words(wishes.filter(isKnown));
-    expect(known.slice(0, asked.length), about).toEqual(asked);
-    expect(known.slice(asked.length).sort(), about).toEqual(others.sort());
-    const unknown = wishes.filter((wish) => !isKnown(wish));
-    expect(
-      said.filter((text) => text.startsWith("No info on ")).map(plainOr),
-      about,
-    ).toEqual(unknown.length > 0 ? [noInfoLine(unknown)] : []);
   }
+  // The badges, asked ones first, then one line for all that is unknown.
+  const asked = words(wishes.filter(isKnown));
+  const unknown = wishes.filter((wish) => !isKnown(wish));
+  const last =
+    unknown.length > 0
+      ? [noInfoLine(unknown)]
+      : kind === "card" && asked.length + others.length === 0
+        ? [NO_DETAILS]
+        : [];
+  const known = said.slice(0, said.length - last.length);
+  expect(known.slice(0, asked.length), about).toEqual(asked);
+  expect(known.slice(asked.length).sort(), about).toEqual(others.sort());
+  expect(said.slice(known.length).map(plainOr), about).toEqual(last);
   return container;
 }
 
@@ -142,7 +159,8 @@ function allResults(data: PublicDataset, q: string) {
   for (let page = 2; page <= first.pageCount; page += 1) {
     results.push(...searchCafes(data, q, page).results);
   }
-  return { wishes: first.parsed.wishes, results };
+  const { wishes, places } = first.parsed;
+  return { wishes, places, results };
 }
 
 const kindOf = ({ tier }: SearchResult): Kind => (tier === 1 ? "card" : "row");
@@ -156,7 +174,7 @@ const SEARCHES = [
   "quiet cafe with outlets in Williamsburg",
 ];
 
-describe("criterion 3: asked-for wishes come first, unknown included", () => {
+describe("criterion 3: asked-for wishes come first, unknown ones last", () => {
   it("outlets yes and noise unknown, from a search for both", () => {
     const data = dataset(
       [searchCafe({ id: 611, name: "DEVOCION" })],
@@ -164,28 +182,29 @@ describe("criterion 3: asked-for wishes come first, unknown included", () => {
     );
     const { wishes, results } = allResults(data, "quiet cafe with outlets");
     const { container, texts } = show("card", results[0]!, wishes);
-    expect(texts).toEqual(["No info on noise", "Outlets"]);
+    expect(texts).toEqual(["Outlets", "No info on noise"]);
     expect(container.textContent).not.toMatch(/loud|no outlets/i);
   });
 
   it("the order is the order asked, both ways round", () => {
-    const result = resultOf({}, { outlets: "yes" });
+    const result = resultOf({}, { outlets: "yes", quiet: "no" });
     expect(show("card", result, ["quiet", "outlets"]).texts).toEqual([
-      "No info on noise",
+      "Loud",
       "Outlets",
     ]);
     cleanup();
     expect(show("card", result, ["outlets", "quiet"]).texts).toEqual([
       "Outlets",
-      "No info on noise",
+      "Loud",
     ]);
   });
 
-  it("known verdicts nobody asked for follow, unknown ones are left out", () => {
+  it("known verdicts nobody asked for follow, then the asked unknown", () => {
     const result = resultOf({}, { wifi: "yes", laptop: "no", quiet: "partly" });
     const { texts } = show("card", result, ["seating", "laptop"]);
-    expect(texts.slice(0, 2)).toEqual(["No info on seating", "No laptops"]);
-    expect(texts.slice(2).sort()).toEqual(["Moderate noise", "Wi-Fi"]);
+    expect(texts[0]).toBe("No laptops");
+    expect(texts.slice(1, 3).sort()).toEqual(["Moderate noise", "Wi-Fi"]);
+    expect(texts.slice(3)).toEqual(["No info on seating"]);
   });
 
   it("an unconfirmed reading is not shown as a verdict", () => {
@@ -344,7 +363,7 @@ describe("criterion 6: a row with no data, and null places", () => {
     expect(said[0]!.element.closest(".text-muted-foreground")).not.toBeNull();
   });
 
-  it("with no wish asked it shows only name, address and borough", () => {
+  it("with no wish asked it shows only name, neighborhood and address", () => {
     const cafe = { name: "Weekends", address: "155 S 4th St" };
     const { container, texts } = show("row", resultOf(cafe, {}, 3));
     expect(texts).toEqual([]);
@@ -352,7 +371,7 @@ describe("criterion 6: a row with no data, and null places", () => {
       textRuns(container)
         .map(({ text }) => text)
         .join(" "),
-    ).toMatch(/^Weekends 155 S 4th St[\s,·|–—-]+Brooklyn$/);
+    ).toBe("Weekends Williamsburg · 155 S 4th St");
   });
 
   it.each([
@@ -361,6 +380,11 @@ describe("criterion 6: a row with no data, and null places", () => {
     [null, null, ""],
     ["", "Queens", "Queens"],
     ["8 SPRUCE ST", "", "8 SPRUCE ST"],
+    ["1 TEST STREET", "Queens", "Queens · 1 TEST STREET"],
+    ["1 TEST STREET", "Brooklyn", "Williamsburg · 1 TEST STREET"],
+    [null, "Brooklyn", "Williamsburg"],
+    ["   ", null, ""],
+    ["   ", "Queens", "Queens"],
   ])("address %j and borough %j: only %j", (address, borough, shown) => {
     for (const kind of KINDS) {
       const { container, place } = show(kind, resultOf({ address, borough }));
@@ -370,10 +394,12 @@ describe("criterion 6: a row with no data, and null places", () => {
     }
   });
 
-  it("address and borough do not run together as text", () => {
+  it("name, area and address do not run together as text", () => {
     for (const kind of KINDS) {
       const { container } = show(kind, resultOf());
-      expect(container.textContent).not.toContain("1 TEST STREETBrooklyn");
+      expect(container.textContent).not.toMatch(
+        /TEST CAFEWilliamsburg|Williamsburg1 TEST/,
+      );
       cleanup();
     }
   });
@@ -416,10 +442,10 @@ describe("criterion 7: name links", () => {
 
 describe("sweep: everything a card or row says is in the spec", () => {
   it.each(SEARCHES)("over the live sample, for %j", (q) => {
-    const { wishes, results } = allResults(liveSample(), q);
+    const { wishes, places, results } = allResults(liveSample(), q);
     expect(new Set(results.map(({ tier }) => tier)).size).toBeGreaterThan(1);
     for (const result of results) {
-      expectAsSpecified(kindOf(result), result, wishes);
+      expectAsSpecified(kindOf(result), result, wishes, places);
       cleanup();
     }
   });
@@ -487,16 +513,17 @@ describe("criterion 8: verdicts only, no quotes, sources or creators", () => {
     ].filter((text): text is string => (text ?? "").trim().length > 5);
     expect(priv.length).toBeGreaterThan(50);
 
-    const { wishes, results } = allResults(data, q);
+    const { wishes, places, results } = allResults(data, q);
     expect(results.length).toBeGreaterThan(0);
     for (const result of results) {
       const { cafe } = result;
-      const root = expectAsSpecified(kindOf(result), result, wishes);
+      const root = expectAsSpecified(kindOf(result), result, wishes, places);
       // The text is checked in full above; here also every attribute, apart
       // from the cafe's own name and address and the verdict wording.
       const own = [
         cafe.name,
         cafe.address,
+        placeLine(cafe, places),
         ...WISHES.flatMap((wish) => Object.values(WORDING[wish])),
       ];
       const html = own.reduce<string>(
@@ -524,7 +551,7 @@ describe("criterion 8: verdicts only, no quotes, sources or creators", () => {
   });
 });
 
-describe("criterion 10: look, tap area and focus", () => {
+describe("criterion 10: look", () => {
   const LONG = ODD_CAFES[0]!;
   const FULL = {
     quiet: "yes",
@@ -533,29 +560,9 @@ describe("criterion 10: look, tap area and focus", () => {
     laptop: "yes",
   } as const;
 
-  it.each(KINDS)(
-    "the %s's name link is 44px high with the ring",
-    async (kind) => {
-      const { links } = show(kind, resultOf());
-      expect(await minHeightOf(links[0]!)).toBeGreaterThanOrEqual(44);
-      expect([...links[0]!.classList]).toEqual(
-        expect.arrayContaining([
-          "focus-visible:ring-2",
-          "focus-visible:ring-ring",
-        ]),
-      );
-    },
-  );
-
-  it.each(KINDS)("a long name and address wrap on the %s", async (kind) => {
-    const { container } = show(kind, resultOf(LONG));
-    const runs = textRuns(container).filter(({ text }) =>
-      [LONG.name, LONG.address!].some((part) => text.includes(part)),
-    );
-    expect(runs.length).toBeGreaterThanOrEqual(2);
-    for (const { text, element } of runs) {
-      expect(await wraps(element, container), text).toBe(true);
-    }
+  it.each(KINDS)("a long name wraps on the %s", async (kind) => {
+    const { container, links } = show(kind, resultOf(LONG));
+    expect(await wraps(links[0]!, container)).toBe(true);
   });
 
   it("tier 1 is a Card; a row is ruled and is not a Card", () => {

@@ -7,9 +7,13 @@
 //   SearchNotes  { parsed, textUsed }     both as `searchCafes` returns them
 //   ResultCard   { result, wishes }       one of `searchCafes(...).results`,
 //   ResultRow    { result, wishes }       and `parsed.wishes`
+// Task 337: both are also given `places` (`parsed.places`), so that a
+// neighborhood named in the search can come first. A card may take it under
+// another name if it is optional; the page's own tests cover the wiring.
 import { existsSync } from "node:fs";
 import type { ComponentType } from "react";
 import type { Chip, ParsedSearch, Wish } from "@/lib/search/parse";
+import { neighborhoodOf, type Place } from "@/lib/search/places";
 import type { SearchResult, Verdict, VerdictName } from "@/lib/search/search";
 import {
   compileCss,
@@ -33,6 +37,7 @@ export interface NotesProps {
 export interface ItemProps {
   result: SearchResult;
   wishes: Wish[];
+  places: Place[];
 }
 
 /**
@@ -193,7 +198,7 @@ export function readItem(root: Element) {
   return {
     links,
     said: runs.filter(({ text }) => isSaid(text)),
-    /** Everything else: only the address and the borough belong here. */
+    /** Everything else: only the place line belongs here. */
     place: runs
       .filter(({ text }) => !isSaid(text))
       .map(({ text }) => text)
@@ -201,18 +206,22 @@ export function readItem(root: Element) {
   };
 }
 
-/** True when `shown` is the address and borough and nothing else. */
-export function isPlaceOf(cafe: SearchCafe, shown: string): boolean {
-  const parts = [cafe.address, cafe.borough]
-    .filter((part): part is string => part !== null && part !== "")
-    .map((part) => part.replace(/\s+/g, " ").trim());
-  if (parts.length < 2) return shown === (parts[0] ?? "");
-  const [address = "", borough = ""] = parts;
-  return (
-    shown.startsWith(address) &&
-    shown.endsWith(borough) &&
-    /^[\s,·|–—-]+$/.test(shown.slice(address.length, -borough.length))
-  );
+const squeeze = (text: string | null): string =>
+  (text ?? "").replace(/\s+/g, " ").trim();
+
+/**
+ * The place line of task 337: the neighborhood (one named in the search
+ * first), else the borough, then the address. "" when nothing is known.
+ */
+export function placeLine(
+  cafe: SearchCafe,
+  places: readonly Place[] = [],
+): string {
+  const asked = places.filter((place) => place.kind === "neighborhood");
+  const area = neighborhoodOf(cafe, asked)?.name ?? squeeze(cafe.borough);
+  return [area, squeeze(cafe.address)]
+    .filter((part) => part !== "")
+    .join(" · ");
 }
 
 /** All text and all attribute values: what a reader of the HTML could find. */
