@@ -733,11 +733,15 @@ every privilege of those two roles on every public base table, then granted back
 `account_handle`, `account_url`, so `select *` fails with 42501) and
 `cafe_match_reviews` (`id`, `source`, `source_id`, `candidate_cafe_id`, `score`,
 `reasons`, `status`). A column the viewer newly reads from those two needs its
-own grant. Anything granted to `anon` is effectively public. Tables created later
-still get Supabase's default grant of ALL. Views are not covered by these
-revokes (the live ones were `security_invoker` on 2026-12-28, so RLS and base
-grants still apply through them). `cafe_sources` must stay without any policy:
-it is the healthcheck's service-only canary (task 271).
+own grant. Anything granted to `anon` is effectively public. `cafe_sources` must
+stay without any policy: it is the healthcheck's service-only canary (task 271).
+Task 275 (migration `default_privileges`): tables and views that `postgres`
+creates in `public` from then on give those two roles `select` only, and new
+sequences give them nothing (a new table still needs RLS). It also left them
+`select` only on the ten public views, took every privilege on the existing
+sequences, and made `trace_cafe` executable by `service_role`, not by them or
+`PUBLIC`. `supabase_admin`'s default privileges still grant ALL (`postgres` may
+not alter them), and new functions are still executable by both roles.
 Product schema is committed under `supabase/migrations/`
 (`<14-digit version>_<name>.sql`, versions as `list_migrations` reports them):
 `baseline_product_tables` (the five product tables, a no-op on the live DB) and
