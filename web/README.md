@@ -9,6 +9,8 @@ Stack: Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui,
 Recharts.
 Built and checked with Node 22 and npm 10.
 
+The [cafe score proposal](docs/cafe-score.md) is waiting for the owner; no code computes a score yet.
+
 ## Run the viewer
 
 One command, from the repository root:
