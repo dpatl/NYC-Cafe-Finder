@@ -17,7 +17,7 @@ Since the previous report:
 
 - **No front end task was merged.** The app behaves as it did.
 - Your new requests became ideas 119 to 122 (glance rows, mentions timeline, summary, 1-10 score).
-  Three are planned as 15 draft tasks. The fourth (121) was still being planned.
+  All four are now planned, as 21 draft tasks. None is approved.
 - Work polishing the old look was set aside, including nearby suggestions and one-tap need buttons.
 
 **Not built:** the map-first home, one-tap need buttons, "near me", "open now", the score, the
@@ -27,7 +27,7 @@ summary line, the mentions timeline. **No real cafe has opening hours or a photo
 | --- | --- | --- |
 | Tasks merged | 52 | 52 |
 | Tasks approved and waiting | 0 | 3 |
-| Draft tasks | 77 | 70 |
+| Draft tasks | 83 | 70 |
 | Tasks blocked | 0 | 2 |
 
 Live data (kept by the pipeline project, `nyc-cafe-finder`):
@@ -61,7 +61,7 @@ reply **"/factory-evaluate nyc-cafe-web"**.
 Reply **"approve 357 362 363 364 368 369"** (the score proposal, the summary line and the mentions
 timeline logic). Nothing on screen changes from these.
 
-### 3. New draft tasks and their questions (15 drafts)
+### 3. New draft tasks and their questions (21 drafts)
 
 | Task | What it is | Reply that unblocks it |
 | --- | --- | --- |
@@ -78,9 +78,12 @@ timeline logic). Nothing on screen changes from these.
 | 369 | Filter and search for that list | "approve 369" |
 | 370 | (a) May the public page show quotes and creators? (b) Build now or wait for idea 127? | "370: yes to quotes, wait for 127" (recommended) |
 | 371 | Filter and search controls on screen (after 370) | "approve 371" |
+| 380, 381 | Longer cafe summary: facts and rule-built sentences. Default: 2 facts from 2 sources needed | "approve 380 381" |
+| 382, 384 | Its coverage command and live check | "approve 382 384" (384 needs the same two keys) |
+| 383 | May the public page show praise, complaints, counts and source links? | "383: yes, in the summary section" (recommended) |
+| 385 | Score with what raised and lowered it | "approve 385" |
 
-Question 370 (a) reverses your earlier "verdict only on the public side" rule, for the timeline
-only.
+Questions 370 (a) and 383 each reverse part of your earlier "verdict only on the public side" rule.
 
 ### 4. A safety gate is waiting to be merged ([PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207))
 
@@ -158,7 +161,7 @@ approve them (items 2 and 3):
 | 368 mentions list | Shows who said what | Every confirmed mention once, newest first; undated ones kept apart; no invented dates |
 | 363, 364, 369 | Row data, coverage command, filter logic | Built on the two above |
 
-Accepted and not yet planned: 121 (being planned), 88 near me and open now, 89 owner area, 99, 100,
+Accepted and not yet planned: 88 near me and open now, 89 owner area, 99, 100,
 102, 112 (walk the journeys), 93, 28. Proposed and not scored: 117, 124 to 128.
 
 ## 5. Cost and effort
@@ -179,7 +182,7 @@ the factory runs on a subscription, and the figure ignores caching discounts, so
 | 12-29 04:25 build 335, 336, 337 and report | about 84 min | not recorded | unknown |
 | 12-29 06:01 record your requests | about 3 min | no subagents | $0 |
 | 12-29 06:15 score 119 to 122 | about 6 min | 492,914 | $2.76 |
-| 12-29 06:21 map the code, plan 119, 120, 122 (121 still running) | over 12 min | 709,761 | $3.49 |
+| 12-29 06:21 map the code, plan 119 to 122 (121 cost not yet recorded) | over 12 min | 709,761 | $3.49 |
 | **Total recorded** | | 32,950,373 | **$207.48** |
 
 This report's own step is still open, so it is not counted.
