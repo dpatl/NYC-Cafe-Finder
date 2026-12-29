@@ -153,7 +153,7 @@ The components are in `src/components/search/`, all server components.
 `components/search/search-map.tsx`: the map, then a preview of the tapped cafe
 under it (flat bordered card: name as an underlined link, place line, outline
 Close button, targets at least 44px), then one muted line for cafes that are not
-on the map. From `lg` the map always shows; below it, only when the page asks.
+on the map. From `lg` the map always shows; below it, only when the page asks. It fills the height its parent gives it (the map at least 320px).
 The map credit is a small muted line under the map, never over it: on a narrow
 map it wraps and would cover the lowest pins.
 
@@ -185,8 +185,15 @@ centred column (see Spacing).
 
 ## Page layouts
 
-- **Home (`/`).** One centred column (`max-w-3xl`) inside the shell, so result
-  lines stay readable on a desktop. Top to bottom: the `h1`, the labelled
+- **Home (`/`).** One centred column (`max-w-3xl`) inside the shell below `lg`.
+  From `lg`, when there are cafes, it takes the shell's full width and, under
+  the search box, chips and notes, two equal columns: the results on the left
+  and the search map on the right, sticky, as high as the window less 16px at
+  each end. There is no "Map" or "List" link there. Below `lg`, an outline "Map"
+  link (44px high) stands above the results and leads to `view=map`, where the
+  map takes the list's place at 75% of the window's height (so the page can
+  still be scrolled beside it) and a "List" link returns. With no cafe there is
+  no map and no link. Top to bottom: the `h1`, the labelled
   search box with the page's one primary button beside it (both 44px high);
   with no search, three example searches as underlined links; the chips and
   the notes directly under them; an `h2` with the number of cafes (or "Good
