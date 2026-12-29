@@ -282,7 +282,13 @@ A one-letter reply is enough: it answers question 1 only. Question 2 can wait.
 
 ## The owner's answer
 
-Status: waiting for the owner
+Status: picked by the owner
+
+- Date: 2026-12-29
+- Option: **B, "Floating cards"**, no mix
+- Accent: its own green, `#16703f` in light and `#55c886` in dark
+- The owner's words: "B Floating cards"
+- Question 2 (score, summary and mentions): not answered yet
 
 ## For developers
 

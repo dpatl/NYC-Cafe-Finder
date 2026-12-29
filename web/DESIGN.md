@@ -16,6 +16,13 @@ never a literal colour. Tailwind's built-in palette is switched off
 `tests/design-tokens.test.ts` fails on any hard-coded colour in
 `src/components` or `src/app/**/*.tsx`.
 
+## Pending: redesign v2
+
+Redesign v2 is pending. On 2026-12-29 the owner picked option B, "Floating
+cards", with its own green accent and no mix, from the
+[v2 mockups](design/v2-mockups/). This document and the app still describe
+"Morning paper" until redesign step 2 (opportunity 125) replaces them.
+
 ## Colours
 
 Each surface colour has a `-foreground` partner for text placed on it. The
