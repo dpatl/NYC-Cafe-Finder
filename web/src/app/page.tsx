@@ -199,7 +199,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </div>
           )}
           <div className={cn("flex flex-col gap-6", listOnly)}>
-            <ResultList results={results} wishes={parsed.wishes} />
+            <ResultList
+              results={results}
+              wishes={parsed.wishes}
+              places={parsed.places}
+            />
             <ShowMore
               q={q}
               page={shownPage}
