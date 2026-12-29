@@ -790,7 +790,12 @@ Table `creator_candidates` (migration `creator_candidates`, service only): `plat
 `sources` (`documents`, `monid_search`, `monid_handle`, `youtube_search`), `evidence`,
 `evidence_urls` (at most 5), `status` (`candidate`/`promoted`/`rejected`), `creator_id`,
 `first_seen_at`, `last_scored_at`. Set `status = 'rejected'` to stop a candidate from
-ever being promoted.
+ever being promoted. A re-run replaces `score`, `score_parts` and `evidence` with
+what that run saw (`sources` accumulate, so pass every route's files together);
+`display_name` is kept from the first run that saw the candidate and never refreshed.
+Promotion links an existing creator with the same handle without changing its row, and
+`link_creator_documents()` may then fill `creator_id` on that creator's unlinked documents.
+Search-route candidates need the precision safeguards in task 375 before they are promoted.
 
 `pipeline/creators/` (no network, no database; not a pipeline step):
 `candidates.aggregate` (one candidate per platform and handle; the same url counts once),

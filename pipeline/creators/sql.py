@@ -73,7 +73,8 @@ def render_promote_sql(threshold: float) -> str:
 
     Eligible: status 'candidate', score >= ``threshold``, has named a cafe, and for
     Instagram a document by that account with an active cafe-linked mention. An existing
-    creator with the handle is linked and left unchanged.
+    creator with the handle is linked and its row left unchanged; ``link_creator_documents()``
+    may still fill ``documents.creator_id`` for that creator's unlinked documents.
     """
     if not 0 <= threshold <= 1:
         raise ValueError(f"threshold must be between 0 and 1, not {threshold!r}")
