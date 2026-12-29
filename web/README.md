@@ -676,3 +676,15 @@ for an unknown or match-excluded cafe.
 
 The public dataset includes the documents' `account_handle` and `account_url`
 for this.
+
+`src/lib/public/timeline-filter.ts` (task 369) filters that result; also pure,
+client safe and not yet shown. The state is in the page address:
+
+- `source`: one source key, such as `reddit`.
+- `who`: one account key (`who.key`).
+- `find`: search text, cut at 200 characters. Every word must be found in the
+  mention's quotes, ignoring case and accents.
+
+The first value of a repeated parameter counts, and other parameters are kept. A
+key the cafe does not have is ignored. With fewer than 3 mentions there are no
+controls and the whole state is ignored.
