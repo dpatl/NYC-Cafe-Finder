@@ -93,6 +93,29 @@ where p.pronamespace = 'public'::regnamespace
   and p.proname in ('trace_cafe', 'refresh_cafe_profiles')
 order by 1;
 
+-- 6b. Criterion 7 (sweep): every privilege anon/authenticated still hold on an EXISTING
+--     sequence in schema public (identity sequences included). Expect 0 rows. Before the
+--     migration this returns 78 rows (13 sequences x 2 roles x USAGE, SELECT, UPDATE).
+select r.rolname, c.relname, p.priv
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
+cross join (values ('anon'), ('authenticated')) as r(rolname)
+cross join (values ('USAGE'), ('SELECT'), ('UPDATE')) as p(priv)
+where c.relkind = 'S'
+  and has_sequence_privilege(r.rolname, c.oid, p.priv)
+order by 1, 2, 3;
+
+-- 6c. Criterion 7, second half: service_role unchanged. Expect 13 rows, every column true
+--     (the same as before the migration), and sequences = 13.
+select c.relname,
+       has_sequence_privilege('service_role', c.oid, 'USAGE')  as usage,
+       has_sequence_privilege('service_role', c.oid, 'SELECT') as can_select,
+       has_sequence_privilege('service_role', c.oid, 'UPDATE') as can_update,
+       count(*) over ()                                         as sequences
+from pg_class c
+where c.relnamespace = 'public'::regnamespace and c.relkind = 'S'
+order by 1;
+
 -- 7. Criterion 2: objects created by postgres in a rolled-back transaction. The last select
 --    returns one row per role and object; expect every write column false for anon and
 --    authenticated, and true for service_role. Nothing survives the rollback; run

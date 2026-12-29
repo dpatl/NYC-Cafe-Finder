@@ -2,19 +2,58 @@
   "_source": "Read-only catalog queries on project uxyvxepuscjnqdboptzg, 2026-12-29, as postgres (pg_default_acl, pg_class.relacl, pg_proc.proacl, pg_roles, pg_has_role). No row data.",
   "server_version": "PostgreSQL 17.12",
   "roles": {
-    "postgres": {"superuser": false, "member_of_supabase_admin": false, "can_create_in_public": true},
-    "supabase_admin": {"superuser": true},
-    "anon": {"superuser": false, "can_create_in_public": false},
-    "authenticated": {"superuser": false, "can_create_in_public": false},
-    "service_role": {"superuser": false, "bypassrls": true}
+    "postgres": {
+      "superuser": false,
+      "member_of_supabase_admin": false,
+      "can_create_in_public": true
+    },
+    "supabase_admin": {
+      "superuser": true
+    },
+    "anon": {
+      "superuser": false,
+      "can_create_in_public": false
+    },
+    "authenticated": {
+      "superuser": false,
+      "can_create_in_public": false
+    },
+    "service_role": {
+      "superuser": false,
+      "bypassrls": true
+    }
   },
   "default_acl_public": [
-    {"role": "postgres", "type": "r", "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"},
-    {"role": "postgres", "type": "S", "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}"},
-    {"role": "postgres", "type": "f", "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"},
-    {"role": "supabase_admin", "type": "r", "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}"},
-    {"role": "supabase_admin", "type": "S", "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}"},
-    {"role": "supabase_admin", "type": "f", "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}"}
+    {
+      "role": "postgres",
+      "type": "r",
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "role": "postgres",
+      "type": "S",
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}"
+    },
+    {
+      "role": "postgres",
+      "type": "f",
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "role": "supabase_admin",
+      "type": "r",
+      "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}"
+    },
+    {
+      "role": "supabase_admin",
+      "type": "S",
+      "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}"
+    },
+    {
+      "role": "supabase_admin",
+      "type": "f",
+      "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}"
+    }
   ],
   "views": {
     "attribute_evidence": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
@@ -32,5 +71,20 @@
     "refresh_cafe_profiles()": "{postgres=X/postgres,service_role=X/postgres}",
     "trace_cafe(bigint,text)": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
   },
-  "sequence_acl_all_13": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}"
+  "sequence_acl_all_13": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+  "sequences": [
+    "cafe_field_sources_id_seq",
+    "cafe_match_reviews_id_seq",
+    "cafe_mentions_id_seq",
+    "cafe_sources_id_seq",
+    "cafes_id_seq",
+    "content_creators_id_seq",
+    "documents_id_seq",
+    "factory_events_id_seq",
+    "factory_opportunities_id_seq",
+    "factory_plan_reports_id_seq",
+    "factory_runs_id_seq",
+    "factory_tasks_id_seq",
+    "harvest_requests_id_seq"
+  ]
 }

@@ -46,6 +46,9 @@ LIVE = json.loads(
     (ROOT / "tests" / "fixtures" / "task275" / "live_acl_2026-12-29.json").read_text("utf-8")
 )
 PUBLIC_VIEWS: tuple[str, ...] = tuple(sorted(LIVE["views"]))
+# Criterion 7: the 13 existing sequences in schema public (all give anon and authenticated rwU).
+PUBLIC_SEQUENCES: tuple[str, ...] = tuple(sorted(LIVE["sequences"]))
+SEQUENCE_CLIENT_PRIVS = frozenset({"usage", "select", "update"})
 CLIENT_ROLES = frozenset({"anon", "authenticated"})
 TABLE_WRITES = frozenset({"insert", "update", "delete", "truncate", "references", "trigger"})
 SEQUENCE_WRITES = frozenset({"update"})
@@ -117,6 +120,18 @@ _REVOKE = re.compile(
     rf"^revoke (?P<privs>.+?) on (?:table |view )?(?P<objs>{_IDENT}(?:, {_IDENT})*)"
     r" from (?P<roles>[a-z_, ]+?)(?: cascade| restrict)?$"
 )
+_REVOKE_SEQ = re.compile(
+    rf"^revoke (?P<privs>.+?) on sequence (?P<objs>{_IDENT}(?:, {_IDENT})*)"
+    r" from (?P<roles>[a-z_, ]+?)(?: cascade| restrict)?$"
+)
+_ALL_SEQ = re.compile(
+    r"^(?P<action>revoke|grant) (?P<privs>.+?) on all sequences in schema (?P<schemas>[a-z_, ]+?)"
+    r" (?:from|to) (?P<roles>[a-z_, ]+?)(?: cascade| restrict| with grant option)?$"
+)
+_GRANT_SEQ = re.compile(
+    rf"^grant (?P<privs>.+?) on sequence (?P<objs>{_IDENT}(?:, {_IDENT})*)"
+    r" to (?P<roles>[a-z_, ]+?)(?: with grant option)?$"
+)
 _GRANT = re.compile(
     rf"^grant (?P<privs>.+?) on (?:table |view )?(?P<objs>{_IDENT}(?:, {_IDENT})*)"
     r" to (?P<roles>[a-z_, ]+?)(?P<option> with grant option)?$"
@@ -152,6 +167,9 @@ def default_privileges_problems(sql: str) -> list[str]:
     view_revoke_all_at: dict[str, int] = {}
     fn_revoked: set[str] = set()
     dynamic_view_block = False
+    existing_seq_revoked: dict[str, set[str]] = {}
+    all_seq_revoked: set[str] = set()
+    dynamic_seq_block = False
 
     for i, stmt in enumerate(stmts):
         if re.match(r"^(insert|update|delete|merge|copy|truncate)\b", stmt) or re.search(
@@ -180,9 +198,14 @@ def default_privileges_problems(sql: str) -> list[str]:
             ):
                 problems.append("do block revokes from service_role or postgres")
             if re.search(r"\brevoke\b", body) and re.search(
-                r"\b(pg_views|information_schema\.views|relkind)\b", body
+                r"\b(pg_views|information_schema\.views)\b|relkind\s*(?:=|in)\s*\(?'v'", body
             ):
                 dynamic_view_block = True
+            if re.search(r"\brevoke\b", body) and re.search(
+                r"\b(pg_sequences|information_schema\.sequences)\b|relkind\s*(?:=|in)\s*\(?'s'",
+                body,
+            ):
+                dynamic_seq_block = True
             if re.search(r"\b(delete from|insert into|drop (table|view|function))\b", body):
                 problems.append("do block changes data or drops objects")
             continue
@@ -230,6 +253,44 @@ def default_privileges_problems(sql: str) -> list[str]:
                 sequences_revoked.update({"all", "update"} if "all" in privs else privs)
                 if not CLIENT_ROLES <= roles:
                     problems.append("sequences default revoke does not name anon and authenticated")
+            continue
+        if m := _ALL_SEQ.match(stmt):
+            roles = set(_names(m.group("roles")))
+            privs = _privs(m.group("privs"))
+            if _names(m.group("schemas")) != ["public"]:
+                problems.append(f"sequences revoke not scoped to schema public: {stmt[:80]}")
+            if m.group("action") == "grant":
+                if roles & CLIENT_ROLES or "public" in roles:
+                    problems.append(f"grant on sequences to the clients: {stmt[:80]}")
+                continue
+            if roles & {"service_role", "postgres", "public"}:
+                problems.append(f"revoke on sequences from {sorted(roles)}")
+                continue
+            if CLIENT_ROLES <= roles:
+                all_seq_revoked.update(SEQUENCE_CLIENT_PRIVS if "all" in privs else privs)
+            else:
+                problems.append("sequences revoke does not name anon and authenticated")
+            continue
+        if m := _REVOKE_SEQ.match(stmt):
+            roles = set(_names(m.group("roles")))
+            privs = _privs(m.group("privs"))
+            if roles & {"service_role", "postgres", "public"}:
+                problems.append(f"revoke on sequences from {sorted(roles)}")
+                continue
+            for obj in _names(m.group("objs")):
+                if obj not in PUBLIC_SEQUENCES:
+                    problems.append(f"revoke on {obj}, which is not a public sequence")
+                elif CLIENT_ROLES <= roles:
+                    existing_seq_revoked.setdefault(obj, set()).update(
+                        SEQUENCE_CLIENT_PRIVS if "all" in privs else privs
+                    )
+                else:
+                    problems.append(f"{obj}: revoke does not name anon and authenticated")
+            continue
+        if m := _GRANT_SEQ.match(stmt):
+            roles = set(_names(m.group("roles")))
+            if roles & CLIENT_ROLES or "public" in roles:
+                problems.append(f"grant on sequences to the clients: {stmt[:80]}")
             continue
         if m := _REVOKE_FN.match(stmt):
             roles = set(_names(m.group("roles")))
@@ -289,6 +350,14 @@ def default_privileges_problems(sql: str) -> list[str]:
         )
     if not SEQUENCE_WRITES <= sequences_revoked:
         problems.append("sequences default revoke missing update for anon, authenticated")
+    if not dynamic_seq_block and not SEQUENCE_CLIENT_PRIVS <= all_seq_revoked:
+        for seq in PUBLIC_SEQUENCES:
+            got = existing_seq_revoked.get(seq, set()) | all_seq_revoked
+            if not SEQUENCE_CLIENT_PRIVS <= got:
+                problems.append(
+                    f"{seq}: existing sequence keeps {sorted(SEQUENCE_CLIENT_PRIVS - got)}"
+                    " for anon, authenticated"
+                )
     if not dynamic_view_block:
         for view in PUBLIC_VIEWS:
             got = views_revoked.get(view, set())
@@ -447,6 +516,57 @@ def test_task275_criterion_6_trace_cafe_execute_revoked_from_clients_and_public(
     assert "service_role" not in roles
 
 
+def _existing_sequence_revokes() -> tuple[set[str], dict[str, set[str]]]:
+    in_schema: set[str] = set()
+    per_seq: dict[str, set[str]] = {}
+    for s in split_statements(_sql()):
+        if (m := _ALL_SEQ.match(s)) and m.group("action") == "revoke":
+            assert _names(m.group("schemas")) == ["public"], s
+            assert CLIENT_ROLES <= set(_names(m.group("roles"))), s
+            in_schema |= _privs(m.group("privs"))
+        if m := _REVOKE_SEQ.match(s):
+            assert CLIENT_ROLES <= set(_names(m.group("roles"))), s
+            for q in _names(m.group("objs")):
+                per_seq.setdefault(q, set()).update(_privs(m.group("privs")))
+    return in_schema, per_seq
+
+
+def test_task275_criterion_7_existing_sequences_revoked_from_clients() -> None:
+    in_schema, per_seq = _existing_sequence_revokes()
+    if any(
+        _DO.match(s)
+        and re.search(r"\brevoke\b", s)
+        and re.search(r"pg_sequences|information_schema\.sequences|relkind\s*(?:=|in)\s*\(?'s'", s)
+        for s in split_statements(_sql())
+    ):
+        pytest.skip("sequences are revoked by a catalog loop; the Postgres suite checks it")
+    assert in_schema or per_seq, (
+        "no `revoke ... on all sequences in schema public` or `revoke ... on sequence <name>`"
+        " from anon, authenticated"
+    )
+    if _covers(in_schema, SEQUENCE_CLIENT_PRIVS):
+        return
+    for seq in PUBLIC_SEQUENCES:
+        got = in_schema | per_seq.get(seq, set())
+        assert _covers(got, SEQUENCE_CLIENT_PRIVS), f"{seq}: revoked only {sorted(got)}"
+
+
+def test_task275_criterion_7_sequences_not_granted_back_and_service_role_untouched() -> None:
+    for s in split_statements(_sql()):
+        for rx in (_ALL_SEQ, _REVOKE_SEQ, _GRANT_SEQ):
+            if m := rx.match(s):
+                roles = set(_names(m.group("roles")))
+                if s.startswith("grant"):
+                    assert not roles & (CLIENT_ROLES | {"public"}), s
+                else:
+                    assert not roles & {"service_role", "postgres"}, s
+
+
+def test_task275_criterion_7_fixture_lists_the_13_live_sequences() -> None:
+    assert len(PUBLIC_SEQUENCES) == 13
+    assert "cafes_id_seq" in PUBLIC_SEQUENCES and "factory_runs_id_seq" in PUBLIC_SEQUENCES
+
+
 def test_task275_criterion_6_service_role_keeps_execute() -> None:
     for s in split_statements(_sql()):
         if m := _REVOKE_FN.match(s):
@@ -483,6 +603,7 @@ REFERENCE_SQL = (
     "    from anon, authenticated;\n"
     "alter default privileges for role postgres in schema public\n"
     "    revoke update on sequences from anon, authenticated;\n"
+    "revoke all on all sequences in schema public from anon, authenticated;\n"
     f"revoke insert, update, delete, truncate, references, trigger on {_VIEWS}\n"
     "    from anon, authenticated;\n"
     "revoke execute on function public.trace_cafe(bigint, text) from public, anon, authenticated;\n"
@@ -520,7 +641,11 @@ def test_task275_checker_accepts_revoke_all_with_select_granted_back() -> None:
         " to anon, authenticated;\n"
         f"revoke all on {_VIEWS} from anon, authenticated;\n"
         f"grant select on {_VIEWS} to anon, authenticated;\n"
-        "revoke all on function trace_cafe(p_cafe_id bigint, p_attribute text default null)"
+        + "".join(
+            f"revoke all on sequence public.{q} from anon, authenticated;\n"
+            for q in PUBLIC_SEQUENCES
+        )
+        + "revoke all on function trace_cafe(p_cafe_id bigint, p_attribute text default null)"
         " from public, anon, authenticated;\n"
     )
     assert default_privileges_problems(sql) == []
@@ -609,6 +734,36 @@ _MUTATIONS: list[tuple[str, str, str, str]] = [
         "revokes select",
     ),
     (
+        "existing_sequences_missing",
+        "revoke all on all sequences in schema public from anon, authenticated;\n",
+        "",
+        "existing sequence keeps",
+    ),
+    (
+        "existing_sequences_update_only",
+        "revoke all on all sequences in schema public",
+        "revoke update on all sequences in schema public",
+        "existing sequence keeps",
+    ),
+    (
+        "existing_sequences_anon_only",
+        "revoke all on all sequences in schema public from anon, authenticated;",
+        "revoke all on all sequences in schema public from anon;",
+        "does not name anon and authenticated",
+    ),
+    (
+        "existing_sequences_other_schema",
+        "on all sequences in schema public",
+        "on all sequences in schema extensions",
+        "not scoped to schema public",
+    ),
+    (
+        "existing_sequences_from_service_role",
+        "revoke all on all sequences in schema public from anon, authenticated;",
+        "revoke all on all sequences in schema public from anon, authenticated, service_role;",
+        "revoke on sequences from",
+    ),
+    (
         "fn_public_kept",
         "from public, anon, authenticated;",
         "from anon, authenticated;",
@@ -667,6 +822,21 @@ def test_task275_checker_rejects_mutation(label: str, old: str, new: str, expect
         ("data_delete", "delete from cafes where false;", "data change"),
         ("data_truncate", "truncate harvest_requests;", "data change"),
         ("commit", "commit;", "transaction control"),
+        (
+            "grant_usage_all_sequences",
+            "grant usage on all sequences in schema public to anon;",
+            "grant on sequences to the clients",
+        ),
+        (
+            "grant_usage_sequence",
+            "grant usage on sequence cafes_id_seq to authenticated;",
+            "grant on sequences",
+        ),
+        (
+            "revoke_unknown_sequence",
+            "revoke all on sequence cafe_id_seq from anon, authenticated;",
+            "not a public sequence",
+        ),
         ("set_role", "set role supabase_admin;", "role switch"),
         ("create_view", "create view v as select 1;", "schema change"),
         ("alter_role", "alter role anon set statement_timeout = 0;", "schema change"),
@@ -701,6 +871,7 @@ def test_task275_checker_rejects_view_revoke_all_without_select_back() -> None:
 @pytest.mark.parametrize("sql", ["", "   \n\t", "-- only a comment\n"])
 def test_task275_checker_rejects_empty_and_whitespace_sql(sql: str) -> None:
     problems = default_privileges_problems(sql)
+    assert any("existing sequence keeps" in p for p in problems)
     assert any("tables default revoke missing" in p for p in problems)
     assert any("trace_cafe execute not revoked" in p for p in problems)
 
@@ -721,3 +892,35 @@ def test_task275_sweep_fixture_views_match_live_count() -> None:
     assert {"attribute_evidence", "cafe_field_provenance"} <= set(PUBLIC_VIEWS)
     for acl in LIVE["views"].values():
         assert "anon=arwdDxtm/postgres" in acl
+
+
+def test_task275_checker_rejects_per_sequence_revoke_missing_one() -> None:
+    per_seq = "".join(
+        f"revoke usage, select, update on sequence public.{q} from anon, authenticated;\n"
+        for q in PUBLIC_SEQUENCES[1:]
+    )
+    sql = REFERENCE_SQL.replace(
+        "revoke all on all sequences in schema public from anon, authenticated;\n", per_seq
+    )
+    problems = default_privileges_problems(sql)
+    assert [p for p in problems if "existing sequence keeps" in p] == [
+        f"{PUBLIC_SEQUENCES[0]}: existing sequence keeps ['select', 'update', 'usage']"
+        " for anon, authenticated"
+    ], problems
+    full = sql + f"revoke all on sequence {PUBLIC_SEQUENCES[0]} from anon, authenticated;\n"
+    assert default_privileges_problems(full) == []
+
+
+def test_task275_checker_accepts_catalog_loop_for_sequences() -> None:
+    loop = (
+        "do $$\ndeclare q record;\nbegin\n"
+        "  for q in select c.relname from pg_class c where c.relkind = 'S'"
+        " and c.relnamespace = 'public'::regnamespace loop\n"
+        "    execute format('revoke all on sequence public.%I from anon, authenticated',"
+        " q.relname);\n"
+        "  end loop;\nend $$;\n"
+    )
+    sql = REFERENCE_SQL.replace(
+        "revoke all on all sequences in schema public from anon, authenticated;\n", loop
+    )
+    assert default_privileges_problems(sql) == []
