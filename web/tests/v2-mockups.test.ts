@@ -1,7 +1,7 @@
-// Tasks 401 and 402: the v2 mockups in web/design/v2-mockups/. Reads committed
-// files only: no network, no browser, no database. Everything runs once per
-// entry of OPTIONS, so a new option is one more entry. "Criterion 1" to "15"
-// are those of task 401; task 402's say so.
+// Tasks 401 to 403: the v2 mockups in web/design/v2-mockups/ and the option the
+// owner picked. Reads committed files only: no network, no browser, no database.
+// Everything runs once per entry of OPTIONS, so a new option is one more entry.
+// "Criterion 1" to "15" are those of task 401; those of 402 and 403 say so.
 //
 // Marks the spec names: data-option, data-screen, data-sample, data-facts,
 // data-fact, data-extra. Readings chosen where it left room, because a test
@@ -126,6 +126,13 @@ const OPTIONS: readonly Option[] = [
     extras: false,
   },
 ];
+
+/**
+ * The owner's answer, copied from the OWNER ANSWER line of task 403. Question 2
+ * was still open then; a later answer to it changes these tests.
+ */
+const PICK = { id: "b", date: "2026-12-29", words: "B Floating cards" };
+const PICKED = OPTIONS.find(({ id }) => id === PICK.id)!;
 
 const SCREENS = ["home", "search", "cafe"] as const;
 const EXTRAS = ["extras-home", "extras-cafe"] as const;
@@ -1198,6 +1205,12 @@ describe("task 402, criterion 6: 40 images in under 12 MB", () => {
   });
 });
 
+const DECISION = /^#+\s+Decision needed\s*$/i;
+const ANSWER = /^#+\s+The owner['\u2019]s answer\s*$/i;
+const PENDING = /^##\s+Pending: redesign v2\s*$/;
+const heading = ({ id, name }: Option): RegExp =>
+  new RegExp(`^#+\\s.*\\b${id.toUpperCase()}\\b.*\\b${name}\\b`, "i");
+
 describe("task 402, criteria 7 to 9: the README the owner answers", () => {
   const readme = (): string => shownMarkdown(read("README.md"));
   const section = (title: RegExp): string => {
@@ -1207,8 +1220,6 @@ describe("task 402, criteria 7 to 9: the README the owner answers", () => {
   };
   const images = (markdown: string): string[] =>
     imagesWithAlt(markdown).map(({ src }) => localPath(src) ?? src);
-  const heading = ({ id, name }: Option): RegExp =>
-    new RegExp(`^#+\\s.*\\b${id.toUpperCase()}\\b.*\\b${name}\\b`, "i");
   /** What comes before the first option. */
   const intro = (): string => {
     const rows = readme().split("\n");
@@ -1216,9 +1227,6 @@ describe("task 402, criteria 7 to 9: the README the owner answers", () => {
     expect(end, "the heading of option A").toBeGreaterThan(-1);
     return rows.slice(0, end).join("\n");
   };
-  const DECISION = /^#+\s+Decision needed\s*$/i;
-  const ANSWER = /^#+\s+The owner['\u2019]s answer\s*$/i;
-
   it.each(OPTIONS)(
     "7: option $id has a section with its accent and its 12 images",
     (option) => {
@@ -1310,8 +1318,8 @@ describe("task 402, criteria 7 to 9: the README the owner answers", () => {
     expect(text).toMatch(/\brequest(?:s|ed)?\b/i);
   });
 
-  // The task that records the answer changes this test.
-  it("8: the owner's answer comes after, and is still open", () => {
+  // Task 403 recorded the answer: what it says is checked further down.
+  it("8: the owner's answer comes after the questions, once", () => {
     const rows = readme().split("\n");
     const asked = rows.findIndex((row) => DECISION.test(row));
     const answered = rows.findIndex((row) => ANSWER.test(row));
@@ -1319,9 +1327,6 @@ describe("task 402, criteria 7 to 9: the README the owner answers", () => {
     expect(answered).toBeGreaterThan(asked);
     expect(rows.filter((row) => DECISION.test(row))).toHaveLength(1);
     expect(rows.filter((row) => ANSWER.test(row))).toHaveLength(1);
-    expect(markdownBlocks(section(ANSWER))).toEqual([
-      "Status: waiting for the owner",
-    ]);
   });
 
   it("8: nothing still says B and C are to come", () => {
@@ -1352,6 +1357,295 @@ describe("task 402, criteria 7 to 9: the README the owner answers", () => {
     expect(text).toMatch(/\b(?:none|no|not one)\b[^.]*\bhours\b/i);
     expect(text).toMatch(/\b(?:none|no|not one)\b[^.]*\bphotos?\b/i);
   });
+});
+
+/** --primary of an option's stylesheet, light then dark. */
+const accentOf = (id: string): string[] => {
+  const sets = tokenSets(optionCss(id));
+  return [sets.light, sets.dark].map((set) =>
+    (set.get("--primary") ?? "").toLowerCase(),
+  );
+};
+
+/** What is wrong with the pick as a text gives it; nothing when it is right. */
+function pickProblems(text: string): string[] {
+  const problems: string[] = [];
+  const letter = PICKED.id.toUpperCase();
+  if (
+    !new RegExp(`\\b${letter}\\b[^\\p{L}\\p{N}]*${PICKED.name}`, "u").test(text)
+  ) {
+    problems.push("option");
+  }
+  if (!PICKED.colour.test(text)) problems.push("accent");
+  const dates = text.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? [];
+  if (dates.length === 0 || dates.some((date) => date !== PICK.date)) {
+    problems.push("date");
+  }
+  const other = OPTIONS.filter(({ id }) => id !== PICKED.id).some(
+    ({ id, name, colour }) =>
+      colour.test(text) ||
+      new RegExp(`\\b${name}\\b|\\boption ${id}\\b`, "i").test(text),
+  );
+  if (other) problems.push("another option");
+  // "No mix" may be said; a mix may not.
+  if (/\bmix/i.test(text.replace(/\b(?:no|not a|without a) mix\b/gi, ""))) {
+    problems.push("mix");
+  }
+  return problems;
+}
+
+/** What is wrong with "The owner's answer" of the README. */
+function answerProblems(section: string): string[] {
+  const blocks = markdownBlocks(section).map(plain);
+  const problems: string[] = [];
+  const status = blocks.filter((block) => /^Status:/i.test(block));
+  if (
+    status.length !== 1 ||
+    !/^Status: picked by the owner\b/.test(status[0] ?? "")
+  ) {
+    problems.push("status");
+  }
+  const quoted = new RegExp(`["\u201c]${PICK.words}[.,]?["\u201d]`);
+  if (!blocks.some((block) => quoted.test(block) || block === PICK.words)) {
+    problems.push("owner's words");
+  }
+  // The quote is not also the option's letter and name.
+  const said = blocks
+    .filter((block) => block !== PICK.words)
+    .join("\n")
+    .replace(quoted, "");
+  problems.push(...pickProblems(said));
+
+  // Two values, each belonging to the theme named in the same place:
+  // "light #x, dark #y", "#x (light), #y (dark)", or "light and dark: #x, #y".
+  const withHex = blocks.filter((block) => /#[0-9a-f]{3}/i.test(block));
+  const hexes = withHex.join("\n").match(/#[0-9a-f]+\b/gi) ?? [];
+  const themes = withHex.join("\n").match(/\b(?:light|dark)\b/gi) ?? [];
+  const order = [...new Set(themes.map((theme) => theme.toLowerCase()))];
+  const [light, dark] = accentOf(PICKED.id);
+  const wanted = order[0] === "dark" ? [dark, light] : [light, dark];
+  if (
+    order.length !== 2 ||
+    hexes.map((hex) => hex.toLowerCase()).join() !== wanted.join()
+  ) {
+    problems.push("hex");
+  }
+
+  const second = blocks.filter((block) =>
+    /\bquestion \(?2\b|\(2\)|\bsecond question\b|\bscore\b/i.test(block),
+  );
+  if (
+    !second.some((block) => /\bnot answered yet\b/i.test(block)) ||
+    second.some((block) => /[:|]\s*(?:yes|no|only)\b/i.test(block))
+  ) {
+    problems.push("question 2");
+  }
+  return problems;
+}
+
+/** What is wrong with "Pending: redesign v2" of DESIGN.md. */
+function pendingProblems(section: string): string[] {
+  const text = plain(section.replace(/[*`]/g, ""));
+  const problems = pickProblems(text);
+  if (/#[0-9a-f]{3,8}\b/i.test(section)) problems.push("hex");
+  const links = markdownLinks(section).map(({ url }) => localPath(url));
+  if (!links.some((file) => file !== null && file.startsWith(FOLDER))) {
+    problems.push("link");
+  }
+  if (links.some((file) => file === null || !existsSync(webPath(file)))) {
+    problems.push("broken link");
+  }
+  const keeps = text
+    .split(/(?<=[.;])\s/)
+    .some((part) => /\bMorning paper\b/i.test(part) && /\buntil\b/i.test(part));
+  if (!keeps) problems.push("Morning paper until then");
+  if (!/\bapp\b/i.test(text)) problems.push("the app");
+  if (!/\bopportunity 125\b/i.test(text)) problems.push("opportunity 125");
+  return problems;
+}
+
+describe("task 403: the owner's pick is recorded", () => {
+  const answer = (): string => markdownSection(read("README.md"), ANSWER) ?? "";
+
+  it("criteria 2 and 3: README.md records the pick, its accent and question 2", () => {
+    expect(answerProblems(answer())).toEqual([]);
+  });
+
+  it("criterion 4: nothing in README.md still waits for the owner's pick", () => {
+    // The raw file: not in an HTML comment either.
+    const rows = read("README.md").split("\n");
+    expect(rows.filter((row) => /waiting for the owner/i.test(row))).toEqual(
+      [],
+    );
+  });
+
+  it("criterion 5: DESIGN.md has the pending section, after its first 15 lines", () => {
+    const design = readWeb("DESIGN.md");
+    const rows = design.split(/\r?\n/);
+    const found = rows.flatMap((row, index) =>
+      PENDING.test(row) ? [index] : [],
+    );
+    expect(found, "one heading ## Pending: redesign v2").toHaveLength(1);
+    expect(found[0]).toBeGreaterThanOrEqual(15);
+    expect(pendingProblems(markdownSection(design, PENDING) ?? "")).toEqual([]);
+  });
+
+  // Only in the change that records the pick: later tasks change files freely.
+  const base = baseRef();
+  const fork = lines(git("merge-base", base ?? "", "HEAD"))[0] ?? "";
+  const before = (file: string): string => git("show", `${fork}:${file}`) ?? "";
+  const isNew =
+    base !== null &&
+    (git("show", `${base}:web/${FOLDER}/README.md`) ?? "").includes(
+      "Status: waiting for the owner",
+    );
+
+  it.skipIf(!isNew)(
+    "criterion 4: the questions and options are as asked",
+    () => {
+      const old = before(`web/${FOLDER}/README.md`);
+      for (const title of [...OPTIONS.map(heading), DECISION]) {
+        const asked = markdownSection(old, title);
+        expect(asked, String(title)).not.toBeNull();
+        expect(markdownSection(read("README.md"), title)).toBe(asked);
+      }
+    },
+  );
+
+  it.skipIf(!isNew)("criterion 5: the rest of DESIGN.md is as it was", () => {
+    const rows = readWeb("DESIGN.md").split("\n");
+    const start = rows.findIndex((row) => PENDING.test(row));
+    const length = rows.slice(start + 1).findIndex((row) => /^##? /.test(row));
+    const rest =
+      start === -1
+        ? rows
+        : [
+            ...rows.slice(0, start),
+            ...(length === -1 ? [] : rows.slice(start + 1 + length)),
+          ];
+    expect(rest.join("\n").trimEnd()).toBe(before("web/DESIGN.md").trimEnd());
+  });
+
+  it.skipIf(!isNew)("criteria 6 and 7: only the three files change", () => {
+    const changed = git("diff", "--name-only", "--no-renames", fork);
+    const added = git("ls-files", "--others", "--exclude-standard");
+    expect(changed).not.toBeNull();
+    expect(added).not.toBeNull();
+    const allowed = [
+      `web/${FOLDER}/README.md`,
+      "web/DESIGN.md",
+      "web/tests/v2-mockups.test.ts",
+    ];
+    expect(
+      [...lines(changed), ...lines(added)].filter(
+        (file) => !allowed.includes(file),
+      ),
+    ).toEqual([]);
+  });
+});
+
+// The checks above decide whether a record is right, so they are tried on right
+// and wrong ones. The hex values come from the real stylesheets.
+describe("task 403: the checks of the record", () => {
+  const [light, dark] = accentOf("b") as [string, string];
+  const [blue] = accentOf("a") as [string, string];
+  const good = [
+    "Status: picked by the owner",
+    "",
+    "- Date: 2026-12-29",
+    '- Option: **B, "Floating cards"**, no mix',
+    `- Accent: its own green, \`${light}\` in light and \`${dark}\` in dark`,
+    '- The owner\'s words: "B Floating cards"',
+    "- Question 2 (score, summary, mentions): not answered yet",
+  ].join("\n");
+  const swap = (text: string, from: string, to: string): string => {
+    expect(text).toContain(from);
+    return text.replace(from, () => to);
+  };
+
+  it.each([
+    ["as a list", good],
+    ["with Windows line ends", good.replaceAll("\n", "\r\n")],
+    ["with hex in capitals", good.replace(light, light.toUpperCase())],
+    ["with curly quotes", good.replace(/"([^"]*)"/g, "\u201c$1\u201d")],
+    [
+      "with the theme after the value",
+      good.replace(
+        /Accent:.*/,
+        `Accent: green, ${light} (light), ${dark} (dark)`,
+      ),
+    ],
+    [
+      "with dark first",
+      good.replace(/Accent:.*/, `Accent: green, dark ${dark}, light ${light}`),
+    ],
+  ])("a right answer passes %s", (_label, text) => {
+    expect(answerProblems(text)).toEqual([]);
+  });
+
+  it.each([
+    ["status", "picked by the owner", "waiting for the owner"],
+    ["status", "picked by the owner", "not picked by the owner"],
+    ["status", "Status: picked", "<!-- Status: picked -->"],
+    ["date", "2026-12-29", "29 December"],
+    ["date", "2026-12-29", "2026-12-28"],
+    ["option", 'B, "Floating cards"', "B"],
+    ["option", 'B, "Floating cards"', '"Floating cards"'],
+    ["another option", 'B, "Floating cards"', 'A, "Quiet list"'],
+    ["another option", "its own green", "green, not the blue of A,"],
+    ["mix", "no mix", "a mix with A"],
+    ["accent", "its own green", "its own colour"],
+    ["hex", light, dark],
+    ["hex", light, blue],
+    ["hex", light, light.slice(0, 4)],
+    ["hex", `\`${light}\` in light and `, ""],
+    ["hex", "in light and", "in dark and"],
+    ["owner's words", '"B Floating cards"', "B Floating cards, it seems"],
+    ["question 2", "not answered yet", ""],
+    ["question 2", "not answered yet", "yes"],
+    ["question 2", ": not answered yet", ": yes, though not answered yet"],
+  ])("an answer with a wrong %s fails: %j as %j", (problem, from, to) => {
+    expect(answerProblems(swap(good, from, to))).toContain(problem);
+  });
+
+  it.each(["", " \n\u200b\n", "Status: waiting for the owner"])(
+    "an answer that is not filled in fails: %j",
+    (text) => {
+      expect(answerProblems(text)).toEqual(
+        expect.arrayContaining(["status", "option", "date", "hex"]),
+      );
+    },
+  );
+
+  const pending = [
+    'On 2026-12-29 the owner picked option B, "Floating cards", with its green',
+    "accent, from the [v2 mockups](design/v2-mockups/). This document and the app",
+    'still describe "Morning paper" until redesign step 2 (opportunity 125)',
+    "replaces them.",
+  ].join("\n");
+
+  it("a right pending section passes", () => {
+    expect(pendingProblems(pending)).toEqual([]);
+  });
+
+  it.each([
+    ["date", "2026-12-29", "Tuesday"],
+    ["option", "B,", "C,"],
+    ["accent", "green", "own"],
+    ["another option", "green", "raspberry"],
+    ["hex", "green", `green (${light})`],
+    ["hex", "green", "green (#fff)"],
+    ["link", "(design/v2-mockups/)", "(design/mood-board/)"],
+    ["link", "[v2 mockups](design/v2-mockups/)", "v2 mockups"],
+    ["broken link", "design/v2-mockups/", "design/v2-mockups/none.md"],
+    ["Morning paper until then", "until", "after"],
+    ["opportunity 125", "opportunity 125", "later"],
+  ])(
+    "a pending section with a wrong %s fails: %j as %j",
+    (problem, from, to) => {
+      expect(pendingProblems(swap(pending, from, to))).toContain(problem);
+    },
+  );
 });
 
 describe("criterion 13: the app's CSS does not pick up mockup classes", () => {
