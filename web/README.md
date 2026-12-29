@@ -652,3 +652,27 @@ each cafe, in the order of the ids. No page shows it yet.
 - **Mentions:** confirmed mention rows; none gives no count. The rule is the
   one line `counted`.
 - **Photo:** the cafe page's photo (`src/lib/public/links.ts`).
+
+## Mentions timeline
+
+`src/lib/public/timeline.ts` (task 368) is pure and client safe. No page shows
+it yet. `cafeTimeline(data, cafeId)` returns `{ dated, undated, total }`, or null
+for an unknown or match-excluded cafe.
+
+- **Entries:** one per confirmed mention row, by the same rule as the mention
+  count of "At a glance" (`counted`). Unconfirmed matches are left out.
+- **Order:** `dated` newest first by `published_at`, ties by mention id;
+  `undated` (no readable date) by mention id.
+- **Anchor:** `mention-<mention id>`, from `mentionAnchor`. Other features link
+  to it, so its form must not change.
+- **Source:** TikTok, Instagram, Reddit, Blog, Review, Video or Other.
+- **Who:** for Reddit always the subreddit, never another handle. Otherwise the
+  linked creator, the account handle, a blog's site, "Google Maps" or the source
+  label. `who.key` groups one account or creator, for filtering.
+- **Quotes:** the mention's own first, then attribute quotes not already
+  contained in an earlier one.
+- **Original:** the document address when it is a safe http(s) link, else null;
+  also null for `maps.firecrawl.dev`, which is not the original.
+
+The public dataset includes the documents' `account_handle` and `account_url`
+for this.
