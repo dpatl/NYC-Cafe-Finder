@@ -138,15 +138,16 @@ The components are in `src/components/search/`, all server components.
   that were left out, "Near me" and "Open now" (one shared line when both),
   and negated words.
 - **Result card** (cafes with evidence or marked work friendly). A `Card`: the
-  name as an `h3` link, the place line (neighborhood and address), then the badges: "Work friendly"
-  (`success`, only when that is true) and the known verdicts, the wishes asked
-  for first, in the order asked; then one muted line naming the wishes asked
-  for that are unknown ("No info on noise or outlets"). With no wish asked and
-  nothing known, one muted sentence says there are no details yet. Padding 3,
-  gaps 1, so five results fit a phone screen.
+  name as an `h3` link, the place line (neighborhood and address), then the
+  badges: "Work friendly" (`success`, only when that is true) and the known
+  verdicts, the wishes asked for first, in the order asked; then one muted line
+  naming the wishes asked for that are unknown ("No info on noise or outlets").
+  With no wish asked and nothing known, one muted sentence says there are no
+  details yet. Padding 3, gaps 1, so five results fit a phone screen.
 - **Result row** (the other cafes). No card, a 1px `border-border` rule below:
   name link (bold, not a heading) and the place line (neighborhood and
-  address), side by side where they fit; then any known verdicts and the same line of unknown wishes.
+  address), side by side where they fit; then any known verdicts and the same
+  line of unknown wishes.
 - **Place line.** One muted line, cut at its end with an ellipsis: the
   neighborhood (one named in the search first), else the borough, then " · "
   and the address. With nothing known there is no line.
