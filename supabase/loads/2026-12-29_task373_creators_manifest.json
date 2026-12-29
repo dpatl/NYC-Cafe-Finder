@@ -1,0 +1,169 @@
+{
+  "task": 373,
+  "opportunity": 129,
+  "run_at": "2026-12-29",
+  "rule": "option A: untracked TikTok authors with >=1 document holding an active cafe-linked mention",
+  "sql": "supabase/loads/2026-12-29_task373_add_creators.sql",
+  "external_calls": 0,
+  "new_creators": [
+    {
+      "id": 21,
+      "tiktok_handle": "_mards"
+    },
+    {
+      "id": 22,
+      "tiktok_handle": "aahrtshop"
+    },
+    {
+      "id": 23,
+      "tiktok_handle": "aarushiseats"
+    },
+    {
+      "id": 24,
+      "tiktok_handle": "alexandraconleyy"
+    },
+    {
+      "id": 25,
+      "tiktok_handle": "ashley_in_nyc"
+    },
+    {
+      "id": 26,
+      "tiktok_handle": "byflorr"
+    },
+    {
+      "id": 27,
+      "tiktok_handle": "camdengcrook"
+    },
+    {
+      "id": 28,
+      "tiktok_handle": "curatedbyrima"
+    },
+    {
+      "id": 29,
+      "tiktok_handle": "danimorri77"
+    },
+    {
+      "id": 30,
+      "tiktok_handle": "eatsandexpenses"
+    },
+    {
+      "id": 31,
+      "tiktok_handle": "ehs.nyc"
+    },
+    {
+      "id": 32,
+      "tiktok_handle": "elizabeth_bittner"
+    },
+    {
+      "id": 33,
+      "tiktok_handle": "fitflyfellow"
+    },
+    {
+      "id": 34,
+      "tiktok_handle": "jaceyadler"
+    },
+    {
+      "id": 35,
+      "tiktok_handle": "jasjoliee"
+    },
+    {
+      "id": 36,
+      "tiktok_handle": "jazmin_c3"
+    },
+    {
+      "id": 37,
+      "tiktok_handle": "kayagracenyc"
+    },
+    {
+      "id": 38,
+      "tiktok_handle": "kevin.the.founder"
+    },
+    {
+      "id": 39,
+      "tiktok_handle": "liv0205_"
+    },
+    {
+      "id": 40,
+      "tiktok_handle": "lizziebali"
+    },
+    {
+      "id": 41,
+      "tiktok_handle": "lolik_m"
+    },
+    {
+      "id": 42,
+      "tiktok_handle": "mariehilbertt"
+    },
+    {
+      "id": 43,
+      "tiktok_handle": "michellesnyc"
+    },
+    {
+      "id": 44,
+      "tiktok_handle": "otcaresse"
+    },
+    {
+      "id": 45,
+      "tiktok_handle": "paipaimill"
+    },
+    {
+      "id": 46,
+      "tiktok_handle": "pamelaxrojas"
+    },
+    {
+      "id": 47,
+      "tiktok_handle": "rachblakeman"
+    },
+    {
+      "id": 48,
+      "tiktok_handle": "sarahdoodadoo"
+    },
+    {
+      "id": 49,
+      "tiktok_handle": "stampedbyhaby"
+    },
+    {
+      "id": 50,
+      "tiktok_handle": "tarah_carter"
+    },
+    {
+      "id": 51,
+      "tiktok_handle": "tashavass"
+    },
+    {
+      "id": 52,
+      "tiktok_handle": "thedivinejournaphobe"
+    },
+    {
+      "id": 53,
+      "tiktok_handle": "totalprattsmove"
+    },
+    {
+      "id": 54,
+      "tiktok_handle": "yanna_laine"
+    },
+    {
+      "id": 55,
+      "tiktok_handle": "yolieashley"
+    }
+  ],
+  "before": {
+    "creators": 20,
+    "documents_linked": 127,
+    "cafes_with_creator_linked_mention": 26,
+    "rows_1_20_md5": "fd177ec514b8014ef26b66ac9c8032a7"
+  },
+  "after": {
+    "creators": 55,
+    "documents_linked": 178,
+    "linked_this_run": 51,
+    "cafes_with_creator_linked_mention": 72,
+    "rows_1_20_md5": "fd177ec514b8014ef26b66ac9c8032a7",
+    "duplicate_tiktok_handles": 0,
+    "unlinked_docs_of_tracked_authors": 0
+  },
+  "rerun": {
+    "inserted": 0,
+    "linked": 0
+  }
+}
