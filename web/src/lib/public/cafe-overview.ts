@@ -692,7 +692,8 @@ function otherSentence(noun: string, known: Known): Sentence | null {
 /**
  * One to three sentences about a cafe from its facts: what kind of place, what
  * it is good for and what to know. Empty when no fact can be worded. The noun
- * comes from the category and is never a sentence alone.
+ * comes from the category and is never a sentence alone. The last fallback is
+ * "A coffee shop with tips on when to go." (with the cafe's noun).
  */
 export function summarySentences(
   cafe: Pick<Cafe, "category">,
@@ -729,7 +730,8 @@ export type CafeOverview =
 
 /**
  * What the page and the command show for one cafe. Null for an unknown or
- * match-excluded cafe.
+ * match-excluded cafe. A "summary" can have `sentences: []` (above the floor,
+ * but no value has words), so callers must handle an empty list.
  */
 export function cafeOverview(
   data: PublicDataset,

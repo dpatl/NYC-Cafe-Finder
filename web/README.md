@@ -690,6 +690,10 @@ The other values are neither.
 - When sentences 1 and 2 have nothing, one sentence words the other facts
   (crowding, late opening, noise, Wi-Fi, outlets, seats, food, prices, bathroom,
   password).
+- When only a time to go is left and it cannot be repeated, the one sentence is
+  "A coffee shop with tips on when to go." (with the cafe's noun).
+- A cafe above the floor whose values all have no words is still `"summary"`,
+  with `sentences: []`, so callers must handle an empty list.
 
 ## At a glance
 
