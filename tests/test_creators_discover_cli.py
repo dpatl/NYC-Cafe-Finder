@@ -347,7 +347,8 @@ NETWORK_IMPORTS = re.compile(
 
 def test_task374_spec_package_makes_no_network_call() -> None:
     """Task 375 adds the one exception: ``monid_route.py`` reuses the harvest's Monid client
-    (and still brings no HTTP code of its own)."""
+    (and still brings no HTTP code of its own). Task 376 adds the second: ``youtube.py`` has a
+    ``urllib`` default for its injected ``http_get``; every other module stays banned."""
     files = sorted(PACKAGE.glob("*.py"))
     names = {p.name for p in files}
     assert {"candidates.py", "score.py", "documents_route.py", "sql.py", "discover.py"} <= names
@@ -355,6 +356,8 @@ def test_task374_spec_package_makes_no_network_call() -> None:
         found = NETWORK_IMPORTS.findall(path.read_text(encoding="utf-8"))
         if path.name == "monid_route.py":
             found = [name for name in found if name != "pipeline.harvest.monid"]
+        if path.name == "youtube.py":
+            found = [name for name in found if name != "urllib.request"]
         assert not found, f"{path.name} imports {found}"
 
 

@@ -44,7 +44,7 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | `pipeline/` | The Python package (`__version__ = "0.1.0"`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
 | `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
-| `pipeline/creators/` | Creator discovery: candidates, score, documents route, SQL, `discover` CLI (task 374), Monid route (task 375) |
+| `pipeline/creators/` | Creator discovery: candidates, score, documents route, SQL, `discover` CLI (task 374), Monid route (task 375), YouTube search route (task 376) |
 | `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
 | `scripts/` | One-off reproducible build scripts (`build_nyc_boroughs.py`), stdlib only |
 | `supabase/migrations/` | Committed migration SQL; only `.gitkeep` so far |
@@ -797,7 +797,7 @@ Promotion links an existing creator with the same handle without changing its ro
 `link_creator_documents()` may then fill `creator_id` on that creator's unlinked documents.
 
 `pipeline/creators/` (no database; not a pipeline step; only `monid_route handle` uses the
-network, through the harvest's Monid client):
+network, through the harvest's Monid client, and `youtube`, through `urllib`):
 `candidates.aggregate` (one candidate per platform and handle; the same url counts once),
 `score.score` (0.4 NYC share + 0.4 cafe-naming share + 0.2 recency: 1 up to 180 days,
 0 from 730; `THRESHOLD` 0.5; generic names in `GENERIC_NAMES` and names under 4
@@ -842,6 +842,20 @@ stored runs (`<out>/.monid-runs/`); `--out` must be outside the repo.
   `counts.own_videos`.
 - `observations --runs DIR --cafes <json> --out <file.jsonl>` (no key): one line per video
   in the stored searches, for `discover --observations`.
+
+#### YouTube search route (task 376)
+
+`uv run python -m pipeline.creators.youtube --query Q [--query Q...] --cafes <json> --out
+<dir outside the repo>` (no key): one GET of the public results page per query (20 s, no
+cookies), parsed from its `ytInitialData` (`parse_search_page`; videos and Shorts whose
+channel has an `/@handle`, so no Shorts-shelf items, collaborations, ads, playlists, mixes
+or channels). Parsed videos are saved as `<out>/search-<hash>.json` (never the page or a
+video), and `<out>/observations.jsonl` is rewritten from every saved search, each video
+once, for `discover --observations` (same search rules as the Monid route). A saved query
+is not searched again (delete its file to refresh) and its relative dates ("3w ago") stay
+relative to the day it was searched; months count 30 days, years 365. A failed query is
+listed in `skipped` in the last stdout line and tried again next run; exit 1 only if all
+failed. A YouTube creator promoted this way has no documents yet.
 
 ### Cafe profiles (task 204)
 
@@ -899,6 +913,7 @@ run in `factory/config.json` and log credits used in `factory_runs.metadata`.
 | TikTok | `scrapecreators` `tiktok/user-videos`, `tiktok/video` (captions and TTS, task 48) | Agent session | ~10 posts per credit; `tiktok/video` 2 credits; no video download needed |
 | TikTok (free, task 182) | Monid `sft` `/free/tiktok/search`, `/video`, `/transcript`, `/comments` (`python -m pipeline.harvest.monid`) | Agent session (key `MONID_API_KEY`; the cloud proxy injects it) | $0; 50 calls/hour, 200/day, reset 00:00 UTC; keyword search and comments |
 | Instagram | `scrapecreators` `instagram/user-reels`, `post` | Agent session | 1 credit |
+| YouTube (creator discovery only, task 376) | Public results page `youtube.com/results` (`python -m pipeline.creators.youtube`) | Agent session | $0, no key; one request per query; title and description snippet only, no documents, transcripts or video download |
 | Business search, reviews | Alexandria `firecrawl-maps` `businesses/search`, `businesses/reviews` | Agent session | 10 credits per 20 places / 60 reviews; use reviews selectively |
 | Places (coverage) | Alexandria `overturemaps-org` `places/places_in_bbox` | Agent session | `coffee_shop`, 5 credits per 500 |
 | Places (repeatable) | Overture open parquet release (S3/Azure) via DuckDB | GitHub Actions | Free, no key; preferred path |
