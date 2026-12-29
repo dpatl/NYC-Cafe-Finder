@@ -184,7 +184,13 @@ sources or conflicts. The whole state is in the address,
 `/?q=<search>&page=<n>` (only the first 200 characters of `q` are read), and it
 works without scripts. No AI reads the search: it looks for these words.
 
-`page=<n>` lists the first `n` x 20 cafes. "Show more" under the list adds 20 in
+With no search, "Good places to start" lists at most 12 cafes: those with
+something good to say (work friendly, or a confirmed "yes" such as Wi-Fi or
+quiet), in ranked order, each chain once. It takes one cafe per neighborhood
+(borough when there is none) first, then a second one if there is room. It has
+no paging.
+
+For a search, `page=<n>` lists the first `n` x 20 cafes. "Show more" under the list adds 20 in
 place (it replaces the address, so Back does not undo it); with scripts, focus
 then goes to the first new cafe and the new count is announced. After a filter
 is added or removed, focus that was lost goes to the count heading. The list

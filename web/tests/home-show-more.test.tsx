@@ -14,6 +14,8 @@
 // Left open: the wording of the live region (only that it holds the number),
 // how the pending state looks, and what stands beside a list that is complete.
 //
+// Amended by task 334: "/" lists the good places to start, with no Show more.
+//
 // Real data: the committed fixture, rows copied from the live tables; no cafe
 // is named here. Writes: none (the page only reads).
 import {
@@ -37,6 +39,7 @@ import {
   resultItems,
   resultsHeading,
   showMoreLink,
+  STARTER_IDS,
   textOf,
 } from "./helpers/home-page";
 import { arrivedAt, resetNavigation, visits } from "./helpers/home-navigation";
@@ -204,10 +207,14 @@ describe("criterion 2: the link and the count under the list", () => {
     expect(textOf(root)).not.toMatch(NARROW);
   });
 
-  it("with no search it goes on too: /?page=2", async () => {
-    const { root } = await visitHome("/");
-    expect(homeParams(showMoreLink(root)!)).toEqual({ page: "2" });
-    expect(textOf(root)).toMatch(/Showing 20 of 43(?!\d)/);
+  it("with no search there is neither", async () => {
+    for (const href of ["/", "/?page=2"]) {
+      const { root } = await visitHome(href);
+      expect(resultIds(root)).toEqual(STARTER_IDS);
+      expect(showMoreLink(root)).toBeNull();
+      expect(textOf(root)).not.toMatch(/\bShowing\b/);
+      cleanup();
+    }
   });
 
   it("a press replaces the address and does not scroll", async () => {
@@ -262,11 +269,11 @@ describe("criterion 4: no pages any more", () => {
 });
 
 describe("criterion 5: after Show more", () => {
-  // Cards and rows, with and without a search, one place and two.
-  it.each(["wifi", "", "quiet", "Brooklyn or Manhattan"])(
+  // Cards and rows, with and without a wish, one place and two.
+  it.each(["wifi", "near me", "quiet", "Brooklyn or Manhattan"])(
     "for %j each press focuses the first new cafe and says the count",
     async (q) => {
-      const href = q === "" ? "/" : `/?q=${encodeURIComponent(q)}`;
+      const href = `/?q=${encodeURIComponent(q)}`;
       const { root, showMore } = await visitHome(href);
       const region = liveRegion(root);
       let presses = 0;
@@ -350,7 +357,8 @@ describe("criterion 7: after a filter changes", () => {
     // The list grows from 6 to 20: no cafe of it was "added".
     [EXAMPLE, "Remove Williamsburg", 43],
     [EXAMPLE, "Remove Quiet", 6],
-    ["wifi", "Remove Wi-Fi", 43],
+    // To no search: the good places to start.
+    ["wifi", "Remove Wi-Fi", STARTER_IDS.length],
     // From a place with no cafe at all.
     ["wifi Astoria", "Remove Astoria", 43],
   ])("%s: %s", async (q, name, total) => {

@@ -7,6 +7,8 @@
 // the committed fixture with its real quotes, sources and creators.
 //
 // Amended by task 332: `page=N` lists the first N x 20 results.
+// Amended by task 334: with no search the page lists the good places to start,
+// on every page the same.
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Dataset } from "@/lib/data/types";
@@ -98,30 +100,55 @@ describe.each([
   ["the fixture", fixture],
   ["the live sample", live],
 ])("sweep over %s", (_name, load) => {
-  it.each(SEARCHES)("%j: every page shows what the search gives", async (q) => {
-    const data = serve(load());
-    const { parsed, total, pages, all } = allMatches(data, q);
-    const missing = parsed.wishes.filter(
-      (wish) => !all.some(({ verdicts }) => verdicts[wish].verdict === "yes"),
-    );
-    for (const [index, results] of pages.entries()) {
-      const root = await openHome({ q, page: String(index + 1) });
-      const about = `page ${index + 1}`;
-      expect(
-        resultItems(root).map(({ id, kind }) => [id, kind]),
-        about,
-      ).toEqual(
-        results.map(({ cafe, tier }) => [cafe.id, tier === 1 ? "card" : "row"]),
+  it.each(SEARCHES.filter((q) => q !== ""))(
+    "%j: every page shows what the search gives",
+    async (q) => {
+      const data = serve(load());
+      const { parsed, total, pages, all } = allMatches(data, q);
+      const missing = parsed.wishes.filter(
+        (wish) => !all.some(({ verdicts }) => verdicts[wish].verdict === "yes"),
       );
-      if (parsed.wishes.length > 0 && total > 0) {
-        expect(resultsHeading(root), about).toMatch(
-          new RegExp(`^${total} cafes?\\b`),
+      for (const [index, results] of pages.entries()) {
+        const root = await openHome({ q, page: String(index + 1) });
+        const about = `page ${index + 1}`;
+        expect(
+          resultItems(root).map(({ id, kind }) => [id, kind]),
+          about,
+        ).toEqual(
+          results.map(({ cafe, tier }) => [
+            cafe.id,
+            tier === 1 ? "card" : "row",
+          ]),
         );
-        expect(notConfirmedLines(root).length > 0, about).toBe(
-          missing.length > 0,
-        );
+        if (parsed.wishes.length > 0 && total > 0) {
+          expect(resultsHeading(root), about).toMatch(
+            new RegExp(`^${total} cafes?\\b`),
+          );
+          expect(notConfirmedLines(root).length > 0, about).toBe(
+            missing.length > 0,
+          );
+        }
       }
-    }
+    },
+  );
+
+  it("no search: at most 12 cards, each with something good to say", async () => {
+    const data = serve(load());
+    const given = new Map(
+      allMatches(data, "").all.map((result) => [result.cafe.id, result]),
+    );
+    const items = resultItems(await openHome());
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.length).toBeLessThanOrEqual(12);
+    const wrong = items.filter(({ id, kind }) => {
+      const result = given.get(id);
+      return (
+        kind !== "card" ||
+        result?.tier !== 1 ||
+        !Object.values(result.verdicts).some(({ verdict }) => verdict === "yes")
+      );
+    });
+    expect(wrong.map(({ id }) => id)).toEqual([]);
   });
 
   it.each(SEARCHES)("%j: chips can be removed one by one", async (q) => {
@@ -167,7 +194,7 @@ describe("a place on its own", () => {
 describe("odd real names", () => {
   it("each is shown whole, once, and as text", async () => {
     serve(asOwnerDataset(dataset([...ODD_CAFES])));
-    const root = await openHome();
+    const root = await openHome("wifi");
     const links = resultItems(root).map(({ element }) =>
       element.querySelector("a")!,
     );
@@ -237,7 +264,8 @@ describe("criterion 8: nothing but the verdicts", () => {
       ...base,
       cafes: base.cafes.map((cafe) => ({
         ...cafe,
-        chain: "SECRET chain",
+        // Not one chain: "/" lists a chain once.
+        chain: `SECRET chain ${cafe.id}`,
         source: "SECRET cafe source",
         match_exclude_reason: "SECRET reason",
       })),

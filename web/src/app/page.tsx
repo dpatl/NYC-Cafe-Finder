@@ -14,6 +14,7 @@ import { toPublicDataset } from "@/lib/public/data";
 import { homeHref, readHomeParams, type Wish } from "@/lib/search/parse";
 import type { Place } from "@/lib/search/places";
 import { MAX_PAGES, searchCafes } from "@/lib/search/search";
+import { goodPlacesToStart } from "@/lib/search/starters";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,19 @@ async function loadDataset(): Promise<Dataset | { problem: string }> {
   }
 }
 
+/**
+ * The starters of an empty search. They need each cafe's chain, which is not a
+ * public column, so it is added here from the owner's rows.
+ */
+function starters(dataset: Dataset) {
+  const data = toPublicDataset(dataset);
+  const chains = new Map(dataset.cafes.map(({ id, chain }) => [id, chain]));
+  return goodPlacesToStart({
+    ...data,
+    cafes: data.cafes.map((cafe) => ({ ...cafe, chain: chains.get(cafe.id) })),
+  });
+}
+
 /** "6 cafes in Williamsburg". */
 function countHeading(total: number, places: Place[]): string {
   const count = `${total.toLocaleString("en-US")} ${total === 1 ? "cafe" : "cafes"}`;
@@ -74,7 +88,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   // Nothing past the limit is read, so it is not kept in the box or links.
   const q = typed.slice(0, 200);
   const found = searchCafes(toPublicDataset(dataset), q, page);
-  const { parsed, textUsed, results, total } = found;
+  const { parsed, textUsed } = found;
+  // No search: a short list of good places, all on one page.
+  const results = q === "" ? starters(dataset) : found.results;
+  const total = q === "" ? results.length : found.total;
+  const shownPage = q === "" ? 1 : found.page;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -124,11 +142,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <ResultList results={results} wishes={parsed.wishes} />
       <ShowMore
         q={q}
-        page={found.page}
+        page={shownPage}
         count={results.length}
         total={total}
         moreHref={
-          results.length < total && found.page < MAX_PAGES
+          results.length < total && shownPage < MAX_PAGES
             ? homeHref({ q, page: found.page + 1 })
             : null
         }

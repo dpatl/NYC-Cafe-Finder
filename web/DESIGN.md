@@ -193,7 +193,10 @@ centred column (see Spacing).
   places to start"), and under it, when there are matches, one muted line for
   each wish no matching cafe is confirmed for; the results as one ordered list;
   "Show more" (outline, 44px high) with "Showing 20 of 43" beside it; at the
-  limit of 200 a line says how to narrow the list instead. Cards
+  limit of 200 a line says how to narrow the list instead. With no search the
+  list is the good places to start: at most 12 cards of cafes with something
+  good confirmed or marked work friendly, a chain once, spread over
+  neighborhoods, with no paging or "Show more". Cards
   stand 16px apart; a 1px ink rule opens the run of rows. A search with no
   cafe says so and links to `/`.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,

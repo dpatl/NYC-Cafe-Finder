@@ -78,6 +78,19 @@ describe("task 332: the documents describe Show more", () => {
   });
 });
 
+describe("task 334: the documents describe the good places to start", () => {
+  it("README's home search says how the list is chosen", () => {
+    const home = section(readWeb("README.md"), /home search/i);
+    const about =
+      home
+        .split(/\n\s*\n/)
+        .find((text) => /good places to start/i.test(text)) ?? "";
+    expect(about).toMatch(/\b(?:12|twelve)\b/i);
+    expect(about).toMatch(/\bchain\b/i);
+    expect(about).toMatch(/\bneighborhoods?\b/i);
+  });
+});
+
 describe("web/DESIGN.md describes the home page", () => {
   it("has a layout for it under Page layouts", () => {
     const layouts = section(readWeb("DESIGN.md"), /page layouts/i);
