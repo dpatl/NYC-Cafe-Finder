@@ -33,7 +33,9 @@ PROTECTED_TABLES = (*BASELINE_TABLES, *NEW_TABLES)
 
 _DESTRUCTIVE = (
     (re.compile(r"\bdrop\s+table\b"), "drop table"),
-    (re.compile(r"\btruncate\b"), "truncate"),
+    # ``truncate`` as a statement, not as a privilege name in a grant/revoke list (task 275
+    # revokes the TRUNCATE privilege: ``revoke insert, ..., truncate on tables from anon``).
+    (re.compile(r"\btruncate\b(?!\s*(?:,|on\b|\)|'))"), "truncate"),
     (re.compile(r"\bdelete\s+from\b"), "delete from"),
 )
 
@@ -624,6 +626,8 @@ BAD_CASES: list[tuple[str, str, str]] = [
     ("20261129000000_drop.sql", "drop table cafes;", "drop table"),
     ("20261129000000_drop_upper.sql", "DROP TABLE IF EXISTS cafes;", "drop table"),
     ("20261129000000_trunc.sql", "truncate cafes;", "truncate"),
+    ("20261129000000_trunc_table.sql", "TRUNCATE TABLE ONLY cafes;", "truncate"),
+    ("20261129000000_trunc_list.sql", "truncate cafes, documents;", "truncate"),
     ("20261129000000_del.sql", "delete from cafes where id = 1;", "delete from"),
     ("20261129000000_create.sql", "create table t (id int);", "create table without"),
     ("20261129000000_index.sql", "create index t_idx on t (id);", "create index without"),
@@ -646,6 +650,25 @@ def test_task24_criterion_7_checker_rejects_bad_file(
     (tmp_path / filename).write_text(content, encoding="utf-8")
     problems = migration_problems(tmp_path)
     assert any(expected in p for p in problems), f"{filename}: expected {expected!r} in {problems}"
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "revoke truncate on cafes from anon;",
+        "revoke insert, update, delete, truncate, references, trigger on attribute_evidence"
+        " from anon, authenticated;",
+        "alter default privileges in schema public revoke insert, update, delete, truncate"
+        " on tables from anon, authenticated;",
+        "select has_table_privilege('anon', 'cafes', 'truncate');",
+    ],
+)
+def test_task275_amends_task24_checker_allows_truncate_privilege_name(
+    tmp_path: Path, sql: str
+) -> None:
+    """Task 275 revokes the TRUNCATE privilege; naming it is not a destructive statement."""
+    (tmp_path / "20261129000000_good.sql").write_text(GOOD_SQL + sql + "\n", encoding="utf-8")
+    assert migration_problems(tmp_path) == []
 
 
 def test_task24_criterion_7_checker_rejects_duplicate_versions(tmp_path: Path) -> None:

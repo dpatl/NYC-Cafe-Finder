@@ -123,6 +123,8 @@ def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
         "_cafe_profiles.sql",
         "_cafe_profiles_work_friendly.sql",
         "_viewer_select_policies.sql",
+        # Task 275: default privileges, view and trace_cafe grants only.
+        "_default_privileges.sql",
     )
     others = [
         p.name
