@@ -9,6 +9,7 @@ import type {
   SourceDocument,
 } from "../../src/lib/data/types";
 import { cafeRow, creatorRow, documentRow, entry, mentionRow } from "./rows";
+import type { Values } from "./summary-sample";
 
 export const TIMELINE_CAFES = {
   /** 11 confirmed mentions (9 dated, 2 undated) and 1 unconfirmed one. */
@@ -306,6 +307,142 @@ export function timelineSample(): Dataset {
     mentions,
     documents,
     creators,
+    matchReviews: [],
+  };
+}
+
+// --- Task 380: cafes for the summary facts (`cafe-overview.ts`) ---
+//
+// A data set of its own, so the timeline cafes above stay as they are. Cafe ids
+// start at 990101 and mention and document ids at 980001: no clash with the
+// fixture or with `timelineSample()`.
+
+export const OVERVIEW_CAFES = {
+  /** Exactly 2 facts and 2 documents; one document holds both facts. */
+  atFloor: 990101,
+  /** 1 fact (said twice) and 2 documents. */
+  oneFact: 990102,
+  /** 2 facts and 2 mentions, in 1 document. */
+  oneDocument: 990103,
+  /** 2 facts and 2 documents only when the unconfirmed mention counts. */
+  unconfirmed: 990104,
+  /** 1 descriptive fact beside opens, closes and open_late. */
+  hoursOnly: 990105,
+  /** Outlets many and few; nothing else is bad. */
+  disputed: 990106,
+  /** Above the floor, with no bad value. */
+  noBad: 990107,
+  /** 3 positive, 1 of each other sentiment, 1 unstated. */
+  sentiments: 990108,
+  /** No mention at all, but marked work friendly by the city list. */
+  workFriendlyOnly: 990109,
+} as const;
+
+export interface OverviewMention {
+  values?: Values;
+  sentiment?: string | null;
+  /** Mentions with the same number share a document. Default: its own. */
+  doc?: number;
+  needsReview?: boolean;
+}
+
+/** Mentions of one cafe, numbered from `first`. */
+export function overviewMentions(
+  cafeId: number,
+  first: number,
+  mentions: readonly OverviewMention[],
+): Mention[] {
+  return mentions.map((one, i) =>
+    mentionRow({
+      id: first + i,
+      document_id: first + (one.doc ?? i),
+      cafe_id: cafeId,
+      attributes: Object.fromEntries(
+        Object.entries(one.values ?? {}).map(([key, value]) => [
+          key,
+          entry(value, "a made-up quote"),
+        ]),
+      ),
+      sentiment: one.sentiment === undefined ? "positive" : one.sentiment,
+      needs_review: one.needsReview ?? false,
+    }),
+  );
+}
+
+const OVERVIEW_ROWS: Readonly<
+  Record<keyof typeof OVERVIEW_CAFES, readonly OverviewMention[]>
+> = {
+  atFloor: [{ values: { wifi: "good", outlets: "few" } }, {}],
+  oneFact: [{ values: { wifi: "good" } }, { values: { wifi: "good" } }],
+  oneDocument: [
+    { values: { wifi: "none" }, doc: 0 },
+    { values: { seating: "ample" }, doc: 0 },
+  ],
+  unconfirmed: [
+    { values: { noise: "quiet" } },
+    { values: { wifi: "none" }, sentiment: "negative", needsReview: true },
+  ],
+  hoursOnly: [
+    { values: { opens: "07:00", closes: "22:00", open_late: true } },
+    { values: { vibe: ["cozy"] } },
+  ],
+  disputed: [
+    { values: { outlets: "many" } },
+    { values: { outlets: "few" }, sentiment: "mixed" },
+    { values: { noise: "quiet" } },
+  ],
+  noBad: [
+    { values: { wifi: "good", vibe: ["cozy", "plants"] } },
+    { values: { what_to_order: ["guava croissant"], crowding: "busy" } },
+  ],
+  sentiments: [
+    { values: { wifi: "good" } },
+    { values: { seating: "limited" }, sentiment: "mixed" },
+    { sentiment: "neutral" },
+    { sentiment: "negative" },
+    { sentiment: null },
+    {},
+    {},
+  ],
+  workFriendlyOnly: [],
+};
+
+/** Fresh rows on every call, in the owner's full shape. */
+export function overviewSample(): Dataset {
+  const names = Object.keys(OVERVIEW_CAFES) as (keyof typeof OVERVIEW_CAFES)[];
+  const cafes = names.map((name) =>
+    cafeRow({
+      id: OVERVIEW_CAFES[name],
+      name: `Overview Sample ${name}`,
+      work_friendly: name === "workFriendlyOnly" ? true : null,
+    }),
+  );
+  const mentions = names.flatMap((name, i) =>
+    overviewMentions(
+      OVERVIEW_CAFES[name],
+      980001 + 100 * i,
+      OVERVIEW_ROWS[name],
+    ),
+  );
+  const documents = [...new Set(mentions.map((one) => one.document_id))].map(
+    (id) => documentRow({ id, title: `Made-up post ${id}` }),
+  );
+  return {
+    meta: {
+      generated_at: "2026-12-29T00:00:00+00:00",
+      origin: "fixture",
+      counts: {
+        cafes: cafes.length,
+        mentions: mentions.length,
+        documents: documents.length,
+        creators: 0,
+        matchReviews: 0,
+      },
+    },
+    cafes,
+    mentions,
+    documents,
+    creators: [],
     matchReviews: [],
   };
 }
