@@ -1,0 +1,259 @@
+/*
+ * Option C, "Big map": a raspberry accent. The map gets the most room: pins
+ * carry the cafe's name, the phone sheet stands low, the desktop list is narrow
+ * and the cafe opens as a second panel beside it.
+ */
+
+:root {
+  --background: #f7f4f5;
+  --foreground: #211a1d;
+  --card: #ffffff;
+  --card-foreground: #211a1d;
+  --muted: #f3eef0;
+  --muted-foreground: #665a5f;
+  --primary: #b0175c;
+  --primary-foreground: #ffffff;
+  --secondary: #fbe6ef;
+  --secondary-foreground: #870f48;
+  --border: #ebe2e5;
+  --input: #8a7e83;
+  --ring: #b0175c;
+  --map-land: #f2efec;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121012;
+    --foreground: #f6f1f3;
+    --card: #1d1a1c;
+    --card-foreground: #f6f1f3;
+    --muted: #2b262a;
+    --muted-foreground: #b2a7ac;
+    --primary: #ff7fb1;
+    --primary-foreground: #3a0419;
+    --secondary: #46182e;
+    --secondary-foreground: #ffc6db;
+    --border: #332d31;
+    --input: #7c7277;
+    --ring: #ff7fb1;
+    --map-land: #19171a;
+  }
+}
+
+:root {
+  --sheet-height: 254px;
+  --panel-width: 300px;
+  --second-width: 340px;
+}
+
+.map {
+  --fy: 344px;
+  --zoom: 1.2;
+}
+
+/* Pins that carry the cafe's name. */
+.map .pin .pill,
+.map .pin .tail {
+  fill: var(--primary);
+  stroke: none;
+}
+.map .pin .tag-off .pill {
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+.map .pin text.tag {
+  font-size: 12.5px;
+  text-anchor: middle;
+  fill: var(--primary-foreground);
+  stroke: none;
+}
+.map .pin .tag-on .pill,
+.map .pin .tag-on .tail {
+  fill: var(--foreground);
+}
+.map .pin .tag-on text.tag {
+  font-size: 13.5px;
+  fill: var(--card);
+}
+.map .pin .halo {
+  opacity: 0.28;
+}
+
+/* A low sheet with tight rows. */
+.sheet {
+  border-radius: 18px 18px 0 0;
+}
+
+.search {
+  height: 44px;
+  border-radius: 12px;
+}
+
+.chip {
+  height: 32px;
+  border-radius: 9px;
+}
+
+/* Three whole rows, then the screen's safe area. */
+.list {
+  padding-bottom: 10px;
+}
+
+.list-head {
+  padding: 4px 16px;
+}
+
+.list-head h1 {
+  font-size: 15px;
+}
+
+.row > a {
+  min-height: 62px;
+  padding: 8px 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.name {
+  font-size: 15px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.meta .facts {
+  gap: 4px;
+}
+
+.meta .fact {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+/* The cafe: a small picture beside the name. */
+body[data-screen="cafe"] {
+  --sheet-height: 464px;
+}
+
+body[data-screen="cafe"] .map {
+  --fy: 228px;
+}
+
+.cafe .detail-head {
+  padding-top: 12px;
+}
+
+.cafe .detail-head h1 {
+  font-size: 21px;
+}
+
+.mini {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.button {
+  height: 42px;
+  border-radius: 10px;
+}
+
+.cafe .actions {
+  margin-top: 14px;
+}
+
+.cafe .section-title {
+  margin: 16px 0 8px;
+  font-size: 15px;
+}
+
+.cafe .verdicts {
+  border-radius: 10px;
+}
+
+.cafe .verdicts li {
+  padding: 8px 12px;
+}
+
+.cafe .verdicts .fact {
+  border-radius: 8px;
+}
+
+/* On a phone the cafe takes the sheet's place; on desktop it sits beside. */
+body[data-screen="cafe"] .list,
+body[data-screen="cafe"] .topbar {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .map {
+    --fx: calc(50% + var(--panel-width) / 2);
+    --fy: 50%;
+    --zoom: 1.9;
+  }
+
+  body[data-screen="cafe"] .map {
+    --fx: calc(50% + (var(--panel-width) + var(--second-width)) / 2);
+    --fy: 50%;
+  }
+
+  body[data-screen="cafe"] .list {
+    display: flex;
+  }
+
+  body[data-screen="cafe"] .topbar {
+    display: grid;
+  }
+
+  .topbar {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px;
+  }
+
+  /* The panel is narrow, so the chips take two lines. */
+  .topbar .chips {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .topbar .chip {
+    flex: none;
+    padding: 0 12px;
+  }
+
+  .sheet {
+    border-radius: 0;
+  }
+
+  .list {
+    padding-bottom: 0;
+  }
+
+  .list-head {
+    padding-top: 156px;
+    padding-bottom: 8px;
+  }
+
+  .row > a {
+    min-height: 66px;
+  }
+
+  .sheet.cafe {
+    left: var(--panel-width);
+    width: var(--second-width);
+  }
+
+  .cafe .detail {
+    padding-top: 16px;
+  }
+}

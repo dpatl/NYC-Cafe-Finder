@@ -536,6 +536,10 @@ body[data-screen="cafe"] .map {
   padding: 11px 14px;
 }
 
+.verdicts .fact {
+  flex: none;
+}
+
 .verdicts li + li {
   border-top: 1px solid var(--border);
 }

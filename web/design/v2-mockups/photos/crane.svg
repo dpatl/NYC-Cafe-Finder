@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+  <rect width="400" height="200" fill="#3f6e7d"/>
+  <rect x="34" y="40" width="332" height="7" fill="#e6c59a"/>
+  <path d="M70 18h18v22H70zM98 24h16v16H98zM292 16h20v24h-20zM322 22h16v18h-16z" fill="#f3e4cb"/>
+  <rect y="134" width="400" height="66" fill="#c98f5a"/>
+  <rect y="134" width="400" height="10" fill="#8a5a36"/>
+  <rect x="136" y="122" width="126" height="12" rx="3" fill="#2b2b2b"/>
+  <path d="M146 58h108a8 8 0 0 1 8 8v56h-54V88h-62a8 8 0 0 1-8-8V66a8 8 0 0 1 8-8Z" fill="#e4572e"/>
+  <rect x="146" y="66" width="108" height="6" rx="3" fill="#f6efe4"/>
+  <path d="M158 88h32v7h-32z" fill="#2b2b2b"/>
+  <rect x="118" y="95" width="68" height="6" rx="3" fill="#2b2b2b"/>
+  <path d="M172 101h4v8h-4z" fill="#8a5a36"/>
+  <path d="M160 107h28v7a8 8 0 0 1-8 8h-12a8 8 0 0 1-8-8Z" fill="#ffffff"/>
+  <path d="m286 104 26 30 36-52-22 26-8-28-10 30Z" fill="#f6efe4"/>
+  <path d="M56 134v-20a26 16 0 0 1 52 0v20Z" fill="#e8b04b"/>
+</svg>
