@@ -234,6 +234,48 @@ describe("criterion 2: map, search box, chips and rows", () => {
     expect(drawn, "inline SVG or a local SVG file").toBe(true);
   });
 
+  // Later SVG shapes cover earlier ones, so a label drawn first gets cut off.
+  it.each(PAGES)("$file draws the park and water before any label", (entry) => {
+    const map = only(page(entry.file), '[data-sample="map"]');
+    const drawn = all(map, "text, .park, .water");
+    const labels = drawn.filter((el) => el.localName === "text");
+    expect(all(map, ".park").length).toBeGreaterThan(0);
+    expect(all(map, "text.street").length).toBeGreaterThan(0);
+    expect(
+      drawn
+        .slice(drawn.indexOf(only(map, ".park")))
+        .filter((el) => el.localName === "text").length,
+      "labels after the park",
+    ).toBe(labels.length);
+    expect(drawn.slice(-labels.length)).toEqual(labels);
+  });
+
+  it.each(OPTIONS)("$id puts each cafe's pin in one place", ({ id }) => {
+    const places = new Map<string, Set<string>>();
+    for (const { file } of PAGES.filter(({ option }) => option === id)) {
+      for (const pin of all(page(file), '[data-sample="map"] .pin')) {
+        const name = plain(pin.querySelector("text")?.textContent);
+        const at = pin.parentElement?.getAttribute("transform") ?? "";
+        if (name) places.set(name, (places.get(name) ?? new Set()).add(at));
+      }
+    }
+    expect(places.size).toBeGreaterThan(0);
+    expect(
+      [...places].filter(([, at]) => at.size > 1).map(([name]) => name),
+    ).toEqual([]);
+  });
+
+  it.each(PAGES.filter(({ screen }) => screen.endsWith("home")))(
+    "$file names every pin",
+    ({ file }) => {
+      const pins = all(page(file), '[data-sample="map"] .pin');
+      expect(pins).toHaveLength(rowsOf(page(file)).length);
+      expect(
+        pins.filter((pin) => !plain(pin.querySelector("text")?.textContent)),
+      ).toEqual([]);
+    },
+  );
+
   const LISTS = PAGES.filter(({ screen }) => !screen.endsWith("cafe"));
 
   it.each(LISTS)("$file has a search box, the five chips and rows", (entry) => {
