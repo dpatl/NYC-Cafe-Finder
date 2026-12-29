@@ -91,6 +91,38 @@ describe("task 334: the documents describe the good places to start", () => {
   });
 });
 
+describe("task 335: the documents describe the map beside the results", () => {
+  it("README's home search: view=map, and a search map that is on a page", () => {
+    const home = section(readWeb("README.md"), /home search/i);
+    expect(home).toMatch(/view=map/);
+    expect(home).not.toMatch(/not yet on a page/i);
+  });
+
+  it("DESIGN's home layout: the map from lg, and the Map and List links", () => {
+    const home =
+      /^- \*\*Home \(`\/`\)[\s\S]*?(?=^- \*\*)/m.exec(
+        section(readWeb("DESIGN.md"), /page layouts/i),
+      )?.[0] ?? "";
+    expect(home).toMatch(/`lg`/);
+    expect(home).toMatch(/"Map"/);
+    expect(home).toMatch(/"List"/);
+  });
+
+  it("the screenshots have the phone's map view too", () => {
+    expect(readWeb("design/home", "README.md")).toMatch(/view=map/);
+    const phone = walkWeb("design", "home", "screenshots")
+      .filter((file) => file.endsWith(".png"))
+      .map((file) => readFileSync(webPath(file)))
+      .filter((png) =>
+        [1, 2, 3].some((scale) => png.readUInt32BE(16) === scale * 390),
+      );
+    // No search, the list and the map.
+    expect(
+      new Set(phone.map((png) => png.toString("base64"))).size,
+    ).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe("web/DESIGN.md describes the home page", () => {
   it("has a layout for it under Page layouts", () => {
     const layouts = section(readWeb("DESIGN.md"), /page layouts/i);
