@@ -29,7 +29,7 @@ import {
   type SearchResult,
   type VerdictName,
 } from "@/lib/search/search";
-import { readWeb, walkWeb } from "./helpers/repo";
+import { readWeb } from "./helpers/repo";
 import { deepFreeze, loadFixture } from "./helpers/rows";
 import {
   dataset,
@@ -577,16 +577,20 @@ describe("criterion 10: look, tap area and focus", () => {
     expect(await unknownClasses(container)).toEqual([]);
   });
 
-  it("the components are server components", () => {
-    const files = walkWeb("src", "components", "search");
-    expect(files).toEqual(
-      expect.arrayContaining(
-        ["search-chips", "search-notes", "result-card", "result-row"].map(
-          (name) => `src/components/search/${name}.tsx`,
-        ),
-      ),
-    );
-    for (const file of files) {
+  // Amended by task 332: "Show more" and the focus need a client component of
+  // their own, so the rule is for what a search shows, not the whole folder.
+  it("the components that show a search are server components", () => {
+    for (const name of [
+      "cafe-name-link",
+      "result-card",
+      "result-list",
+      "result-row",
+      "search-chips",
+      "search-form",
+      "search-notes",
+      "verdicts",
+    ]) {
+      const file = `src/components/search/${name}.tsx`;
       expect(readWeb(file), file).not.toMatch(/["']use client["']/);
     }
   });

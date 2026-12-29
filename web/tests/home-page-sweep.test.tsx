@@ -5,6 +5,8 @@
 // Real data (read-only selects, 2026-12-28): the live sample in
 // helpers/search-cafes.ts, the odd `cafes` rows in helpers/search-items.ts and
 // the committed fixture with its real quotes, sources and creators.
+//
+// Amended by task 332: `page=N` lists the first N x 20 results.
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Dataset } from "@/lib/data/types";
@@ -39,6 +41,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/data", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getDataset: () => Promise.resolve(state.data),
+}));
+// The page may hold a client component that asks for the router (task 332).
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ...(await import("./helpers/home-navigation")).fakeNavigation,
 }));
 
 const SEARCHES = [
@@ -76,7 +83,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Every match of a search, over all its pages. */
+/** Every match of a search, and what each of its pages lists. */
 function allMatches(data: Dataset, q: string) {
   const rows = toPublicDataset(data);
   const first = searchCafes(rows, q, 1);
@@ -84,7 +91,7 @@ function allMatches(data: Dataset, q: string) {
   for (let page = 1; page <= first.pageCount; page += 1) {
     pages.push(searchCafes(rows, q, page).results);
   }
-  return { ...first, pages, all: pages.flat() };
+  return { ...first, pages, all: pages.at(-1)! };
 }
 
 describe.each([

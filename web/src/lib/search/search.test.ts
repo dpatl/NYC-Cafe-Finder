@@ -23,6 +23,9 @@
 // tests/helpers/search-cafes.ts; plus the committed fixture, of which no row
 // is named here.
 //
+// Amended by task 332: `page=N` gives the first N x 20 results, not the Nth
+// slice, and at most 10 pages. `pageCount` past that limit is left open.
+//
 // Writes: none (pure function), so "same load twice" becomes "same input, same
 // output" and "half-written" does not apply.
 import { existsSync, readFileSync } from "node:fs";
@@ -177,14 +180,11 @@ const ids = (results: readonly Result[]): number[] =>
 const sorted = (numbers: readonly number[]): number[] =>
   [...numbers].sort((a, b) => a - b);
 
-/** Every result of every page. */
+/** Every result. The last page lists them all, up to 200 (task 332). */
 function everything(data: PublicDataset, q: string): Result[] {
-  const first = searchCafes(data, q, 1);
-  const all = [...first.results];
-  for (let page = 2; page <= first.pageCount; page += 1) {
-    all.push(...searchCafes(data, q, page).results);
-  }
-  return all;
+  const { results, total } = searchCafes(data, q, 10);
+  expect(total, "too many for one list").toBeLessThanOrEqual(200);
+  return results;
 }
 
 const found = (data: PublicDataset, q: string): number[] =>
@@ -895,13 +895,13 @@ describe("criterion 8: empty search and pages", () => {
     expect(found(many(count), "")).toEqual(upTo(1, count));
   });
 
-  it("20 a page, the rest on the last", () => {
+  it("each page adds 20 to the one before, the last the rest", () => {
     const pages = [1, 2, 3].map((page) => searchCafes(many(45), "", page));
     expect(pages.map(({ page }) => page)).toEqual([1, 2, 3]);
     expect(pages.map(({ results }) => ids(results))).toEqual([
       upTo(1, 20),
-      upTo(21, 40),
-      upTo(41, 45),
+      upTo(1, 40),
+      upTo(1, 45),
     ]);
   });
 
@@ -944,6 +944,86 @@ describe("criterion 8: empty search and pages", () => {
       pageCount: 1,
     });
   });
+});
+
+// ---------------------------------------------------------------- task 332
+
+describe("task 332: page=N gives the first N x 20 results", () => {
+  /** `count` cafes that all match, in the order of their ids. */
+  const many = (count: number): PublicDataset =>
+    dataset(
+      Array.from({ length: count }, (_, i) =>
+        searchCafe({ id: count - i, name: "SAME NAME" }),
+      ),
+    );
+  /** The fixture's order for "wifi" before the change (main at 12f865d). */
+  const WIFI_ORDER = [
+    2562, 417, 608, 3194, 739, 1049, 611, 20, 22, 24, 1201, 568, 1172, 1599,
+    287, 142, 2435, 463, 478, 980, 1109, 1181, 1516, 1987, 2037, 54, 58, 72, 73,
+    163, 179, 3438, 434, 2368, 648, 798, 809, 2211, 985, 1234, 1449, 2210, 1551,
+  ];
+
+  it.each([
+    [1, 20],
+    [2, 40],
+    [3, 43],
+  ])("criterion 1: wifi on the fixture, page %i lists %i", (page, count) => {
+    const out = searchCafes(publicFixture(), "wifi", page);
+    expect(ids(out.results)).toEqual(WIFI_ORDER.slice(0, count));
+    expect(out).toMatchObject({ total: 43, page });
+  });
+
+  it.each([
+    [199, 10, 199],
+    [200, 9, 180],
+    [200, 10, 200],
+    [200, 11, 200],
+    [201, 10, 200],
+    [201, 11, 200],
+    [250, 9, 180],
+    [250, 10, 200],
+    [250, 13, 200],
+    [250, 999, 200],
+    [250, Number.MAX_SAFE_INTEGER, 200],
+  ])("criterion 3: of %i cafes, page %i lists %i", (total, page, count) => {
+    const out = searchCafes(many(total), "", page);
+    expect(ids(out.results)).toEqual(
+      Array.from({ length: count }, (_, i) => i + 1),
+    );
+    expect(out).toMatchObject({ total, page: Math.min(page, 10) });
+  });
+
+  it.each([
+    ["live sample", liveSample],
+    ["fixture", publicFixture],
+  ])(
+    "sweep of the %s: a page starts with the page before it",
+    (_name, load) => {
+      const data = load();
+      for (const q of [
+        "",
+        "wifi",
+        "quiet cafe with outlets in Williamsburg",
+        "Brooklyn or Manhattan",
+        "laptop friendly Manhattan",
+        "devocion",
+        "Café Angelique",
+        "Astoria",
+        "zzyzx",
+      ]) {
+        const all = ids(searchCafes(data, q, 10).results);
+        expect(new Set(all).size, q).toBe(all.length);
+        for (let page = 1; page <= 11; page += 1) {
+          const out = searchCafes(data, q, page);
+          const about = `${JSON.stringify(q)}, page ${page}`;
+          expect(out.total, about).toBe(all.length);
+          expect(ids(out.results), about).toEqual(
+            all.slice(0, page * PAGE_SIZE),
+          );
+        }
+      }
+    },
+  );
 });
 
 // ------------------------------------------------------------- criterion 9

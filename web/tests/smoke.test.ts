@@ -918,6 +918,26 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       expect(links.filter((href) => href.includes("/admin"))).toEqual([]);
     }, 30_000);
 
+    it("task 332, criteria 2 and 8: Show more is a plain link to the longer list", async () => {
+      const counts: number[] = [];
+      let path: string | undefined = "/?q=wifi";
+      while (path !== undefined && counts.length < 5) {
+        const { status, page } = await open(path);
+        expect(status, path).toBe(200);
+        const main = part(page, "main");
+        const cafes = hrefsIn(main).filter((href) =>
+          /^\/cafes\/[1-9]\d*$/.test(href),
+        );
+        counts.push(new Set(cafes).size);
+        const more = (main.match(/<a\b[\s\S]*?<\/a>/g) ?? []).filter((link) =>
+          /^show more\b/i.test(plainText(link)),
+        );
+        expect(more.length, path).toBeLessThanOrEqual(1);
+        path = more.flatMap(hrefsIn)[0];
+      }
+      expect(counts).toEqual([20, 40, 43]);
+    }, 30_000);
+
     // ------------------------------------------------------------ task 311
 
     /** A page that must answer 200 itself, raw and without its scripts. */

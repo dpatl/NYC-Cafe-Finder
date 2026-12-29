@@ -102,25 +102,22 @@ export const notConfirmedLines = (root: HTMLElement): string[] =>
     .map(textOf)
     .filter((text) => /^No cafe here is confirmed\b/.test(text));
 
-export function pageLink(
-  root: HTMLElement,
-  name: "Previous" | "Next",
-): HTMLElement | null {
-  return within(root).queryByRole("link", { name: new RegExp(name, "i") });
-}
+/** The link under the results that lists more of them (task 332). */
+export const showMoreLink = (root: HTMLElement): HTMLElement | null =>
+  within(root).queryByRole("link", { name: /^show more\b/i });
 
-/** The ids of every page of a search, reached by following "Next". */
-export async function idsByFollowingNext(
+/** The ids listed at first and after each "Show more", opened as a page. */
+export async function listsByShowingMore(
   params: SearchParams | string,
 ): Promise<number[][]> {
-  const pages: number[][] = [];
+  const lists: number[][] = [];
   let root = await openHome(params);
   for (;;) {
-    pages.push(resultIds(root));
-    if (pages.length > 50) throw new Error("Next never ends");
-    const next = pageLink(root, "Next");
-    if (next === null) return pages;
-    root = await follow(next);
+    lists.push(resultIds(root));
+    if (lists.length > 50) throw new Error("Show more never ends");
+    const more = showMoreLink(root);
+    if (more === null) return lists;
+    root = await follow(more);
   }
 }
 
