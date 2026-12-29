@@ -45,6 +45,8 @@ export interface SearchResults {
 }
 
 export const PAGE_SIZE = 20;
+/** The longest list is this many pages: 200 cafes (task 332). */
+export const MAX_PAGES = 10;
 
 type Class = Exclude<VerdictName, "unknown">;
 /** The attributes read for a wish, each with the class of its listed values. */
@@ -205,13 +207,16 @@ export function searchCafes(
 
   const total = ranked.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const shown = Math.min(Math.max(Math.trunc(page) || 1, 1), pageCount);
+  const shown = Math.min(
+    Math.max(Math.trunc(page) || 1, 1),
+    pageCount,
+    MAX_PAGES,
+  );
   return {
     parsed,
     textUsed,
-    results: ranked
-      .slice((shown - 1) * PAGE_SIZE, shown * PAGE_SIZE)
-      .map(({ result }) => result),
+    // The first N pages, not the Nth: "Show more" adds to the list.
+    results: ranked.slice(0, shown * PAGE_SIZE).map(({ result }) => result),
     total,
     unconfirmed: parsed.wishes.filter(
       (wish) =>
