@@ -156,6 +156,33 @@ describe("criterion 1: `fit` shows the bounds of the features", () => {
   });
 });
 
+// UX check of task 333: on a narrow map the credit wraps to 40-60px and covered
+// the southernmost fitted pin, so a tap on it opened nothing.
+describe("the map credit never covers a fitted pin", () => {
+  it("`fit`: the credit is shown under the map, not over it", async () => {
+    const { container } = await show({ fit: true });
+    expect(theMap().options.attributionControl).toBe(false);
+    const credits = container.querySelectorAll(".maplibregl-ctrl-attrib");
+    expect(credits).toHaveLength(1);
+    const credit = credits[0]!;
+    expect(credit.textContent).toContain("OpenFreeMap");
+    expect(credit.textContent).toContain("OpenStreetMap");
+    const area = theMap().options.container as HTMLElement;
+    expect(area.contains(credit)).toBe(false);
+    expect(
+      area.compareDocumentPosition(credit) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("without `fit` the credit stays on the map", async () => {
+    const { container } = await show({});
+    expect(theMap().options.attributionControl).toMatchObject({
+      compact: false,
+    });
+    expect(container.querySelector(".maplibregl-ctrl-attrib")).toBeNull();
+  });
+});
+
 describe("criterion 2: `onSelect` takes the place of navigating", () => {
   it("a pin tap calls it with the id, and nothing navigates", async () => {
     const onSelect = vi.fn();

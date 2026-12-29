@@ -10,7 +10,9 @@
 // takes its height from the caller.
 //
 // With `fit` (task 333) it shows the bounds of the features, at the start and
-// again when their places change. With `onSelect` a cafe click calls it
+// again when their places change, and the map credit sits under the map instead
+// of over it, where it would cover the southernmost pins of a narrow map. With
+// `onSelect` a cafe click calls it
 // instead of navigating.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
@@ -21,7 +23,11 @@
 // returns). Without WebGL the map shows a short message instead of throwing.
 "use client";
 
-import { Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
+import {
+  AttributionControl,
+  Map as MapLibreMap,
+  setWorkerUrl,
+} from "maplibre-gl";
 import type {
   GeoJSONSource,
   LngLatBoundsLike,
@@ -121,6 +127,8 @@ function placesKey({ features }: PublicMapGeoJson): string {
 const ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> ' +
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>';
+
+const CREDIT_OPTIONS = { compact: false, customAttribution: ATTRIBUTION };
 
 const SOURCE = "public-cafes";
 const CLUSTERS = "public-cafes-clusters";
@@ -271,6 +279,7 @@ export function PublicMap({
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
+  const creditRef = useRef<HTMLDivElement>(null);
   const loadedRef = useRef(false);
   const geojsonRef = useRef(geojson);
   const selectedRef = useRef(selectedId);
@@ -310,7 +319,8 @@ export function PublicMap({
               }
             : { bounds: NYC_BOUNDS }
           : { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }),
-        attributionControl: { compact: false, customAttribution: ATTRIBUTION },
+        // With `fit` the credit is put under the map, by the effect below.
+        attributionControl: fitRef.current ? false : CREDIT_OPTIONS,
       });
     } catch {
       // No WebGL (MapLibre throws while creating its context): show a note
@@ -374,6 +384,15 @@ export function PublicMap({
     };
   }, []);
 
+  // MapLibre's own control, so it still lists what the style's sources ask for.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map === null || creditRef.current === null) return;
+    const credit = new AttributionControl(CREDIT_OPTIONS);
+    creditRef.current.append(credit.onAdd(map));
+    return () => credit.onRemove();
+  }, []);
+
   // New features (e.g. the show-all toggle) replace the source's data.
   useEffect(() => {
     geojsonRef.current = geojson;
@@ -411,6 +430,12 @@ export function PublicMap({
           </p>
         ) : null}
       </div>
+      {fit && !noWebGl ? (
+        <div
+          ref={creditRef}
+          className="text-xs text-muted-foreground [&_.maplibregl-ctrl-attrib]:bg-transparent! [&_.maplibregl-ctrl-attrib]:p-0! [&_a]:text-muted-foreground!"
+        />
+      ) : null}
       {focus ? null : (
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {cafeCountNote(geojson.features.length)}

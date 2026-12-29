@@ -154,6 +154,8 @@ The components are in `src/components/search/`, all server components.
 under it (flat bordered card: name as an underlined link, place line, outline
 Close button, targets at least 44px), then one muted line for cafes that are not
 on the map. From `lg` the map always shows; below it, only when the page asks.
+The map credit is a small muted line under the map, never over it: on a narrow
+map it wraps and would cover the lowest pins.
 
 ## Photography
 

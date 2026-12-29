@@ -436,8 +436,15 @@ class FakeAttributionControl {
     this.options = options;
     fake.AttributionControlCtor(options);
   }
+  /** The credit element, with the custom credit as MapLibre draws it. */
   onAdd(): HTMLElement {
-    return document.createElement("div");
+    const element = document.createElement("div");
+    element.className = "maplibregl-ctrl-attrib";
+    const { customAttribution } = (this.options ?? {}) as {
+      customAttribution?: string;
+    };
+    element.innerHTML = customAttribution ?? "";
+    return element;
   }
   onRemove(): void {}
 }
