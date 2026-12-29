@@ -376,7 +376,7 @@ const valueWords = (fact: SummaryFact, value = fact.values[0]) =>
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-/** Read from the values, not the label, which follows the mentions' order. */
+/** Read from the values: the label is plain when two good values are stored. */
 const amenities = (known: Known): Part[] => [
   ...part(agreed(known, "wifi"), ({ tone, values }) =>
     tone !== "yes"
@@ -738,10 +738,9 @@ export function cafeOverview(
   const cafe = data.cafes.find(({ id }) => id === cafeId);
   if (!cafe || cafe.match_exclude !== null) return null;
 
-  // In id order, so that the order of the input changes nothing.
-  const confirmed = data.mentions
-    .filter((mention) => mention.cafe_id === cafe.id && !mention.needs_review)
-    .sort((a, b) => a.id - b.id);
+  const confirmed = data.mentions.filter(
+    (mention) => mention.cafe_id === cafe.id && !mention.needs_review,
+  );
   const { aboveFloor, points, liking, known } = overviewFacts(cafe, confirmed);
   if (!aboveFloor) return { kind: "not-enough", known };
   return {
