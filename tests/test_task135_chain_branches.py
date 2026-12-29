@@ -515,7 +515,10 @@ def test_task135_no_new_migration() -> None:
         p.name
         for p in MIGRATIONS.glob("*.sql")
         # Task 275's ``*_default_privileges.sql`` (grants only) comes after it too.
-        if not p.name.endswith(("_viewer_select_policies.sql", "_default_privileges.sql"))
+        # The factory's own ``*_factory_plan_reports.sql`` (factory state only) is left out too.
+        if not p.name.endswith(
+            ("_viewer_select_policies.sql", "_default_privileges.sql", "_factory_plan_reports.sql")
+        )
     )
     assert migrations[-1].endswith("_cafe_profiles_work_friendly.sql"), migrations[-1]
     assert DRY_RUN.exists(), "the dry run is committed under supabase/loads/, not migrations"

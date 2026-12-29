@@ -62,6 +62,8 @@ def test_task204_criterion_9_migration_is_newest_product_migration() -> None:
         "_cafe_profiles_work_friendly.sql",
         "_viewer_select_policies.sql",
         "_default_privileges.sql",
+        # The factory's own ``*_factory_plan_reports.sql`` (factory state only, no product table).
+        "_factory_plan_reports.sql",
     )
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)
