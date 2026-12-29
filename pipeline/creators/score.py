@@ -1,9 +1,15 @@
-"""Candidate score and the two text rules used for search items (pure)."""
+"""Candidate score and the text rules (pure).
+
+``text_has_nyc_signal`` is the documents route's rule. Search items (captions from a keyword
+or handle search) use the stricter ``search_names`` and ``search_signals``: a wrong promotion
+is permanent, because ``content_creators`` rows are never deleted.
+"""
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date
@@ -20,8 +26,48 @@ GENERIC_NAMES = frozenset(
 MIN_NAME_CHARS = 4  # without spaces
 FRESH_DAYS = 180
 STALE_DAYS = 730
+CHAIN_ROWS = 3  # a name on this many ``cafes`` rows says nothing about which cafe
+
+# Single-word cafe names that a caption uses as an ordinary word. Chosen by reading the
+# single-word names of the live ``cafes`` table (2026-12-29) and keeping English words and
+# everyday food and coffee words; coined spellings, surnames and given names stay names.
+# Add a word here when a new cafe brings one.
+ORDINARY_WORDS = frozenset(
+    """artisan banter bittersweet bluestockings butler cafecito canteen cascade charms coco
+    coffeed commune creme crossbar cusp daytime demitasse dimes drip early elevenses
+    featuring foreigner frame getaway griddle grounded harmony homecoming locals luscious
+    mocha neighbors nook outro pairing parlay parliament peckish peddler planted plenty
+    postcard pâté revive rice roast semicolon september sesame somewhere sounds stonefruit
+    suited sunburst sunlight supercollider tawny toast verse verve villager viva weekends
+    yardsale""".split()
+)
+# Area aliases that are also everyday words or places far from NYC. In a search item they
+# are no NYC signal of their own; nyc, New York or a borough name beside them is one.
+AMBIGUOUS_AREAS = frozenset(
+    {
+        "les",
+        "bk",
+        "corona",
+        "nomad",
+        "jamaica",
+        "chelsea",
+        "soho",
+        "midtown",
+        "belmont",
+        "montrose",
+        "riverdale",
+        "sunnyside",
+        "parkside",
+        "rockaway",
+        "flushing",
+        "the village",
+        "lic",
+        "ues",
+    }
+)
 
 _WORD = re.compile(r"\w+")
+_APOSTROPHES = re.compile(r"['’`]")
 # Every borough and neighbourhood name, padded so that only whole words match.
 _AREAS = tuple(
     f" {normalize_hint(alias)} "
@@ -30,6 +76,7 @@ _AREAS = tuple(
         *(a for n in NEIGHBORHOODS for a in (n.name, *n.aliases)),
     )
 )
+_SEARCH_AREAS = tuple(a for a in _AREAS if a.strip() not in AMBIGUOUS_AREAS)
 
 
 @dataclass(frozen=True)
@@ -64,13 +111,45 @@ def text_names_cafe(text: str, cafe_names: Iterable[str]) -> bool:
     return names_any(text, usable_names(cafe_names))
 
 
-def text_has_nyc_signal(text: str) -> bool:
-    """NYC, New York (hashtags included), a borough or a neighbourhood."""
+def _chain_key(name: str) -> str:
+    """One key for spellings of one business: "Dunkin'" and "dunkin" are the same."""
+    return " ".join(_APOSTROPHES.sub("", _fold(name)).split())
+
+
+def search_names(cafe_names: Iterable[str]) -> list[str]:
+    """``usable_names`` without chains and ordinary words.
+
+    ``cafe_names`` holds one entry per ``cafes`` row: repeats are how a chain is recognised.
+    """
+    names = list(cafe_names)
+    rows = Counter(_chain_key(n) for n in names)
+    return [
+        n
+        for n in usable_names(names)
+        if n not in ORDINARY_WORDS and rows[_chain_key(n)] < CHAIN_ROWS
+    ]
+
+
+def _has_signal(text: str, areas: tuple[str, ...]) -> bool:
     words = _WORD.findall(text.casefold())
     if any(w.startswith("nyc") or w.endswith("nyc") or "newyork" in w for w in words):
         return True
     padded = f" {normalize_hint(text)} "
-    return " new york " in padded or any(area in padded for area in _AREAS)
+    return " new york " in padded or any(area in padded for area in areas)
+
+
+def text_has_nyc_signal(text: str) -> bool:
+    """NYC, New York (hashtags included), a borough or a neighbourhood."""
+    return _has_signal(text, _AREAS)
+
+
+def search_signals(text: str, names: Iterable[str]) -> tuple[bool, bool]:
+    """``(names_cafe, nyc_signal)`` of a search item; ``names`` from ``search_names``.
+
+    An item names a cafe only when it also has an NYC signal of its own.
+    """
+    nyc = _has_signal(text, _SEARCH_AREAS)
+    return nyc and names_any(text, names), nyc
 
 
 def _recency(candidate: Candidate, today: date) -> float:

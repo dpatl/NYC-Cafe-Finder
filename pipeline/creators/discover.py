@@ -20,10 +20,9 @@ from pipeline.creators.candidates import PLATFORMS, Candidate, Observation, aggr
 from pipeline.creators.documents_route import observations_from_documents, parse_posted_at
 from pipeline.creators.score import (
     THRESHOLD,
-    names_any,
     score,
-    text_has_nyc_signal,
-    usable_names,
+    search_names,
+    search_signals,
 )
 from pipeline.creators.sql import render_candidates_sql, render_promote_sql
 
@@ -62,7 +61,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--observations", action="append", default=[], type=Path, help="search items (JSONL)"
     )
-    p.add_argument("--cafes", required=True, type=Path, help="JSON array of {name}")
+    p.add_argument(
+        "--cafes", required=True, type=Path, help="JSON array of {name}, one per cafes row"
+    )
     p.add_argument("--out", required=True, type=Path, help="output directory (outside the repo)")
     p.add_argument("--threshold", type=_threshold, default=THRESHOLD)
     return p
@@ -75,6 +76,7 @@ def _search_observation(item: dict[str, Any], names: Sequence[str]) -> Observati
     if source not in ROUTES:
         raise ValueError(f"unknown source {source!r}")
     text = item.get("text") or ""
+    names_cafe, nyc_signal = search_signals(text, names)
     return Observation(
         platform=platform,
         handle=item["handle"] or "",
@@ -82,8 +84,8 @@ def _search_observation(item: dict[str, Any], names: Sequence[str]) -> Observati
         url=item.get("url") or "",
         text=text,
         posted_at=parse_posted_at(item.get("posted_at")),
-        names_cafe=names_any(text, names),
-        nyc_signal=text_has_nyc_signal(text),
+        names_cafe=names_cafe,
+        nyc_signal=nyc_signal,
         source=source,
     )
 
@@ -91,7 +93,7 @@ def _search_observation(item: dict[str, Any], names: Sequence[str]) -> Observati
 def _read_observations(args: argparse.Namespace) -> list[Observation]:
     documents = json.loads(args.documents.read_text(encoding="utf-8"))
     cafes = json.loads(args.cafes.read_text(encoding="utf-8"))
-    names = usable_names(c["name"] for c in cafes if c["name"])
+    names = search_names(c["name"] for c in cafes if c["name"])
     found = observations_from_documents(documents)
     for path in args.observations:
         # split("\n"), not splitlines(): captions may hold U+2028 unescaped.
