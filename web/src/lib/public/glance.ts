@@ -43,8 +43,9 @@ export interface CafeGlance {
 /**
  * Which linked mentions the count includes: confirmed ones (owner, 2026-12-29).
  * Change this line to count others. Facts and the summary stay confirmed only.
+ * The mentions timeline (task 368) lists the same ones.
  */
-const counted = (mention: Mention) => !mention.needs_review;
+export const counted = (mention: Mention) => !mention.needs_review;
 
 const MAX_ITEMS = 2;
 

@@ -61,6 +61,8 @@ export const publicDocumentSchema = documentSchema.pick({
   creator_id: true,
   title: true,
   published_at: true,
+  account_handle: true,
+  account_url: true,
 });
 
 export const publicCreatorSchema = creatorSchema.pick({

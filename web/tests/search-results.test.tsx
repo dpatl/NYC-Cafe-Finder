@@ -474,6 +474,8 @@ describe("criterion 8: verdicts only, no quotes, sources or creators", () => {
           creator_id: 100,
           title: "SECRET-TITLE",
           published_at: null,
+          account_handle: "SECRET-ACCOUNT",
+          account_url: "https://secret-account.test/",
         },
       ],
       creators: [
