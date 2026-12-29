@@ -1,0 +1,3533 @@
+{
+ "description": "Every distinct location_hint and match_reasons.hint.address_hint of the active cafe_mentions rows (superseded_at is null), read with read-only selects on 2026-12-28 for task 186, with what pipeline.matching.neighborhoods resolved them to on main d071aab (before task 186): resolve_hint as 'kind:name' or null, and resolve_all as a list. Place and street names only; no personal data.",
+ "exported": "2026-12-28",
+ "main": "d071aab",
+ "hints": {
+  "location_hints": {
+   "Alphabet City": {
+    "primary": "neighborhood:Alphabet City",
+    "all": [
+     "neighborhood:Alphabet City"
+    ]
+   },
+   "Astoria": {
+    "primary": "neighborhood:Astoria",
+    "all": [
+     "neighborhood:Astoria"
+    ]
+   },
+   "Bath Beach": {
+    "primary": null,
+    "all": []
+   },
+   "Bay Ridge": {
+    "primary": "neighborhood:Bay Ridge",
+    "all": [
+     "neighborhood:Bay Ridge"
+    ]
+   },
+   "Bayside": {
+    "primary": "neighborhood:Bayside",
+    "all": [
+     "neighborhood:Bayside"
+    ]
+   },
+   "Bed Stuy": {
+    "primary": "neighborhood:Bedford-Stuyvesant",
+    "all": [
+     "neighborhood:Bedford-Stuyvesant"
+    ]
+   },
+   "Bed-Stuy": {
+    "primary": "neighborhood:Bedford-Stuyvesant",
+    "all": [
+     "neighborhood:Bedford-Stuyvesant"
+    ]
+   },
+   "Bedford-Stuyvesant": {
+    "primary": "neighborhood:Bedford-Stuyvesant",
+    "all": [
+     "neighborhood:Bedford-Stuyvesant"
+    ]
+   },
+   "Belmont": {
+    "primary": "neighborhood:Belmont",
+    "all": [
+     "neighborhood:Belmont"
+    ]
+   },
+   "Boerum Hill": {
+    "primary": "neighborhood:Boerum Hill",
+    "all": [
+     "neighborhood:Boerum Hill"
+    ]
+   },
+   "Brighton Beach": {
+    "primary": "neighborhood:Brighton Beach",
+    "all": [
+     "neighborhood:Brighton Beach"
+    ]
+   },
+   "Bronx": {
+    "primary": "borough:Bronx",
+    "all": [
+     "borough:Bronx"
+    ]
+   },
+   "Brooklyn": {
+    "primary": "borough:Brooklyn",
+    "all": [
+     "borough:Brooklyn"
+    ]
+   },
+   "Brooklyn Bridge Park": {
+    "primary": null,
+    "all": []
+   },
+   "Brooklyn Heights": {
+    "primary": "neighborhood:Brooklyn Heights",
+    "all": [
+     "neighborhood:Brooklyn Heights"
+    ]
+   },
+   "Brooklyn Navy Yard": {
+    "primary": "borough:Brooklyn",
+    "all": [
+     "borough:Brooklyn"
+    ]
+   },
+   "Bushwick": {
+    "primary": "neighborhood:Bushwick",
+    "all": [
+     "neighborhood:Bushwick"
+    ]
+   },
+   "Carroll Gardens": {
+    "primary": "neighborhood:Carroll Gardens",
+    "all": [
+     "neighborhood:Carroll Gardens"
+    ]
+   },
+   "Chelsea": {
+    "primary": "neighborhood:Chelsea",
+    "all": [
+     "neighborhood:Chelsea"
+    ]
+   },
+   "Chinatown": {
+    "primary": "neighborhood:Chinatown",
+    "all": [
+     "neighborhood:Chinatown"
+    ]
+   },
+   "Clinton Hill": {
+    "primary": "neighborhood:Clinton Hill",
+    "all": [
+     "neighborhood:Clinton Hill"
+    ]
+   },
+   "Cobble Hill": {
+    "primary": "neighborhood:Cobble Hill",
+    "all": [
+     "neighborhood:Cobble Hill"
+    ]
+   },
+   "Columbus Circle": {
+    "primary": null,
+    "all": []
+   },
+   "Corona": {
+    "primary": "neighborhood:Corona",
+    "all": [
+     "neighborhood:Corona"
+    ]
+   },
+   "Crown Heights": {
+    "primary": "neighborhood:Crown Heights",
+    "all": [
+     "neighborhood:Crown Heights"
+    ]
+   },
+   "Douglaston": {
+    "primary": null,
+    "all": []
+   },
+   "Downtown Brooklyn": {
+    "primary": "neighborhood:Downtown Brooklyn",
+    "all": [
+     "neighborhood:Downtown Brooklyn"
+    ]
+   },
+   "DUMBO": {
+    "primary": "neighborhood:DUMBO",
+    "all": [
+     "neighborhood:DUMBO"
+    ]
+   },
+   "East Flatbush": {
+    "primary": "neighborhood:East Flatbush",
+    "all": [
+     "neighborhood:East Flatbush"
+    ]
+   },
+   "East Harlem": {
+    "primary": "neighborhood:East Harlem",
+    "all": [
+     "neighborhood:East Harlem"
+    ]
+   },
+   "East Village": {
+    "primary": "neighborhood:East Village",
+    "all": [
+     "neighborhood:East Village"
+    ]
+   },
+   "East Williamsburg": {
+    "primary": "neighborhood:East Williamsburg",
+    "all": [
+     "neighborhood:East Williamsburg"
+    ]
+   },
+   "Elmhurst": {
+    "primary": "neighborhood:Elmhurst",
+    "all": [
+     "neighborhood:Elmhurst"
+    ]
+   },
+   "Eltingville": {
+    "primary": null,
+    "all": []
+   },
+   "FiDi": {
+    "primary": "neighborhood:Financial District",
+    "all": [
+     "neighborhood:Financial District"
+    ]
+   },
+   "Financial District": {
+    "primary": "neighborhood:Financial District",
+    "all": [
+     "neighborhood:Financial District"
+    ]
+   },
+   "Flatiron": {
+    "primary": "neighborhood:Flatiron",
+    "all": [
+     "neighborhood:Flatiron"
+    ]
+   },
+   "Flushing": {
+    "primary": "neighborhood:Flushing",
+    "all": [
+     "neighborhood:Flushing"
+    ]
+   },
+   "Forest Hills": {
+    "primary": "neighborhood:Forest Hills",
+    "all": [
+     "neighborhood:Forest Hills"
+    ]
+   },
+   "Fort Greene": {
+    "primary": "neighborhood:Fort Greene",
+    "all": [
+     "neighborhood:Fort Greene"
+    ]
+   },
+   "Fresh Meadows": {
+    "primary": "neighborhood:Fresh Meadows",
+    "all": [
+     "neighborhood:Fresh Meadows"
+    ]
+   },
+   "Gowanus": {
+    "primary": "neighborhood:Gowanus",
+    "all": [
+     "neighborhood:Gowanus"
+    ]
+   },
+   "Gramercy": {
+    "primary": "neighborhood:Gramercy",
+    "all": [
+     "neighborhood:Gramercy"
+    ]
+   },
+   "Gramercy Park": {
+    "primary": "neighborhood:Gramercy",
+    "all": [
+     "neighborhood:Gramercy"
+    ]
+   },
+   "Grand Central": {
+    "primary": null,
+    "all": []
+   },
+   "Grand Concourse": {
+    "primary": "neighborhood:Grand Concourse",
+    "all": [
+     "neighborhood:Grand Concourse"
+    ]
+   },
+   "Great Kills": {
+    "primary": null,
+    "all": []
+   },
+   "Greenpoint": {
+    "primary": "neighborhood:Greenpoint",
+    "all": [
+     "neighborhood:Greenpoint"
+    ]
+   },
+   "Greenwich Village": {
+    "primary": "neighborhood:Greenwich Village",
+    "all": [
+     "neighborhood:Greenwich Village"
+    ]
+   },
+   "Hamilton Heights": {
+    "primary": "neighborhood:Hamilton Heights",
+    "all": [
+     "neighborhood:Hamilton Heights"
+    ]
+   },
+   "Harlem": {
+    "primary": "neighborhood:Harlem",
+    "all": [
+     "neighborhood:Harlem"
+    ]
+   },
+   "Hell's Kitchen": {
+    "primary": "neighborhood:Hell's Kitchen",
+    "all": [
+     "neighborhood:Hell's Kitchen"
+    ]
+   },
+   "Hudson Square": {
+    "primary": "neighborhood:Hudson Square",
+    "all": [
+     "neighborhood:Hudson Square"
+    ]
+   },
+   "Hudson Yards": {
+    "primary": "neighborhood:Hudson Yards",
+    "all": [
+     "neighborhood:Hudson Yards"
+    ]
+   },
+   "Hunters Point": {
+    "primary": null,
+    "all": []
+   },
+   "Hunts Point": {
+    "primary": null,
+    "all": []
+   },
+   "Jackson Heights": {
+    "primary": "neighborhood:Jackson Heights",
+    "all": [
+     "neighborhood:Jackson Heights"
+    ]
+   },
+   "Jamaica": {
+    "primary": "neighborhood:Jamaica",
+    "all": [
+     "neighborhood:Jamaica"
+    ]
+   },
+   "Kensington": {
+    "primary": null,
+    "all": []
+   },
+   "Kew Gardens": {
+    "primary": null,
+    "all": []
+   },
+   "Koreatown": {
+    "primary": "neighborhood:Koreatown",
+    "all": [
+     "neighborhood:Koreatown"
+    ]
+   },
+   "Lenox Hill": {
+    "primary": null,
+    "all": []
+   },
+   "LES": {
+    "primary": "neighborhood:Lower East Side",
+    "all": [
+     "neighborhood:Lower East Side"
+    ]
+   },
+   "LIC": {
+    "primary": "neighborhood:Long Island City",
+    "all": [
+     "neighborhood:Long Island City"
+    ]
+   },
+   "Lincoln Square": {
+    "primary": null,
+    "all": []
+   },
+   "Lincoln Terrace Park": {
+    "primary": null,
+    "all": []
+   },
+   "Long Island City": {
+    "primary": "neighborhood:Long Island City",
+    "all": [
+     "neighborhood:Long Island City"
+    ]
+   },
+   "Lower East Side": {
+    "primary": "neighborhood:Lower East Side",
+    "all": [
+     "neighborhood:Lower East Side"
+    ]
+   },
+   "Lower Manhattan": {
+    "primary": "borough:Manhattan",
+    "all": [
+     "borough:Manhattan"
+    ]
+   },
+   "Manhattan": {
+    "primary": "borough:Manhattan",
+    "all": [
+     "borough:Manhattan"
+    ]
+   },
+   "Manhattan Valley": {
+    "primary": "borough:Manhattan",
+    "all": [
+     "borough:Manhattan"
+    ]
+   },
+   "Manhattan West": {
+    "primary": "borough:Manhattan",
+    "all": [
+     "borough:Manhattan"
+    ]
+   },
+   "Middle Village": {
+    "primary": null,
+    "all": []
+   },
+   "Midtown": {
+    "primary": "neighborhood:Midtown",
+    "all": [
+     "neighborhood:Midtown"
+    ]
+   },
+   "Midtown East": {
+    "primary": "neighborhood:Midtown East",
+    "all": [
+     "neighborhood:Midtown East"
+    ]
+   },
+   "Midtown West": {
+    "primary": "neighborhood:Hell's Kitchen",
+    "all": [
+     "neighborhood:Hell's Kitchen"
+    ]
+   },
+   "Midwood": {
+    "primary": "neighborhood:Midwood",
+    "all": [
+     "neighborhood:Midwood"
+    ]
+   },
+   "Montrose": {
+    "primary": null,
+    "all": []
+   },
+   "Morningside Heights": {
+    "primary": "neighborhood:Morningside Heights",
+    "all": [
+     "neighborhood:Morningside Heights"
+    ]
+   },
+   "Morris Park": {
+    "primary": "neighborhood:Morris Park",
+    "all": [
+     "neighborhood:Morris Park"
+    ]
+   },
+   "Mott Haven": {
+    "primary": "neighborhood:Mott Haven",
+    "all": [
+     "neighborhood:Mott Haven"
+    ]
+   },
+   "Murray Hill": {
+    "primary": "neighborhood:Murray Hill",
+    "all": [
+     "neighborhood:Murray Hill"
+    ]
+   },
+   "Navy Yard": {
+    "primary": null,
+    "all": []
+   },
+   "New Dorp": {
+    "primary": "neighborhood:New Dorp",
+    "all": [
+     "neighborhood:New Dorp"
+    ]
+   },
+   "NoHo": {
+    "primary": "neighborhood:NoHo",
+    "all": [
+     "neighborhood:NoHo"
+    ]
+   },
+   "Nolita": {
+    "primary": "neighborhood:Nolita",
+    "all": [
+     "neighborhood:Nolita"
+    ]
+   },
+   "Nomad": {
+    "primary": "neighborhood:NoMad",
+    "all": [
+     "neighborhood:NoMad"
+    ]
+   },
+   "NoMad": {
+    "primary": "neighborhood:NoMad",
+    "all": [
+     "neighborhood:NoMad"
+    ]
+   },
+   "North Williamsburg": {
+    "primary": "neighborhood:Williamsburg",
+    "all": [
+     "neighborhood:Williamsburg"
+    ]
+   },
+   "Park Slope": {
+    "primary": "neighborhood:Park Slope",
+    "all": [
+     "neighborhood:Park Slope"
+    ]
+   },
+   "Parkside": {
+    "primary": "neighborhood:Prospect Lefferts Gardens",
+    "all": [
+     "neighborhood:Prospect Lefferts Gardens"
+    ]
+   },
+   "Prospect Heights": {
+    "primary": "neighborhood:Prospect Heights",
+    "all": [
+     "neighborhood:Prospect Heights"
+    ]
+   },
+   "Prospect Lefferts Gardens": {
+    "primary": "neighborhood:Prospect Lefferts Gardens",
+    "all": [
+     "neighborhood:Prospect Lefferts Gardens"
+    ]
+   },
+   "Queens": {
+    "primary": "borough:Queens",
+    "all": [
+     "borough:Queens"
+    ]
+   },
+   "Red Hook": {
+    "primary": "neighborhood:Red Hook",
+    "all": [
+     "neighborhood:Red Hook"
+    ]
+   },
+   "Rego Park": {
+    "primary": "neighborhood:Rego Park",
+    "all": [
+     "neighborhood:Rego Park"
+    ]
+   },
+   "Richmond Hill": {
+    "primary": null,
+    "all": []
+   },
+   "Ridgewood": {
+    "primary": "neighborhood:Ridgewood",
+    "all": [
+     "neighborhood:Ridgewood"
+    ]
+   },
+   "Riverdale": {
+    "primary": "neighborhood:Riverdale",
+    "all": [
+     "neighborhood:Riverdale"
+    ]
+   },
+   "Rockefeller Center": {
+    "primary": null,
+    "all": []
+   },
+   "Seaport": {
+    "primary": null,
+    "all": []
+   },
+   "Soho": {
+    "primary": "neighborhood:SoHo",
+    "all": [
+     "neighborhood:SoHo"
+    ]
+   },
+   "SoHo": {
+    "primary": "neighborhood:SoHo",
+    "all": [
+     "neighborhood:SoHo"
+    ]
+   },
+   "South Slope": {
+    "primary": null,
+    "all": []
+   },
+   "St. George": {
+    "primary": "neighborhood:St. George",
+    "all": [
+     "neighborhood:St. George"
+    ]
+   },
+   "Stapleton": {
+    "primary": "neighborhood:Stapleton",
+    "all": [
+     "neighborhood:Stapleton"
+    ]
+   },
+   "Staten Island": {
+    "primary": "borough:Staten Island",
+    "all": [
+     "borough:Staten Island"
+    ]
+   },
+   "Sunnyside": {
+    "primary": "neighborhood:Sunnyside",
+    "all": [
+     "neighborhood:Sunnyside"
+    ]
+   },
+   "Sunset Park": {
+    "primary": "neighborhood:Sunset Park",
+    "all": [
+     "neighborhood:Sunset Park"
+    ]
+   },
+   "Sutton Place": {
+    "primary": null,
+    "all": []
+   },
+   "Theater District": {
+    "primary": null,
+    "all": []
+   },
+   "Throggs Neck": {
+    "primary": null,
+    "all": []
+   },
+   "Times Square": {
+    "primary": "neighborhood:Midtown",
+    "all": [
+     "neighborhood:Midtown"
+    ]
+   },
+   "Tottenville": {
+    "primary": "neighborhood:Tottenville",
+    "all": [
+     "neighborhood:Tottenville"
+    ]
+   },
+   "Tribeca": {
+    "primary": "neighborhood:Tribeca",
+    "all": [
+     "neighborhood:Tribeca"
+    ]
+   },
+   "UES": {
+    "primary": "neighborhood:Upper East Side",
+    "all": [
+     "neighborhood:Upper East Side"
+    ]
+   },
+   "Union Square": {
+    "primary": "neighborhood:Union Square",
+    "all": [
+     "neighborhood:Union Square"
+    ]
+   },
+   "Upper East Side": {
+    "primary": "neighborhood:Upper East Side",
+    "all": [
+     "neighborhood:Upper East Side"
+    ]
+   },
+   "Upper West Side": {
+    "primary": "neighborhood:Upper West Side",
+    "all": [
+     "neighborhood:Upper West Side"
+    ]
+   },
+   "UWS": {
+    "primary": "neighborhood:Upper West Side",
+    "all": [
+     "neighborhood:Upper West Side"
+    ]
+   },
+   "Washington Heights": {
+    "primary": "neighborhood:Washington Heights",
+    "all": [
+     "neighborhood:Washington Heights"
+    ]
+   },
+   "Washington Square Park": {
+    "primary": null,
+    "all": []
+   },
+   "West Brighton": {
+    "primary": "neighborhood:West Brighton",
+    "all": [
+     "neighborhood:West Brighton"
+    ]
+   },
+   "West Harlem": {
+    "primary": "neighborhood:Harlem",
+    "all": [
+     "neighborhood:Harlem"
+    ]
+   },
+   "West Village": {
+    "primary": "neighborhood:West Village",
+    "all": [
+     "neighborhood:West Village"
+    ]
+   },
+   "Williamsburg": {
+    "primary": "neighborhood:Williamsburg",
+    "all": [
+     "neighborhood:Williamsburg"
+    ]
+   },
+   "Windsor Terrace": {
+    "primary": "neighborhood:Windsor Terrace",
+    "all": [
+     "neighborhood:Windsor Terrace"
+    ]
+   },
+   "Woodside": {
+    "primary": "neighborhood:Woodside",
+    "all": [
+     "neighborhood:Woodside"
+    ]
+   },
+   "Yorkville": {
+    "primary": null,
+    "all": []
+   }
+  },
+  "address_hints": {
+   "1 Clinton St": {
+    "primary": null,
+    "all": []
+   },
+   "1 Flatbush Ave": {
+    "primary": null,
+    "all": []
+   },
+   "10 Grand Army Plaza": {
+    "primary": null,
+    "all": []
+   },
+   "10-22 46th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "10-93 Jackson Ave": {
+    "primary": null,
+    "all": []
+   },
+   "100 E 96th St": {
+    "primary": null,
+    "all": []
+   },
+   "100 Stanton St": {
+    "primary": null,
+    "all": []
+   },
+   "1000 8th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "101 North 8th St": {
+    "primary": null,
+    "all": []
+   },
+   "101 Thompson St": {
+    "primary": null,
+    "all": []
+   },
+   "102-10 Jamaica Ave": {
+    "primary": null,
+    "all": []
+   },
+   "102-13 Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "103-08 39th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1030 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "104 W 71st St": {
+    "primary": null,
+    "all": []
+   },
+   "104 West Street": {
+    "primary": null,
+    "all": []
+   },
+   "104-08 37th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "104th St": {
+    "primary": null,
+    "all": []
+   },
+   "105 York St": {
+    "primary": null,
+    "all": []
+   },
+   "1050 3rd Ave #2b": {
+    "primary": null,
+    "all": []
+   },
+   "1058 Fulton St": {
+    "primary": null,
+    "all": []
+   },
+   "107 Thompson St": {
+    "primary": null,
+    "all": []
+   },
+   "107 W 18th St": {
+    "primary": null,
+    "all": []
+   },
+   "107-29 71st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1078 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "108-01 Queens Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "108-14 72nd Ave 2nd floor": {
+    "primary": null,
+    "all": []
+   },
+   "109 W 86th St": {
+    "primary": null,
+    "all": []
+   },
+   "109 W Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "1107 Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "110th St": {
+    "primary": null,
+    "all": []
+   },
+   "111 Norman Ave": {
+    "primary": null,
+    "all": []
+   },
+   "112 Hudson St": {
+    "primary": null,
+    "all": []
+   },
+   "1158 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "116 Suffolk St": {
+    "primary": null,
+    "all": []
+   },
+   "116th St": {
+    "primary": null,
+    "all": []
+   },
+   "118-24 Queens Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "119 Knickerbocker Ave": {
+    "primary": null,
+    "all": []
+   },
+   "119 MacDougal St": {
+    "primary": null,
+    "all": []
+   },
+   "11th Ave & 53rd St": {
+    "primary": null,
+    "all": []
+   },
+   "12 Belvidere St": {
+    "primary": null,
+    "all": []
+   },
+   "12 E 46th St": {
+    "primary": null,
+    "all": []
+   },
+   "12-11 Putnam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "120 Riverside Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "120C Lafayette St": {
+    "primary": null,
+    "all": []
+   },
+   "121 Madison Ave": {
+    "primary": null,
+    "all": []
+   },
+   "121 W 30th St": {
+    "primary": null,
+    "all": []
+   },
+   "122 Ludlow St": {
+    "primary": null,
+    "all": []
+   },
+   "123 Nassau St": {
+    "primary": null,
+    "all": []
+   },
+   "1246 Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "125th St": {
+    "primary": null,
+    "all": []
+   },
+   "1264 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1269 Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1269 Lexington Avenue": {
+    "primary": null,
+    "all": []
+   },
+   "1270 Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1273 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "128 Baxter St": {
+    "primary": null,
+    "all": []
+   },
+   "130 Franklin St": {
+    "primary": null,
+    "all": []
+   },
+   "131 N 4th St": {
+    "primary": null,
+    "all": []
+   },
+   "132 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "132 Bowery": {
+    "primary": null,
+    "all": []
+   },
+   "132 Bowery Fl 2": {
+    "primary": null,
+    "all": []
+   },
+   "132-40 Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1322 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1329 Willoughby Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1334 York Ave": {
+    "primary": null,
+    "all": []
+   },
+   "134 Montague St": {
+    "primary": null,
+    "all": []
+   },
+   "135-18 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "135-22 37th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "135-26 Roosevelt Ave": {
+    "primary": null,
+    "all": []
+   },
+   "136 Church St": {
+    "primary": null,
+    "all": []
+   },
+   "136 E 13th St": {
+    "primary": null,
+    "all": []
+   },
+   "136-20 Booth Memorial Ave": {
+    "primary": null,
+    "all": []
+   },
+   "136-20 Roosevelt Ave Unit 012": {
+    "primary": null,
+    "all": []
+   },
+   "138 Ludlow St": {
+    "primary": null,
+    "all": []
+   },
+   "138-11 20th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "139 9th St": {
+    "primary": null,
+    "all": []
+   },
+   "139 Bridge Park Dr": {
+    "primary": null,
+    "all": []
+   },
+   "139 Smith St": {
+    "primary": null,
+    "all": []
+   },
+   "14 W 4th St": {
+    "primary": null,
+    "all": []
+   },
+   "1413 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1434 Dekalb Ave": {
+    "primary": null,
+    "all": []
+   },
+   "145 Greene St": {
+    "primary": null,
+    "all": []
+   },
+   "145 Hudson St": {
+    "primary": null,
+    "all": []
+   },
+   "148 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "149-40 41st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "15 Lafayette Ave": {
+    "primary": null,
+    "all": []
+   },
+   "150 Wythe Ave": {
+    "primary": null,
+    "all": []
+   },
+   "150-01 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "151B Nassau Ave": {
+    "primary": null,
+    "all": []
+   },
+   "152-22 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "154 W 57th St": {
+    "primary": null,
+    "all": []
+   },
+   "155 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "155 East 52nd Street": {
+    "primary": null,
+    "all": []
+   },
+   "158 Berkeley Pl": {
+    "primary": null,
+    "all": []
+   },
+   "1582 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "158th St": {
+    "primary": null,
+    "all": []
+   },
+   "159 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "159 Freeman St": {
+    "primary": null,
+    "all": []
+   },
+   "1597 York Ave": {
+    "primary": null,
+    "all": []
+   },
+   "161-01 29th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "161-20 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "162 Bedford Ave": {
+    "primary": null,
+    "all": []
+   },
+   "162 Orchard St": {
+    "primary": null,
+    "all": []
+   },
+   "162-27 Depot Rd": {
+    "primary": null,
+    "all": []
+   },
+   "163 Plymouth Street": {
+    "primary": null,
+    "all": []
+   },
+   "163 West 10th Street": {
+    "primary": null,
+    "all": []
+   },
+   "166 Crosby St": {
+    "primary": null,
+    "all": []
+   },
+   "1669 Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "167 Rogers Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1685 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "171 Lenox Ave": {
+    "primary": null,
+    "all": []
+   },
+   "172 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "172 Rivington St": {
+    "primary": null,
+    "all": []
+   },
+   "172 Waverly Pl": {
+    "primary": null,
+    "all": []
+   },
+   "172 West 4th Street": {
+    "primary": null,
+    "all": []
+   },
+   "176 Ludlow St": {
+    "primary": null,
+    "all": []
+   },
+   "177 Lafayette St": {
+    "primary": null,
+    "all": []
+   },
+   "1780 Grand Concourse": {
+    "primary": "neighborhood:Grand Concourse",
+    "all": [
+     "neighborhood:Grand Concourse"
+    ]
+   },
+   "18 Grattan St": {
+    "primary": null,
+    "all": []
+   },
+   "18 W 29th St": {
+    "primary": null,
+    "all": []
+   },
+   "18 W 53rd St": {
+    "primary": null,
+    "all": []
+   },
+   "180 10th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "180 DeKalb Ave": {
+    "primary": null,
+    "all": []
+   },
+   "180 Mulberry St": {
+    "primary": null,
+    "all": []
+   },
+   "182 Driggs Ave": {
+    "primary": null,
+    "all": []
+   },
+   "184 Duane St": {
+    "primary": null,
+    "all": []
+   },
+   "1843 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "1867 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1873 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "188 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "188 Avenue B": {
+    "primary": null,
+    "all": []
+   },
+   "190 Orchard St": {
+    "primary": null,
+    "all": []
+   },
+   "192-02 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "192-10 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "193 Meserole Ave": {
+    "primary": null,
+    "all": []
+   },
+   "195-19 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "196-30 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "197 E 3rd St": {
+    "primary": null,
+    "all": []
+   },
+   "198 Allen St": {
+    "primary": null,
+    "all": []
+   },
+   "199 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave & 74th St": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave & 75th St": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave & 83rd St": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave & 87th St": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave between 116th and 117th St": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave between 82nd and 83rd St": {
+    "primary": null,
+    "all": []
+   },
+   "1st Ave btw 74th and 75th St": {
+    "primary": null,
+    "all": []
+   },
+   "1st St & 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "200 Banker St": {
+    "primary": null,
+    "all": []
+   },
+   "200 Clinton St": {
+    "primary": null,
+    "all": []
+   },
+   "200 W 84th St": {
+    "primary": null,
+    "all": []
+   },
+   "200 Willoughby Ave": {
+    "primary": null,
+    "all": []
+   },
+   "201-04 Northern Blvd FL 1": {
+    "primary": null,
+    "all": []
+   },
+   "203 W 82 St": {
+    "primary": null,
+    "all": []
+   },
+   "204 W 96th St": {
+    "primary": null,
+    "all": []
+   },
+   "205 8th St": {
+    "primary": null,
+    "all": []
+   },
+   "2053 Fredrick Douglass blvd": {
+    "primary": null,
+    "all": []
+   },
+   "210-21 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "212 Avenue B": {
+    "primary": null,
+    "all": []
+   },
+   "212b Pacific St": {
+    "primary": null,
+    "all": []
+   },
+   "213 Pinehurst Ave": {
+    "primary": null,
+    "all": []
+   },
+   "214 E 82nd St Bsmt": {
+    "primary": null,
+    "all": []
+   },
+   "214-10 42nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "2154 Third Ave": {
+    "primary": null,
+    "all": []
+   },
+   "218 8th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "22-04 33rd St": {
+    "primary": null,
+    "all": []
+   },
+   "22-37 31st St": {
+    "primary": null,
+    "all": []
+   },
+   "220 36th St": {
+    "primary": null,
+    "all": []
+   },
+   "2212 Victory Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "2218 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "222 Avenue B": {
+    "primary": null,
+    "all": []
+   },
+   "222 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "224 W 79th St": {
+    "primary": null,
+    "all": []
+   },
+   "226 E 83rd St": {
+    "primary": null,
+    "all": []
+   },
+   "2263 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "228 E 80th St": {
+    "primary": null,
+    "all": []
+   },
+   "22nd St": {
+    "primary": null,
+    "all": []
+   },
+   "23-24 Steinway St": {
+    "primary": null,
+    "all": []
+   },
+   "23-92 21st St": {
+    "primary": null,
+    "all": []
+   },
+   "2306 Arthur Ave": {
+    "primary": "neighborhood:Belmont",
+    "all": [
+     "neighborhood:Belmont"
+    ]
+   },
+   "232 Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "238th St": {
+    "primary": null,
+    "all": []
+   },
+   "239 E 5th St": {
+    "primary": null,
+    "all": []
+   },
+   "239 W 72nd Street": {
+    "primary": null,
+    "all": []
+   },
+   "2394 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "24 Irving Ave": {
+    "primary": null,
+    "all": []
+   },
+   "24-09 Steinway St": {
+    "primary": null,
+    "all": []
+   },
+   "241 Rogers Ave": {
+    "primary": null,
+    "all": []
+   },
+   "244 Wyckoff Ave": {
+    "primary": null,
+    "all": []
+   },
+   "247 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "248 Mercer St": {
+    "primary": null,
+    "all": []
+   },
+   "249 Bushwick Ave": {
+    "primary": null,
+    "all": []
+   },
+   "24th Ave & 86th St": {
+    "primary": null,
+    "all": []
+   },
+   "25 E 20th St": {
+    "primary": null,
+    "all": []
+   },
+   "25 East 20th Street": {
+    "primary": null,
+    "all": []
+   },
+   "25-73 Steinway St": {
+    "primary": null,
+    "all": []
+   },
+   "251 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "251 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "252 E 77th St": {
+    "primary": null,
+    "all": []
+   },
+   "252-29 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "253 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "2541 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "256 W 15th St": {
+    "primary": null,
+    "all": []
+   },
+   "2568 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "257 Park Ave South": {
+    "primary": null,
+    "all": []
+   },
+   "259 Melrose St": {
+    "primary": null,
+    "all": []
+   },
+   "26 Bushwick Ave": {
+    "primary": null,
+    "all": []
+   },
+   "26-14 Jackson Ave": {
+    "primary": null,
+    "all": []
+   },
+   "261 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "262 4th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "262 Irving Ave": {
+    "primary": null,
+    "all": []
+   },
+   "262 Meserole St": {
+    "primary": null,
+    "all": []
+   },
+   "2620 Frederick Douglass Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "2680 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "269 Nassau Ave": {
+    "primary": null,
+    "all": []
+   },
+   "27-16 23rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "271 Brighton Beach Ave": {
+    "primary": null,
+    "all": []
+   },
+   "2730 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "274 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "275 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "275 Greenwich St": {
+    "primary": null,
+    "all": []
+   },
+   "277 Driggs Ave": {
+    "primary": null,
+    "all": []
+   },
+   "279 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "279 5th Avenue": {
+    "primary": null,
+    "all": []
+   },
+   "279 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "28 Jay St": {
+    "primary": null,
+    "all": []
+   },
+   "28-13 Astoria Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "28-54 Steinway St": {
+    "primary": null,
+    "all": []
+   },
+   "280 3rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "280 Cadman Plaza W": {
+    "primary": null,
+    "all": []
+   },
+   "284 W 12th St": {
+    "primary": null,
+    "all": []
+   },
+   "2869 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "2882 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "28th St & 36th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "29 Avenue B": {
+    "primary": null,
+    "all": []
+   },
+   "29-08 23rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "29-09 39th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "29-12 23rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "290 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "2900 Bedford Ave": {
+    "primary": null,
+    "all": []
+   },
+   "2901 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "2911 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "2916 Beverley Rd": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 75th St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 77th St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 81st St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 84th St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 85th St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 91st St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave & 96th St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave between 73rd and 74th St": {
+    "primary": null,
+    "all": []
+   },
+   "2nd Ave between 94th and 95th St": {
+    "primary": null,
+    "all": []
+   },
+   "3 Clinton St": {
+    "primary": null,
+    "all": []
+   },
+   "30 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "30 W 8th St": {
+    "primary": null,
+    "all": []
+   },
+   "30-04 30th St": {
+    "primary": null,
+    "all": []
+   },
+   "30-09 35th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "30-65 Steinway St": {
+    "primary": null,
+    "all": []
+   },
+   "30-95 37th St": {
+    "primary": null,
+    "all": []
+   },
+   "300 Flatbush Ave": {
+    "primary": null,
+    "all": []
+   },
+   "300 Kent Ave": {
+    "primary": null,
+    "all": []
+   },
+   "305 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "306 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "30th Ave & 41st St": {
+    "primary": null,
+    "all": []
+   },
+   "31 3rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "31 Howard St": {
+    "primary": null,
+    "all": []
+   },
+   "31 W 125th St": {
+    "primary": null,
+    "all": []
+   },
+   "31-00 47th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "31-02 31st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "31-05 33rd St": {
+    "primary": null,
+    "all": []
+   },
+   "31-86 37th St": {
+    "primary": null,
+    "all": []
+   },
+   "312 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "318 8th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "31st Ave between 33rd and 34th St": {
+    "primary": null,
+    "all": []
+   },
+   "322 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "322 E 59th St #2": {
+    "primary": null,
+    "all": []
+   },
+   "322 E 86th St": {
+    "primary": null,
+    "all": []
+   },
+   "326 6th St": {
+    "primary": null,
+    "all": []
+   },
+   "326 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "328 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "329 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "329 Gates Ave": {
+    "primary": null,
+    "all": []
+   },
+   "33 E 17th St": {
+    "primary": null,
+    "all": []
+   },
+   "33-07 Ditmars Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "33-10 31st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "335 E 6th St": {
+    "primary": null,
+    "all": []
+   },
+   "335 Madison Ave": {
+    "primary": null,
+    "all": []
+   },
+   "34 Allen St": {
+    "primary": null,
+    "all": []
+   },
+   "34-01 Francis Lewis Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "34-20 31st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "34-56 33rd St": {
+    "primary": null,
+    "all": []
+   },
+   "340 Bowery": {
+    "primary": null,
+    "all": []
+   },
+   "340 E 70th St": {
+    "primary": null,
+    "all": []
+   },
+   "343 Gold St": {
+    "primary": null,
+    "all": []
+   },
+   "349 Scholes St": {
+    "primary": null,
+    "all": []
+   },
+   "35-20 Leavitt St": {
+    "primary": null,
+    "all": []
+   },
+   "35-29 154th St": {
+    "primary": null,
+    "all": []
+   },
+   "35-57 77th St": {
+    "primary": null,
+    "all": []
+   },
+   "351 Evergreen Ave": {
+    "primary": null,
+    "all": []
+   },
+   "356 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "359 Canal St": {
+    "primary": null,
+    "all": []
+   },
+   "35th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "36-40 Union St": {
+    "primary": null,
+    "all": []
+   },
+   "3610 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "367 Jay St": {
+    "primary": null,
+    "all": []
+   },
+   "36th Ave & 28th St": {
+    "primary": null,
+    "all": []
+   },
+   "37-04 30th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "379 Broome St": {
+    "primary": null,
+    "all": []
+   },
+   "379 Union Ave": {
+    "primary": null,
+    "all": []
+   },
+   "37th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "38 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "38-05 Main St": {
+    "primary": null,
+    "all": []
+   },
+   "38-19 Main St": {
+    "primary": null,
+    "all": []
+   },
+   "387 Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "39-08 63rd St": {
+    "primary": null,
+    "all": []
+   },
+   "394 Broome Street": {
+    "primary": null,
+    "all": []
+   },
+   "398 Broome St": {
+    "primary": null,
+    "all": []
+   },
+   "3rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "3rd Ave & 11th St": {
+    "primary": null,
+    "all": []
+   },
+   "3rd Ave & 14th St": {
+    "primary": null,
+    "all": []
+   },
+   "3rd St": {
+    "primary": null,
+    "all": []
+   },
+   "40-07 82nd St": {
+    "primary": null,
+    "all": []
+   },
+   "401 W 25th St": {
+    "primary": null,
+    "all": []
+   },
+   "402 E 140th St": {
+    "primary": null,
+    "all": []
+   },
+   "41-06 163rd St": {
+    "primary": null,
+    "all": []
+   },
+   "419 E 74th St": {
+    "primary": null,
+    "all": []
+   },
+   "42 Rivington St": {
+    "primary": null,
+    "all": []
+   },
+   "42-09 162nd St": {
+    "primary": null,
+    "all": []
+   },
+   "42-14 Greenpoint Ave": {
+    "primary": null,
+    "all": []
+   },
+   "42-17 102nd St": {
+    "primary": null,
+    "all": []
+   },
+   "425 6th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "428 15th St": {
+    "primary": null,
+    "all": []
+   },
+   "429 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "43-17 104th St": {
+    "primary": null,
+    "all": []
+   },
+   "43-29 162nd St": {
+    "primary": null,
+    "all": []
+   },
+   "4301 Church Ave": {
+    "primary": null,
+    "all": []
+   },
+   "431 6th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "431 W 121st St": {
+    "primary": null,
+    "all": []
+   },
+   "435 W 31st St": {
+    "primary": null,
+    "all": []
+   },
+   "439 3rd Avenue": {
+    "primary": null,
+    "all": []
+   },
+   "44 W 29th St": {
+    "primary": null,
+    "all": []
+   },
+   "445 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "447 Central Ave": {
+    "primary": null,
+    "all": []
+   },
+   "449 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "45 Havemeyer St": {
+    "primary": null,
+    "all": []
+   },
+   "45 Irving Ave": {
+    "primary": null,
+    "all": []
+   },
+   "45 S 3rd St": {
+    "primary": null,
+    "all": []
+   },
+   "45-54 Bell Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "450 Park Ave S": {
+    "primary": null,
+    "all": []
+   },
+   "454 9th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "454 E 84th St Store Front": {
+    "primary": null,
+    "all": []
+   },
+   "455 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "455 W 34th St": {
+    "primary": null,
+    "all": []
+   },
+   "46-09 Queens Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "46-36 Vernon Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "462 Irving Ave": {
+    "primary": null,
+    "all": []
+   },
+   "468 4th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "46th Rd": {
+    "primary": null,
+    "all": []
+   },
+   "46th St": {
+    "primary": null,
+    "all": []
+   },
+   "47-14 30th Ave.": {
+    "primary": null,
+    "all": []
+   },
+   "47-40 Center Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "473 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "476 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "480 10th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "486 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "499 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "4th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "4th Ave & 23rd St": {
+    "primary": null,
+    "all": []
+   },
+   "4th Ave & 45th St": {
+    "primary": null,
+    "all": []
+   },
+   "5 E 48th St": {
+    "primary": null,
+    "all": []
+   },
+   "5 Rivington St": {
+    "primary": null,
+    "all": []
+   },
+   "5-33 51st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "505 Franklin Ave": {
+    "primary": null,
+    "all": []
+   },
+   "518 Nostrand Ave": {
+    "primary": null,
+    "all": []
+   },
+   "523 Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "52nd St & 3rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "534 E 14th St": {
+    "primary": null,
+    "all": []
+   },
+   "54 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "544 Union Ave": {
+    "primary": null,
+    "all": []
+   },
+   "54W Henry St": {
+    "primary": null,
+    "all": []
+   },
+   "555 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "555 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "565 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "57 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "57 2nd Avenue": {
+    "primary": null,
+    "all": []
+   },
+   "572 Atlantic Ave": {
+    "primary": null,
+    "all": []
+   },
+   "575 Union St": {
+    "primary": null,
+    "all": []
+   },
+   "58 W 44th St": {
+    "primary": null,
+    "all": []
+   },
+   "595 Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "59th St & 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "5th Ave & 11th St": {
+    "primary": null,
+    "all": []
+   },
+   "5th Ave & 18th St": {
+    "primary": null,
+    "all": []
+   },
+   "5th Ave & 21st St": {
+    "primary": null,
+    "all": []
+   },
+   "5th Ave & Berkeley Pl": {
+    "primary": null,
+    "all": []
+   },
+   "6 E 42nd St": {
+    "primary": null,
+    "all": []
+   },
+   "6 Hanover Street": {
+    "primary": null,
+    "all": []
+   },
+   "60-11 39th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "605 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "608a Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "609 Vanderbilt Ave": {
+    "primary": null,
+    "all": []
+   },
+   "60s": {
+    "primary": null,
+    "all": []
+   },
+   "61-47 188th St": {
+    "primary": null,
+    "all": []
+   },
+   "61-51 188th St": {
+    "primary": null,
+    "all": []
+   },
+   "610 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "62-24 Woodhaven Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "620 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "620 Union St": {
+    "primary": null,
+    "all": []
+   },
+   "63 Bayard St": {
+    "primary": null,
+    "all": []
+   },
+   "631 Vanderbilt Ave": {
+    "primary": null,
+    "all": []
+   },
+   "636 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "64-08 Myrtle Avenue": {
+    "primary": null,
+    "all": []
+   },
+   "65-30 Kissena Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "65A Green St": {
+    "primary": null,
+    "all": []
+   },
+   "66 Front St": {
+    "primary": null,
+    "all": []
+   },
+   "66-69 Fresh Pond Rd": {
+    "primary": null,
+    "all": []
+   },
+   "66th St": {
+    "primary": null,
+    "all": []
+   },
+   "66th St between 1st and 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "67 Driggs Ave": {
+    "primary": null,
+    "all": []
+   },
+   "67-14 Forest Ave": {
+    "primary": null,
+    "all": []
+   },
+   "69 Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "6th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "6th Ave & 12th St": {
+    "primary": null,
+    "all": []
+   },
+   "6th St & 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "7-18 Barton Ave": {
+    "primary": null,
+    "all": []
+   },
+   "70 Washington Square S": {
+    "primary": null,
+    "all": []
+   },
+   "700 E 9th St": {
+    "primary": null,
+    "all": []
+   },
+   "703 Hart St": {
+    "primary": null,
+    "all": []
+   },
+   "70th St": {
+    "primary": null,
+    "all": []
+   },
+   "71 Orchard St": {
+    "primary": null,
+    "all": []
+   },
+   "71 Pineapple St": {
+    "primary": null,
+    "all": []
+   },
+   "71 Smith St": {
+    "primary": null,
+    "all": []
+   },
+   "71-32 Roosevelt Ave": {
+    "primary": null,
+    "all": []
+   },
+   "71-60 Austin St": {
+    "primary": null,
+    "all": []
+   },
+   "719 4th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "71st St": {
+    "primary": null,
+    "all": []
+   },
+   "71st St btw Columbus and Amsterdam": {
+    "primary": null,
+    "all": []
+   },
+   "72 W 38th St": {
+    "primary": null,
+    "all": []
+   },
+   "72-01 Austin St": {
+    "primary": null,
+    "all": []
+   },
+   "721 Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "725 Fulton St": {
+    "primary": null,
+    "all": []
+   },
+   "72nd St": {
+    "primary": null,
+    "all": []
+   },
+   "73 W Houston St": {
+    "primary": null,
+    "all": []
+   },
+   "733 Madison St": {
+    "primary": null,
+    "all": []
+   },
+   "73rd St": {
+    "primary": null,
+    "all": []
+   },
+   "750 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "75th St": {
+    "primary": null,
+    "all": []
+   },
+   "75th St bet. 1st Ave and York Ave": {
+    "primary": null,
+    "all": []
+   },
+   "76 Montague St": {
+    "primary": null,
+    "all": []
+   },
+   "77 Hoyt St": {
+    "primary": null,
+    "all": []
+   },
+   "771 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "772 Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "778 Seneca Ave": {
+    "primary": null,
+    "all": []
+   },
+   "78 Rockwell Pl": {
+    "primary": null,
+    "all": []
+   },
+   "78 W 3rd St": {
+    "primary": null,
+    "all": []
+   },
+   "78-25 37th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "78th St & 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "79-01 37th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "79-06 Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "796 9th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "79th St": {
+    "primary": null,
+    "all": []
+   },
+   "7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "7th Ave & Garfield Pl": {
+    "primary": null,
+    "all": []
+   },
+   "80 Franklin St": {
+    "primary": null,
+    "all": []
+   },
+   "80-25 37th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "80s St": {
+    "primary": null,
+    "all": []
+   },
+   "81-05 Queens Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "810 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "81st St": {
+    "primary": null,
+    "all": []
+   },
+   "82-01 Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "822 5th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "829 11th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "82nd St": {
+    "primary": null,
+    "all": []
+   },
+   "82nd St & 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "82nd St between Amsterdam Ave and Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "836 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "84-73 Parsons Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "84th St": {
+    "primary": null,
+    "all": []
+   },
+   "84th St & Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "85 Debevoise Ave": {
+    "primary": null,
+    "all": []
+   },
+   "85 Livingston St": {
+    "primary": null,
+    "all": []
+   },
+   "853 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "85th St & York Ave": {
+    "primary": null,
+    "all": []
+   },
+   "86-12 Whitney Ave": {
+    "primary": null,
+    "all": []
+   },
+   "861 Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "864 10th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "86th St": {
+    "primary": null,
+    "all": []
+   },
+   "86th St & 15th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "86th St & Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "873 Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "87th St & Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "888 8th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "88th St": {
+    "primary": null,
+    "all": []
+   },
+   "89 E 42nd St": {
+    "primary": null,
+    "all": []
+   },
+   "89-11 Merrick Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "8th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "8th Ave & 40th St": {
+    "primary": null,
+    "all": []
+   },
+   "9 Meserole St": {
+    "primary": null,
+    "all": []
+   },
+   "90 Rivington St": {
+    "primary": null,
+    "all": []
+   },
+   "90-15 Queens Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "912 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "914 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "91st St": {
+    "primary": null,
+    "all": []
+   },
+   "91st St & Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "928 Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "92nd St": {
+    "primary": null,
+    "all": []
+   },
+   "92nd St & Amsterdam Ave": {
+    "primary": null,
+    "all": []
+   },
+   "92nd St & Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "93 Worth St": {
+    "primary": null,
+    "all": []
+   },
+   "93rd St & Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "93rd St & Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "941 2nd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "941 Willoughby Ave": {
+    "primary": null,
+    "all": []
+   },
+   "942 Bergen St": {
+    "primary": null,
+    "all": []
+   },
+   "947 Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "95-17 63rd Dr": {
+    "primary": null,
+    "all": []
+   },
+   "956 3rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "95th St": {
+    "primary": null,
+    "all": []
+   },
+   "96th St": {
+    "primary": null,
+    "all": []
+   },
+   "96th St & Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "96th St & Madison Ave": {
+    "primary": null,
+    "all": []
+   },
+   "96th St between Broadway and Amsterdam": {
+    "primary": null,
+    "all": []
+   },
+   "97 7th Ave": {
+    "primary": null,
+    "all": []
+   },
+   "97 Wythe Ave": {
+    "primary": null,
+    "all": []
+   },
+   "97th St & Madison Ave": {
+    "primary": null,
+    "all": []
+   },
+   "98 Thompson St": {
+    "primary": null,
+    "all": []
+   },
+   "984 Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "993 Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "9th St": {
+    "primary": null,
+    "all": []
+   },
+   "9th St & Ave C": {
+    "primary": null,
+    "all": []
+   },
+   "across from Lincoln Center": {
+    "primary": null,
+    "all": []
+   },
+   "Ainslie St": {
+    "primary": null,
+    "all": []
+   },
+   "Amboy Rd": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 113th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 126th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 73rd St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 80th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 82nd St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 84th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 85th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 95th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave & 98th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave around 100th St": {
+    "primary": null,
+    "all": []
+   },
+   "Amsterdam Ave btwn 89th & 90th St": {
+    "primary": null,
+    "all": []
+   },
+   "Austin St": {
+    "primary": null,
+    "all": []
+   },
+   "Ave A": {
+    "primary": null,
+    "all": []
+   },
+   "Ave B": {
+    "primary": null,
+    "all": []
+   },
+   "Ave B between 13th and 14th St": {
+    "primary": null,
+    "all": []
+   },
+   "Ave C": {
+    "primary": null,
+    "all": []
+   },
+   "Avenue A": {
+    "primary": null,
+    "all": []
+   },
+   "Bay St": {
+    "primary": null,
+    "all": []
+   },
+   "Bay St & Sand St": {
+    "primary": null,
+    "all": []
+   },
+   "Bedford Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Bedford Ave & Jefferson Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Bogart St": {
+    "primary": null,
+    "all": []
+   },
+   "Bond St": {
+    "primary": null,
+    "all": []
+   },
+   "Brighton Beach Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 101st St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 102nd St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 111th St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 114th St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 129th St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 62nd St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 63rd St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 87th St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 92nd St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 95th St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway & 9th St": {
+    "primary": null,
+    "all": []
+   },
+   "Broadway between 87th and 88th St": {
+    "primary": null,
+    "all": []
+   },
+   "Burns St": {
+    "primary": null,
+    "all": []
+   },
+   "Bushwick Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Bushwick Ave & Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "Canton Ave & East 7th St": {
+    "primary": null,
+    "all": []
+   },
+   "Center Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "Church Ave & East 8th St": {
+    "primary": null,
+    "all": []
+   },
+   "Classon Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Columbus Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Columbus Ave & 71st St": {
+    "primary": null,
+    "all": []
+   },
+   "Columbus Ave & 77th St": {
+    "primary": null,
+    "all": []
+   },
+   "Columbus Ave & 91st St": {
+    "primary": null,
+    "all": []
+   },
+   "Columbus Ave & W 83rd St": {
+    "primary": null,
+    "all": []
+   },
+   "Columbus Ave between 104th and 105th St": {
+    "primary": null,
+    "all": []
+   },
+   "Coney Island Ave": {
+    "primary": "borough:Brooklyn",
+    "all": [
+     "borough:Brooklyn"
+    ]
+   },
+   "Coney Island Ave & Ave P": {
+    "primary": "borough:Brooklyn",
+    "all": [
+     "borough:Brooklyn"
+    ]
+   },
+   "Court St": {
+    "primary": null,
+    "all": []
+   },
+   "Devoe St & Union Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Ditmars": {
+    "primary": null,
+    "all": []
+   },
+   "Driggs Ave": {
+    "primary": null,
+    "all": []
+   },
+   "E 75th St between York & 1st Ave": {
+    "primary": null,
+    "all": []
+   },
+   "E 80th St": {
+    "primary": null,
+    "all": []
+   },
+   "E 9th St": {
+    "primary": null,
+    "all": []
+   },
+   "Eastchester Rd & Morris Park Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Edgecombe": {
+    "primary": null,
+    "all": []
+   },
+   "Emmons Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Flatbush Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Flatbush Avenue": {
+    "primary": null,
+    "all": []
+   },
+   "Flushing Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Forest Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Franklin Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Franklin St": {
+    "primary": null,
+    "all": []
+   },
+   "Franklin St & Eagle St": {
+    "primary": null,
+    "all": []
+   },
+   "Freeman St": {
+    "primary": null,
+    "all": []
+   },
+   "Fresh Pond Rd": {
+    "primary": null,
+    "all": []
+   },
+   "Graham Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Grand St": {
+    "primary": null,
+    "all": []
+   },
+   "Green St": {
+    "primary": null,
+    "all": []
+   },
+   "Halsey St": {
+    "primary": null,
+    "all": []
+   },
+   "Hart St": {
+    "primary": null,
+    "all": []
+   },
+   "Havemeyer St": {
+    "primary": null,
+    "all": []
+   },
+   "Hudson St": {
+    "primary": null,
+    "all": []
+   },
+   "Humboldt St": {
+    "primary": null,
+    "all": []
+   },
+   "Hyatt St": {
+    "primary": null,
+    "all": []
+   },
+   "inside the lobby of 22 Vanderbilt, 335 Madison Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Jackson Ave & 43rd Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Jane St": {
+    "primary": null,
+    "all": []
+   },
+   "Jefferson St": {
+    "primary": null,
+    "all": []
+   },
+   "Kent St": {
+    "primary": null,
+    "all": []
+   },
+   "Lafayette St": {
+    "primary": null,
+    "all": []
+   },
+   "LaGuardia Pl": {
+    "primary": null,
+    "all": []
+   },
+   "Lenox": {
+    "primary": null,
+    "all": []
+   },
+   "Lexington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Lexington Ave & 77th St": {
+    "primary": null,
+    "all": []
+   },
+   "Lexington Ave & 89th St": {
+    "primary": null,
+    "all": []
+   },
+   "Lexington Ave & 90th St": {
+    "primary": null,
+    "all": []
+   },
+   "Macombs Pl": {
+    "primary": null,
+    "all": []
+   },
+   "Macombs Place": {
+    "primary": null,
+    "all": []
+   },
+   "Madison Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Madison Ave between 96th and 97th St": {
+    "primary": null,
+    "all": []
+   },
+   "Malcolm X Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "Malt Dr": {
+    "primary": null,
+    "all": []
+   },
+   "Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Manhattan Ave & India St": {
+    "primary": null,
+    "all": []
+   },
+   "Mercer St": {
+    "primary": null,
+    "all": []
+   },
+   "Meserole Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Meserole Ave & Manhattan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Meserole St": {
+    "primary": null,
+    "all": []
+   },
+   "Metropolitan Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Morris Park Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Myrtle Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Myrtle Ave & Broadway": {
+    "primary": null,
+    "all": []
+   },
+   "Myrtle Ave & Forest Ave": {
+    "primary": null,
+    "all": []
+   },
+   "N 6th St": {
+    "primary": null,
+    "all": []
+   },
+   "N6 or N5": {
+    "primary": null,
+    "all": []
+   },
+   "Nassau Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Nassau Ave & Sutton St": {
+    "primary": null,
+    "all": []
+   },
+   "near 72nd St": {
+    "primary": null,
+    "all": []
+   },
+   "New Dorp Lane": {
+    "primary": null,
+    "all": []
+   },
+   "New Dorp Ln": {
+    "primary": null,
+    "all": []
+   },
+   "Northern Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "Northern Blvd & 196th St": {
+    "primary": null,
+    "all": []
+   },
+   "Northern Blvd & 80th St": {
+    "primary": null,
+    "all": []
+   },
+   "Parkside Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Patchen Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Pearl St": {
+    "primary": null,
+    "all": []
+   },
+   "Pier 62": {
+    "primary": null,
+    "all": []
+   },
+   "Pinehurst Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Prospect Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Prospect Park W": {
+    "primary": null,
+    "all": []
+   },
+   "Pulitzer Hall": {
+    "primary": null,
+    "all": []
+   },
+   "Queens Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "Roebling St": {
+    "primary": null,
+    "all": []
+   },
+   "Roebling St & N 9th St": {
+    "primary": null,
+    "all": []
+   },
+   "Roosevelt Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Sea Breeze Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Seneca Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Smith St": {
+    "primary": null,
+    "all": []
+   },
+   "Sotheby's": {
+    "primary": null,
+    "all": []
+   },
+   "South 5th St": {
+    "primary": null,
+    "all": []
+   },
+   "St Marks Pl": {
+    "primary": "neighborhood:East Village",
+    "all": [
+     "neighborhood:East Village"
+    ]
+   },
+   "St. Marks Pl": {
+    "primary": "neighborhood:East Village",
+    "all": [
+     "neighborhood:East Village"
+    ]
+   },
+   "Steinway St": {
+    "primary": null,
+    "all": []
+   },
+   "The Africa Center": {
+    "primary": null,
+    "all": []
+   },
+   "Thompson St": {
+    "primary": null,
+    "all": []
+   },
+   "Union Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Union Ave & Ainslie St": {
+    "primary": null,
+    "all": []
+   },
+   "University Pl & 13th St": {
+    "primary": null,
+    "all": []
+   },
+   "University Place": {
+    "primary": null,
+    "all": []
+   },
+   "Vanderbilt Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Vernon Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "Victory Blvd": {
+    "primary": null,
+    "all": []
+   },
+   "W 60th St": {
+    "primary": null,
+    "all": []
+   },
+   "W 71st St": {
+    "primary": null,
+    "all": []
+   },
+   "Washington Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Waverly Pl": {
+    "primary": null,
+    "all": []
+   },
+   "Willoughby Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Woodside Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Wyckoff Ave": {
+    "primary": null,
+    "all": []
+   },
+   "Wyckoff Ave & Himrod St": {
+    "primary": null,
+    "all": []
+   },
+   "Wythe Ave": {
+    "primary": null,
+    "all": []
+   },
+   "York Ave": {
+    "primary": null,
+    "all": []
+   },
+   "York Ave & 84th St": {
+    "primary": null,
+    "all": []
+   },
+   "York Ave between 84th and 85th St": {
+    "primary": null,
+    "all": []
+   },
+   "York Ave in the 70s": {
+    "primary": null,
+    "all": []
+   }
+  }
+ }
+}

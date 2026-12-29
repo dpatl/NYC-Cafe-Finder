@@ -3,9 +3,9 @@
     "generated_at": "2026-12-08T16:41:35Z",
     "origin": "fixture",
     "counts": {
-      "cafes": 43,
-      "mentions": 65,
-      "documents": 35,
+      "cafes": 47,
+      "mentions": 72,
+      "documents": 39,
       "creators": 5,
       "matchReviews": 9
     }
@@ -250,6 +250,23 @@
       "longitude": -73.91621694758
     },
     {
+      "id": 287,
+      "name": "BRIGHT SIDE",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "184 KENT AVENUE",
+      "borough": "Brooklyn",
+      "zipcode": "11249",
+      "source": "nyc_dohmh_inspections",
+      "website": "brightside.cafe",
+      "is_airport": false,
+      "latitude": 40.718483480375,
+      "longitude": -73.963698098788
+    },
+    {
       "id": 417,
       "name": "CAPITAL ONE CAFE",
       "chain": "Capital One Cafe",
@@ -350,6 +367,23 @@
       "is_airport": false,
       "latitude": 40.738983892759,
       "longitude": -73.989307785631
+    },
+    {
+      "id": 611,
+      "name": "DEVOCION",
+      "chain": "Devocion",
+      "category": "coffee",
+      "work_friendly": true,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "148 GRAND STREET",
+      "borough": "Brooklyn",
+      "zipcode": "11249",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false,
+      "latitude": 40.714799471614,
+      "longitude": -73.962062415514
     },
     {
       "id": 648,
@@ -486,6 +520,23 @@
       "is_airport": false,
       "latitude": 40.716812589198,
       "longitude": -73.944753090851
+    },
+    {
+      "id": 1172,
+      "name": "LOAF ON PAPER",
+      "chain": null,
+      "category": "coffee",
+      "work_friendly": null,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "64 GRAND ST",
+      "borough": "Brooklyn",
+      "zipcode": "11249",
+      "source": "nyc_dohmh_inspections",
+      "website": null,
+      "is_airport": false,
+      "latitude": 40.715851632915,
+      "longitude": -73.964936848618
     },
     {
       "id": 1181,
@@ -707,6 +758,23 @@
       "is_airport": false,
       "latitude": 40.74639320373535,
       "longitude": -73.89377975463867
+    },
+    {
+      "id": 2562,
+      "name": "Café Miguel",
+      "chain": null,
+      "category": null,
+      "work_friendly": true,
+      "match_exclude": null,
+      "match_exclude_reason": null,
+      "address": "636 Grand St",
+      "borough": "Brooklyn",
+      "zipcode": "11211",
+      "source": "overture",
+      "website": "grandstreetbk.org",
+      "is_airport": false,
+      "latitude": 40.71119689941406,
+      "longitude": -73.94672012329102
     },
     {
       "id": 3194,
@@ -1990,6 +2058,56 @@
       "match_candidates": []
     },
     {
+      "id": 373,
+      "document_id": 192,
+      "cafe_id": 2562,
+      "raw_name": "Cafe Miguel",
+      "location_hint": "Williamsburg",
+      "attributes": {},
+      "sentiment": "positive",
+      "evidence": "Cafe Miguel on Grand",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": "Grand St",
+          "location_hint": "Williamsburg"
+        },
+        "rule": "street_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "street": "grand st",
+        "distance_m": 940.2,
+        "name_score": 100,
+        "street_gap": null,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        },
+        "weak_venue_line": ["name_only"]
+      },
+      "match_candidates": [
+        {
+          "name": "Café Miguel",
+          "cafe_id": 2562,
+          "distance_m": 940.2,
+          "name_score": 100
+        }
+      ]
+    },
+    {
       "id": 384,
       "document_id": 192,
       "cafe_id": null,
@@ -2187,6 +2305,72 @@
           "name": "MADAME BONTE",
           "cafe_id": 1201,
           "distance_m": 1319,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 446,
+      "document_id": 197,
+      "cafe_id": 1172,
+      "raw_name": "loaf on paper",
+      "location_hint": "Greenpoint",
+      "attributes": {
+        "noise": {
+          "value": "quiet",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/Greenpoint/comments/1x6q9rt/working_coffee_shops_greenpoint_or_williamsburg/phrg08r/"
+          },
+          "evidence": "loaf on paper is actually such a peaceful place to work!!!!!"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "comment_permalink": "https://www.reddit.com/r/Greenpoint/comments/1x6q9rt/working_coffee_shops_greenpoint_or_williamsburg/phrg08r/"
+          },
+          "evidence": "loaf on paper is actually such a peaceful place to work!!!!!"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "loaf on paper is actually such a peaceful place to work!!!!!",
+      "match_score": 100,
+      "needs_review": true,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Greenpoint"
+        },
+        "rule": "review_outside_area",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Greenpoint",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": 1974.6,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Greenpoint",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "LOAF ON PAPER",
+          "cafe_id": 1172,
+          "distance_m": 1974.6,
           "name_score": 100
         }
       ]
@@ -2741,6 +2925,138 @@
           "name": "KONA COFFEE ROASTERS",
           "cafe_id": 1049,
           "distance_m": 697.5,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 529,
+      "document_id": 204,
+      "cafe_id": 2562,
+      "raw_name": "Café Miguel",
+      "location_hint": "Williamsburg",
+      "attributes": {
+        "wifi": {
+          "value": "good",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "because the coffee is strong and so is the wifi"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "there will almost certainly be laptops, people on coffee dates"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "there will almost certainly be laptops, people on coffee dates",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": "636 Grand St",
+          "location_hint": "Williamsburg"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": 940.2,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Café Miguel",
+          "cafe_id": 2562,
+          "distance_m": 940.2,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 533,
+      "document_id": 204,
+      "cafe_id": 611,
+      "raw_name": "Devoción",
+      "location_hint": "Williamsburg",
+      "attributes": {
+        "seating_types": {
+          "value": ["couches"],
+          "locator": {
+            "found": true,
+            "section": "post"
+          },
+          "evidence": "grab a table by a chest on a rug near a leather sofa"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "grab a table by a chest on a rug near a leather sofa",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": "148 Grand St",
+          "location_hint": "Williamsburg"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": true,
+        "distance_m": 854.3,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Devocion Coffee",
+          "cafe_id": 2293,
+          "distance_m": 219.6,
+          "name_score": 100
+        },
+        {
+          "name": "DEVOCION",
+          "cafe_id": 611,
+          "distance_m": 854.3,
+          "name_score": 100
+        },
+        {
+          "name": "Devoción",
+          "cafe_id": 2652,
+          "distance_m": 1093.2,
           "name_score": 100
         }
       ]
@@ -4242,6 +4558,256 @@
           "name_score": 100
         }
       ]
+    },
+    {
+      "id": 2347,
+      "document_id": 467,
+      "cafe_id": 1172,
+      "raw_name": "Loaf on Paper",
+      "location_hint": "Williamsburg",
+      "attributes": {
+        "what_to_order": {
+          "value": ["miso banana bread", "black sesame loaf"],
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://brewatlas.co/new-york/williamsburg:5656fb56318eb180"
+          },
+          "evidence": "plus miso banana bread and black sesame loaf"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "plus miso banana bread and black sesame loaf",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": "Grand St",
+          "location_hint": "Williamsburg"
+        },
+        "rule": "street_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "street": "grand st",
+        "distance_m": 1085.9,
+        "name_score": 100,
+        "street_gap": null,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "LOAF ON PAPER",
+          "cafe_id": 1172,
+          "distance_m": 1085.9,
+          "name_score": 100
+        }
+      ]
+    },
+    {
+      "id": 2409,
+      "document_id": 455,
+      "cafe_id": 287,
+      "raw_name": "Brightside",
+      "location_hint": "Williamsburg",
+      "attributes": {
+        "wifi": {
+          "value": "none",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "request_key": "scrapecreators:reddit/post-comments:t6kz34:3c48269f1a6ffc11",
+            "comment_permalink": "https://www.reddit.com/r/williamsburg/comments/t6kz34/favorite_coffee_shops_to_work_out_of_in_the/hzgatlw/"
+          },
+          "evidence": "I really like Brightside but no plugs/ wifi"
+        },
+        "outlets": {
+          "value": "none",
+          "locator": {
+            "found": true,
+            "section": "comment",
+            "request_key": "scrapecreators:reddit/post-comments:t6kz34:3c48269f1a6ffc11",
+            "comment_permalink": "https://www.reddit.com/r/williamsburg/comments/t6kz34/favorite_coffee_shops_to_work_out_of_in_the/hzgatlw/"
+          },
+          "evidence": "I really like Brightside but no plugs/ wifi"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "I really like Brightside but no plugs/ wifi",
+      "match_score": 95.24,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": null,
+          "location_hint": "Williamsburg"
+        },
+        "rule": "name_in_neighborhood",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": false,
+        "distance_m": 1281.5,
+        "name_score": 95.24,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "BRIGHT SIDE",
+          "cafe_id": 287,
+          "distance_m": 1281.5,
+          "name_score": 95.24
+        }
+      ]
+    },
+    {
+      "id": 2919,
+      "document_id": 486,
+      "cafe_id": 611,
+      "raw_name": "Devoción",
+      "location_hint": "Williamsburg",
+      "attributes": {
+        "vibe": {
+          "value": ["bright", "plants"],
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "A converted warehouse with skylights, hanging plants, and long communal tables"
+        },
+        "opens": {
+          "value": "07:00",
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "Mon–Fri 7am–6pm; Sat–Sun 7:30am–6pm"
+        },
+        "closes": {
+          "value": "18:00",
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "Mon–Fri 7am–6pm; Sat–Sun 7:30am–6pm"
+        },
+        "outlets": {
+          "value": "many",
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "long communal tables lined with outlet strips"
+        },
+        "best_times": {
+          "value": "before 9am",
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "Get there before 9am if you want to stay all day."
+        },
+        "seating_types": {
+          "value": ["communal_table"],
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "long communal tables lined with outlet strips"
+        },
+        "laptop_friendly": {
+          "value": "yes",
+          "locator": {
+            "found": true,
+            "section": "post",
+            "request_key": "firecrawl:firecrawl_scrape:https://studynearby.com/best-places-to-study-in-brooklyn-new-york:2b4f0c4f0683e4d6"
+          },
+          "evidence": "genuinely built for people who plan to stay a while"
+        }
+      },
+      "sentiment": "positive",
+      "evidence": "long communal tables lined with outlet strips",
+      "match_score": 100,
+      "needs_review": false,
+      "match_reasons": {
+        "hint": {
+          "borough": "Brooklyn",
+          "address_hint": "148 Grand St",
+          "location_hint": "Williamsburg"
+        },
+        "rule": "address_match",
+        "areas": [
+          {
+            "kind": "neighborhood",
+            "name": "Williamsburg",
+            "borough": "Brooklyn"
+          },
+          {
+            "kind": "borough",
+            "name": "Brooklyn"
+          }
+        ],
+        "chain": true,
+        "distance_m": 854.3,
+        "name_score": 100,
+        "resolved_area": {
+          "kind": "neighborhood",
+          "name": "Williamsburg",
+          "borough": "Brooklyn"
+        }
+      },
+      "match_candidates": [
+        {
+          "name": "Devocion Coffee",
+          "cafe_id": 2293,
+          "distance_m": 219.6,
+          "name_score": 100
+        },
+        {
+          "name": "DEVOCION",
+          "cafe_id": 611,
+          "distance_m": 854.3,
+          "name_score": 100
+        },
+        {
+          "name": "Devoción",
+          "cafe_id": 2652,
+          "distance_m": 1093.2,
+          "name_score": 100
+        }
+      ]
     }
   ],
   "documents": [
@@ -4519,6 +5085,19 @@
       "account_url": null
     },
     {
+      "id": 197,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/Greenpoint/comments/1x6q9rt/",
+      "creator_id": null,
+      "title": "Working Coffee Shops Greenpoint or Williamsburg",
+      "published_at": "2026-10-15T16:26:03+00:00",
+      "collected_at": "2026-11-29T11:22:11.869801+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
       "id": 201,
       "source_type": "blog",
       "source_name": "theworkingline.com",
@@ -4699,6 +5278,45 @@
       "media_kind": "text",
       "account_handle": null,
       "account_url": null
+    },
+    {
+      "id": 455,
+      "source_type": "reddit",
+      "source_name": "reddit",
+      "url": "https://www.reddit.com/r/williamsburg/comments/t6kz34/",
+      "creator_id": null,
+      "title": "Favorite Coffee Shops to work out of in the neighborhood?",
+      "published_at": "2022-03-04T15:06:57+00:00",
+      "collected_at": "2026-12-18T02:35:36.622321+00:00",
+      "media_kind": "text",
+      "account_handle": null,
+      "account_url": null
+    },
+    {
+      "id": 467,
+      "source_type": "blog",
+      "source_name": "brewatlas.co",
+      "url": "https://brewatlas.co/new-york/williamsburg",
+      "creator_id": null,
+      "title": "Best Coffee in Williamsburg, New York (2026) | BrewAtlas",
+      "published_at": null,
+      "collected_at": "2026-12-18T02:45:42.026744+00:00",
+      "media_kind": "text",
+      "account_handle": "brewatlas.co",
+      "account_url": "https://brewatlas.co/"
+    },
+    {
+      "id": 486,
+      "source_type": "blog",
+      "source_name": "studynearby.com",
+      "url": "https://studynearby.com/best-places-to-study-in-brooklyn-new-york",
+      "creator_id": null,
+      "title": "12 Best Study Spots in Brooklyn — Libraries, Cafés & Neighborhood Picks (2026) - Study Nearby",
+      "published_at": "2026-05-09T22:17:17+00:00",
+      "collected_at": "2026-12-18T02:49:34.620085+00:00",
+      "media_kind": "text",
+      "account_handle": "studynearby.com",
+      "account_url": "https://studynearby.com/"
     }
   ],
   "creators": [

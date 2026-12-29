@@ -103,6 +103,12 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Hudson Yards", MANHATTAN, 40.7540, -74.0010, 500),
     _n("Upper West Side", MANHATTAN, 40.7870, -73.9754, 1500, "UWS"),
     _n("Upper East Side", MANHATTAN, 40.7736, -73.9566, 1500, "UES"),
+    _n("Yorkville", MANHATTAN, 40.7765, -73.9490, 800),  # inside Upper East Side
+    # Lenox Hill and Sutton Place circles overlap each other and Roosevelt Island.
+    # Lincoln Square overlaps Hell's Kitchen.
+    _n("Lenox Hill", MANHATTAN, 40.7665, -73.9600, 600, "Lennox Hill"),  # inside Upper East Side
+    _n("Lincoln Square", MANHATTAN, 40.7740, -73.9843, 600, "Lincoln Sq"),  # overlaps UWS
+    _n("Sutton Place", MANHATTAN, 40.7582, -73.9622, 400, "Sutton Pl"),  # inside Midtown East
     _n("Morningside Heights", MANHATTAN, 40.8090, -73.9620, 700, "Morningside"),
     _n("Harlem", MANHATTAN, 40.8116, -73.9465, 1300, "Central Harlem"),
     _n("East Harlem", MANHATTAN, 40.7957, -73.9389, 1000, "El Barrio", "Spanish Harlem"),
@@ -146,7 +152,14 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Midwood", BROOKLYN, 40.6204, -73.9600, 1200),
     _n("Sheepshead Bay", BROOKLYN, 40.5865, -73.9440, 1200),
     _n("Bensonhurst", BROOKLYN, 40.6045, -73.9965, 1300),
+    _n("Bath Beach", BROOKLYN, 40.6020, -74.0035, 900),  # inside Bensonhurst
     _n("Cypress Hills", BROOKLYN, 40.6830, -73.8770, 1000),
+    # Navy Yard overlap: Fort Greene, Williamsburg
+    _n("Navy Yard", BROOKLYN, 40.7008, -73.9722, 600, "Brooklyn Navy Yard", "BK Navy Yard"),
+    # Brooklyn Bridge Park overlaps DUMBO and Downtown Brooklyn.
+    _n("Brooklyn Bridge Park", BROOKLYN, 40.6965, -73.9965, 700),  # inside Brooklyn Heights
+    _n("South Slope", BROOKLYN, 40.6620, -73.9852, 650),  # overlaps Park Slope, Windsor Terrace
+    _n("Montrose", BROOKLYN, 40.7072, -73.9395, 500),  # inside East Williamsburg
     # Queens
     _n("Astoria", QUEENS, 40.7644, -73.9235, 1500),
     _n("Long Island City", QUEENS, 40.7447, -73.9485, 1200, "LIC"),
@@ -173,11 +186,15 @@ NEIGHBORHOODS: tuple[Neighborhood, ...] = (
     _n("Riverdale", BRONX, 40.8900, -73.9120, 1500),
     _n("City Island", BRONX, 40.8468, -73.7867, 900),
     _n("Morris Park", BRONX, 40.8525, -73.8500, 900),
+    _n("Hunts Point", BRONX, 40.8120, -73.8835, 1000),
+    _n("Throggs Neck", BRONX, 40.8218, -73.8205, 1500, "Throgs Neck"),
     # Staten Island
     _n("St. George", STATEN_ISLAND, 40.6437, -74.0773, 700, "Saint George"),
     _n("Stapleton", STATEN_ISLAND, 40.6270, -74.0770, 700),
     _n("West Brighton", STATEN_ISLAND, 40.6310, -74.1100, 900),
     _n("New Dorp", STATEN_ISLAND, 40.5730, -74.1170, 1000),
+    _n("Eltingville", STATEN_ISLAND, 40.5448, -74.1645, 1000),  # overlaps Great Kills
+    _n("Great Kills", STATEN_ISLAND, 40.5535, -74.1515, 1000),  # overlaps Eltingville
     _n("Tottenville", STATEN_ISLAND, 40.5083, -74.2357, 1500),
 )
 # fmt: on
@@ -358,6 +375,20 @@ def _token_aliases() -> list[tuple[tuple[str, ...], Neighborhood | Borough]]:
 
 
 _TOKEN_ALIASES = _token_aliases()
+
+
+def without_area_names(text: str) -> list[str]:
+    """The tokens of ``text`` that are not part of a neighbourhood or borough alias."""
+    tokens = normalize_hint(text).split()
+    for alias, _area in _TOKEN_ALIASES:
+        k = len(alias)
+        i = 0
+        while i + k <= len(tokens):
+            if tuple(tokens[i : i + k]) == alias:
+                del tokens[i : i + k]
+            else:
+                i += 1
+    return tokens
 
 
 def area_borough(area: Neighborhood | Borough) -> str:

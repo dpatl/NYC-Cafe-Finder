@@ -15,7 +15,7 @@
 // row order, how the live filters are written, a `meta` section) these tests
 // do not decide it.
 //
-// Real data: the committed fixture (43 cafes, 65 mentions of which 32 have no
+// Real data: the committed fixture (47 cafes, 72 mentions of which 32 have no
 // cafe, 4 match-excluded cafes) and shapes from read-only samples of the live
 // `cafes`, `cafe_mentions`, `documents` and `content_creators` tables on
 // 2026-12-09: 275 of 541 live mentions have a null cafe_id; 119 cafe names
@@ -84,6 +84,8 @@ const CAFE_KEYS = [
   "website",
   "latitude",
   "longitude",
+  // Task 310.
+  "opening_hours",
 ];
 const MENTION_KEYS = [
   "id",
@@ -389,12 +391,12 @@ describe("criterion 1: toPublicDataset(fixture) holds no private key anywhere", 
 });
 
 describe("criterion 2: mentions without a cafe are dropped; every cafe is kept", () => {
-  it("keeps the fixture's 43 cafes, by id", async () => {
+  it("keeps the fixture's 47 cafes, by id", async () => {
     const { toPublicDataset } = await fresh();
     const fixture = loadFixture();
     const output = toPublicDataset(fixture);
     expect(output.cafes).toHaveLength(fixture.cafes.length);
-    expect(output.cafes).toHaveLength(43);
+    expect(output.cafes).toHaveLength(47);
     expect(ids(output.cafes)).toEqual(ids(fixture.cafes));
   });
 
@@ -406,7 +408,7 @@ describe("criterion 2: mentions without a cafe are dropped; every cafe is kept",
     ).toHaveLength(4);
   });
 
-  it("drops the 32 fixture mentions with cafe_id null and keeps the other 33", async () => {
+  it("drops the 32 fixture mentions with cafe_id null and keeps the other 40", async () => {
     const { toPublicDataset } = await fresh();
     const fixture = loadFixture();
     const output = toPublicDataset(fixture);
@@ -416,7 +418,7 @@ describe("criterion 2: mentions without a cafe are dropped; every cafe is kept",
     expect(ids(output.mentions)).toEqual(
       ids(fixture.mentions.filter((mention) => mention.cafe_id !== null)),
     );
-    expect(output.mentions).toHaveLength(33);
+    expect(output.mentions).toHaveLength(40);
   });
 
   it("keeps mentions that need review (needs_review is shown, not a filter)", async () => {
@@ -436,7 +438,8 @@ describe("criterion 2: mentions without a cafe are dropped; every cafe is kept",
     const fixture = loadFixture();
     const output = toPublicDataset(fixture);
     const sources: Record<string, Row[]> = {
-      cafes: fixture.cafes,
+      // Task 310: the fixture leaves opening_hours out; it is public as null.
+      cafes: fixture.cafes.map((cafe) => ({ opening_hours: null, ...cafe })),
       mentions: fixture.mentions,
       documents: fixture.documents,
       creators: fixture.creators,
@@ -500,7 +503,7 @@ describe("criterion 2: mentions without a cafe are dropped; every cafe is kept",
       mentions: fixture.mentions.filter((m) => m.cafe_id === null),
     });
     expect(output.mentions).toEqual([]);
-    expect(output.cafes).toHaveLength(43);
+    expect(output.cafes).toHaveLength(47);
   });
 
   it("adversarial: Unicode and whitespace-only names pass through unchanged (not trimmed or normalised)", async () => {

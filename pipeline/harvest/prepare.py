@@ -27,7 +27,9 @@ raw response for ``--kind``:
   ``pipeline.harvest.monid_tiktok``): one document with ``Transcript:`` and
   ``Comments:`` blocks, and one ``monid`` request per section's run (``runId`` as the
   provider request id; ``section_requests`` maps ``caption``, ``transcript`` and
-  ``comment``). A bundle without a usable video exits 1.
+  ``comment``). Of a bundle's optional ``"harvest"`` object only ``factory_task_id`` and
+  ``factory_run_id`` are read; they tag every record and do not change its
+  ``request_key``. A bundle without a usable video exits 1.
 - ``instagram``: a scrapecreators ``instagram/user-reels`` response (``{"items":
   [...]}``; live responses wrap each item as ``{"media": {...}}``, which is unwrapped)
   or an ``instagram/post`` response (one item under ``"item"`` or ``"data"``), with
@@ -123,6 +125,11 @@ a scrape's ``metadata.scrapeId``; none is invented. Each row also gets
 ``harvest.transcripts`` maps to that fetch, every other section to the item's own
 request) and ``account_handle`` / ``account_url`` (the creator; ``r/<sub>`` for Reddit,
 whose authors are scrubbed; the blog host).
+
+Reddit searches (task 186): a ``--kind reddit`` file holding a ``reddit/search-posts``
+response (``harvest.capability``, or a ``posts`` list and no ``post``) makes no document.
+It gets one ``harvest_requests`` record with the call's parameters only, rendered in its
+own statement before the documents, also when there are none.
 
 Legacy rows: ``documents`` rows loaded before task 32 may have a null
 ``content_hash``. ``null is distinct from <hash>`` is true, so the first load that
@@ -652,7 +659,16 @@ def _monid_provenance(
     page: Mapping[str, object], rows: Sequence[DocumentRow]
 ) -> list[tuple[DocumentRow, list[RequestRecord]]]:
     """Task 182: one ``monid`` record per section's run (the video's search or video run
-    for the caption, the transcript run, the comments run), each keyed by the video id."""
+    for the caption, the transcript run, the comments run), each keyed by the video id.
+    Task 200: the ``harvest`` block's factory ids are set on the records afterwards, so
+    they stay out of ``request_key`` (a stored run is the same call under any factory
+    run)."""
+    block = page.get("harvest")
+    block = {} if block is None else block
+    if not isinstance(block, Mapping):
+        raise InputError("harvest must be a JSON object")
+    task = _opt_int(block.get("factory_task_id"), "factory_task_id")
+    factory_run = _opt_int(block.get("factory_run_id"), "factory_run_id")
     bundle: MonidBundle = parse_bundle(page)
     out: list[tuple[DocumentRow, list[RequestRecord]]] = []
     for row in rows:
@@ -686,7 +702,8 @@ def _monid_provenance(
             account_handle=handle,
             account_url=url,
         )
-        out.append((new, records))
+        tagged = [replace(r, factory_task_id=task, factory_run_id=factory_run) for r in records]
+        out.append((new, tagged))
     return out
 
 
@@ -739,6 +756,29 @@ def with_provenance(
     return out
 
 
+SEARCH_CAPABILITY = "reddit/search-posts"
+
+
+def _is_reddit_search(page: Mapping[str, object]) -> bool:
+    """Task 186: a ``reddit/search-posts`` response, by ``harvest.capability`` or shape."""
+    if _opt_map(page.get("harvest")).get("capability") == SEARCH_CAPABILITY:
+        return True
+    return isinstance(page.get("posts"), list) and "post" not in page
+
+
+def _search_record(page: Mapping[str, object]) -> RequestRecord:
+    """The one record of a search call: its parameters only, never the post list (search
+    results are not documents, and they carry usernames). The response goes into the
+    fingerprint, so the key is the same for the same file."""
+    block = page.get("harvest")
+    if block is None:
+        block = {}
+    if not isinstance(block, Mapping):
+        raise InputError("harvest must be a JSON object")
+    fetch = _fetch(block, "scrapecreators", SEARCH_CAPABILITY, _str(page.get("requestId")))
+    return fetch.record("search", {}, fingerprint(page))
+
+
 CONVERTERS: dict[str, Callable[[Mapping[str, object], Creators, Names], list[DocumentRow]]] = {
     "reddit": _reddit,
     "tiktok": _tiktok,
@@ -759,6 +799,8 @@ class ReadResult:
     skipped_empty_threads: int = 0
     # Task 78: the harvest_requests records of each row, by url.
     requests: dict[str, list[RequestRecord]] = field(default_factory=dict)
+    # Task 186: one record per Reddit search call; no document links them.
+    searches: list[RequestRecord] = field(default_factory=list)
 
 
 def read_rows(
@@ -775,9 +817,13 @@ def read_rows(
     by_url: dict[str, DocumentRow] = {}
     requests: dict[str, list[RequestRecord]] = {}
     duplicates = skipped = empty = 0
+    searches: list[RequestRecord] = []
     for path in files:
         page = _obj(_load_json(path), path.name)
         try:
+            if kind == "reddit" and _is_reddit_search(page):
+                searches.append(_search_record(page))
+                continue
             rows_with_requests = with_provenance(kind, page, convert(page, creators, cafe_names))
         except ProfilePostError:
             skipped += 1
@@ -793,7 +839,9 @@ def read_rows(
                 del by_url[row.url]
             by_url[row.url] = row
             requests[row.url] = records
-    return ReadResult(list(by_url.values()), len(files), duplicates, skipped, empty, requests)
+    return ReadResult(
+        list(by_url.values()), len(files), duplicates, skipped, empty, requests, searches
+    )
 
 
 def _unique_records(records: Iterable[RequestRecord]) -> list[RequestRecord]:
@@ -875,9 +923,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows, refused_downgrades = split_downgrades(rows, stored, allowed)
         guarded = [r for r in rows if r.url not in allowed]
         unguarded = [r for r in rows if r.url in allowed]
-        records = _unique_records(r for row in rows for r in result.requests.get(row.url, []))
-        sent: set[str] = set()
-        statements = _with_requests(guarded, result.requests, sent, args.batch_size, True)
+        searches = _unique_records(result.searches)
+        records = _unique_records(
+            [*searches, *(r for row in rows for r in result.requests.get(row.url, []))]
+        )
+        sent = {r.request_key for r in searches}
+        statements = render_requests_sql(searches)
+        statements += _with_requests(guarded, result.requests, sent, args.batch_size, True)
         statements += _with_requests(unguarded, result.requests, sent, args.batch_size, False)
     except (InputError, ValueError) as exc:
         return _fail(EXIT_BAD_INPUT, str(exc))

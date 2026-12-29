@@ -225,7 +225,7 @@ describe("criterion 3: activating a bar puts bar=X in the URL, and that page sho
 
   it("a bar chosen from the keyboard leads to the same address as a click", async () => {
     await open(loadFixture());
-    const bar = barFor("Brooklyn", 9);
+    const bar = barFor("Brooklyn", 13);
     bar.focus();
     expect(document.activeElement).toBe(bar);
     // A focused button or link is activated by Enter in a browser; jsdom
@@ -327,7 +327,7 @@ describe("criterion 3: activating a bar puts bar=X in the URL, and that page sho
     const fixture = loadFixture();
     await open(fixture, { bar });
     expectChart(fixture, {});
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
     expect(pageText()).not.toMatch(/undefined|\[object|NaN/);
   });
 
@@ -337,7 +337,7 @@ describe("criterion 3: activating a bar puts bar=X in the URL, and that page sho
     expectChart(fixture, {});
     expect(rowsHeadings().length).toBeLessThanOrEqual(1);
     const shown = Array.from(
-      document.querySelectorAll('a[href^="/cafes/"]'),
+      document.querySelectorAll('a[href^="/admin/cafes/"]'),
     ).length;
     expect([0, 5]).toContain(shown);
   });
@@ -347,7 +347,7 @@ describe("criterion 3: activating a bar puts bar=X in the URL, and that page sho
     // "Manhattan" is a borough; the chart is by category.
     await open(fixture, { groupBy: "category", bar: "Manhattan" });
     expectChart(fixture, { groupBy: "category" });
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
   });
 });
 
@@ -463,15 +463,17 @@ describe("criterion 3: the rows table is paged 50 at a time", () => {
   });
 });
 
-describe("criterion 5: cafe rows link to /cafes/<id>", () => {
+describe("criterion 5: cafe rows link to /admin/cafes/<id>", () => {
   it("each row of the rows table links to its cafe by id, once", async () => {
     const fixture = loadFixture();
     await open(fixture, { bar: "Brooklyn" });
-    const table = rowsTable("Brooklyn", 9);
+    const table = rowsTable("Brooklyn", 13);
     for (const row of dataRows(table)) {
-      const links = row.querySelectorAll('a[href^="/cafes/"]');
+      const links = row.querySelectorAll('a[href*="/cafes/"]');
       expect(links).toHaveLength(1);
-      const id = Number(links[0]?.getAttribute("href")?.slice(7));
+      const id = Number(
+        links[0]?.getAttribute("href")?.slice("/admin/cafes/".length),
+      );
       const cafe = fixture.cafes.find((candidate) => candidate.id === id);
       expect(cafe?.borough).toBe("Brooklyn");
       expect(links[0]?.textContent).toBe(cafe?.name);
@@ -490,9 +492,9 @@ describe("criterion 5: cafe rows link to /cafes/<id>", () => {
       for (const row of dataRows(table)) {
         const id = Number(
           row
-            .querySelector('a[href^="/cafes/"]')
+            .querySelector('a[href^="/admin/cafes/"]')
             ?.getAttribute("href")
-            ?.slice(7),
+            ?.slice("/admin/cafes/".length),
         );
         // Mentions count and Conflicts badges included: they are the cafe's
         // own, over the whole dataset, not zero and not left out.
@@ -512,9 +514,9 @@ describe("criterion 5: cafe rows link to /cafes/<id>", () => {
       for (const row of dataRows(rowsTable(bucket.value, bucket.count))) {
         const id = Number(
           row
-            .querySelector('a[href^="/cafes/"]')
+            .querySelector('a[href^="/admin/cafes/"]')
             ?.getAttribute("href")
-            ?.slice(7),
+            ?.slice("/admin/cafes/".length),
         );
         expect(rowText(row), `cafe ${id}`).toBe(list.rows.get(id));
       }
@@ -527,7 +529,7 @@ describe("criterion 5: mention rows show a source link with the document URL and
     const { row, expected } = await oddRow(1002, "no wifi at all");
     const text = rowText(row);
     expect(text).toContain("First Cafe");
-    expect(hrefsOf(row)).toContain("/cafes/1");
+    expect(hrefsOf(row)).toContain("/admin/cafes/1");
     expect(text).toContain("reddit");
     expect(text).toContain("mixed");
     expect(text).toMatch(/(?<![\w-])matched(?![\w,])/i);
@@ -547,7 +549,7 @@ describe("criterion 5: mention rows show a source link with the document URL and
     expect(text).not.toMatch(/(?<![\d.])(32|31|31\.6|0\.3158|0\.32) \/ 100/);
     expect(text).toMatch(/needs[ _]review/i);
     expect(text).toContain("First Café & Bar – Ridgewood/Bushwick #2 (new)");
-    expect(hrefsOf(row)).toContain("/cafes/1");
+    expect(hrefsOf(row)).toContain("/admin/cafes/1");
     expect(mentionRowProblems(viewRow(row), expected)).toEqual([]);
   });
 
@@ -555,7 +557,7 @@ describe("criterion 5: mention rows show a source link with the document URL and
     const { row, expected } = await oddRow(1003, "tiny");
     const text = rowText(row);
     expect(text).toMatch(/unmatched/i);
-    expect(hrefsOf(row).filter((href) => href?.startsWith("/cafes/"))).toEqual(
+    expect(hrefsOf(row).filter((href) => href?.includes("/cafes/"))).toEqual(
       [],
     );
     expect(text).toMatch(scorePattern(0));
@@ -572,9 +574,9 @@ describe("criterion 5: mention rows show a source link with the document URL and
     const text = rowText(row);
     expect(text).not.toMatch(/(?<![\d.])\d+(\.\d+)? \/ 100/);
     expect(text).not.toMatch(/\bnull\b|undefined|\[object|NaN/);
-    expect(hrefsOf(row).filter((href) => !href?.startsWith("/cafes/"))).toEqual(
-      [],
-    );
+    expect(
+      hrefsOf(row).filter((href) => !href?.startsWith("/admin/cafes/")),
+    ).toEqual([]);
     expect(text).toContain("negative");
     expect(text).toContain("blog");
     expect(mentionRowProblems(viewRow(row), expected)).toEqual([]);
@@ -588,7 +590,8 @@ describe("criterion 5: mention rows show a source link with the document URL and
     async (id, marker, bad) => {
       const { row, expected } = await oddRow(id, marker);
       const unsafe = hrefsOf(row).filter(
-        (href) => href !== null && !/^(https?:\/\/|\/cafes\/\d+$)/i.test(href),
+        (href) =>
+          href !== null && !/^(https?:\/\/|\/admin\/cafes\/\d+$)/i.test(href),
       );
       expect(unsafe, bad).toEqual([]);
       expect(rowText(row)).toMatch(
@@ -630,7 +633,7 @@ describe("criterion 5: mention rows show a source link with the document URL and
       for (const row of pages.flat()) {
         rows += 1;
         for (const href of hrefsOf(row)) {
-          expect(href).toMatch(/^(https:\/\/|\/cafes\/\d+$)/);
+          expect(href).toMatch(/^(https:\/\/|\/admin\/cafes\/\d+$)/);
         }
         expect(rowText(row)).toMatch(/(?<![\d.])\d+(\.\d+)? \/ 100/);
       }
@@ -649,9 +652,9 @@ describe("criterion 7: the state is fully in the URL", () => {
       parseBreakdownQuery(params),
       "wifi",
     );
-    expect(behind).toHaveLength(12);
-    const rows = dataRows(rowsTable("wifi", 12));
-    expect(rows).toHaveLength(12);
+    expect(behind).toHaveLength(14);
+    const rows = dataRows(rowsTable("wifi", 14));
+    expect(rows).toHaveLength(14);
     expect(unpairedMentions(rows, behind)).toEqual([]);
     expectChart(fixture, params);
   });
@@ -699,7 +702,7 @@ describe("criterion 7: the state is fully in the URL", () => {
   it("the '(none)' attribute bar lists the mentions that carry no attribute", async () => {
     const fixture = loadFixture();
     const params = { rowSet: MENTIONS, groupBy: "attribute" };
-    await expectRowsBehind(fixture, params, { value: "(none)", count: 33 });
+    await expectRowsBehind(fixture, params, { value: "(none)", count: 34 });
   });
 
   it("the same URL opened twice shows the same page", async () => {

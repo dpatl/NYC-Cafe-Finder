@@ -1,0 +1,1987 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NYC Cafe Finder mood board: three warm directions</title>
+    <style>
+      @font-face {
+        font-family: "Newsreader";
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/newsreader-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Source Sans 3";
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Source Sans 3";
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Fraunces";
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/fraunces-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Nunito Sans";
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/nunito-sans-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Nunito Sans";
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/nunito-sans-latin-700-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "DM Serif Display";
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/dm-serif-display-latin-400-normal.woff2")
+          format("woff2");
+      }
+      @font-face {
+        font-family: "DM Sans";
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "DM Sans";
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+        src: url("fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+      }
+
+      [data-direction="a"] {
+        --background: #f8f1e3;
+        --foreground: #2b1d14;
+        --card: #fdf8ee;
+        --card-foreground: #2b1d14;
+        --popover: #fffaf1;
+        --popover-foreground: #2b1d14;
+        --primary: #a4452a;
+        --primary-foreground: #fff8ee;
+        --secondary: #ecdfc6;
+        --secondary-foreground: #2b1d14;
+        --accent: #f0d2c0;
+        --accent-foreground: #4a1f10;
+        --muted: #efe6d3;
+        --muted-foreground: #66503f;
+        --destructive: #8f1d1d;
+        --destructive-foreground: #fff5f0;
+        --warning: #e8b54a;
+        --warning-foreground: #2b1d14;
+        --success: #3f6136;
+        --success-foreground: #f7f5e9;
+        --border: #cdbb9c;
+        --input: #8a735a;
+        --ring: #a4452a;
+      }
+      [data-direction="b"] {
+        --background: #f3e7d3;
+        --foreground: #35211a;
+        --card: #fffaf0;
+        --card-foreground: #35211a;
+        --popover: #fffaf0;
+        --popover-foreground: #35211a;
+        --primary: #6b3a20;
+        --primary-foreground: #fff4e2;
+        --secondary: #e4ceac;
+        --secondary-foreground: #35211a;
+        --accent: #d9974d;
+        --accent-foreground: #2a160c;
+        --muted: #eadbc1;
+        --muted-foreground: #66483a;
+        --destructive: #9c2f22;
+        --destructive-foreground: #fff3ea;
+        --warning: #f0c36a;
+        --warning-foreground: #35211a;
+        --success: #4b6b3a;
+        --success-foreground: #fbf7ea;
+        --border: #dcc4a0;
+        --input: #8c6b4a;
+        --ring: #8a4b22;
+      }
+      [data-direction="c"] {
+        --background: #faf6ea;
+        --foreground: #2a1f17;
+        --card: #fffdf6;
+        --card-foreground: #2a1f17;
+        --popover: #fffdf6;
+        --popover-foreground: #2a1f17;
+        --primary: #55642a;
+        --primary-foreground: #fbf9ec;
+        --secondary: #3b2a1e;
+        --secondary-foreground: #f8f1df;
+        --accent: #dde3b8;
+        --accent-foreground: #283010;
+        --muted: #efe9d6;
+        --muted-foreground: #5c5240;
+        --destructive: #a12a1c;
+        --destructive-foreground: #fff4ec;
+        --warning: #f2c14e;
+        --warning-foreground: #2a1f17;
+        --success: #2f6b4f;
+        --success-foreground: #f1faf2;
+        --border: #3b2a1e;
+        --input: #75694f;
+        --ring: #55642a;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #2a1f18;
+        color: #f6eee0;
+        font-family: system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      ul {
+        list-style: none;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 32px;
+      }
+      .cover-title {
+        font-family: Georgia, serif;
+        font-size: 2.2rem;
+        line-height: 1.15;
+        margin: 4px 0 12px;
+      }
+      .cover p {
+        max-width: 62ch;
+      }
+      .letter {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        margin-top: 16px;
+      }
+      .cover a {
+        color: #f2c891;
+      }
+      .end ul {
+        margin-top: 16px;
+        display: grid;
+        gap: 10px;
+        max-width: 80ch;
+      }
+
+      section[data-direction] {
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--text);
+        overflow: hidden;
+      }
+      section[data-direction="a"] {
+        --display: "Newsreader", Georgia, serif;
+        --text: "Source Sans 3", sans-serif;
+        --display-weight: 500;
+        --strong: 600;
+        --card-radius: 0px;
+        --control-radius: 2px;
+      }
+      section[data-direction="b"] {
+        --display: "Fraunces", Georgia, serif;
+        --text: "Nunito Sans", sans-serif;
+        --display-weight: 600;
+        --strong: 700;
+        --card-radius: 24px;
+        --control-radius: 999px;
+      }
+      section[data-direction="c"] {
+        --display: "DM Serif Display", Georgia, serif;
+        --text: "DM Sans", sans-serif;
+        --display-weight: 400;
+        --strong: 700;
+        --card-radius: 6px;
+        --control-radius: 6px;
+      }
+
+      section h1,
+      section h2,
+      section h3,
+      .intro-name,
+      .brand,
+      .row-name {
+        font-family: var(--display);
+        font-weight: var(--display-weight);
+        line-height: 1.12;
+        text-wrap: balance;
+      }
+      section h1 {
+        font-size: clamp(2.2rem, 5.4vw, 3.9rem);
+        letter-spacing: -0.01em;
+      }
+      section h2 {
+        font-size: clamp(1.6rem, 3vw, 2.1rem);
+      }
+      section h3 {
+        font-size: 1.65rem;
+      }
+
+      .intro {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 28px;
+        max-width: 70ch;
+      }
+      .intro-name {
+        font-size: 2.2rem;
+      }
+      .intro-fonts,
+      .small,
+      .sample-note,
+      .address,
+      .place {
+        color: var(--muted-foreground);
+        font-size: 0.9rem;
+      }
+
+      .screen {
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+        background: var(--background);
+        overflow: hidden;
+      }
+      .site-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 24px;
+        padding: 18px 32px;
+      }
+      .brand {
+        font-size: 1.5rem;
+      }
+      .nav {
+        display: flex;
+        gap: 22px;
+        font-weight: var(--strong);
+        font-size: 0.95rem;
+      }
+      .nav-on {
+        border-bottom: 3px solid var(--primary);
+      }
+
+      .hero {
+        display: grid;
+        gap: 16px;
+        padding: 48px 32px;
+      }
+      .hero h1 {
+        max-width: 17ch;
+      }
+      .lede {
+        font-size: 1.2rem;
+        max-width: 52ch;
+      }
+      .kicker,
+      .label,
+      .search label {
+        font-size: 0.78rem;
+        font-weight: var(--strong);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .kicker {
+        color: var(--primary);
+      }
+      .search {
+        display: grid;
+        gap: 10px;
+        max-width: 760px;
+        margin-top: 8px;
+      }
+      .search input {
+        width: 100%;
+        font: inherit;
+        font-size: 1.05rem;
+        padding: 15px 20px;
+        color: var(--foreground);
+        background: var(--card);
+        border: 1px solid var(--input);
+        border-radius: var(--control-radius);
+        text-overflow: ellipsis;
+      }
+      .search input::placeholder {
+        color: var(--muted-foreground);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        font: inherit;
+        font-weight: var(--strong);
+        padding: 11px 22px;
+        border-radius: var(--control-radius);
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .btn-secondary {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--foreground);
+        border-color: var(--input);
+      }
+      .btn:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      .results {
+        display: grid;
+        gap: 16px;
+        padding: 16px 32px 48px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .cafe {
+        background: var(--card);
+        color: var(--card-foreground);
+        border-radius: var(--card-radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      article.cafe:not(.with-photo),
+      .cafe-body {
+        display: grid;
+        align-content: start;
+        gap: 12px;
+        padding: 28px;
+      }
+      .verdict {
+        font-size: 1.08rem;
+      }
+
+      article.cafe:not(.with-photo) h3 {
+        font-size: 2.2rem;
+      }
+      .photo {
+        position: relative;
+        height: 220px;
+      }
+      .drawing {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .photo figcaption {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        background: var(--popover);
+        color: var(--popover-foreground);
+        padding: 3px 10px;
+        border-radius: var(--control-radius);
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.82rem;
+        font-weight: var(--strong);
+        line-height: 1.4;
+        padding: 4px 11px;
+        border-radius: var(--control-radius);
+        border: 1px solid transparent;
+      }
+      .tag-success {
+        background: var(--success);
+        color: var(--success-foreground);
+      }
+      .tag-warning {
+        background: var(--warning);
+        color: var(--warning-foreground);
+      }
+      .tag-destructive {
+        background: var(--destructive);
+        color: var(--destructive-foreground);
+      }
+      .tag-accent {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      .tag-plain {
+        border-color: var(--input);
+      }
+
+      .rows {
+        display: grid;
+        gap: 10px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 16px;
+        padding: 16px 28px;
+        background: var(--card);
+        color: var(--card-foreground);
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+      }
+      .row-name {
+        font-size: 1.25rem;
+      }
+      .row-place {
+        color: var(--muted-foreground);
+      }
+      .row-go {
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        background: var(--muted);
+        color: var(--muted-foreground);
+        padding: 3px 10px;
+        border-radius: var(--control-radius);
+      }
+
+      .site-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 24px;
+        padding: 28px 32px;
+      }
+
+      .specimens {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 32px;
+        margin-top: 40px;
+        align-items: start;
+      }
+      .type,
+      .badges {
+        display: grid;
+        gap: 12px;
+        align-content: start;
+      }
+      .type h1 {
+        font-size: 2.6rem;
+      }
+      section .label {
+        font-family: var(--text);
+        color: var(--muted-foreground);
+        font-size: 0.78rem;
+      }
+      .palette {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 14px;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+      }
+      .swatch {
+        display: grid;
+        gap: 2px;
+        font-size: 0.8rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      .chip {
+        display: block;
+        height: 52px;
+        border-radius: min(var(--card-radius), 14px);
+        border: 1px solid var(--input);
+        margin-bottom: 3px;
+      }
+      .swatch-name {
+        font-weight: var(--strong);
+      }
+      .swatch-hex {
+        color: var(--muted-foreground);
+      }
+
+      /* A, Morning paper: masthead, hairline rules, flat columns. */
+      [data-direction="a"] .screen {
+        border-width: 0;
+        border-radius: 0;
+      }
+      [data-direction="a"] .site-head {
+        flex-direction: column;
+        padding: 20px 0 12px;
+        border-top: 4px solid var(--foreground);
+        border-bottom: 3px double var(--foreground);
+      }
+      [data-direction="a"] .brand {
+        font-size: clamp(2rem, 5vw, 3rem);
+      }
+      [data-direction="a"] .nav {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.8rem;
+      }
+      [data-direction="a"] .hero {
+        justify-items: center;
+        text-align: center;
+        padding: 56px 0 48px;
+        border-bottom: 1px solid var(--border);
+      }
+      [data-direction="a"] .search {
+        width: 100%;
+        text-align: left;
+      }
+      [data-direction="a"] .actions {
+        justify-content: center;
+      }
+      [data-direction="a"] .results {
+        padding: 32px 0;
+      }
+      [data-direction="a"] .cafe {
+        border-width: 1px 0 0;
+        border-top: 2px solid var(--foreground);
+        background: transparent;
+        color: var(--foreground);
+      }
+      [data-direction="a"] article.cafe:not(.with-photo),
+      [data-direction="a"] .cafe-body {
+        padding: 18px 0;
+      }
+      [data-direction="a"] article.cafe:not(.with-photo) h3 {
+        font-size: 2.4rem;
+      }
+      [data-direction="a"] .with-photo .photo {
+        margin-top: 16px;
+      }
+      [data-direction="a"] .rows {
+        gap: 0;
+        border-top: 1px solid var(--foreground);
+      }
+      [data-direction="a"] .row {
+        background: transparent;
+        color: var(--foreground);
+        border-width: 0 0 1px;
+        padding: 16px 0;
+      }
+      [data-direction="a"] .site-foot {
+        border-top: 3px double var(--foreground);
+        padding: 20px 0;
+      }
+
+      /* B, Corner coffeehouse: soft, round, warm shadows. */
+      [data-direction="b"] .screen {
+        border-width: 0;
+        border-radius: 0;
+        overflow: visible;
+      }
+      [data-direction="b"] .site-head {
+        background: var(--card);
+        border-radius: 999px;
+        box-shadow: 0 10px 30px -14px rgb(90 50 20 / 45%);
+      }
+      [data-direction="b"] .nav-on {
+        border: 0;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        border-radius: 999px;
+        padding: 2px 14px;
+      }
+      [data-direction="b"] .nav {
+        align-items: center;
+      }
+      [data-direction="b"] .hero {
+        margin-top: 24px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        border-radius: 36px;
+        padding: 52px 40px;
+      }
+      [data-direction="b"] .kicker {
+        color: var(--secondary-foreground);
+      }
+      [data-direction="b"] .btn-secondary {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      [data-direction="b"] .search input {
+        box-shadow: inset 0 2px 6px rgb(90 50 20 / 12%);
+      }
+      [data-direction="b"] .results {
+        padding: 40px 0;
+      }
+      [data-direction="b"] .cafe {
+        border: 0;
+        box-shadow: 0 18px 40px -20px rgb(90 50 20 / 50%);
+      }
+      [data-direction="b"] .row {
+        border: 0;
+        box-shadow: 0 8px 22px -14px rgb(90 50 20 / 50%);
+        border-radius: 999px;
+      }
+      [data-direction="b"] .site-foot {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-radius: 36px;
+        padding: 36px 40px;
+      }
+
+      /* C, Tiled counter: crisp outlines, tiles, dark counter bars. */
+      [data-direction="c"] .screen {
+        border: 2px solid var(--border);
+      }
+      [data-direction="c"] .site-head {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+      }
+      [data-direction="c"] .nav-on {
+        border-color: var(--accent);
+      }
+      [data-direction="c"] .hero {
+        border-bottom: 2px solid var(--border);
+        background-color: var(--background);
+        position: relative;
+        padding-top: 80px;
+      }
+      [data-direction="c"] .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 40px;
+        background: repeating-conic-gradient(
+            var(--primary) 0 25%,
+            var(--accent) 0 50%
+          )
+          0 0 / 40px 40px;
+        border-bottom: 2px solid var(--border);
+      }
+      [data-direction="c"] .kicker {
+        justify-self: start;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        padding: 4px 10px;
+        border-radius: 4px;
+      }
+      [data-direction="c"] .hero h1 {
+        max-width: 20ch;
+      }
+      [data-direction="c"] .search input {
+        border-width: 2px;
+      }
+      [data-direction="c"] .btn-outline {
+        border-color: var(--border);
+      }
+      [data-direction="c"] .results {
+        padding-top: 40px;
+      }
+      [data-direction="c"] .cafe {
+        border-width: 2px;
+        box-shadow: 6px 6px 0 var(--primary);
+      }
+      [data-direction="c"] .with-photo .photo {
+        border-bottom: 2px solid var(--border);
+      }
+      [data-direction="c"] .row {
+        border-width: 2px;
+        border-left: 12px solid var(--primary);
+      }
+      [data-direction="c"] .site-foot {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+      }
+
+      @media (max-width: 760px) {
+        .wrap {
+          padding: 32px 16px;
+        }
+        .cards,
+        .specimens {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .site-head,
+        .hero,
+        .results,
+        .site-foot {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+        .row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding: 14px 18px;
+        }
+        .row-place {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .row-go {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+        }
+        .row-name {
+          font-size: 1.1rem;
+        }
+        article.cafe:not(.with-photo) h3 {
+          font-size: 1.9rem;
+        }
+        .swatches {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        [data-direction="a"] .site-head,
+        [data-direction="a"] .hero,
+        [data-direction="a"] .results,
+        [data-direction="a"] .site-foot {
+          padding-left: 0;
+          padding-right: 0;
+        }
+        [data-direction="b"] .site-head {
+          border-radius: 24px;
+        }
+        [data-direction="b"] .results,
+        [data-direction="b"] .site-head {
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+        [data-direction="b"] .results {
+          padding-left: 0;
+          padding-right: 0;
+        }
+        [data-direction="b"] .hero {
+          padding: 32px 18px;
+          border-radius: 26px;
+        }
+        [data-direction="b"] .row {
+          border-radius: 20px;
+        }
+        [data-direction="c"] .hero {
+          padding-top: 70px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <div class="wrap">
+        <p class="letter">NYC Cafe Finder · mood board</p>
+        <p class="cover-title">Three warm directions</p>
+        <p>
+          Same words, same cafes, same parts: only the look differs. All cafes
+          are made-up samples. Pick A, B or C, or a mix.
+        </p>
+        <p class="jump">
+          <a href="#direction-a">A. Morning paper</a>
+          <a href="#direction-b">B. Corner coffeehouse</a>
+          <a href="#direction-c">C. Tiled counter</a>
+        </p>
+      </div>
+    </div>
+
+    <section
+      data-direction="a"
+      id="direction-a"
+      aria-label="Direction A: Morning paper"
+    >
+      <div class="wrap">
+        <div class="intro">
+          <p class="letter">Direction A</p>
+          <p class="intro-name">Morning paper</p>
+          <p class="intro-text">
+            Paper cream, espresso ink and a terracotta accent. Thin rules and
+            flat cards, laid out like the weekend pages of a magazine.
+          </p>
+          <p class="intro-fonts">Newsreader headlines, Source Sans 3 text</p>
+        </div>
+
+        <div class="screen">
+          <header class="site-head">
+            <p class="brand">NYC Cafe Finder</p>
+            <p class="nav">
+              <span class="nav-on">Cafes</span> <span>Near me</span>
+              <span>About</span>
+            </p>
+          </header>
+
+          <div class="hero">
+            <p class="kicker">Sample home page</p>
+            <h1>Find a good table in your neighbourhood</h1>
+            <p class="lede">
+              Quiet corners, strong coffee and somewhere to plug in, picked from
+              what creators and neighbours actually say.
+            </p>
+            <div class="search">
+              <label for="q-a">What are you after?</label>
+              <input
+                id="q-a"
+                type="search"
+                placeholder="quiet cafe with outlets in Williamsburg"
+              />
+              <div class="actions">
+                <button type="button" class="btn btn-primary">
+                  Find cafes
+                </button>
+                <button type="button" class="btn btn-secondary">Near me</button>
+                <button type="button" class="btn btn-outline">Open now</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="results">
+            <h2>Good for an afternoon of work</h2>
+            <p class="sample-note">
+              Every cafe shown here is a made-up sample.
+            </p>
+            <div class="cards">
+              <article class="cafe" data-sample="cafe-card">
+                <p class="place">Cobble Hill, Brooklyn · 6 min walk</p>
+                <h3>The Paper Lantern</h3>
+                <p class="verdict">
+                  Long wooden tables, low music and a barista who will not hurry
+                  you. Come before noon for the window seats.
+                </p>
+                <p class="tags">
+                  <span class="tag tag-success" data-sample="badge"
+                    >Work friendly</span
+                  >
+                  <span class="tag tag-plain" data-sample="badge">Quiet</span>
+                  <span class="tag tag-plain" data-sample="badge">Outlets</span>
+                  <span class="tag tag-warning" data-sample="badge"
+                    >Busy at lunch</span
+                  >
+                </p>
+                <p class="address">12 Sample Street · sample listing</p>
+              </article>
+              <article class="cafe with-photo" data-sample="cafe-card-photo">
+                <figure class="photo">
+                  <svg
+                    class="drawing"
+                    viewBox="0 0 400 220"
+                    preserveAspectRatio="xMidYMid slice"
+                    aria-hidden="true"
+                  >
+                    <rect width="400" height="220" fill="var(--muted)" />
+                    <rect
+                      x="232"
+                      y="22"
+                      width="130"
+                      height="118"
+                      rx="65"
+                      fill="var(--accent)"
+                      opacity="0.6"
+                    />
+                    <rect
+                      y="160"
+                      width="400"
+                      height="60"
+                      fill="var(--primary)"
+                    />
+                    <rect
+                      y="160"
+                      width="400"
+                      height="7"
+                      fill="var(--foreground)"
+                      opacity="0.35"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="166"
+                      rx="92"
+                      ry="12"
+                      fill="var(--card)"
+                    />
+                    <path
+                      d="M104 92h112v30c0 29-25 44-56 44s-56-15-56-44z"
+                      fill="var(--card)"
+                    />
+                    <path
+                      d="M214 104c34-4 34 40-6 38"
+                      fill="none"
+                      stroke="var(--card)"
+                      stroke-width="11"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="92"
+                      rx="56"
+                      ry="11"
+                      fill="var(--foreground)"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="93"
+                      rx="36"
+                      ry="6"
+                      fill="var(--accent)"
+                    />
+                    <path
+                      d="M138 72c-14-16 14-24 0-42M166 70c-14-18 14-28 0-48M194 72c-14-16 14-24 0-42"
+                      fill="none"
+                      stroke="var(--muted-foreground)"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      opacity="0.6"
+                    />
+                    <path
+                      d="M300 160v-44M300 130c-22 0-30-16-30-30 20 0 30 12 30 30zM300 120c20 0 30-16 30-32-20 0-30 14-30 32z"
+                      fill="var(--success)"
+                      stroke="var(--success)"
+                      stroke-width="3"
+                    />
+                    <path d="M282 140h36l-6 26h-24z" fill="var(--foreground)" />
+                  </svg>
+                  <figcaption>photo</figcaption>
+                </figure>
+                <div class="cafe-body">
+                  <p class="place">Astoria, Queens · 11 min walk</p>
+                  <h3>Marigold &amp; Bean</h3>
+                  <p class="verdict">
+                    Sunny, plant-filled and friendly. Great pastries, patchy
+                    wifi.
+                  </p>
+                  <p class="tags">
+                    <span class="tag tag-success" data-sample="badge"
+                      >Work friendly</span
+                    >
+                    <span class="tag tag-destructive" data-sample="badge"
+                      >No wifi upstairs</span
+                    >
+                  </p>
+                </div>
+              </article>
+            </div>
+            <ul class="rows">
+              <li class="row" data-sample="cafe-row">
+                <span class="row-name">Second Stoop Coffee</span>
+                <span class="row-place">Harlem, Manhattan</span>
+                <span class="row-go">Sample</span>
+              </li>
+              <li class="row" data-sample="cafe-row">
+                <span class="row-name">Little Ferry Espresso</span>
+                <span class="row-place">St. George, Staten Island</span>
+                <span class="row-go">Sample</span>
+              </li>
+            </ul>
+          </div>
+
+          <footer class="site-foot">
+            <p class="brand">NYC Cafe Finder</p>
+            <p>Sample footer. Cafes worth the walk, in all five boroughs.</p>
+          </footer>
+        </div>
+
+        <div class="specimens">
+          <div class="type">
+            <h2 class="label">Type</h2>
+            <h1>Headline one, the page title</h1>
+            <h2>Headline two, a section</h2>
+            <p>
+              Body text. A flat white, a corner seat and a full battery: the
+              three things most of us are looking for.
+            </p>
+            <p class="small">
+              Small text for addresses, distances and notes · 0.3 miles · 6 min
+              walk
+            </p>
+          </div>
+          <div class="badges">
+            <h2 class="label">Badges</h2>
+            <p class="tags">
+              <span class="tag tag-success" data-sample="badge"
+                >Work friendly</span
+              >
+              <span class="tag tag-warning" data-sample="badge"
+                >Busy at lunch</span
+              >
+              <span class="tag tag-destructive" data-sample="badge"
+                >No wifi</span
+              >
+              <span class="tag tag-plain" data-sample="badge">Quiet</span>
+              <span class="tag tag-accent" data-sample="badge"
+                >Editor pick</span
+              >
+            </p>
+          </div>
+          <div class="palette">
+            <h2 class="label">Palette</h2>
+            <ul class="swatches">
+              <li class="swatch">
+                <span class="chip" style="background: var(--background)"></span>
+                <span class="swatch-name">--background</span>
+                <span class="swatch-hex">#f8f1e3</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--foreground)"></span>
+                <span class="swatch-name">--foreground</span>
+                <span class="swatch-hex">#2b1d14</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--card)"></span>
+                <span class="swatch-name">--card</span>
+                <span class="swatch-hex">#fdf8ee</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--card-foreground)"
+                ></span>
+                <span class="swatch-name">--card-foreground</span>
+                <span class="swatch-hex">#2b1d14</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--popover)"></span>
+                <span class="swatch-name">--popover</span>
+                <span class="swatch-hex">#fffaf1</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--popover-foreground)"
+                ></span>
+                <span class="swatch-name">--popover-foreground</span>
+                <span class="swatch-hex">#2b1d14</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--primary)"></span>
+                <span class="swatch-name">--primary</span>
+                <span class="swatch-hex">#a4452a</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--primary-foreground)"
+                ></span>
+                <span class="swatch-name">--primary-foreground</span>
+                <span class="swatch-hex">#fff8ee</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--secondary)"></span>
+                <span class="swatch-name">--secondary</span>
+                <span class="swatch-hex">#ecdfc6</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--secondary-foreground)"
+                ></span>
+                <span class="swatch-name">--secondary-foreground</span>
+                <span class="swatch-hex">#2b1d14</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--accent)"></span>
+                <span class="swatch-name">--accent</span>
+                <span class="swatch-hex">#f0d2c0</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--accent-foreground)"
+                ></span>
+                <span class="swatch-name">--accent-foreground</span>
+                <span class="swatch-hex">#4a1f10</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--muted)"></span>
+                <span class="swatch-name">--muted</span>
+                <span class="swatch-hex">#efe6d3</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--muted-foreground)"
+                ></span>
+                <span class="swatch-name">--muted-foreground</span>
+                <span class="swatch-hex">#66503f</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--destructive)"
+                ></span>
+                <span class="swatch-name">--destructive</span>
+                <span class="swatch-hex">#8f1d1d</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--destructive-foreground)"
+                ></span>
+                <span class="swatch-name">--destructive-foreground</span>
+                <span class="swatch-hex">#fff5f0</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--warning)"></span>
+                <span class="swatch-name">--warning</span>
+                <span class="swatch-hex">#e8b54a</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--warning-foreground)"
+                ></span>
+                <span class="swatch-name">--warning-foreground</span>
+                <span class="swatch-hex">#2b1d14</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--success)"></span>
+                <span class="swatch-name">--success</span>
+                <span class="swatch-hex">#3f6136</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--success-foreground)"
+                ></span>
+                <span class="swatch-name">--success-foreground</span>
+                <span class="swatch-hex">#f7f5e9</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--border)"></span>
+                <span class="swatch-name">--border</span>
+                <span class="swatch-hex">#cdbb9c</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--input)"></span>
+                <span class="swatch-name">--input</span>
+                <span class="swatch-hex">#8a735a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--ring)"></span>
+                <span class="swatch-name">--ring</span>
+                <span class="swatch-hex">#a4452a</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      data-direction="b"
+      id="direction-b"
+      aria-label="Direction B: Corner coffeehouse"
+    >
+      <div class="wrap">
+        <div class="intro">
+          <p class="letter">Direction B</p>
+          <p class="intro-name">Corner coffeehouse</p>
+          <p class="intro-text">
+            Oat cream, roast browns and caramel. Rounded cards, soft shadows and
+            pill buttons: the cosiest of the three.
+          </p>
+          <p class="intro-fonts">Fraunces headlines, Nunito Sans text</p>
+        </div>
+
+        <div class="screen">
+          <header class="site-head">
+            <p class="brand">NYC Cafe Finder</p>
+            <p class="nav">
+              <span class="nav-on">Cafes</span> <span>Near me</span>
+              <span>About</span>
+            </p>
+          </header>
+
+          <div class="hero">
+            <p class="kicker">Sample home page</p>
+            <h1>Find a good table in your neighbourhood</h1>
+            <p class="lede">
+              Quiet corners, strong coffee and somewhere to plug in, picked from
+              what creators and neighbours actually say.
+            </p>
+            <div class="search">
+              <label for="q-b">What are you after?</label>
+              <input
+                id="q-b"
+                type="search"
+                placeholder="quiet cafe with outlets in Williamsburg"
+              />
+              <div class="actions">
+                <button type="button" class="btn btn-primary">
+                  Find cafes
+                </button>
+                <button type="button" class="btn btn-secondary">Near me</button>
+                <button type="button" class="btn btn-outline">Open now</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="results">
+            <h2>Good for an afternoon of work</h2>
+            <p class="sample-note">
+              Every cafe shown here is a made-up sample.
+            </p>
+            <div class="cards">
+              <article class="cafe" data-sample="cafe-card">
+                <p class="place">Cobble Hill, Brooklyn · 6 min walk</p>
+                <h3>The Paper Lantern</h3>
+                <p class="verdict">
+                  Long wooden tables, low music and a barista who will not hurry
+                  you. Come before noon for the window seats.
+                </p>
+                <p class="tags">
+                  <span class="tag tag-success" data-sample="badge"
+                    >Work friendly</span
+                  >
+                  <span class="tag tag-plain" data-sample="badge">Quiet</span>
+                  <span class="tag tag-plain" data-sample="badge">Outlets</span>
+                  <span class="tag tag-warning" data-sample="badge"
+                    >Busy at lunch</span
+                  >
+                </p>
+                <p class="address">12 Sample Street · sample listing</p>
+              </article>
+              <article class="cafe with-photo" data-sample="cafe-card-photo">
+                <figure class="photo">
+                  <svg
+                    class="drawing"
+                    viewBox="0 0 400 220"
+                    preserveAspectRatio="xMidYMid slice"
+                    aria-hidden="true"
+                  >
+                    <rect width="400" height="220" fill="var(--muted)" />
+                    <rect
+                      x="232"
+                      y="22"
+                      width="130"
+                      height="118"
+                      rx="65"
+                      fill="var(--accent)"
+                      opacity="0.6"
+                    />
+                    <rect
+                      y="160"
+                      width="400"
+                      height="60"
+                      fill="var(--primary)"
+                    />
+                    <rect
+                      y="160"
+                      width="400"
+                      height="7"
+                      fill="var(--foreground)"
+                      opacity="0.35"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="166"
+                      rx="92"
+                      ry="12"
+                      fill="var(--card)"
+                    />
+                    <path
+                      d="M104 92h112v30c0 29-25 44-56 44s-56-15-56-44z"
+                      fill="var(--card)"
+                    />
+                    <path
+                      d="M214 104c34-4 34 40-6 38"
+                      fill="none"
+                      stroke="var(--card)"
+                      stroke-width="11"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="92"
+                      rx="56"
+                      ry="11"
+                      fill="var(--foreground)"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="93"
+                      rx="36"
+                      ry="6"
+                      fill="var(--accent)"
+                    />
+                    <path
+                      d="M138 72c-14-16 14-24 0-42M166 70c-14-18 14-28 0-48M194 72c-14-16 14-24 0-42"
+                      fill="none"
+                      stroke="var(--muted-foreground)"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      opacity="0.6"
+                    />
+                    <path
+                      d="M300 160v-44M300 130c-22 0-30-16-30-30 20 0 30 12 30 30zM300 120c20 0 30-16 30-32-20 0-30 14-30 32z"
+                      fill="var(--success)"
+                      stroke="var(--success)"
+                      stroke-width="3"
+                    />
+                    <path d="M282 140h36l-6 26h-24z" fill="var(--foreground)" />
+                  </svg>
+                  <figcaption>photo</figcaption>
+                </figure>
+                <div class="cafe-body">
+                  <p class="place">Astoria, Queens · 11 min walk</p>
+                  <h3>Marigold &amp; Bean</h3>
+                  <p class="verdict">
+                    Sunny, plant-filled and friendly. Great pastries, patchy
+                    wifi.
+                  </p>
+                  <p class="tags">
+                    <span class="tag tag-success" data-sample="badge"
+                      >Work friendly</span
+                    >
+                    <span class="tag tag-destructive" data-sample="badge"
+                      >No wifi upstairs</span
+                    >
+                  </p>
+                </div>
+              </article>
+            </div>
+            <ul class="rows">
+              <li class="row" data-sample="cafe-row">
+                <span class="row-name">Second Stoop Coffee</span>
+                <span class="row-place">Harlem, Manhattan</span>
+                <span class="row-go">Sample</span>
+              </li>
+              <li class="row" data-sample="cafe-row">
+                <span class="row-name">Little Ferry Espresso</span>
+                <span class="row-place">St. George, Staten Island</span>
+                <span class="row-go">Sample</span>
+              </li>
+            </ul>
+          </div>
+
+          <footer class="site-foot">
+            <p class="brand">NYC Cafe Finder</p>
+            <p>Sample footer. Cafes worth the walk, in all five boroughs.</p>
+          </footer>
+        </div>
+
+        <div class="specimens">
+          <div class="type">
+            <h2 class="label">Type</h2>
+            <h1>Headline one, the page title</h1>
+            <h2>Headline two, a section</h2>
+            <p>
+              Body text. A flat white, a corner seat and a full battery: the
+              three things most of us are looking for.
+            </p>
+            <p class="small">
+              Small text for addresses, distances and notes · 0.3 miles · 6 min
+              walk
+            </p>
+          </div>
+          <div class="badges">
+            <h2 class="label">Badges</h2>
+            <p class="tags">
+              <span class="tag tag-success" data-sample="badge"
+                >Work friendly</span
+              >
+              <span class="tag tag-warning" data-sample="badge"
+                >Busy at lunch</span
+              >
+              <span class="tag tag-destructive" data-sample="badge"
+                >No wifi</span
+              >
+              <span class="tag tag-plain" data-sample="badge">Quiet</span>
+              <span class="tag tag-accent" data-sample="badge"
+                >Editor pick</span
+              >
+            </p>
+          </div>
+          <div class="palette">
+            <h2 class="label">Palette</h2>
+            <ul class="swatches">
+              <li class="swatch">
+                <span class="chip" style="background: var(--background)"></span>
+                <span class="swatch-name">--background</span>
+                <span class="swatch-hex">#f3e7d3</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--foreground)"></span>
+                <span class="swatch-name">--foreground</span>
+                <span class="swatch-hex">#35211a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--card)"></span>
+                <span class="swatch-name">--card</span>
+                <span class="swatch-hex">#fffaf0</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--card-foreground)"
+                ></span>
+                <span class="swatch-name">--card-foreground</span>
+                <span class="swatch-hex">#35211a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--popover)"></span>
+                <span class="swatch-name">--popover</span>
+                <span class="swatch-hex">#fffaf0</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--popover-foreground)"
+                ></span>
+                <span class="swatch-name">--popover-foreground</span>
+                <span class="swatch-hex">#35211a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--primary)"></span>
+                <span class="swatch-name">--primary</span>
+                <span class="swatch-hex">#6b3a20</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--primary-foreground)"
+                ></span>
+                <span class="swatch-name">--primary-foreground</span>
+                <span class="swatch-hex">#fff4e2</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--secondary)"></span>
+                <span class="swatch-name">--secondary</span>
+                <span class="swatch-hex">#e4ceac</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--secondary-foreground)"
+                ></span>
+                <span class="swatch-name">--secondary-foreground</span>
+                <span class="swatch-hex">#35211a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--accent)"></span>
+                <span class="swatch-name">--accent</span>
+                <span class="swatch-hex">#d9974d</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--accent-foreground)"
+                ></span>
+                <span class="swatch-name">--accent-foreground</span>
+                <span class="swatch-hex">#2a160c</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--muted)"></span>
+                <span class="swatch-name">--muted</span>
+                <span class="swatch-hex">#eadbc1</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--muted-foreground)"
+                ></span>
+                <span class="swatch-name">--muted-foreground</span>
+                <span class="swatch-hex">#66483a</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--destructive)"
+                ></span>
+                <span class="swatch-name">--destructive</span>
+                <span class="swatch-hex">#9c2f22</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--destructive-foreground)"
+                ></span>
+                <span class="swatch-name">--destructive-foreground</span>
+                <span class="swatch-hex">#fff3ea</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--warning)"></span>
+                <span class="swatch-name">--warning</span>
+                <span class="swatch-hex">#f0c36a</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--warning-foreground)"
+                ></span>
+                <span class="swatch-name">--warning-foreground</span>
+                <span class="swatch-hex">#35211a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--success)"></span>
+                <span class="swatch-name">--success</span>
+                <span class="swatch-hex">#4b6b3a</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--success-foreground)"
+                ></span>
+                <span class="swatch-name">--success-foreground</span>
+                <span class="swatch-hex">#fbf7ea</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--border)"></span>
+                <span class="swatch-name">--border</span>
+                <span class="swatch-hex">#dcc4a0</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--input)"></span>
+                <span class="swatch-name">--input</span>
+                <span class="swatch-hex">#8c6b4a</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--ring)"></span>
+                <span class="swatch-name">--ring</span>
+                <span class="swatch-hex">#8a4b22</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      data-direction="c"
+      id="direction-c"
+      aria-label="Direction C: Tiled counter"
+    >
+      <div class="wrap">
+        <div class="intro">
+          <p class="letter">Direction C</p>
+          <p class="intro-name">Tiled counter</p>
+          <p class="intro-text">
+            Light cream, dark brown and olive green. Crisp outlined cards and a
+            tiled band, like the counter of a neighbourhood espresso bar.
+          </p>
+          <p class="intro-fonts">DM Serif Display headlines, DM Sans text</p>
+        </div>
+
+        <div class="screen">
+          <header class="site-head">
+            <p class="brand">NYC Cafe Finder</p>
+            <p class="nav">
+              <span class="nav-on">Cafes</span> <span>Near me</span>
+              <span>About</span>
+            </p>
+          </header>
+
+          <div class="hero">
+            <p class="kicker">Sample home page</p>
+            <h1>Find a good table in your neighbourhood</h1>
+            <p class="lede">
+              Quiet corners, strong coffee and somewhere to plug in, picked from
+              what creators and neighbours actually say.
+            </p>
+            <div class="search">
+              <label for="q-c">What are you after?</label>
+              <input
+                id="q-c"
+                type="search"
+                placeholder="quiet cafe with outlets in Williamsburg"
+              />
+              <div class="actions">
+                <button type="button" class="btn btn-primary">
+                  Find cafes
+                </button>
+                <button type="button" class="btn btn-secondary">Near me</button>
+                <button type="button" class="btn btn-outline">Open now</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="results">
+            <h2>Good for an afternoon of work</h2>
+            <p class="sample-note">
+              Every cafe shown here is a made-up sample.
+            </p>
+            <div class="cards">
+              <article class="cafe" data-sample="cafe-card">
+                <p class="place">Cobble Hill, Brooklyn · 6 min walk</p>
+                <h3>The Paper Lantern</h3>
+                <p class="verdict">
+                  Long wooden tables, low music and a barista who will not hurry
+                  you. Come before noon for the window seats.
+                </p>
+                <p class="tags">
+                  <span class="tag tag-success" data-sample="badge"
+                    >Work friendly</span
+                  >
+                  <span class="tag tag-plain" data-sample="badge">Quiet</span>
+                  <span class="tag tag-plain" data-sample="badge">Outlets</span>
+                  <span class="tag tag-warning" data-sample="badge"
+                    >Busy at lunch</span
+                  >
+                </p>
+                <p class="address">12 Sample Street · sample listing</p>
+              </article>
+              <article class="cafe with-photo" data-sample="cafe-card-photo">
+                <figure class="photo">
+                  <svg
+                    class="drawing"
+                    viewBox="0 0 400 220"
+                    preserveAspectRatio="xMidYMid slice"
+                    aria-hidden="true"
+                  >
+                    <rect width="400" height="220" fill="var(--muted)" />
+                    <rect
+                      x="232"
+                      y="22"
+                      width="130"
+                      height="118"
+                      rx="65"
+                      fill="var(--accent)"
+                      opacity="0.6"
+                    />
+                    <rect
+                      y="160"
+                      width="400"
+                      height="60"
+                      fill="var(--primary)"
+                    />
+                    <rect
+                      y="160"
+                      width="400"
+                      height="7"
+                      fill="var(--foreground)"
+                      opacity="0.35"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="166"
+                      rx="92"
+                      ry="12"
+                      fill="var(--card)"
+                    />
+                    <path
+                      d="M104 92h112v30c0 29-25 44-56 44s-56-15-56-44z"
+                      fill="var(--card)"
+                    />
+                    <path
+                      d="M214 104c34-4 34 40-6 38"
+                      fill="none"
+                      stroke="var(--card)"
+                      stroke-width="11"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="92"
+                      rx="56"
+                      ry="11"
+                      fill="var(--foreground)"
+                    />
+                    <ellipse
+                      cx="160"
+                      cy="93"
+                      rx="36"
+                      ry="6"
+                      fill="var(--accent)"
+                    />
+                    <path
+                      d="M138 72c-14-16 14-24 0-42M166 70c-14-18 14-28 0-48M194 72c-14-16 14-24 0-42"
+                      fill="none"
+                      stroke="var(--muted-foreground)"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      opacity="0.6"
+                    />
+                    <path
+                      d="M300 160v-44M300 130c-22 0-30-16-30-30 20 0 30 12 30 30zM300 120c20 0 30-16 30-32-20 0-30 14-30 32z"
+                      fill="var(--success)"
+                      stroke="var(--success)"
+                      stroke-width="3"
+                    />
+                    <path d="M282 140h36l-6 26h-24z" fill="var(--foreground)" />
+                  </svg>
+                  <figcaption>photo</figcaption>
+                </figure>
+                <div class="cafe-body">
+                  <p class="place">Astoria, Queens · 11 min walk</p>
+                  <h3>Marigold &amp; Bean</h3>
+                  <p class="verdict">
+                    Sunny, plant-filled and friendly. Great pastries, patchy
+                    wifi.
+                  </p>
+                  <p class="tags">
+                    <span class="tag tag-success" data-sample="badge"
+                      >Work friendly</span
+                    >
+                    <span class="tag tag-destructive" data-sample="badge"
+                      >No wifi upstairs</span
+                    >
+                  </p>
+                </div>
+              </article>
+            </div>
+            <ul class="rows">
+              <li class="row" data-sample="cafe-row">
+                <span class="row-name">Second Stoop Coffee</span>
+                <span class="row-place">Harlem, Manhattan</span>
+                <span class="row-go">Sample</span>
+              </li>
+              <li class="row" data-sample="cafe-row">
+                <span class="row-name">Little Ferry Espresso</span>
+                <span class="row-place">St. George, Staten Island</span>
+                <span class="row-go">Sample</span>
+              </li>
+            </ul>
+          </div>
+
+          <footer class="site-foot">
+            <p class="brand">NYC Cafe Finder</p>
+            <p>Sample footer. Cafes worth the walk, in all five boroughs.</p>
+          </footer>
+        </div>
+
+        <div class="specimens">
+          <div class="type">
+            <h2 class="label">Type</h2>
+            <h1>Headline one, the page title</h1>
+            <h2>Headline two, a section</h2>
+            <p>
+              Body text. A flat white, a corner seat and a full battery: the
+              three things most of us are looking for.
+            </p>
+            <p class="small">
+              Small text for addresses, distances and notes · 0.3 miles · 6 min
+              walk
+            </p>
+          </div>
+          <div class="badges">
+            <h2 class="label">Badges</h2>
+            <p class="tags">
+              <span class="tag tag-success" data-sample="badge"
+                >Work friendly</span
+              >
+              <span class="tag tag-warning" data-sample="badge"
+                >Busy at lunch</span
+              >
+              <span class="tag tag-destructive" data-sample="badge"
+                >No wifi</span
+              >
+              <span class="tag tag-plain" data-sample="badge">Quiet</span>
+              <span class="tag tag-accent" data-sample="badge"
+                >Editor pick</span
+              >
+            </p>
+          </div>
+          <div class="palette">
+            <h2 class="label">Palette</h2>
+            <ul class="swatches">
+              <li class="swatch">
+                <span class="chip" style="background: var(--background)"></span>
+                <span class="swatch-name">--background</span>
+                <span class="swatch-hex">#faf6ea</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--foreground)"></span>
+                <span class="swatch-name">--foreground</span>
+                <span class="swatch-hex">#2a1f17</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--card)"></span>
+                <span class="swatch-name">--card</span>
+                <span class="swatch-hex">#fffdf6</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--card-foreground)"
+                ></span>
+                <span class="swatch-name">--card-foreground</span>
+                <span class="swatch-hex">#2a1f17</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--popover)"></span>
+                <span class="swatch-name">--popover</span>
+                <span class="swatch-hex">#fffdf6</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--popover-foreground)"
+                ></span>
+                <span class="swatch-name">--popover-foreground</span>
+                <span class="swatch-hex">#2a1f17</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--primary)"></span>
+                <span class="swatch-name">--primary</span>
+                <span class="swatch-hex">#55642a</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--primary-foreground)"
+                ></span>
+                <span class="swatch-name">--primary-foreground</span>
+                <span class="swatch-hex">#fbf9ec</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--secondary)"></span>
+                <span class="swatch-name">--secondary</span>
+                <span class="swatch-hex">#3b2a1e</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--secondary-foreground)"
+                ></span>
+                <span class="swatch-name">--secondary-foreground</span>
+                <span class="swatch-hex">#f8f1df</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--accent)"></span>
+                <span class="swatch-name">--accent</span>
+                <span class="swatch-hex">#dde3b8</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--accent-foreground)"
+                ></span>
+                <span class="swatch-name">--accent-foreground</span>
+                <span class="swatch-hex">#283010</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--muted)"></span>
+                <span class="swatch-name">--muted</span>
+                <span class="swatch-hex">#efe9d6</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--muted-foreground)"
+                ></span>
+                <span class="swatch-name">--muted-foreground</span>
+                <span class="swatch-hex">#5c5240</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--destructive)"
+                ></span>
+                <span class="swatch-name">--destructive</span>
+                <span class="swatch-hex">#a12a1c</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--destructive-foreground)"
+                ></span>
+                <span class="swatch-name">--destructive-foreground</span>
+                <span class="swatch-hex">#fff4ec</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--warning)"></span>
+                <span class="swatch-name">--warning</span>
+                <span class="swatch-hex">#f2c14e</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--warning-foreground)"
+                ></span>
+                <span class="swatch-name">--warning-foreground</span>
+                <span class="swatch-hex">#2a1f17</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--success)"></span>
+                <span class="swatch-name">--success</span>
+                <span class="swatch-hex">#2f6b4f</span>
+              </li>
+              <li class="swatch">
+                <span
+                  class="chip"
+                  style="background: var(--success-foreground)"
+                ></span>
+                <span class="swatch-name">--success-foreground</span>
+                <span class="swatch-hex">#f1faf2</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--border)"></span>
+                <span class="swatch-name">--border</span>
+                <span class="swatch-hex">#3b2a1e</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--input)"></span>
+                <span class="swatch-name">--input</span>
+                <span class="swatch-hex">#75694f</span>
+              </li>
+              <li class="swatch">
+                <span class="chip" style="background: var(--ring)"></span>
+                <span class="swatch-name">--ring</span>
+                <span class="swatch-hex">#55642a</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cover end">
+      <div class="wrap" id="references">
+        <p class="cover-title">References</p>
+        <p>Ideas only: no image, logo or text from these sites is used here.</p>
+        <ul>
+          <li>
+            <a href="https://www.standartmag.com/">Standart</a>: an independent
+            coffee culture magazine; borrowed: tell a cafe through its people
+            and place in a short, warm verdict, not a table of scores.
+          </li>
+          <li>
+            <a href="https://www.driftmag.com/">Drift</a>: a print coffee
+            magazine that takes one city per issue; borrowed: lead with the
+            neighbourhood, so each cafe reads as part of where it is.
+          </li>
+          <li>
+            <a href="https://www.kinfolk.com/">Kinfolk</a>: a lifestyle magazine
+            with an airy editorial layout; borrowed: generous space and a
+            restrained hierarchy, a serif headline over quiet text.
+          </li>
+          <li>
+            <a href="https://sprudge.com/">Sprudge</a>: a coffee news and guide
+            site; borrowed: one large feature first, then a tidy grid of smaller
+            cards below it.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>

@@ -23,18 +23,19 @@ the live database).
 
 ## What each page answers
 
-| Page          | The question it answers                                        |
-| ------------- | -------------------------------------------------------------- |
-| `/`           | Nothing of its own: it sends you to `/cafes`                   |
-| `/cafes`      | What is each cafe marked as, and which cafes match a filter?   |
-| `/cafes/<id>` | Why is this cafe marked the way it is: which quotes, which     |
-|               | sources, which mentions?                                       |
-| `/conflicts`  | Where does the evidence disagree, doubt a match, or contradict |
-|               | older evidence?                                                |
-| `/explore`    | How do cafes or mentions break down by a field, and which      |
-|               | rows sit behind a bar?                                         |
-| `/map`        | Where are the work-friendly cafes (or all cafes), and what do  |
-|               | the quotes say about one of them?                              |
+| Page                | The question it answers                                        |
+| ------------------- | -------------------------------------------------------------- |
+| `/`                 | Which cafes can I work from, given what I need and where?      |
+| `/cafes`            | What is each cafe marked as, and which cafes match a filter?   |
+| `/cafes/<id>`       | Can I work at this cafe, and how do I find it?                 |
+| `/admin/cafes/<id>` | Why is this cafe marked the way it is: which quotes, which     |
+|                     | sources, which mentions?                                       |
+| `/conflicts`        | Where does the evidence disagree, doubt a match, or contradict |
+|                     | older evidence?                                                |
+| `/explore`          | How do cafes or mentions break down by a field, and which      |
+|                     | rows sit behind a bar?                                         |
+| `/map`              | Where are the work-friendly cafes (or all cafes), and what do  |
+|                     | the quotes say about one of them?                              |
 
 Each page is described in detail further down.
 
@@ -88,10 +89,15 @@ and one expected text:
 
 | Page                                                  | Must                                          |
 | ----------------------------------------------------- | --------------------------------------------- |
-| `/`                                                   | end at `/cafes`                               |
+| `/`                                                   | stay at `/`, be 200, contain its heading      |
+| `/?q=quiet+cafe+with+outlets+in+Williamsburg`         | be 200, contain "DEVOCION", "Remove Quiet"    |
+|                                                       | and "No info on noise"                        |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
-| `/cafes/739`                                          | be 200 and contain the cafe's name, "outlets" |
-| `/cafes/999999`                                       | be 404                                        |
+| `/cafes/739`                                          | be 200 and contain the cafe's name and        |
+|                                                       | "Reports vary on outlets"                     |
+| `/cafes/999999`                                       | be 404 and contain the not-found heading      |
+| `/admin/cafes/739`                                    | be 200 and contain the cafe's name, "outlets" |
+| `/admin/cafes/999999`                                 | be 404 and contain the not-found heading      |
 | `/conflicts`                                          | be 200 and contain the three tab labels       |
 | `/explore`                                            | be 200                                        |
 | `/explore?rowSet=mentions&groupBy=attribute&bar=wifi` | be 200 and contain "wifi:"                    |
@@ -139,10 +145,12 @@ Reads the live database instead of the snapshot, still read-only:
 3. In the same file, set `CAFE_DATA_SOURCE=supabase`.
 4. Run the same one command: `npm --prefix web run viewer`.
 
-The header then says "live" with the load time (it says "fixture" in fixture
-mode). The data is loaded once per server process; restart the viewer to see
+The footer of the owner's pages then says "live" with the load time (it says
+"fixture" in fixture mode). The data is loaded once per server process; restart the viewer to see
 newer rows. A missing variable, a rejected key or a row that does not match the
-schema is shown on the page, naming the variable or table, never the key.
+schema is shown on the owner's pages (for example `/cafes`), naming the variable
+or table, never the key. On `/` the visitor sees the plain message and the
+detail goes to the server log.
 
 How it reads: `src/lib/data/supabase-source.ts` loads `cafes`, live
 `cafe_mentions` (`superseded_at is null`), `documents`, `content_creators` and
@@ -155,7 +163,7 @@ only issue SELECTs.
 ## How pages read data
 
 `/cafes` is the first page that calls `getDataset()`. Two choices were made on
-purpose, and later data pages should follow them (`/cafes/<id>` does):
+purpose, and later data pages should follow them (`/admin/cafes/<id>` does):
 
 - **Rendered on each request, not at build time.** The page sets
   `export const dynamic = "force-dynamic"`. The build never reads the data, so
@@ -164,11 +172,111 @@ purpose, and later data pages should follow them (`/cafes/<id>` does):
   the dataset on the first request and keeps it until it stops; restart the
   viewer to pick up a new fixture or setting.
 - **A data source problem is shown by the page itself.** The page catches
-  `DataSourceError` and renders its message (`DataSourceProblem`), so the owner
-  reads the real message under `next dev` and under `next build` + `next start`
-  alike. A production server hides the message of any error that reaches
+  `DataSourceError`. An owner page renders its message (`DataSourceProblem`), so
+  the owner reads the real message under `next dev` and under `next build` +
+  `next start` alike. A visitor's page (`/`, `/cafes/<id>`) shows a plain
+  message (`PublicDataProblem`) and the detail goes to the server log (in a
+  production build it is never sent to the browser; `next dev` replays server
+  logs to the browser console). A
+  production server hides the message of any error that reaches
   `src/app/error.tsx`, so that page is only the fallback for unexpected
-  failures, which the cafe page does not catch.
+  failures, which the cafe page does not catch. It too words itself by the path.
+
+## Home search (`/`)
+
+One search box, then the cafes that fit. It reads `getDataset()` and keeps only
+the public columns (`toPublicDataset`); it shows verdicts, never quotes, sources
+or conflicts. The whole state is in the address,
+`/?q=<search>&page=<n>&view=map` (only the first 200 characters of `q` are
+read), and the list works without scripts. No AI reads the search: it looks for
+these words.
+
+From `lg` the results stand on the left and a map of the cafes listed (and only
+those) on the right, staying in view while the list scrolls; tapping a pin shows
+a preview that links to the cafe's page. Below `lg` the page shows the list, and
+a "Map" link adds `view=map`, which shows the map in the list's place until
+"List"; MapLibre and its tiles are only downloaded then. Any other `view` is
+ignored, and from `lg` it changes nothing. The map needs scripts.
+
+With no search, "Good places to start" lists at most 12 cafes: those with
+something good to say (work friendly, or a confirmed "yes" such as Wi-Fi or
+quiet), in ranked order, each chain once. It takes one cafe per neighborhood
+(borough when there is none) first, then a second one if there is room. It has
+no paging.
+
+For a search, `page=<n>` lists the first `n` x 20 cafes. "Show more" under the
+list adds 20 in place (it replaces the address, so Back does not undo it); with
+scripts, focus then goes to the first new cafe and the new count is announced.
+After a filter is added or removed, focus that was lost goes to the count
+heading. The list stops at 200 cafes (`page=10`) and says to narrow the search.
+
+| You type                                                  | It means                      |
+| --------------------------------------------------------- | ----------------------------- |
+| a neighborhood or borough, such as "Williamsburg" or "bk" | only cafes there              |
+| quiet, quieter, silent, peaceful, calm                    | wish: quiet                   |
+| outlet(s), plug(s), power, socket(s), charging            | wish: outlets                 |
+| wifi, wi-fi, internet, wireless                           | wish: Wi-Fi                   |
+| laptop(s), work, working, study, studying, remote work    | wish: laptop friendly         |
+| seating, seat(s), spacious, roomy                         | wish: seating                 |
+| near me, nearby, close to me, around me; open now         | read, not used yet            |
+| "no", "not" or "without" before a wish                    | ignored, and the page says so |
+| any other word                                            | part of a name or address     |
+
+Each result is one link: tapping anywhere on its card or row opens the cafe's
+page. It says where the cafe is in one line (neighborhood, else borough, then
+the address), shows the known verdicts, and names the wishes nobody has reported
+on in one line.
+
+A word such as "cafe", "with" or "good" says nothing. Name words that match no
+cafe are left out, and the page says so. Each thing understood is shown as a
+chip that removes it.
+
+**Ranking.** The place filters; the wishes only rank. Cafes with confirmed
+evidence or marked work friendly come first (as cards), then cafes with only
+unconfirmed mentions, then the rest (as rows). Within each group, each wish
+scores 2 for yes, 1 for partly, 0 for unknown and -1 for no; ties go to work
+friendly, then more things confirmed, more confirmed mentions, then the name.
+
+**"No info"** means no confirmed mention of that cafe says anything about it.
+It does not mean "no". When no matching cafe is confirmed for a wish, one line
+above the results says so.
+
+### Search map
+
+`src/components/search/search-map.tsx` draws the cafes listed on the home page,
+zoomed to fit them. Tapping a pin shows a preview under the map instead of
+leaving the page. The preview gives the name, address and neighborhood (else
+borough). Cafes without usable coordinates get no pin and are counted in one
+line. Below the `lg` breakpoint the map, and MapLibre's script, load only when
+`openOnPhone` is true.
+
+## The public cafe page (`/cafes/<id>`)
+
+What a visitor sees for one cafe (task 311): verdicts and where it is, never a
+quote, source, count or conflict. It reads the owner dataset cut to the public
+columns, as `/` and `/map` do, and `publicCafePage`
+(`src/lib/public/cafe-page.ts`) decides what is said. Only that page model
+reaches the components, in `src/components/cafe/`.
+
+Top to bottom: "Back to the search"; the name, with a line under it giving the
+borough and zip code (the address when there is no borough); "Working here",
+with one badge per known fact and one line naming the subjects with no
+information, or one sentence when nothing is known; "Hours", when opening hours
+are stored (one line per stored part, worded as stored); "Find it", with the address,
+the website (shown as its host, opened in a new tab) and a small map. A cafe
+without a website or usable coordinates has no such part, and with none of the
+three the section is left out. Everything but the map works without scripts.
+
+A cafe with a row in the dataset's `photos` section (two absolute `http` or
+`https` addresses and a credit) has that photo above the name, cropped to 3:2,
+with the credit linking to its source. The browser loads it straight from its
+address, without a referrer; the app never downloads or stores it. A photo that
+fails to load is removed (this needs scripts). No real cafe has hours or a photo
+yet.
+
+An unknown, match-excluded or badly written id is "not found". Query parameters
+are ignored. The title is "<name> | NYC Cafe Finder", and the description is
+made of the name, the place and the facts.
 
 ## The cafe list (`/cafes`)
 
@@ -188,12 +296,12 @@ bookmarked. Unknown parameters and values are ignored.
 | `sort`          | `mentions` (the default: most first, then name) or `name` |
 | `page`          | 1-based, 50 cafes a page; a bad value shows a valid page  |
 
-Each name links to `/cafes/<id>`, the cafe's detail page. Under the name, a
-cafe the map shows (`match_exclude` empty and both coordinates set) has a
+Each name links to `/admin/cafes/<id>`, the cafe's detail page. Under the
+name, a cafe the map shows (`match_exclude` empty and both coordinates set) has a
 "Show on map" link to `/map?cafe=<id>`; excluded cafes and cafes without
 coordinates have none, so the link never lands on "Cafe not found".
 
-## The cafe detail page (`/cafes/<id>`)
+## The cafe detail page (`/admin/cafes/<id>`)
 
 One cafe: its three marks and what stands behind each, then every quote
 collected about it with a link to the source. It follows the two rules of
@@ -230,12 +338,12 @@ rather than left blank.
 Above the evidence, two links choose its layout, and the choice lives in the
 URL (`view`):
 
-| Link         | Address                   | What the evidence shows              |
-| ------------ | ------------------------- | ------------------------------------ |
-| By attribute | `/cafes/<id>` (no `view`) | "Why work friendly" and "Other       |
-|              |                           | attributes", as described above      |
-| By source    | `/cafes/<id>?view=source` | One card per source document, newest |
-|              |                           | first, undated last                  |
+| Link         | Address                         | What the evidence shows              |
+| ------------ | ------------------------------- | ------------------------------------ |
+| By attribute | `/admin/cafes/<id>` (no `view`) | "Why work friendly" and "Other       |
+|              |                                 | attributes", as described above      |
+| By source    | `/admin/cafes/<id>?view=source` | One card per source document, newest |
+|              |                                 | first, undated last                  |
 
 Only `view=source` (the first value, exactly) picks "By source"; any other
 value or none is "By attribute". The current link carries
@@ -256,9 +364,10 @@ Choices made where the task left room:
   show" and the Mentions section.
 - **A null category** has no mark to explain, so the note reads "no category
   in place data (`<source>`)" instead of the "no recorded evidence" wording.
-- **Only the canonical id is an address.** `/cafes/739` opens the cafe;
-  `/cafes/0739`, `/cafes/739.0`, `/cafes/+739` and anything else that is not
-  plain digits without a leading zero show "not found", as an unknown id does.
+- **Only the canonical id is an address.** `/admin/cafes/739` opens the
+  cafe; `/admin/cafes/0739`, `/admin/cafes/739.0`, `/admin/cafes/+739` and
+  anything else that is not plain digits without a leading zero show "not found", as an unknown id does.
+  `/cafes/<id>` follows the same rule.
 
 ## Conflicts (`src/lib/conflicts/`)
 
@@ -302,7 +411,7 @@ The rules above are only read here, never restated; the wording lives in
 - **`/cafes`** has a "Conflicts" column with one badge per kind (a cafe with
   none reads "none") and the `conflict` filter. In its menu "All cafes" clears
   the filter and "Any conflict" keeps the cafes that have one.
-- **`/cafes/<id>`** shows a "Conflicts" panel above the evidence when the cafe
+- **`/admin/cafes/<id>`** shows a "Conflicts" panel above the evidence when the cafe
   has a conflict, and nothing otherwise. Each attribute in dispute lists its
   values side by side with their quotes, dates and source links. With a
   newer/older result the sides are labelled "Newer" and "Older" with the date
@@ -417,7 +526,7 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 
 - **Who is on the map.** Eligible means not excluded from matching
   (`match_exclude` empty); a cafe also needs both coordinates. The line above
-  the map gives the count ("Showing 3 work-friendly cafes", "Showing all 38 cafes"),
+  the map gives the count ("Showing 5 work-friendly cafes", "Showing all 42 cafes"),
   computed from the data, and the toggle link says what it switches to.
 - **Detail panel.** The cafe's name, address and borough, its website when it
   is an http(s) address (a bare domain is not linked), and each attribute
@@ -433,29 +542,37 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 
 ## Layout
 
-| Path                  | What                                                     |
-| --------------------- | -------------------------------------------------------- |
-| `src/app/layout.tsx`  | App shell: header, product name, nav                     |
-| `src/app/*/page.tsx`  | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
-|                       | `/map`                                                   |
-| `src/app/cafes/[id]/` | The cafe detail page, `/cafes/<id>`                      |
-| `src/app/globals.css` | Design tokens (CSS variables) wired into Tailwind        |
-| `src/app/error.tsx`   | Shown when a page fails, such as a data source problem   |
-| `src/lib/data/`       | Data layer: `getDataset()`, sources, derived rows        |
-| `src/lib/cafes/`      | Cafe list query (`query.ts`: URL parsing, filtering,     |
-|                       | paging) and cafe detail (`detail.ts`: `cafeDetail()`)    |
-| `src/lib/conflicts/`  | Conflict rules: `computeConflicts()`, lists, thresholds  |
-| `src/lib/breakdown/`  | Breakdown engine: `breakdown()`, `rowsBehind()`, URL     |
-| `src/components/`     | `cafes/` (table, badges, filters, paging, and the        |
-|                       | detail page's `EvidenceList` and `MentionMatchInfo`),    |
-|                       | `conflicts/` (badges, the detail panel, the parts of     |
-|                       | `/conflicts`), `explore/` (controls, chart, rows table   |
-|                       | and URL helpers of `/explore`) and shared pieces such as |
-|                       | `DataSourceProblem`                                      |
-| `fixtures/`           | Committed snapshot the viewer reads by default           |
-| `src/components/ui/`  | shadcn/ui primitives, restyled to use the tokens         |
-| `DESIGN.md`           | What the tokens mean and the rules for using them        |
-| `tests/`              | Vitest tests                                             |
+| Path                        | What                                                     |
+| --------------------------- | -------------------------------------------------------- |
+| `src/app/layout.tsx`        | App shell: header, page frame and footer                 |
+| `src/app/page.tsx`          | The home search, `/`                                     |
+| `src/app/*/page.tsx`        | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
+|                             | `/map`                                                   |
+| `src/app/admin/cafes/[id]/` | The cafe detail page, `/admin/cafes/<id>`                |
+| `src/app/cafes/[id]/`       | The public cafe page, `/cafes/<id>`                      |
+| `src/app/globals.css`       | Design tokens (CSS variables) wired into Tailwind        |
+| `src/app/error.tsx`         | Shown when a page fails, such as a data source problem   |
+| `src/app/not-found.tsx`     | Shown for an unknown address or cafe                     |
+| `src/lib/data/`             | Data layer: `getDataset()`, sources, derived rows        |
+| `src/lib/cafes/`            | Cafe list query (`query.ts`: URL parsing, filtering,     |
+|                             | paging) and cafe detail (`detail.ts`: `cafeDetail()`)    |
+| `src/lib/conflicts/`        | Conflict rules: `computeConflicts()`, lists, thresholds  |
+| `src/lib/breakdown/`        | Breakdown engine: `breakdown()`, `rowsBehind()`, URL     |
+| `src/lib/search/`           | Home search: keyword parser, places and ranking          |
+| `src/components/`           | `cafes/` (table, badges, filters, paging, and the        |
+|                             | detail page's `EvidenceList` and `MentionMatchInfo`),    |
+|                             | `conflicts/` (badges, the detail panel, the parts of     |
+|                             | `/conflicts`), `explore/` (controls, chart, rows table   |
+|                             | and URL helpers of `/explore`) and shared pieces such as |
+|                             | `DataSourceProblem`                                      |
+|                             | `shell/` holds the header, its nav links and the footer  |
+|                             | `search/` holds the search form, chips, notes, results   |
+|                             | (card, row, list) and page links of `/`                  |
+| `fixtures/`                 | Committed snapshot the viewer reads by default           |
+| `src/components/ui/`        | shadcn/ui primitives, restyled to use the tokens         |
+| `DESIGN.md`                 | What the tokens mean and the rules for using them        |
+| `design/mood-board/`        | Three candidate looks for the owner to compare (static)  |
+| `tests/`                    | Vitest tests                                             |
 
 Colours come from tokens only. A test fails on a hex literal, a literal
 `rgb()`/`hsl()`/`oklch()` or a Tailwind palette class in `src/components` or

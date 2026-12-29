@@ -193,7 +193,7 @@ describe("criterion 2: coordinates must both be finite numbers", () => {
 });
 
 describe("criterion 3: the link rule and the map agree", () => {
-  it("on every fixture cafe, a link exists exactly when the show-all map has its point (38 true, 5 false)", async () => {
+  it("on every fixture cafe, a link exists exactly when the show-all map has its point (42 true, 5 false)", async () => {
     const { toPublicDataset } = await import("../public/data");
     const fixture = loadFixture();
     const pointIds = new Set(
@@ -211,8 +211,8 @@ describe("criterion 3: the link rule and the map agree", () => {
         expect(href).toBe(`/map?cafe=${cafe.id}`);
       }
     }
-    expect(fixture.cafes).toHaveLength(43);
-    expect(linked).toBe(38);
+    expect(fixture.cafes).toHaveLength(47);
+    expect(linked).toBe(42);
     expect(fixture.cafes.length - linked).toBe(5);
   });
 
@@ -288,8 +288,8 @@ describe("criterion 3: the link rule and the map agree", () => {
     const { counts } = mod.mapPoints(toPublicDataset(loadFixture()), {
       showAll: true,
     });
-    expect(counts.eligible).toBe(39);
-    expect(counts.mapped).toBe(38);
+    expect(counts.eligible).toBe(43);
+    expect(counts.mapped).toBe(42);
     expect(counts.missingCoordinates).toBe(1);
   });
 });

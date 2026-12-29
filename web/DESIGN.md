@@ -1,9 +1,10 @@
 # Design
 
-> **Placeholder.** The owner's reference sites are not yet supplied. Every
-> token below is a placeholder for a "playful and bold" look and will be
-> replaced once those sites arrive. Replace the values in
-> `src/app/globals.css`; components should not need to change.
+The look is "Morning paper", direction A of the
+[mood board](design/mood-board/), approved by the owner on 2026-12-28: paper
+cream, espresso ink and a terracotta accent, serif headlines, thin rules, square
+corners and flat cards, like a magazine. The tokens are in
+`src/app/globals.css`.
 
 ## How tokens work
 
@@ -17,29 +18,39 @@ never a literal colour. Tailwind's built-in palette is switched off
 
 ## Colours
 
-Each surface colour has a `-foreground` partner for text placed on it.
+Each surface colour has a `-foreground` partner for text placed on it. The
+values are direction A's on the mood board. Text on its surface has a contrast of
+at least 4.5, and `--input` and `--ring` at least 3 on the page.
 
-| Token                    | Class example              | Use                                         |
-| ------------------------ | -------------------------- | ------------------------------------------- |
-| `--background`           | `bg-background`            | Page background (warm cream)                |
-| `--foreground`           | `text-foreground`          | Body text (ink)                             |
-| `--card`, `--popover`    | `bg-card`, `bg-popover`    | Raised surfaces and menus                   |
-| `--primary`              | `bg-primary`               | Main action, active tab (hot coral)         |
-| `--secondary`            | `bg-secondary`             | Header, secondary action (sunny yellow)     |
-| `--accent`               | `bg-accent`                | Hover and selected states (aqua)            |
-| `--muted`                | `bg-muted`                 | Quiet surfaces; `text-muted-foreground` for |
-|                          |                            | secondary text                              |
-| `--destructive`          | `bg-destructive`           | Errors and negative marks                   |
-| `--warning`, `--success` | `bg-warning`, `bg-success` | Conflict flags and confirmed marks          |
-| `--border`, `--input`    | `border-border`            | Outlines (ink, drawn 2px thick)             |
-| `--ring`                 | `ring-ring`                | Keyboard focus ring                         |
+| Token                                       | Class example    | Use                                  |
+| ------------------------------------------- | ---------------- | ------------------------------------ |
+| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)    |
+| `--card`, `--card-foreground`               | `bg-card`        | Cards                                |
+| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                |
+| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta) |
+| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Secondary action (oat)               |
+| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)    |
+| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text    |
+| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks            |
+| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                       |
+| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                      |
+| `--border`                                  | `border-border`  | Thin rules and card edges            |
+| `--input`                                   | `border-input`   | Outlines of controls                 |
+| `--ring`                                    | `ring-ring`      | Keyboard focus ring                  |
 
-There is no dark theme yet.
+`--border` is a quiet rule, too light to be the only sign of a control: a control
+is outlined with `--input`. There is no dark theme yet.
 
 ## Type scale
 
-System fonts only (no web font download): a rounded sans stack for everything
-(`font-sans`) and a monospace stack for ids and raw values (`font-mono`).
+Two fonts, served by the app itself from `src/app/fonts/` (no other host):
+
+- **Newsreader** (500), a serif, for headings: `font-heading`. `h1` and `h2` use
+  it without any class, and are never drawn in a faked bold. Elsewhere, pair
+  `font-heading` with `font-medium`, so no bold is faked from the one weight.
+- **Source Sans 3** (400 and 600) for everything else: `font-sans`.
+
+Ids and raw values use the device's monospace font (`font-mono`).
 
 | Class       | Size     | Use                         |
 | ----------- | -------- | --------------------------- |
@@ -51,21 +62,20 @@ System fonts only (no web font download): a rounded sans stack for everything
 | `text-2xl`  | 2rem     | Page heading (`h1`)         |
 | `text-3xl`  | 2.75rem  | Big numbers                 |
 
-Headings are `font-extrabold tracking-tight`; controls and badges are
-`font-bold`.
+Strong text, controls and badges use the 600 weight.
 
 ## Spacing
 
 One unit, `--spacing` = 0.25rem; every `p-*`, `m-*` and `gap-*` step is a
 multiple of it. Use 2 (inside controls), 4 (between related items), 6 (card and
 page padding) and 8 (between sections). Page content sits in
-`mx-auto max-w-7xl px-6`.
+`mx-auto max-w-7xl`, with side padding `px-4` on phones and `sm:px-6`.
 
 ## Radius
 
-`--radius` = 0.75rem is the base. `rounded-sm` (badges), `rounded-md`
-(buttons, inputs), `rounded-lg` (cards, tab lists) and `rounded-xl` are derived
-from it.
+Corners are square. `--radius` = 2px is the only rounding, for controls and
+badges (`rounded-sm`, `rounded-md`). `rounded-lg` and `rounded-xl` (cards, tab
+lists) are square.
 
 ## Component rules
 
@@ -75,15 +85,26 @@ from it.
   components there and restyle them to token classes.
 - Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
   no Tailwind palette class, no inline colour styles.
-- "Bold" means a 2px `border-border` outline on controls and cards, plus the
-  hard `shadow-pop` offset shadow on raised things (cards, filled buttons).
-- One `bg-primary` action per view; everything else is `secondary`, `outline`
-  or `ghost`.
+- Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
+  sections and rows. `shadow-soft` draws nothing.
+- The board also draws ink (`--foreground`) rules: 2px above each card (`Card`
+  draws it), a 4px top rule and a 3px double rule below on the masthead, a 3px
+  double rule above the footer and 1px above the row list.
+- A card outlined in a status colour (`border-success`, `border-warning`) takes
+  that colour on all four sides, the 2px top included: no ink rule above it.
+- Headings are serif (`font-heading`).
+- One primary action (`bg-primary`) per view; everything else is `secondary`,
+  `outline` or `ghost`.
 - Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
+  Filled buttons and tab triggers add a 2px `ring-offset` in a surface token, so
+  the terracotta ring stays apart from a terracotta fill.
+- Filled buttons and badges have no visible edge; `outline` ones are edged in
+  `--input`.
 - Status is never colour alone: a badge always carries a text label.
 - A mark that is null is shown, not left blank: a dashed, muted badge reading
   "not set". Set marks are filled (`accent` for a category, `success` for work
-  friendly, `destructive` for a match exclusion).
+  friendly, `destructive` for a match exclusion). Search results are the
+  exception: a null work friendly mark is not mentioned.
 - A fact a source did not give (date, creator, sentiment, source link, score)
   is said in words in `text-muted-foreground` ("no date", "no usable source
   link", "not recorded"), never left blank or shown as a dash.
@@ -92,12 +113,128 @@ from it.
   `https` address.
 - Parts that sit side by side are also separated as text (a space between
   them), so copied text and screen readers do not run words together.
-- The app shell (`src/app/layout.tsx`) owns the header and nav; pages render
-  only their own content, starting with one `h1`.
+- The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
+  header, nav and footer; pages render only their own content, starting with
+  one `h1`. Public pages have only the product name in the header, and a footer
+  with one line in visitor words and a quiet "Owner" link to `/cafes`. Owner
+  pages (`isOwnerPath` in `src/lib/site.ts`) have the nav and no footer link:
+  under `sm` the product name and the nav are two centred rows, from `sm` up one
+  row, the nav never wraps, the current section is underlined, and the footer
+  says what the site is and where the data came from. Every shell link is at
+  least 44px high, and the footer is pushed to the bottom of the window on short
+  pages.
+
+### Search chips and results
+
+The components are in `src/components/search/`, all server components.
+
+- **Chips.** A wrapping list labelled "Your filters". Each chip is an `outline`
+  button that is a link to the search without it: its label and an X icon,
+  named "Remove <label>", at least 44px high. "Near me" and "Open now" do not
+  change the results yet, so their chips are `muted` with a dashed edge. The
+  name chip is there only when the name words narrowed the results. No chips,
+  no list.
+- **Notes.** At most one line of `text-muted-foreground` for each: name words
+  that were left out, "Near me" and "Open now" (one shared line when both),
+  and negated words.
+- **Result card** (cafes with evidence or marked work friendly). A `Card`: the
+  name as an `h3` link, the place line (neighborhood and address), then the
+  badges: "Work friendly" (`success`, only when that is true) and the known
+  verdicts, the wishes asked for first, in the order asked; then one muted line
+  naming the wishes asked for that are unknown ("No info on noise or outlets").
+  With no wish asked and nothing known, one muted sentence says there are no
+  details yet. Padding 3, gaps 1, so five results fit a phone screen.
+- **Result row** (the other cafes). No card, a 1px `border-border` rule below:
+  name link (bold, not a heading) and the place line (neighborhood and
+  address), side by side where they fit; then any known verdicts and the same
+  line of unknown wishes.
+- **Place line.** One muted line, cut at its end with an ellipsis: the
+  neighborhood (one named in the search first), else the borough, then " · "
+  and the address. With nothing known there is no line.
+- **The whole result is the link.** Each card and row holds one link, the cafe
+  name, always underlined; its `::after` covers the card or row, which changes
+  to `accent` on hover, takes the focus ring and is at least 44px high.
+- **Verdicts** are words, never colour alone: yes is a `success` badge, partly
+  and "Reports vary on ..." `outline`, no `secondary`, unknown plain muted
+  text. No quotes, sources, counts, scores, conflicts or photos.
+- Cards and rows stack; there is no table. Names wrap anywhere they must.
+
+### Search map
+
+`components/search/search-map.tsx`: the map, then a preview of the tapped cafe
+under it (flat bordered card: name as an underlined link, place line, outline
+Close button, targets at least 44px), then one muted line for cafes that are not
+on the map. From `lg` the map always shows; below it, only when the page asks.
+It fills the height its parent gives it (the map at least 320px). The map credit
+is a small muted line under the map, never over it: on a narrow map it wraps and
+would cover the lowest pins.
+
+## Photography
+
+No cafe has a photo yet. When one is added:
+
+- **Crop.** A landscape 3:2 crop that fills its frame (`object-cover`), centred on
+  the cafe itself; never stretched. The 3:2 ratio is a starting value, not taken
+  from the board.
+- **Credit.** A visible caption names the photographer and the licence, and links
+  to the source.
+- **Licence.** Only free-licensed images may be committed: public domain, CC0,
+  CC BY, CC BY-SA, or the owner's own.
+- **Shown by link.** A cafe's own website share image may be shown by linking to
+  it, hotlinked from the cafe's site, only while the app runs locally. Such an
+  image is never downloaded, stored or committed. Revisit this rule before the
+  site goes public.
+- **No photo.** A cafe with no photo gets a layout that looks finished without
+  one: the name leads in large serif under a rule. No broken image, no grey box
+  and no "no photo" text.
+
+## Shell and widths
+
+Designed at 390px (phone) and 1440px (desktop), with neither treated as the
+afterthought. No page scrolls in the horizontal direction at either width: rows
+wrap, and a wide table scrolls inside its own box. Page content sits in one
+centred column (see Spacing).
 
 ## Page layouts
 
-- **Cafe detail (`/cafes/<id>`).** Top to bottom: a link back to the list, the
+- **Home (`/`).** One centred column (`max-w-3xl`) inside the shell below `lg`.
+  From `lg`, when there are cafes, it takes the shell's full width and, under
+  the search box, chips and notes, two equal columns: the results on the left
+  and the search map on the right, sticky, as high as the window less 16px at
+  each end. There is no "Map" or "List" link there. Below `lg`, an outline "Map"
+  link (44px high) stands above the results and leads to `view=map`, where the
+  map takes the list's place at 75% of the window's height (so the page can
+  still be scrolled beside it) and a "List" link returns. With no cafe there is
+  no map and no link. Top to bottom: the `h1`, the labelled
+  search box with the page's one primary button beside it (both 44px high);
+  with no search, three example searches as underlined links; the chips and
+  the notes directly under them; an `h2` with the number of cafes (or "Good
+  places to start"), and under it, when there are matches, one muted line for
+  each wish no matching cafe is confirmed for; the results as one ordered list;
+  "Show more" (outline, 44px high) with "Showing 20 of 43" beside it; at the
+  limit of 200 a line says how to narrow the list instead. With no search the
+  list is the good places to start: at most 12 cards of cafes with something
+  good confirmed or marked work friendly, a chain once, spread over
+  neighborhoods, with no paging or "Show more". Cards
+  stand 8px apart; a 1px ink rule opens the run of rows. A search with no
+  cafe says so and links to `/`.
+- **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
+  `max-w-5xl` with "Working here" on the left and "Find it" on the right.
+  Top to bottom: "Back to the search" (44px high, arrow icon); under a 1px ink
+  rule the `h1` (`text-2xl`, `text-3xl` from `sm`) and a muted line with the
+  borough and zip code (the address when there is no borough); "Working here"
+  (`h2`) with the facts as badges in the search's tones (yes `success`, partly
+  and "Reports vary on ..." `outline`, no `secondary`) and one muted line for
+  the unknown subjects, or only one muted sentence when nothing is known; "Find
+  it" (`h2`) with the address, the website as an external link showing its host
+  (44px high) and the small map. With stored opening hours, "Hours" (`h2`) sits
+  just above "Find it", in the same column: a plain list, one line per stored
+  part, worded as stored. With a photo, a figure above the `h1`, at most
+  `max-w-2xl`: a 3:2 crop (`object-cover`), and under it the caption
+  "Photo: <credit>", a muted external link to the source (44px high). A photo
+  that fails to load takes its frame and caption with it. No card or stand-in: a
+  part with nothing to show is left out. Designed for the sparse cafe first.
+- **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed
   by an `h2`: "Why work friendly" (one card with a `border-success` outline,
@@ -105,7 +242,7 @@ from it.
   key, two columns on wide screens) and "Mentions" (one card per mention, with
   its candidates table). A quote is a `blockquote` with a left rule; its value
   sits in a small outlined `font-mono` chip next to the attribute name.
-- **Conflicts panel (on `/cafes/<id>`).** Between the marks card and "Why
+- **Conflicts panel (on `/admin/cafes/<id>`).** Between the marks card and "Why
   work friendly", only when the cafe has a conflict: an `h2` "Conflicts", then
   one card per attribute in dispute and one "Identity doubt" card, all with a
   `border-warning` outline. The values of a disagreement sit side by side in
@@ -129,9 +266,9 @@ from it.
 
 - Chart colours are the same tokens, given to the chart library as CSS
   variables (`fill="var(--accent)"`), never as literal colours.
-- A bar is `--accent` with a 2px `--border` outline; the chosen bar is
-  `--primary`, and its row also gets an outline and a heavier label, so the
-  choice is not shown by colour alone.
+- A bar is `--accent` with an `--input` outline; the chosen bar is
+  `--primary`, and its row also gets an `--input` outline and a heavier (600,
+  against 400) label, so the choice is not shown by colour alone.
 - A bucket that stands for "no value" (`(none)`, `(unmatched)`) is `--muted`
   with a dashed `--muted-foreground` outline and a muted italic label, listed
   after the real values; a line under the chart says what dashed means.

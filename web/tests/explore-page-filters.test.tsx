@@ -336,7 +336,7 @@ describe("criterion 4: applying a filter updates the URL, and the bar counts equ
     });
     await follow(fixture, url);
     const result = expectChart(fixture, paramsOf(url));
-    expect(result.totalRows).toBe(9);
+    expect(result.totalRows).toBe(13);
     const top = result.buckets[0];
     if (!top) throw new Error("no bucket");
     await follow(fixture, activate(barFor(top.value, top.count)));
@@ -354,7 +354,7 @@ describe("criterion 4: applying a filter updates the URL, and the bar counts equ
     };
     await open(fixture, params);
     const result = expectChart(fixture, params);
-    expect(result.totalRows).toBe(8);
+    expect(result.totalRows).toBe(10);
     expect(result.buckets.length).toBeGreaterThan(1);
     expect(checkedValues("attribute")).toEqual(["outlets"]);
   });

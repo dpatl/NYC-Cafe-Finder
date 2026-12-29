@@ -116,7 +116,7 @@ describe("criterion 1: with default URL state the page renders the cafes-by-boro
     expect(barNames()).toEqual([
       "(none): 1",
       "Bronx: 5",
-      "Brooklyn: 9",
+      "Brooklyn: 13",
       "Manhattan: 20",
       "Queens: 5",
       "Staten Island: 3",
@@ -151,7 +151,7 @@ describe("criterion 1: with default URL state the page renders the cafes-by-boro
     await open(loadFixture());
     expect(rowsHeadings()).toEqual([]);
     expect(document.querySelector("table")).toBeNull();
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
     expect(pageText()).not.toContain(EMPTY_TEXT);
   });
 
@@ -273,9 +273,9 @@ describe("criterion 2: the group-by control", () => {
       rowSet: "mentions",
       groupBy: "attribute",
     });
-    barFor("(none)", 33);
-    barFor("laptop_friendly", 13);
-    barFor("wifi", 12);
+    barFor("(none)", 34);
+    barFor("laptop_friendly", 16);
+    barFor("wifi", 14);
     barFor("wifi_password_required", 1);
     const counted = result.buckets.reduce(
       (sum, bucket) => sum + bucket.count,
@@ -412,7 +412,7 @@ describe('criterion 6: filters that match nothing render "No rows match these fi
     const fixture = loadFixture();
     const params = { borough: ["Atlantis", "Brooklyn"] };
     await open(fixture, params);
-    expect(expectChart(fixture, params).totalRows).toBe(9);
+    expect(expectChart(fixture, params).totalRows).toBe(13);
     expect(pageText()).not.toContain(EMPTY_TEXT);
   });
 
@@ -427,7 +427,7 @@ describe('criterion 6: filters that match nothing render "No rows match these fi
     await open(loadFixture(), { borough: "Atlantis", bar: "Manhattan" });
     expect(pageText()).toContain(EMPTY_TEXT);
     expect(bars()).toEqual([]);
-    expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
+    expect(document.querySelector('a[href*="/cafes/"]')).toBeNull();
   });
 
   it("keeps the controls, so the filter can be changed", async () => {

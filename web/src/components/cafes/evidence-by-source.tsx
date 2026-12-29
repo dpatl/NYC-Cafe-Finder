@@ -31,10 +31,10 @@ function QuoteItem({ group }: { group: QuoteGroup }) {
             data-testid="source-support"
             className="flex flex-wrap items-baseline gap-x-2"
           >
-            <span className="font-extrabold">
+            <span className="font-semibold">
               {attributeLabel(support.attribute)}
             </span>{" "}
-            <span className="rounded-sm border-2 border-border bg-background px-2 py-0.5 font-mono text-xs font-bold">
+            <span className="rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs">
               {formatValue(support.value)}
             </span>
           </li>
@@ -58,7 +58,7 @@ function SourceItem({ card }: { card: SourceCard }) {
     <li>
       <Card data-testid="source-card">
         <CardHeader className="gap-2">
-          <h3 className="text-lg leading-snug font-extrabold break-words">
+          <h3 className="font-heading text-lg leading-snug font-medium break-words">
             {isBlank(card.document_title) ? "Open source" : card.document_title}
           </h3>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

@@ -20,6 +20,7 @@ import {
   creatorSchema,
   documentSchema,
   mentionSchema,
+  photoSchema,
 } from "../data/schema";
 import { DataSourceError } from "../data/source";
 import type { Dataset } from "../data/types";
@@ -38,6 +39,7 @@ export const publicCafeSchema = cafeSchema.pick({
   website: true,
   latitude: true,
   longitude: true,
+  opening_hours: true,
 });
 
 /** Live mentions with a cafe only; scores, reasons and candidates stay private. */
@@ -74,6 +76,7 @@ export const publicDatasetSchema = z.object({
   mentions: z.array(publicMentionSchema),
   documents: z.array(publicDocumentSchema),
   creators: z.array(publicCreatorSchema),
+  photos: z.array(photoSchema).optional(),
 });
 
 export type PublicDataset = z.infer<typeof publicDatasetSchema>;
@@ -99,15 +102,23 @@ const CAFE_COLUMNS = keysOf(publicCafeSchema);
 const MENTION_COLUMNS = keysOf(publicMentionSchema);
 const DOCUMENT_COLUMNS = keysOf(publicDocumentSchema);
 const CREATOR_COLUMNS = keysOf(publicCreatorSchema);
+const PHOTO_COLUMNS = keysOf(photoSchema);
 
 /**
  * The public part of `dataset`: every cafe, the mentions that have a cafe,
- * and every document and creator, each with only its public columns. Pure:
- * the input is not changed and strings are not trimmed.
+ * and every document and creator, each with only its public columns. A cafe
+ * without `opening_hours` gets null; `photos` is left out when the input has
+ * none. Pure: the input is not changed and strings are not trimmed.
  */
 export function toPublicDataset(dataset: Dataset): PublicDataset {
-  return {
-    cafes: dataset.cafes.map((cafe) => pick(cafe, CAFE_COLUMNS) as PublicCafe),
+  const output: PublicDataset = {
+    cafes: dataset.cafes.map(
+      (cafe) =>
+        pick(
+          { ...cafe, opening_hours: cafe.opening_hours ?? null },
+          CAFE_COLUMNS,
+        ) as PublicCafe,
+    ),
     mentions: dataset.mentions
       .filter((mention) => mention.cafe_id !== null)
       .map((mention) => pick(mention, MENTION_COLUMNS) as PublicMention),
@@ -118,6 +129,12 @@ export function toPublicDataset(dataset: Dataset): PublicDataset {
       (creator) => pick(creator, CREATOR_COLUMNS) as PublicCreator,
     ),
   };
+  if (dataset.photos !== undefined) {
+    output.photos = dataset.photos.map(
+      (photo) => pick(photo, PHOTO_COLUMNS) as z.infer<typeof photoSchema>,
+    );
+  }
+  return output;
 }
 
 /** SUPABASE_URL and SUPABASE_ANON_KEY, or a `DataSourceError` naming the missing ones. */
@@ -192,6 +209,8 @@ async function loadLive(): Promise<PublicDataset> {
         'leave CAFE_DATA_SOURCE empty or set it to "fixture".',
     );
   }
+  // No `photos`: the database has no photo column yet. Opportunity 90's photo
+  // columns will be mapped to that section here.
   return {
     cafes,
     mentions: mentions.filter((mention) => mention.cafe_id !== null),

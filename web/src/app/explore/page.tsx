@@ -178,7 +178,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-extrabold tracking-tight">Explore</h1>
+      <h1 className="text-2xl">Explore</h1>
       <BreakdownControls
         query={query}
         bar={bar}
@@ -189,7 +189,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         }}
       />
       {result.totalRows === 0 ? (
-        <p className="rounded-lg border-2 border-dashed border-border p-6 text-center font-bold">
+        <p className="rounded-lg border border-dashed border-border p-6 text-center font-bold">
           No rows match these filters
         </p>
       ) : (
@@ -197,7 +197,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           <Card>
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-wrap items-baseline gap-x-3">
-                <h2 className="text-xl font-extrabold tracking-tight">
+                <h2 className="text-xl">
                   {`${noun === "cafes" ? "Cafes" : "Mentions"} by ${groupLabel.toLowerCase()}`}
                 </h2>
                 <p className="text-sm text-muted-foreground">

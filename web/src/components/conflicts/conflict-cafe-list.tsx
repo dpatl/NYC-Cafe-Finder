@@ -8,7 +8,7 @@ import type { Cafe } from "@/lib/data/types";
 import { pendingReviewsText, plural } from "./wording";
 
 function Value({ children }: { children: string }) {
-  return <span className="font-mono font-bold">{children}</span>;
+  return <span className="font-mono">{children}</span>;
 }
 
 /** Items in a row, separated as text too ("a; b"). */
@@ -136,16 +136,14 @@ export function ConflictCafeList({
               >
                 {cafe === undefined ? (
                   <span>
-                    <span className="font-mono font-bold">
-                      Cafe #{conflicts.cafe_id}
-                    </span>{" "}
+                    <span className="font-mono">Cafe #{conflicts.cafe_id}</span>{" "}
                     <span className="text-muted-foreground">
                       not in the loaded data, so it has no page
                     </span>
                   </span>
                 ) : (
                   <Link
-                    href={`/cafes/${cafe.id}`}
+                    href={`/admin/cafes/${cafe.id}`}
                     className="rounded-sm font-bold underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     {cafe.name}

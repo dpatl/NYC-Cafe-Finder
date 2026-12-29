@@ -4,7 +4,7 @@ Usage::
 
     MONID_API_KEY=... python -m pipeline.harvest.monid \\
         [--query "laptop friendly cafe williamsburg" ...] [--video <tiktok url> ...] \\
-        --out <dir outside the repo>
+        [--pick <video id or url> ...] --out <dir outside the repo>
 
 Client. ``MonidClient(api_key, *, http_post, sleep)`` POSTs ``{"provider": "sft",
 "endpoint": "/free/tiktok/<name>", "input": {"body": {...}}}`` to ``MONID_URL`` with
@@ -39,6 +39,18 @@ its transcript and top comments (``COMMENT_LIMIT``) are fetched, and one raw bun
 never a video, cover or download link. A 404 on a video lookup skips that video; on a
 transcript or comments call the bundle holds ``null`` for it.
 
+Pick mode (task 200). ``--pick`` (repeatable) fetches the transcript and comments of the
+chosen videos only and never searches, so it cannot be given with ``--query``. A value is
+a video id (ASCII digits) or a ``/video/<id>`` url on ``tiktok.com``, ``www.tiktok.com``
+or ``m.tiktok.com``; a url's query string and fragment are never sent. One bad value
+exits ``EXIT_USAGE`` before any request or write. The caption comes from the video's
+bundle or from a run already stored under ``<out>/.monid-runs`` (so reusing a search
+result needs that search to have been stored in the same ``--out``); only an id that
+none holds costs one ``/free/tiktok/video`` call, and a 404 there skips the id. For
+such an id given bare, the transcript and comments calls send the url Monid returned
+(the id when it returns none); whether those endpoints accept a bare id is unconfirmed
+live.
+
 Every answered call (a run or a 404) is kept under ``<out>/.monid-runs/`` (keyed by
 endpoint and body, the video by its id), and files are written whole (temp file, then
 rename). On a limit the run stops at once, keeps what it finished, prints its summary
@@ -65,7 +77,8 @@ the stored answered failures under ``--out`` first, so that run fetches them aga
 
 Exit codes: 0 ok, 1 a network error, a Monid error on a search or video lookup, or
 transcript/comments calls failed and none was fetched, 2 usage (no key, nothing to
-fetch, a ``--video`` without a video id, ``--out`` inside the repository),
+fetch, a ``--video`` without a video id, a bad ``--pick``, ``--pick`` with ``--query``,
+``--out`` inside the repository),
 ``EXIT_LIMIT`` (3) stopped on a limit.
 """
 
@@ -83,6 +96,7 @@ import urllib.error
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 from pipeline.harvest.monid_tiktok import video_items
@@ -294,6 +308,72 @@ def video_id(value: str) -> str | None:
     return match.group(1) if match else None
 
 
+_PICK_ID = re.compile(r"[0-9]+")  # ASCII only: \d and str.isdigit() take Unicode digits
+_PICK_PATH = re.compile(r"(?:/@[^/]+)?/video/([0-9]+)/?")
+_PICK_HOSTS = frozenset({"tiktok.com", "www.tiktok.com", "m.tiktok.com"})
+
+
+def _bare_url(value: str) -> str:
+    """An http(s) url without its query string and fragment; "" for anything else."""
+    try:
+        parts = urlsplit(value.strip())
+    except ValueError:
+        return ""
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        return ""
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+def pick_target(value: str) -> tuple[str, str] | None:
+    """``(video id, what to send Monid)`` for a ``--pick`` value; None when it is not a
+    video id or a TikTok video url."""
+    text = value.strip()
+    if _PICK_ID.fullmatch(text):
+        return text, text
+    url = _bare_url(text)
+    if not url or urlsplit(url).netloc.lower() not in _PICK_HOSTS:
+        return None
+    match = _PICK_PATH.fullmatch(urlsplit(url).path)
+    return (match.group(1), url) if match else None
+
+
+def _item_for(run: Mapping[str, object], vid: str) -> Mapping[str, object] | None:
+    return next((i for i in video_items(run) if str(i.get("id") or "").strip() == vid), None)
+
+
+def _read_object(path: Path) -> dict[str, Any]:
+    """The JSON object in ``path``; empty when there is none to read."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _held_video_run(out: Path, vid: str) -> dict[str, Any] | None:
+    """A video run for ``vid`` already on disk: its bundle's (so a re-run keeps the same
+    caption source), else a stored ``/video`` run, else a stored search trimmed to it.
+    Among several stored searches holding ``vid`` the first by file name wins (file
+    names are hashes, so this is deterministic but not the newest search)."""
+    block = _read_object(out / f"{vid}.json").get("monid")
+    held = block.get("video") if isinstance(block, dict) else None
+    if isinstance(held, dict) and _item_for(held, vid) is not None:
+        return held
+    searched: dict[str, Any] | None = None
+    for path in sorted((out / RUNS_DIR).glob("*.json")):
+        stored = _read_object(path)
+        endpoint, run = stored.get("endpoint"), stored.get("run")
+        if endpoint not in (SEARCH, VIDEO) or not isinstance(run, dict):
+            continue
+        item = _item_for(run, vid)
+        if item is None:
+            continue
+        if endpoint == VIDEO:
+            return run
+        searched = searched or _trim(run, item)
+    return searched
+
+
 def _strip(value: object) -> object:
     if isinstance(value, Mapping):
         return {k: _strip(v) for k, v in value.items() if k not in _DROP_KEYS}
@@ -431,6 +511,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--query", action="append", default=[], help="a search query (repeatable)")
     p.add_argument("--video", action="append", default=[], help="a TikTok video url (repeatable)")
+    p.add_argument(
+        "--pick",
+        action="append",
+        default=[],
+        help="a video id or url: fetch its transcript and comments only (repeatable)",
+    )
     p.add_argument("--out", required=True, type=Path, help="output directory (outside the repo)")
     p.add_argument("--posted-within", help="search window passed to Monid (postedWithin)")
     p.add_argument("--sort-by", help="search order passed to Monid (sortBy)")
@@ -468,8 +554,18 @@ def main(
             print(f"error: --video without a video id: {url!r}", file=sys.stderr)
             return EXIT_USAGE
         videos.setdefault(vid, url.strip())
-    if not queries and not videos:
-        print("error: give at least one --query or --video", file=sys.stderr)
+    if args.pick and args.query:
+        print("error: --pick never searches; do not give it with --query", file=sys.stderr)
+        return EXIT_USAGE
+    picks: dict[str, str] = {}  # video id -> what to send /video
+    for number, value in enumerate(args.pick, 1):
+        target = pick_target(value)
+        if target is None:  # the value is not echoed: a pasted url may carry a token
+            print(f"error: --pick #{number} is not a TikTok video id or url", file=sys.stderr)
+            return EXIT_USAGE
+        picks.setdefault(*target)
+    if not queries and not videos and not picks:
+        print("error: give at least one --query, --video or --pick", file=sys.stderr)
         return EXIT_USAGE
     out: Path = args.out
     root = repo_root()
@@ -518,6 +614,15 @@ def main(
                 not_found += 1
                 continue
             found[vid] = (url, run)
+        for vid, target_url in picks.items():
+            if vid in found:
+                continue
+            run = _held_video_run(out, vid) or store.call(VIDEO, {"video": target_url})
+            if run is None:
+                not_found += 1
+                continue
+            item = _item_for(run, vid) or {}
+            found[vid] = (_bare_url(str(item.get("url") or "")) or target_url, run)
         for vid, (url, video_run) in found.items():
             parts: dict[str, dict[str, Any] | None] = {}
             calls: tuple[tuple[str, str, dict[str, object]], ...] = (

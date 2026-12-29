@@ -22,6 +22,14 @@ Independent eligible cafes on the same day (`chain is null and match_exclude is 
 and coalesce(is_airport, false) = false`): 3836. With a mention: 156. Without:
 3680.
 
+**Update 2026-12-28 (task 135):** 680 chain branches that had `chain` null (496 Dunkin',
+83 Starbucks and 25 other existing chains) now carry their chain label, so the
+independent eligible set is 3156 (was 3836) and `c1_independent_cafes_linked` is 460
+(was 466; the 6 that left are real chain branches). 679 of the 680 were on the JSON
+worklist below, which still lists them; treat its chain rows as out of scope. Two exact
+name matches were reviewed and left unlabelled: 347 "CAFE COCO" and 3000 "Joe Coffee
+Shop". Details: `supabase/loads/2026-12-28_task135_chain_dry_run.json`.
+
 ## How to read it
 
 - An area is a borough plus a five-digit ZIP code. `cafes.zipcode` holds ZIP+4 values

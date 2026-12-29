@@ -42,7 +42,7 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 className="text-lg font-extrabold tracking-tight">
+        <h3 className="font-heading text-lg font-medium">
           {mention.raw_name.trim() === "" ? "(no name)" : mention.raw_name}
         </h3>{" "}
         <StatusBadge mention={mention} />
@@ -50,7 +50,7 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
       <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <div className="flex gap-2">
           <dt className="text-muted-foreground">Match score </dt>
-          <dd className="font-mono font-bold">
+          <dd className="font-mono">
             {mention.match_score === null ? (
               <Missing>not recorded</Missing>
             ) : (
@@ -74,7 +74,7 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
           No candidates were recorded for this match.
         </p>
       ) : (
-        <div className="rounded-md border-2 border-border bg-background">
+        <div className="rounded-md border border-border bg-background">
           <Table>
             <TableHeader>
               <TableRow>
@@ -90,7 +90,7 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
                   <TableCell className="text-right font-mono">
                     <NumberOrMissing value={candidate.name_score} />
                   </TableCell>
-                  <TableCell className="text-right font-mono">
+                  <TableCell className="text-right font-mono whitespace-nowrap">
                     <NumberOrMissing value={candidate.distance_m} unit="m" />
                   </TableCell>
                 </TableRow>

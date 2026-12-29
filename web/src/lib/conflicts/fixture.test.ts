@@ -2,11 +2,11 @@
 //
 // Task 105, acceptance criterion 1, and the sweep over real rows:
 // `computeConflicts` run on `fixtures/dataset.json`, the committed snapshot of
-// real rows (43 cafes, 65 live mentions, 9 pending match reviews). The file is
+// real rows (47 cafes, 72 live mentions, 9 pending match reviews). The file is
 // read from disk; no table is read here.
 //
 // The expected lists below were worked out by hand from the snapshot of
-// 2026-12-08. If a new snapshot is taken they change with it (see
+// 2026-12-08, plus the cafes added on 2026-12-28. If a new snapshot is taken they change with it (see
 // `fixtures/README.md`). The contract is described in `rules.test.ts`.
 import { describe, expect, it } from "vitest";
 import { loadFixture } from "../../../tests/helpers/rows";
@@ -77,7 +77,8 @@ const EXPECTED_NEWER_OLDER: Array<{
 
 /** Mentions whose top two candidate name scores are within 10 points. */
 const CLOSE_CANDIDATE_MENTIONS = [
-  80, 82, 86, 87, 107, 108, 170, 201, 207, 418, 489, 490, 507, 611, 741, 760,
+  80, 82, 86, 87, 107, 108, 170, 201, 207, 418, 489, 490, 507, 533, 611, 741,
+  760, 2919,
 ];
 /** 542 is `review_address_conflict`, 571 is `review_street_conflict`. */
 const SOURCES_DISAGREE_MENTIONS = [542, 571];
@@ -88,12 +89,12 @@ const UNMATCHED_WITH_DOUBT = [
 ];
 /** Candidate cafes of the nine pending reviews; 798 and 3438 have no mention. */
 const CAFES_WITH_PENDING_REVIEW = [142, 417, 478, 568, 798, 1049, 1181, 3438];
-/** By a mention (417, 608, 739, 1599) or by a pending review. */
+/** By a mention (417, 608, 611, 739, 1599) or by a pending review. */
 const CAFES_WITH_IDENTITY_DOUBT = [
-  142, 417, 478, 568, 608, 739, 798, 1049, 1181, 1599, 3438,
+  142, 417, 478, 568, 608, 611, 739, 798, 1049, 1181, 1599, 3438,
 ];
 const CAFES_WITH_ANY_CONFLICT = [
-  142, 417, 478, 568, 608, 739, 798, 1049, 1181, 1201, 1599, 3194, 3438,
+  142, 417, 478, 568, 608, 611, 739, 798, 1049, 1181, 1201, 1599, 3194, 3438,
 ];
 
 function disagreements() {

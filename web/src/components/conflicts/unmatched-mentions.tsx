@@ -41,7 +41,7 @@ function Item({ row }: { row: UnmatchedRow }) {
       className="flex flex-col gap-2 py-4 text-sm first:pt-0 last:pb-0"
     >
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-base font-extrabold">{mentionName(mention)}</span>{" "}
+        <span className="text-base font-semibold">{mentionName(mention)}</span>{" "}
         <span className="font-mono text-muted-foreground">
           mention #{mention.id}
         </span>
@@ -51,7 +51,7 @@ function Item({ row }: { row: UnmatchedRow }) {
           {mention.match_score === null ? (
             <Missing>not recorded</Missing>
           ) : (
-            <span className="font-mono font-bold">{`${mention.match_score} / 100`}</span>
+            <span className="font-mono">{`${mention.match_score} / 100`}</span>
           )}
         </Field>{" "}
         <Field label="Rule">
@@ -182,9 +182,7 @@ export function UnmatchedMentions({
   return (
     <section id={UNMATCHED_ANCHOR} className="flex scroll-mt-4 flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-xl font-extrabold tracking-tight">
-          Unmatched mentions
-        </h2>
+        <h2 className="text-xl">Unmatched mentions</h2>
         <p className="text-sm text-muted-foreground">
           {countText({
             total,

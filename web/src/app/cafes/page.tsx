@@ -48,7 +48,7 @@ export default async function CafesPage({ searchParams }: CafesPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-extrabold tracking-tight">Cafes</h1>
+      <h1 className="text-2xl">Cafes</h1>
       <CafeFilters
         query={query}
         boroughs={options.boroughs}

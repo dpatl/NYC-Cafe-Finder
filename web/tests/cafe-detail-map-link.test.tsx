@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 //
 // Task 202, acceptance criteria 1 to 6: the "Show on map" link on the cafe
-// detail page (`/cafes/<id>`), for exactly the cafes the map shows.
+// detail page (`/admin/cafes/<id>`), for exactly the cafes the map shows.
 //
 // What these tests rely on (spec):
-// - The page is the default export of `src/app/cafes/[id]/page.tsx`, an async
+// - The page is the default export of `src/app/admin/cafes/[id]/page.tsx`, an async
 //   server component taking `{ params, searchParams? }`, reading data through
 //   `getDataset()` in `@/lib/data` and calling `notFound()` for an unknown id
 //   (as the task 107 and 158 tests already do).
@@ -13,7 +13,7 @@
 //   the header block, under the h1 and above the marks; no second
 //   eligibility rule. `cafeDetail`'s return shape does not change.
 //
-// Real data: the fixture (43 cafes, a snapshot of live `cafes`): 38 on the
+// Real data: the fixture (47 cafes, a snapshot of live `cafes`): 42 on the
 // map; 37, 45, 49, 268 match-excluded with coordinates; 163 has none; 739
 // (FELIX ROASTING CO.) eligible and not work-friendly; two "787 COFFEE" and
 // two "GONG CHA" rows; "JOE & THE JUICE". A read-only aggregate over live
@@ -68,7 +68,7 @@ vi.mock("next/navigation", async (importOriginal) => {
     ...actual,
     notFound: state.notFound,
     useRouter: () => router,
-    usePathname: () => "/cafes/1",
+    usePathname: () => "/admin/cafes/1",
     useSearchParams: () => new URLSearchParams(),
   };
 });
@@ -80,7 +80,7 @@ type DetailPage = (props: {
   searchParams?: Promise<SearchParams>;
 }) => Promise<ReactElement>;
 
-/** Opens `/cafes/<segment>`; `search` undefined omits `searchParams`. */
+/** Opens `/admin/cafes/<segment>`; `search` undefined omits `searchParams`. */
 async function openCafe(
   dataset: Dataset,
   segment: number | string,
@@ -88,7 +88,7 @@ async function openCafe(
 ): Promise<void> {
   cleanup();
   state.dataset = dataset;
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+  const page = (await import("@/app/admin/cafes/[id]/page")).default as unknown;
   const props: Parameters<DetailPage>[0] = {
     params: Promise.resolve({ id: String(segment) }),
   };
@@ -136,7 +136,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe("criterion 1: /cafes/739 shows a 'Show on map' link to /map?cafe=739", () => {
+describe("criterion 1: /admin/cafes/739 shows a 'Show on map' link to /map?cafe=739", () => {
   it('renders exactly one /map link, with href exactly "/map?cafe=739"', async () => {
     await openCafe(loadFixture(), 739);
     expect(hrefs(mapLinks())).toEqual(["/map?cafe=739"]);
@@ -206,7 +206,7 @@ describe("criterion 1: /cafes/739 shows a 'Show on map' link to /map?cafe=739", 
 });
 
 describe("criterion 2: cafes the map does not show have no /map link", () => {
-  it.each(NOT_ON_MAP)("/cafes/%i renders no link to /map", async (id) => {
+  it.each(NOT_ON_MAP)("/admin/cafes/%i renders no link to /map", async (id) => {
     const fixture = loadFixture();
     const cafe = fixture.cafes.find((c) => c.id === id);
     expect(cafe).toBeDefined();
@@ -232,16 +232,16 @@ describe("criterion 2: cafes the map does not show have no /map link", () => {
   });
 });
 
-describe("criterion 3: sweep over all 43 fixture cafes", () => {
-  it("has a /map link exactly for the 38 cafes in mapPoints(showAll), each to /map?cafe=<that id>", async () => {
+describe("criterion 3: sweep over all 47 fixture cafes", () => {
+  it("has a /map link exactly for the 42 cafes in mapPoints(showAll), each to /map?cafe=<that id>", async () => {
     const fixture = loadFixture();
-    expect(fixture.cafes).toHaveLength(43);
+    expect(fixture.cafes).toHaveLength(47);
     const mapped = new Set(
       mapPoints(toPublicDataset(fixture), { showAll: true }).points.map(
         (p) => p.id,
       ),
     );
-    expect(mapped.size).toBe(38);
+    expect(mapped.size).toBe(42);
     const linked: number[] = [];
     for (const cafe of fixture.cafes) {
       await openCafe(fixture, cafe.id);
@@ -253,7 +253,7 @@ describe("criterion 3: sweep over all 43 fixture cafes", () => {
         expect(found, `cafe ${cafe.id}`).toEqual([]);
       }
     }
-    expect(linked).toHaveLength(38);
+    expect(linked).toHaveLength(42);
   });
 
   it("each link's accessible name holds its own cafe's name (duplicate names: 787 COFFEE, GONG CHA)", async () => {
@@ -295,13 +295,13 @@ describe("criterion 4: the link is on both evidence views", () => {
     ["view=bogus", { view: "bogus" }],
     ["view=source twice", { view: ["source", "attribute"] }],
     ["view=SOURCE", { view: "SOURCE" }],
-  ])("/cafes/739 with %s has the link", async (_case, search) => {
+  ])("/admin/cafes/739 with %s has the link", async (_case, search) => {
     await openCafe(loadFixture(), 739, search);
     expect(hrefs(mapLinks())).toEqual(["/map?cafe=739"]);
     expect(visibleText(mapLinks()[0] as Element)).toBe("Show on map");
   });
 
-  it("/cafes/739?view=source really is the source view and still has the link", async () => {
+  it("/admin/cafes/739?view=source really is the source view and still has the link", async () => {
     await openCafe(loadFixture(), 739, { view: "source" });
     const bySource = screen.getByRole("link", { name: "By source" });
     expect(bySource.getAttribute("aria-current")).toBe("page");
@@ -309,7 +309,7 @@ describe("criterion 4: the link is on both evidence views", () => {
   });
 
   it.each(NOT_ON_MAP)(
-    "/cafes/%i?view=source has no /map link either",
+    "/admin/cafes/%i?view=source has no /map link either",
     async (id) => {
       await openCafe(loadFixture(), id, { view: "source" });
       expect(mapLinks()).toEqual([]);
@@ -319,7 +319,7 @@ describe("criterion 4: the link is on both evidence views", () => {
 
 describe("criterion 5: an unknown id still calls notFound and renders no /map link", () => {
   it.each(["999999", "0739", "739.0", "+739", "-739", "abc", "", " 739"])(
-    "/cafes/%j calls notFound() and renders nothing with a /map link",
+    "/admin/cafes/%j calls notFound() and renders nothing with a /map link",
     async (segment) => {
       await expect(openCafe(loadFixture(), segment)).rejects.toBeInstanceOf(
         NotFoundSignal,
@@ -525,7 +525,7 @@ describe("adversarial: awkward names, prefix ids and odd coordinates", () => {
 
 describe("spec: one eligibility rule, cafeDetail unchanged", () => {
   it("the page uses task 201's ShowOnMapLink", () => {
-    const source = readWeb("src", "app", "cafes", "[id]", "page.tsx");
+    const source = readWeb("src", "app", "admin", "cafes", "[id]", "page.tsx");
     expect(source).toMatch(
       /import\s*\{[^}]*\bShowOnMapLink\b[^}]*\}\s*from\s*["']@\/components\/cafes\/show-on-map-link["']/,
     );
@@ -533,7 +533,7 @@ describe("spec: one eligibility rule, cafeDetail unchanged", () => {
   });
 
   it("the page holds no second eligibility rule or hand-built /map address", () => {
-    const source = readWeb("src", "app", "cafes", "[id]", "page.tsx");
+    const source = readWeb("src", "app", "admin", "cafes", "[id]", "page.tsx");
     expect(source).not.toMatch(/isFinite/);
     expect(source).not.toMatch(/["'`]\/map\?/);
     expect(source).not.toMatch(/mapHref\s*\(/);
@@ -557,9 +557,11 @@ describe("spec: one eligibility rule, cafeDetail unchanged", () => {
 });
 
 describe("criterion 6: README documents the link on the detail page", () => {
-  it('the "The cafe detail page (`/cafes/<id>`)" section contains "Show on map"', () => {
+  it('the "The cafe detail page (`/admin/cafes/<id>`)" section contains "Show on map"', () => {
     const readme = readWeb("README.md");
-    const start = readme.indexOf("## The cafe detail page (`/cafes/<id>`)");
+    const start = readme.indexOf(
+      "## The cafe detail page (`/admin/cafes/<id>`)",
+    );
     expect(start).toBeGreaterThanOrEqual(0);
     const rest = readme.slice(start + 3);
     const next = rest.search(/^## /m);

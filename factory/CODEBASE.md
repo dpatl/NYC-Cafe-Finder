@@ -74,17 +74,21 @@ needs to import `pipeline`.
 - `pipeline/db.py`: `get_client(settings) -> Client` (wraps `create_client`);
   `count_rows(client, table) -> int` (exact head count; raises `RuntimeError`
   when the response has no count, request errors propagate).
-- `pipeline/healthcheck.py`: `PRODUCT_TABLES` (the four product tables);
-  `HealthReport(counts, ok, problems)`; `run_healthcheck(client)` counts every
-  table, records only the exception type on failure, flags 0 cafes as a
-  wrong-key problem (RLS with no policies reads 0 rows silently).
+- `pipeline/healthcheck.py`: `PRODUCT_TABLES` (the four product tables),
+  `SERVICE_ONLY_CANARY = "cafe_sources"`; `HealthReport(counts, ok, problems)`;
+  `run_healthcheck(client)` counts the product tables then the canary, records only
+  the exception type on failure, flags 0 cafes (`ZERO_CAFES_PROBLEM`: empty or
+  unreadable) and 0 canary rows (`WRONG_KEY_PROBLEM`: cafe_sources has RLS with no
+  policy, so only a key that bypasses RLS reads it). Keep it that way: a select
+  policy on it would blind this check (task 271).
 - `pipeline/steps/__init__.py`: `StepResult(ok, summary, data)` (validated in
   `__post_init__`: `ok` bool, `summary` str, `data` dict with str keys, else
   `TypeError` naming the field; `field_problem(result)` returns that message or None),
   `StepContext(settings, client)`, `StepFn`, `STEPS` dict, `@step(name)`
   decorator (duplicate name raises `ValueError`).
 - `pipeline/steps/healthcheck.py`: step `healthcheck`, wraps `run_healthcheck`,
-  `data = {"counts", "problems"}`.
+  `data = {"key_role", "counts", "problems"}`; also fails on the key's shape
+  (`key_role` `anon` or an `sb_publishable_` prefix), without printing any of it.
 - `pipeline/cli.py`: `main(argv=None, *, env=None, client_factory=get_client)
   -> int`. `list` prints sorted step names (no env needed); `run <step>` loads
   settings, builds the client, runs the step, prints exactly one strict JSON
@@ -120,6 +124,10 @@ needs to import `pipeline`.
   cafes); a closed or coffee-role record may be linked but never donates, so the
   cafe ends up the same whichever run links it. Invariant: every unlinked
   `cafe_sources` row the plan writes has a pending review.
+- `pipeline/places/encoding.py` (task 136): `looks_double_encoded(text)`, pure, finds
+  UTF-8 read as Latin-1 / Windows-1252 (Latin, punctuation, CJK and emoji ranges). Some
+  source names arrive double-encoded (Overture `2026-11-18.0`, e.g. cafe 3474); the load
+  path keeps them as delivered and does not call this check.
 - `pipeline/places/writer.py`: `apply_plan(client, plan, errors=None) ->
   dict[str, int]` with keys `source_rows`, `new_cafes`, `cafe_fills`,
   `relinked` (relink updates that landed, task 46), `reviews`,
@@ -279,8 +287,8 @@ needs to import `pipeline`.
   (`supabase/loads/2026-11-29_pilot_harvest_manifest.json`) still uses the old name.
 
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
-(`healthcheck` counts the four product tables). The `overture_refresh` step writes
-`cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
+(`healthcheck` counts the four product tables and `cafe_sources`). The
+`overture_refresh` step writes `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
 `osm_refresh` (task 29) for source `osm`.
 
 ### Social text privacy: accounts stay visible (task 68)
@@ -426,6 +434,14 @@ New York City" sections, and `2026-12-02_noncity_bar_supersede.sql` (5 Chicago c
 in doc 191, Burp Castle, Evil Twin; active mentions 514 -> 507, manifest
 `2026-12-02_noncity_bar_manifest.json`). Tests: `tests/test_task71_match_exclude.py`.
 
+### Chain branches (task 135)
+
+- `pipeline/matching/chains.py` (task 135): `plan_chain_updates` labels `chain`-null cafes
+  whose name equals a chain value or a labelled branch name. Exact only, and the *leading*
+  stop words must agree too: "Cafe Coco" is not CoCo, but "Coco Cafe" would still match.
+  `REVIEWED_SKIPS` lists cafes left out after review (347, 3000). `render_chain_sql` gives
+  the guarded load: `supabase/loads/2026-12-28_task135_*` (680 rows, dry run).
+
 ### Mention matcher hardening (task 44)
 
 `pipeline/matching/mention_match.py` (module docstring is the full rule list):
@@ -496,6 +512,46 @@ Suggestions only (`needs_review` rows); no auto-match rule changed. In
   514 active rows (21 cafe_id changes, no rule changes; linked 235 -> 252,
   needs_review and auto-matched unchanged). The 3 `review_document` rows (task 38
   `PROTECTED_RULES`) are skipped.
+
+### Decimal names and the outside-area suggestion (task 199)
+
+- A decimal is one ordered token: `normalize_name("18.5 GRAM COFFEE")` is
+  `18.5 gram` (was `18 5 gram`), so "5.18" no longer equals "18.5". The dot in "No.2"
+  still separates. `number_tokens` / `numbers_differ` compare decimals whole;
+  `_chain_key` never strips a trailing decimal as a branch number, and names whose
+  decimals differ are never one chain group. On the cafes snapshot only two
+  normalised names change (cafes 4 and 888) and no chain group does.
+- `review_outside_area` (`mention_match.RULE_OUTSIDE_AREA`): a neighbourhood hint
+  left no candidate, exactly one cafe in that borough reaches `CANDIDATE_NAME_SCORE`
+  (subset and longer names count) and it is a near-exact, non-subset name. Skipped
+  for a chain name, any non-empty `address_hint` (a matching one is `address_match`),
+  a bare street hint (task 44 lists such far branches but never suggests them), and a
+  name with no distinctive word outside neighbourhood and borough names
+  (`neighborhoods.without_area_names`). Generic and descriptive names have no check
+  of their own here: their rules are decided first. Suggested with `needs_review`
+  true, never confirmed. No radius changed. The web app has no wording for it yet.
+- Near spellings stay suggestions or nothing, never confirmed: "Mo Cafe" scores 50
+  against MOKAFÉ (below `CANDIDATE_NAME_SCORE` 80, so nothing); "Off Grids Commons"
+  scores 97 but cafe 1390 is in Bayside, so hinted Flushing it is a
+  `review_outside_area` suggestion.
+- Labelled set (`evaluate report`, opportunity 15 files): the report is identical
+  before and after, mentions and places.
+
+  | result set (before -> after) | correct | wrong | precision | recall |
+  |---|---|---|---|---|
+  | `auto_accept` | 107 -> 107 | 1 -> 1 | 0.9907 -> 0.9907 | 0.5632 -> 0.5632 |
+  | `auto_accept` holdout | 54 -> 54 | 1 -> 1 | 0.9818 -> 0.9818 | 0.5567 -> 0.5567 |
+  | `suggested` | 64 -> 64 | 1 -> 1 | 0.9846 -> 0.9846 | 0.3368 -> 0.3368 |
+  | `suggested` holdout | 34 -> 34 | 1 -> 1 | 0.9714 -> 0.9714 | 0.3505 -> 0.3505 |
+
+  Place rules: `accept_name_distance` 26/0, `accept_phone_name_distance` 4/1
+  (correct/wrong), one-token false accepts 1, multi-token 0. Without the street-hint
+  exclusion one more labelled mention would be suggested ("here bk", Bushwick Ave,
+  correct), but task 44's far-branch tests fail.
+- Stored mentions were not re-matched. A read-only rematch dry run of the 1851 active
+  mentions (2026-12-28) would change 32 rows: 29 `review_no_candidates` ->
+  `review_outside_area` (27 hand-checked correct, 2 doubtful branches: mentions 473
+  and 1120), 2 -> `name_in_neighborhood`, 1 candidate-list change; linked 981 -> 1012.
 
 ### Provenance going forward and `trace` (task 78)
 
@@ -654,22 +710,39 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 
 | Table | Rows | Read/written by code | Notes |
 | --- | --- | --- | --- |
-| `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (366 true, 9 false, 4,273 null on 2026-12-28; 272 of the true are the seed), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null) |
-| `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles |
-| `documents` | 325 | read (count) | Read 2026-12-18 03:01 UTC (task 133, while tasks 130 and 184 were still loading): 168 TikTok, 17 Instagram, 94 Reddit, 43 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body) |
-| `cafe_mentions` | 1,688 | read (count) | 1,624 not superseded, 861 of those linked to a cafe (2026-12-18 03:01 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews` |
+| `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (366 true, 9 false, 4,273 null on 2026-12-28; 272 of the true are the seed), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null); anon/authenticated: select all columns (task 272) |
+| `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles; anon/authenticated: select all columns (task 272) |
+| `documents` | 325 | read (count) | Read 2026-12-18 03:01 UTC (task 133, while tasks 130 and 184 were still loading): 168 TikTok, 17 Instagram, 94 Reddit, 43 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body). Anon/authenticated: select 11 columns only (task 272) |
+| `cafe_mentions` | 1,688 | read (count) | 1,624 not superseded, 861 of those linked to a cafe (2026-12-18 03:01 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews`. Anon/authenticated: select all columns (task 272) |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
-| `cafe_sources` | 2,209 | none yet | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
-| `cafe_match_reviews` | 0 | none yet | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three |
+| `cafe_sources` | 10,316 (2026-12-28) | read (count) by `healthcheck` | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
+| `cafe_match_reviews` | 4,868 (2026-12-28) | written by `overture_refresh`; 7 columns read by `anon`/`authenticated` | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three. Anon/authenticated: select 7 columns only (task 272) |
 | `cafe_profiles` | 531 (all linked; 2026-12-28; one per cafe with an active linked mention) | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
 | `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
 | `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
 | `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
 
-RLS is on for every table. Only `cafe_profiles` has a policy (select of linked
-rows for `anon` and `authenticated`); every other table has none, so only the
-service role (and the MCP) can read or write it. A browser client needs read
-policies via migration.
+RLS is on for every table. Policies are select-only, for `anon` and
+`authenticated`: `<table>_viewer_select` (all rows) on `cafes`, `cafe_mentions`,
+`documents`, `content_creators` and `cafe_match_reviews` (task 272), and
+`cafe_profiles_read_linked` (linked rows) on `cafe_profiles`. Task 272 revoked
+every privilege of those two roles on every public base table, then granted back
+`select` only: whole table on `cafes`, `cafe_mentions`, `content_creators`,
+`cafe_profiles`; columns only on `documents` (`id`, `source_type`, `source_name`,
+`url`, `creator_id`, `title`, `published_at`, `collected_at`, `media_kind`,
+`account_handle`, `account_url`, so `select *` fails with 42501) and
+`cafe_match_reviews` (`id`, `source`, `source_id`, `candidate_cafe_id`, `score`,
+`reasons`, `status`). A column the viewer newly reads from those two needs its
+own grant. Anything granted to `anon` is effectively public. `cafe_sources` must
+stay without any policy: it is the healthcheck's service-only canary (task 271).
+Task 275 (migration `default_privileges`): tables and views that `postgres`
+creates in `public` from then on give those two roles nothing, and new
+sequences give them nothing: a new table or view is readable by the public key only
+once its own migration grants `select` (and adds an RLS policy). It also left them
+`select` only on the ten public views, took every privilege on the existing
+sequences, and made `trace_cafe` executable by `service_role`, not by them or
+`PUBLIC`. `supabase_admin`'s default privileges still grant ALL (`postgres` may
+not alter them), and new functions are still executable by both roles.
 Product schema is committed under `supabase/migrations/`
 (`<14-digit version>_<name>.sql`, versions as `list_migrations` reports them):
 `baseline_product_tables` (the five product tables, a no-op on the live DB) and
@@ -939,6 +1012,22 @@ agent run should know:
   `--out` inside the git checkout (resolved: relative, `..`, symlinks)
   exits 2 before any request or write. Live calls from the cloud session: `MONID_API_KEY=proxy-injected`
   for that command only.
+- Pick mode (task 200): `--pick <id or /video/ url>` (repeatable, not with `--query`)
+  fetches transcript and comments for those videos only and never searches. Values are
+  ASCII-digit ids or urls on `tiktok.com`, `www.` or `m.` (query never sent); one bad
+  value exits 2 before any request. The caption comes from the video's bundle or a run
+  stored in `<out>/.monid-runs`, so reusing a search result needs that search stored in
+  the same `--out`; otherwise one `/video` call (404 skips the id). Whether Monid's
+  transcript and comments endpoints accept a bare id is unconfirmed live (sent only when
+  `/video` returns no url).
+- A bundle may carry a top-level `"harvest": {"factory_task_id", "factory_run_id"}`
+  block; monid prepare sets both on every record, outside `request_key`, so a call keeps
+  one `harvest_requests` row (the first load's tags stay). The CLI does not write the
+  block, and rewriting a bundle drops it: add it after the last harvest run.
+  Exception: the 186 live rows from the task 184 pilot were keyed by a scratch prepare
+  that put `factory_run_id` (942/1029) into the fingerprint, so re-preparing a pilot
+  bundle gives different keys. Never re-load the pilot bundles: it would insert duplicate
+  `harvest_requests` rows.
 - `pipeline/harvest/monid_tiktok.py` converts a bundle; `prepare --kind tiktok` reads
   bundles next to scrapecreators pages. Body: caption, `Transcript:` (one segment per
   line, else the run's `text`; the live `text` is the segments joined, so never both),
@@ -982,13 +1071,12 @@ and no work facts. Manifest: `supabase/loads/2026-12-17_task184_monid_pilot_mani
 What a run should know:
 
 - Do not run the CLI with `--query` for a pilot: it fetches transcript and comments for
-  every search result (20 per query). Search first, pick videos by caption, then fetch
-  parts for the picks only (attempt 2 used `_Store` from a scratch script; same bundle
-  layout, so `prepare --kind tiktok` reads them).
+  every search result (20 per query). Search first, pick videos by caption, then run it
+  with `--pick` (task 200) and the same `--out`.
 - The hourly limit is a sliding window: after 49 calls in 15 minutes, wait until the
   first call is an hour old.
-- The monid prepare path leaves `harvest_requests.factory_task_id` and
-  `factory_run_id` null; set them right after the load.
+- Put the `harvest` block (above) in each bundle before prepare, so
+  `harvest_requests.factory_task_id` and `factory_run_id` are set by the load.
 - About one video in four has no transcript (404) even with speech; pick videos that
   already show comments in the search item.
 
@@ -1072,6 +1160,37 @@ and `_manifest.json` (32 named rows decided, 22 changed: 4 cleared, 9 `not_a_caf
 `generic_name`; 70 / 77 after; every `not_a_cafe` row has a `reason_kind` from an allowed
 list); the final flag state is task 71's manifest overlaid with its `decisions`. The re-match
 after it (`2026-12-02_task73_rematch_*`) changed 0 of 508 active rows.
+
+### New areas, rematch revert and Reddit search records (task 186)
+
+- `neighborhoods.py` adds Yorkville, Lenox Hill, Lincoln Square, Sutton Place, Bath
+  Beach, Navy Yard, Brooklyn Bridge Park, South Slope, Montrose, Hunts Point, Throggs
+  Neck, Eltingville and Great Kills, with aliases "Lennox Hill", "Throgs Neck",
+  "Brooklyn Navy Yard", "BK Navy Yard", "Lincoln Sq" and "Sutton Pl". There is no bare
+  Lenox, York, Sutton or Lincoln alias, and "Montrose Ave" is a street. A comment on an
+  entry's line names the neighbour circle it sits in or overlaps.
+- `pipeline.extract.rematch` updates a row only while it still holds its exported match
+  columns, so a row changed since the export is skipped (re-export and re-run). The
+  optional `--revert-sql <file>` writes the same statements with old and new swapped.
+- Labelled set (opportunity 15 files), before -> after. m176 moved from suggestion to
+  auto-accept; place rules are unchanged.
+
+  | result set | correct | wrong | precision | recall |
+  |---|---|---|---|---|
+  | `auto_accept` | 107 -> 108 | 1 -> 1 | 0.991 -> 0.991 | 0.563 -> 0.568 |
+  | `auto_accept` holdout | 54 -> 55 | 1 -> 1 | 0.982 -> 0.982 | 0.557 -> 0.567 |
+  | `suggested` | 64 -> 63 | 1 -> 1 | 0.985 -> 0.984 | 0.337 -> 0.332 |
+  | `suggested` holdout | 34 -> 33 | 1 -> 1 | 0.971 -> 0.971 | 0.351 -> 0.340 |
+
+- Rematch dry run of the 1851 active mentions (2026-12-28, not applied):
+  `supabase/loads/2026-12-28_task186_rematch_mentions.sql`, `_revert.sql` and
+  `_report.json`. 68 rows change, 9 of them to a new auto-link; 32 of the 68 were
+  already pending from task 199 (`rows_already_pending_on_main` in the report).
+- `harvest prepare --kind reddit` also takes saved `reddit/search-posts` responses
+  (`harvest.capability`, or a `posts` list and no `post`): one `scrapecreators`
+  `harvest_requests` record per call holding `harvest.params` only, no document and no
+  post list. Save each search response with a `harvest` block (`params`, `credits`,
+  `factory_task_id`, `factory_run_id`) in the run's `--raw` directory.
 
 ### Match evaluation: label files and `pipeline.matching.evaluate` (task 116)
 

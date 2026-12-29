@@ -114,29 +114,32 @@ function cafeTable(): HTMLTableElement {
 }
 
 /**
- * Table rows that are cafes: the ones holding a link to `/cafes/<id>`. An
+ * Table rows that are cafes: the ones holding a link to `/admin/cafes/<id>`. An
  * empty result may be shown without a table at all.
  */
 function cafeRows(): HTMLTableRowElement[] {
   const table = screen.queryByRole("table");
   if (!table) return [];
   return Array.from(table.querySelectorAll("tr")).filter(
-    (row) => row.querySelector('a[href^="/cafes/"]') !== null,
+    (row) => row.querySelector('a[href^="/admin/cafes/"]') !== null,
   );
 }
 
 function shownIds(): number[] {
   return cafeRows().map((row) => {
-    const href = row.querySelector('a[href^="/cafes/"]')?.getAttribute("href");
-    return Number((href ?? "").slice("/cafes/".length));
+    const href = row
+      .querySelector('a[href^="/admin/cafes/"]')
+      ?.getAttribute("href");
+    return Number((href ?? "").slice("/admin/cafes/".length));
   });
 }
 
 function rowFor(id: number): HTMLTableRowElement {
   const row = cafeRows().find(
-    (candidate) => candidate.querySelector(`a[href="/cafes/${id}"]`) !== null,
+    (candidate) =>
+      candidate.querySelector(`a[href="/admin/cafes/${id}"]`) !== null,
   );
-  if (!row) throw new Error(`No table row links to /cafes/${id}`);
+  if (!row) throw new Error(`No table row links to /admin/cafes/${id}`);
   return row;
 }
 
@@ -558,7 +561,7 @@ describe("criterion 6: name links, columns and the count line", () => {
     expect(headers).toHaveLength(8);
   });
 
-  it("each name cell is a link to /cafes/<id> showing the cafe's name", async () => {
+  it("each name cell is a link to /admin/cafes/<id> showing the cafe's name", async () => {
     const fixture = loadFixture();
     await openPage(fixture);
     expect(cafeRows()).toHaveLength(fixture.cafes.length);
@@ -568,9 +571,11 @@ describe("criterion 6: name links, columns and the count line", () => {
       // only the links to the detail page are counted here.
       const links = within(nameCell)
         .getAllByRole("link")
-        .filter((link) => link.getAttribute("href")?.startsWith("/cafes/"));
+        .filter((link) =>
+          link.getAttribute("href")?.startsWith("/admin/cafes/"),
+        );
       expect(links).toHaveLength(1);
-      expect(links[0]?.getAttribute("href")).toBe(`/cafes/${cafe.id}`);
+      expect(links[0]?.getAttribute("href")).toBe(`/admin/cafes/${cafe.id}`);
       expect(links[0]?.textContent).toContain(cafe.name);
     }
   });

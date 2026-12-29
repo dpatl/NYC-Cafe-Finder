@@ -36,7 +36,7 @@ export function RowsHeading({
       ref={heading}
       id={ROWS_ANCHOR}
       tabIndex={-1}
-      className="scroll-mt-4 rounded-sm text-xl font-extrabold tracking-tight whitespace-pre-wrap outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="scroll-mt-4 rounded-sm text-xl whitespace-pre-wrap outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
     </h2>

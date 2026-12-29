@@ -23,7 +23,7 @@ function TextOrNone({ value }: { value: string | null }) {
 /** One page of the cafe list. `rows` come from `filterCafes`, already sorted. */
 export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
   return (
-    <div className="rounded-lg border-2 border-border bg-card">
+    <div className="rounded-lg border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -47,7 +47,10 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
                 colSpan={8}
                 className="py-8 text-center text-muted-foreground"
               >
-                No cafes match. Change the search or a filter to see more.
+                {/* Stays inside the visible width of the scrolling table. */}
+                <span className="max-md:sticky max-md:left-3 max-md:block max-md:w-[calc(100vw-4rem)]">
+                  No cafes match. Change the search or a filter to see more.
+                </span>
               </TableCell>
             </TableRow>
           ) : null}
@@ -55,7 +58,7 @@ export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
             <TableRow key={cafe.id}>
               <TableCell className="font-bold">
                 <Link
-                  href={`/cafes/${cafe.id}`}
+                  href={`/admin/cafes/${cafe.id}`}
                   className="rounded-sm underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {cafe.name}

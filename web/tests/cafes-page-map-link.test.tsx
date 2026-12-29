@@ -6,7 +6,7 @@
 // What these tests rely on (spec):
 // - The page is the default export of `src/app/cafes/page.tsx`, gets its data
 //   from `getDataset()` in `@/lib/data`, and renders one `<table>` with a
-//   header row and one `<tr>` per cafe (rows hold a link to `/cafes/<id>`).
+//   header row and one `<tr>` per cafe (rows hold a link to `/admin/cafes/<id>`).
 // - A cafe the map shows (match_exclude null, both coordinates finite) has one
 //   link to exactly `/map?cafe=<id>` in its row, with visible text "Show on
 //   map" and an accessible name containing the cafe's name; every other cafe
@@ -16,7 +16,7 @@
 // Where the link sits inside the row (the spec says the Name cell) is checked
 // loosely: the link must be in the row; the Name cell check is separate.
 //
-// Real data: the fixture (43 cafes, snapshot of live `cafes`) for criteria 4
+// Real data: the fixture (47 cafes, snapshot of live `cafes`) for criteria 4
 // and 5. The awkward-names dataset below is built from shapes seen in live
 // `cafes` (read-only selects, 2026-12-18): curly apostrophes and "CAFÉ", `&`
 // in names, 2 to 76 character names, two "BIRCH COFFEE" rows of which one has
@@ -87,22 +87,23 @@ function cafeRows(): HTMLTableRowElement[] {
   const table = screen.queryByRole("table");
   if (!table) return [];
   return Array.from(table.querySelectorAll("tr")).filter(
-    (row) => row.querySelector('a[href^="/cafes/"]') !== null,
+    (row) => row.querySelector('a[href^="/admin/cafes/"]') !== null,
   );
 }
 
 function rowFor(id: number): HTMLTableRowElement {
   const row = cafeRows().find(
-    (candidate) => candidate.querySelector(`a[href="/cafes/${id}"]`) !== null,
+    (candidate) =>
+      candidate.querySelector(`a[href="/admin/cafes/${id}"]`) !== null,
   );
-  if (!row) throw new Error(`No table row links to /cafes/${id}`);
+  if (!row) throw new Error(`No table row links to /admin/cafes/${id}`);
   return row;
 }
 
 function idOfRow(row: HTMLTableRowElement): number {
   const href =
-    row.querySelector('a[href^="/cafes/"]')?.getAttribute("href") ?? "";
-  return Number(href.slice("/cafes/".length));
+    row.querySelector('a[href^="/admin/cafes/"]')?.getAttribute("href") ?? "";
+  return Number(href.slice("/admin/cafes/".length));
 }
 
 /** Every link on the page whose href starts with "/map". */
@@ -143,16 +144,16 @@ afterEach(() => {
 });
 
 describe("criterion 4: /cafes on the fixture shows a map link exactly on the rows of mapped cafes", () => {
-  it("the fixture has 43 cafes on one page and 38 of them on the map", () => {
+  it("the fixture has 47 cafes on one page and 42 of them on the map", () => {
     const fixture = loadFixture();
-    expect(fixture.cafes).toHaveLength(43);
-    expect(fixture.cafes.filter(onMap)).toHaveLength(38);
+    expect(fixture.cafes).toHaveLength(47);
+    expect(fixture.cafes.filter(onMap)).toHaveLength(42);
   });
 
-  it('shows exactly 38 links whose href starts with "/map"', async () => {
+  it('shows exactly 42 links whose href starts with "/map"', async () => {
     await openPage(loadFixture());
-    expect(cafeRows()).toHaveLength(43);
-    expect(mapLinks()).toHaveLength(38);
+    expect(cafeRows()).toHaveLength(47);
+    expect(mapLinks()).toHaveLength(42);
   });
 
   it('each map link is "/map?cafe=<id>" and sits in the row of that cafe', async () => {
@@ -172,7 +173,7 @@ describe("criterion 4: /cafes on the fixture shows a map link exactly on the row
         expect(links, `cafe ${id}`).toHaveLength(0);
       }
     }
-    expect(seen.size).toBe(38);
+    expect(seen.size).toBe(42);
     // No map link outside the cafe rows (header, filters, paging).
     const inRows = cafeRows().flatMap((row) => mapLinks(row));
     expect(inRows).toHaveLength(mapLinks().length);
@@ -354,7 +355,7 @@ describe("criterion 5: each link reads 'Show on map' and is named for its cafe",
   it('every map link on the fixture page has visible text "Show on map"', async () => {
     await openPage(loadFixture());
     const links = mapLinks();
-    expect(links).toHaveLength(38);
+    expect(links).toHaveLength(42);
     for (const link of links) {
       expect(visibleText(link)).toBe("Show on map");
     }
@@ -396,21 +397,21 @@ describe("criterion 5: each link reads 'Show on map' and is named for its cafe",
     }
   });
 
-  it("each name still links to /cafes/<id>, and the map link sits in the Name cell", async () => {
+  it("each name still links to /admin/cafes/<id>, and the map link sits in the Name cell", async () => {
     const fixture = loadFixture();
     await openPage(fixture);
     for (const cafe of fixture.cafes) {
       const nameCell = rowFor(cafe.id).children[0] as HTMLElement;
       const detail = within(nameCell)
         .getAllByRole("link")
-        .filter((l) => l.getAttribute("href")?.startsWith("/cafes/"));
+        .filter((l) => l.getAttribute("href")?.startsWith("/admin/cafes/"));
       expect(detail).toHaveLength(1);
-      expect(detail[0]?.getAttribute("href")).toBe(`/cafes/${cafe.id}`);
+      expect(detail[0]?.getAttribute("href")).toBe(`/admin/cafes/${cafe.id}`);
       expect(detail[0]?.textContent).toContain(cafe.name);
       expect(mapLinks(nameCell)).toHaveLength(onMap(cafe) ? 1 : 0);
       // The map link is its own element, not nested in the name link.
       for (const link of mapLinks(nameCell)) {
-        expect(link.closest('a[href^="/cafes/"]')).toBeNull();
+        expect(link.closest('a[href*="/cafes/"]')).toBeNull();
       }
     }
   });

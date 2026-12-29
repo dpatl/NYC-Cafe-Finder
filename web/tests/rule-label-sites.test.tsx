@@ -5,7 +5,7 @@
 // and keep the raw name only as secondary text:
 // - the "Rule" field of each unmatched mention on `/conflicts?tab=identity_doubt`
 //   (`[data-testid="unmatched-mention"]`, the `<dd>` after `<dt>Rule</dt>`);
-// - the "Rule" entry of each mention's match info on `/cafes/<id>` (the same
+// - the "Rule" entry of each mention's match info on `/admin/cafes/<id>` (the same
 //   `<dt>`/`<dd>` pair, outside the conflicts panel);
 // - each pending review row in the Conflicts panel (the `<li>` holding
 //   "review #<id>"; the row has no field label, so the whole row is the field).
@@ -24,7 +24,7 @@
 // Real data: every live rule name (cafe_mentions.match_reasons.rule, live
 // rows, and cafe_match_reviews.reasons.rule, pending with a candidate) was
 // read on 2026-12-18; the 20 distinct names are all in KNOWN_RULES, so the
-// sweeps run over KNOWN_RULES (22) and over the whole fixture.
+// sweeps run over KNOWN_RULES (23) and over the whole fixture.
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -105,13 +105,13 @@ async function openUnmatched(dataset: Dataset): Promise<void> {
   );
 }
 
-/** Opens `/cafes/<id>` over `dataset`. */
+/** Opens `/admin/cafes/<id>` over `dataset`. */
 async function openCafe(dataset: Dataset, id: number): Promise<void> {
   cleanup();
   state.dataset = dataset;
-  state.path = `/cafes/${id}`;
+  state.path = `/admin/cafes/${id}`;
   state.search = "";
-  const page = (await import("@/app/cafes/[id]/page")).default as unknown;
+  const page = (await import("@/app/admin/cafes/[id]/page")).default as unknown;
   render(
     await (page as DetailPage)({ params: Promise.resolve({ id: String(id) }) }),
   );
@@ -347,7 +347,7 @@ describe("criterion 1: unmatched mentions show ruleLabel as the Rule field's mai
     expect(wrong).toEqual([]);
   });
 
-  it("sweep: each of the 22 known rules reads as its label in an unmatched row", async () => {
+  it("sweep: each of the 23 known rules reads as its label in an unmatched row", async () => {
     await openUnmatched(unmatchedWithRules(KNOWN_RULES));
     const wrong: string[] = [];
     KNOWN_RULES.forEach((rule, index) => {
@@ -363,7 +363,7 @@ describe("criterion 1: unmatched mentions show ruleLabel as the Rule field's mai
 
 // ---------------------------------------------------------------- 2
 
-describe("criterion 2: mention match info on /cafes/<id> shows ruleLabel as the Rule entry's main text", () => {
+describe("criterion 2: mention match info on /admin/cafes/<id> shows ruleLabel as the Rule entry's main text", () => {
   it("fixture cafe 568: each mention's Rule entry is its label, raw only secondary", async () => {
     const fixture = loadFixture();
     const mentions = fixture.mentions.filter((m) => m.cafe_id === 568);
@@ -421,7 +421,7 @@ describe("criterion 2: mention match info on /cafes/<id> shows ruleLabel as the 
     expect(wrong).toEqual([]);
   });
 
-  it("sweep: MentionMatchInfo shows each of the 22 known rules as its label", () => {
+  it("sweep: MentionMatchInfo shows each of the 23 known rules as its label", () => {
     const wrong: string[] = [];
     for (const rule of KNOWN_RULES) {
       cleanup();
@@ -485,7 +485,7 @@ describe("criterion 3: review rows in the Conflicts panel show ruleLabel as main
     expect(wrong).toEqual([]);
   });
 
-  it("sweep: each of the 22 known rules reads as its label in a review row", async () => {
+  it("sweep: each of the 23 known rules reads as its label in a review row", async () => {
     // At most REVIEW_LIST_LIMIT (20) rows are listed, so two halves.
     const halves = [KNOWN_RULES.slice(0, 11), KNOWN_RULES.slice(11)];
     const wrong: string[] = [];

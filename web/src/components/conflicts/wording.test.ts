@@ -1,13 +1,13 @@
 // @vitest-environment node
 //
-// Task 194: plain-words labels for all 22 match rule names in `ruleLabel()`
+// Task 194: plain-words labels for all 23 match rule names in `ruleLabel()`
 // (acceptance criteria 1 to 5 and 7; criterion 6 is the page test in
 // `tests/conflicts-unmatched-filters.test.tsx`, criterion 8 is the full
 // lint, typecheck and test run).
 //
 // Expected from the implementation (src/components/conflicts/wording.ts):
 //   export const RULE_WORDS: Record<string, string>
-//   export const KNOWN_RULES: readonly string[]   (the 22 names)
+//   export const KNOWN_RULES: readonly string[]   (the 23 names)
 //   export function ruleLabel(rule: string): string
 //     known (own property of RULE_WORDS)  -> RULE_WORDS[rule]
 //     blank after trim                     -> "Other match rule (none recorded)"
@@ -19,6 +19,8 @@
 // counts, read with a read-only select on 2026-12-18. Only rule names and
 // counts are copied; no row text. (23 superseded mentions have a null rule;
 // the viewer never reads superseded rows, so null is not a rule name here.)
+// `review_outside_area` was added by task 283: 30 live mentions and no review,
+// read on 2026-12-28. The other counts are still those of 2026-12-18.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -43,6 +45,7 @@ const LIVE_RULE_COUNTS = {
     review_street_conflict: 5,
     review_document: 3,
     review_generic_name: 2,
+    review_outside_area: 30, // read on 2026-12-28 (task 283)
   },
   reviews: {
     review_low_confidence: 3359,
@@ -56,7 +59,7 @@ const LIVE_RULE_COUNTS = {
   },
 } as const;
 
-/** The 22 names, as the spec lists them. */
+/** The 23 names: 22 from the spec of task 194, one from task 283. */
 const SPEC_RULES: readonly string[] = [
   ...Object.keys(LIVE_RULE_COUNTS.mentions),
   ...Object.keys(LIVE_RULE_COUNTS.reviews),
@@ -76,6 +79,7 @@ const RULE_SOURCE_FILE: Record<string, string> = {
   review_street_conflict: "pipeline/matching/mention_match.py",
   review_generic_name: "pipeline/matching/mention_match.py",
   review_other_branch: "pipeline/matching/mention_match.py",
+  review_outside_area: "pipeline/matching/mention_match.py",
   review_address_conflict: "pipeline/matching/mention_match.py",
   review_document: "pipeline/extract/load.py",
   review_low_confidence: "pipeline/places/plan.py",
@@ -151,10 +155,10 @@ describe("criterion 1: every known rule gets a plain-words label", () => {
   );
 });
 
-describe("criterion 2: KNOWN_RULES is exactly the 22 spec names, all keys of RULE_WORDS", () => {
-  it("is exported as an array of 22 names", () => {
+describe("criterion 2: KNOWN_RULES is exactly the 23 spec names, all keys of RULE_WORDS", () => {
+  it("is exported as an array of 23 names", () => {
     expect(Array.isArray(KNOWN_RULES)).toBe(true);
-    expect(KNOWN_RULES).toHaveLength(22);
+    expect(KNOWN_RULES).toHaveLength(23);
   });
 
   it("holds exactly the spec's names (any order)", () => {
@@ -173,7 +177,7 @@ describe("criterion 2: KNOWN_RULES is exactly the 22 spec names, all keys of RUL
     }
   });
 
-  it("RULE_WORDS holds no extra keys beyond the 22", () => {
+  it("RULE_WORDS holds no extra keys beyond the 23", () => {
     expect(Object.keys(RULE_WORDS).sort()).toEqual([...SPEC_RULES].sort());
   });
 
@@ -184,7 +188,7 @@ describe("criterion 2: KNOWN_RULES is exactly the 22 spec names, all keys of RUL
   });
 });
 
-describe("criterion 3: the 22 labels are pairwise distinct", () => {
+describe("criterion 3: the 23 labels are pairwise distinct", () => {
   it("no two rules share a label", () => {
     const labels = SPEC_RULES.map((rule) => ruleLabel(rule));
     const seen = new Map<string, string>();
@@ -205,7 +209,7 @@ describe("criterion 3: the 22 labels are pairwise distinct", () => {
         .replace(/[^\p{L}\p{N} ]/gu, "")
         .trim(),
     );
-    expect(new Set(folded).size).toBe(22);
+    expect(new Set(folded).size).toBe(23);
   });
 
   it("no known label looks like the fallback for another rule", () => {
@@ -443,4 +447,60 @@ describe("sweep: every rule in the live data and the fixture gets a distinct rea
       expect(ruleLabel(rule)).toBe(RULE_WORDS[rule]);
     }
   });
+});
+
+describe("task 283, criterion 9: review_outside_area gets a label, the other 22 keep theirs", () => {
+  const OUTSIDE_AREA = "One cafe of that name, outside the neighborhood given";
+
+  /** The 22 labels as they were before task 283. */
+  const EARLIER_LABELS: Record<string, string> = {
+    review_address_conflict: "Sources give different addresses for this place",
+    review_street_conflict: "Sources give different streets for this place",
+    review_other_branch: "Sources may be about different branches",
+    review_no_candidates: "No cafe with a similar name in the area",
+    review_no_hint: "No usable location given",
+    review_chain: "Chain name, so the branch is unclear",
+    address_match: "Matched by name and street address",
+    name_in_neighborhood: "Matched by name in the neighborhood",
+    review_borough_only: "Only a borough given, too wide to pick",
+    review_ambiguous: "No single clear name match in the area",
+    street_match: "Matched by name and street",
+    review_descriptive_name: "Name too common to match without an address",
+    review_generic_name: "Name is only generic words, like Coffee",
+    review_document: "Review article about one known cafe",
+    review_low_confidence: "New place listing that does not qualify to add",
+    review_new_twin: "Looks like another new place in the same import",
+    review_name_distance: "Place listing with a similar name close by",
+    review_address: "Place listing at the same street address",
+    review_phone_distance: "Place listing with the same phone within 2 km",
+    review_phone_no_coordinates:
+      "Place listing with the same phone as a cafe with no map location",
+    review_address_no_coordinates:
+      "Place listing with the same address as a cafe with no map location",
+    review_ambiguous_accept: "Strong match to several cafes, none clearly best",
+  };
+
+  it("ruleLabel('review_outside_area') is the agreed sentence", () => {
+    expect(ruleLabel("review_outside_area")).toBe(OUTSIDE_AREA);
+  });
+
+  it("the labels are exactly the earlier 22, unchanged, plus this one", () => {
+    expect(RULE_WORDS).toEqual({
+      ...EARLIER_LABELS,
+      review_outside_area: OUTSIDE_AREA,
+    });
+  });
+
+  it("reasonText('sources_disagree') does not use the new label", () => {
+    expect(reasonText("sources_disagree", mention("review_outside_area"))).toBe(
+      "Sources disagree on which place this is",
+    );
+  });
+
+  it.each(["review_outside", "review_outside_area_2", "REVIEW_OUTSIDE_AREA"])(
+    "the look-alike %s still falls back",
+    (rule) => {
+      expect(ruleLabel(rule)).toBe(other(rule));
+    },
+  );
 });
