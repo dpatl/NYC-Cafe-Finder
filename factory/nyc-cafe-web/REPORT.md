@@ -1,32 +1,51 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-29 (about 17:50 UTC). Task, cafe and mention numbers were read live from Supabase.
+Dated 2026-12-29 (about 21:00 UTC). Task, cafe and mention numbers were read live from Supabase.
+
+## Waiting on you (most important first)
+
+### 1. Pick a look for the new app (task 403)
+
+**Open the [mockups page](../../web/design/v2-mockups/README.md). Which one: A, B or C?**
+One letter is enough, and a mix is fine ("A with the green of B").
+
+| Letter | Name | Accent | In short |
+| --- | --- | --- | --- |
+| **A** (recommended) | Quiet list | blue | compact rows, no cafe pictures, complete without them |
+| B | Floating cards | green | rounded panels over the map, small pictures where there are any |
+| C | Big map | raspberry | the map gets the most room, pins carry cafe names |
+
+The planner recommends A: it is the quietest and looks finished without photos, which is how
+nearly every cafe is today.
+
+**Second question (can wait):** should the public side also show the 1-10 score, the one-line
+summary and the mentions, as in the extra pictures? Yes, no, or only some. The redesign brief
+says to show only the short facts; your later requests ask for more. Recommended: yes. Your
+answer also settles the main question behind drafts 366, 367, 370 and 383. Each of those still
+needs its own yes (section 2).
+
+The redesign stops here until you answer: nothing else in it gets planned.
 
 ## 1. Where the product stands
 
 **You can search in plain words, see the results beside a map, and open a page for each cafe. It
 runs on your own computer.** Run `npm --prefix web run viewer`. We know of **no public app**.
 
-**The screens have not changed since the previous report.** The longer cafe summary was built
-behind them, and no page shows it yet:
+**The app's screens have not changed.** This run made pictures of the new design, not the design
+itself. Every cafe in the pictures is made up, and the photos are drawings.
 
-- **The facts:** which cafes have enough evidence, their good and bad points, and how many mentions
-  are positive.
-- **The sentences:** one to three per cafe, written by fixed rules with no AI model.
-- **A printout:** `npm --prefix web run summaries` now lists every longer summary.
-
-**Not built:** the map-first redesign you asked for
-([brief](../../docs/frontend_redesign_v2_brief.md)), the score, the timeline and summary on screen,
-"near me", "open now". **No real cafe has opening hours.**
+**Not built:** the map-first redesign ([brief](../../docs/frontend_redesign_v2_brief.md)), the
+score, the timeline and longer summary on screen, "near me", "open now". **No real cafe has
+opening hours.**
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
-| Tasks merged | 61 | 58 |
-| Tasks approved and waiting | 0 | 3 |
-| Draft tasks | 81 | 80 |
+| Tasks merged | 63 | 61 |
+| Tasks approved and waiting | 0 | 0 |
+| Draft tasks | 82 | 81 |
 | Tasks blocked | 0 | 0 |
 
-Live data (kept by the pipeline project, `nyc-cafe-finder`):
+Live data (kept by the pipeline project, `nyc-cafe-finder`; unchanged since the previous report):
 
 | Data | Now |
 | --- | --- |
@@ -36,182 +55,103 @@ Live data (kept by the pipeline project, `nyc-cafe-finder`):
 | Mentions (current): linked to a cafe / not linked | 1,851: 1,016 / 835 |
 | Mentions flagged for review / cafe match reviews pending | 1,328 / 4,868 |
 
-**Most cafes have nothing confirmed about them.** ("Confirmed" means a mention matched to the cafe
-with no review flag.)
+**Keep this in mind when judging the pictures.** Only 358 of the eligible cafes have a confirmed
+mention ("confirmed" means matched to the cafe with no review flag). Only 120 cafes have a
+confirmed Wi-Fi, outlets or noise fact. Real screens will have far fewer icons than the mockups.
 
-- 358 eligible cafes have a confirmed mention (523 mentions). The other 4,142 (92%) have none.
-- 257 of those 358 have exactly one. 30 have three or more. 8 have five or more.
-- **About 75 cafes can have a longer summary** (2 facts from 2 sources); 30 of them have a bad
-  point. The reviewers counted 76 the same day; a count run for this report gave 75. The
-  difference is not explained.
-- 54 cafes have enough for the suggested 1-10 score (the proposal's count).
+## 2. Other things that need you
 
-## 2. Needs the owner
+No task is blocked. These were listed before and are still unanswered.
 
-No task is blocked. These are waiting on you.
-
-### 1. Read the score proposal and answer (task 358)
-
-No score code is built until you do. Open [web/docs/cafe-score.md](../../web/docs/cafe-score.md);
-your questions are in section 8. In short: a cafe starts at 5, and known facts about laptops,
-Wi-Fi, outlets, seating and noise move it up or down. Unknown facts change nothing.
-
-| Question | Suggested |
-| --- | --- |
-| What does the number mean? | "How good a place to work" (we store nothing about coffee or food quality) |
-| Which cafes get a number? | Option A: 54 cafes (B: 38, C: 42) |
-| Weights | Laptops 1.5, Wi-Fi and outlets 1, seating and noise 0.75 |
-
-Reply **"358: approve as written, floor A, means good place to work"**, or give your changes.
-
-### 2. May the public cafe page show who said what? (tasks 370, 383)
-
-Your earlier rule was "verdict only on the public side". Each of these reverses part of it. The
-timeline and summary data are now built and wait on this.
-
-- **370:** quotes, sources and creators in a timeline. Reply **"370: yes to quotes"**.
-- **383:** praise, complaints, counts of positive mentions and source links.
-  Reply **"383: yes, in the summary section"**.
-
-### 3. Build on today's pages, or wait for the redesign? (tasks 366, 370, 383)
-
-Redesign ideas 126 (new list) and 127 (new cafe panel) replace these pages. Waiting avoids building
-twice, but you see nothing new until then. Recommended: wait.
-Reply **"366, 370, 383: wait"** or **"build on today's pages"**.
-
-### 4. The redesign is accepted but not planned
-
-Ideas 124 to 128 are accepted and keep your ranks 1 to 5. Idea 124 (mockups for you to pick from)
-comes first. No approved task is in its way now. To plan it, reply
-**"/factory-plan nyc-cafe-web 124"**.
-
-### 5. Two display choices
-
-- **367:** what does a cafe without a score show in the list? Reply **"367: option 1"** (nothing,
-  recommended) or **"367: option 2"** ("Not enough info yet").
-- **366:** the row's summary and its food line can name the same item. Reply
-  **"366: drop the repeat"** or **"366: keep both"**.
-
-### 6. Keys for the live checks (tasks 361, 365, 384)
-
-Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `web/.env.local`, then reply
-**"approve 361 365 384"**. Tasks 365 and 384 could start at once; 361 waits for the score.
-384 is where you judge whether the rule-built summaries read well enough.
-
-### 7. New small fixes to approve
-
-- **395:** the timeline must never show or link a Reddit person's page. No stored row does today.
-  It should land before task 370.
-- **396:** typing "it's" in the timeline search should find "it’s".
-- **394:** keep the database address out of error messages.
-- **387, 388:** two summary line wording fixes.
-- **397 (new):** the summaries command should name a cafe whose bad point does not match its
-  stored facts. No live cafe is like this today.
-
-Reply **"approve 394 395 396 387 388 397"**.
-
-### 8. Other items
-
-- **Safety gate not merged** ([PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207), still
-  open). It runs lint, type check and tests on GitHub. Reply **"merge 207"**.
-- **Ideas 44** (browser tests) and **62** ("Show on map") stay in progress: their finish lines are
-  not all met. Reply **"close 44 62"** or **"re-plan 44 62"**.
-- **Cloudflare preview copies:** the app has **no login**, and who can open the previews has not
-  been checked. Reply **"check who can open the previews"**.
-- **Your local `main`** had a commit (`76557d6`) that GitHub does not, reported earlier and not
-  re-checked (it is not on this run's computer). Reply **"push 76557d6"** or **"drop 76557d6"**.
-  Draft 386 stops the test that trips on it: **"approve 386"**.
-- **Model prices:** this run's commit messages name 5.6 models, its log records the 5-5 ones, and
-  only 5-5 has a price in the config. Reply **"add 5-6 prices"**.
-- **Pipeline project:** idea 134 (store the real Google Maps address for reviews) and idea 131
-  (better "what to order" items) were proposed at the previous report. Reply
-  **"/factory-evaluate nyc-cafe-finder"**.
+- **Cafe score (task 358).** Read [web/docs/cafe-score.md](../../web/docs/cafe-score.md)
+  (questions in section 8). No score code is built until you do. Reply
+  **"358: approve as written, floor A, means good place to work"**, or give your changes.
+- **Keys for live checks (tasks 361, 365, 384).** Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in
+  `web/.env.local`, then reply **"approve 361 365 384"**. 361 also waits for the score.
+- **Ideas 44** (browser tests) and **62** ("Show on map") are in progress with no task that can
+  be built. Reply **"close 44 62"** or say what to do.
+- **Public cafe page (tasks 370, 383):** may it show quotes, sources and creators (370), and
+  praise, complaints and counts (383)? Reply **"370: yes to quotes"** or **"383: yes, in the
+  summary section"**. Question 2 above covers the same ground.
+- **Today's pages or the redesign? (tasks 366, 370, 383).** Recommended: wait for the redesign,
+  to avoid building twice. Reply **"366, 370, 383: wait"** or **"build on today's pages"**.
+- **Display choices.** **367:** a cafe without a score shows nothing (**"367: option 1"**,
+  recommended) or "Not enough info yet" (**"367: option 2"**). **366:** **"drop the repeat"** or
+  **"keep both"** when the summary and food line name the same item.
+- **Small fixes to approve:** 395 (never show or link a Reddit person's page), 396 (search and
+  curly apostrophes), 394 (keep the database address out of errors), 387, 388 (summary wording),
+  397 (name the cafe in one summary mismatch). Reply **"approve 394 395 396 387 388 397"**.
+- **New ideas from the mockup checks (136 to 141)** need scoring: reply
+  **"/factory-evaluate nyc-cafe-web"**. They cover rows with no facts (136), "Open now" with no
+  hours (137), linked row and pin (138), one-line summary apart from the score (139), search
+  staying visible on desktop (140) and crowded map labels (141).
+- **Older items:** [PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207) (run the checks
+  on GitHub) is still open: **"merge 207"**. The app has **no login** and nobody has checked who
+  can open the Cloudflare preview copies: **"check who can open the previews"**. A commit on your
+  own computer (`76557d6`) was never pushed (not re-checked): **"push 76557d6"** or
+  **"drop 76557d6"**; **"approve 386"** stops the test that trips on it. Some runs use 5.6
+  models, which have no price in the config: **"add 5-6 prices"**.
 
 ## 3. Recent changes
 
-Three tasks merged since the previous report, newest first, all for the longer cafe summary (idea
-121: you asked for a summary of what a cafe is and how much people like it). None changed a screen
-or wrote to the product data. Each passed review in one round, with lint and type check passing
-and a basic page check passing 12 of 12.
+Two tasks merged since the previous report, both for idea 124 (mockups for you to pick from).
+Neither changed the app's screens or any product data. The only change to app code is one line
+that keeps mockup styling out of the app.
 
-### 382: summary printout ([#225](https://github.com/dpatl/NYC-Cafe-Finder/pull/225))
+### 402: options B and C, and the question to you ([#233](https://github.com/dpatl/NYC-Cafe-Finder/pull/233))
 
-- **What:** the summaries command also prints how many cafes are above the evidence floor, how many
-  got a summary, and every summary in full. It fails if the numbers do not match.
-- **Why:** idea 121 asks for one command that shows the two numbers match.
-- **Tested:** 50 new tests, including two errors that cancel each other out and a key hidden inside
-  a cafe name; 6,709 tests passed (7 skipped). On the sample data: 5 of 5. The reviewer ran the
-  same logic on live rows: 76 of 76, 30 with a bad point, matching a separate database count.
-- **Review:** passed first time, with one wording fix in the instructions file.
-- **Gaps:** the command itself has **not** been run on live data (task 384). One kind of mismatch
-  fails the command without naming the cafe (397).
+- **What:** two more looks, 40 pictures in all, and a page that asks you for one letter.
+- **Why:** you called today's look "horrible"; steps 2 to 5 of the redesign wait on your pick.
+- **Tested:** automated checks that all three looks hold the same cafes and facts, have different
+  accents, readable contrast and the right 40 pictures. A real browser showed no sideways scroll,
+  failed loading or cut-off text on the six new screens, and redrawing gave identical pictures.
+  7,111 tests passed (8 skipped); the 12-page basic check passed.
+- **Review:** the code review passed first time. The usability check sent it back once: on a
+  phone, the three side-by-side pictures stacked with no labels. Fixed, then passed.
+- **Gaps** (wait for your pick): B's dark phone panel needs a clearer edge; C's cafe names on the
+  map need a rule for crowded areas; the "quiet" icon can read as "sound off".
 
-### 381: summary sentences ([#224](https://github.com/dpatl/NYC-Cafe-Finder/pull/224))
+### 401: shared base, option A and the extras screens ([#232](https://github.com/dpatl/NYC-Cafe-Finder/pull/232))
 
-- **What:** one to three plain sentences for each cafe above the floor. Disagreements read
-  "Reports vary on ...". Example from the sample data: "An aesthetic coffee shop. Reports vary on
-  outlets."
-- **Why:** you chose rule-built sentences for now and will judge the real ones later.
-- **Tested:** 235 new tests that read sentences back into facts; 6,659 passed (7 skipped). The
-  reviewer read every live sentence: nothing untrue, and no stored complaint was lost.
-- **Review:** passed first time, with a note added to the instructions file.
-- **Gaps** (all for task 384): 11 live cafes leave out known Wi-Fi, outlets or seats; the suggested
-  item is the shortest one ("try the Coffee"); "good for studying" could sit beside "No laptops".
+- **What:** the quiet list look (16 pictures), including how a score, summary and mention
+  timeline would look.
+- **Why:** first of the three options.
+- **Tested:** automated checks of screens, sample cafes, contrast in light and dark and picture
+  sizes; a real browser at phone and desktop width. 6,921 tests passed (8 skipped).
+- **Review:** one round of changes, because three map labels were partly cut off. Fixed, then the
+  review and usability check passed.
+- **Gaps:** on a very narrow (320 px) phone the "Near me" chip is cut and the map credit overlaps
+  a label. To fix when the real page is built (idea 126).
 
-### 380: summary facts ([#223](https://github.com/dpatl/NYC-Cafe-Finder/pull/223))
-
-- **What:** the evidence floor (your answer: 2 facts from 2 sources), good and bad points from
-  stored values, counts such as "4 of 5 mentions are positive", and known facts for other cafes.
-- **Why:** it is the base for the sentences and for the section at the top of the cafe page.
-- **Tested:** 265 new tests; 6,419 passed (7 skipped). The reviewer ran it on all 1,915 live
-  mentions: no complaint lost and none invented.
-- **Review:** passed first time.
-- **Gaps:** an item name containing "%" would show as written. No live item has one.
-
-Tasks 364, 368 and 369 were covered in the previous report: summary line count, timeline data,
-timeline filter ([#219](https://github.com/dpatl/NYC-Cafe-Finder/pull/219),
-[#220](https://github.com/dpatl/NYC-Cafe-Finder/pull/220),
-[#221](https://github.com/dpatl/NYC-Cafe-Finder/pull/221)).
+Before planning, the factory also refreshed its map of the code and set the front end's three
+checks in its config ([#229](https://github.com/dpatl/NYC-Cafe-Finder/pull/229)).
 
 ## 4. Up next
 
-**No task is approved, so nothing will be built until you reply to section 2.** Idea 121 stays
-open: you cannot see any of it until the cafe page shows it (383) and the live check runs (384).
+**No task is approved, so nothing will be built until you reply.**
 
-| Ready once you approve | Why it matters | How it will be tested |
-| --- | --- | --- |
-| 384 live summary check (needs keys) | First real test of the wording | Numbers match a separate count; all read; 10 shown to you |
-| 365 live summary line check (needs keys) | Same, for the one-line version | On live data |
-| 395 Reddit person pages | Privacy, before the timeline shows | Never shown or linked |
+| Order | Step | Why it matters | How it will be tested |
+| --- | --- | --- | --- |
+| 1 | 403: record your pick (needs your letter) | Unlocks the redesign | The mockups page and design doc name your choice and colors; only those and one test file change |
+| 2 | Plan idea 125: design system v2 | Turns your pick into the app's colors and parts, light and dark | Set when planned |
 
-Accepted and not yet planned: 124 to 128 (redesign), 28, 88 (near me, open now), 89 (owner area),
-93, 99, 100, 102, 112.
+Accepted and not yet planned: 125 to 128 (redesign), 28, 88 (near me, open now), 89 (owner
+area), 93, 99, 100, 102, 112. Ideas 119 to 122 (score, summary, timeline) stay in progress: you
+cannot see them on a page yet.
 
 ## 5. Cost and effort
 
 Costs are list prices worked out from token counts, to compare features. **They are not a bill**:
 the factory runs on a subscription, and the figure ignores caching discounts, so it reads high.
 
-**This run** (16:22 to 17:42 UTC; this report not included):
-
-| Task | Time to merge | Tokens | Cost (list price) |
+| Work (UTC, this report not included) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| 380 summary facts | about 22 min | 398,656 | $1.91 |
-| 381 summary sentences | about 32 min | 522,378 | $2.35 |
-| 382 summary printout | about 25 min | 410,157 | $1.84 |
-| **Total** | about 1 hour 20 min | 1,331,191 | **$6.09** |
+| Plan idea 124 and refresh the code map (18:56 to 19:05) | about 10 min | 266,315 | $1.12 |
+| 401 shared base and option A | about 48 min | 865,065 | $4.38 |
+| 402 options B and C | about 1 hour | 943,026 | $4.51 |
+| **Build run total (19:06 to 20:54)** | about 1 hour 50 min | 1,808,091 | **$8.89** |
 
-**Idea 121 so far:** 1,639,405 tokens, $7.82 of its $25 cap.
+**Idea 124 so far:** 2,156,282 tokens, $10.47 of its $20 cap; 3 of its 6 task slots used.
 
-**Earlier today** (UTC):
-
-| Run | Time | Tokens | Cost (list price) |
-| --- | --- | --- | --- |
-| 06:15 score ideas 119 to 122 | about 6 min | 492,914 | $2.76 |
-| 06:21 plan ideas 119 to 122 | about 16 min | 900,536 | $4.56 |
-| 06:33 and 06:46 reports | about 18 min | 421,553 | $1.18 |
-| 07:09 build 357, 362, 363 | about 50 min | 1,590,691 | $7.27 |
-| 12:22 score 6 ideas, build 364, 368, 369, report | about 1 hour 40 min | 1,923,752 | $9.50 |
-
-**All recorded front end work:** 38,575,237 tokens, **$233.06**. The total is incomplete: the
-coordinating steps record no tokens, and 35 of 404 other finished steps recorded none.
+**All recorded front end work:** 40,775,090 tokens, **$243.42**. The total is incomplete: the
+coordinating steps record no tokens, and 35 of 419 other finished steps recorded none.
