@@ -1,4 +1,6 @@
-// The footer: what the site is and where its data came from (task 240).
+// The footer: what the site is (task 240). The owner's pages also say where the
+// data came from (task 336).
+import { FooterContent } from "@/components/shell/footer-content";
 import type { DatasetMeta } from "@/lib/data/types";
 
 /** "2026-12-09 08:30 UTC": the same text on every server, whatever its zone. */
@@ -38,13 +40,7 @@ export function SiteFooter({ meta }: { meta: DatasetMeta | null }) {
     <footer>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col items-start gap-3 border-t-3 border-double border-foreground py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <p className="font-heading text-lg font-medium">NYC Cafe Finder</p>
-            <p className="text-sm text-muted-foreground">
-              A read-only viewer of the NYC cafe data.
-            </p>
-          </div>
-          <SourceLabel meta={meta} />
+          <FooterContent sourceLabel={<SourceLabel meta={meta} />} />
         </div>
       </div>
     </footer>

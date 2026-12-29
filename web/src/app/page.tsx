@@ -3,7 +3,7 @@
 // a map (task 335); below it, `view=map` shows the map in the list's place.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DataSourceProblem } from "@/components/data-source-problem";
+import { PublicDataProblem } from "@/components/public-data-problem";
 import { ResultList } from "@/components/search/result-list";
 import { SearchChips } from "@/components/search/search-chips";
 import { SearchForm } from "@/components/search/search-form";
@@ -108,7 +108,7 @@ interface HomePageProps {
 export default async function HomePage({ searchParams }: HomePageProps) {
   const [params, dataset] = await Promise.all([searchParams, loadDataset()]);
   if ("problem" in dataset) {
-    return <DataSourceProblem message={dataset.problem} />;
+    return <PublicDataProblem message={dataset.problem} />;
   }
 
   const { q: typed, page, view } = readHomeParams(params);

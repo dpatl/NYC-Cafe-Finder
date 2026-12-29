@@ -115,10 +115,14 @@ lists) are square.
   them), so copied text and screen readers do not run words together.
 - The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
   header, nav and footer; pages render only their own content, starting with
-  one `h1`. Under `sm` the product name and the nav are two centred rows, from
-  `sm` up one row; the nav never wraps and its links are at least 44px high.
-  The current section is underlined. The footer, pushed to the bottom of the
-  window on short pages, says what the site is and where the data came from.
+  one `h1`. Public pages have only the product name in the header, and a footer
+  with one line in visitor words and a quiet "Owner" link to `/cafes`. Owner
+  pages (`isOwnerPath` in `src/lib/site.ts`) have the nav and no footer link:
+  under `sm` the product name and the nav are two centred rows, from `sm` up one
+  row, the nav never wraps, the current section is underlined, and the footer
+  says what the site is and where the data came from. Every shell link is at
+  least 44px high, and the footer is pushed to the bottom of the window on short
+  pages.
 
 ### Search chips and results
 
