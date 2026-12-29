@@ -16,6 +16,8 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 export const EXAMPLE = "quiet cafe with outlets in Williamsburg";
 export const H1 = "Find a cafe to work from";
 export const NO_SEARCH_HEADING = "Good places to start";
+/** What "/" lists on the fixture, in order (task 334). */
+export const STARTER_IDS = [611, 20, 417, 1049, 3194, 1201, 739, 2562];
 
 /** The page element, as the server would render it. */
 export async function homeElement(params: SearchParams): Promise<ReactElement> {

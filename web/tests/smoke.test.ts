@@ -918,6 +918,20 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       expect(links.filter((href) => href.includes("/admin"))).toEqual([]);
     }, 30_000);
 
+    it("task 334, criterion 1: / serves the eight good places to start, no more", async () => {
+      const { status, page } = await open(HOME);
+      expect(status).toBe(200);
+      const main = part(page, "main");
+      const listed = hrefsIn(part(main, "ol")).filter((href) =>
+        href.startsWith("/cafes/"),
+      );
+      expect([...new Set(listed)]).toEqual(
+        [611, 20, 417, 1049, 3194, 1201, 739, 2562].map((id) => `/cafes/${id}`),
+      );
+      expect(plainText(main)).toContain("Good places to start");
+      expect(plainText(main)).not.toMatch(/show more|showing \d/i);
+    }, 30_000);
+
     it("task 332, criteria 2 and 8: Show more is a plain link to the longer list", async () => {
       const counts: number[] = [];
       let path: string | undefined = "/?q=wifi";

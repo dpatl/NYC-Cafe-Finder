@@ -15,6 +15,9 @@
 // Amended by task 332: `page=N` lists the first N x 20 results and "Show more"
 // replaces Previous and Next. What is new there is in home-show-more.test.tsx.
 //
+// Amended by task 334: with no search the page lists the good places to start
+// (src/lib/search/starters.test.ts), not every cafe, and has no Show more.
+//
 // Writes: none (the page only reads).
 import { cleanup, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,6 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DataSourceError } from "@/lib/data/source";
 import type { Dataset } from "@/lib/data/types";
 import { toPublicDataset, type PublicDataset } from "@/lib/public/data";
+import { NEIGHBORHOODS } from "@/lib/search/places";
 import { searchCafes } from "@/lib/search/search";
 import {
   asOwnerDataset,
@@ -41,9 +45,10 @@ import {
   resultsHeading,
   searchInput,
   showMoreLink,
+  STARTER_IDS,
   textOf,
 } from "./helpers/home-page";
-import { deepFreeze, loadFixture } from "./helpers/rows";
+import { cafeRow, deepFreeze, loadFixture } from "./helpers/rows";
 import {
   dataset,
   searchCafe,
@@ -188,7 +193,8 @@ describe("criterion 1: / is the search page", () => {
     expect(resultsHeading(root)).toBe(NO_SEARCH_HEADING);
     expect(chipLinks(root)).toEqual([]);
     expect(notConfirmedLines(root)).toEqual([]);
-    expect(resultIds(root)).toEqual(fixtureIds(""));
+    expect(resultIds(root)).toEqual(STARTER_IDS);
+    expect(showMoreLink(root)).toBeNull();
     expect(within(root).getByRole("link", { name: EXAMPLE })).toBeTruthy();
   });
 
@@ -211,6 +217,73 @@ describe("criterion 1: / is the search page", () => {
       expect(text).toMatch(/caf[eé]/i);
       expect(text).not.toMatch(/read-only|viewer/i);
     }
+  });
+});
+
+describe("task 334: good places to start", () => {
+  it("criterion 1: / lists the eight cafes in order, under the heading", async () => {
+    const root = await openHome();
+    expect(resultItems(root).map(({ id, kind }) => [id, kind])).toEqual(
+      STARTER_IDS.map((id) => [id, "card"]),
+    );
+    expect(resultsHeading(root)).toBe(NO_SEARCH_HEADING);
+    expect(follows(root.querySelector("h2")!, root.querySelector("ol")!)).toBe(
+      true,
+    );
+  });
+
+  it.each(["1", "2", "3", "999", "0", "abc"])(
+    "criterion 1: page=%s changes nothing and there is no paging",
+    async (page) => {
+      const root = await openHome({ page });
+      expect(resultIds(root)).toEqual(STARTER_IDS);
+      expect(showMoreLink(root)).toBeNull();
+      expect(textOf(root)).not.toMatch(
+        /\bshowing\b|\bshow more\b|\bpage \d|\b43\b|\bnext\b/i,
+      );
+    },
+  );
+
+  it("criterion 2: a chain under several names is listed once", async () => {
+    // The page has the chain in the owner's rows only (task 170 keeps it out
+    // of the public ones).
+    const branch = (id: number, name: string, place: string) => {
+      const { borough, latitude, longitude } = NEIGHBORHOODS.find(
+        (each) => each.name === place,
+      )!;
+      const spot = { borough, latitude, longitude };
+      return cafeRow({ id, name, work_friendly: true, ...spot });
+    };
+    const owner: Dataset = deepFreeze({
+      ...asOwnerDataset(dataset([])),
+      cafes: [
+        { ...branch(1, "STARBUCKS #1954", "SoHo"), chain: "Starbucks" },
+        { ...branch(2, "Starbucks Reserve", "Astoria"), chain: "Starbucks" },
+        { ...branch(3, "THE BEAN", "Williamsburg"), chain: null },
+        { ...branch(4, "The Bean", "Harlem"), chain: null },
+      ],
+    });
+    state.load = () => Promise.resolve(owner);
+    expect(resultIds(await openHome())).toEqual([1, 3]);
+    // A search still gives every branch.
+    expect(resultIds(await openHome("wifi")).sort()).toEqual([1, 2, 3, 4]);
+  });
+
+  it.each([
+    ["no cafes", []],
+    ["cafes we know nothing about", someCafes(3)],
+    [
+      "good cafes that are excluded",
+      someCafes(3, { work_friendly: true, match_exclude: "not_a_cafe" }),
+    ],
+  ])("criterion 7: %s: the search box and the message", async (_l, cafes) => {
+    serve(dataset(cafes));
+    const root = await openHome();
+    expect(resultItems(root)).toEqual([]);
+    expect(searchInput(root).value).toBe("");
+    expect(textOf(root)).toContain("We have no cafes to show for this yet.");
+    expect(showMoreLink(root)).toBeNull();
+    expect(within(root).queryByRole("alert")).toBeNull();
   });
 });
 
@@ -412,9 +485,7 @@ describe("criterion 4: following a chip's link", () => {
     const found = await openHome("devocion");
     expect(resultIds(found).sort()).toEqual([608, 611]);
     expect(chipLabels(found)).toEqual(["Name: devocion"]);
-    expect(resultIds(await follow(chipLinks(found)[0]!))).toEqual(
-      fixtureIds(""),
-    );
+    expect(resultIds(await follow(chipLinks(found)[0]!))).toEqual(STARTER_IDS);
 
     const missing = await openHome("zzyzx");
     expect(chipLabels(missing)).toEqual([]);
@@ -433,28 +504,29 @@ describe("criterion 5: near me and open now", () => {
   it.each([
     ["near me", "Near me"],
     ["open now", "Open now"],
-  ])("%s: its chip, its note, and the results of /", async (q, label) => {
+  ])("%s: its chip, its note, and every cafe", async (q, label) => {
     const root = await openHome(q);
     expect(chipLabels(root)).toEqual([label]);
     expect(textOf(root)).toContain(
       `“${label}” does not change the results yet.`,
     );
     expect(notConfirmedLines(root)).toEqual([]);
-    expect(await listsByShowingMore(q)).toEqual(await listsByShowingMore({}));
+    expect(await listsByShowingMore(q)).toEqual(
+      [1, 2, 3].map((n) => fixtureIds("", n)),
+    );
   });
 });
 
 describe("criterion 6: pages", () => {
-  it.each(["wifi", "", "wifi & outlets + 100% zzyzx #1 café/thé?"])(
+  it.each(["wifi", "near me", "wifi & outlets + 100% zzyzx #1 café/thé?"])(
     "for %j Show more goes on to all 43 cafes and keeps q",
     async (q) => {
       const first = await openHome(q);
-      const kept = q === "" ? {} : { q };
-      expect(homeParams(showMoreLink(first)!)).toEqual({ ...kept, page: "2" });
+      expect(homeParams(showMoreLink(first)!)).toEqual({ q, page: "2" });
 
       const second = await follow(showMoreLink(first)!);
       expect(searchInput(second).value).toBe(q);
-      expect(homeParams(showMoreLink(second)!)).toEqual({ ...kept, page: "3" });
+      expect(homeParams(showMoreLink(second)!)).toEqual({ q, page: "3" });
 
       const lists = await listsByShowingMore(q);
       expect(lists.map((ids) => ids.length)).toEqual([20, 40, 43]);
