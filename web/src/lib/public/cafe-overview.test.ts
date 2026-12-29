@@ -3,10 +3,13 @@
 // Task 380: the summary facts of a cafe, acceptance criteria 1 to 10. No
 // network. Criterion 11 is the three commands themselves.
 //
+// Task 381 gave the name `cafeOverview` to the whole summary of a cafe, so the
+// function tested here is now `overviewFacts`. Nothing else changed.
+//
 // Surface pinned here, because tasks 381 to 383 build on it.
 // `web/src/lib/public/cafe-overview.ts` exports:
 // - `isAboveFloor(confirmedMentions)`: boolean.
-// - `cafeOverview(cafe, confirmedMentions)`: `{ aboveFloor, points, liking,
+// - `overviewFacts(cafe, confirmedMentions)`: `{ aboveFloor, points, liking,
 //   known }`, with the shapes below. Like `cafeFacts`, it skips mentions that
 //   need review and mentions of another cafe. `points` does not depend on the
 //   floor (criterion 3 asks for a point from one mention); `liking` is null
@@ -87,7 +90,7 @@ type PublicMention = PublicDataset["mentions"][number];
 
 interface OverviewModule {
   isAboveFloor(confirmed: readonly PublicMention[]): boolean;
-  cafeOverview(
+  overviewFacts(
     cafe: { id: number; work_friendly: boolean | null },
     confirmed: readonly PublicMention[],
   ): Overview;
@@ -113,8 +116,8 @@ function exported<K extends keyof OverviewModule>(name: K): OverviewModule[K] {
 
 const isAboveFloor: OverviewModule["isAboveFloor"] = (mentions) =>
   exported("isAboveFloor")(mentions);
-const cafeOverview: OverviewModule["cafeOverview"] = (cafe, mentions) =>
-  exported("cafeOverview")(cafe, mentions);
+const overviewFacts: OverviewModule["overviewFacts"] = (cafe, mentions) =>
+  exported("overviewFacts")(cafe, mentions);
 
 const CAFE = { id: 1, work_friendly: null };
 
@@ -124,7 +127,8 @@ const rows = (...mentions: OverviewMention[]): Mention[] =>
 const said = (...values: Values[]): Mention[] =>
   rows(...values.map((one) => ({ values: one })));
 
-const overviewOf = (...values: Values[]) => cafeOverview(CAFE, said(...values));
+const overviewOf = (...values: Values[]) =>
+  overviewFacts(CAFE, said(...values));
 const everyPoint = ({ points }: Overview) => [...points.good, ...points.bad];
 const about = (points: readonly Point[], subject: string) =>
   points.filter((point) => point.subject === subject);
@@ -239,7 +243,7 @@ function sampleCafe(name: keyof typeof OVERVIEW_CAFES) {
   const found = cafesOf(overviewSample()).find(
     ({ cafe }) => cafe.id === OVERVIEW_CAFES[name],
   )!;
-  return { ...found, overview: cafeOverview(found.cafe, found.all) };
+  return { ...found, overview: overviewFacts(found.cafe, found.all) };
 }
 
 describe("the test data itself", () => {
@@ -341,7 +345,7 @@ describe("criterion 1: the evidence floor", () => {
     const odd = said({ wifi: "blazing" }, { terrace: "yes" });
     expect(cafeFacts(CAFE, odd)).toEqual([]);
     expect(isAboveFloor(odd)).toBe(true);
-    expect(everyPoint(cafeOverview(CAFE, odd))).toEqual([]);
+    expect(everyPoint(overviewFacts(CAFE, odd))).toEqual([]);
   });
 });
 
@@ -362,7 +366,7 @@ describe("criterion 2: the cafes above the floor", () => {
     for (const { name, cafe, all, confirmed } of load()) {
       const expected = passesFloor(confirmed);
       expect(isAboveFloor(all), name).toBe(expected);
-      expect(cafeOverview(cafe, all).aboveFloor, name).toBe(expected);
+      expect(overviewFacts(cafe, all).aboveFloor, name).toBe(expected);
     }
   });
 });
@@ -478,7 +482,7 @@ describe("criterion 3: the table decides", () => {
       { vibe: ["plants", "cozy"] },
       { vibe: ["historic"] },
     );
-    const vibes = about(cafeOverview(CAFE, mentions).points.good, "vibe");
+    const vibes = about(overviewFacts(CAFE, mentions).points.good, "vibe");
     const labels = vibes.map(({ label }) => label.toLowerCase()).join(" ");
     for (const vibe of ["cozy", "plants", "historic"]) {
       expect(labels).toContain(vibe);
@@ -545,14 +549,14 @@ describe("criterion 3: the table decides", () => {
       { sentiment: "negative" },
       { sentiment: "negative", values: { price: "$$" } },
     ).map((one) => ({ ...one, evidence: "Terrible wifi, loud, no outlets" }));
-    expect(everyPoint(cafeOverview(CAFE, mentions))).toEqual([]);
+    expect(everyPoint(overviewFacts(CAFE, mentions))).toEqual([]);
   });
 });
 
 describe("criterion 4: the bad list", () => {
   it.each(SETS)("sweep: loses no stored bad value, %s", (_name, load) => {
     for (const { name, cafe, all, confirmed } of load()) {
-      const { points } = cafeOverview(cafe, all);
+      const { points } = overviewFacts(cafe, all);
       expect(points.bad.map(({ subject }) => subject).sort(), name).toEqual(
         subjectsWith("bad", confirmed),
       );
@@ -568,7 +572,7 @@ describe("criterion 4: the bad list", () => {
   it.each(SETS)("sweep: loses no good subject either, %s", (_name, load) => {
     for (const { name, cafe, all, confirmed } of load()) {
       const subjects = new Set(
-        everyPoint(cafeOverview(cafe, all)).map(({ subject }) => subject),
+        everyPoint(overviewFacts(cafe, all)).map(({ subject }) => subject),
       );
       for (const subject of subjectsWith("good", confirmed)) {
         // Only vibe can lose its good values: bright beside dim.
@@ -579,7 +583,7 @@ describe("criterion 4: the bad list", () => {
 
   it("finds the 30 live cafes above the floor that have a bad point", () => {
     const withBad = liveCafes(liveAbove()).filter(
-      ({ cafe, all }) => cafeOverview(cafe, all).points.bad.length > 0,
+      ({ cafe, all }) => overviewFacts(cafe, all).points.bad.length > 0,
     );
     expect(withBad).toHaveLength(30);
   });
@@ -602,8 +606,8 @@ describe("criterion 4: the bad list", () => {
     const stray = overviewMentions(2, 50, [
       { values: { wifi: "none" }, sentiment: "negative" },
     ]);
-    expect(cafeOverview(CAFE, [...own, ...stray])).toEqual(
-      cafeOverview(CAFE, own),
+    expect(overviewFacts(CAFE, [...own, ...stray])).toEqual(
+      overviewFacts(CAFE, own),
     );
   });
 
@@ -707,7 +711,7 @@ describe("criterion 6: the mentions behind every point and known fact", () => {
   it.each(SETS)("sweep over the %s", (_name, load) => {
     let seen = 0;
     for (const { name, cafe, all, confirmed } of load()) {
-      const overview = cafeOverview(cafe, all);
+      const overview = overviewFacts(cafe, all);
       const points = everyPoint(overview);
       for (const { subject, label, mentionIds } of [
         ...points,
@@ -746,7 +750,7 @@ describe("criterion 6: the mentions behind every point and known fact", () => {
 
   it.each(SETS)("known facts are those of cafeFacts, %s", (_name, load) => {
     for (const { name, cafe, all, confirmed } of load()) {
-      const { aboveFloor, known } = cafeOverview(cafe, all);
+      const { aboveFloor, known } = overviewFacts(cafe, all);
       if (aboveFloor) continue;
       const short = (facts: readonly Known[]) =>
         facts.map(({ subject, label, mentionIds }) => ({
@@ -762,7 +766,7 @@ describe("criterion 6: the mentions behind every point and known fact", () => {
 describe("criterion 7: the liking counts", () => {
   /** A cafe above the floor with these sentiments. */
   function likingOf(...sentiments: Array<string | null>): Liking {
-    const { liking } = cafeOverview(
+    const { liking } = overviewFacts(
       CAFE,
       rows(
         ...sentiments.map((sentiment, i): OverviewMention => ({
@@ -837,7 +841,7 @@ describe("criterion 7: the liking counts", () => {
   });
 
   it("counts mentions, not documents", () => {
-    const { liking } = cafeOverview(
+    const { liking } = overviewFacts(
       CAFE,
       rows(
         { values: { wifi: "good" }, doc: 0 },
@@ -850,7 +854,7 @@ describe("criterion 7: the liking counts", () => {
 
   it.each(SETS)("sweep: adds up, or is absent, %s", (_name, load) => {
     for (const { name, cafe, all, confirmed } of load()) {
-      const overview = cafeOverview(cafe, all);
+      const overview = overviewFacts(cafe, all);
       expect(JSON.stringify(overview), name).not.toContain("%");
       const { liking } = overview;
       if (!passesFloor(confirmed)) {
@@ -882,7 +886,7 @@ describe("criterion 8: work_friendly has no mention behind it", () => {
   it.each([true, false])("work_friendly %s alone gives nothing", (value) => {
     const cafe = { id: 1, work_friendly: value };
     for (const mentions of [[], said({}), said({}, {})]) {
-      expect(cafeOverview(cafe, mentions)).toEqual({
+      expect(overviewFacts(cafe, mentions)).toEqual({
         aboveFloor: false,
         points: { good: [], bad: [] },
         liking: null,
@@ -893,8 +897,8 @@ describe("criterion 8: work_friendly has no mention behind it", () => {
 
   it("changes nothing beside a laptop mention", () => {
     const mentions = said({ laptop_friendly: "limited" }, { wifi: "good" });
-    expect(cafeOverview({ id: 1, work_friendly: true }, mentions)).toEqual(
-      cafeOverview(CAFE, mentions),
+    expect(overviewFacts({ id: 1, work_friendly: true }, mentions)).toEqual(
+      overviewFacts(CAFE, mentions),
     );
   });
 });
@@ -902,12 +906,12 @@ describe("criterion 8: work_friendly has no mention behind it", () => {
 describe("criterion 9: order does not matter and the input is kept", () => {
   it.each(SETS)("sweep over the %s", (_name, load) => {
     for (const { name, cafe, all } of load()) {
-      const first = cafeOverview(cafe, deepFreeze(all));
-      expect(cafeOverview(cafe, all), name).toEqual(first);
-      expect(cafeOverview(cafe, all.toReversed()), name).toEqual(first);
+      const first = overviewFacts(cafe, deepFreeze(all));
+      expect(overviewFacts(cafe, all), name).toEqual(first);
+      expect(overviewFacts(cafe, all.toReversed()), name).toEqual(first);
       for (let by = 1; by < all.length; by++) {
         const turned = deepFreeze([...all.slice(by), ...all.slice(0, by)]);
-        expect(cafeOverview(cafe, turned), name).toEqual(first);
+        expect(overviewFacts(cafe, turned), name).toEqual(first);
         expect(isAboveFloor(turned), name).toBe(first.aboveFloor);
       }
     }
@@ -919,8 +923,8 @@ describe("criterion 9: order does not matter and the input is kept", () => {
       { what_to_order: ["flat white", "Einspänner Latte"] },
       { what_to_order: ["açaí bowl"] },
     );
-    expect(cafeOverview(CAFE, mentions.toReversed())).toEqual(
-      cafeOverview(CAFE, mentions),
+    expect(overviewFacts(CAFE, mentions.toReversed())).toEqual(
+      overviewFacts(CAFE, mentions),
     );
   });
 });
@@ -928,7 +932,7 @@ describe("criterion 9: order does not matter and the input is kept", () => {
 describe("criterion 10: client safe", () => {
   it("loads without server-only and imports only types from data.ts", () => {
     // The import in `beforeAll` ran with the real `server-only`, which throws.
-    expect(loaded.cafeOverview).toBeTypeOf("function");
+    expect(loaded.overviewFacts).toBeTypeOf("function");
     const source = readWeb(MODULE);
     expect(source).not.toMatch(/^\s*import\s+["']server-only["']/m);
     const statements = source.match(/^import\b[\s\S]*?["'][^"']+["'];/gm) ?? [];
