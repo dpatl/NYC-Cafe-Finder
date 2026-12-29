@@ -637,6 +637,60 @@ reads, and prints no key or project URL.
   `SUPABASE_ANON_KEY`, in the environment or in `web/.env.local`. The
   environment wins over the file. The server key is not used.
 
+## Cafe summary
+
+`src/lib/public/cafe-overview.ts` (tasks 380 and 381) is pure and client safe.
+No page shows it yet. `cafeOverview(data, cafeId)` is null for an unknown or
+match-excluded cafe, `{ kind: "not-enough", known }` below the floor, and else
+`{ kind: "summary", sentences, good, bad, liking }`. Each sentence is
+`{ text, mentionIds }`, naming the confirmed mentions behind its facts.
+`overviewFacts(cafe, confirmedMentions)` gives the points and liking alone, and
+`summarySentences(cafe, facts)` the sentences from the facts of `cafeFacts`.
+
+**Floor:** at least 2 different facts (`opens`, `closes` and `open_late` not
+counted) from at least 2 documents.
+
+**Good and bad values.** Every item to order is also good, as a suggestion.
+
+| Attribute       | Good                                                                     | Bad                                         |
+| --------------- | ------------------------------------------------------------------------ | ------------------------------------------- |
+| wifi            | good, available                                                          | none, unreliable, weekdays_only             |
+| outlets         | many, some                                                               | few, none                                   |
+| noise           | quiet                                                                    | loud                                        |
+| crowding        | usually_empty                                                            | packed                                      |
+| seating         | ample                                                                    | limited, very_limited                       |
+| laptop_friendly | yes                                                                      | limited, no                                 |
+| laptop_policy   | allowed                                                                  | time_limit, weekends_no_laptops, no_laptops |
+| bathroom        | yes                                                                      | no, customers_only                          |
+| open_late       | true                                                                     |                                             |
+| food            | pastries, light_menu, full_menu                                          | none                                        |
+| vibe            | cozy, minimal, bright, aesthetic, study, social, plants, music, historic |                                             |
+
+The other values are neither.
+
+**Sentences,** one to three, with the noun and words of the summary line:
+
+1. The place: noun, vibe (two at most) and kinds of seating (two at most).
+   Quiet goes here when the cafe is not said to be good for working.
+2. Good for working, only when laptops are welcome and not disputed, with
+   quiet, Wi-Fi, outlets and seats when known; and an item to try.
+3. At most two things to know, in this order: bad points, disagreements, busy
+   times, when to go. A time limit counts here.
+
+**Rules.**
+
+- At most 160 characters a sentence, one full stop, no word cut. What does not
+  fit is left out.
+- No fact is said twice, and the noun is never a sentence alone.
+- A disputed subject is only ever "reports vary on ...". Disputed laptops also
+  drop the time limit; a Wi-Fi password is not said beside no Wi-Fi or disputed
+  Wi-Fi. Disputed lighting is said only when no other vibe is known.
+- No praise and no percentage. A time to go with such words is not repeated;
+  item names are repeated as stored.
+- When sentences 1 and 2 have nothing, one sentence words the other facts
+  (crowding, late opening, noise, Wi-Fi, outlets, seats, food, prices, bathroom,
+  password).
+
 ## At a glance
 
 `src/lib/public/glance.ts` (task 363) is pure and client safe.
