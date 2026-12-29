@@ -346,11 +346,15 @@ NETWORK_IMPORTS = re.compile(
 
 
 def test_task374_spec_package_makes_no_network_call() -> None:
+    """Task 375 adds the one exception: ``monid_route.py`` reuses the harvest's Monid client
+    (and still brings no HTTP code of its own)."""
     files = sorted(PACKAGE.glob("*.py"))
     names = {p.name for p in files}
     assert {"candidates.py", "score.py", "documents_route.py", "sql.py", "discover.py"} <= names
     for path in files:
         found = NETWORK_IMPORTS.findall(path.read_text(encoding="utf-8"))
+        if path.name == "monid_route.py":
+            found = [name for name in found if name != "pipeline.harvest.monid"]
         assert not found, f"{path.name} imports {found}"
 
 
