@@ -50,6 +50,14 @@ photos from free sources. The journeys and principles in
   entirely (the search-first home, the result cards, the public cafe page).
   The owner pages get the same clean look afterwards.
 
+## Later decisions
+
+- **2026-12-29, mockup pick: option B "Floating cards"** with its green accent
+  (see `web/design/v2-mockups/README.md`).
+- **2026-12-29, public side shows the score and the summary.** "Verdict only"
+  now means: verdict icons, the 1-10 score and the summary. Mention counts,
+  quotes, sources and the mentions timeline stay in the owner area.
+
 ## Order of work
 
 1. Static mockups: 2-3 options, accent colors, light and dark, phone and desktop.
