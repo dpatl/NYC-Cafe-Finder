@@ -617,3 +617,19 @@ known only that way gets "reports vary on lighting". Items to order rank with
 the minor facts, not as food. A text too long to fit is not cut: the line says
 "has tips on what to order" or "has tips on when to go". `work_friendly` is not
 used.
+
+## At a glance
+
+`src/lib/public/glance.ts` (task 363) is pure and client safe.
+`cafeGlances(data, cafeIds, askedPlaces)` gives what a result row says about
+each cafe, in the order of the ids. No page shows it yet.
+
+- **Area:** the neighborhood (one named in the search first), else the borough,
+  else nothing. Never the street address.
+- **Facts,** in this order: Wi-Fi, outlets, noise, food. Only from confirmed
+  mentions, in the words of the summary line; unknown ones are left out.
+- **Food:** how much there is when a mention says so, else "To order:" and at
+  most two items, shortest first.
+- **Mentions:** confirmed mention rows; none gives no count. The rule is the
+  one line `counted`.
+- **Photo:** the cafe page's photo (`src/lib/public/links.ts`).
