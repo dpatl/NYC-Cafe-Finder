@@ -56,6 +56,7 @@ import {
   type SearchCafe,
 } from "./helpers/search-cafes";
 import { readItem, unknownClasses } from "./helpers/search-items";
+import { logged, PLAIN_PROBLEM } from "./helpers/visitor-words";
 
 const state = vi.hoisted(() => ({
   load: (): Promise<unknown> => Promise.reject(new Error("not set")),
@@ -661,7 +662,10 @@ describe("criterion 6: hostile searches", () => {
 });
 
 describe("criterion 7: a data source problem", () => {
+  // Amended by task 336 (was: the page shows the setting): a visitor gets a
+  // plain message, and the detail is logged.
   it("is shown inside the shell, not as a crash", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     state.load = () =>
       Promise.reject(new DataSourceError("CAFE_DATA_SOURCE is <bogus>"));
     const layout = (await import("@/app/layout")).default;
@@ -676,7 +680,9 @@ describe("criterion 7: a data source problem", () => {
     expect(body.getByRole("banner")).toBeTruthy();
     expect(body.getByRole("contentinfo")).toBeTruthy();
     const alert = within(body.getByRole("main")).getByRole("alert");
-    expect(textOf(alert)).toContain("CAFE_DATA_SOURCE is <bogus>");
+    expect(textOf(alert)).toContain(PLAIN_PROBLEM);
+    expect(document.body.innerHTML).not.toMatch(/CAFE_DATA_SOURCE|bogus/);
+    expect(logged(log.mock.calls)).toContain("CAFE_DATA_SOURCE is <bogus>");
     expect(body.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(document.querySelector('a[href^="/cafes/"]')).toBeNull();
   });

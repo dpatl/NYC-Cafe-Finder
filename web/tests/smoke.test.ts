@@ -41,6 +41,7 @@ import {
 } from "./helpers/cafe-page";
 import { baseRef, gitStatus, readWeb, webPath } from "./helpers/repo";
 import { loadFixture } from "./helpers/rows";
+import { ownerWordsIn, PLAIN_PROBLEM } from "./helpers/visitor-words";
 
 // Task 174: the public mapping and profile are read to name the map cafe.
 vi.mock("server-only", () => ({}));
@@ -632,8 +633,16 @@ describe("criterion 7: npm test runs the unit tests and then the smoke run", () 
   );
 });
 
+/** The hrefs of a page's links, as the browser reads them. */
+const hrefsIn = (page: string): string[] =>
+  [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) =>
+    match[1]!.replaceAll("&amp;", "&"),
+  );
+
 interface App {
   origin: string;
+  /** What the server has written to its log so far (task 336). */
+  log: () => string;
   stop: () => Promise<void>;
 }
 
@@ -670,8 +679,16 @@ async function startApp(source: string): Promise<App> {
       "--hostname",
       "127.0.0.1",
     ],
-    { cwd: webPath(), env: env as NodeJS.ProcessEnv, stdio: "ignore" },
+    {
+      cwd: webPath(),
+      env: env as NodeJS.ProcessEnv,
+      stdio: ["ignore", "pipe", "pipe"],
+    },
   );
+  let output = "";
+  for (const stream of [server.stdout, server.stderr]) {
+    stream?.on("data", (chunk: Buffer) => (output += chunk.toString()));
+  }
   const stop = async (): Promise<void> => {
     if (server.exitCode !== null) return;
     const exited = new Promise((resolve) => server.once("exit", resolve));
@@ -688,7 +705,7 @@ async function startApp(source: string): Promise<App> {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  return { origin: `http://127.0.0.1:${port}`, stop };
+  return { origin: `http://127.0.0.1:${port}`, log: () => output, stop };
 }
 
 // Task 240, criteria 3 and 5, on the real server. An unknown address arrives as
@@ -729,11 +746,13 @@ describe.skipIf(existsSync(webPath(".env.local")))(
         const { status, page } = await open(path);
         expect(status).toBe(404);
         expect(part(page, "header")).toContain("NYC Cafe Finder");
-        expect(part(page, "header")).toContain('href="/conflicts"');
+        // Amended by task 336 (was: the owner's links and source label).
+        expect(hrefsIn(part(page, "header"))).toEqual(["/"]);
         expect(page.match(/<h1\b/g)).toHaveLength(1);
         expect(part(page, "main")).toContain("<h1");
         expect(part(page, "main")).toMatch(/<a\b[^>]*href="\/"/);
-        expect(part(page, "footer")).toContain("fixture");
+        expect(hrefsIn(part(page, "footer"))).toEqual(["/cafes"]);
+        expect(ownerWordsIn(plainText(page))).toEqual([]);
       },
       30_000,
     );
@@ -808,7 +827,8 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       async (path, marked) => {
         const header = part((await open(path)).page, "header");
         const links = header.match(/<a\b[^>]*>/g) ?? [];
-        expect(links).toHaveLength(5);
+        // Amended by task 336 (was: 5): a public page has the name only.
+        expect(links).toHaveLength(marked.length === 0 ? 1 : 5);
         expect(
           links
             .filter((link) => link.includes('aria-current="page"'))
@@ -818,13 +838,50 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       30_000,
     );
 
-    // ------------------------------------------------------------ task 307
+    // ------------------------------------------------------------ task 336
 
-    /** The hrefs of a page's links, as the browser reads them. */
-    const hrefsIn = (page: string): string[] =>
-      [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) =>
-        match[1]!.replaceAll("&amp;", "&"),
-      );
+    it.each([HOME, "/?q=wifi", CAFE, "/nothing-here", "/mapping"])(
+      "task 336, criteria 2 and 3: %s is served with the visitors' shell and no owner word",
+      async (path) => {
+        const { page } = await open(path);
+        const [header, footer] = [part(page, "header"), part(page, "footer")];
+        expect(plainText(header)).toBe("NYC Cafe Finder");
+        expect(hrefsIn(header)).toEqual(["/"]);
+        expect(hrefsIn(footer)).toEqual(["/cafes"]);
+        expect(plainText(footer)).toMatch(/\bOwner$/);
+        // Tags apart, so that two texts never make a word together.
+        const body = part(page, "body").replace(/<[^>]*>/g, " ");
+        expect(body).toContain("NYC Cafe Finder");
+        expect(ownerWordsIn(decodeEntities(body))).toEqual([]);
+        const description = /<meta name="description"[^>]*>/.exec(page)?.[0];
+        expect(description).toBeDefined();
+        expect(ownerWordsIn(description!)).toEqual([]);
+      },
+      30_000,
+    );
+
+    it.each([CAFES, ADMIN_CAFE, CONFLICTS, EXPLORE, MAP])(
+      "task 336, criterion 4: %s is served with the owner's links and load time",
+      async (path) => {
+        const { page } = await open(path);
+        expect(hrefsIn(part(page, "header"))).toEqual([
+          "/",
+          CAFES,
+          CONFLICTS,
+          EXPLORE,
+          MAP,
+        ]);
+        expect(part(page, "header").match(/aria-current="page"/g)).toHaveLength(
+          1,
+        );
+        expect(plainText(part(page, "footer"))).toMatch(
+          /fixture\s*loaded \d{4}-\d\d-\d\d \d\d:\d\d UTC/,
+        );
+      },
+      30_000,
+    );
+
+    // ------------------------------------------------------------ task 307
 
     it("task 307, criterion 1: /admin/cafes/739 answers 200 itself, with the marks, conflicts, quotes and Mentions", async () => {
       const response = await fetch(`${origin}${ADMIN_CAFE}`, {
@@ -1063,29 +1120,64 @@ describe.skipIf(existsSync(webPath(".env.local")))(
   },
 );
 
+// Amended by task 336 (was task 311, criterion 8: /cafes/739 shows the setting).
 describe.skipIf(existsSync(webPath(".env.local")))(
-  "task 311, criterion 8: the built app with a data source that does not exist",
+  "task 336, criterion 5: the built app with a data source that does not exist",
   () => {
-    it("/cafes/739 shows the problem in the shell", async () => {
-      const app = await startApp("bogus");
-      try {
-        const response = await fetch(`${app.origin}${CAFE}`, {
-          redirect: "manual",
-        });
-        expect(response.status).toBe(200);
-        const page = (await response.text()).replace(
-          /<script\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/g,
-          "",
-        );
+    let app: App | undefined;
+
+    beforeAll(async () => {
+      app = await startApp("no-such-source");
+    }, 60_000);
+
+    afterAll(async () => {
+      await app?.stop();
+    }, 15_000);
+
+    async function read(path: string) {
+      const response = await fetch(`${app!.origin}${path}`, {
+        redirect: "manual",
+      });
+      expect(response.status).toBe(200);
+      const raw = await response.text();
+      const page = raw.replace(
+        /<script\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/g,
+        "",
+      );
+      const main = /<main\b[\s\S]*<\/main>/.exec(page)?.[0] ?? "";
+      return { raw, page, main };
+    }
+
+    it.each([HOME, "/?q=wifi", CAFE])(
+      "%s shows the plain message in the shell, and the server logs the detail",
+      async (path) => {
+        const before = app!.log().length;
+        const { raw, page, main } = await read(path);
         expect(page).toMatch(
           /<header\b[\s\S]*NYC Cafe Finder[\s\S]*<\/header>/,
         );
-        const main = /<main\b[\s\S]*<\/main>/.exec(page)?.[0] ?? "";
-        expect(main).toContain("could not load its data");
-        expect(main).toContain("CAFE_DATA_SOURCE");
-      } finally {
-        await app.stop();
-      }
-    }, 60_000);
+        expect(plainText(main)).toContain(PLAIN_PROBLEM);
+        // Not in the script data either, where a client part's props go.
+        const everything = everythingServed(raw);
+        expect(everything).toContain(PLAIN_PROBLEM);
+        expect(everything).not.toMatch(
+          /no-such-source|CAFE_DATA_SOURCE|\.env\b/i,
+        );
+        await vi.waitFor(() => {
+          const added = app!.log().slice(before);
+          expect(added).toContain("CAFE_DATA_SOURCE");
+          expect(added).toContain("no-such-source");
+        }, 5000);
+      },
+      30_000,
+    );
+
+    it("/cafes still shows the detail of the setting", async () => {
+      const { main } = await read(CAFES);
+      expect(main).toContain("could not load its data");
+      expect(main).toContain("CAFE_DATA_SOURCE");
+      expect(main).toContain("no-such-source");
+      expect(plainText(main)).not.toContain(PLAIN_PROBLEM);
+    }, 30_000);
   },
 );
