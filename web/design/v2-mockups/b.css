@@ -1,0 +1,282 @@
+/*
+ * Option B, "Floating cards": a green accent. Everything floats over the map
+ * with a margin and large rounded corners; each cafe is its own card, with a
+ * small drawing on the right where there is one.
+ */
+
+:root {
+  --background: #eef3ef;
+  --foreground: #16201a;
+  --card: #ffffff;
+  --card-foreground: #16201a;
+  --muted: #e9efea;
+  --muted-foreground: #526058;
+  --primary: #16703f;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f1e6;
+  --secondary-foreground: #0f5330;
+  --border: #dde6df;
+  --input: #7c887f;
+  --ring: #16703f;
+  --map-land: #eef0ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121714;
+    --foreground: #eff5f1;
+    --card: #1e2621;
+    --card-foreground: #eff5f1;
+    --muted: #29322c;
+    --muted-foreground: #a6b4ab;
+    --primary: #55c886;
+    --primary-foreground: #052312;
+    --secondary: #173a27;
+    --secondary-foreground: #b6eccc;
+    --border: #2f3932;
+    --input: #748279;
+    --ring: #55c886;
+    --map-land: #161a17;
+  }
+}
+
+:root {
+  --sheet-height: 478px;
+  --panel-width: 408px;
+}
+
+/* A floating sheet, clear of the edges, over a tinted ground. */
+.sheet {
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  height: calc(var(--sheet-height) - 8px);
+  border-radius: 30px;
+  background-color: var(--background);
+  box-shadow: var(--shadow-float);
+}
+
+/* The list ends between two cards, never through a name. */
+.list {
+  padding-bottom: 18px;
+}
+
+.search {
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 26px;
+}
+
+.chip {
+  height: 36px;
+  border-radius: 18px;
+}
+
+.list-head {
+  padding: 8px 20px 10px;
+}
+
+.rows {
+  padding: 0 10px;
+}
+
+/* Each cafe is a card of its own. */
+.row {
+  margin-bottom: 8px;
+  border-radius: 20px;
+  background-color: var(--card);
+}
+
+.row > a {
+  min-height: 84px;
+  padding: 10px 12px 10px 16px;
+}
+
+.row .facts {
+  margin-top: 5px;
+}
+
+.row .fact {
+  width: 22px;
+  height: 22px;
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+}
+
+.thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+/* Pins: white discs with a green cup. */
+.map .pin .disc {
+  fill: var(--card);
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+.map .pin .disc ~ .cup {
+  stroke: var(--primary);
+  stroke-width: 1.9;
+}
+.map .pin .dot {
+  fill: var(--primary);
+  stroke: none;
+}
+
+/* The cafe sheet opens with a wide picture. */
+body[data-screen="cafe"] {
+  --sheet-height: 602px;
+}
+
+body[data-screen="cafe"] .map {
+  --fy: 148px;
+}
+
+.cafe {
+  background-color: var(--card);
+}
+
+.hero {
+  display: block;
+  flex: none;
+  width: calc(100% - 16px);
+  height: 150px;
+  margin: 8px 8px 0;
+  border-radius: 23px;
+  object-fit: cover;
+}
+
+.cafe .detail-head {
+  padding-top: 12px;
+}
+
+.cafe .close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  color: var(--card-foreground);
+  background-color: var(--card);
+  box-shadow: var(--shadow-float);
+}
+
+.cafe .actions {
+  margin-top: 12px;
+}
+
+.button {
+  border-radius: 23px;
+}
+
+.cafe .section-title {
+  margin: 16px 0 8px;
+}
+
+.cafe .verdicts {
+  border-radius: 20px;
+}
+
+.cafe .verdicts li {
+  padding: 9px 14px;
+}
+
+.cafe .verdicts .fact {
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+}
+
+@media (min-width: 900px) {
+  .map,
+  body[data-screen="cafe"] .map {
+    --fx: calc(50% + var(--panel-width) / 2);
+    --fy: 52%;
+  }
+
+  /* The search bar and the chips float on their own, above the panel. */
+  .topbar {
+    top: 20px;
+    right: 0;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: auto;
+    padding: 0;
+  }
+
+  .topbar .search {
+    width: var(--panel-width);
+    background-color: var(--card);
+    box-shadow: var(--shadow-float);
+  }
+
+  .topbar .chips {
+    gap: 8px;
+  }
+
+  .topbar .chip {
+    padding: 0 16px;
+  }
+
+  .topbar .chip:not([aria-pressed="true"]) {
+    background-color: var(--card);
+    box-shadow: var(--shadow-float);
+  }
+
+  .topbar .chip[aria-pressed="true"] {
+    box-shadow: var(--shadow-float);
+  }
+
+  .sheet {
+    top: 84px;
+    right: auto;
+    bottom: 20px;
+    left: 20px;
+    width: var(--panel-width);
+    height: auto;
+    border: 0;
+    border-radius: 28px;
+  }
+
+  .list {
+    padding-bottom: 0;
+  }
+
+  body[data-screen="home"] .sheet {
+    bottom: auto;
+    height: 749px;
+  }
+
+  .list-head {
+    padding: 18px 22px 12px;
+  }
+
+  .row > a {
+    min-height: 88px;
+  }
+
+  body[data-screen="search"] .sheet {
+    bottom: auto;
+    padding-bottom: 4px;
+  }
+
+  /* The cafe card is only as tall as what it holds. */
+  .sheet.cafe {
+    top: 20px;
+    bottom: auto;
+  }
+
+  .hero {
+    height: 212px;
+  }
+
+  .cafe .detail {
+    padding: 0 20px 22px;
+  }
+
+  .map-credit {
+    bottom: 10px;
+  }
+}

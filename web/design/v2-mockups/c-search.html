@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Option C: search and filters</title>
+    <link rel="stylesheet" href="shared.css" />
+    <link rel="stylesheet" href="c.css" />
+  </head>
+  <body data-option="c" data-screen="search">
+    <main
+      class="map"
+      data-sample="map"
+      role="img"
+      aria-label="Drawn map of cafes in Brooklyn"
+    >
+      <svg
+        width="2400"
+        height="1800"
+        viewBox="-1200 -900 2400 1800"
+        style="transform-origin: 1200px 900px"
+        aria-hidden="true"
+      >
+        <g transform="rotate(-11)">
+          <rect class="block" x="-584" y="-213" width="40" height="46" rx="5" />
+          <rect class="block" x="-584" y="91" width="40" height="46" rx="5" />
+          <rect class="block" x="-584" y="395" width="40" height="46" rx="5" />
+          <rect class="block" x="-466" y="-289" width="40" height="46" rx="5" />
+          <rect class="block" x="-466" y="15" width="40" height="46" rx="5" />
+          <rect class="block" x="-466" y="319" width="40" height="46" rx="5" />
+          <rect class="block" x="-348" y="-365" width="40" height="46" rx="5" />
+          <rect class="block" x="-348" y="-61" width="40" height="46" rx="5" />
+          <rect class="block" x="-348" y="243" width="40" height="46" rx="5" />
+          <rect class="block" x="-230" y="-137" width="40" height="46" rx="5" />
+          <rect class="block" x="-230" y="167" width="40" height="46" rx="5" />
+          <rect class="block" x="-112" y="-213" width="40" height="46" rx="5" />
+          <rect class="block" x="-112" y="91" width="40" height="46" rx="5" />
+          <rect class="block" x="-112" y="395" width="40" height="46" rx="5" />
+          <rect class="block" x="6" y="-289" width="40" height="46" rx="5" />
+          <rect class="block" x="6" y="15" width="40" height="46" rx="5" />
+          <rect class="block" x="6" y="319" width="40" height="46" rx="5" />
+          <rect class="block" x="124" y="-365" width="40" height="46" rx="5" />
+          <rect class="block" x="124" y="-61" width="40" height="46" rx="5" />
+          <rect class="block" x="124" y="243" width="40" height="46" rx="5" />
+          <rect class="block" x="242" y="-137" width="40" height="46" rx="5" />
+          <rect class="block" x="242" y="167" width="40" height="46" rx="5" />
+          <rect class="block" x="360" y="-213" width="40" height="46" rx="5" />
+          <rect class="block" x="360" y="91" width="40" height="46" rx="5" />
+          <rect class="block" x="360" y="395" width="40" height="46" rx="5" />
+          <rect class="block" x="478" y="-289" width="40" height="46" rx="5" />
+          <rect class="block" x="478" y="15" width="40" height="46" rx="5" />
+          <rect class="block" x="478" y="319" width="40" height="46" rx="5" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -912H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -836H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -760H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -684H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -608H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -532H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -456H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -380H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -304H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -228H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -152H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 -76H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 0H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 76H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 152H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 228H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 304H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 380H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 456H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 532H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 608H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 684H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 760H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1400 836H1400" />
+          <path class="casing" stroke-width="11.5" d="M-1190 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-1072 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-954 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-836 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-718 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-600 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-482 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-364 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-246 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-128 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M-10 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M108 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M226 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M344 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M462 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M580 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M698 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M816 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M934 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M1052 -1200V1200" />
+          <path class="casing" stroke-width="11.5" d="M1170 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-1400 -912H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -836H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -760H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -684H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -608H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -532H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -456H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -380H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -304H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -228H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -152H1400" />
+          <path class="road" stroke-width="9" d="M-1400 -76H1400" />
+          <path class="road" stroke-width="9" d="M-1400 0H1400" />
+          <path class="road" stroke-width="9" d="M-1400 76H1400" />
+          <path class="road" stroke-width="9" d="M-1400 152H1400" />
+          <path class="road" stroke-width="9" d="M-1400 228H1400" />
+          <path class="road" stroke-width="9" d="M-1400 304H1400" />
+          <path class="road" stroke-width="9" d="M-1400 380H1400" />
+          <path class="road" stroke-width="9" d="M-1400 456H1400" />
+          <path class="road" stroke-width="9" d="M-1400 532H1400" />
+          <path class="road" stroke-width="9" d="M-1400 608H1400" />
+          <path class="road" stroke-width="9" d="M-1400 684H1400" />
+          <path class="road" stroke-width="9" d="M-1400 760H1400" />
+          <path class="road" stroke-width="9" d="M-1400 836H1400" />
+          <path class="road" stroke-width="9" d="M-1190 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-1072 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-954 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-836 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-718 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-600 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-482 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-364 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-246 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-128 -1200V1200" />
+          <path class="road" stroke-width="9" d="M-10 -1200V1200" />
+          <path class="road" stroke-width="9" d="M108 -1200V1200" />
+          <path class="road" stroke-width="9" d="M226 -1200V1200" />
+          <path class="road" stroke-width="9" d="M344 -1200V1200" />
+          <path class="road" stroke-width="9" d="M462 -1200V1200" />
+          <path class="road" stroke-width="9" d="M580 -1200V1200" />
+          <path class="road" stroke-width="9" d="M698 -1200V1200" />
+          <path class="road" stroke-width="9" d="M816 -1200V1200" />
+          <path class="road" stroke-width="9" d="M934 -1200V1200" />
+          <path class="road" stroke-width="9" d="M1052 -1200V1200" />
+          <path class="road" stroke-width="9" d="M1170 -1200V1200" />
+          <path class="main-casing" stroke-width="20" d="M-1400 68H1400" />
+          <path class="main" stroke-width="17" d="M-1400 68H1400" />
+          <path class="main-casing" stroke-width="18" d="M-72 -1200V1200" />
+          <path class="main" stroke-width="15" d="M-72 -1200V1200" />
+        </g>
+        <path
+          class="park"
+          d="M62 -150 212 -178Q224 -180 226 -168L244 -70Q246 -58 234 -55L86 -27Q74 -25 72 -37L52 -137Q50 -148 62 -150Z"
+        />
+        <path
+          class="path"
+          d="M70 -120C120 -130 130 -60 236 -92M110 -37C130 -90 170 -100 175 -172"
+        />
+        <path
+          class="water"
+          d="M-1200 -900H40C20 -520 2 -300 -52 -204S-138 -82 -206 -42S-420 52 -1200 140Z"
+        />
+        <g transform="rotate(-11)">
+          <text class="street" transform="translate(14 68) rotate(0)">
+            Marlow Avenue
+          </text>
+          <text class="street" transform="translate(-72 22) rotate(90)">
+            Larkin Boulevard
+          </text>
+          <text class="street" transform="translate(72 0) rotate(0)">
+            Juniper St
+          </text>
+          <text class="street" transform="translate(-114 -76) rotate(0)">
+            Quince St
+          </text>
+          <text class="street" transform="translate(100 144) rotate(0)">
+            Alder St
+          </text>
+          <text class="street" transform="translate(-136 220) rotate(0)">
+            Sorrel St
+          </text>
+          <text class="street" transform="translate(108 420) rotate(-90)">
+            Osprey Pl
+          </text>
+          <text class="street" transform="translate(-246 30) rotate(-90)">
+            Calder Pl
+          </text>
+        </g>
+        <text class="park-label" transform="translate(122 -112) rotate(0)">
+          Elm Hill Park
+        </text>
+        <text class="water-label" transform="translate(-118 -130) rotate(-40)">
+          East River
+        </text>
+        <text class="area" transform="translate(15 -97) rotate(0)">
+          Fort Greene
+        </text>
+        <text class="area" transform="translate(125 8) rotate(0)">
+          Clinton Hill
+        </text>
+        <text class="area" transform="translate(-118 112) rotate(0)">
+          Boerum Hill
+        </text>
+        <text class="area" transform="translate(20 232) rotate(0)">
+          Prospect Heights
+        </text>
+        <g transform="translate(0 0)">
+          <g class="pin">
+            <g class="tag-off">
+              <path class="tail" d="M-6 -8 0 0 6 -8Z" />
+              <rect
+                class="pill"
+                x="-56"
+                y="-33"
+                width="112"
+                height="26"
+                rx="13"
+              />
+              <text class="tag" x="0" y="-19.5">Marigold Room</text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(100 48)">
+          <g class="pin">
+            <g class="tag-off">
+              <path class="tail" d="M-6 -8 0 0 6 -8Z" />
+              <rect
+                class="pill"
+                x="-47.5"
+                y="-33"
+                width="95"
+                height="26"
+                rx="13"
+              />
+              <text class="tag" x="0" y="-19.5">Paper Crane</text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(-128 62)">
+          <g class="pin">
+            <g class="tag-off">
+              <path class="tail" d="M-6 -8 0 0 6 -8Z" />
+              <rect
+                class="pill"
+                x="-22"
+                y="-33"
+                width="87"
+                height="26"
+                rx="13"
+              />
+              <text class="tag" x="21.5" y="-19.5">Copperline</text>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </main>
+    <p class="map-credit">Sample map</p>
+    <header class="topbar">
+      <form class="search" data-sample="search" role="search">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.8-3.8" /></svg
+        ><input
+          type="search"
+          aria-label="Search cafes"
+          placeholder="Search cafes"
+          value="laptop work"
+        /><button type="button" class="clear" aria-label="Clear search">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </form>
+      <div class="chips">
+        <button
+          type="button"
+          class="chip"
+          data-sample="chip"
+          aria-pressed="true"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 12.5 5 5L20 6.5" stroke-width="3" /></svg
+          >Wi-Fi
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-sample="chip"
+          aria-pressed="true"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 12.5 5 5L20 6.5" stroke-width="3" /></svg
+          >Outlets
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-sample="chip"
+          aria-pressed="false"
+        >
+          Quiet
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-sample="chip"
+          aria-pressed="false"
+        >
+          Open now
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-sample="chip"
+          aria-pressed="false"
+        >
+          Near me
+        </button>
+      </div>
+    </header>
+    <section class="sheet list" aria-label="3 matches">
+      <div class="grab"></div>
+      <div class="list-head">
+        <h1>3 matches</h1>
+        <p>Wi-Fi and outlets</p>
+      </div>
+      <ul class="rows">
+        <li class="row" data-sample="cafe-row" data-facts="wifi outlets quiet">
+          <a href="#"
+            ><span class="row-text"
+              ><span class="name" data-field="name">Marigold Room</span
+              ><span class="meta"
+                ><span class="sub" data-field="neighborhood">Fort Greene</span
+                ><span class="facts"
+                  ><span
+                    class="fact"
+                    data-fact="wifi"
+                    role="img"
+                    aria-label="Wi-Fi"
+                    title="Wi-Fi"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.4 16.4a4.2 4.2 0 0 1 5.2 0"
+                        stroke-width="2.6"
+                      />
+                      <circle
+                        cx="12"
+                        cy="20"
+                        r="1.6"
+                        fill="currentColor"
+                        stroke="none"
+                      /></svg></span
+                  ><span
+                    class="fact"
+                    data-fact="outlets"
+                    role="img"
+                    aria-label="Outlets"
+                    title="Outlets"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 2.5V7M15 2.5V7M12 17v4.5" />
+                      <path
+                        d="M6 7.5h12V11a6 6 0 0 1-12 0Z"
+                        fill="currentColor"
+                      /></svg></span
+                  ><span
+                    class="fact"
+                    data-fact="quiet"
+                    role="img"
+                    aria-label="Quiet"
+                    title="Quiet"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M20.5 14.5A9 9 0 0 1 9.500 3.500a9 9 0 1 0 11 11Z"
+                        fill="currentColor"
+                      /></svg></span></span></span></span
+          ></a>
+        </li>
+        <li class="row" data-sample="cafe-row" data-facts="wifi outlets">
+          <a href="#"
+            ><span class="row-text"
+              ><span class="name" data-field="name">Paper Crane Coffee</span
+              ><span class="meta"
+                ><span class="sub" data-field="neighborhood">Clinton Hill</span
+                ><span class="facts"
+                  ><span
+                    class="fact"
+                    data-fact="wifi"
+                    role="img"
+                    aria-label="Wi-Fi"
+                    title="Wi-Fi"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.4 16.4a4.2 4.2 0 0 1 5.2 0"
+                        stroke-width="2.6"
+                      />
+                      <circle
+                        cx="12"
+                        cy="20"
+                        r="1.6"
+                        fill="currentColor"
+                        stroke="none"
+                      /></svg></span
+                  ><span
+                    class="fact"
+                    data-fact="outlets"
+                    role="img"
+                    aria-label="Outlets"
+                    title="Outlets"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 2.5V7M15 2.5V7M12 17v4.5" />
+                      <path
+                        d="M6 7.5h12V11a6 6 0 0 1-12 0Z"
+                        fill="currentColor"
+                      /></svg></span></span></span></span
+          ></a>
+        </li>
+        <li class="row" data-sample="cafe-row" data-facts="wifi outlets">
+          <a href="#"
+            ><span class="row-text"
+              ><span class="name" data-field="name">Copperline Cafe</span
+              ><span class="meta"
+                ><span class="sub" data-field="neighborhood">Boerum Hill</span
+                ><span class="facts"
+                  ><span
+                    class="fact"
+                    data-fact="wifi"
+                    role="img"
+                    aria-label="Wi-Fi"
+                    title="Wi-Fi"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.4 16.4a4.2 4.2 0 0 1 5.2 0"
+                        stroke-width="2.6"
+                      />
+                      <circle
+                        cx="12"
+                        cy="20"
+                        r="1.6"
+                        fill="currentColor"
+                        stroke="none"
+                      /></svg></span
+                  ><span
+                    class="fact"
+                    data-fact="outlets"
+                    role="img"
+                    aria-label="Outlets"
+                    title="Outlets"
+                    ><svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 2.5V7M15 2.5V7M12 17v4.5" />
+                      <path
+                        d="M6 7.5h12V11a6 6 0 0 1-12 0Z"
+                        fill="currentColor"
+                      /></svg></span></span></span></span
+          ></a>
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>
