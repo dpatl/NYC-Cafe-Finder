@@ -179,10 +179,11 @@ purpose, and later data pages should follow them (`/admin/cafes/<id>` does):
 ## Home search (`/`)
 
 One search box, then the cafes that fit. It reads `getDataset()` and keeps only
-the public columns (`toPublicDataset`); it shows verdicts, never quotes,
-sources or conflicts. The whole state is in the address,
+the public columns (`toPublicDataset`); it shows verdicts, never quotes, sources
+or conflicts. The whole state is in the address,
 `/?q=<search>&page=<n>&view=map` (only the first 200 characters of `q` are
-read), and the list works without scripts. No AI reads the search: it looks for these words.
+read), and the list works without scripts. No AI reads the search: it looks for
+these words.
 
 From `lg` the results stand on the left and a map of the cafes listed (and only
 those) on the right, staying in view while the list scrolls; tapping a pin shows
@@ -197,11 +198,11 @@ quiet), in ranked order, each chain once. It takes one cafe per neighborhood
 (borough when there is none) first, then a second one if there is room. It has
 no paging.
 
-For a search, `page=<n>` lists the first `n` x 20 cafes. "Show more" under the list adds 20 in
-place (it replaces the address, so Back does not undo it); with scripts, focus
-then goes to the first new cafe and the new count is announced. After a filter
-is added or removed, focus that was lost goes to the count heading. The list
-stops at 200 cafes (`page=10`) and says to narrow the search.
+For a search, `page=<n>` lists the first `n` x 20 cafes. "Show more" under the
+list adds 20 in place (it replaces the address, so Back does not undo it); with
+scripts, focus then goes to the first new cafe and the new count is announced.
+After a filter is added or removed, focus that was lost goes to the count
+heading. The list stops at 200 cafes (`page=10`) and says to narrow the search.
 
 | You type                                                  | It means                      |
 | --------------------------------------------------------- | ----------------------------- |
@@ -232,11 +233,11 @@ above the results says so.
 ### Search map
 
 `src/components/search/search-map.tsx` draws the cafes listed on the home page,
-zoomed to fit them. The preview gives the name, address and neighborhood (else
-borough). Tapping a pin shows a preview under the map instead
-of leaving the page. Cafes without usable coordinates get no pin and are
-counted in one line. Below the `lg` breakpoint the map, and MapLibre's script,
-load only when `openOnPhone` is true.
+zoomed to fit them. Tapping a pin shows a preview under the map instead of
+leaving the page. The preview gives the name, address and neighborhood (else
+borough). Cafes without usable coordinates get no pin and are counted in one
+line. Below the `lg` breakpoint the map, and MapLibre's script, load only when
+`openOnPhone` is true.
 
 ## The public cafe page (`/cafes/<id>`)
 
