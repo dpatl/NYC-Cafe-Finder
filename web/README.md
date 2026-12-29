@@ -628,14 +628,100 @@ Prints the source read and the time, then how many cafes are eligible, have a
 descriptive fact (any confirmed attribute except `opens` and `closes`) and have
 a line, with the share. It lists every cafe with a fact but no line, with its
 attribute keys, then every line, to read for sense. It exits 1 when under 90%
-of the cafes with a fact have a line, or when the data cannot be read. It only
-reads, and prints no key or project URL.
+of the cafes with a fact have a line, when the longer summaries have a gap (see
+"Longer summaries" below), or when the data cannot be read. It only reads, and
+prints no key or project URL.
 
 - **Fixture** (the default, no key): leave `CAFE_DATA_SOURCE` empty or set it
   to `fixture`.
 - **Live:** set `CAFE_DATA_SOURCE` to `supabase`, with `SUPABASE_URL` and
   `SUPABASE_ANON_KEY`, in the environment or in `web/.env.local`. The
   environment wins over the file. The server key is not used.
+
+## Cafe summary
+
+`src/lib/public/cafe-overview.ts` (tasks 380 and 381) is pure and client safe.
+No page shows it yet. `cafeOverview(data, cafeId)` is null for an unknown or
+match-excluded cafe, `{ kind: "not-enough", known }` below the floor, and else
+`{ kind: "summary", sentences, good, bad, liking }`. Each sentence is
+`{ text, mentionIds }`, naming the confirmed mentions behind its facts.
+`overviewFacts(cafe, confirmedMentions)` gives the points and liking alone, and
+`summarySentences(cafe, facts)` the sentences from the facts of `cafeFacts`.
+
+**Floor:** at least 2 different facts (`opens`, `closes` and `open_late` not
+counted) from at least 2 documents.
+
+**Good and bad values.** Every item to order is also good, as a suggestion.
+
+| Attribute       | Good                                                                     | Bad                                         |
+| --------------- | ------------------------------------------------------------------------ | ------------------------------------------- |
+| wifi            | good, available                                                          | none, unreliable, weekdays_only             |
+| outlets         | many, some                                                               | few, none                                   |
+| noise           | quiet                                                                    | loud                                        |
+| crowding        | usually_empty                                                            | packed                                      |
+| seating         | ample                                                                    | limited, very_limited                       |
+| laptop_friendly | yes                                                                      | limited, no                                 |
+| laptop_policy   | allowed                                                                  | time_limit, weekends_no_laptops, no_laptops |
+| bathroom        | yes                                                                      | no, customers_only                          |
+| open_late       | true                                                                     |                                             |
+| food            | pastries, light_menu, full_menu                                          | none                                        |
+| vibe            | cozy, minimal, bright, aesthetic, study, social, plants, music, historic |                                             |
+
+The other values are neither.
+
+**Sentences,** one to three, with the noun and words of the summary line:
+
+1. The place: noun, vibe (two at most) and kinds of seating (two at most).
+   Quiet goes here when the cafe is not said to be good for working.
+2. Good for working, only when laptops are welcome and not disputed, with
+   quiet, Wi-Fi, outlets and seats when known; and an item to try.
+3. At most two things to know, in this order: bad points, disagreements, busy
+   times, when to go. A time limit counts here.
+
+**Rules.**
+
+- At most 160 characters a sentence, one full stop, no word cut. What does not
+  fit is left out.
+- No fact is said twice, and the noun is never a sentence alone.
+- A disputed subject is only ever "reports vary on ...". Disputed laptops also
+  drop the time limit; a Wi-Fi password is not said beside no Wi-Fi or disputed
+  Wi-Fi. Disputed lighting is said only when no other vibe is known.
+- No praise and no percentage. A time to go with such words is not repeated;
+  item names are repeated as stored.
+- When sentences 1 and 2 have nothing, one sentence words the other facts
+  (crowding, late opening, noise, Wi-Fi, outlets, seats, food, prices, bathroom,
+  password).
+- When only a time to go is left and it cannot be repeated, the one sentence is
+  "A coffee shop with tips on when to go." (with the cafe's noun).
+- A cafe above the floor whose values all have no words is still `"summary"`,
+  with `sentences: []`, so callers must handle an empty list.
+
+### Longer summaries
+
+```sh
+npm --prefix web run summaries
+```
+
+After the report on summary lines, the same command prints a "Longer summaries"
+section, with the same settings (fixture by default, or live). Match-excluded
+cafes and mentions that need review are not counted.
+
+| Count                   | Cafes                                                |
+| ----------------------- | ---------------------------------------------------- |
+| Above the floor         | that pass the floor, read straight from the mentions |
+| With a summary          | that `cafeOverview` gives a non-blank sentence       |
+| With a bad point        | of those with a summary, that have a bad point       |
+| With a stored bad value | of those with a summary, holding a bad value (table) |
+
+It then lists each cafe above the floor without a summary (with its attribute
+keys), each cafe with a stored bad value but no bad point, and every summary
+with its sentences, good points, bad points and liking line, to read for sense.
+No quote is printed.
+
+The command exits 1 when either part fails. This section fails for one of two
+errors: a cafe above the floor has no summary (or the first two counts differ),
+or a stored bad value has no bad point (or the last two counts differ). There is
+no share that is good enough, as there is for the lines.
 
 ## At a glance
 

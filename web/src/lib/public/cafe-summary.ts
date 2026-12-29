@@ -158,7 +158,7 @@ const tidy = (text: string) =>
     .trim()
     .replace(/[.,;:]+$/, "");
 
-const capitalized = (text: string) =>
+export const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Values that disagree are of different classes. Lists and tips never do. */
@@ -180,7 +180,7 @@ function disagree(subject: FactSubject, values: readonly FactValue[]): boolean {
   return new Set(values.map(classOf)).size > 1;
 }
 
-const SEATING_TYPE_WORDS: ReadonlyMap<unknown, string> = new Map([
+export const SEATING_TYPE_WORDS: ReadonlyMap<unknown, string> = new Map([
   ["bar", "counter stools"],
   ["communal_table", "a communal table"],
   ["small_tables", "small tables"],
@@ -191,7 +191,7 @@ const SEATING_TYPE_WORDS: ReadonlyMap<unknown, string> = new Map([
 ]);
 
 /** The words for each value of the subjects that have no search wish. */
-const VALUE_WORDS: ReadonlyMap<
+export const VALUE_WORDS: ReadonlyMap<
   FactSubject,
   ReadonlyMap<unknown, string>
 > = new Map<FactSubject, ReadonlyMap<unknown, string>>([
@@ -291,7 +291,7 @@ const chosen = (subject: FactSubject, values: readonly FactValue[]) =>
   subject === "food" ? values.at(-1) : values[0];
 
 /** Vibes without bright and dim when both are claimed. */
-const toldVibes = (values: readonly FactValue[]) =>
+export const toldVibes = (values: readonly FactValue[]) =>
   values.includes("bright") && values.includes("dim")
     ? values.filter((value) => value !== "bright" && value !== "dim")
     : [...values];
@@ -420,6 +420,10 @@ const NOUNS: ReadonlyMap<string | null, string> = new Map([
   ["matcha", "matcha cafe"],
   ["juice", "juice bar"],
 ]);
+
+/** What kind of place the category says it is. */
+export const nounOf = (category: Cafe["category"]) =>
+  NOUNS.get(category) ?? "cafe";
 
 /** Where one fact's words go around the noun. */
 interface Phrase {
@@ -576,7 +580,7 @@ export function summaryLine(
   cafe: Pick<Cafe, "category">,
   facts: readonly SummaryFact[],
 ): string | null {
-  const noun = NOUNS.get(cafe.category) ?? "cafe";
+  const noun = nounOf(cafe.category);
   const said = worthSaying(facts).slice(0, MAX_FACTS);
   if (said.length === 0) return disputeLine(noun, facts);
 
