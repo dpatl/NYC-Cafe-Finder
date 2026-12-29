@@ -46,6 +46,7 @@ import {
 } from "../../../tests/helpers/fake-supabase";
 import { readWeb, walkWeb, webPath } from "../../../tests/helpers/repo";
 import { deepFreeze, loadFixture } from "../../../tests/helpers/rows";
+import { timelineSample } from "../../../tests/helpers/timeline-sample";
 import type { Dataset } from "../data/types";
 
 vi.mock("server-only", () => ({}));
@@ -104,6 +105,9 @@ const DOCUMENT_KEYS = [
   "creator_id",
   "title",
   "published_at",
+  // Task 368: who said it, for the mentions timeline.
+  "account_handle",
+  "account_url",
 ];
 const CREATOR_KEYS = [
   "id",
@@ -915,4 +919,45 @@ describe("criterion 8: server only, .env.example, guards", () => {
     expect(offenders).toEqual([]);
     expect(readWeb(".env.example")).not.toMatch(/NEXT_PUBLIC_/);
   });
+});
+
+describe("task 368, criterion 11: who said it is public, and is enough for the timeline", () => {
+  const accounts = (rows: readonly Row[]) =>
+    rows
+      .map((row) => [row.id, row.account_handle, row.account_url])
+      .sort(([a], [b]) => Number(a) - Number(b));
+
+  it("the live reader gives each document's stored account, nulls included", async () => {
+    liveEnv();
+    const sample = timelineSample();
+    install({
+      cafes: sample.cafes.map((row) => dbCafe(row)),
+      cafe_mentions: sample.mentions.map((row) => dbMention(row)),
+      documents: sample.documents.map((row) => dbDocument(row)),
+      content_creators: sample.creators.map((row) => dbCreator(row)),
+      cafe_match_reviews: [],
+    });
+    const { getPublicDataset } = await fresh();
+    const { documents } = await getPublicDataset();
+    expect(accounts(documents)).toEqual(accounts(sample.documents));
+  });
+
+  it.each([
+    ["fixture", loadFixture],
+    ["timeline sample", timelineSample],
+  ])(
+    "the %s gives the same timelines from its public columns as from all of them",
+    async (_name, load) => {
+      const { toPublicDataset } = await fresh();
+      const { cafeTimeline } = (await import(
+        /* @vite-ignore */ webPath("src/lib/public/timeline.ts")
+      )) as { cafeTimeline(data: unknown, id: number): unknown };
+      const data = load();
+      const output = toPublicDataset(data);
+      for (const { id } of data.cafes)
+        expect(cafeTimeline(output, id), `cafe ${id}`).toEqual(
+          cafeTimeline(data, id),
+        );
+    },
+  );
 });
