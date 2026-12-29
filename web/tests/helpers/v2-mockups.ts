@@ -1,5 +1,5 @@
 /**
- * Reading the v2 mockups (task 401): their token sets, colours, texts and
+ * Reading the v2 mockups (tasks 401 and 402): their token sets, colours, texts and
  * screenshots. Pure functions over text and bytes, tested at the end of
  * `tests/v2-mockups.test.ts`. They need a DOM (`DOMParser`).
  */
@@ -303,4 +303,66 @@ export function imagesWithAlt(
       alt: plain(image.getAttribute("alt")),
     })),
   ];
+}
+
+/** The alternative text of a picture, or of the one inside an element. */
+export function photoName(element: Element): string {
+  if (element.closest('[aria-hidden="true"]') !== null) return "";
+  return plain(element.getAttribute("alt")) || spokenName(element);
+}
+
+/**
+ * What takes the place of a photo in a row that has none: a picture, an
+ * element named after one, or an empty box.
+ */
+export function standIns(row: Element): string[] {
+  return [...row.querySelectorAll("*")]
+    .filter((element) => {
+      const svg = element.closest("svg");
+      if (svg !== null && svg !== element) return false;
+      if (["img", "picture"].includes(element.localName)) return true;
+      if (
+        /photo|thumb|placeholder|picture|image/i.test(
+          element.getAttribute("class") ?? "",
+        )
+      ) {
+        return true;
+      }
+      return (
+        !["svg", "br", "wbr"].includes(element.localName) &&
+        element.querySelector("svg, img") === null &&
+        sameName(element.textContent ?? "").trim() === ""
+      );
+    })
+    .map((element) => element.outerHTML.slice(0, 120));
+}
+
+/** How many shapes an SVG draws; those only defined do not count. */
+export function shapeCount(svg: Element): number {
+  return [
+    ...svg.querySelectorAll(
+      "path, rect, circle, ellipse, line, polyline, polygon, use",
+    ),
+  ].filter(
+    (shape) =>
+      shape.closest("defs, clipPath, mask, pattern, symbol, marker") === null,
+  ).length;
+}
+
+/**
+ * Paragraphs and list items of Markdown as plain text: no list marks, quote
+ * marks, emphasis or code marks. A line break that GitHub shows starts a new
+ * one; one inside a paragraph does not.
+ */
+export function markdownBlocks(markdown: string): string[] {
+  return shownMarkdown(markdown)
+    .split(/\n[ \t]*\n|(?: {2,}|\\)\n|\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t])/)
+    .map((block) =>
+      block
+        .trim()
+        .replace(/^(?:>|[-*+]|\d+[.)])[ \t]+/, "")
+        .replace(/[*`]|(?<!\w)_|_(?!\w)/g, "")
+        .trim(),
+    )
+    .filter((block) => block !== "");
 }

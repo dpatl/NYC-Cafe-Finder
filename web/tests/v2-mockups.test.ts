@@ -1,6 +1,7 @@
-// Task 401: the v2 mockups in web/design/v2-mockups/. Reads committed files
-// only: no network, no browser, no database. Everything runs once per entry of
-// OPTIONS, so a new option is one more entry.
+// Tasks 401 and 402: the v2 mockups in web/design/v2-mockups/. Reads committed
+// files only: no network, no browser, no database. Everything runs once per
+// entry of OPTIONS, so a new option is one more entry. "Criterion 1" to "15"
+// are those of task 401; task 402's say so.
 //
 // Marks the spec names: data-option, data-screen, data-sample, data-facts,
 // data-fact, data-extra. Readings chosen where it left room, because a test
@@ -13,9 +14,14 @@
 //   in <blockquote> or <q>, and an <a href="#">.
 // - data-sample="search" is the search input or an element around it.
 // - A CSS rule is about the map when each of its selectors contains "map".
-// - "Under 500 KB" is decimal, which also meets the binary reading.
+// - "Under 500 KB" is decimal, which also meets the binary reading. So is
+//   "under 12 MB", counted over all of design/v2-mockups/.
+// - data-sample="photo" is on an <img> of a local .svg file or an inline <svg>,
+//   or on one element around it. The drawing has three shapes or more.
+// - "Side by side" is one paragraph or one table row of the README.
 //
-// Not covered here: criterion 14 (real browser). It is checked by hand.
+// Not covered here: criterion 14 of task 401 and criterion 10 of task 402 (real
+// browser). They are checked by hand.
 import {
   existsSync,
   mkdirSync,
@@ -37,6 +43,7 @@ import {
   cssRefs,
   localPath,
   markdownLinks,
+  markdownSection,
   pageRefs,
   parsePage,
   plain,
@@ -60,13 +67,17 @@ import {
   imagesWithAlt,
   isAllCaps,
   looseColours,
+  markdownBlocks,
   mentionsHours,
   MOCKUP_PAIRS,
+  photoName,
   pngSize,
   realDate,
   sameName,
   shownScore,
+  shapeCount,
   spokenName,
+  standIns,
   strayTokens,
   textNodes,
   TOKENS,
@@ -78,6 +89,9 @@ const FOLDER = "design/v2-mockups";
 
 interface Option {
   id: string;
+  /** Its name and the word for its accent, as the README gives them. */
+  name: string;
+  colour: RegExp;
   /** Hue of --primary in degrees, light and dark: [least, most]. */
   accent: readonly [number, number];
   /** False: no photo and no photo placeholder anywhere. */
@@ -87,7 +101,30 @@ interface Option {
 }
 
 const OPTIONS: readonly Option[] = [
-  { id: "a", accent: [195, 250], photos: false, extras: true },
+  {
+    id: "a",
+    name: "Quiet list",
+    colour: /\bblue\b/i,
+    accent: [195, 250],
+    photos: false,
+    extras: true,
+  },
+  {
+    id: "b",
+    name: "Floating cards",
+    colour: /\bgreen\b/i,
+    accent: [95, 165],
+    photos: true,
+    extras: false,
+  },
+  {
+    id: "c",
+    name: "Big map",
+    colour: /\braspberry\b/i,
+    accent: [320, 352],
+    photos: true,
+    extras: false,
+  },
 ];
 
 const SCREENS = ["home", "search", "cafe"] as const;
@@ -112,6 +149,7 @@ const PAGES = OPTIONS.flatMap((option) =>
   })),
 );
 const NO_PHOTO = OPTIONS.filter(({ photos }) => !photos);
+const WITH_PHOTO = OPTIONS.filter(({ photos }) => photos);
 const WITH_EXTRAS = OPTIONS.filter(({ extras }) => extras);
 
 const read = (file: string): string => readWeb(FOLDER, file);
@@ -740,6 +778,14 @@ describe("criterion 9: colours come from tokens", () => {
     );
     for (const element of all(html.body, "*")) {
       if (element.closest('[data-sample="map"]') !== null) continue;
+      // Nor does the drawing that stands for a photo take its colours from
+      // the interface. Option A has none.
+      if (
+        element.closest("svg") !== null &&
+        element.closest('[data-sample="photo"]') !== null
+      ) {
+        continue;
+      }
       found.push(...looseColours(`x{${element.getAttribute("style") ?? ""}}`));
       for (const name of ["fill", "stroke", "color", "bgcolor"]) {
         const value = element.getAttribute(name) ?? "";
@@ -936,21 +982,359 @@ describe("criterion 12: README.md", () => {
     expect(text).toMatch(/\bdrawn\b|\bdrawings?\b/i);
     expect(text).toMatch(/for developers/i);
   });
+});
 
-  // Until the other options are here; the task that adds them asks.
-  it.skipIf(OPTIONS.length > 1)(
-    "says B and C are still to come and asks for no choice",
-    () => {
-      const text = plain(readme());
-      expect(text).toMatch(/\bB and C\b/);
-      expect(text).toMatch(
-        /\bto come\b|\bnext\b|\blater\b|\bfollow\b|\byet\b/i,
+describe("task 402, criterion 2: the same cafes in every option", () => {
+  const OTHERS = OPTIONS.slice(1);
+  const facts = (root: ParentNode): string[] =>
+    rowsOf(root).map((row) =>
+      [row.name, row.neighborhood, ...[...row.facts].sort()].join("|"),
+    );
+
+  it("there are three options", () => {
+    expect(OPTIONS.map(({ id }) => id)).toEqual(["a", "b", "c"]);
+  });
+
+  it.each(OTHERS)("$id-home has the rows of a-home, in order", ({ id }) => {
+    expect(facts(page(`${id}-home.html`))).toEqual(facts(page("a-home.html")));
+  });
+
+  // The spec: "the cafes, facts and words are the same as in option A".
+  it.each(OTHERS)("$id-search is the search of a-search", ({ id }) => {
+    const [one, other] = [page("a-search.html"), page(`${id}-search.html`)];
+    expect(plain(searchInput(other).getAttribute("value"))).toBe(
+      plain(searchInput(one).getAttribute("value")),
+    );
+    expect(pressed(other)).toEqual(pressed(one));
+    expect(facts(other)).toEqual(facts(one));
+  });
+
+  it.each(OTHERS)("$id-cafe shows the cafe of a-cafe", ({ id }) => {
+    const shown = (option: string) => {
+      const sheet = only(
+        page(`${option}-cafe.html`),
+        '[data-sample="cafe-sheet"]',
       );
-      expect(text).not.toMatch(
-        /\?|decision needed|\bwhich option\b|\brecommendation\b|\b(?:please|reply|answer)\b[^.]*\b(?:A|B|C)\b|\b(?:pick|choose) (?:one|an option)\b/i,
-      );
+      return {
+        name: field(sheet, "name"),
+        neighborhood: field(sheet, "neighborhood"),
+        address: field(sheet, "address"),
+        verdicts: all(sheet, '[data-field="verdict"]').map((verdict) =>
+          textNodes(verdict).join(" "),
+        ),
+      };
+    };
+    expect(shown(id)).toEqual(shown("a"));
+  });
+
+  it("c-cafe keeps the list of c-home beside the sheet", () => {
+    const html = page("c-cafe.html");
+    expect(facts(html)).toEqual(facts(page("c-home.html")));
+    const sheet = only(html, '[data-sample="cafe-sheet"]');
+    expect(rowsOf(sheet)).toEqual([]);
+  });
+});
+
+describe("task 402, criterion 3: three accents, one set of names", () => {
+  it.each(["light", "dark"] as const)("%s", (theme) => {
+    const sets = OPTIONS.map(({ id }) => tokenSets(optionCss(id))[theme]);
+    const accents = sets.map((set) => set.get("--primary")?.toLowerCase());
+    expect(accents).not.toContain(undefined);
+    expect(new Set(accents).size).toBe(OPTIONS.length);
+    const names = sets.map((set) =>
+      [...set]
+        .filter(([, value]) => hasColourLiteral(value))
+        .map(([name]) => name)
+        .sort(),
+    );
+    for (const list of names) expect(list).toEqual(names[0]);
+  });
+});
+
+describe("task 402, criterion 4: photos and named pins", () => {
+  const photosIn = (root: ParentNode): Element[] => sample(root, "photo");
+  const withPhoto = (file: string): string[] =>
+    rowsOf(page(file))
+      .filter(({ element }) => photosIn(element).length > 0)
+      .map(({ name }) => name);
+
+  it("b-home has two or more rows with one photo, two or more without", () => {
+    const rows = rowsOf(page("b-home.html"));
+    const counts = rows.map(({ element }) => photosIn(element).length);
+    expect(Math.max(...counts)).toBe(1);
+    expect(counts.filter((count) => count === 1).length).toBeGreaterThan(1);
+    expect(counts.filter((count) => count === 0).length).toBeGreaterThan(1);
+  });
+
+  it.each(["b-home.html", "b-search.html"])(
+    "%s: nothing stands in for a missing photo",
+    (file) => {
+      const rows = rowsOf(page(file));
+      expect(rows.length).toBeGreaterThan(0);
+      const icons = ({ element }: Row): number =>
+        all(element, "svg").filter(
+          (svg) => svg.closest('[data-fact], [data-sample="photo"]') === null,
+        ).length;
+      const usual = Math.min(...rows.map(icons));
+      for (const row of rows) {
+        if (photosIn(row.element).length > 0) continue;
+        expect(standIns(row.element), row.name).toEqual([]);
+        expect(icons(row), `${row.name}: extra drawings`).toBe(usual);
+      }
     },
   );
+
+  it("a cafe of option B has its photo on every screen, or on none", () => {
+    const home = withPhoto("b-home.html");
+    const found = rowsOf(page("b-search.html")).map(({ name }) => name);
+    expect(withPhoto("b-search.html")).toEqual(
+      found.filter((name) => home.includes(name)),
+    );
+    const sheet = only(page("b-cafe.html"), '[data-sample="cafe-sheet"]');
+    expect(home).toContain(field(sheet, "name"));
+  });
+
+  it.each(WITH_PHOTO)("$id-cafe has one photo in its sheet, named", (entry) => {
+    const sheet = only(
+      page(`${entry.id}-cafe.html`),
+      '[data-sample="cafe-sheet"]',
+    );
+    const photos = photosIn(sheet);
+    expect(photos).toHaveLength(1);
+    expect(photoName(photos[0]!)).not.toBe("");
+  });
+
+  it.each(["home", "search", "cafe"])("c-%s has no photo in a row", (name) => {
+    expect(rowsOf(page(`c-${name}.html`)).length).toBeGreaterThan(0);
+    expect(withPhoto(`c-${name}.html`)).toEqual([]);
+  });
+
+  it.each(PAGES.filter(({ option }) => option !== "a"))(
+    "$file: every picture is marked, and is a drawing",
+    ({ file }) => {
+      const html = page(file);
+      expect(all(html, "video, canvas, object, embed, svg image")).toEqual([]);
+      expect(
+        all(html, "img, picture").filter(
+          (picture) => picture.closest('[data-sample="photo"]') === null,
+        ),
+        "pictures without the mark",
+      ).toEqual([]);
+      for (const image of all(html, "img")) {
+        expect(image.hasAttribute("alt"), image.outerHTML).toBe(true);
+      }
+      for (const photo of photosIn(html)) {
+        expect(photo.closest('[data-sample="map"]')).toBeNull();
+        const drawings = [photo, ...all(photo, "*")].filter((element) =>
+          ["svg", "img"].includes(element.localName),
+        );
+        expect(drawings, photo.outerHTML.slice(0, 200)).toHaveLength(1);
+        const drawing = drawings[0]!;
+        let svg = drawing;
+        if (drawing.localName === "img") {
+          const source = localPath(drawing.getAttribute("src") ?? "") ?? "";
+          expect(source).toMatch(/\.svg$/i);
+          svg = only(page(source), "body > svg");
+          expect(all(svg, "image, foreignObject")).toEqual([]);
+        }
+        // One grey rectangle is a placeholder, not a drawing.
+        expect(shapeCount(svg)).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
+  it("the folder holds no photograph, and no drawing nothing uses", () => {
+    const files = folderFiles();
+    expect(
+      files.filter(
+        (file) =>
+          /\.(?:jpe?g|png|webp|avif|gif|bmp|tiff?|heic)$/i.test(file) &&
+          !file.startsWith("screenshots/"),
+      ),
+    ).toEqual([]);
+    const used = [
+      ...PAGES.flatMap(({ file }) =>
+        pageRefs(page(file)).map((ref) => localPath(ref)),
+      ),
+      ...files
+        .filter((file) => file.endsWith(".css"))
+        .flatMap((file) =>
+          cssRefs(read(file)).map((ref) =>
+            localPath(ref, path.posix.dirname(file).replace(/^\.$/, "")),
+          ),
+        ),
+    ];
+    expect(
+      files.filter((file) => /\.svg$/i.test(file) && !used.includes(file)),
+    ).toEqual([]);
+  });
+
+  it.each(OPTIONS)("$id-home: each pin names another cafe of the list", (o) => {
+    const html = page(`${o.id}-home.html`);
+    const names = rowsOf(html).map(({ name }) => ` ${sameName(name)} `);
+    // A pin may shorten the name: "Little Lantern".
+    const cafes = all(html, '[data-sample="map"] .pin').map((pin) => {
+      const label = sameName(pin.querySelector("text")?.textContent ?? "");
+      return label === ""
+        ? -1
+        : names.findIndex((name) => name.includes(` ${label} `));
+    });
+    expect(cafes).not.toContain(-1);
+    expect(new Set(cafes).size).toBe(cafes.length);
+    expect(cafes.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("task 402, criterion 6: 40 images in under 12 MB", () => {
+  it("40 are expected, and the folder stays small", () => {
+    expect(SCREENSHOTS).toHaveLength(40);
+    const files = folderFiles();
+    expect(files.filter((file) => file.endsWith(".png"))).toHaveLength(40);
+    const size = files.reduce(
+      (sum, file) => sum + statSync(webPath(FOLDER, file)).size,
+      0,
+    );
+    expect(size).toBeLessThan(12_000_000);
+  });
+});
+
+describe("task 402, criteria 7 to 9: the README the owner answers", () => {
+  const readme = (): string => shownMarkdown(read("README.md"));
+  const section = (title: RegExp): string => {
+    const found = markdownSection(read("README.md"), title);
+    expect(found, `a heading like ${title}`).not.toBeNull();
+    return found ?? "";
+  };
+  const images = (markdown: string): string[] =>
+    imagesWithAlt(markdown).map(({ src }) => localPath(src) ?? src);
+  const heading = ({ id, name }: Option): RegExp =>
+    new RegExp(`^#+\\s.*\\b${id.toUpperCase()}\\b.*\\b${name}\\b`, "i");
+  /** What comes before the first option. */
+  const intro = (): string => {
+    const rows = readme().split("\n");
+    const end = rows.findIndex((row) => heading(OPTIONS[0]!).test(row));
+    expect(end, "the heading of option A").toBeGreaterThan(-1);
+    return rows.slice(0, end).join("\n");
+  };
+  const DECISION = /^#+\s+Decision needed\s*$/i;
+  const ANSWER = /^#+\s+The owner['\u2019]s answer\s*$/i;
+
+  it.each(OPTIONS)(
+    "7: option $id has a section with its accent and its 12 images",
+    (option) => {
+      const text = section(heading(option));
+      expect(plain(text)).toMatch(option.colour);
+      const wanted = SCREENSHOTS.map(({ file }) => file).filter(
+        (file) =>
+          file.startsWith(`screenshots/${option.id}-`) &&
+          !file.includes("-extras-"),
+      );
+      expect(wanted).toHaveLength(12);
+      expect(wanted.filter((file) => !images(text).includes(file))).toEqual([]);
+    },
+  );
+
+  it("7: the three phone homes stand side by side before the options", () => {
+    const wanted = OPTIONS.map(
+      ({ id }) => `screenshots/${id}-home-390-light.png`,
+    );
+    const together = markdownBlocks(intro())
+      .flatMap((block) =>
+        block.trimStart().startsWith("|") ? block.split("\n") : [block],
+      )
+      .map(images);
+    expect(together).toContainEqual(wanted);
+  });
+
+  it("7: the extras have their own section, on option A's look", () => {
+    const text = section(/^#+\s+Score, summary and mentions\s*$/i);
+    const wanted = SCREENSHOTS.map(({ file }) => file).filter((file) =>
+      file.includes("-extras-"),
+    );
+    expect(wanted).toHaveLength(4);
+    expect(wanted.filter((file) => !images(text).includes(file))).toEqual([]);
+    expect(plain(text)).toMatch(/\boption A\b/i);
+  });
+
+  it("8: both questions, each followed by its recommendation", () => {
+    const text = section(DECISION);
+    const first = text.search(
+      /which option[^?]*\bA\b[^?]*\bB\b[^?]*\bC\b[^?]*\?/i,
+    );
+    const second = text.search(
+      /\bscore\b[^?]*\bsummary\b[^?]*\bmentions\b[^?]*\?/i,
+    );
+    expect(first, "question 1").toBeGreaterThan(-1);
+    expect(second, "question 2").toBeGreaterThan(first);
+    // Blocks, because a line inside a paragraph is no line on GitHub.
+    const advice = (part: string): string[] =>
+      markdownBlocks(part).filter((block) => /^Recommendation:/.test(block));
+    const one = advice(text.slice(0, second));
+    const two = advice(text.slice(second));
+    expect(one).toHaveLength(1);
+    expect(two).toHaveLength(1);
+    expect(one[0]).toMatch(/^Recommendation:\s*(?:option )?A\b/);
+    expect(two[0]).toMatch(/^Recommendation:\s*yes\b/i);
+    // Advice, not a decision.
+    expect([...one, ...two].join(" ")).not.toMatch(
+      /\b(?:decided|decision|chosen|chose|approved|agreed|confirmed|settled|we will|going with)\b/i,
+    );
+  });
+
+  it("8: a mix, one letter, what the brief says, what can wait", () => {
+    const text = plain(section(DECISION));
+    expect(text).toMatch(/\bmix\b/i);
+    expect(text).toMatch(/\b[ABC] with\b[^.?]*\b[ABC]\b/);
+    expect(text).toMatch(
+      /\b(?:one|single)[- ]letter\b[^.]*\benough\b|\benough\b[^.]*\b(?:one|single)[- ]letter\b/i,
+    );
+    expect(text).toMatch(/\b(?:question 2|second question)\b[^.]*\bwait\b/i);
+    expect(text).toMatch(/verdict only/i);
+    expect(text).toMatch(/\brequest(?:s|ed)?\b/i);
+  });
+
+  // The task that records the answer changes this test.
+  it("8: the owner's answer comes after, and is still open", () => {
+    const rows = readme().split("\n");
+    const asked = rows.findIndex((row) => DECISION.test(row));
+    const answered = rows.findIndex((row) => ANSWER.test(row));
+    expect(asked).toBeGreaterThan(-1);
+    expect(answered).toBeGreaterThan(asked);
+    expect(rows.filter((row) => DECISION.test(row))).toHaveLength(1);
+    expect(rows.filter((row) => ANSWER.test(row))).toHaveLength(1);
+    expect(markdownBlocks(section(ANSWER))).toEqual([
+      "Status: waiting for the owner",
+    ]);
+  });
+
+  it("8: nothing still says B and C are to come", () => {
+    expect(plain(readme())).not.toMatch(
+      /still to come|\bso far\b|nothing needs an\s+answer/i,
+    );
+  });
+
+  it("9: made-up cafes, drawn photos and the font", () => {
+    const text = plain(readme());
+    const near = (one: string, other: string): RegExp =>
+      new RegExp(
+        `\\b${one}\\b[^.]*\\b${other}\\b|\\b${other}\\b[^.]*\\b${one}\\b`,
+        "i",
+      );
+    expect(plain(intro())).toMatch(
+      near("cafes?", "(?:made[- ]up|invented|fictional)"),
+    );
+    expect(plain(intro())).toMatch(near("photos?", "(?:drawn|drawings?)"));
+    expect(text).toMatch(
+      /\bInter\b.{0,200}\b(?:Apple|iPhone|Mac)\b|\b(?:Apple|iPhone|Mac)\b.{0,200}\bInter\b/,
+    );
+  });
+
+  it("the start says what real cafes have today", () => {
+    const text = plain(intro());
+    expect(text).toMatch(/\bmost\b[^.]*\bcafes\b[^.]*\bfacts?\b/i);
+    expect(text).toMatch(/\b(?:none|no|not one)\b[^.]*\bhours\b/i);
+    expect(text).toMatch(/\b(?:none|no|not one)\b[^.]*\bphotos?\b/i);
+  });
 });
 
 describe("criterion 13: the app's CSS does not pick up mockup classes", () => {
@@ -1028,50 +1412,45 @@ describe("criterion 13: the app's CSS does not pick up mockup classes", () => {
   }, 30_000);
 });
 
-describe("criteria 13 and 15: the rest of the app", () => {
-  // Only while the folder is new: later tasks change web/src freely.
+describe("criterion 15, and 11 of task 402: the rest of the app", () => {
+  // Only while options B and C are new: later tasks change web/src freely.
   const base = baseRef();
   const isNew =
     base !== null &&
-    gitStatus("cat-file", "-e", `${base}:web/${FOLDER}/a-home.html`) !== 0;
-  const fork = (): string => {
-    const commit = lines(git("merge-base", base ?? "", "HEAD"))[0];
-    if (commit === undefined) throw new Error("No common commit with main");
-    return commit;
-  };
+    gitStatus("cat-file", "-e", `${base}:web/${FOLDER}/b-home.html`) !== 0;
 
-  it.skipIf(!isNew)(
-    "globals.css gains the @source line and nothing else",
-    () => {
-      const before = git("show", `${fork()}:web/src/app/globals.css`);
-      const added = readWeb("src/app/globals.css").replace(
-        /^@source not "\.\.\/\.\.\/design";\n/m,
-        "",
-      );
-      expect(before).not.toBeNull();
-      expect(added.replace(/\n{2,}/g, "\n")).toBe(
-        before!.replace(/\n{2,}/g, "\n"),
-      );
-      expect(readWeb("src/app/globals.css")).not.toBe(before);
-    },
-  );
-
-  it.skipIf(!isNew)("no other file of the app changes", () => {
-    const paths = [
+  it.skipIf(!isNew)("no file of the app or test of its look changes", () => {
+    const fork = lines(git("merge-base", base ?? "", "HEAD"))[0];
+    if (fork === undefined) throw new Error("No common commit with main");
+    const app = [
       "web/package.json",
       "web/package-lock.json",
       "web/DESIGN.md",
       "web/src",
     ];
-    const changed = git("diff", "--name-only", fork(), "--", ...paths);
+    const changed = git("diff", "--name-only", fork, "--", ...app);
     expect(changed).not.toBeNull();
+    const added = git(
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+      "--",
+      ...app,
+    );
+    const tests = git(
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "--diff-filter=a",
+      fork,
+      "--",
+      "web/tests",
+    );
+    expect([...lines(changed), ...lines(added)]).toEqual([]);
     expect(
-      [
-        ...lines(changed),
-        ...lines(
-          git("ls-files", "--others", "--exclude-standard", "--", ...paths),
-        ),
-      ].filter((file) => file !== "web/src/app/globals.css"),
+      lines(tests).filter(
+        (file) => !/^web\/tests\/(?:helpers\/)?v2-mockups\./.test(file),
+      ),
     ).toEqual([]);
   });
 
@@ -1286,5 +1665,54 @@ describe("the readers used by these tests", () => {
       { src: "b.png", alt: "" },
       { src: "c.png", alt: "" },
     ]);
+  });
+
+  it.each([
+    ['<img alt=" A bar ">', "A bar"],
+    ['<img alt="">', ""],
+    ['<div><img alt="A bar"></div>', "A bar"],
+    ['<svg aria-label="A bar"><path/></svg>', "A bar"],
+    ["<svg><title>A bar</title></svg>", "A bar"],
+    ['<div aria-hidden="true"><img alt="A bar"></div>', ""],
+    ['<img alt="A bar" aria-hidden="true">', ""],
+    ["<svg><path/></svg>", ""],
+  ])("photoName(%s) is %j", (html, expected) => {
+    expect(photoName(parsePage(html).body.firstElementChild!)).toBe(expected);
+  });
+
+  it.each([
+    ["<b>Name</b><i><svg></svg></i>", 0],
+    ["<b>Name</b><i></i>", 1],
+    ["<b>Name</b><i> \u200b </i>", 1],
+    ['<b>Name</b><i class="thumb"><svg></svg></i>', 1],
+    ['<b>Name</b><i class="row-photo-empty">No picture</i>', 1],
+    ["<b>Name</b><img src='x.svg' alt=''>", 1],
+    ["<b>Name</b><br>", 0],
+  ])("standIns finds what takes a photo's place in %s", (html, count) => {
+    expect(standIns(parsePage(html).body)).toHaveLength(count);
+  });
+
+  it("shapeCount counts what is drawn", () => {
+    const count = (html: string): number =>
+      shapeCount(parsePage(html).body.firstElementChild!);
+    expect(count("<svg><rect/></svg>")).toBe(1);
+    expect(count("<svg><g><rect/><path/></g><circle/></svg>")).toBe(3);
+    expect(count("<svg><title>x</title></svg>")).toBe(0);
+    expect(
+      count(
+        '<svg><defs><path/><path/><path/><clipPath id="c"><path/></clipPath></defs><rect/></svg>',
+      ),
+    ).toBe(1);
+  });
+
+  it("markdownBlocks splits as GitHub shows it, without emphasis", () => {
+    expect(
+      markdownBlocks(
+        "One\ntwo\n\n- **Recommendation:** A\n  because\n- `B`\n1. C\n\n> D\n\n \n",
+      ),
+    ).toEqual(["One\ntwo", "Recommendation: A\n  because", "B", "C", "D"]);
+    expect(markdownBlocks("One\nRecommendation: A")).toHaveLength(1);
+    expect(markdownBlocks("One  \nRecommendation: A")).toHaveLength(2);
+    expect(markdownBlocks("")).toEqual([]);
   });
 });
