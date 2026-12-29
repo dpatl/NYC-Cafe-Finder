@@ -35,11 +35,11 @@ CHAIN_ROWS = 3  # a name on this many ``cafes`` rows says nothing about which ca
 ORDINARY_WORDS = frozenset(
     """artisan banter bittersweet bluestockings butler cafecito canteen cascade charms coco
     coffeed commune creme crossbar cusp daytime demitasse dimes drip early elevenses
-    featuring foreigner frame getaway griddle grounded harmony homecoming locals luscious
-    mocha neighbors nook outro pairing parlay parliament peckish peddler planted plenty
-    postcard pâté revive rice roast semicolon september sesame somewhere sounds stonefruit
-    suited sunburst sunlight supercollider tawny toast verse verve villager viva weekends
-    yardsale""".split()
+    featuring foreigner frame getaway griddle grounded harmony homecoming kilogram
+    locals luscious milkcrate mille-feuille mocha neighbors nook oatmeals outro pairing
+    palates parlay parliament peckish peddler planted plenty postcard pâté revive rice
+    roast semicolon september sesame somewhere sounds stonefruit suited sunburst
+    sunlight supercollider tawny toast verse verve villager viva weekends yardsale""".split()
 )
 # Area aliases that are also everyday words or places far from NYC. In a search item they
 # are no NYC signal of their own; nyc, New York or a borough name beside them is one.

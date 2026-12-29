@@ -825,9 +825,10 @@ together.
 Search items (`--observations`) use stricter text rules than documents, because a
 promotion is permanent (`score.search_names`, `score.search_signals`): an item names a cafe
 only when it also has an NYC signal; names on 3 or more `cafes` rows (apostrophes ignored)
-and single ordinary words (`score.ORDINARY_WORDS`, extend it when needed) never name; the
-`score.AMBIGUOUS_AREAS` aliases (soho, chelsea, les, ...) are no NYC signal without nyc,
-New York or a borough name. The documents route's rules are unchanged.
+and single ordinary words (`score.ORDINARY_WORDS`, extend it when needed;
+`tests/test_task398_single_word_names.py` classifies every live single-word name) never
+name; the `score.AMBIGUOUS_AREAS` aliases (soho, chelsea, les, ...) are no NYC signal without
+nyc, New York or a borough name. The documents route's rules are unchanged.
 
 #### Monid route (task 375)
 
