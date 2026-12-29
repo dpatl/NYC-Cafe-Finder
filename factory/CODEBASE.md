@@ -89,6 +89,9 @@ needs to import `pipeline`.
 - `pipeline/steps/healthcheck.py`: step `healthcheck`, wraps `run_healthcheck`,
   `data = {"key_role", "counts", "problems"}`; also fails on the key's shape
   (`key_role` `anon` or an `sb_publishable_` prefix), without printing any of it.
+- `pipeline/steps/creators_link.py`: step `creators_link` (task 372), calls the SQL
+  function `link_creator_documents()`; `data = {"linked": N}`, a failed or malformed call
+  is `ok=False`. Not in the daily cron. See "Creator links" below.
 - `pipeline/cli.py`: `main(argv=None, *, env=None, client_factory=get_client)
   -> int`. `list` prints sorted step names (no env needed); `run <step>` loads
   settings, builds the client, runs the step, prints exactly one strict JSON
@@ -711,7 +714,7 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | Table | Rows | Read/written by code | Notes |
 | --- | --- | --- | --- |
 | `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (366 true, 9 false, 4,273 null on 2026-12-28; 272 of the true are the seed), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null); anon/authenticated: select all columns (task 272) |
-| `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles; anon/authenticated: select all columns (task 272) |
+| `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles, each unique per platform ignoring case (task 372: partial unique indexes on `lower(<platform>_handle)`); anon/authenticated: select all columns (task 272) |
 | `documents` | 325 | read (count) | Read 2026-12-18 03:01 UTC (task 133, while tasks 130 and 184 were still loading): 168 TikTok, 17 Instagram, 94 Reddit, 43 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body). Anon/authenticated: select 11 columns only (task 272) |
 | `cafe_mentions` | 1,688 | read (count) | 1,624 not superseded, 861 of those linked to a cafe (2026-12-18 03:01 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews`. Anon/authenticated: select all columns (task 272) |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
@@ -764,6 +767,18 @@ least one capital letter, or all lower case only when `cafe_name` is too
 `venue_line_errors`). A venue-only row whose line is little more than the name, or
 that is `positive` with a negation word outside the name, has `needs_review` and
 `match_reasons.weak_venue_line`.
+
+### Creator links (task 372)
+
+Migration `creator_handles_unique`: `tiktok_handle`, `instagram_handle` and
+`youtube_handle` of `content_creators` are each unique ignoring case where not
+null (`content_creators_<platform>_handle_lower_key`).
+`link_creator_documents() returns integer` (service role only, `security
+invoker`) fills a null `documents.creator_id` where `account_handle`, without its
+leading `@`, equals (ignoring case) the creator's handle for the platform in
+`source_name` (`tiktok`, `instagram`, `youtube`); it never changes a non-null
+`creator_id` and returns the rows linked. Run it with
+`uv run python -m pipeline run creators_link`; it is not in the daily cron.
 
 ### Cafe profiles (task 204)
 
