@@ -45,6 +45,11 @@
   --panel-width: 408px;
 }
 
+/* Room between the lowest pin's name and the sheet. */
+.map {
+  --fy: 226px;
+}
+
 /* A floating sheet, clear of the edges, over a tinted ground. */
 .sheet {
   right: 8px;
@@ -131,8 +136,9 @@ body[data-screen="cafe"] {
   --sheet-height: 602px;
 }
 
+/* The two lowest pins stay wholly under the sheet. */
 body[data-screen="cafe"] .map {
-  --fy: 148px;
+  --fy: 158px;
 }
 
 .cafe {
@@ -244,20 +250,23 @@ body[data-screen="cafe"] .map {
     padding-bottom: 0;
   }
 
-  body[data-screen="home"] .sheet {
-    bottom: auto;
-    height: 749px;
+  .list-head {
+    padding: 16px 22px 10px;
   }
 
-  .list-head {
-    padding: 18px 22px 12px;
+  /* Tight enough for all eight cafes at 900px of height. */
+  .row {
+    margin-bottom: 7px;
   }
 
   .row > a {
-    min-height: 88px;
+    min-height: 82px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
-  body[data-screen="search"] .sheet {
+  /* The list is only as tall as its cafes. */
+  .sheet.list {
     bottom: auto;
     padding-bottom: 4px;
   }
