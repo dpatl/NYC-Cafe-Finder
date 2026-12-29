@@ -3,12 +3,11 @@
 -- views and sequences, and trace_cafe is for service_role only. No row changes; service_role
 -- and postgres grants are untouched. Re-runnable.
 
--- Future tables and views: select only. Revoking all and granting select back removes insert,
--- update, delete, truncate, references, trigger and any privilege a newer server version adds.
+-- Future tables and views: nothing. A new table or view becomes readable by the public key only
+-- when its own migration grants select (and, for a table, adds an RLS policy). Revoking all
+-- also covers any privilege a newer server version adds (MAINTAIN on PG 17).
 alter default privileges for role postgres in schema public
     revoke all on tables from anon, authenticated;
-alter default privileges for role postgres in schema public
-    grant select on tables to anon, authenticated;
 
 -- Future sequences: nothing.
 alter default privileges for role postgres in schema public
@@ -21,8 +20,6 @@ begin
     if pg_has_role(current_user, 'supabase_admin', 'USAGE') then
         alter default privileges for role supabase_admin in schema public
             revoke all on tables from anon, authenticated;
-        alter default privileges for role supabase_admin in schema public
-            grant select on tables to anon, authenticated;
         alter default privileges for role supabase_admin in schema public
             revoke all on sequences from anon, authenticated;
     else

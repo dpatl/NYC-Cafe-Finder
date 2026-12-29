@@ -736,8 +736,9 @@ every privilege of those two roles on every public base table, then granted back
 own grant. Anything granted to `anon` is effectively public. `cafe_sources` must
 stay without any policy: it is the healthcheck's service-only canary (task 271).
 Task 275 (migration `default_privileges`): tables and views that `postgres`
-creates in `public` from then on give those two roles `select` only, and new
-sequences give them nothing (a new table still needs RLS). It also left them
+creates in `public` from then on give those two roles nothing, and new
+sequences give them nothing: a new table or view is readable by the public key only
+once its own migration grants `select` (and adds an RLS policy). It also left them
 `select` only on the ten public views, took every privilege on the existing
 sequences, and made `trace_cafe` executable by `service_role`, not by them or
 `PUBLIC`. `supabase_admin`'s default privileges still grant ALL (`postgres` may

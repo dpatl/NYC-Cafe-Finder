@@ -13,7 +13,7 @@
 --    current_user = postgres, is_superuser = false, member_of_supabase_admin = false.
 select current_user,
        (select rolsuper from pg_roles where rolname = current_user) as is_superuser,
-       pg_has_role(current_user, 'supabase_admin', 'MEMBER') as member_of_supabase_admin,
+       pg_has_role(current_user, 'supabase_admin', 'USAGE') as usage_of_supabase_admin,
        current_setting('server_version_num')::int as server_version_num;
 
 -- 1. Criterion 3: list_migrations version and stored SQL; compare `statements` with the
@@ -26,7 +26,7 @@ where name = 'default_privileges';
 --    in schema public still gives anon or authenticated.
 --    REQUIRED: 0 rows with owner = 'postgres'.
 --    REPORTED: rows with owner = 'supabase_admin' (postgres cannot alter them; before the
---    migration these are r and S rows granting a, w, d, D). Copy them into the PR.
+--    migration the r rows grant a, w, d, D and the S rows grant w). Copy them into the PR.
 --    `extra` lists x/t/m (references, trigger, maintain) and is expected empty for postgres.
 select d.defaclrole::regrole::text                                  as owner,
        d.defaclobjtype                                              as objtype,

@@ -35,7 +35,7 @@ _DESTRUCTIVE = (
     (re.compile(r"\bdrop\s+table\b"), "drop table"),
     # ``truncate`` as a statement, not as a privilege name in a grant/revoke list (task 275
     # revokes the TRUNCATE privilege: ``revoke insert, ..., truncate on tables from anon``).
-    (re.compile(r"\btruncate\b(?!\s*(?:,|on\b|\)|'))"), "truncate"),
+    (re.compile(r"\btruncate\b(?!\s*(?:,|on\b|\)|'\s*\)))"), "truncate"),
     (re.compile(r"\bdelete\s+from\b"), "delete from"),
 )
 
