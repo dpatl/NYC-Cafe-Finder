@@ -35,7 +35,8 @@ export function NavLinks() {
               "inline-flex min-h-11 items-center rounded-full border border-transparent px-3 text-sm font-semibold hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               // The pale fill is close to the page's ground, so the pill is
               // also edged.
-              current && "border-primary bg-secondary text-secondary-foreground",
+              current &&
+                "border-primary bg-secondary text-secondary-foreground",
             )}
           >
             {link.label}

@@ -43,7 +43,7 @@ function SideEvidence({ row }: { row: EvidenceRow }) {
           <Missing>no quote recorded</Missing>
         </p>
       ) : (
-        <blockquote className="border-l-4 border-border/40 pl-3 text-base">
+        <blockquote className="border-l-4 border-border pl-3 text-base">
           {row.quote}
         </blockquote>
       )}
@@ -110,7 +110,7 @@ function Side({
           </span>
         ) : null}
       </p>
-      <ul className="flex flex-col divide-y divide-border/20">
+      <ul className="flex flex-col divide-y divide-border">
         {side.evidence.map((row) => (
           <SideEvidence key={row.mention_id} row={row} />
         ))}
@@ -208,9 +208,7 @@ function IdentityDoubt({
   return (
     <Card className="border-warning">
       <CardHeader>
-        <h3 className="text-lg leading-none font-semibold">
-          Identity doubt
-        </h3>
+        <h3 className="text-lg leading-none font-semibold">Identity doubt</h3>
         <p className="text-sm text-muted-foreground">
           Why it is uncertain that these sources are about this cafe
         </p>

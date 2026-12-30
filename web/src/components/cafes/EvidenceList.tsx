@@ -64,7 +64,7 @@ function EvidenceItem({ row }: { row: EvidenceRow }) {
           <Missing>no quote recorded</Missing>
         </p>
       ) : (
-        <blockquote className="border-l-4 border-border/40 pl-3 text-base">
+        <blockquote className="border-l-4 border-border pl-3 text-base">
           {row.quote}
         </blockquote>
       )}
@@ -99,7 +99,7 @@ function EvidenceItem({ row }: { row: EvidenceRow }) {
 export function EvidenceList({ rows }: { rows: readonly EvidenceRow[] }) {
   if (rows.length === 0) return null;
   return (
-    <ul className="flex flex-col divide-y divide-border/20">
+    <ul className="flex flex-col divide-y divide-border">
       {rows.map((row) => (
         <EvidenceItem key={`${row.mention_id}:${row.attribute}`} row={row} />
       ))}

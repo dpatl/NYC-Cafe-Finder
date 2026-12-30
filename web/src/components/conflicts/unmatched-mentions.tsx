@@ -210,7 +210,7 @@ export function UnmatchedMentions({
       {rows.length === 0 ? null : (
         <Card>
           <CardContent>
-            <ul className="flex flex-col divide-y divide-border/20">
+            <ul className="flex flex-col divide-y divide-border">
               {rows.map((row) => (
                 <Item key={row.mention.id} row={row} />
               ))}

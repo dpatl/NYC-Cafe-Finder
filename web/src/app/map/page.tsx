@@ -56,7 +56,7 @@ function QuoteItem({ quote }: { quote: PublicQuote }) {
   const source = quote.sourceName ?? quote.sourceType;
   return (
     <li className="flex flex-col gap-1">
-      <blockquote className="border-l-4 border-border/40 pl-3 text-base break-words">
+      <blockquote className="border-l-4 border-border pl-3 text-base break-words">
         {quote.text}
       </blockquote>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
