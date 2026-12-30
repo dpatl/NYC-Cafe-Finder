@@ -174,7 +174,7 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   thicker one on a selected row. It shows no mention count, quote or source.
 - The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
   header, nav and footer; pages render only their own content, starting with
-  one `h1`. Public pages have only the product name in the header, and a footer
+  one `h1`. The map home `/` has none of the three (`isMapPath`). Public pages have only the product name in the header, and a footer
   with one line in visitor words and a quiet "Owner" link to `/cafes`. Owner
   pages (`isOwnerPath` in `src/lib/site.ts`) have the nav and no footer link:
   under `sm` the product name and the nav are two centred rows, from `sm` up one
@@ -184,40 +184,15 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   least 44px high, and the footer is pushed to the bottom of the window on short
   pages.
 
-### Search chips and results
+### Search bar and notes
 
-The components are in `src/components/search/`, all server components.
-
-- **Chips.** A wrapping list labelled "Your filters". Each chip is an `outline`
-  button that is a link to the search without it: its label and an X icon,
-  named "Remove <label>", at least 44px high. "Near me" and "Open now" do not
-  change the results yet, so their chips are `muted` with a dashed edge. The
-  name chip is there only when the name words narrowed the results. No chips,
-  no list.
-- **Notes.** At most one line of `text-muted-foreground` for each: name words
-  that were left out, "Near me" and "Open now" (one shared line when both),
-  and negated words.
-- **Result card** (cafes with evidence or marked work friendly). A `Card`: the
-  name as an `h3` link, the place line (neighborhood and address), then the
-  badges: "Work friendly" (`success`, only when that is true) and the known
-  verdicts, the wishes asked for first, in the order asked; then one muted line
-  naming the wishes asked for that are unknown ("No info on noise or outlets").
-  With no wish asked and nothing known, one muted sentence says there are no
-  details yet. Padding 3, gaps 1, so five results fit a phone screen.
-- **Result row** (the other cafes). No card, a 1px `border-border` rule below:
-  name link (bold, not a heading) and the place line (neighborhood and
-  address), side by side where they fit; then any known verdicts and the same
-  line of unknown wishes.
-- **Place line.** One muted line, cut at its end with an ellipsis: the
-  neighborhood (one named in the search first), else the borough, then " · "
-  and the address. With nothing known there is no line.
-- **The whole result is the link.** Each card and row holds one link, the cafe
-  name, always underlined; its `::after` covers the card or row, which changes
-  to `accent` on hover, takes the focus ring and is at least 44px high.
-- **Verdicts** are words, never colour alone: yes is a `success` badge, partly
-  and "Reports vary on ..." `outline`, no `secondary`, unknown plain muted
-  text. No quotes, sources, counts, scores, conflicts or photos.
-- Cards and rows stack; there is no table. Names wrap anywhere they must.
+- **Search bar** (`components/home/search-bar.tsx`). A 52px `bg-card` pill with
+  `shadow-float`, floating on the map: a magnifier, the box (a GET form to `/`,
+  field `q`) and, when the box holds text, a 44px clear control named "Clear
+  search". The pill takes the focus ring.
+- **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
+  most one line of `text-muted-foreground` for each: name words that were left
+  out, "Near me" and "Open now" (one shared line when both), and negated words.
 
 ### Maps
 
@@ -243,16 +218,6 @@ For a map-first page the component takes, all optional:
 - `camera`: a `key` with `bounds` (at most zoom 15), or with `center` and `zoom`.
   Each new key moves the map once, into the uncovered part, without animation
   under reduced motion.
-
-### Search map
-
-`components/search/search-map.tsx`: the map, then a preview of the tapped cafe
-under it (a bordered box: name as an underlined link, place line, outline
-Close button, targets at least 44px), then one muted line for cafes that are not
-on the map. From `lg` the map always shows; below it, only when the page asks.
-It fills the height its parent gives it (the map at least 320px). The map credit
-is a small muted line under the map, never over it: on a narrow map it wraps and
-would cover the lowest pins.
 
 ## Photography
 
@@ -292,8 +257,9 @@ bottom edges, or the phone's safe area where that is more, with 30px corners and
 
 Dragging the grab bar or header follows the finger and settles on the nearest
 position; a quick flick goes one position on. Scrolling the content never moves
-the sheet. The 36 by 5px grab bar is a button: Enter or Space goes to the next
-position (full back to peek), and the Up and Down arrows move one.
+the sheet, and a link that Tab scrolls into view stops 6px from the edge, so its
+focus ring is whole. The 36 by 5px grab bar is a button: Enter or Space goes to
+the next position (full back to peek), and the Up and Down arrows move one.
 
 From 900px it is a panel 408px wide, 20px from the left and bottom, with 28px
 corners, no grab bar and no positions. `top` sets where it starts (84px under
@@ -312,27 +278,18 @@ centred column (see Spacing).
 
 ## Page layouts
 
-- **Home (`/`).** One centred column (`max-w-3xl`) inside the shell below `lg`.
-  From `lg`, when there are cafes, it takes the shell's full width and, under
-  the search box, chips and notes, two equal columns: the results on the left
-  and the search map on the right, sticky, as high as the window less 16px at
-  each end. There is no "Map" or "List" link there. Below `lg`, an outline "Map"
-  link (44px high) stands above the results and leads to `view=map`, where the
-  map takes the list's place at 75% of the window's height (so the page can
-  still be scrolled beside it) and a "List" link returns. With no cafe there is
-  no map and no link. Top to bottom: the `h1`, the labelled
-  search box with the page's one primary button beside it (both 44px high);
-  with no search, three example searches as underlined links; the chips and
-  the notes directly under them; an `h2` with the number of cafes (or "Good
-  places to start"), and under it, when there are matches, one muted line for
-  each wish no matching cafe is confirmed for; the results as one ordered list;
-  "Show more" (outline, 44px high) with "Showing 20 of 43" beside it; at the
-  limit of 200 a line says how to narrow the list instead. With no search the
-  list is the good places to start: at most 12 cards of cafes with something
-  good confirmed or marked work friendly, a chain once, spread over
-  neighborhoods, with no paging or "Show more". Cards
-  stand 8px apart; a thin rule opens the run of rows. A search with no
-  cafe says so and links to `/`.
+- **Home (`/`).** A full-screen map with no shell (`isMapPath` in
+  `src/lib/site.ts`): the page does not scroll, and the one `h1` is visually
+  hidden. The search bar floats on the map: below `wide` 12px from the top and
+  10px from the sides; from `wide` (900px) 408px wide, 20px from the top and
+  left. The list is in the `Sheet`: it opens at half on a phone, and from
+  `wide` it is the left panel starting 84px from the top. Its header says
+  "Cafes nearby" and the number of cafes. Under it: the search notes, one muted
+  line for each wish no match is confirmed for, the rows (`CafeRow`, 8px apart,
+  10px from the sides so that rings are whole), a line when only the best 100
+  are drawn, and a quiet "Owner" link. A search with no match says so and links
+  to all cafes. The map keeps the part under the bar and the sheet or panel out
+  of its fits. When the data fails, the plain message stands alone on the page.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
   `max-w-5xl` with "Working here" on the left and "Find it" on the right.
   Top to bottom: "Back to the search" (44px high, arrow icon); under a thin

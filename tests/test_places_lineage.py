@@ -341,7 +341,7 @@ def _until(step: str, task: int, why: str) -> Any:
 @pytest.mark.parametrize(
     "step",
     [
-        _until("dohmh_land", 470, "the step does not exist yet"),
+        "dohmh_land",
         "places_build",
         _until("places_publish", 473, "the step does not exist yet"),
         _until("overture_refresh", 475, "the step still reads and writes the live tables"),

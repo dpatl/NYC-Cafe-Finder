@@ -374,6 +374,7 @@ def test_task374_spec_no_pipeline_step_added() -> None:
     steps = set(result.stdout.split())
     assert steps == {
         "creators_link",
+        "dohmh_land",  # task 470
         "healthcheck",
         "osm_refresh",
         "overture_refresh",

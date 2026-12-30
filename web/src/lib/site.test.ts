@@ -8,13 +8,15 @@
 import { describe, expect, it } from "vitest";
 import { webPath } from "../../tests/helpers/repo";
 
-async function isOwnerPath(path: string | null): Promise<unknown> {
+type PathCheck = (pathname: string | null) => unknown;
+
+async function site(): Promise<Record<string, PathCheck>> {
   const file = webPath("src", "lib", "site.ts");
-  const site = (await import(/* @vite-ignore */ file)) as {
-    isOwnerPath: (pathname: string | null) => unknown;
-  };
-  return site.isOwnerPath(path);
+  return (await import(/* @vite-ignore */ file)) as Record<string, PathCheck>;
 }
+
+const isOwnerPath = async (path: string | null) =>
+  (await site()).isOwnerPath!(path);
 
 describe("criterion 1: isOwnerPath", () => {
   it.each([
@@ -61,5 +63,36 @@ describe("criterion 1: isOwnerPath", () => {
     ["Next's own address for not found", "/_not-found"],
   ])("%s (%j) is public", async (_label, path) => {
     expect(await isOwnerPath(path)).toBe(false);
+  });
+});
+
+// Task 452, criterion 1: the pages that fill the window with the map, without
+// the site's header and footer. The name is the spec's example.
+describe("task 452: isMapPath", () => {
+  it("is true for the home page", async () => {
+    expect((await site()).isMapPath!("/")).toBe(true);
+  });
+
+  it.each([
+    null,
+    "",
+    " ",
+    "//",
+    "/ ",
+    "/?q=wifi",
+    "/\u200b",
+    "/cafes",
+    "/cafes/739",
+    "/map",
+    "/map/739",
+    "/mapping",
+    "/admin",
+    "/admin/cafes/739",
+    "/conflicts",
+    "/explore",
+    "/nothing-here",
+    "/_not-found",
+  ])("is false for %j", async (path) => {
+    expect((await site()).isMapPath!(path)).toBe(false);
   });
 });

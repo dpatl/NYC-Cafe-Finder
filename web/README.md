@@ -93,8 +93,8 @@ and one expected text:
 | Page                                                  | Must                                          |
 | ----------------------------------------------------- | --------------------------------------------- |
 | `/`                                                   | stay at `/`, be 200, contain its heading      |
-| `/?q=quiet+cafe+with+outlets+in+Williamsburg`         | be 200, contain "DEVOCION", "Remove Quiet"    |
-|                                                       | and "No info on noise"                        |
+| `/?q=quiet+cafe+in+Williamsburg`                      | be 200 and contain "Devocion"                 |
+| `/?view=map&page=2`                                   | be 200 and contain the home heading           |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
 | `/cafes/739`                                          | be 200 and contain the cafe's name and        |
 |                                                       | "Reports vary on outlets"                     |
@@ -188,31 +188,27 @@ purpose, and later data pages should follow them (`/admin/cafes/<id>` does):
 
 ## Home search (`/`)
 
-One search box, then the cafes that fit. It reads `getDataset()` and keeps only
-the public columns (`toPublicDataset`); it shows verdicts, never quotes, sources
-or conflicts. The whole state is in the address,
-`/?q=<search>&page=<n>&view=map` (only the first 200 characters of `q` are
-read), and the list works without scripts. No AI reads the search: it looks for
-these words.
+A map that fills the window, a search bar floating on it and a list of cafes in
+a sheet (below 900px) or a side panel (from 900px). There is no site header or
+footer; a quiet "Owner" link ends the list. It reads `getDataset()` and keeps
+only the public columns (`toPublicDataset`); it shows confirmed facts, never
+quotes, sources or conflicts. The search is in the address, `/?q=<search>`
+(only the first 200 characters of `q` are read), and the search form and the
+list work without scripts. Old links with `view` or `page=` still open the
+home; both are ignored. No AI reads the search: it looks for these words.
 
-From `lg` the results stand on the left and a map of the cafes listed (and only
-those) on the right, staying in view while the list scrolls; tapping a pin shows
-a preview that links to the cafe's page. Below `lg` the page shows the list, and
-a "Map" link adds `view=map`, which shows the map in the list's place until
-"List"; MapLibre and its tiles are only downloaded then. Any other `view` is
-ignored, and from `lg` it changes nothing. The map needs scripts.
+The map (`src/components/home/home-view.tsx`) opens around Union Square and the
+East Village (`OPENING` in `src/lib/home/opening.ts`, zoom 15) and does not ask
+for the location. Every matching cafe with coordinates is a pin, and a pin tap
+opens `/cafes/<id>`. A search that names a place or a cafe moves the map to fit
+its matches; any other stays at the opening area. Without WebGL the map says so
+and the list still works. The map needs scripts.
 
-With no search, "Good places to start" lists at most 12 cafes: those with
-something good to say (work friendly, or a confirmed "yes" such as Wi-Fi or
-quiet), in ranked order, each chain once. It takes one cafe per neighborhood
-(borough when there is none) first, then a second one if there is room. It has
-no paging.
-
-For a search, `page=<n>` lists the first `n` x 20 cafes. "Show more" under the
-list adds 20 in place (it replaces the address, so Back does not undo it); with
-scripts, focus then goes to the first new cafe and the new count is announced.
-After a filter is added or removed, focus that was lost goes to the count
-heading. The list stops at 200 cafes (`page=10`) and says to narrow the search.
+With no search every cafe is a pin, and the list is the cafes in the opening
+area (within 0.007 degrees of latitude and 0.011 of longitude), best first. The
+list does not follow the map yet. With a search the list is all its matches.
+At most 100 rows are drawn; the count in the header is of all of them, and a
+line under the rows says when it is cut.
 
 | You type                                                  | It means                      |
 | --------------------------------------------------------- | ----------------------------- |
@@ -226,33 +222,18 @@ heading. The list stops at 200 cafes (`page=10`) and says to narrow the search.
 | "no", "not" or "without" before a wish                    | ignored, and the page says so |
 | any other word                                            | part of a name or address     |
 
-Each result is one link: tapping anywhere on its card or row opens the cafe's
-page. It says where the cafe is in one line (neighborhood, else borough, then
-the address), shows the known verdicts, and names the wishes nobody has reported
-on in one line.
-
-A word such as "cafe", "with" or "good" says nothing. Name words that match no
-cafe are left out, and the page says so. Each thing understood is shown as a
-chip that removes it.
+Each row is one link to the cafe's page, with its name, neighborhood (else
+borough), a summary line when there is one and an icon for each of Wi-Fi,
+outlets and quiet that is confirmed. What is not known is left out. A word such
+as "cafe", "with" or "good" says nothing. Name words that match no cafe are left
+out, and a line at the top of the list says so. A line there also says when no
+matching cafe is confirmed for a wish.
 
 **Ranking.** The place filters; the wishes only rank. Cafes with confirmed
-evidence or marked work friendly come first (as cards), then cafes with only
-unconfirmed mentions, then the rest (as rows). Within each group, each wish
-scores 2 for yes, 1 for partly, 0 for unknown and -1 for no; ties go to work
-friendly, then more things confirmed, more confirmed mentions, then the name.
-
-**"No info"** means no confirmed mention of that cafe says anything about it.
-It does not mean "no". When no matching cafe is confirmed for a wish, one line
-above the results says so.
-
-### Search map
-
-`src/components/search/search-map.tsx` draws the cafes listed on the home page,
-zoomed to fit them. Tapping a pin shows a preview under the map instead of
-leaving the page. The preview gives the name, address and neighborhood (else
-borough). Cafes without usable coordinates get no pin and are counted in one
-line. Below the `lg` breakpoint the map, and MapLibre's script, load only when
-`openOnPhone` is true.
+evidence or marked work friendly come first, then cafes with only unconfirmed
+mentions, then the rest. Within each group, each wish scores 2 for yes, 1 for
+partly, 0 for unknown and -1 for no; ties go to work friendly, then more things
+confirmed, more confirmed mentions, then the name.
 
 ## The public cafe page (`/cafes/<id>`)
 
@@ -726,6 +707,28 @@ The command exits 1 when either part fails. This section fails for one of two
 errors: a cafe above the floor has no summary (or the first two counts differ),
 or a stored bad value has no bad point (or the last two counts differ). There is
 no share that is good enough, as there is for the lines.
+
+## Cafe sheet
+
+`src/lib/public/cafe-sheet.ts` (task 460) is pure and client safe. No page shows
+it yet. `cafeSheet(data, id)` puts what the public cafe page and the cafe summary
+say about one cafe into one model, and is null in the same cases as the page.
+
+- `name` is the display name, `area` the neighborhood, else the borough.
+- `address` is one line, in title case when stored in capitals
+  (`display-address.ts`). "NY" is added only with a borough.
+- `directions` holds a Google Maps and an Apple Maps link to the name and
+  address, or to the coordinates without an address.
+- `summary` holds the sentences, `likes` and `complaints` the good and bad
+  points. All three are empty below the summary's floor.
+- `goodToKnow` holds what sources disagree on and the facts not already in
+  `likes` or `complaints`. "Work friendly" is left out only when laptops are
+  liked. An `icon` is set only for a "yes" about Wi-Fi, outlets or quiet.
+- A `goodToKnow` fact's `tone` is "varies" for a disagreement and "neutral" for a
+  fact the public page has no subject for. Neutral facts can be plainly bad, such
+  as "Often packed", so "neutral" must not be styled as positive.
+
+No quote, source, count or mention id is in the result.
 
 ## At a glance
 

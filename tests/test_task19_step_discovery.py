@@ -31,6 +31,7 @@ EXISTING_STEPS = {
     "places_build",  # task 469
     "profiles_refresh",
     "creators_link",  # task 372
+    "dohmh_land",  # task 470
 }  # as task 22
 PROBE_STEP = "task19_probe"
 PROBE_MODULE = f'''"""A step dropped in by the task 19 tests."""

@@ -46,6 +46,7 @@ EXISTING_STEPS = {
     "places_build",  # task 469
     "profiles_refresh",  # task 204
     "creators_link",  # task 372
+    "dohmh_land",  # task 470
 }
 VALIDATION_ERRORS = (TypeError, ValueError)
 

@@ -1,31 +1,37 @@
 // @vitest-environment jsdom
 //
-// Task 284: the home page over real rows, criteria 2, 4 and 8 as properties.
+// Task 452: the home page over real rows, criteria 3 to 5 as properties: every
+// row of every search says the cafe's name, area, summary and confirmed facts,
+// and nothing else; nothing private reaches the browser.
 //
-// Real data (read-only selects, 2026-12-28): the live sample in
-// helpers/search-cafes.ts, the odd `cafes` rows in helpers/search-items.ts and
-// the committed fixture with its real quotes, sources and creators.
+// Real data (read-only selects): the live sample in helpers/search-cafes.ts
+// (2026-12-28), the odd `cafes` rows in helpers/search-items.ts, the cafes
+// around the opening in helpers/home-area.ts (2026-12-30), and the committed
+// fixture with its real quotes, sources and creators.
 //
-// Amended by task 332: `page=N` lists the first N x 20 results.
-// Amended by task 334: with no search the page lists the good places to start,
-// on every page the same.
+// Replaces task 284's sweeps of the old cards, chips and pages. Writes: none.
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Dataset } from "@/lib/data/types";
+import type { HomeCafe } from "@/lib/home/home-cafes";
 import { toPublicDataset } from "@/lib/public/data";
 import { NEIGHBORHOODS } from "@/lib/search/places";
-import { searchCafes, type SearchResult } from "@/lib/search/search";
+import { AREA, FAR, UNMAPPED } from "./helpers/home-area";
 import {
+  aroundRows,
   asOwnerDataset,
-  chipLabels,
-  chipLinks,
   EXAMPLE,
-  follow,
-  homeParams,
-  notConfirmedLines,
+  expectedMatches,
+  expectedRow,
+  headerNumbers,
+  homeCafesById,
+  homeElement,
+  homeViewOf,
+  listSheet,
   openHome,
-  resultItems,
-  resultsHeading,
+  readRow,
+  rowIds,
+  rowLinks,
   textOf,
 } from "./helpers/home-page";
 import {
@@ -40,11 +46,15 @@ import { everythingIn, ODD_CAFES } from "./helpers/search-items";
 const state = vi.hoisted(() => ({ data: null as unknown }));
 
 vi.mock("server-only", () => ({}));
+vi.mock(
+  "maplibre-gl",
+  async () => (await import("./helpers/fake-maplibre")).maplibreModule,
+);
+vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 vi.mock("@/lib/data", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getDataset: () => Promise.resolve(state.data),
 }));
-// The page may hold a client component that asks for the router (task 332).
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ...(await import("./helpers/home-navigation")).fakeNavigation,
@@ -53,6 +63,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 const SEARCHES = [
   "",
   EXAMPLE,
+  "quiet cafe with outlets in Williamsburg",
   "quiet",
   "outlets and wifi in Brooklyn",
   "laptop friendly with seating in the East Village",
@@ -66,7 +77,8 @@ const SEARCHES = [
   "Williamsburg or SoHo",
 ];
 
-const fixture = (): Dataset => loadFixture();
+const around = (): Dataset =>
+  asOwnerDataset(dataset([...AREA, ...FAR, ...UNMAPPED]));
 const live = (): Dataset => asOwnerDataset(liveSample());
 
 function serve(data: Dataset): Dataset {
@@ -85,143 +97,90 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Every match of a search, and what each of its pages lists. */
-function allMatches(data: Dataset, q: string) {
-  const rows = toPublicDataset(data);
-  const first = searchCafes(rows, q, 1);
-  const pages: SearchResult[][] = [];
-  for (let page = 1; page <= first.pageCount; page += 1) {
-    pages.push(searchCafes(rows, q, page).results);
-  }
-  return { ...first, pages, all: pages.at(-1)! };
+/** What is wrong with the rows; [] when each is as its cafe asks. */
+function wrongRows(
+  root: HTMLElement,
+  cafes: ReadonlyMap<number, HomeCafe>,
+): string[] {
+  return rowLinks(root).flatMap((link, i) => {
+    const id = rowIds(root)[i]!;
+    const cafe = cafes.get(id);
+    const said = JSON.stringify(readRow(link));
+    if (cafe === undefined) return [`${id}: not an eligible cafe`];
+    const wanted = JSON.stringify(expectedRow(cafe));
+    return said === wanted ? [] : [`${id}: ${said}, not ${wanted}`];
+  });
 }
 
 describe.each([
-  ["the fixture", fixture],
+  ["the fixture", loadFixture],
   ["the live sample", live],
+  ["the opening area", around],
 ])("sweep over %s", (_name, load) => {
-  it.each(SEARCHES.filter((q) => q !== ""))(
-    "%j: every page shows what the search gives",
-    async (q) => {
-      const data = serve(load());
-      const { parsed, total, pages, all } = allMatches(data, q);
-      const missing = parsed.wishes.filter(
-        (wish) => !all.some(({ verdicts }) => verdicts[wish].verdict === "yes"),
-      );
-      for (const [index, results] of pages.entries()) {
-        const root = await openHome({ q, page: String(index + 1) });
-        const about = `page ${index + 1}`;
-        expect(
-          resultItems(root).map(({ id, kind }) => [id, kind]),
-          about,
-        ).toEqual(
-          results.map(({ cafe, tier }) => [
-            cafe.id,
-            tier === 1 ? "card" : "row",
-          ]),
-        );
-        if (parsed.wishes.length > 0 && total > 0) {
-          expect(resultsHeading(root), about).toMatch(
-            new RegExp(`^${total} cafes?\\b`),
-          );
-          expect(notConfirmedLines(root).length > 0, about).toBe(
-            missing.length > 0,
-          );
-        }
-      }
-    },
-  );
-
-  it("no search: at most 12 cards, each with something good to say", async () => {
-    const data = serve(load());
-    const given = new Map(
-      allMatches(data, "").all.map((result) => [result.cafe.id, result]),
-    );
-    const items = resultItems(await openHome());
-    expect(items.length).toBeGreaterThan(0);
-    expect(items.length).toBeLessThanOrEqual(12);
-    const wrong = items.filter(({ id, kind }) => {
-      const result = given.get(id);
-      return (
-        kind !== "card" ||
-        result?.tier !== 1 ||
-        !Object.values(result.verdicts).some(({ verdict }) => verdict === "yes")
-      );
-    });
-    expect(wrong.map(({ id }) => id)).toEqual([]);
-  });
-
-  it.each(SEARCHES)("%j: chips can be removed one by one", async (q) => {
-    serve(load());
-    let root = await openHome(q);
-    for (let left = chipLinks(root).length; left > 0; left -= 1) {
-      const [chip] = chipLinks(root);
-      const label = textOf(chip!);
-      const { page } = homeParams(chip!);
-      expect(page).toBeUndefined();
-      root = await follow(chip!);
-      expect(chipLabels(root)).not.toContain(label);
-      // Removing a place can let name words match again, never add a filter
-      // that was not typed.
-      expect(chipLinks(root).length).toBeLessThanOrEqual(left);
-      if (chipLinks(root).length === 0) return;
+  it.each(SEARCHES)("%j: each row says its cafe and no more", async (q) => {
+    const data = toPublicDataset(serve(load()));
+    const root = await openHome(q);
+    expect(wrongRows(root, homeCafesById(data))).toEqual([]);
+    const ids = rowIds(root);
+    expect(new Set(ids).size).toBe(ids.length);
+    if (q !== "") {
+      const all = expectedMatches(data, q);
+      expect(ids).toEqual(all.slice(0, ids.length));
+      expect(ids.length).toBeGreaterThanOrEqual(Math.min(20, all.length));
+      if (all.length > 0) expect(headerNumbers(root)).toContain(all.length);
     }
+    expect(textOf(root)).not.toMatch(/no info|\bnull\b|undefined|NaN/i);
+    // Around the rows either: how often a cafe is mentioned, or by whom.
+    expect(aroundRows(root)).not.toMatch(/mention|source|review/i);
   });
 });
 
 describe("a place on its own", () => {
-  it("sweep: each neighborhood shows its cafes, or that there are none", async () => {
-    const data = serve(fixture());
+  it("sweep: each neighborhood lists its cafes, or says there are none", async () => {
+    const data = toPublicDataset(serve(loadFixture()));
     const wrong: string[] = [];
     let empty = 0;
     for (const { name } of NEIGHBORHOODS) {
-      const { total } = allMatches(data, name);
+      const all = expectedMatches(data, name);
       const root = await openHome(name);
-      if (total === 0) {
-        empty += 1;
-        const home = root.querySelectorAll('a[href="/"]:not([aria-label])');
-        if (home.length === 0 || resultItems(root).length > 0) wrong.push(name);
-      } else {
-        const heading = `${total} ${total === 1 ? "cafe" : "cafes"} in ${name}`;
-        if (resultsHeading(root) !== heading) wrong.push(name);
+      if (rowIds(root).join() !== all.join()) wrong.push(name);
+      if (all.length > 0) continue;
+      empty += 1;
+      if (listSheet(root).querySelector('a[href="/"]') === null) {
+        wrong.push(`${name}: no way on`);
       }
     }
     expect(empty).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe("odd real names", () => {
-  it("each is shown whole, once, and as text", async () => {
-    serve(asOwnerDataset(dataset([...ODD_CAFES])));
+  it("each is a whole row, once, and text", async () => {
+    const data = toPublicDataset(
+      serve(asOwnerDataset(dataset([...ODD_CAFES]))),
+    );
     const root = await openHome("wifi");
-    const links = resultItems(root).map(({ element }) =>
-      element.querySelector("a")!,
+    expect([...rowIds(root)].sort()).toEqual(
+      ODD_CAFES.map(({ id }) => id).sort(),
     );
-    expect(links.map((link) => link.textContent).sort()).toEqual(
-      ODD_CAFES.map(({ name }) => name).sort(),
-    );
-    expect(textOf(root)).not.toMatch(/\bnull\b|undefined|NaN/);
+    expect(wrongRows(root, homeCafesById(data))).toEqual([]);
   });
 });
 
-describe("criterion 8: nothing but the verdicts", () => {
-  /** Every address of the sweep: each search, each page. */
-  async function everyPage(data: Dataset): Promise<string> {
-    const seen: string[] = [];
+describe("nothing private is sent", () => {
+  /** What each search draws, and what its client part is given. */
+  async function everythingSent(): Promise<string> {
+    const sent: string[] = [];
     for (const q of SEARCHES) {
-      const { pageCount } = allMatches(data, q);
-      for (let page = 1; page <= pageCount; page += 1) {
-        const root = await openHome({ q, page: String(page) });
-        expect(textOf(root)).not.toMatch(/not set/i);
-        seen.push(everythingIn(root));
-      }
+      const { props } = await homeViewOf(await homeElement({ q }));
+      sent.push(JSON.stringify(props), everythingIn(await openHome(q)));
     }
-    return seen.join("\n");
+    return sent.join("\n");
   }
 
-  it("sweep: no quote, source or creator of the fixture is in any page", async () => {
-    const data = serve(fixture());
+  it("sweep: no quote, source or creator of the fixture", async () => {
+    const data = serve(loadFixture());
     const quotes = data.mentions.flatMap(({ attributes, evidence }) => [
       ...Object.values(attributes).map((entry) => entry.evidence),
       evidence,
@@ -249,22 +208,24 @@ describe("criterion 8: nothing but the verdicts", () => {
       ),
     ];
     expect(secrets.length).toBeGreaterThan(100);
-    const shown = await everyPage(data);
+    const sent = await everythingSent();
     const leaked = secrets.filter((secret) => {
-      const literal = secret.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      // As whole words: a creator is called "Ana".
-      return new RegExp(`(?<!\\w)${literal}(?!\\w)`).test(shown);
+      const written = JSON.stringify(secret).slice(1, -1);
+      return [secret, written].some((each) => {
+        const literal = each.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        // As whole words: a creator is called "Ana".
+        return new RegExp(`(?<!\\w)${literal}(?!\\w)`).test(sent);
+      });
     });
     expect(leaked).toEqual([]);
   });
 
-  it("no private column is in any page", async () => {
+  it("no private column", async () => {
     const base = live();
-    const data = serve({
+    serve({
       ...base,
       cafes: base.cafes.map((cafe) => ({
         ...cafe,
-        // Not one chain: "/" lists a chain once.
         chain: `SECRET chain ${cafe.id}`,
         source: "SECRET cafe source",
         match_exclude_reason: "SECRET reason",
@@ -295,6 +256,14 @@ describe("criterion 8: nothing but the verdicts", () => {
         creatorRow({ name: "SECRET person", tiktok_handle: "SECRET handle" }),
       ],
     });
-    expect((await everyPage(data)).match(/SECRET.*/gi) ?? []).toEqual([]);
+    expect((await everythingSent()).match(/SECRET.{0,40}/gi) ?? []).toEqual([]);
+  });
+
+  it("an excluded cafe is not sent either", async () => {
+    serve(loadFixture());
+    const { props } = await homeViewOf(await homeElement({}));
+    const sent = JSON.stringify(props);
+    expect(sent).toContain("787 Coffee");
+    expect(sent).not.toMatch(/AIME LEON DORE|Aime Leon Dore/);
   });
 });
