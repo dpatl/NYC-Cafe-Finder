@@ -442,6 +442,15 @@ describe("criterion 3: the grab button", () => {
     if (expected.length > 0) expect(pageMayScroll).toBe(false);
   });
 
+  it.each([
+    ["ArrowUp", "full"],
+    ["ArrowDown", "peek"],
+  ] as const)("%s at %s does not scroll the page", (key, position) => {
+    show({ position });
+    expect(pressKey(grab(), key)).toBe(false);
+    expect(onPositionChange).not.toHaveBeenCalled();
+  });
+
   it("other keys do nothing", () => {
     show();
     for (const key of ["Tab", "Escape", "a", "ArrowLeft", "ArrowRight"]) {

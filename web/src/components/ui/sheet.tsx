@@ -213,10 +213,10 @@ export function Sheet({
   function step(event: KeyboardEvent) {
     const by = { ArrowUp: 1, ArrowDown: -1 }[event.key];
     if (by === undefined) return;
-    const next = ORDER[ORDER.indexOf(position) + by];
-    if (next === undefined) return;
+    // Also at the ends, where the page would scroll instead.
     event.preventDefault();
-    onPositionChange(next);
+    const next = ORDER[ORDER.indexOf(position) + by];
+    if (next !== undefined) onPositionChange(next);
   }
 
   const reach =
