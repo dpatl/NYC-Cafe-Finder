@@ -6,6 +6,10 @@
 // uncovered part of it, 30 rows at a time. Where the page was left is kept in
 // memory (`lib/home/memory.ts`).
 //
+// Task 457: with few or no cafes in view and a filter on, the list offers to
+// show the nearest matches or to drop a filter; with none anywhere, to clear
+// all; with nothing on and nothing in view, the way back to where it opens.
+//
 // Task 455: the search box and the chips filter the pins and the list here, in
 // the browser. The address alone says what is on (`lib/home/home-state.ts`); it
 // is written with `window.history`, so that nothing is asked of the server.
@@ -55,7 +59,12 @@ import {
   type HomeState,
   type StoredChip,
 } from "@/lib/home/home-state";
-import { cafesInView, middleOf, type ViewBox } from "@/lib/home/in-view";
+import {
+  cafesInView,
+  middleOf,
+  nearestTo,
+  type ViewBox,
+} from "@/lib/home/in-view";
 import {
   recall,
   recallView,
@@ -75,6 +84,11 @@ interface HomeViewProps {
 /** Rows drawn at first, and added by each "Show 30 more". */
 const STEP = 30;
 
+/** With this many in view or fewer, ways on to more are offered. */
+const FEW = 2;
+const NEAREST = 5;
+const MOST_DROPS = 3;
+
 /** Completes "No cafe here is confirmed ... yet." */
 const CONFIRMED_AS: Readonly<Record<Wish, string>> = {
   quiet: "as quiet",
@@ -83,6 +97,10 @@ const CONFIRMED_AS: Readonly<Record<Wish, string>> = {
   laptop: "as laptop friendly",
   seating: "as having plenty of seats",
 };
+
+/** A long name in a button wraps. */
+const OFFER =
+  "h-auto min-h-11.5 max-w-full py-2 wrap-anywhere whitespace-normal";
 
 const LINK =
   "inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -170,10 +188,11 @@ function stateOf(query: URLSearchParams): HomeState {
 /** The state of the address now: a press may come before the next drawing. */
 const stateNow = () => stateOf(new URLSearchParams(window.location.search));
 
-const FIXED_WORDS = [
+/** The fixed chips that filter, with their text. */
+const FILTER_CHIPS = [
   ["wifi", "Wi-Fi"],
-  ["outlets", "outlets"],
-  ["quiet", "quiet"],
+  ["outlets", "Outlets"],
+  ["quiet", "Quiet"],
 ] as const;
 
 const LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
@@ -181,7 +200,9 @@ const LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
 /** What is on, in words, such as "Wi-Fi and outlets in Williamsburg". */
 function saidOn({ on, extra }: ChipsOn, nameLeftOut: boolean): string {
   const wishes: string[] = [
-    ...FIXED_WORDS.filter(([key]) => on[key]).map(([, word]) => word),
+    ...FILTER_CHIPS.filter(([key]) => on[key]).map(([key, label]) =>
+      key === "wifi" ? label : label.toLowerCase(),
+    ),
     ...extra
       .filter(({ kind }) => kind === "wish")
       .map(({ label }) => label.toLowerCase()),
@@ -263,7 +284,7 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     [cafes, state],
   );
   const wishOn =
-    FIXED_WORDS.some(([key]) => chips.on[key]) ||
+    FILTER_CHIPS.some(([key]) => chips.on[key]) ||
     chips.extra.some(({ kind }) => kind === "wish");
   /** Something is on that the list is filtered or searched by. */
   const filtering = wishOn || chips.extra.length > 0;
@@ -283,6 +304,8 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     setView(next);
   }, []);
   const [showUnmapped, setShowUnmapped] = useState(left?.showUnmapped ?? false);
+  /** How often "Clear all" has emptied the search box. */
+  const [cleared, setCleared] = useState(0);
 
   const pins = useMemo(() => found.filter(isMapped), [found]);
   const unmapped = useMemo(
@@ -304,6 +327,33 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     setPaging({ cafes: listed, limit: STEP });
   }
   const rows = listed.slice(0, paging.limit);
+
+  /** A filter is on and the map, which has said what it shows, has few. */
+  const short = view !== null && filtering && listed.length <= FEW;
+  // How many would be in view without each filter: only those that add any.
+  // Worked out only when the list is short (up to 55 ms with several filters).
+  const drops = useMemo(() => {
+    if (!short) return [];
+    const filters = [
+      ...FILTER_CHIPS.filter(([key]) => chips.on[key]),
+      ...chips.extra.map(({ key, kind, label }) => [
+        key,
+        kind === "text" ? `“${label.slice("Name: ".length)}”` : label,
+      ]),
+    ] as (readonly [key: string, label: string])[];
+    return filters
+      .map(([key, label]) => {
+        const without = matches(cafes, turnOff(state, key)).filter(isMapped);
+        const count = cafesInView(without, view.bounds).length;
+        return { key, label, count };
+      })
+      .filter(({ count }) => count > listed.length)
+      .sort((one, other) => other.count - one.count)
+      .slice(0, MOST_DROPS);
+  }, [short, chips, cafes, state, view, listed]);
+  /** N of "Show the nearest N"; 0 when every pin that matches is in view. */
+  const nearest =
+    short && pins.length > listed.length ? Math.min(NEAREST, pins.length) : 0;
 
   // The map moves only for a new key: on the first load, a search that names a
   // place or a cafe, and Back or Forward. Never for a chip.
@@ -359,12 +409,33 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     change(chipsOn(now).on[chip] ? turnOff(now, chip) : turnOn(now, chip));
   }
 
-  function showAll(event: MouseEvent) {
+  /** "Clear all": every filter and the box; the map stays. */
+  function clearAll(event: MouseEvent) {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     rememberView(entry.current, viewNow.current);
     write({ q: "", with: [] });
+    setCleared((times) => times + 1);
+    setShowUnmapped(false);
     heading.current?.focus();
+  }
+
+  /** Turns one filter off; the map stays. */
+  function drop(key: string) {
+    change(turnOff(stateNow(), key));
+    heading.current?.focus();
+  }
+
+  /** The map goes there; the list follows when it has arrived. */
+  function moveTo(target: ReturnType<typeof cameraTarget>) {
+    setCamera(({ key }) => ({ key: Number(key) + 1, ...target }));
+    heading.current?.focus();
+  }
+
+  function showNearest() {
+    if (view === null) return;
+    const middle = middleOf(view.bounds);
+    moveTo(cameraTarget(nearestTo(pins, middle, NEAREST), true));
   }
 
   // A navigation that brought another search from outside (a link of Next's):
@@ -475,11 +546,18 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
       : `${number(listed.length)} in view`;
   const asked = q !== "" || filtering;
   const noMatch = view === null ? listed.length === 0 : found.length === 0;
+  const nowhere = asked && found.length === 0;
+  const noneHere = view !== null && listed.length === 0 && found.length > 0;
 
   // The order is that of the Tab key: the search box, the list, the map.
   return (
     <>
-      <SearchBar q={q} tapped={state.with} onSearch={search} />
+      <SearchBar
+        q={q}
+        tapped={state.with}
+        cleared={cleared}
+        onSearch={search}
+      />
       <ChipRow
         on={chips.on}
         extra={chips.extra}
@@ -545,21 +623,14 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
               </p>
             ))}
           </div>
-          {noMatch &&
-            (!asked ? (
-              <p className="px-2.5">There are no cafes to list here yet.</p>
-            ) : (
-              <div className="px-2.5">
-                <p>No cafes match this search.</p>
-                {/* Not a `Link`: that would ask the server for the page. */}
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/" className={LINK} onClick={showAll}>
-                  Show all cafes
-                </a>
-              </div>
-            ))}
-          {view !== null && listed.length === 0 && pins.length > 0 && (
-            <p className="px-2.5">No cafes here. Try zooming out.</p>
+          {noMatch && !asked && (
+            <p className="px-2.5">There are no cafes to list here yet.</p>
+          )}
+          {nowhere && <p className="px-2.5">No cafes match this search.</p>}
+          {noneHere && (
+            <p className="px-2.5">
+              {filtering ? "No matches here." : "No cafes here."}
+            </p>
           )}
           {rows.length > 0 && (
             <div ref={list}>
@@ -576,6 +647,41 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
               Show {STEP} more
             </Button>
           )}
+          {/* The ways on: under the rows, the main one first. */}
+          <div className="flex flex-col items-center gap-2 px-2.5 empty:hidden">
+            {nearest > 0 && (
+              <Button size="touch" className={OFFER} onClick={showNearest}>
+                Show the nearest {nearest === 1 ? "match" : nearest}
+              </Button>
+            )}
+            {noneHere && !filtering && (
+              <Button
+                size="touch"
+                className={OFFER}
+                onClick={() => moveTo(OPENING)}
+              >
+                Back to New York cafes
+              </Button>
+            )}
+            {drops.map(({ key, label, count }) => (
+              <Button
+                key={key}
+                variant="secondary"
+                size="touch"
+                className={OFFER}
+                onClick={() => drop(key)}
+              >
+                Drop {label} ({number(count)})
+              </Button>
+            ))}
+            {nowhere && (
+              // Not a `Link`: that would ask the server for the page.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a href="/" className={LINK} onClick={clearAll}>
+                Clear all
+              </a>
+            )}
+          </div>
           {view !== null && asked && unmapped.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-3 px-2.5 text-sm text-muted-foreground">

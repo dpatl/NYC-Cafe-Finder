@@ -229,10 +229,28 @@ header says how many cafes are in view ("N in view"), also those inside a
 cluster; with a filter or a search on it says "N matches" (those in view) and
 what is on. "Open now" alone filters nothing, so the header stays "Cafes nearby"
 and "N in view". 30 rows are shown, and "Show 30 more" adds the next ones. When
-the cafes in the list change, it goes back to its top. A view with none says "No
-cafes here. Try zooming out." A cafe without coordinates is never in view: when
-a search matches some, a line says how many are not on the map and a button
-shows them.
+the cafes in the list change, it goes back to its top. A cafe without
+coordinates is never in view: when a search matches some, a line says how many
+are not on the map and a button shows them.
+
+**Few or none in view.** With a filter on (Wi-Fi, Outlets, Quiet, or a place,
+name or other chip of the search) and 0, 1 or 2 cafes in view, the list offers
+ways to more, under the rows:
+
+- "Show the nearest N": fits the map to the matches nearest its middle (at most
+  5, those in view included). It is offered when some are elsewhere, and the
+  chips stay on. With none in view the list says "No matches here."
+- "Drop Wi-Fi (12)", one for each filter that would add cafes, at most 3, most
+  first: turns that filter off, also a word of the search, without moving the
+  map. The number is what will then be in view. "Open now" is never offered.
+- When nothing matches anywhere the list says "No cafes match this search." and
+  offers the drops and "Clear all": every filter off and the box empty; the map
+  stays. It is a link to `/`, so it works without scripts.
+
+With no filter on and no cafe in view it says "No cafes here." and "Back to New
+York cafes" returns the map to the opening area. "Show the nearest", the drops,
+"Back to New York cafes" and the two "here" messages need the map. After a
+button the focus is on the list's heading.
 
 Until the map has said what it shows (no scripts, no WebGL, still loading) the
 list is all matches of the search, or with no search the cafes of the opening

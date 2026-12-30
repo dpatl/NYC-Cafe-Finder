@@ -108,7 +108,8 @@ vi.mock(
   async () => (await import("./helpers/home-navigation")).fakeLink,
 );
 
-const EMPTY = "No cafes here. Try zooming out.";
+// Amended by task 457 (was: No cafes here. Try zooming out.).
+const EMPTY = "No cafes here.";
 const MORE = "Show 30 more";
 /** About how long the list may take after the map has stopped (criterion 8). */
 const LATE = 350;
@@ -753,11 +754,14 @@ describe("criterion 5: the count is announced, the focus stays", () => {
 });
 
 describe("a match that is not on the map", () => {
-  /** The buttons in the list that are neither the grab bar nor "Show 30 more". */
+  /**
+   * The buttons that show or hide them. Amended by task 457 (was: every button
+   * but the grab bar and "Show 30 more"): a short list now has offers too.
+   */
   const otherButtons = (root: HTMLElement) =>
-    within(listSheet(root))
-      .queryAllByRole("button")
-      .filter((each) => each !== grab(root) && textOf(each) !== MORE);
+    within(listSheet(root)).queryAllByRole("button", {
+      name: /^(?:show|hide) (?:it|them)$/i,
+    });
 
   it("is not in view; a line says how many, and a button shows them", async () => {
     serve(withWifi([...TWO_PLACES, ...UNMAPPED]));
@@ -926,7 +930,7 @@ describe("criterion 6: the place is kept in memory only", () => {
 });
 
 describe("criterion 7: nothing in view", () => {
-  it.each(SCREENS)("%s: one plain line, and back again", async (_l, size) => {
+  it.each(SCREENS)("%s: one plain line and a way back", async (_l, size) => {
     setScreen(size);
     const { root, map } = await openAtRest();
     await restAt(map, SEA);
@@ -937,9 +941,14 @@ describe("criterion 7: nothing in view", () => {
     expect(
       within(listSheet(root)).getByRole("link", { name: "Owner" }),
     ).toBeTruthy();
+    // Task 457: what the button does is in home-few.test.tsx.
+    const back = { name: "Back to New York cafes" };
+    expect(within(listSheet(root)).getByRole("button", back)).toBeTruthy();
+    expect(aroundRows(root)).not.toMatch(/zooming out/i);
     await restAt(map, HERE);
     await expectInView(root, AT_HERE);
     expect(aroundRows(root)).not.toContain(EMPTY);
+    expect(within(listSheet(root)).queryByRole("button", back)).toBeNull();
   });
 
   it("a search that matches nothing keeps its own message and way out", async () => {

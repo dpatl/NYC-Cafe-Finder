@@ -30,6 +30,16 @@ function section(text: string, title: RegExp): string {
 
 const oneLine = (text: string): string => text.replace(/\s+/g, " ");
 
+/** Task 457: what the list offers when few or no cafes are in view. */
+const WAYS_ON = [
+  /no matches here/i,
+  /show the nearest/i,
+  /"Drop /,
+  /clear all/i,
+  /back to new york cafes/i,
+];
+const OLD_WAYS = /try zooming out|show all cafes|links to all cafes/i;
+
 describe("the old home components are gone", () => {
   /** The files of `src/` that a file imports, by path or by the `@/` alias. */
   function importsOf(file: string): string[] {
@@ -117,6 +127,11 @@ describe("web/README.md describes the map-first home", () => {
     expect(home()).not.toMatch(/does not follow the map|at most 100 rows/i);
   });
 
+  it("few or no cafes in view (task 457)", () => {
+    for (const word of WAYS_ON) expect(home()).toMatch(word);
+    expect(home()).not.toMatch(OLD_WAYS);
+  });
+
   it("nothing of the page it replaced", () => {
     expect(home()).not.toMatch(
       /show more|good places to start|stops at 200|no info|search-map\.tsx|a chip that removes it/i,
@@ -174,6 +189,11 @@ describe("web/DESIGN.md describes the map-first home", () => {
     expect(layout()).toMatch(/\bin view\b/i);
     expect(layout()).toMatch(/show 30 more/i);
     expect(layout()).not.toMatch(/best 100/i);
+  });
+
+  it("few or no cafes in view (task 457)", () => {
+    for (const word of WAYS_ON) expect(layout()).toMatch(word);
+    expect(layout()).not.toMatch(OLD_WAYS);
   });
 
   it("the shell rule says that the map page has none", () => {

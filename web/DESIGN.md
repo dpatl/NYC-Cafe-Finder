@@ -308,11 +308,17 @@ centred column (see Spacing).
   (`CafeRow`, 8px apart, 10px from the sides so that rings are whole), a "Show
   30 more" button (`secondary`, `touch`) when there are more, and a quiet
   "Owner" link. When a search matches cafes without coordinates, a muted line
-  says how many are not on the map, with a button that shows and hides them. A
-  view with no cafe says "No cafes here. Try zooming out." Other cafes start the
-  list at its top; focus stays where it is, and goes to the "Cafes nearby"
-  heading only when the focused row or button leaves. A search with no match
-  says so and links to all cafes. The map keeps the part under the bar and the
+  says how many are not on the map, with a button that shows and hides them.
+  With a filter on and at most 2 cafes in view, ways to more follow the rows,
+  centred and 8px apart: "Show the nearest N" (the primary button, `touch`,
+  first), then up to 3 "Drop Wi-Fi (12)" buttons (`secondary`, `touch`; long
+  names wrap). With none in view the text is "No matches here."; with no match
+  anywhere it is "No cafes match this search." and the drops are followed by a
+  quiet "Clear all" link (44px high). With no filter on and no cafe in view it
+  is "No cafes here." and the primary button "Back to New York cafes". Each
+  button moves focus to the list heading. Other cafes start the list at its
+  top; otherwise focus stays where it is, and goes to the heading only when the
+  focused row or button leaves. The map keeps the part under the bar and the
   sheet or panel out of its fits, and on a phone the part under the chip row
   too: 116px from the top, less (down to 64px) where the half sheet leaves under
   24px below the chips. When the data fails, the plain message stands alone on
