@@ -1,0 +1,696 @@
+{
+ "groups": [
+  {
+   "cafe": {
+    "id": 198,
+    "name": "BLANK STREET COFFEE",
+    "address": "1284 3 AVENUE",
+    "borough": "Manhattan",
+    "zipcode": "10021",
+    "phone": "2125550101",
+    "website": "blankstreet.com/locations/-/69",
+    "latitude": 40.770868712395,
+    "longitude": -73.959795568577
+   },
+   "dohmh": {
+    "camis": "50126422",
+    "name": "BLANK STREET COFFEE",
+    "address": "1284 3 AVENUE",
+    "borough": "Manhattan",
+    "zipcode": "10021",
+    "phone": "2125550101",
+    "latitude": 40.770868712395,
+    "longitude": -73.959795568577,
+    "neighborhood_code": "MN40",
+    "last_inspection_date": "2026-07-21"
+   },
+   "overture": [
+    {
+     "id": "3d5b72a5-90d8-451b-b6dd-eab8e4fce842",
+     "names": {
+      "primary": "Blank Street"
+     },
+     "phones": [
+      "+12125550102"
+     ],
+     "websites": [
+      "https://www.blankstreet.com/locations/-/69"
+     ],
+     "addresses": [
+      {
+       "freeform": "1284 3rd Ave",
+       "postcode": "10021-3656",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.7710018157959,
+     "longitude": -73.95995712280273,
+     "confidence": 0.9980988144874573,
+     "basic_category": "coffee_shop",
+     "taxonomy": {
+      "primary": "coffee_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "coffee_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": null
+    },
+    {
+     "id": "bc64b7fa-e28b-465b-82fc-aff952888bd3",
+     "names": {
+      "primary": "Blank Street Coffee"
+     },
+     "phones": null,
+     "websites": [
+      "https://www.blankstreet.com"
+     ],
+     "addresses": [
+      {
+       "freeform": "1284 Third Avenue",
+       "postcode": "10021",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.77096176147461,
+     "longitude": -73.96002578735352,
+     "confidence": 0.77,
+     "basic_category": "coffee_shop",
+     "taxonomy": {
+      "primary": "coffee_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "coffee_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": null
+    }
+   ]
+  },
+  {
+   "cafe": {
+    "id": 294,
+    "name": "BROOKLYN PERK",
+    "address": "605 FLATBUSH AVENUE",
+    "borough": "Brooklyn",
+    "zipcode": "11225",
+    "phone": "2125550103",
+    "website": "brooklynperkcoffee.com",
+    "latitude": 40.65856125966,
+    "longitude": -73.960487043635
+   },
+   "dohmh": {
+    "camis": "50083998",
+    "name": "BROOKLYN PERK",
+    "address": "605 FLATBUSH AVENUE",
+    "borough": "Brooklyn",
+    "zipcode": "11225",
+    "phone": "2125550103",
+    "latitude": 40.65856125966,
+    "longitude": -73.960487043635,
+    "neighborhood_code": "BK60",
+    "last_inspection_date": "2026-10-02"
+   },
+   "overture": [
+    {
+     "id": "8813c952-d784-44c5-9c4b-7bc87b4cf60b",
+     "names": {
+      "primary": "BROOKLYN PERK Coffee"
+     },
+     "phones": [
+      "+12125550104"
+     ],
+     "websites": null,
+     "addresses": [
+      {
+       "freeform": "605 Flatbush Ave",
+       "postcode": "11225",
+       "locality": "Brooklyn",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.65859031677246,
+     "longitude": -73.96032333374023,
+     "confidence": 0.979423463344574,
+     "basic_category": "coffee_shop",
+     "taxonomy": {
+      "primary": "coffee_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "coffee_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": null
+    },
+    {
+     "id": "ac77cf74-aad1-4772-8872-8d420aee8871",
+     "names": {
+      "primary": "Brooklyn Perk"
+     },
+     "phones": [
+      "+12125550104"
+     ],
+     "websites": [
+      "https://www.brooklynperkcoffee.com"
+     ],
+     "addresses": [
+      {
+       "freeform": "605 Flatbush Ave",
+       "postcode": "11225",
+       "locality": "Brooklyn",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.6584529876709,
+     "longitude": -73.96022415161133,
+     "confidence": 0.9902192950248718,
+     "basic_category": "coffee_shop",
+     "taxonomy": {
+      "primary": "coffee_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "coffee_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    }
+   ]
+  },
+  {
+   "cafe": {
+    "id": 318,
+    "name": "C & B",
+    "address": "178 EAST 7 STREET",
+    "borough": "Manhattan",
+    "zipcode": "10009",
+    "phone": "2125550105",
+    "website": "candbnyc.com",
+    "latitude": 40.725261850203,
+    "longitude": -73.981693863648
+   },
+   "dohmh": {
+    "camis": "50019055",
+    "name": "C & B",
+    "address": "178 EAST 7 STREET",
+    "borough": "Manhattan",
+    "zipcode": "10009",
+    "phone": "2125550105",
+    "latitude": 40.725261850203,
+    "longitude": -73.981693863648,
+    "neighborhood_code": "MN22",
+    "last_inspection_date": "2025-10-30"
+   },
+   "overture": [
+    {
+     "id": "12a2e200-35b1-44fb-960c-5ec8e0d5093d",
+     "names": {
+      "primary": "C&B"
+     },
+     "phones": null,
+     "websites": [
+      "http://www.candbnyc.com"
+     ],
+     "addresses": [
+      {
+       "freeform": "178 E 7th St",
+       "postcode": "10009",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.72509765625,
+     "longitude": -73.98160934448242,
+     "confidence": 0.9529968500137329,
+     "basic_category": "cafe",
+     "taxonomy": {
+      "primary": "cafe",
+      "hierarchy": [
+       "food_and_drink",
+       "cafe"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    },
+    {
+     "id": "7e369429-c828-45e6-a4a5-e0fb27c46347",
+     "names": {
+      "primary": "C & B Cafe"
+     },
+     "phones": [
+      "+12125550105"
+     ],
+     "websites": [
+      "http://www.candbnyc.com"
+     ],
+     "addresses": [
+      {
+       "freeform": "178 E 7th St",
+       "postcode": "10009",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.72512435913086,
+     "longitude": -73.98159790039062,
+     "confidence": 0.77,
+     "basic_category": "cafe",
+     "taxonomy": {
+      "primary": "cafe",
+      "hierarchy": [
+       "food_and_drink",
+       "cafe"
+      ],
+      "alternates": null
+     },
+     "operating_status": null
+    }
+   ]
+  },
+  {
+   "cafe": {
+    "id": 1121,
+    "name": "LE CAFE COFFEE",
+    "address": "407 PARK AVENUE SOUTH",
+    "borough": "Manhattan",
+    "zipcode": "10016",
+    "phone": "2125550106",
+    "website": "lecafecoffee.com",
+    "latitude": 40.743317213144,
+    "longitude": -73.98369538347
+   },
+   "dohmh": {
+    "camis": "50081167",
+    "name": "LE CAFE COFFEE",
+    "address": "407 PARK AVENUE SOUTH",
+    "borough": "Manhattan",
+    "zipcode": "10016",
+    "phone": "2125550106",
+    "latitude": 40.743317213144,
+    "longitude": -73.98369538347,
+    "neighborhood_code": "MN20",
+    "last_inspection_date": "2026-09-30"
+   },
+   "overture": [
+    {
+     "id": "f218726c-6a74-4591-8eff-896e2adb856b",
+     "names": {
+      "primary": "Le Café Coffee"
+     },
+     "phones": [
+      "+12125550107"
+     ],
+     "websites": [
+      "http://www.lecafecoffee.com"
+     ],
+     "addresses": [
+      {
+       "freeform": "407 Park Ave S",
+       "postcode": "10016",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.74334144592285,
+     "longitude": -73.98367691040039,
+     "confidence": 0.9902192950248718,
+     "basic_category": "coffee_shop",
+     "taxonomy": {
+      "primary": "coffee_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "coffee_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    },
+    {
+     "id": "feca29e3-adbd-45cf-8ebc-3f57dc1d1c78",
+     "names": {
+      "primary": "Le Cafe Coffee"
+     },
+     "phones": [
+      "+12125550107"
+     ],
+     "websites": [
+      "http://www.lecafecoffee.com"
+     ],
+     "addresses": [
+      {
+       "freeform": "407 Park Ave S",
+       "postcode": "10016",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.74339485168457,
+     "longitude": -73.98377990722656,
+     "confidence": 0.9821221828460693,
+     "basic_category": "coffee_shop",
+     "taxonomy": {
+      "primary": "coffee_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "coffee_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    }
+   ]
+  },
+  {
+   "cafe": {
+    "id": 1969,
+    "name": "TEAMAKERS",
+    "address": "15 WEST 32 STREET",
+    "borough": "Manhattan",
+    "zipcode": "10001",
+    "phone": "2125550108",
+    "website": "teamakersnyc.com",
+    "latitude": 40.747442915433,
+    "longitude": -73.986170169402
+   },
+   "dohmh": {
+    "camis": "50132011",
+    "name": "TEAMAKERS",
+    "address": "15 WEST 32 STREET",
+    "borough": "Manhattan",
+    "zipcode": "10001",
+    "phone": "2125550108",
+    "latitude": 40.747442915433,
+    "longitude": -73.986170169402,
+    "neighborhood_code": "MN17",
+    "last_inspection_date": "2026-08-18"
+   },
+   "overture": [
+    {
+     "id": "34888c92-3fc6-4128-9fb7-aadb7df4d59c",
+     "names": {
+      "primary": "TeaMakers"
+     },
+     "phones": [
+      "+12125550109"
+     ],
+     "websites": [
+      "https://www.teamakersnyc.com/"
+     ],
+     "addresses": [
+      {
+       "freeform": "15 W 32nd St",
+       "postcode": "10001",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.74765396118164,
+     "longitude": -73.98641586303711,
+     "confidence": 0.9749269485473633,
+     "basic_category": "tea_room",
+     "taxonomy": {
+      "primary": "tea_room",
+      "hierarchy": [
+       "food_and_drink",
+       "tea_room"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    },
+    {
+     "id": "c010169c-30ed-47df-8b19-921e0be4796f",
+     "names": {
+      "primary": "TeaMakers"
+     },
+     "phones": [
+      "+12125550109"
+     ],
+     "websites": [
+      "https://www.teamakersnyc.com/"
+     ],
+     "addresses": [
+      {
+       "freeform": "15 W 32nd St",
+       "postcode": "10001",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.74765396118164,
+     "longitude": -73.98641586303711,
+     "confidence": 0.9902192950248718,
+     "basic_category": "bubble_tea_shop",
+     "taxonomy": {
+      "primary": "bubble_tea_shop",
+      "hierarchy": [
+       "food_and_drink",
+       "bubble_tea_shop"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    }
+   ]
+  },
+  {
+   "cafe": {
+    "id": 3897,
+    "name": "Harlem Cafe",
+    "address": "2259 Adam Clayton Powell Jr Blvd",
+    "borough": "Manhattan",
+    "zipcode": "10027",
+    "phone": "2125550110",
+    "website": "harlemcafenyc.com",
+    "latitude": 40.813833236694336,
+    "longitude": -73.94453048706055
+   },
+   "dohmh": null,
+   "overture": [
+    {
+     "id": "1c10b961-e007-4082-a924-63d32f190db5",
+     "names": {
+      "primary": "Harlem Cafe"
+     },
+     "phones": [
+      "+12125550110"
+     ],
+     "websites": [
+      "http://Nycharlemcafe.com/"
+     ],
+     "addresses": [
+      {
+       "freeform": "2259 7th Ave",
+       "postcode": "10027-7864",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.813833236694336,
+     "longitude": -73.94453048706055,
+     "confidence": 0.9722161889076233,
+     "basic_category": "cafe",
+     "taxonomy": {
+      "primary": "cafe",
+      "hierarchy": [
+       "food_and_drink",
+       "cafe"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    },
+    {
+     "id": "b2f0355f-444d-48d1-8453-2d8d4bcdeea1",
+     "names": {
+      "primary": "Harlem Cafe"
+     },
+     "phones": [
+      "+12125550110"
+     ],
+     "websites": [
+      "https://www.harlemcafenyc.com/"
+     ],
+     "addresses": [
+      {
+       "freeform": "2259 Adam Clayton Powell Jr Blvd",
+       "postcode": "10027",
+       "locality": "New York",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.813833236694336,
+     "longitude": -73.94453048706055,
+     "confidence": 0.9929617047309875,
+     "basic_category": "cafe",
+     "taxonomy": {
+      "primary": "cafe",
+      "hierarchy": [
+       "food_and_drink",
+       "cafe"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    }
+   ]
+  },
+  {
+   "cafe": {
+    "id": 3474,
+    "name": "Caonabo Café",
+    "address": "1663 Nostrand Ave",
+    "borough": "Brooklyn",
+    "zipcode": "11226",
+    "phone": null,
+    "website": null,
+    "latitude": 40.645559310913086,
+    "longitude": -73.94884490966797
+   },
+   "dohmh": null,
+   "overture": [
+    {
+     "id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+     "names": {
+      "primary": "Caonabo CafÃ©"
+     },
+     "phones": null,
+     "websites": null,
+     "addresses": [
+      {
+       "freeform": "1663 Nostrand Ave",
+       "postcode": "11226",
+       "locality": "Brooklyn",
+       "region": "US-NY",
+       "country": "US"
+      }
+     ],
+     "latitude": 40.645559310913086,
+     "longitude": -73.94884490966797,
+     "confidence": 0.9141277074813843,
+     "basic_category": "cafe",
+     "taxonomy": {
+      "primary": "cafe",
+      "hierarchy": [
+       "food_and_drink",
+       "cafe"
+      ],
+      "alternates": null
+     },
+     "operating_status": "open"
+    }
+   ]
+  }
+ ],
+ "odd_dohmh": [
+  {
+   "cafe_id": 9001,
+   "camis": "41520990",
+   "name": "WORLD BEAN",
+   "address": "LAGUARDIA AIRPORT",
+   "borough": "Queens",
+   "zipcode": "11369",
+   "phone": "2125550120",
+   "latitude": null,
+   "longitude": null,
+   "neighborhood_code": null,
+   "last_inspection_date": "2019-03-07"
+  },
+  {
+   "cafe_id": 9002,
+   "camis": "50160504",
+   "name": "STARBUCK #1954",
+   "address": "0 JFK INTERNATIONAL AIRPORT",
+   "borough": "Manhattan",
+   "zipcode": null,
+   "phone": "2125550121",
+   "latitude": null,
+   "longitude": null,
+   "neighborhood_code": null,
+   "last_inspection_date": "2026-09-23"
+  },
+  {
+   "cafe_id": 9003,
+   "camis": "50045966",
+   "name": "BIRCH COFFEE",
+   "address": "8 SPRUCE ST",
+   "borough": null,
+   "zipcode": "07074",
+   "phone": "2125550122",
+   "latitude": null,
+   "longitude": null,
+   "neighborhood_code": null,
+   "last_inspection_date": "2025-09-10"
+  },
+  {
+   "cafe_id": 9004,
+   "camis": "50139333",
+   "name": "L'AVION CAFÉ",
+   "address": "338 EAST   92 STREET",
+   "borough": "Manhattan",
+   "zipcode": "10128",
+   "phone": "2125550123",
+   "latitude": 40.781252857262,
+   "longitude": -73.947967262133,
+   "neighborhood_code": "MN32",
+   "last_inspection_date": "2026-10-16"
+  },
+  {
+   "cafe_id": 9005,
+   "camis": "50108363",
+   "name": "E&A’S BAKE N BREW",
+   "address": "54 NOLL STREET",
+   "borough": "Brooklyn",
+   "zipcode": "11206",
+   "phone": "2125550124",
+   "latitude": 40.700547006598,
+   "longitude": -73.934214033646,
+   "neighborhood_code": "BK78",
+   "last_inspection_date": "2025-11-18"
+  },
+  {
+   "cafe_id": 9006,
+   "camis": "50128068",
+   "name": "KINGSBREW COFFEE COMPANY (KINGSBOURGH COMMUNITY COLLEGE)",
+   "address": "2001 ORIENTAL BOULEVARD",
+   "borough": "Brooklyn",
+   "zipcode": "11235",
+   "phone": "2125550125",
+   "latitude": 40.578489686498,
+   "longitude": -73.934899899994,
+   "neighborhood_code": "BK17",
+   "last_inspection_date": "2026-03-05"
+  },
+  {
+   "cafe_id": 9007,
+   "camis": "50125902",
+   "name": "REX",
+   "address": "864 10 AVENUE",
+   "borough": "Manhattan",
+   "zipcode": "10019",
+   "phone": "2125550126",
+   "latitude": 40.768844081943,
+   "longitude": -73.988739781731,
+   "neighborhood_code": "MN15",
+   "last_inspection_date": "2026-05-29"
+  }
+ ]
+}
