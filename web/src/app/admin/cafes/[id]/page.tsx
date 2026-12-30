@@ -154,7 +154,7 @@ function AttributeSections({ detail }: { detail: CafeDetail }) {
             {sections.other.map((group) => (
               <Card key={group.attribute}>
                 <CardHeader>
-                  <h3 className="font-heading text-lg leading-none font-medium">
+                  <h3 className="text-lg leading-none font-semibold">
                     {attributeLabel(group.attribute)}
                   </h3>
                 </CardHeader>

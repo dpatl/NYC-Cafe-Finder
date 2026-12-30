@@ -30,7 +30,7 @@ export function ResultList({ results, wishes, places }: ResultListProps) {
           <li
             key={result.cafe.id}
             className={
-              index === firstRow ? "border-t border-foreground" : undefined
+              index === firstRow ? "border-t border-border" : undefined
             }
           >
             <ResultRow result={result} wishes={wishes} places={places} />

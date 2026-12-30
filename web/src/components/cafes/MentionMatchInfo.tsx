@@ -42,7 +42,7 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 className="font-heading text-lg font-medium">
+        <h3 className="text-lg font-semibold">
           {mention.raw_name.trim() === "" ? "(no name)" : mention.raw_name}
         </h3>{" "}
         <StatusBadge mention={mention} />

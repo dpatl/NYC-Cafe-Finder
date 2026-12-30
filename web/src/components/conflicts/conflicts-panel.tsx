@@ -148,7 +148,7 @@ function Disagreement({
   return (
     <Card data-testid="conflict-disagreement" className="border-warning">
       <CardHeader>
-        <h3 className="font-heading text-lg leading-none font-medium">
+        <h3 className="text-lg leading-none font-semibold">
           {attributeLabel(disagreement.attribute)}
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -208,7 +208,7 @@ function IdentityDoubt({
   return (
     <Card className="border-warning">
       <CardHeader>
-        <h3 className="font-heading text-lg leading-none font-medium">
+        <h3 className="text-lg leading-none font-semibold">
           Identity doubt
         </h3>
         <p className="text-sm text-muted-foreground">

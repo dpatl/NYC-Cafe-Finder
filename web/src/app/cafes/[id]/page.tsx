@@ -90,7 +90,7 @@ export default async function CafePage({ params }: CafeProps) {
         // Keyed: a failed image must not hide the next cafe's photo.
         <CafePhoto key={cafe.photo.imageUrl} name={cafe.name} {...cafe.photo} />
       )}
-      <header className="flex flex-col gap-2 border-t border-foreground pt-4">
+      <header className="flex flex-col gap-2 border-t border-border pt-4">
         <h1 className="text-2xl wrap-anywhere sm:text-3xl">{cafe.name}</h1>
         {where !== undefined && (
           <p className="wrap-anywhere text-muted-foreground">{where}</p>

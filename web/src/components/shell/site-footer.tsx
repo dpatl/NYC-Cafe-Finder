@@ -21,7 +21,7 @@ function SourceLabel({ meta }: { meta: DatasetMeta | null }) {
   }
   return (
     <p className="flex items-center gap-2 text-xs whitespace-nowrap">
-      <span className="rounded-sm border border-input px-2 py-0.5 font-semibold uppercase">
+      <span className="rounded-full border border-input px-2 py-0.5 font-semibold">
         {meta.origin === "supabase" ? "live" : "fixture"}
       </span>{" "}
       <span className="text-muted-foreground">
@@ -39,7 +39,7 @@ export function SiteFooter({ meta }: { meta: DatasetMeta | null }) {
   return (
     <footer>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col items-start gap-3 border-t-3 border-double border-foreground py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="flex flex-col items-start gap-3 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <FooterContent sourceLabel={<SourceLabel meta={meta} />} />
         </div>
       </div>

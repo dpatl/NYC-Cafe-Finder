@@ -58,7 +58,7 @@ function SourceItem({ card }: { card: SourceCard }) {
     <li>
       <Card data-testid="source-card">
         <CardHeader className="gap-2">
-          <h3 className="font-heading text-lg leading-snug font-medium break-words">
+          <h3 className="text-lg leading-snug font-semibold break-words">
             {isBlank(card.document_title) ? "Open source" : card.document_title}
           </h3>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

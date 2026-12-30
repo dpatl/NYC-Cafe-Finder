@@ -21,7 +21,7 @@ export function ResultCard({ result, wishes, places }: ResultCardProps) {
 
   return (
     <Card className={cn(WHOLE_LINK, "gap-1 p-3")}>
-      <h3 className="font-heading text-lg font-medium">
+      <h3 className="text-lg font-semibold">
         <CafeNameLink cafe={cafe} />
       </h3>{" "}
       <CafePlace cafe={cafe} places={places} />{" "}
