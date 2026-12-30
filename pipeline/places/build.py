@@ -15,13 +15,21 @@ Order of work:
 4. The other ``overture``/``osm`` records go through ``build_plan`` against the cafes
    so far. Then each key with a ``rejected`` decision goes through it alone, without
    the cafes it was rejected for.
-5. ``merged`` keys are linked.
+5. ``merged`` keys whose target is the id of a cafe at this point ("direct") are linked.
 6. ``rejected`` decisions are checked again, because a key linked late can change a new
    cafe's id. A linked key that was rejected for its cafe is taken out and held with a
    null-candidate ``decision_conflict`` review, matched keys before ``merged`` ones and
    the lowest key first, one at a time until none is left. The key a cafe was made from
    always stays: what it rejected is taken out instead. A ``merged`` key whose target
-   left the cafe is held too, and reviews against a rejected cafe are dropped.
+   left the cafe is held too.
+7. The other ``merged`` keys ("chained") name an id a new cafe may have only because of
+   another ``merged`` key. This step only adds: the lowest waiting key whose target is in
+   a new cafe and whose joining leaves that cafe with no conflict (as judged in step 6)
+   is linked, until none can be. A key that could not join is tried again once its cafe
+   has grown, as a new lowest key changes the final id. A key left over is held with a
+   null-candidate review: ``decision_conflict`` if its target is in a cafe, else
+   ``merged_target_missing``.
+8. Reviews against a rejected cafe are dropped.
 
 Values. A cafe with a DOHMH record takes name, address, borough, ZIP, phone and
 coordinates from it (lowest ``camis``), nulls included, and website and opening hours
@@ -47,6 +55,17 @@ Choices where the spec is silent (all conservative):
 - ``merged`` with the id a cafe has without its ``merged`` keys wins over a ``rejected``
   for another key's id in that cafe (its own or that of the key the cafe was made
   from), but never over one for the cafe's final id.
+- A rejection holds a chained key. If it and another key of the cafe are at odds (either
+  one ``rejected`` the other's id), the chained key is held, even when its target is the
+  cafe's final id; a key already linked is never taken out for it. One exception follows
+  from the rule above: when the other key is merged with the id the cafe has without its
+  ``merged`` keys, its ``rejected`` for the chained key's id does not hold the chained
+  key, unless that id is the cafe's final one.
+- Of two chained keys at odds, the lower of those that can join first stays; the largest
+  possible set of keys is not searched for.
+- A cycle of ``merged`` decisions (a key naming its own id included) reaches no cafe:
+  every key of the cycle, and every key that leads into it, is held with a
+  null-candidate ``merged_target_missing`` review.
 - An override for a ``cafe_id`` the build does not make is ignored.
 - A pinned cafe with no landed record left keeps its id and links. Its values are null
   (``name`` too) unless overridden; ``stats["cafes_without_record"]`` counts these, and
@@ -65,6 +84,7 @@ Choices where the spec is silent (all conservative):
 from __future__ import annotations
 
 import hashlib
+import heapq
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -546,23 +566,79 @@ class _Build:
                 reasons["twin_of"] = list(twin)
             self.review(key, r.candidate_cafe_id, r.score, reasons)
 
-    def link_merged(self, keys: Sequence[SourceKey]) -> None:
+    def groups_by_id(self) -> dict[int, _Group]:
+        """The cafe of every id a ``merged`` decision may name, as linked so far."""
         by_id: dict[int, _Group] = {}
         for group in self.groups.values():
             if not group.pinned:
                 by_id.update({_new_id(k): group for k in group.keys})
         by_id.update({self.final_id(g): g for g in self.groups.values()})
-        # Resolve every target before linking any, so the order of keys cannot matter.
-        targets = {
-            k: {cafe_id: by_id.get(cafe_id) for cafe_id in sorted(self.decided[k].merged)}
-            for k in keys
-        }
-        for key, found in targets.items():
-            groups = list(found.values())
-            if len(groups) == 1 and groups[0] is not None and not self.decided[key].new:
-                groups[0].attached.append(key)
+        return by_id
+
+    def link_merged(self, keys: Sequence[SourceKey]) -> tuple[list[SourceKey], list[SourceKey]]:
+        """Link the direct ``merged`` keys; return the chained ones and those never linkable."""
+        by_id = self.groups_by_id()
+        chained: list[SourceKey] = []
+        unlinkable: list[SourceKey] = []
+        # ``by_id`` is not updated while linking, so the order of keys cannot matter.
+        for key in keys:
+            entry = self.decided[key]
+            if len(entry.merged) != 1 or entry.new:
+                unlinkable.append(key)
+            elif (group := by_id.get(min(entry.merged))) is not None:
+                group.attached.append(key)
+            else:
+                chained.append(key)
+        return chained, unlinkable
+
+    def link_chained(self, chained: Sequence[SourceKey], unlinkable: Sequence[SourceKey]) -> None:
+        """Link the chained keys that fit, then hold the other ``merged`` keys.
+
+        A key joins only if its cafe then has no conflict, and none is ever taken out.
+        """
+        waiting: dict[int, list[SourceKey]] = {}  # by target id
+        for key in chained:
+            waiting.setdefault(min(self.decided[key].merged), []).append(key)
+        # Keys whose target is in a new cafe, lowest first.
+        ready: list[tuple[tuple[int, str], SourceKey, _Group]] = []
+        # By pool id: the keys that did not fit, and whether any key of the cafe rejected.
+        refused: dict[int, list[SourceKey]] = {}
+        rejecting: set[int] = set()
+
+        def reach(member: SourceKey, group: _Group) -> None:
+            if member in self.decided and self.decided[member].rejected:
+                rejecting.add(group.pool_id)
+            for key in waiting.pop(_new_id(member), []):
+                heapq.heappush(ready, (_order(key), key, group))
+
+        for group in self.groups.values():
+            if not group.pinned:  # a pinned cafe goes by its pinned id only
+                for member in group.keys:
+                    reach(member, group)
+
+        while ready:
+            _, key, group = heapq.heappop(ready)
+            group.attached.append(key)
+            # Without a rejection there can be no conflict, and long chains stay cheap.
+            suspect = group.pool_id in rejecting or bool(self.decided[key].rejected)
+            if suspect and self.misplaced(group) is not None:
+                group.attached.pop()
+                refused.setdefault(group.pool_id, []).append(key)
                 continue
-            for target in groups:
+            for other in refused.pop(group.pool_id, []):
+                heapq.heappush(ready, (_order(other), other, group))
+            reach(key, group)
+
+        by_id = self.groups_by_id()
+        held = [k for keys in refused.values() for k in keys]
+        held += [k for keys in waiting.values() for k in keys]
+        for key in sorted(held, key=_order):
+            found = min(self.decided[key].merged) in by_id
+            rule = "decision_conflict" if found else "merged_target_missing"
+            self.review(key, None, None, {"rule": rule})
+        for key in unlinkable:
+            for cafe_id in sorted(self.decided[key].merged):
+                target = by_id.get(cafe_id)
                 if target is None:
                     self.review(key, None, None, {"rule": "merged_target_missing"})
                 else:
@@ -666,8 +742,9 @@ def build_cafes(
     for key in sorted(constrained, key=lambda k: _rank(records[k])):
         allowed = [g for g in build.groups.values() if not build.blocked(key, g)]
         build.plan([key], build.pool(allowed), True)
-    build.link_merged(merged)
+    chained, unlinkable = build.link_merged(merged)
     build.settle_links()
+    build.link_chained(chained, unlinkable)
     build.settle_reviews()
 
     return _output(build, harvest_request_ids)

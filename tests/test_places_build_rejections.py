@@ -262,6 +262,7 @@ def test_sweep_no_key_ends_at_an_id_it_was_rejected_for() -> None:
         _check(out)
         links, reviews = _links(out), _reviews(out)
         merged: dict[Key, set[int]] = {}
+        rejected: dict[Key, set[int | None]] = {}
         kinds = {((d.source, d.source_id), d.decision) for d in decisions}
         for d in decisions:
             key = (d.source, d.source_id)
@@ -270,6 +271,7 @@ def test_sweep_no_key_ends_at_an_id_it_was_rejected_for() -> None:
             elif d.decision == "merged":
                 merged.setdefault(key, set()).add(d.candidate_cafe_id)
             elif d.decision == "rejected":
+                rejected.setdefault(key, set()).add(d.candidate_cafe_id)
                 assert d.candidate_cafe_id is None or links.get(key) != d.candidate_cafe_id, (
                     f"seed {seed}: {key} is linked to a cafe it was rejected for"
                 )
@@ -285,10 +287,27 @@ def test_sweep_no_key_ends_at_an_id_it_was_rejected_for() -> None:
             names = {_new_id(*k): k for k in links}
             if more or target not in links.values() or (key, "new") in kinds:
                 continue
-            # Not covered: a target named by a key that is itself merged is held today.
-            if target not in identity.values() and names[target] in merged:
-                continue
             if target in identity.values() or _anchor([names[target], key]) != key:
+                # Task 490: a target named by a key that is itself merged may be missed only
+                # by a key at odds with a key of that cafe, and that key is held for it.
+                chained = target not in identity.values() and names[target] in merged
+                no = rejected.get(key, set())
+                if chained and any(
+                    _new_id(*m) in no or _new_id(*key) in rejected.get(m, set())
+                    for m, i in links.items()
+                    if i == target
+                ):
+                    if cafe_id != target:
+                        note = f"seed {seed}: {key}"
+                        assert cafe_id is None, note
+                        if None not in no:
+                            rules = [
+                                (r.candidate_cafe_id, r.reasons.get("rule"))
+                                for r in out.reviews
+                                if (r.source, r.source_id) == key
+                            ]
+                            assert rules == [(None, "decision_conflict")], note
+                    continue
                 assert cafe_id == target, f"seed {seed}: {key} is not linked to its merged cafe"
         held += "decision_conflict" in _rules(out).values()
         for _ in range(2):
