@@ -7,7 +7,8 @@ begin;
 
 -- A record is linked to a request only when its raw names that request's release. No live
 -- row names one (2026-12-30), so harvest_request_id is null on all of them. Request 114
--- (release 2026-11-18.0) looks like their provenance; linking it is left to a later task.
+-- (release 2026-11-18.0) is their origin (its notes count 8053 + 54 = 8107); it is not
+-- linked because raw names no release.
 insert into public.overture_places
     (source_id, name, raw, harvest_request_id, first_seen_at, last_seen_at)
 select s.source_id,

@@ -283,7 +283,9 @@ needs to import `pipeline`.
   re-runnable) filled `overture_places` (8,107), `cafe_identity` (5,703: 2,209 dohmh,
   3,494 overture, `pinned_by` `backfill`) and `cafe_overrides` (1: cafe 3474 name).
   `match_decisions` is empty (all 4,868 reviews pending). `harvest_request_id` is null
-  on every backfilled row: no `raw` names a release (request 114 is the likely origin).
+  on every backfilled row. Request 114 is the origin (its notes count 8053 + 54 = 8107);
+  it is not linked because `raw` names no release. Task 474 is to set the id on the
+  backfilled rows.
   Later hand edits of a build-owned `cafes` field need a `cafe_overrides` row.
 - Live check: `supabase/checks/places_state_backfill_live_check.sql` (compares with the
   live links, so later loads into `cafe_sources` will show as differences).

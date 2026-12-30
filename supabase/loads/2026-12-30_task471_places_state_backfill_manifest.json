@@ -16,7 +16,7 @@
   },
   "cafe_identity_by_source": {"dohmh": 2209, "overture": 3494},
   "overture_harvest_requests": {"matched": 0, "unmatched": 8107},
-  "overture_harvest_requests_note": "No live Overture raw names a release, so harvest_request_id is null on all 8107 rows. harvest_requests 114 (release 2026-11-18.0, first fetched_at equals the earliest cafe_sources fetched_at) looks like their provenance; it was not linked. A later task can decide.",
+  "overture_harvest_requests_note": "No live Overture raw names a release, so harvest_request_id is null on all 8107 rows. harvest_requests 114 (release 2026-11-18.0) is their origin (its notes count 8053 + 54 = 8107); it was not linked because raw names no release.",
   "pending_reviews": 4868,
   "match_decisions_note": "None: no review is resolved; all 4868 are pending.",
   "overrides": [
