@@ -1,141 +1,162 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-30 (about 06:00 UTC). Task, cafe and mention numbers were read live from Supabase.
+Dated 2026-12-30 (about 07:20 UTC). Task, cafe and mention numbers were read live from Supabase.
 
 ## 1. Where the product stands
 
 **You can search in plain words, see the results beside a map, and open a page for each cafe. It
 runs on your own computer.** Run `npm --prefix web run viewer`. We know of **no public app**.
 
-**The colors and parts of your new look (option B "Floating cards") are in.** Every page uses
-green colors, the Inter typeface, rounded buttons and cards, soft shadows and a dark mode that
-follows your device. The header and footer now match, and **the map turns dark in dark mode**.
+**Your note that the UI is still terrible: it does not yet look like your picked mockup (option B
+"Floating cards").** The new green colors, typeface and cards are in, but **every page still has its
+old layout**. The orchestrator looked at the live app and saw:
 
-**The pages are not rearranged yet.** They still have their old layouts, so it does not look like
-your mockups. The new chips, icons, score and cafe row are built, but only the sample page
-`/admin/design` shows them. The layouts come with ideas 126 (map-first home) and 127 (cafe sheet),
-which are accepted but not planned.
+- Home is a search form, a list of badges and a boxed map.
+- A cafe page is nearly empty, and its small map is near black in dark mode.
+- Cafe names are in capitals.
+
+**What this run finished:** the design system (the colors and building blocks) is complete and
+checked. Every part the new layout needs is on the main code: colors, buttons, chips (small filter
+buttons), fact icons, score, cafe rows, floating sheet (a card that slides over the page) and dark
+map. **No real page uses the new layout parts yet**; the sample page `/admin/design` shows them.
+
+**What makes it look like your pick:** idea 126 (map-first home with chips and a synced list) and
+idea 127 (cafe sheet over the map). Both are accepted but **not yet split into tasks**. The next
+step is **`/factory-plan nyc-cafe-web 126`**, then `/factory-plan nyc-cafe-web 127`.
 
 **Also not built:** the score itself, "near me" and "open now". **No real cafe has opening hours.**
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
-| Tasks merged | 70 | 67 |
-| Tasks being built | 1 | 0 |
-| Tasks approved and waiting | 1 | 5 |
-| Draft tasks | 88 | 84 |
+| Tasks merged | 72 | 70 |
+| Tasks being built | 0 | 1 |
+| Tasks approved and waiting | 0 | 1 |
+| Draft tasks | 93 | 88 |
 | Tasks blocked | 0 | 0 |
 
-Live data (kept by the pipeline project, `nyc-cafe-finder`):
+Live data (kept by the pipeline project, `nyc-cafe-finder`), unchanged since the previous report:
 
-| Data | Now | Previous report |
-| --- | --- | --- |
-| Cafes / eligible to show | 4,648 / 4,500 | 4,648 / 4,500 |
-| Cafes with a map position / with a website | 4,606 / 2,921 | 4,606 / 2,921 |
-| Cafes with opening hours / marked work-friendly | 0 / 366 | 0 / 366 |
-| Creators / documents | 150 / 435 | 55 / 366 |
-| Mentions (current): linked to a cafe / not linked | 1,930: 1,054 / 876 | 1,863: 1,020 / 843 |
-| Mentions flagged for review / cafe match reviews pending | 1,390 / 4,868 | 1,339 / 4,868 |
-| Eligible cafes with a confirmed mention | 369 | 358 |
+| Data | Now |
+| --- | --- |
+| Cafes / eligible to show | 4,648 / 4,500 |
+| Cafes with a map position / with a website | 4,606 / 2,921 |
+| Cafes with opening hours / marked work-friendly | 0 / 366 |
+| Creators / documents | 150 / 435 |
+| Mentions (current): linked to a cafe / not linked | 1,930: 1,054 / 876 |
+| Mentions flagged for review / cafe match reviews pending | 1,390 / 4,868 |
+| Eligible cafes with a confirmed mention | 369 |
 
 "Confirmed" means matched to the cafe with no review flag.
 
 ## 2. Needs the owner
 
-No task is blocked. A second factory run, started at 05:45 UTC with your note that the look still
-needs to be a lot better, is building task 414 now. The biggest visible change left is the new
-layouts (ideas 126 and 127).
+No task is blocked, and **no task is approved to build**. In order of effect on the look:
 
-- **Delete the old font files (task 416).** Five files the app no longer loads. It waits because it
-  removes source files. Reply **"approve 416"**.
-- **Small look fixes (drafts).** Reply **"approve 419 420 421 425 426 427 429 430 431 433"**, or
-  name the ones you want.
-  - **419:** "No Wi-Fi" badges read as mildly positive and vanish when a row is hovered.
-  - **420:** the amber warning outline on owner cards is too pale in light mode.
-  - **421:** drop-down menus may make iPhones zoom in when tapped.
-  - **425:** buttons give no feedback when pressed.
-  - **426:** the focus ring on a cafe name link crosses its letters.
-  - **427:** row hover is nearly invisible in one owner table.
-  - **429 (new):** on a phone the chart bars on `/explore` are too short to compare.
-  - **430 (new):** the selected option in two-way switches should be pill shaped.
-  - **431 (new):** if the dark or light map style fails to load, the map loses its cafes.
-  - **433 (new):** on the new cafe row, "selected" and keyboard focus look nearly the same.
+**The new layouts**
+
+- **Plan the new home and cafe screens.** Reply **"/factory-plan nyc-cafe-web 126"**, then
+  **"/factory-plan nyc-cafe-web 127"**. The plan comes back as drafts for you to approve.
 - **Cafe score (task 358).** Read [web/docs/cafe-score.md](../../web/docs/cafe-score.md)
-  (questions in section 8). No score code is built until you do, and the new list cards
-  (idea 126) are meant to show the score. Reply
-  **"358: approve as written, floor A, means good place to work"**, or give your changes.
-- **Search while a cafe is open, on desktop (idea 140).** Your picked picture hides the search
-  bar and chips. Keep them visible? Reply **"140: yes"** or **"140: no"**, before idea 127 is
-  planned.
-- **Rows with no facts (idea 136).** Most cafes will have no Wi-Fi, outlets or quiet icon. The
-  factory would draw 2 or 3 versions of such a row. Reply **"/factory-plan nyc-cafe-web 136"**.
-- **New ideas not yet scored:** 144 (an unknown place lists the whole city), 146 (owner tables on
-  phones), 148 (a search with no understood word lists every cafe), 149 (dark map street names are
-  hard to read), 150 (a shared map link hides the chosen cafe in a group of dots). Reply
-  **"/factory-evaluate nyc-cafe-web"**.
-- **Old-page drafts (tasks 371, 385).** 371 adds timeline controls to the public cafe page, but
-  you moved the timeline to the owner area. 385 puts the score on today's cafe page, but you moved
-  the score to the new cards and sheet. We suggest **"reject 371 385"**.
-- **Keys for live checks (tasks 361, 365, 384).** Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in
+  (questions in section 8). No score code is built until you do, and the new list cards (126) are
+  meant to show the score. Reply **"358: approve as written, floor A, means good place to work"**,
+  or give your changes.
+- **Search while a cafe is open, on desktop (idea 140).** Your picked picture hides the search bar
+  and chips. Keep them visible? Reply **"140: yes"** or **"140: no"**, before 127 is planned.
+- **Rows with no facts (idea 136).** Most cafes have no confirmed Wi-Fi, outlets or quiet icon.
+  The factory would draw 2 or 3 versions of such a row. Reply
+  **"/factory-plan nyc-cafe-web 136"**, ideally before the list is built.
+- **Names in capitals (idea 100).** Reply **"/factory-plan nyc-cafe-web 100"**.
+
+**New drafts from this run** (reply "approve" or "reject" with the numbers)
+
+- **437:** the sheet's grab bar is very faint (contrast 1.14:1 light, 1.51:1 dark).
+- **438:** the sheet's lowest position cuts off a header taller than about 72px. Needed before or
+  with 126 and 127 if their headers are taller.
+- **439:** in dark mode the sheet has almost no visible edge.
+- **446:** "Show on map" links break voice control (an accessibility tool rates it serious).
+- **447:** desktop cafe rows are 84px; your mockup draws 82px.
+
+**Older drafts on the finished design plan**
+
+- **416:** delete five old font files the app no longer loads. Reply **"approve 416"**.
+- **Small look fixes:** **"approve 419 420 421 425 426 427 429 430 431 433"**, or name some.
+  They are: "No Wi-Fi" badge look (419), pale warning outline (420), iPhone zoom on menus (421),
+  no pressed state on buttons (425), focus ring crossing letters (426), faint hover in one owner
+  table (427), short chart bars on phones (429), two-way switch shape (430), map losing cafes if a
+  style fails to load (431), "selected" and keyboard focus looking alike (433).
+
+**Other open items**
+
+- **One test fails on this computer only** (`tests/scaffold.test.ts`, criterion 7). Your checkout's
+  local `main` is behind the GitHub `main` and has one commit that was never pushed ("cf",
+  `web/cloudflare.config.ts`). Reply **"approve 386"** to fix the test, and say whether to push or
+  drop "cf".
+- **New ideas not yet scored:** 144, 146, 148, 149, 150. Reply **"/factory-evaluate nyc-cafe-web"**.
+- **Old-page drafts (371, 385)** add controls and the score to pages you have since moved. We
+  suggest **"reject 371 385"**.
+- **Keys for live checks (361, 365, 384).** Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in
   `web/.env.local`, then reply **"approve 361 365 384"**. 361 also waits for the score.
-- **Older small fixes to approve:** 395 (never show or link a Reddit person's page), 396 (search
-  and curly apostrophes), 394 (keep the database address out of errors), 387, 388 (summary
-  wording), 397 (name the cafe in one summary mismatch). Reply
-  **"approve 394 395 396 387 388 397"**.
-- **Ideas 44** (browser tests) and **62** ("Show on map") are in progress with no approved task.
-  Reply **"close 44 62"** or say what to do.
-- **Older items:** [PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207) (run the checks
-  on GitHub) is still open: **"merge 207"**. The app has **no login**, and we have no record that
-  anyone checked who can open the Cloudflare preview copies: **"check who can open the
-  previews"**. The 5.6 models have no price in the config: **"add 5-6 prices"**.
+- **Older small fixes:** **"approve 394 395 396 387 388 397"** (includes never showing or linking
+  a Reddit person's page).
+- **Ideas 44, 62 and 119 to 122** show as in progress with only draft tasks left. For 44 (browser
+  tests) and 62 ("Show on map") reply **"close 44 62"** or say what to do.
+- **[PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207)** (run the checks on GitHub) is
+  still open: **"merge 207"**.
+- **Previews.** The app has no login, and we have no record that anyone checked who can open the
+  Cloudflare preview copies: **"check who can open the previews"**.
+- **Prices.** The config has no price for the 5.6 models: **"add 5-6 prices"**.
 
 The other draft tasks are not listed one by one here.
 
 ## 3. Recent changes
 
-### 413: chip, fact icons, score and cafe row ([#249](https://github.com/dpatl/NYC-Cafe-Finder/pull/249))
+Plan 125 ("design system v2") is **closed as done**: all four of its finish criteria hold.
 
-- **What:** four parts for the new list and cafe sheet. They are on `/admin/design` only.
-- **Why:** idea 125, the pieces ideas 126 and 127 are built from.
-- **Tested:** keyboard, taps and screen-reader names; long names do not widen a phone screen; 56
-  real cafe names; contrast at least 5.67:1 (4.5:1 is the readability standard). 7,764 tests passed
-  (12 skipped) and the 13-page basic check passed.
-- **Review:** code review and usability check both passed first time. Other pages are unchanged to
-  the pixel.
+### 415: real-browser check against your mockup ([#256](https://github.com/dpatl/NYC-Cafe-Finder/pull/256))
+
+- **What:** 8 pages checked at phone (390px) and desktop (1440px) width, light and dark, with a
+  [written record](../../web/design/v2/README.md) and 8 screenshots. Three faults fixed: an
+  unreadable label on the sample page, the sample sheet covering samples on desktop, and body text
+  size. **Body text is now 15px (was 16px) on every page**, as in your mockup. **Desktop cafe rows
+  are 84px high** (86.8px before).
+- **Why:** to prove the finished design system matches your pick before the layouts use it.
+- **Tested:** 32 page, width and theme combinations; no sideways scroll; lowest text contrast
+  5.46:1 light, 6.14:1 dark (4.5:1 is the readability standard); sizes and colors of each part
+  compared with the mockup. 7,938 tests passed, 12 skipped, 1 failed (the local-only one above);
+  the 13-page basic check passed.
+- **Review:** two rounds. Round 1 found desktop rows taller than the record said. The usability
+  check passed: with 15px text nothing is clipped or overlapping.
 - **Effect on data:** none.
-- **Gaps:** draft 433. Layout notes for the new list are saved in idea 126.
+- **Gaps:** drafts 446, 447. The record also lists the layout differences left for 126 and 127.
 
-### 411: dark map ([#248](https://github.com/dpatl/NYC-Cafe-Finder/pull/248))
+### 414: floating sheet for phone and desktop ([#253](https://github.com/dpatl/NYC-Cafe-Finder/pull/253))
 
-- **What:** the public map is light or dark to match your device and switches while open, keeping
-  your place and selected cafe.
-- **Why:** idea 125. A white map in dark mode was the most obvious mismatch.
-- **Tested:** 7,583 tests passed (5 more failed only because of an outdated local copy of `main`).
-  Real map tiles checked on phone and desktop width, light and dark; the map credit is readable.
-- **Review:** passed first time, with two comment wording fixes afterwards. Usability check passed.
+- **What:** on a phone, a card that drags between three heights; on desktop, a side panel. It is on
+  the sample page only.
+- **Why:** the holder for the new list (126) and cafe view (127).
+- **Tested:** drag, flick, keyboard, screen-reader labels and reduced motion by automated tests;
+  sizes and touch drags in a real browser at both widths, light and dark.
+- **Review:** code review passed first time. The usability check found that arrow keys scrolled the
+  page behind the sheet; it was fixed and re-checked.
 - **Effect on data:** none.
-- **Gaps:** draft 431, ideas 149 and 150.
+- **Gaps:** drafts 437, 438, 439.
 
-### 412: header, footer and last old styling ([#247](https://github.com/dpatl/NYC-Cafe-Finder/pull/247))
+Task 413 (chips, fact icons, score and cafe row, [#249](https://github.com/dpatl/NYC-Cafe-Finder/pull/249))
+was merged by another run during this one and was covered in the previous report.
 
-- **What:** the header, footer and owner menu use the new look, the current menu item is clearly
-  marked, and no page uses the old styling. Wording and layouts are unchanged.
-- **Why:** idea 125, so the app looks like one design.
-- **Tested:** an automated search for old style names; 8 pages at 2 widths in 2 themes (32
-  combinations) with no sideways page scroll. 7,509 tests passed.
-- **Review:** code review and usability check both passed first time.
-- **Effect on data:** none.
-- **Gaps:** drafts 429, 430, and task 416 (old font files).
+**Not verified:** Safari, and a real phone. Browser checks used Chrome on this computer.
 
 ## 4. Up next
 
-| Order | Task | Why it matters | How it will be tested |
-| --- | --- | --- | --- |
-| 1 | 414: floating sheet (being built) | The holder for list and cafe on phones | Drag, flick and keyboard move it between three heights; a panel on desktop |
-| 2 | 415: real-browser check (after 414) | Confirms it matches your pick | 8 pages, 2 widths, 2 themes; sizes within 1px and same colors |
+**Nothing is approved to build.** The next step is yours:
 
-After that: ideas 126 (map-first home), 127 (cafe sheet) and 128 (owner pages). Also accepted and
-not planned: 28, 88, 89, 93, 99, 100, 102, 112, 136, 138, 140, 141.
+| Order | Step | Why it matters | How it will be judged |
+| --- | --- | --- | --- |
+| 1 | Plan idea 126, map-first home | The first screen, where your mockup shows | Map and list on opening; chips and search filter both; works at 390px and 1440px |
+| 2 | Plan idea 127, cafe sheet | Replaces the nearly empty cafe page | Every pin and row opens it; shareable address; Back restores list and map; both widths and themes |
+
+Answer 358, 136 and 140 along the way. After that: 128 (owner pages). Also accepted and not
+planned: 28, 88, 89, 93, 99, 100, 102, 112, 138, 141.
 
 ## 5. Cost and effort
 
@@ -144,15 +165,12 @@ the factory runs on a subscription, and the figure ignores caching discounts, so
 
 | Work (UTC 2026-12-30, this report not included) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| This run: 412 (04:15 to 04:50) | about 35 min | 810,746 | $3.89 |
-| This run: 411 (04:51 to 05:26) | about 35 min | 753,373 | $3.63 |
-| This run: 413 (05:26 to 05:59) | about 32 min | 749,755 | $3.63 |
-| **This run in total** | about 1 h 44 min | **2,313,874** | **$11.15** |
-| Earlier: 406, 409, 410 (00:01 to 01:54) | about 1 h 40 min | 1,654,535 | $8.35 |
-| Earlier: code map and plan for idea 125 | about 13 min | 326,618 | $1.42 |
+| This run: 414 (05:46 to 06:24) | about 38 min | 785,310 | $3.94 |
+| This run: 415 (06:25 to 07:15) | about 51 min | 1,173,790 | $5.77 |
+| **This run in total** | about 1 h 30 min | **1,959,100** | **$9.72** |
+| Other run alongside: 412, 411, 413 (04:15 to 06:07, all its steps) | about 1 h 50 min | 2,468,462 | $11.58 |
 
-**Idea 125** (design system, in progress): 4,336,821 tokens, $21.30 of its $40 cap, including the
-start of task 414.
+**Plan 125** (design system, done): 6,128,021 tokens, **$30.08 of its $40 cap**.
 
-**All recorded front end work:** 46,517,171 tokens, **$271.23**. The total is incomplete: the
-coordinating steps record no tokens, and 37 of 461 other finished steps recorded none.
+**All recorded front end work:** 48,462,959 tokens, **$280.44**. The total is incomplete: the
+coordinating steps record no tokens, and 36 of 473 other finished steps recorded none.
