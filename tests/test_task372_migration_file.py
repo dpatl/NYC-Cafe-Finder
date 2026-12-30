@@ -211,7 +211,8 @@ def test_task372_spec_is_the_newest_migration() -> None:
     assert files, f"no *_{MIGRATION_NAME}.sql"
     name = files[0]
     # Task 374's ``*_creator_candidates.sql`` (the service-only candidates table) comes after.
-    later = ("_creator_candidates.sql",)
+    # So does task 467's ``*_places_build_tables.sql`` (service-only places tables).
+    later = ("_creator_candidates.sql", "_places_build_tables.sql")
     others = [
         p.name
         for p in MIGRATIONS_DIR.glob("*.sql")

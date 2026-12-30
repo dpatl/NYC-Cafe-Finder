@@ -1,0 +1,472 @@
+{
+ "note": "Sampled read-only from the live tables on 2026-12-30 (cafe_sources, cafes, cafe_field_sources, cafe_match_reviews, _cafes_raw). Phones, websites, socials and emails removed; reasons shortened.",
+ "sources": [
+  {
+   "source": "dohmh",
+   "source_id": "50012309",
+   "cafe_id": 161,
+   "name": "BIRCH COFFEE",
+   "confidence": null
+  },
+  {
+   "source": "dohmh",
+   "source_id": "50073848",
+   "cafe_id": 174,
+   "name": "BIRD & BRANCH",
+   "confidence": null
+  },
+  {
+   "source": "dohmh",
+   "source_id": "50126422",
+   "cafe_id": 198,
+   "name": "BLANK STREET COFFEE",
+   "confidence": null
+  },
+  {
+   "source": "dohmh",
+   "source_id": "50141459",
+   "cafe_id": 452,
+   "name": "CHE",
+   "confidence": null
+  },
+  {
+   "source": "dohmh",
+   "source_id": "50078668",
+   "cafe_id": 296,
+   "name": "BROOKLYN ROASTING COFFEE BAR (PWC)",
+   "confidence": null
+  },
+  {
+   "source": "overture",
+   "source_id": "3d5b72a5-90d8-451b-b6dd-eab8e4fce842",
+   "cafe_id": 198,
+   "name": "Blank Street",
+   "confidence": 0.998099
+  },
+  {
+   "source": "overture",
+   "source_id": "bc64b7fa-e28b-465b-82fc-aff952888bd3",
+   "cafe_id": 198,
+   "name": "Blank Street Coffee",
+   "confidence": 0.77
+  },
+  {
+   "source": "overture",
+   "source_id": "26dddd7e-bf62-4627-bb22-9d2417366848",
+   "cafe_id": 2541,
+   "name": "Cheesecake Diva Dessert l Delicious Pastries, Freshly Made Coffee & Catering",
+   "confidence": 0.919912
+  },
+  {
+   "source": "overture",
+   "source_id": "25833582-9a04-4967-8a51-d0d0fdb734c8",
+   "cafe_id": null,
+   "name": "Oh.sweet.mason [desserts, Custom Birthday Cake & Specialty Cupcakes]",
+   "confidence": 0.990219
+  },
+  {
+   "source": "overture",
+   "source_id": "405a7b5c-088f-4739-847a-8f28337b807e",
+   "cafe_id": null,
+   "name": "46",
+   "confidence": 0.959614
+  },
+  {
+   "source": "overture",
+   "source_id": "b615f3ca-b8dd-4e69-b1a7-f527b76d93f9",
+   "cafe_id": 3934,
+   "name": "NA",
+   "confidence": 0.852303
+  },
+  {
+   "source": "overture",
+   "source_id": "06ad8f3d-9614-47ac-b567-0527fc73aa6d",
+   "cafe_id": null,
+   "name": "자도르",
+   "confidence": 0.101947
+  },
+  {
+   "source": "overture",
+   "source_id": "fa42c87b-8902-4374-ac74-164391ccbc3b",
+   "cafe_id": 4587,
+   "name": "Möge Tee 愿茶",
+   "confidence": 0.919912
+  },
+  {
+   "source": "overture",
+   "source_id": "fc04a3b1-bb16-4f72-82af-a1e940f47ccc",
+   "cafe_id": 4609,
+   "name": "NYC Manhattan Chinatown -  紐約 華埠 唐人街",
+   "confidence": 0.845368
+  },
+  {
+   "source": "overture",
+   "source_id": "ed3443f4-290d-46e9-ad31-478a2323fdee",
+   "cafe_id": 4458,
+   "name": "El Rincón  Naranjaleño",
+   "confidence": 0.929214
+  },
+  {
+   "source": "overture",
+   "source_id": "641112b1-de41-45af-9fee-b6c36f83b304",
+   "cafe_id": null,
+   "name": "Blondie’s Divine Desserts",
+   "confidence": 0.75
+  },
+  {
+   "source": "overture",
+   "source_id": "44cc2234-6399-490b-90e8-646247ded89e",
+   "cafe_id": null,
+   "name": "Lloyd's Carrot Cake",
+   "confidence": 0.990219
+  },
+  {
+   "source": "overture",
+   "source_id": "af369103-c978-4c4d-802b-068153c84981",
+   "cafe_id": 1170,
+   "name": "Lloyd's Carrot Cake",
+   "confidence": 0.959614
+  },
+  {
+   "source": "overture",
+   "source_id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "cafe_id": 3474,
+   "name": "Caonabo CafÃ©",
+   "confidence": 0.914128
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "cafe_id": null,
+   "name": "M Tea",
+   "confidence": 0.988042
+  }
+ ],
+ "cafes": [
+  {
+   "id": 1,
+   "camis": "40639261",
+   "name": "104-01 FOSTER AVENUE COFFEE SHOP(UPS)",
+   "source": "nyc_dohmh_inspections",
+   "address": "10401 FOSTER AVENUE",
+   "borough": "Brooklyn",
+   "zipcode": "11236",
+   "latitude": 40.651512194519,
+   "longitude": -73.900775787977,
+   "neighborhood_code": "BK82",
+   "last_inspection_date": "2026-10-02",
+   "website": null,
+   "opening_hours": null
+  },
+  {
+   "id": 161,
+   "camis": "50012309",
+   "name": "BIRCH COFFEE",
+   "source": "nyc_dohmh_inspections",
+   "address": "134 1/2 EAST 62 STREET",
+   "borough": "Manhattan",
+   "zipcode": "10065",
+   "latitude": null,
+   "longitude": null,
+   "neighborhood_code": null,
+   "last_inspection_date": "2025-12-16",
+   "website": null,
+   "opening_hours": null
+  },
+  {
+   "id": 163,
+   "camis": "50045966",
+   "name": "BIRCH COFFEE",
+   "source": "nyc_dohmh_inspections",
+   "address": "8 SPRUCE ST",
+   "borough": null,
+   "zipcode": "07074",
+   "latitude": null,
+   "longitude": null,
+   "neighborhood_code": null,
+   "last_inspection_date": "2025-09-10",
+   "website": null,
+   "opening_hours": null
+  },
+  {
+   "id": 3474,
+   "camis": null,
+   "name": "Caonabo Café",
+   "source": "overture",
+   "address": "1663 Nostrand Ave",
+   "borough": "Brooklyn",
+   "zipcode": "11226",
+   "latitude": 40.6455593109131,
+   "longitude": -73.948844909668,
+   "neighborhood_code": null,
+   "last_inspection_date": null,
+   "website": null,
+   "opening_hours": null
+  },
+  {
+   "id": 4143,
+   "camis": null,
+   "name": "Starbucks",
+   "source": "overture",
+   "address": "HMS Host - Terminal one JFK Airport Buil, Central Terminal Area",
+   "borough": "Queens",
+   "zipcode": "11430",
+   "latitude": 40.642936706543,
+   "longitude": -73.7907600402832,
+   "neighborhood_code": null,
+   "last_inspection_date": null,
+   "website": "starbucks.com",
+   "opening_hours": null
+  }
+ ],
+ "field_sources": [
+  {
+   "cafe_id": 1,
+   "field": "name",
+   "value": "104-01 FOSTER AVENUE COFFEE SHOP(UPS)",
+   "source": "dohmh",
+   "source_record_id": "40639261",
+   "fetched_at": null
+  },
+  {
+   "cafe_id": 1,
+   "field": "address",
+   "value": "10401 FOSTER AVENUE",
+   "source": "dohmh",
+   "source_record_id": "40639261",
+   "fetched_at": null
+  },
+  {
+   "cafe_id": 1,
+   "field": "borough",
+   "value": "Brooklyn",
+   "source": "dohmh",
+   "source_record_id": "40639261",
+   "fetched_at": null
+  },
+  {
+   "cafe_id": 1,
+   "field": "latitude",
+   "value": "40.651512194519",
+   "source": "dohmh",
+   "source_record_id": "40639261",
+   "fetched_at": null
+  },
+  {
+   "cafe_id": 1,
+   "field": "longitude",
+   "value": "-73.900775787977",
+   "source": "dohmh",
+   "source_record_id": "40639261",
+   "fetched_at": null
+  },
+  {
+   "cafe_id": 3474,
+   "field": "name",
+   "value": "Caonabo CafÃ©",
+   "source": "overture",
+   "source_record_id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "fetched_at": "2026-11-29T02:06:01.002126+00:00"
+  },
+  {
+   "cafe_id": 3474,
+   "field": "address",
+   "value": "1663 Nostrand Ave",
+   "source": "overture",
+   "source_record_id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "fetched_at": "2026-11-29T02:06:01.002126+00:00"
+  },
+  {
+   "cafe_id": 3474,
+   "field": "borough",
+   "value": "Brooklyn",
+   "source": "overture",
+   "source_record_id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "fetched_at": "2026-11-29T02:06:01.002126+00:00"
+  },
+  {
+   "cafe_id": 3474,
+   "field": "latitude",
+   "value": "40.6455593109131",
+   "source": "overture",
+   "source_record_id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "fetched_at": "2026-11-29T02:06:01.002126+00:00"
+  },
+  {
+   "cafe_id": 3474,
+   "field": "longitude",
+   "value": "-73.948844909668",
+   "source": "overture",
+   "source_record_id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "fetched_at": "2026-11-29T02:06:01.002126+00:00"
+  }
+ ],
+ "reviews": [
+  {
+   "source": "overture",
+   "source_id": "00020273-4bdd-451c-8a61-db6638add603",
+   "candidate_cafe_id": null,
+   "score": 50,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_low_confidence",
+    "distance_m": 1654.4,
+    "best_cafe_id": 1475
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "00578b85-8fb8-47ba-86f4-eabeb1c2306d",
+   "candidate_cafe_id": null,
+   "score": 50,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_low_confidence",
+    "distance_m": 1858.3,
+    "best_cafe_id": 807
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 489,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 573,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 904,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 1076,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 1306,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 1502,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 1963,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 1976,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  },
+  {
+   "source": "overture",
+   "source_id": "505dd7e6-35aa-40fe-a3cf-e52a42094bb2",
+   "candidate_cafe_id": 2178,
+   "score": 75,
+   "status": "pending",
+   "reasons": {
+    "rule": "review_name_distance",
+    "distance_m": 55.6
+   }
+  }
+ ],
+ "raw": {
+  "dohmh": {
+   "dba": "DUNKIN",
+   "nta": "BK38",
+   "boro": "Brooklyn",
+   "camis": "50158323",
+   "street": "ATLANTIC AVENUE",
+   "zipcode": "11217",
+   "building": "557",
+   "latitude": "40.684732137724",
+   "longitude": "-73.979177486228",
+   "inspection_date": "2026-07-16T00:00:00.000"
+  },
+  "overture": {
+   "id": "880dcd91-b06e-419c-916b-caab12b38b9a",
+   "names": {
+    "primary": "Caonabo CafÃ©"
+   },
+   "latitude": 40.645559310913086,
+   "longitude": -73.94884490966797,
+   "taxonomy": {
+    "primary": "cafe",
+    "hierarchy": [
+     "food_and_drink",
+     "casual_eatery",
+     "cafe"
+    ],
+    "alternates": null
+   },
+   "addresses": [
+    {
+     "region": "US-NY",
+     "country": "US",
+     "freeform": "1663 Nostrand Ave",
+     "locality": "Brooklyn",
+     "postcode": "11226"
+    }
+   ],
+   "confidence": 0.9141277074813843,
+   "basic_category": "cafe",
+   "operating_status": "open"
+  }
+ }
+}

@@ -525,6 +525,8 @@ def test_task135_no_new_migration() -> None:
                 "_factory_plan_reports.sql",
                 "_creator_handles_unique.sql",
                 "_creator_candidates.sql",
+                # Task 467: the service-only places landing, state and shadow tables.
+                "_places_build_tables.sql",
             )
         )
     )

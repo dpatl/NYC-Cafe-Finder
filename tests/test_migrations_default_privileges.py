@@ -406,7 +406,12 @@ def test_task275_criterion_3_is_the_newest_migration() -> None:
     assert name, f"no *_{MIGRATION_NAME}.sql"
     # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) comes after.
     # So does task 374's ``*_creator_candidates.sql`` (the service-only candidates table).
-    later = ("_creator_handles_unique.sql", "_creator_candidates.sql")
+    # And task 467's ``*_places_build_tables.sql`` (service-only places tables).
+    later = (
+        "_creator_handles_unique.sql",
+        "_creator_candidates.sql",
+        "_places_build_tables.sql",
+    )
     others = [
         p.name
         for p in MIGRATIONS_DIR.glob("*.sql")
