@@ -1,0 +1,691 @@
+"""Build the cafes from the landed place records and the hand-kept state (task 468).
+
+``build_cafes`` is pure: no client, no clock, and it never reads ``cafes`` or
+``cafe_sources``. Equal inputs, in any order, give an identical ``BuildOutput``.
+
+Order of work:
+
+1. Every ``cafe_id`` in ``identity`` is one fixed cafe and its keys are its members.
+   A pinned key is never matched, and decisions about it are ignored (the pin wins).
+2. A key with a ``new`` decision becomes its own cafe.
+3. Unpinned DOHMH records, in ``camis`` order, are matched (the matcher ``build_plan``
+   uses) against the pinned cafes that have no DOHMH key: ``accept`` links, ``review``
+   leaves the record unlinked with pending reviews, anything else is a new cafe. A
+   second record accepted by the same cafe is held for review.
+4. The other ``overture``/``osm`` records go through ``build_plan`` against the cafes
+   so far. Then each key with a ``rejected`` decision goes through it alone, without
+   the cafes it was rejected for.
+5. ``merged`` keys are linked.
+
+Values. A cafe with a DOHMH record takes name, address, borough, ZIP, phone and
+coordinates from it (lowest ``camis``), nulls included, and website and opening hours
+from the other records: its own members in key order, then records linked by this
+build. A cafe without one takes name, borough and coordinates from its first record
+(one that may create a cafe, then one that donates, then by confidence and key) and the
+rest from the first donating record that has a value. Overrides are applied last, and
+before the cafe is matched against.
+
+A new cafe's id comes from its lowest key (``dohmh`` < ``overture`` < ``osm``, then
+``source_id``). A decision may name a new cafe by the id of any of its keys, so it
+still applies after a lower key joins the cafe and changes its id. The same goes for an
+override.
+
+Choices where the spec is silent (all conservative):
+
+- ``rejected`` with a null candidate: the key may still link to a cafe or be reviewed
+  against one, but never creates a cafe and gets no null-candidate review. With nothing
+  left, it has no output row. ``new`` wins over any ``rejected`` for the same key.
+- An override for a ``cafe_id`` the build does not make is ignored.
+- A pinned cafe with no landed record left keeps its id and links. Its values are null
+  (``name`` too) unless overridden; ``stats["cafes_without_record"]`` counts these, and
+  a writer must not copy their nulls over a live cafe. A pinned key with no record has
+  a source row with no name and an empty ``raw``.
+- Two ``merged`` targets, or ``merged`` and ``new``, leave the key unlinked with a
+  pending review per target. A ``merged`` target that no cafe has leaves it unlinked
+  with a null-candidate review.
+- Two different records for one key, two different decisions for one
+  ``(key, candidate)``, two values for one override, a ``merged`` with no candidate,
+  an unknown decision or override field, a null ``name`` override and two cafes with
+  one id all raise ``ValueError``.
+- ``harvest_request_ids`` supplies each field source's request id.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+
+from pipeline.matching.cafe_match import ExistingCafe, match
+from pipeline.matching.geo import GridIndex
+from pipeline.places.candidate import CafeCandidate
+from pipeline.places.plan import (
+    SourceKey,
+    _check_finite,
+    _donates,
+    _first_value,
+    _rank,
+    _review_ids,
+    build_plan,
+)
+from pipeline.places.policy import qualifies_as_new_cafe
+from pipeline.places.provenance import FIELDS
+
+DOHMH = "dohmh"
+DOHMH_CAFE_SOURCE = "nyc_dohmh_inspections"
+LANDED_SOURCES = ("overture", "osm")
+SOURCE_RANK = {DOHMH: 0, "overture": 1, "osm": 2}
+DECISIONS = frozenset({"merged", "new", "rejected"})
+OWNED_FIELDS = (*FIELDS, "zipcode")
+COORDINATES = frozenset({"latitude", "longitude"})
+DOHMH_FIELDS = ("name", "address", "borough", "zipcode", "phone", "latitude", "longitude")
+NEW_ID_BASE = 10**12
+NEW_ID_RANGE = 9 * 10**14
+
+
+@dataclass(frozen=True)
+class MatchDecisionRow:
+    """One ``match_decisions`` row."""
+
+    source: str
+    source_id: str
+    candidate_cafe_id: int | None
+    decision: str
+
+
+@dataclass(frozen=True)
+class Override:
+    """One ``cafe_overrides`` row; ``value`` is text, as in the table."""
+
+    cafe_id: int
+    field: str
+    value: str | None
+
+
+@dataclass(frozen=True)
+class DohmhRecord:
+    """One ``dohmh_places`` record; its source id is ``camis``."""
+
+    camis: str
+    name: str
+    address: str | None
+    borough: str | None
+    zipcode: str | None
+    phone: str | None
+    latitude: float | None
+    longitude: float | None
+    neighborhood_code: str | None
+    last_inspection_date: str | None
+
+
+@dataclass(frozen=True)
+class BuiltCafe:
+    """One ``places_build_cafes`` row (``build_id`` is added by the writer)."""
+
+    id: int
+    camis: str | None
+    source: str
+    name: str | None
+    address: str | None
+    borough: str | None
+    zipcode: str | None
+    phone: str | None
+    website: str | None
+    latitude: float | None
+    longitude: float | None
+    opening_hours: str | None
+    neighborhood_code: str | None
+    last_inspection_date: str | None
+
+
+@dataclass(frozen=True)
+class BuiltSource:
+    """One ``places_build_sources`` row; ``cafe_id`` None means pending review."""
+
+    source: str
+    source_id: str
+    cafe_id: int | None
+    name: str | None
+    confidence: float | None
+    raw: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class BuiltFieldSource:
+    """One ``places_build_field_sources`` row."""
+
+    cafe_id: int
+    field: str
+    value: str
+    source: str
+    source_record_id: str
+    harvest_request_id: int | None
+
+
+@dataclass(frozen=True)
+class BuiltReview:
+    """One pending ``places_build_reviews`` row."""
+
+    source: str
+    source_id: str
+    candidate_cafe_id: int | None
+    score: float | None
+    reasons: Mapping[str, object]
+    status: str = "pending"
+
+
+@dataclass(frozen=True)
+class BuildOutput:
+    """Everything one build produces, sorted."""
+
+    cafes: tuple[BuiltCafe, ...]
+    sources: tuple[BuiltSource, ...]
+    field_sources: tuple[BuiltFieldSource, ...]
+    reviews: tuple[BuiltReview, ...]
+    stats: Mapping[str, int]
+
+
+@dataclass
+class _Group:
+    """One cafe being built; ``pool_id`` is its id while records are matched."""
+
+    pool_id: int
+    pinned: bool
+    members: list[SourceKey]
+    attached: list[SourceKey] = field(default_factory=list)
+
+    @property
+    def keys(self) -> list[SourceKey]:
+        return [*self.members, *self.attached]
+
+
+@dataclass(frozen=True)
+class _Values:
+    """A group's cafe values and, per landed value, the key that supplied it."""
+
+    values: Mapping[str, object]
+    donors: Mapping[str, SourceKey]
+    source: str
+    last_inspection_date: str | None
+
+
+@dataclass
+class _Decided:
+    rejected: set[int | None] = field(default_factory=set)
+    merged: set[int] = field(default_factory=set)
+    new: bool = False
+
+
+def _order(key: SourceKey) -> tuple[int, str]:
+    return (SOURCE_RANK.get(key[0], len(SOURCE_RANK)), key[1])
+
+
+def _new_id(key: SourceKey) -> int:
+    digest = hashlib.sha256(f"{key[0]}:{key[1]}".encode()).digest()
+    return NEW_ID_BASE + int.from_bytes(digest[:6], "big") % NEW_ID_RANGE
+
+
+def _landed_records(
+    landed: Mapping[str, Sequence[CafeCandidate]],
+) -> dict[SourceKey, CafeCandidate]:
+    records: dict[SourceKey, CafeCandidate] = {}
+    for source, rows in landed.items():
+        for c in rows:
+            if c.source != source or source not in LANDED_SOURCES:
+                raise ValueError(f"unexpected {c.source} record under {source}")
+            _check_finite(c)
+            key = (c.source, c.source_id)
+            seen = records.setdefault(key, c)
+            if seen != c or seen.raw != c.raw:
+                raise ValueError(f"two different records for {c.source}:{c.source_id}")
+    return dict(sorted(records.items()))
+
+
+def _dohmh_records(dohmh: Sequence[DohmhRecord]) -> dict[SourceKey, DohmhRecord]:
+    records: dict[SourceKey, DohmhRecord] = {}
+    for r in dohmh:
+        if any(v is not None and not math.isfinite(v) for v in (r.latitude, r.longitude)):
+            raise ValueError(f"coordinates of dohmh:{r.camis} are not finite")
+        if records.setdefault((DOHMH, r.camis), r) != r:
+            raise ValueError(f"two different records for dohmh:{r.camis}")
+    return dict(sorted(records.items()))
+
+
+def _decided(decisions: Sequence[MatchDecisionRow]) -> dict[SourceKey, _Decided]:
+    rows: dict[tuple[str, str, int | None], str] = {}
+    out: dict[SourceKey, _Decided] = {}
+    for d in decisions:
+        if d.decision not in DECISIONS:
+            raise ValueError(f"unknown decision {d.decision!r}")
+        if rows.setdefault((d.source, d.source_id, d.candidate_cafe_id), d.decision) != d.decision:
+            raise ValueError(f"two decisions for {d.source}:{d.source_id}")
+        entry = out.setdefault((d.source, d.source_id), _Decided())
+        if d.decision == "rejected":
+            entry.rejected.add(d.candidate_cafe_id)
+        elif d.decision == "new":
+            entry.new = True
+        elif d.candidate_cafe_id is None:
+            raise ValueError(f"merged without a cafe for {d.source}:{d.source_id}")
+        else:
+            entry.merged.add(d.candidate_cafe_id)
+    return out
+
+
+def _override_value(o: Override) -> str | float | None:
+    if o.field not in OWNED_FIELDS:
+        raise ValueError(f"the build does not own the field {o.field!r}")
+    if o.value is None:
+        if o.field == "name":
+            raise ValueError(f"cafe {o.cafe_id}: name cannot be overridden with null")
+        return None
+    if o.field not in COORDINATES:
+        return o.value
+    number = float(o.value)
+    if not math.isfinite(number):
+        raise ValueError(f"cafe {o.cafe_id}: {o.field} is not finite")
+    return number
+
+
+def _overridden(overrides: Sequence[Override]) -> dict[int, dict[str, str | float | None]]:
+    out: dict[int, dict[str, str | float | None]] = {}
+    for o in overrides:
+        value = _override_value(o)
+        if out.setdefault(o.cafe_id, {}).setdefault(o.field, value) != value:
+            raise ValueError(f"two overrides for cafe {o.cafe_id}, {o.field}")
+    return out
+
+
+class _Build:
+    def __init__(
+        self,
+        records: Mapping[SourceKey, CafeCandidate],
+        dohmh: Mapping[SourceKey, DohmhRecord],
+        decided: Mapping[SourceKey, _Decided],
+        overrides: Mapping[int, Mapping[str, str | float | None]],
+    ) -> None:
+        self.records = records
+        self.dohmh = dohmh
+        self.decided = decided
+        self.overrides = overrides
+        self.groups: dict[int, _Group] = {}  # by pool id
+        self.unlinked: set[SourceKey] = set()
+        # (key, pool id of the candidate) -> (score, reasons)
+        self.reviews: dict[
+            tuple[SourceKey, int | None], tuple[float | None, dict[str, object]]
+        ] = {}
+
+    # --- cafes -------------------------------------------------------------------------
+
+    def add_group(self, pool_id: int, members: Iterable[SourceKey], pinned: bool) -> None:
+        if pool_id in self.groups:
+            raise ValueError(f"two cafes have the id {pool_id}")
+        self.groups[pool_id] = _Group(pool_id, pinned, sorted(members, key=_order))
+
+    def add_new(self, members: Sequence[SourceKey]) -> None:
+        self.add_group(_new_id(min(members, key=_order)), members, pinned=False)
+
+    def final_id(self, group: _Group) -> int:
+        return group.pool_id if group.pinned else _new_id(min(group.keys, key=_order))
+
+    def overrides_of(self, group: _Group) -> dict[str, str | float | None]:
+        """The overrides of every id the group goes by; its final id wins."""
+        ids = [group.pool_id]
+        if not group.pinned:
+            ids = [*sorted(_new_id(k) for k in group.keys), self.final_id(group)]
+        found: dict[str, str | float | None] = {}
+        for cafe_id in ids:
+            found.update(self.overrides.get(cafe_id, {}))
+        return found
+
+    def values(self, group: _Group) -> _Values:
+        """The group's cafe values: donor and fill rules, then overrides."""
+        keys = group.keys
+        values: dict[str, object] = dict.fromkeys((*OWNED_FIELDS, "camis", "neighborhood_code"))
+        donors: dict[str, SourceKey] = {}
+        permits = sorted((k for k in keys if k[0] == DOHMH), key=_order)
+        inspected = next((self.dohmh[k] for k in permits if k in self.dohmh), None)
+
+        # Members first, then the records this build linked.
+        ordered: list[CafeCandidate] = []
+        for part, linked in ((group.members, False), (group.attached, True)):
+            found = [self.records[k] for k in part if k in self.records]
+            if inspected is not None:
+                found.sort(key=lambda c: (c.source, c.source_id))
+            elif linked:
+                found.sort(key=lambda c: (not _donates(c), c.source, c.source_id))
+            else:
+                found.sort(key=lambda c: (not qualifies_as_new_cafe(c), not _donates(c), _rank(c)))
+            ordered.extend(found)
+
+        filled: tuple[str, ...] = ("website", "opening_hours")
+        if inspected is not None:
+            key = (DOHMH, inspected.camis)
+            for name in DOHMH_FIELDS:
+                value = getattr(inspected, name)
+                values[name] = None if value == "" else value
+                donors[name] = key
+            values["neighborhood_code"] = inspected.neighborhood_code
+        elif ordered:
+            head = ordered[0]
+            for name in ("name", "borough", "latitude", "longitude"):
+                values[name] = getattr(head, name)
+                donors[name] = (head.source, head.source_id)
+            filled = ("address", "zipcode", "phone", *filled)
+        for name in filled:
+            values[name] = _first_value(ordered, name)
+            for c in ordered:
+                if _donates(c) and getattr(c, name):
+                    donors[name] = (c.source, c.source_id)
+                    break
+        if permits:
+            values["camis"] = inspected.camis if inspected else permits[0][1]
+        for name, value in self.overrides_of(group).items():
+            values[name] = value
+            donors.pop(name, None)
+        if permits:
+            source = DOHMH_CAFE_SOURCE
+        else:
+            source = ordered[0].source if ordered else min(keys, key=_order)[0]
+        last_inspection_date = inspected.last_inspection_date if inspected else None
+        return _Values(values, donors, source, last_inspection_date)
+
+    def existing(self, group: _Group) -> ExistingCafe | None:
+        """``group`` as the matcher sees it; None when it has nothing to match on."""
+        v = self.values(group).values
+        name, address, phone = v["name"], v["address"], v["phone"]
+        website, hours = v["website"], v["opening_hours"]
+        lat, lon = v["latitude"], v["longitude"]
+        if not isinstance(name, str):
+            return None
+        return ExistingCafe(
+            id=group.pool_id,
+            name=name,
+            address=address if isinstance(address, str) else None,
+            phone=phone if isinstance(phone, str) else None,
+            website=website if isinstance(website, str) else None,
+            latitude=lat if isinstance(lat, float | int) else None,
+            longitude=lon if isinstance(lon, float | int) else None,
+            opening_hours=hours if isinstance(hours, str) else None,
+        )
+
+    def pool(self, groups: Iterable[_Group]) -> list[ExistingCafe]:
+        found = (self.existing(g) for g in sorted(groups, key=lambda g: g.pool_id))
+        return [cafe for cafe in found if cafe is not None]
+
+    def blocked(self, key: SourceKey, group: _Group) -> bool:
+        """True when ``key`` was rejected for ``group``, under any id it goes by."""
+        rejected = self.decided[key].rejected if key in self.decided else set()
+        if not rejected:
+            return False
+        ids = {group.pool_id}
+        if not group.pinned:
+            ids.update(_new_id(k) for k in group.keys)
+            ids.add(_new_id(min([*group.keys, key], key=_order)))
+        return bool(ids & rejected)
+
+    # --- unlinked rows -----------------------------------------------------------------
+
+    def review(
+        self,
+        key: SourceKey,
+        candidate: int | None,
+        score: float | None,
+        reasons: Mapping[str, object],
+    ) -> None:
+        """Hold ``key`` for review, unless its rejections leave nothing to ask."""
+        if key in self.decided and candidate in self.decided[key].rejected:
+            return
+        self.unlinked.add(key)
+        self.reviews.setdefault((key, candidate), (score, dict(reasons)))
+
+    def may_create(self, key: SourceKey) -> bool:
+        """False, holding the key for review if need be, when it may not be a new cafe."""
+        rejected = self.decided[key].rejected if key in self.decided else set()
+        if None in rejected:
+            return False
+        if _new_id(key) in rejected:
+            self.review(key, None, None, {"rule": "rejected_own_cafe"})
+            return False
+        return True
+
+    # --- matching ----------------------------------------------------------------------
+
+    def match_dohmh(self, keys: Sequence[SourceKey]) -> None:
+        targets = [
+            g for g in self.groups.values() if g.pinned and all(k[0] != DOHMH for k in g.members)
+        ]
+        cafes = self.pool(targets)
+        index = GridIndex(cafes)
+        for key in keys:
+            r = self.dohmh[key]
+            decision = None
+            if r.latitude is not None and r.longitude is not None:
+                near = index
+                if key in self.decided:
+                    near = GridIndex([c for c in cafes if not self.blocked(key, self.groups[c.id])])
+                candidate = CafeCandidate(
+                    source=DOHMH,
+                    source_id=r.camis,
+                    name=r.name,
+                    address=r.address,
+                    zipcode=r.zipcode,
+                    borough=r.borough,
+                    phone=r.phone,
+                    website=None,
+                    latitude=r.latitude,
+                    longitude=r.longitude,
+                    primary_category=None,
+                    alternate_categories=(),
+                    confidence=None,
+                    operating_status=None,
+                    brand=None,
+                    opening_hours=None,
+                    raw={},
+                )
+                decision = match(candidate, near)
+            if decision is None or decision.kind == "new":
+                if self.may_create(key):
+                    self.add_new([key])
+                continue
+            assert decision.cafe_id is not None
+            group = self.groups[decision.cafe_id]
+            if decision.kind == "accept" and all(k[0] != DOHMH for k in group.attached):
+                group.attached.append(key)
+                continue
+            for cafe_id in _review_ids(decision):
+                self.review(key, cafe_id, decision.score, decision.reasons)
+
+    def plan(self, keys: Sequence[SourceKey], cafes: Sequence[ExistingCafe], alone: bool) -> None:
+        """Run ``build_plan`` for ``keys`` against ``cafes`` and take over its result.
+
+        ``alone`` is a single key with rejections, which may not be allowed a new cafe.
+        """
+        plan = build_plan([self.records[k] for k in keys], cafes, {})
+        for new in plan.new_cafes:
+            if not alone or self.may_create(new.source_keys[0]):
+                self.add_new(new.source_keys)
+        for row in plan.source_rows:
+            if row.cafe_id is not None:
+                self.groups[row.cafe_id].attached.append((row.source, row.source_id))
+        for r in plan.reviews:
+            key = (r.source, r.source_id)
+            twin = r.reasons.get("twin_of")
+            # A null-candidate twin review stays null: the twin is named in its reasons.
+            reasons = dict(r.reasons)
+            if isinstance(twin, list):
+                reasons["twin_of"] = list(twin)
+            self.review(key, r.candidate_cafe_id, r.score, reasons)
+
+    def link_merged(self, keys: Sequence[SourceKey]) -> None:
+        by_id: dict[int, _Group] = {}
+        for group in self.groups.values():
+            if not group.pinned:
+                by_id.update({_new_id(k): group for k in group.keys})
+        by_id.update({self.final_id(g): g for g in self.groups.values()})
+        # Resolve every target before linking any, so the order of keys cannot matter.
+        targets = {
+            k: {cafe_id: by_id.get(cafe_id) for cafe_id in sorted(self.decided[k].merged)}
+            for k in keys
+        }
+        for key, found in targets.items():
+            groups = list(found.values())
+            if len(groups) == 1 and groups[0] is not None and not self.decided[key].new:
+                groups[0].attached.append(key)
+                continue
+            for target in groups:
+                if target is None:
+                    self.review(key, None, None, {"rule": "merged_target_missing"})
+                else:
+                    self.review(key, target.pool_id, None, {"rule": "merged_conflict"})
+
+
+def build_cafes(
+    landed: Mapping[str, Sequence[CafeCandidate]],
+    identity: Mapping[SourceKey, int],
+    decisions: Sequence[MatchDecisionRow],
+    overrides: Sequence[Override],
+    dohmh: Sequence[DohmhRecord],
+    *,
+    harvest_request_ids: Mapping[SourceKey, int | None],
+) -> BuildOutput:
+    """Return the cafes, links, field sources and pending reviews; see the module docstring."""
+    records = _landed_records(landed)
+    permits = _dohmh_records(dohmh)
+    decided = _decided(decisions)
+    build = _Build(records, permits, decided, _overridden(overrides))
+
+    pinned: dict[int, list[SourceKey]] = {}
+    for key, cafe_id in identity.items():
+        pinned.setdefault(cafe_id, []).append(key)
+    for cafe_id, members in sorted(pinned.items()):
+        build.add_group(cafe_id, members, pinned=True)
+
+    free = sorted((k for k in (*permits, *records) if k not in identity), key=_order)
+    merged: list[SourceKey] = []
+    undecided: list[SourceKey] = []
+    for key in free:
+        entry = decided.get(key)
+        if entry is not None and entry.merged:
+            merged.append(key)
+        elif entry is not None and entry.new:
+            build.add_new([key])
+        else:
+            undecided.append(key)
+
+    build.match_dohmh([k for k in undecided if k[0] == DOHMH])
+    places = [k for k in undecided if k[0] != DOHMH]
+    constrained = [k for k in places if k in decided and decided[k].rejected]
+    held = set(constrained)
+    build.plan([k for k in places if k not in held], build.pool(build.groups.values()), False)
+    for key in sorted(constrained, key=lambda k: _rank(records[k])):
+        allowed = [g for g in build.groups.values() if not build.blocked(key, g)]
+        build.plan([key], build.pool(allowed), True)
+    build.link_merged(merged)
+
+    return _output(build, harvest_request_ids)
+
+
+def _text_or_none(value: object) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _float_or_none(value: object) -> float | None:
+    return float(value) if isinstance(value, float | int) else None
+
+
+def _output(build: _Build, request_ids: Mapping[SourceKey, int | None]) -> BuildOutput:
+    final: dict[int, int] = {}
+    taken: set[int] = set()
+    for pool_id, group in build.groups.items():
+        cafe_id = build.final_id(group)
+        if cafe_id in taken:
+            raise ValueError(f"two cafes have the id {cafe_id}")
+        taken.add(cafe_id)
+        final[pool_id] = cafe_id
+
+    cafes: list[BuiltCafe] = []
+    field_sources: list[BuiltFieldSource] = []
+    links: dict[SourceKey, int | None] = dict.fromkeys(build.unlinked)
+    without_record = 0
+    for pool_id, group in build.groups.items():
+        cafe_id = final[pool_id]
+        keys = group.keys
+        links.update(dict.fromkeys(keys, cafe_id))
+        built = build.values(group)
+        v = built.values
+        if not any(k in build.records or k in build.dohmh for k in keys):
+            without_record += 1
+        cafes.append(
+            BuiltCafe(
+                id=cafe_id,
+                camis=_text_or_none(v["camis"]),
+                source=built.source,
+                name=_text_or_none(v["name"]),
+                address=_text_or_none(v["address"]),
+                borough=_text_or_none(v["borough"]),
+                zipcode=_text_or_none(v["zipcode"]),
+                phone=_text_or_none(v["phone"]),
+                website=_text_or_none(v["website"]),
+                latitude=_float_or_none(v["latitude"]),
+                longitude=_float_or_none(v["longitude"]),
+                opening_hours=_text_or_none(v["opening_hours"]),
+                neighborhood_code=_text_or_none(v["neighborhood_code"]),
+                last_inspection_date=built.last_inspection_date,
+            )
+        )
+        for name in FIELDS:
+            value, donor = v[name], built.donors.get(name)
+            if value is None or donor is None:
+                continue
+            field_sources.append(
+                BuiltFieldSource(
+                    cafe_id, name, str(value), donor[0], donor[1], request_ids.get(donor)
+                )
+            )
+
+    sources: list[BuiltSource] = []
+    for key, linked_id in sorted(links.items()):
+        record = build.records.get(key)
+        permit = build.dohmh.get(key)
+        label = record.name if record else permit.name if permit else None
+        confidence = record.confidence if record else None
+        raw = dict(record.raw) if record else {}
+        sources.append(BuiltSource(key[0], key[1], linked_id, label, confidence, raw))
+
+    reviews = [
+        BuiltReview(key[0], key[1], None if candidate is None else final[candidate], score, reasons)
+        for (key, candidate), (score, reasons) in build.reviews.items()
+    ]
+    reviews.sort(
+        key=lambda r: (
+            r.source,
+            r.source_id,
+            -1 if r.candidate_cafe_id is None else r.candidate_cafe_id,
+        )
+    )
+    cafes.sort(key=lambda c: c.id)
+    field_sources.sort(key=lambda f: (f.cafe_id, f.field))
+    stats = {
+        "cafes": len(cafes),
+        "cafes_without_record": without_record,
+        "field_sources": len(field_sources),
+        "new_cafes": sum(not g.pinned for g in build.groups.values()),
+        "reviews": len(reviews),
+        "sources": len(sources),
+        "unlinked": len(build.unlinked),
+    }
+    return BuildOutput(tuple(cafes), tuple(sources), tuple(field_sources), tuple(reviews), stats)
+
+
+__all__ = [
+    "BuildOutput",
+    "BuiltCafe",
+    "BuiltFieldSource",
+    "BuiltReview",
+    "BuiltSource",
+    "DohmhRecord",
+    "MatchDecisionRow",
+    "Override",
+    "build_cafes",
+]
