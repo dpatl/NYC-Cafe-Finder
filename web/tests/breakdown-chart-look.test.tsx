@@ -11,7 +11,7 @@ import {
   type ChartBar,
 } from "@/components/explore/breakdown-chart";
 import { contrastRatio } from "./helpers/contrast";
-import { resolveVars, rootVariables } from "./helpers/design-css";
+import { resolveVars, rootVariables, THEMES } from "./helpers/design-css";
 import { readWeb } from "./helpers/repo";
 
 vi.mock("recharts", async (importOriginal) => ({
@@ -36,10 +36,6 @@ const bar = (value: string, more: Partial<ChartBar> = {}): ChartBar => ({
   ...more,
 });
 
-const variables = rootVariables(readWeb("src/app/globals.css"));
-const colour = (value: string | null): string =>
-  resolveVars(value ?? "", variables);
-
 const WEIGHTS: Record<string, number> = {
   "font-normal": 400,
   "font-medium": 500,
@@ -60,9 +56,6 @@ function labelWeight(link: HTMLElement, text: string): number {
   }
   return 400;
 }
-
-/** Only 400 and 600 are loaded: from 501 up a browser draws the 600 file. */
-const drawnWeight = (weight: number): number => (weight > 500 ? 600 : 400);
 
 function draw(bars: ChartBar[]) {
   const { container } = render(<BreakdownChart bars={bars} />);
@@ -102,18 +95,25 @@ describe("criterion 6: bars are told apart without colour", () => {
   });
 
   it("the chosen bar's label is drawn heavier than the others", () => {
-    // With only 400 and 600 loaded, semibold beside bold looks the same.
+    // Task 409: Inter 400 to 700 are all loaded, so each weight is drawn.
     const weights = draw(BARS).map(({ link }, index) =>
-      drawnWeight(labelWeight(link, BARS[index]!.value)),
+      labelWeight(link, BARS[index]!.value),
     );
     expect(weights).toEqual([400, 600, 400, 400]);
   });
 
-  it("every bar has an outline of at least 3:1 on the card", () => {
-    const card = variables.get("--card") ?? "";
-    const faint = draw(BARS)
-      .map(({ shape }) => colour(shape.getAttribute("stroke")))
-      .filter((stroke) => contrastRatio(stroke, card) < 3);
-    expect(faint).toEqual([]);
-  });
+  it.each(THEMES)(
+    "every bar has an outline of at least 3:1 on the card in %s",
+    (theme) => {
+      const css = readWeb("src/app/globals.css");
+      const variables = rootVariables(css, theme);
+      const card = variables.get("--card") ?? "";
+      const faint = draw(BARS)
+        .map(({ shape }) =>
+          resolveVars(shape.getAttribute("stroke") ?? "", variables),
+        )
+        .filter((stroke) => contrastRatio(stroke, card) < 3);
+      expect(faint).toEqual([]);
+    },
+  );
 });

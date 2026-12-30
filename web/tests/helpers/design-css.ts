@@ -45,18 +45,30 @@ function wrappers(node: Node): string[] {
   return names;
 }
 
+export type Theme = "light" | "dark";
+export const THEMES: readonly Theme[] = ["light", "dark"];
+
+const SCHEME = /^media \(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/i;
+
 /**
- * Custom properties on `:root`. A rule outside any layer beats Tailwind's
- * `@layer theme`, as in the browser; within each, the last value wins.
+ * Custom properties on `:root`, as a device in this theme sees them (task
+ * 409). A rule outside any layer beats Tailwind's `@layer theme`, as in the
+ * browser; within each, the last value wins. A `prefers-color-scheme` rule
+ * adds no weight: a light value written after the dark one beats it.
  */
-export function rootVariables(css: string): Map<string, string> {
+export function rootVariables(
+  css: string,
+  theme: Theme = "light",
+): Map<string, string> {
   const layered = new Map<string, string>();
   const plain = new Map<string, string>();
   postcss.parse(css).walkDecls(/^--/, (declaration) => {
     const rule = declaration.parent;
     if (rule?.type !== "rule") return;
     if (!(rule as postcss.Rule).selectors.includes(":root")) return;
-    const around = wrappers(rule).join();
+    const around = wrappers(rule)
+      .filter((name) => SCHEME.exec(name)?.[1]?.toLowerCase() !== theme)
+      .join();
     if (around === "") plain.set(declaration.prop, declaration.value.trim());
     if (around === "layer theme") {
       layered.set(declaration.prop, declaration.value.trim());

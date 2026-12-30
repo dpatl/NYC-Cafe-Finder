@@ -4,20 +4,23 @@
 // web/src components resolves to a token. The sweep below is the test that
 // fails on a hex colour literal in web/src/components or web/src/app/**/*.tsx.
 //
-// Task 238: the tokens are the approved direction, A "Morning paper", as drawn
-// in design/mood-board/index.html. Expected values are read from the board, so
-// this file repeats no colour. "Under 400 KB" is decimal, which also meets the
-// binary reading. Criterion 7 needs a real browser and is not covered here.
+// Task 409: the look is redesign v2, option B "Floating cards", in light and in
+// dark. It replaces task 238's "Morning paper". Expected colours are read from
+// design/v2-mockups/b.css, except the five pairs that file does not define;
+// those are the spec's. "Under 400 KB" is decimal, which also meets the binary
+// reading. Criterion 10 needs a real browser and is not covered here. Radius,
+// shadow and ink rules are task 410's: their checks are as task 238 left them.
 //
 // Task 241, criterion 1: the old bold look is gone from pages and components.
 // It also removed --shadow-pop, so of the task 238 tests that used it, one
 // ("shadow-soft and shadow-pop are the same") was removed and the other
 // ("draws nothing") was narrowed to --shadow-soft.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import path from "node:path";
+import postcss from "postcss";
 import { beforeAll, describe, expect, it } from "vitest";
+import { cn } from "@/lib/utils";
 import { findHardCodedColours } from "./helpers/colour-scan";
-import { contrastRatio, isHex6, PAIRS } from "./helpers/contrast";
+import { APP_PAIRS, contrastRatio, isHex6, PAIRS } from "./helpers/contrast";
 import {
   compileCss,
   declarationsFor,
@@ -28,6 +31,8 @@ import {
   resolveVars,
   rootVariables,
   splitList,
+  type Theme,
+  THEMES,
 } from "./helpers/design-css";
 import {
   colourTokens,
@@ -36,35 +41,40 @@ import {
   localPath,
   markdownLinks,
   markdownSection,
-  palette,
   shownMarkdown,
-  squash,
 } from "./helpers/mood-board";
 import { findOldLook, headingTags } from "./helpers/old-look";
-import { git, lines, readWeb, walkWeb, webPath } from "./helpers/repo";
+import { baseRef, git, lines, readWeb, walkWeb, webPath } from "./helpers/repo";
+import { tokenSets } from "./helpers/v2-mockups";
 
 /** 2026-12-28, 28 December 2026 or December 28, 2026. */
 const APPROVED_ON =
   /\b2026-12-28\b|\b28(?:th)? Dec(?:ember)? 2026\b|\bDec(?:ember)? 28(?:th)?,? 2026\b/i;
+/** The day the owner picked option B. */
+const PICKED_ON =
+  /\b2026-12-29\b|\b29(?:th)? Dec(?:ember)? 2026\b|\bDec(?:ember)? 29(?:th)?,? 2026\b/i;
 
 const matches = (source: string): string[] =>
   findHardCodedColours(source).map((finding) => finding.match);
 
-describe("DESIGN.md states the approved direction", () => {
-  // Task 238, criterion 1. These replace task 102's placeholder checks: the
-  // owner approved a direction on 2026-12-28.
+describe("DESIGN.md states the picked look", () => {
+  // Task 409, criterion 8. These replace task 238's checks for "Morning paper".
   const top = (): string =>
     readWeb("DESIGN.md").split(/\r?\n/).slice(0, 15).join("\n");
 
-  it("task 238 criterion 1: the top names Morning paper and its approval date", () => {
-    expect(top()).toMatch(/morning\s+(?:>\s*)?paper/i);
-    expect(top()).toMatch(APPROVED_ON);
+  it("task 409 criterion 8: the top names option B, Floating cards, and its pick date", () => {
+    const text = top().replace(/[\s>*_]+/g, " ");
+    expect(text).toMatch(/\boption B\b/i);
+    expect(text).toMatch(/\bfloating cards\b/i);
+    expect(text).toMatch(PICKED_ON);
+    expect(text).toMatch(/\blight\b/i);
+    expect(text).toMatch(/\bdark\b/i);
   });
 
-  it("task 238 criterion 1: the top links design/mood-board/", () => {
+  it("task 409 criterion 8: the top links design/v2-mockups/", () => {
     const targets = markdownLinks(top()).map(({ url }) => localPath(url));
     expect(
-      targets.filter((file) => file?.match(/^design\/mood-board(?:\/|$)/)),
+      targets.filter((file) => file?.match(/^design\/v2-mockups(?:\/|$)/)),
     ).not.toEqual([]);
     for (const file of targets.filter((target) => target !== null)) {
       expect(existsSync(webPath(file)), file).toBe(true);
@@ -310,11 +320,11 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
       return names
         .filter(
           (name) =>
-            /^(?:tracking-tight|font-(?:semibold|bold|extrabold|black))$/.test(
+            /^(?:tracking-\w+|font-(?:thin|light|normal|medium|semibold|bold|extrabold|black))$/.test(
               name,
             ) ||
             (tag.startsWith("<h1") &&
-              /^text-(?:xs|sm|base|lg|xl|3xl)$/.test(name)),
+              /^text-(?:xs|sm|base|md|lg|xl|3xl)$/.test(name)),
         )
         .map((name) => `${file} ${tag.slice(0, 3)}> ${name}`);
     });
@@ -333,7 +343,7 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
   });
 
   it("sweep: a link or button filled with bg-primary has a ring offset", () => {
-    // Without it the terracotta focus ring is lost on the terracotta fill.
+    // Without it the focus ring is lost on a fill of the same colour.
     const lost = files.filter((file) => {
       const source = readWeb(file);
       return (
@@ -397,18 +407,12 @@ describe("task 241: the readers used by the sweep", () => {
   });
 });
 
-// ---------------------------------------------------------------- task 238
+// ------------------------------------------- task 409 (replaces task 238's look)
 
-const globals = (): string => readWeb("src/app/globals.css");
-const boardCss = (): string =>
-  [
-    ...readWeb("design/mood-board/index.html").matchAll(
-      /<style>([\s\S]*?)<\/style>/g,
-    ),
-  ]
-    .map((hit) => hit[1] ?? "")
-    .join("\n");
-const boardPalette = (): Map<string, string> => palette(boardCss(), "a");
+const GLOBALS = "src/app/globals.css";
+const MOCKUPS = "design/v2-mockups";
+const globals = (): string => readWeb(GLOBALS);
+const mockup = (file: string): string => readWeb(MOCKUPS, file);
 
 /** The colour tokens there were before task 238; components use them all. */
 const COLOUR_NAMES = [
@@ -430,8 +434,80 @@ const COLOUR_NAMES = [
   "--ring",
 ];
 
-const HEADING_FONT = "Newsreader";
-const BODY_FONT = "Source Sans 3";
+/** Colours of option B, as its mockup draws them, without the drawn map's. */
+function drawn(theme: Theme): Map<string, string> {
+  const set = new Map(
+    [...tokenSets(mockup("b.css"))[theme]].filter(([, value]) => isHex6(value)),
+  );
+  set.delete("--map-land");
+  return set;
+}
+
+/** Same as another pair of the theme, from the spec. */
+const SAME_AS = { popover: "card", accent: "secondary", success: "primary" };
+/** The pairs b.css does not have and no other token gives, from the spec. */
+const DERIVED: Record<Theme, Record<string, string>> = {
+  light: {
+    "--destructive": "#b3261e",
+    "--destructive-foreground": "#ffffff",
+    "--warning": "#f5c451",
+    "--warning-foreground": "#2b2000",
+  },
+  dark: {
+    "--destructive": "#ff8a80",
+    "--destructive-foreground": "#3b0906",
+    "--warning": "#e8b84a",
+    "--warning-foreground": "#2b2000",
+  },
+};
+
+/** Every colour the app must have in a theme, in lower case. */
+function wanted(theme: Theme): Record<string, string> {
+  const set = drawn(theme);
+  for (const [name, source] of Object.entries(SAME_AS)) {
+    set.set(`--${name}`, set.get(`--${source}`) ?? "");
+    set.set(
+      `--${name}-foreground`,
+      set.get(`--${source}-foreground`) ?? "missing",
+    );
+  }
+  for (const [name, value] of Object.entries(DERIVED[theme])) {
+    set.set(name, value);
+  }
+  return Object.fromEntries(
+    [...set].map(([name, value]) => [name, value.toLowerCase()]),
+  );
+}
+
+const lowered = (
+  names: Iterable<string>,
+  read: (name: string) => string | undefined,
+): Record<string, string> =>
+  Object.fromEntries(
+    [...names].map((name) => [name, (read(name) ?? "missing").toLowerCase()]),
+  );
+
+/** The `:root` rules that set a colour token, and the at-rules around them. */
+function colourBlocks(css: string): { around: string; names: string[] }[] {
+  const blocks: { around: string; names: string[] }[] = [];
+  postcss.parse(css).walkRules((rule) => {
+    const names = rule.nodes.flatMap((node) =>
+      node.type === "decl" && COLOUR_NAMES.includes(node.prop)
+        ? [node.prop]
+        : [],
+    );
+    if (names.length === 0) return;
+    const around = [rule.selector];
+    let parent: postcss.Node | undefined = rule.parent;
+    while (parent !== undefined && parent.type !== "root") {
+      const { name, params } = parent as postcss.AtRule;
+      around.unshift(`@${name} ${params}`.replace(/\s*:\s*/g, ": "));
+      parent = parent.parent;
+    }
+    blocks.push({ around: around.join(" "), names });
+  });
+  return blocks;
+}
 
 describe("task 238 criterion 2: the mood board records the approval", () => {
   it('has one line "Approved by the owner on <date>: <answer>"', () => {
@@ -445,7 +521,19 @@ describe("task 238 criterion 2: the mood board records the approval", () => {
   });
 });
 
-describe("task 238 criterion 3: DESIGN.md describes the new look", () => {
+/** The type scale, from the spec: pixels at the default 16px root. */
+const SCALE = [
+  ["text-xs", "0.75rem", 12],
+  ["text-sm", "0.8125rem", 13],
+  ["text-base", "0.9375rem", 15],
+  ["text-md", "1rem", 16],
+  ["text-lg", "1.0625rem", 17],
+  ["text-xl", "1.25rem", 20],
+  ["text-2xl", "1.5rem", 24],
+  ["text-3xl", "1.75rem", 28],
+] as const;
+
+describe("task 409 criterion 8: DESIGN.md describes redesign v2", () => {
   const section = (title: RegExp): string => {
     const text = markdownSection(readWeb("DESIGN.md"), title);
     if (text === null) throw new Error(`DESIGN.md has no heading ${title}`);
@@ -453,6 +541,7 @@ describe("task 238 criterion 3: DESIGN.md describes the new look", () => {
   };
 
   it.each([
+    ["how tokens work", /^#+\s+how tokens work\b/i],
     ["colours", /^#+\s+colou?rs?\b/i],
     ["type scale", /^#+\s+type scale\b/i],
     ["spacing", /^#+\s+spacing\b/i],
@@ -466,7 +555,13 @@ describe("task 238 criterion 3: DESIGN.md describes the new look", () => {
     expect(isSentence(section(title))).toBe(true);
   });
 
-  it("the colour section names every colour token of :root", () => {
+  it('has no "Pending: redesign v2" heading', () => {
+    // The raw file, so that it is not left in a comment either.
+    expect(readWeb("DESIGN.md")).not.toMatch(/^\s*#+\s*Pending\b/im);
+    expect(readWeb("DESIGN.md")).not.toMatch(/redesign v2 is pending/i);
+  });
+
+  it("the colour section names every colour token", () => {
     const text = section(/^#+\s+colou?rs?\b/i);
     const names = [...new Set([...COLOUR_NAMES, ...colourTokens(globals())])];
     expect(
@@ -474,27 +569,50 @@ describe("task 238 criterion 3: DESIGN.md describes the new look", () => {
     ).toEqual([]);
   });
 
-  it("a hex colour written in DESIGN.md is a value of the palette", () => {
-    const known = [...boardPalette().values()];
+  it.each([
+    ["how tokens work", /^#+\s+how tokens work\b/i],
+    ["colours", /^#+\s+colou?rs?\b/i],
+  ])("%s covers both themes", (_label, title) => {
+    expect(section(title)).toMatch(/\blight\b/i);
+    expect(section(title)).toMatch(/\bdark\b/i);
+  });
+
+  it("a hex colour written in DESIGN.md is a value of either theme", () => {
+    const known = THEMES.flatMap((theme) => Object.values(wanted(theme)));
     const shown = readWeb("DESIGN.md").match(/#[0-9a-f]{6}\b/gi) ?? [];
     expect(shown.filter((hex) => !known.includes(hex.toLowerCase()))).toEqual(
       [],
     );
   });
 
-  it("no longer describes the old colours, fonts, radius and shadow", () => {
-    expect(section(/^#+\s+colou?rs?\b/i)).not.toMatch(
-      /\bcoral\b|\bsunny\b|\baqua\b/i,
+  it.each([
+    ["the old fonts", /newsreader|source sans/i],
+    ["a serif", /(?<!sans[-\s])\bserif\b/i],
+    ["the old colour names", /terracotta|paper cream|\boat\b|\bblush\b/i],
+    ["the lack of a dark theme", /\bno dark (?:theme|mode)\b/i],
+    ["Morning paper as the look", /look is\s+(?:>\s*)?["'\u201c]?morning\s/i],
+    ["the board as the source of the colours", /values are direction A/i],
+  ])("no longer describes %s", (_label, pattern) => {
+    expect(
+      lines(readWeb("DESIGN.md")).filter((row) => pattern.test(row)),
+    ).toEqual([]);
+    expect(readWeb("DESIGN.md").replace(/\s+/g, " ")).not.toMatch(pattern);
+  });
+
+  it("the type scale names Inter and each class with its size", () => {
+    const rows = section(/^#+\s+type scale\b/i).split("\n");
+    expect(rows.join("\n")).toMatch(/\bInter\b/);
+    const missing = SCALE.filter(
+      ([name, rem, px]) =>
+        !rows.some(
+          (row) =>
+            new RegExp(`${name}(?![\\w-])`).test(row) &&
+            new RegExp(
+              `(?<![\\d.])(?:${rem.replace(".", "\\.")}|${px}\\s?px)(?!\\w)`,
+            ).test(row),
+        ),
     );
-    const type = section(/^#+\s+type scale\b/i);
-    expect(type).not.toMatch(/system fonts only|rounded sans/i);
-    expect(type).toContain(HEADING_FONT);
-    expect(type).toContain(BODY_FONT);
-    expect(type).toContain("font-heading");
-    expect(section(/^#+\s+radius\b/i)).not.toContain("0.75rem");
-    expect(section(/^#+\s+component rules\b/i)).not.toMatch(
-      /hard\s+`shadow-pop`|"bold" means/i,
-    );
+    expect(missing.map(([name]) => name)).toEqual([]);
   });
 
   it("photography covers cropping, credit, licences and a cafe without a photo", () => {
@@ -571,104 +689,229 @@ describe("task 252 criterion 2: Photography has the rule for images shown by lin
   });
 });
 
-describe("task 238 criterion 4: the colour tokens", () => {
-  it("keep all their names, and globals.css has one :root block", () => {
-    expect(colourTokens(globals()).sort()).toEqual([...COLOUR_NAMES].sort());
-    // public-map.test.tsx reads the first ":root { ... }" with this pattern.
-    const blocks = [...globals().matchAll(/:root\s*\{([^}]*)\}/g)];
-    expect(blocks).toHaveLength(1);
-    const names = [...blocks[0]![1]!.matchAll(/(--[\w-]+)\s*:/g)].map(
-      (hit) => hit[1] ?? "",
-    );
-    expect(names).toEqual(expect.arrayContaining(COLOUR_NAMES));
-    expect(names.filter((name, at) => names.indexOf(name) !== at)).toEqual([]);
-  });
-
-  it("are all 6-digit hex", () => {
-    const values = rootVariables(globals());
-    expect(
-      COLOUR_NAMES.filter((name) => !isHex6(values.get(name) ?? "")).map(
-        (name) => `${name}: ${values.get(name) ?? "missing"}`,
-      ),
-    ).toEqual([]);
-  });
-
-  it("are the palette of direction A, as drawn on the mood board", () => {
-    const values = rootVariables(globals());
-    const board = boardPalette();
-    expect(board.size).toBeGreaterThanOrEqual(COLOUR_NAMES.length);
-    const pick = (from: Map<string, string>): Record<string, string> =>
-      Object.fromEntries(
-        COLOUR_NAMES.map((name) => [
-          name,
-          (from.get(name) ?? "").toLowerCase(),
-        ]),
+describe("task 409 criteria 1 and 2: the colour tokens in light and dark", () => {
+  it("b.css gives the colours this file expects of it", () => {
+    for (const theme of THEMES) {
+      expect(drawn(theme).size, theme).toBe(13);
+      expect(Object.keys(wanted(theme)).sort()).toEqual(
+        [...COLOUR_NAMES].sort(),
       );
-    expect(pick(values)).toEqual(pick(board));
+      expect(
+        Object.values(wanted(theme)).filter((value) => !isHex6(value)),
+      ).toEqual([]);
+    }
+    expect(COLOUR_NAMES).toHaveLength(23);
   });
 
-  it.each(PAIRS)("%s on %s is at least %d", (front, back, least) => {
-    const values = rootVariables(globals());
+  it.each(THEMES)("criterion 1: the %s colours are those of b.css", (theme) => {
+    const names = drawn(theme).keys();
+    const values = tokenSets(globals())[theme];
+    expect(lowered(names, (name) => values.get(name))).toEqual(
+      lowered(drawn(theme).keys(), (name) => drawn(theme).get(name)),
+    );
+  });
+
+  it.each(THEMES)(
+    "criterion 2: the %s colours b.css lacks are those of the spec",
+    (theme) => {
+      const names = COLOUR_NAMES.filter((name) => !drawn(theme).has(name));
+      expect(names).toHaveLength(10);
+      const values = tokenSets(globals())[theme];
+      expect(lowered(names, (name) => values.get(name))).toEqual(
+        lowered(names, (name) => wanted(theme)[name]),
+      );
+    },
+  );
+
+  it.each(THEMES)(
+    "criterion 2: %s defines the 23 names, all 6-digit hex, and no other colour",
+    (theme) => {
+      const colours = [...tokenSets(globals())[theme]].filter(
+        ([name, value]) =>
+          COLOUR_NAMES.includes(name) ||
+          /^(?:#|(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\()/i.test(value),
+      );
+      expect(colours.map(([name]) => name).sort()).toEqual(
+        [...COLOUR_NAMES].sort(),
+      );
+      expect(colours.filter(([, value]) => !isHex6(value))).toEqual([]);
+    },
+  );
+
+  it("there is one light block, then one dark media block, and no other", () => {
+    const blocks = colourBlocks(globals());
+    // No `.dark` class or data attribute: the device decides, with no switch.
+    expect(blocks.map(({ around }) => around)).toEqual([
+      ":root",
+      "@media (prefers-color-scheme: dark) :root",
+    ]);
+    for (const { names } of blocks) {
+      expect([...names].sort()).toEqual([...COLOUR_NAMES].sort());
+    }
+  });
+
+  it("the first :root { ... } in the text holds the light colours", () => {
+    // public-map.test.tsx reads it with this pattern.
+    const first = /:root\s*\{([^}]*)\}/.exec(globals())?.[1] ?? "";
+    const values = tokenSets(`:root {${first}}`).light;
+    expect(lowered(COLOUR_NAMES, (name) => values.get(name))).toEqual(
+      wanted("light"),
+    );
+  });
+});
+
+describe("task 409 criterion 3: contrast in both themes", () => {
+  it.each(
+    THEMES.flatMap((theme) =>
+      APP_PAIRS.map(
+        ([front, back, least]) => [theme, front, back, least] as const,
+      ),
+    ),
+  )("%s: %s on %s is at least %d", (theme, front, back, least) => {
+    // Without a dark block this would only measure the light theme twice.
+    const values = tokenSets(globals())[theme];
     expect(
       contrastRatio(values.get(front) ?? "", values.get(back) ?? ""),
     ).toBeGreaterThanOrEqual(least);
   });
+
+  it("the list has every pair of the criterion, and PAIRS is a part of it", () => {
+    const has = new Map(
+      APP_PAIRS.map(([front, back, least]) => [`${front} ${back}`, least]),
+    );
+    for (const name of COLOUR_NAMES) {
+      const surface = name.replace(/(?<=\w)-foreground$/, "");
+      if (surface !== name) expect(has.get(`${name} ${surface}`)).toBe(4.5);
+    }
+    for (const [front, backs, least] of [
+      ["--foreground", ["background", "card", "muted"], 4.5],
+      ["--muted-foreground", ["background", "card", "muted"], 4.5],
+      ["--primary", ["background", "card"], 4.5],
+      ["--destructive", ["background", "card"], 4.5],
+      ["--input", ["background", "card"], 3],
+      ["--ring", ["background", "card"], 3],
+    ] as const) {
+      for (const back of backs) {
+        expect(has.get(`${front} --${back}`), `${front} ${back}`).toBe(least);
+      }
+    }
+    for (const [front, back, least] of PAIRS) {
+      expect(has.get(`${front} ${back}`)).toBe(least);
+    }
+  });
 });
 
-describe("task 238 criterion 4: Tailwind's classes show direction A", () => {
+describe("task 409 criteria 4, 5 and 7: what Tailwind's classes show", () => {
   const RADII = ["rounded-sm", "rounded-md", "rounded-lg", "rounded-xl"];
   let built = "";
-  let variables = new Map<string, string>();
-  const shown = (selector: string, prop: string): string => {
+  const shown = (
+    selector: string,
+    prop: string,
+    theme: Theme = "light",
+  ): string => {
     const value = declarationsFor(built, selector).get(prop);
     if (value === undefined) throw new Error(`${selector} sets no ${prop}`);
-    return resolveVars(value, variables);
+    return resolveVars(value, rootVariables(built, theme));
   };
 
   beforeAll(async () => {
     built = await compileCss(globals(), [
       ...COLOUR_NAMES.map((name) => `bg-${name.slice(2)}`),
       ...RADII,
+      ...SCALE.map(([name]) => name),
       "font-heading",
       "font-sans",
       "shadow-soft",
     ]);
-    variables = rootVariables(built);
   });
 
-  it("every colour token has a class with its value", () => {
-    const board = boardPalette();
-    expect(
-      COLOUR_NAMES.filter(
-        (name) =>
-          shown(`.bg-${name.slice(2)}`, "background-color").toLowerCase() !==
-          board.get(name),
-      ),
-    ).toEqual([]);
+  it("criterion 4: color-scheme is light dark, whatever the theme", () => {
+    const found: string[] = [];
+    postcss.parse(built).walkDecls("color-scheme", ({ parent, value }) => {
+      found.push(`${(parent as postcss.Rule).selector} ${value.trim()}`);
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatch(/^(?::root|html) light dark$/);
   });
 
-  it("the page has the background, text colour and sans of the direction", () => {
-    const board = boardPalette();
-    expect(shown("body", "background-color")).toBe(board.get("--background"));
-    expect(shown("body", "color")).toBe(board.get("--foreground"));
-    expect(fontFamilies(shown("body", "font-family"))[0]).toBe(BODY_FONT);
+  it.each([
+    ["light", "#eef3ef"],
+    ["dark", "#121714"],
+  ] as const)("criterion 4: bg-background in %s is %s", (theme, hex) => {
+    expect(shown(".bg-background", "background-color", theme)).toBe(hex);
   });
 
-  it.each(["h1", "h2"])("%s uses the serif and never a faked bold", (tag) => {
-    expect(fontFamilies(shown(tag, "font-family"))[0]).toBe(HEADING_FONT);
-    const rule = declarationsFor(built, tag);
-    expect(
-      rule.get("font-synthesis") ?? rule.get("font-synthesis-weight"),
-    ).toBe("none");
+  it.each(THEMES)(
+    "criterion 4: every colour token has a class with its %s value",
+    (theme) => {
+      expect(
+        lowered(COLOUR_NAMES, (name) =>
+          shown(`.bg-${name.slice(2)}`, "background-color", theme),
+        ),
+      ).toEqual(wanted(theme));
+    },
+  );
+
+  it.each(THEMES)("the page has the ground and text colour of %s", (theme) => {
+    expect(shown("body", "background-color", theme)).toBe(
+      wanted(theme)["--background"],
+    );
+    expect(shown("body", "color", theme)).toBe(wanted(theme)["--foreground"]);
   });
 
-  it("font-heading is the serif and font-sans the sans", () => {
-    const first = (name: string): string | undefined =>
-      fontFamilies(shown(name, "font-family"))[0];
-    expect(first(".font-heading")).toBe(HEADING_FONT);
-    expect(first(".font-sans")).toBe(BODY_FONT);
+  it.each(["body", "h1", "h2", ".font-sans", ".font-heading"])(
+    "criterion 5: %s has the stack of the mockups",
+    (selector) => {
+      const stack = fontFamilies(shown(selector, "font-family"));
+      expect(stack[0]).toBe("-apple-system");
+      expect(stack).toContain("Inter");
+      expect(stack).toEqual(
+        fontFamilies(
+          declarationsFor(mockup("shared.css"), "body").get("font-family") ??
+            "",
+        ),
+      );
+    },
+  );
+
+  it.each(["h1", "h2"])("criterion 5: %s is 700 and slightly tight", (tag) => {
+    expect(shown(tag, "font-weight")).toMatch(/^(?:700|bold)$/);
+    const spacing = /^(-0?\.\d+)em$/.exec(shown(tag, "letter-spacing"))?.[1];
+    expect(Number(spacing)).toBe(-0.02);
   });
 
+  it.each(SCALE)("criterion 7: %s is %s", (name, rem, px) => {
+    const size = shown(`.${name}`, "font-size");
+    expect(size).toMatch(/^\d*\.?\d+rem$/);
+    expect(Number.parseFloat(size)).toBe(Number.parseFloat(rem));
+    expect(Number.parseFloat(size) * 16).toBe(px);
+  });
+
+  it.each(SCALE)(
+    "%s has a line height that suits its use",
+    (name, _rem, px) => {
+      // The spec: about 1.4 for text, 1.2 to 1.3 for headings. text-lg, a card
+      // title, may be either.
+      const value = shown(`.${name}`, "line-height");
+      const ratio = /(?:rem|px)\b/.test(value)
+        ? radiusPx(value) / px
+        : radiusPx(value);
+      const [least, most] =
+        name === "text-lg" ? [1.18, 1.5] : px < 17 ? [1.3, 1.5] : [1.18, 1.32];
+      expect(ratio, value).toBeGreaterThanOrEqual(least!);
+      expect(ratio, value).toBeLessThanOrEqual(most!);
+    },
+  );
+
+  it("cn() knows text-md is a size, not a colour", () => {
+    expect(cn("text-md text-muted-foreground")).toBe(
+      "text-md text-muted-foreground",
+    );
+    expect(cn("text-sm", "text-md")).toBe("text-md");
+    expect(cn("text-md", "text-base")).toBe("text-base");
+  });
+
+  // Task 238's, until task 410 gives v2 its shapes.
   it('shadow-soft draws nothing, and is not "none", which would remove the focus ring', () => {
     const value = shown(".shadow-soft", "--tw-shadow");
     expect(isFlatShadowList(value), value).toBe(true);
@@ -683,91 +926,91 @@ describe("task 238 criterion 4: Tailwind's classes show direction A", () => {
   });
 });
 
-describe("task 238 criterion 5: the fonts are committed with the app", () => {
-  const FONT_FILE = /\.(?:woff2?|ttf|otf|eot)$/i;
-  const appFonts = (): string[] =>
-    [...walkWeb("src"), ...walkWeb("public")].filter((file) =>
-      FONT_FILE.test(file),
-    );
-  /** The file under web/ a url() in globals.css names, or null. */
-  const target = (url: string): string | null => localPath(url, "src/app");
-  const facesOf = (family: string) => {
-    const faces = fontFaces(globals()).filter((face) => face.family === family);
-    if (faces.length === 0) throw new Error(`No @font-face for "${family}"`);
-    return faces;
-  };
+/**
+ * Files of the old look that task 409 leaves on disk, unused. A later task
+ * deletes them, so nothing here needs them to exist.
+ */
+const LEFTOVER = [
+  "newsreader-OFL.txt",
+  "newsreader-latin-500-normal.woff2",
+  "source-sans-3-OFL.txt",
+  "source-sans-3-latin-400-normal.woff2",
+  "source-sans-3-latin-600-normal.woff2",
+].map((name) => `src/app/fonts/${name}`);
 
-  it.each([
-    ["--font-heading", HEADING_FONT, "serif"],
-    ["--font-body", BODY_FONT, "sans-serif"],
-  ])("%s starts with %s and ends with %s", (name, first, generic) => {
-    const value = rootVariables(globals()).get(name);
-    expect(value, `${name} in :root`).toBeDefined();
-    const families = fontFamilies(value!);
-    expect(families[0]).toBe(first);
-    expect(families.at(-1)).toBe(generic);
-  });
-
-  it.each([HEADING_FONT, BODY_FONT])(
-    "%s has the weights drawn on the board, shown with font-display: swap",
-    (family) => {
-      const looks = (faces: ReturnType<typeof fontFaces>): string[] =>
-        faces.map(({ weight, style }) => `${weight} ${style}`).sort();
-      const drawn = fontFaces(boardCss()).filter(
-        (face) => face.family === family,
-      );
-      expect(drawn.length).toBeGreaterThan(0);
-      expect(looks(facesOf(family))).toEqual(looks(drawn));
-      expect(facesOf(family).map(({ display }) => display)).toEqual(
-        drawn.map(() => "swap"),
-      );
-    },
+const FONT_FILE = /\.(?:woff2?|ttf|otf|eot)$/i;
+/** Font files that no @font-face loads, but for the five leftover ones. */
+const unusedFonts = (files: string[], used: (string | null)[]): string[] =>
+  files.filter(
+    (file) =>
+      FONT_FILE.test(file) && !used.includes(file) && !LEFTOVER.includes(file),
   );
 
-  it("every @font-face url() is a relative path to a real, committed woff2", () => {
+/** What is left of the old fonts in a text, as written. */
+const oldFonts = (text: string): string[] =>
+  text.match(/news[\s_-]*reader|source[\s_+-]*sans/gi) ?? [];
+
+describe("task 409 criterion 5: Inter is committed with the app", () => {
+  /** The file under web/ a url() in globals.css names, or null. */
+  const target = (url: string): string | null => localPath(url, "src/app");
+  const bytes = (file: string): string =>
+    readFileSync(webPath(file)).toString("base64");
+
+  it("globals.css has four @font-face rules: Inter 400 to 700, swap", () => {
+    expect(
+      fontFaces(globals())
+        .map(
+          ({ family, weight, style, display }) =>
+            `${family} ${weight} ${style} ${display}`,
+        )
+        .sort(),
+    ).toEqual(
+      ["400", "500", "600", "700"].map(
+        (weight) => `Inter ${weight} normal swap`,
+      ),
+    );
+  });
+
+  it("each loads one committed woff2, the mockups' file for that weight", () => {
     const committed = lines(
       git("ls-files", "--cached", "--others", "--exclude-standard", "web/src"),
     );
-    const faces = [...facesOf(HEADING_FONT), ...facesOf(BODY_FONT)];
-    expect(faces.filter(({ urls }) => urls.length === 0)).toEqual([]);
-    const wrong = fontFaces(globals())
-      .flatMap(({ urls }) => urls)
-      .filter((url) => {
-        const file = target(url);
-        return (
-          file === null ||
-          !file.endsWith(".woff2") ||
-          !committed.includes(`web/${file}`) ||
-          readFileSync(webPath(file)).toString("latin1", 0, 4) !== "wOF2"
-        );
-      });
-    expect(wrong).toEqual([]);
-  });
-
-  it("each file is the board's file for that family and weight", () => {
-    const key = (face: { family: string; weight: string }): string =>
-      `${face.family} ${face.weight}`;
-    const read = (file: string): string =>
-      readFileSync(webPath(file)).toString("base64");
-    const drawn = new Map(
-      fontFaces(boardCss()).map((face) => [
-        key(face),
-        read(localPath(face.urls[0] ?? "", "design/mood-board") ?? ""),
+    const boards = new Map(
+      fontFaces(mockup("shared.css")).map(({ weight, urls }) => [
+        weight,
+        bytes(localPath(urls[0] ?? "", MOCKUPS) ?? ""),
       ]),
     );
-    const other = [...facesOf(HEADING_FONT), ...facesOf(BODY_FONT)].filter(
-      (face) =>
-        face.urls.some(
-          (url) => read(target(url) ?? "") !== drawn.get(key(face)),
-        ),
+    expect([...boards.keys()].sort()).toEqual(["400", "500", "600", "700"]);
+    const inter = fontFaces(globals()).filter(
+      ({ family }) => family === "Inter",
     );
-    expect(other.map(key)).toEqual([]);
+    expect(inter).toHaveLength(4);
+    for (const { weight, urls } of inter) {
+      expect(urls, weight).toHaveLength(1);
+      const file = target(urls[0] ?? "") ?? "";
+      expect(file).toMatch(/^src\/app\/fonts\/[\w.-]+\.woff2$/);
+      expect(committed).toContain(`web/${file}`);
+      expect(existsSync(webPath(file)), file).toBe(true);
+      expect(readFileSync(webPath(file)).toString("latin1", 0, 4)).toBe("wOF2");
+      // toBe on the strings would print the whole font.
+      expect(bytes(file) === boards.get(weight), `${file} is the same`).toBe(
+        true,
+      );
+    }
   });
 
-  it("the fonts total under 400 KB, and none is unused", () => {
-    const fonts = appFonts();
-    expect(fonts.length).toBeGreaterThan(0);
-    const total = fonts.reduce(
+  it("the Inter licence is in src/app/fonts/, as in the mockups", () => {
+    const licence = readWeb("src/app/fonts/inter-OFL.txt");
+    expect(licence).toMatch(/SIL OPEN FONT LICENSE/i);
+    expect(licence).toBe(mockup("fonts/inter-OFL.txt"));
+  });
+
+  it("every other font file is used, and all total under 400 KB", () => {
+    const files = [...walkWeb("src"), ...walkWeb("public")].filter((file) =>
+      FONT_FILE.test(file),
+    );
+    const total = files.reduce(
       (sum, file) => sum + statSync(webPath(file)).size,
       0,
     );
@@ -775,31 +1018,72 @@ describe("task 238 criterion 5: the fonts are committed with the app", () => {
     const used = fontFaces(globals())
       .flatMap(({ urls }) => urls)
       .map(target);
-    expect(fonts.filter((file) => !used.includes(file))).toEqual([]);
+    expect(unusedFonts(files, used)).toEqual([]);
   });
 
-  it.each([HEADING_FONT, BODY_FONT])(
-    "%s has its OFL licence beside its files",
-    (family) => {
-      const folders = facesOf(family)
-        .flatMap(({ urls }) => urls)
-        .map((url) => path.posix.dirname(target(url) ?? ""));
-      expect(folders.length).toBeGreaterThan(0);
-      for (const folder of folders) {
-        const licences = walkWeb(folder)
-          .filter((file) => path.posix.dirname(file) === folder)
-          .filter((file) => !FONT_FILE.test(file) && !file.endsWith(".css"))
-          .filter((file) => {
-            const text = readWeb(file);
-            return (
-              /SIL OPEN FONT LICENSE/i.test(text) &&
-              squash(path.posix.basename(file) + text).includes(squash(family))
-            );
-          });
-        expect(licences, `licence in ${folder}`).not.toEqual([]);
-      }
-    },
-  );
+  it("the check of unused files exempts the five by name only", () => {
+    const inter = "src/app/fonts/inter-latin-400-normal.woff2";
+    // With the five on disk, and once they are deleted.
+    expect(unusedFonts([inter, ...LEFTOVER], [inter])).toEqual([]);
+    expect(unusedFonts([inter], [inter])).toEqual([]);
+    const others = [
+      inter,
+      "src/app/fonts/newsreader-latin-400-normal.woff2",
+      "src/app/fonts/source-sans-3-latin-600-normal.woff",
+      "src/app/fonts/old/newsreader-latin-500-normal.woff2",
+      "public/newsreader-latin-500-normal.woff2",
+    ];
+    expect(unusedFonts([...others, ...LEFTOVER], [null])).toEqual(others);
+  });
+});
+
+describe("task 409 criterion 6: nothing uses the old fonts", () => {
+  it("sweep: no file under src names or loads them, but for the five", () => {
+    const files = walkWeb("src").filter((file) => !LEFTOVER.includes(file));
+    expect(files).toContain(GLOBALS);
+    const found = files.flatMap((file) => [
+      ...oldFonts(file).map((match) => `${file} (its name) ${match}`),
+      ...(FONT_FILE.test(file) ? [] : oldFonts(readWeb(file))).map(
+        (match) => `${file} ${match}`,
+      ),
+    ]);
+    expect(found).toEqual([]);
+  });
+
+  it.each([
+    ['font-family: "Newsreader"', 1],
+    ["url(./fonts/newsreader-latin-500-normal.woff2)", 1],
+    ["'SOURCE SANS 3', \"Source  Sans\nPro\"", 2],
+    ["source-sans-3-latin-400-normal.woff2 Source_Sans SourceSans3", 3],
+    ["", 0],
+    [" \n\t", 0],
+    ["news, a reader, a source, sans-serif, resource sands", 0],
+    ["Read the news\nThe data source: sanitised", 0],
+  ])("the reader finds in %j %d", (text, count) => {
+    expect(oldFonts(text)).toHaveLength(count);
+  });
+
+  // Only in the change that brings v2: a later task deletes the five.
+  const base = baseRef();
+  const fork = lines(git("merge-base", base ?? "", "HEAD"))[0] ?? "";
+  const isNew =
+    base !== null &&
+    fork !== "" &&
+    oldFonts(git("show", `${base}:web/${GLOBALS}`) ?? "").length > 0;
+
+  it.skipIf(!isNew)("the commits of this change delete or move no file", () => {
+    // Commits, not the disk, so a trial without the five files still passes.
+    const gone = git(
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "--diff-filter=D",
+      fork,
+      "HEAD",
+    );
+    expect(gone).not.toBeNull();
+    expect(lines(gone)).toEqual([]);
+  });
 });
 
 describe("task 238 criterion 6: no font or style from another host", () => {
@@ -833,6 +1117,27 @@ describe("task 238: the CSS readers used by these tests", () => {
       ["--b", "5"],
     ]);
     expect(rootVariables("").size).toBe(0);
+  });
+
+  it("rootVariables reads the dark set in the order of the cascade (task 409)", () => {
+    const dark = "@media (prefers-color-scheme:dark) { :root { --a: d } }";
+    const read = (css: string, theme: Theme): string | undefined =>
+      rootVariables(css, theme).get("--a");
+    expect(read(`:root { --a: l } ${dark}`, "dark")).toBe("d");
+    expect(read(`:root { --a: l } ${dark}`, "light")).toBe("l");
+    // A media query adds no weight, so the later light value wins.
+    expect(read(`${dark} :root { --a: l }`, "dark")).toBe("l");
+    expect(read(`:root { --a: l } @layer base { ${dark} }`, "dark")).toBe("l");
+    expect(read(dark, "light")).toBeUndefined();
+    for (const query of [
+      "print",
+      "not (prefers-color-scheme: dark)",
+      "(prefers-color-scheme: dark) and (min-width: 900px)",
+    ]) {
+      expect(read(`@media ${query} { :root { --a: x } }`, "dark")).toBe(
+        undefined,
+      );
+    }
   });
 
   it("resolveVars follows names and fallbacks, and stops at a loop", () => {
