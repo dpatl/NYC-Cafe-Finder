@@ -15,7 +15,8 @@ Order of work:
 4. The other ``overture``/``osm`` records go through ``build_plan`` against the cafes
    so far. Then each key with a ``rejected`` decision goes through it alone, without
    the cafes it was rejected for.
-5. ``merged`` keys are linked.
+5. ``merged`` keys are linked, following chains: a target may be an id a new cafe has only
+   because of another ``merged`` key.
 6. ``rejected`` decisions are checked again, because a key linked late can change a new
    cafe's id. A linked key that was rejected for its cafe is taken out and held with a
    null-candidate ``decision_conflict`` review, matched keys before ``merged`` ones and
@@ -47,6 +48,12 @@ Choices where the spec is silent (all conservative):
 - ``merged`` with the id a cafe has without its ``merged`` keys wins over a ``rejected``
   for another key's id in that cafe (its own or that of the key the cafe was made
   from), but never over one for the cafe's final id.
+- A chained key, one ``merged`` with an id only another ``merged`` key gives the cafe, does
+  not get that precedence, even when the id is the cafe's final one: a ``rejected`` for any
+  other id of the cafe holds it with a ``decision_conflict`` review.
+- A cycle of ``merged`` decisions (a key naming its own id included) reaches no cafe:
+  every key of the cycle, and every key that leads into it, is held with a
+  null-candidate ``merged_target_missing`` review.
 - An override for a ``cafe_id`` the build does not make is ignored.
 - A pinned cafe with no landed record left keeps its id and links. Its values are null
   (``name`` too) unless overridden; ``stats["cafes_without_record"]`` counts these, and
@@ -552,17 +559,30 @@ class _Build:
             if not group.pinned:
                 by_id.update({_new_id(k): group for k in group.keys})
         by_id.update({self.final_id(g): g for g in self.groups.values()})
-        # Resolve every target before linking any, so the order of keys cannot matter.
-        targets = {
-            k: {cafe_id: by_id.get(cafe_id) for cafe_id in sorted(self.decided[k].merged)}
-            for k in keys
-        }
-        for key, found in targets.items():
-            groups = list(found.values())
-            if len(groups) == 1 and groups[0] is not None and not self.decided[key].new:
-                groups[0].attached.append(key)
+        # Only a key with one target and no ``new`` can link. Each link to a new cafe gives
+        # it one more id, which may be the target another key is waiting for. Keys of a
+        # cycle wait on each other, so they never link.
+        waiting: dict[int, list[SourceKey]] = {}
+        for key in keys:
+            entry = self.decided[key]
+            if len(entry.merged) == 1 and not entry.new:
+                waiting.setdefault(min(entry.merged), []).append(key)
+        reached = [cafe_id for cafe_id in waiting if cafe_id in by_id]
+        linked: set[SourceKey] = set()
+        while reached:
+            cafe_id = reached.pop()
+            group = by_id[cafe_id]
+            for key in waiting.pop(cafe_id, []):
+                group.attached.append(key)
+                linked.add(key)
+                if not group.pinned:  # a pinned cafe goes by its pinned id only
+                    by_id.setdefault(_new_id(key), group)
+                    reached.append(_new_id(key))
+        # The rest are held. Targets are looked up only now, with every id known.
+        for key in keys:
+            if key in linked:
                 continue
-            for target in groups:
+            for target in (by_id.get(cafe_id) for cafe_id in sorted(self.decided[key].merged)):
                 if target is None:
                     self.review(key, None, None, {"rule": "merged_target_missing"})
                 else:
