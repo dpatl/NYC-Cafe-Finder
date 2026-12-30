@@ -1,10 +1,15 @@
 // Task 454: which chips are on, how that is kept in the home page's address,
 // and which cafes match. Pure, client safe, the input is not changed.
 
-import { parseSearch, withoutChip, type Chip } from "../search/parse";
+import {
+  parseSearch,
+  withoutChip,
+  type Chip,
+  type Wish,
+} from "../search/parse";
 import { cafeInPlaces, NEIGHBORHOODS } from "../search/places";
-import { hasWords } from "../search/search";
-import type { HomeCafe } from "./home-cafes";
+import { hasWords } from "../search/words";
+import type { HomeCafe } from "./home-cafe";
 
 /** The chips the address keeps, in its order. */
 const STORED = ["wifi", "outlets", "quiet", "open"] as const;
@@ -123,6 +128,18 @@ export function matches(
   const asked = [...wishes, ...state.with.filter((chip) => chip !== "open")];
   return pool.filter((cafe) =>
     asked.every((wish) => cafe.wishes?.includes(wish)),
+  );
+}
+
+/** The wishes asked for that no cafe in the typed places is confirmed for. */
+export function unconfirmedWishes(
+  cafes: readonly HomeCafe[],
+  state: HomeState,
+): Wish[] {
+  const { pool, wishes } = inPlacesByName(cafes, state.q);
+  const tapped = state.with.filter((chip) => chip !== "open");
+  return [...new Set<Wish>([...wishes, ...tapped])].filter(
+    (wish) => !pool.some((cafe) => cafe.wishes?.includes(wish)),
   );
 }
 

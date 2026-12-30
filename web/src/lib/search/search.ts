@@ -5,7 +5,10 @@
 
 import type { PublicDataset } from "../public/data";
 import { parseSearch, type ParsedSearch, type Wish } from "./parse";
-import { cafeInPlaces, normalizeWords } from "./places";
+import { cafeInPlaces } from "./places";
+import { hasWords } from "./words";
+
+export { hasWords } from "./words";
 
 type Cafe = PublicDataset["cafes"][number];
 type Mention = PublicDataset["mentions"][number];
@@ -135,15 +138,6 @@ export function verdictsFor(
     laptop,
     seating: verdictFor("seating", confirmed),
   };
-}
-
-/** Every word starts a word of the cafe's name or address. */
-export function hasWords(
-  cafe: Pick<Cafe, "name" | "address">,
-  words: readonly string[],
-): boolean {
-  const own = normalizeWords(`${cafe.name} ${cafe.address ?? ""}`);
-  return words.every((word) => own.some((other) => other.startsWith(word)));
 }
 
 /** A name without case and accents. */
