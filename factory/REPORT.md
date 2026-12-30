@@ -1,205 +1,209 @@
 # Factory report: NYC Cafe Finder (project `nyc-cafe-finder`)
 
-Dated 2026-12-30, about 07:10 UTC. Since the last report (about 06:15 UTC): one
-small task merged (the blog converter now removes more author names from guide
-pages), four proposals were scored (one accepted, three rejected), and **no
-approved task is left to build.** The product data did not change. The front end
-is a separate factory project, `nyc-cafe-web`, with its own report in
-`factory/nyc-cafe-web/REPORT.md`.
+Dated 2026-12-30, about 11:30 UTC. Since the last report (about 07:10 UTC): the
+first three pieces of the places rebuild (152) merged, YouTube search was stopped
+on your word, and **8 approved tasks are ready or queued.** The product data did
+not change. The front end is a separate factory project, `nyc-cafe-web`, with its
+own report in `factory/nyc-cafe-web/REPORT.md`.
 
 ## 1. Where the product stands
 
 **This project is the data pipeline; it has no user-facing app of its own.**
 The viewer and map are built by `nyc-cafe-web`.
 
-**The public database keys could not write to the existing tables and views at
-the last check** (not re-tested this run). Two smaller gaps remain (items 12 and
-14 below).
-
 | What | Now |
 | --- | --- |
 | Cafes | 4,648 |
-| Content creators tracked | 150 (35 added after the first 20 have 3+ documents) |
-| Creator candidates stored | 622 |
-| Documents | 435 (277 linked to their creator; 48 are blog pages) |
-| Mentions in use (one post about one cafe, with the quote) | 1,930 (1,054 linked) |
-| Mentions waiting for review (goal: 25% or less) | 1,390 (72.0%) |
-| Cafes with a linked mention | 559 (369 with a confirmed one) |
-| Cafes with a creator's linked mention | 103 (51 rest only on unconfirmed links) |
-| Cafe profiles (one summary per cafe) | 531; 28 cafes with a mention have none |
-| Cafes with opening hours / from OpenStreetMap | 0 / 0 |
+| Content creators tracked | 150 |
+| Documents | 435 |
+| Mentions (one post about one cafe, with the quote), all rows | 1,994 (1,067 linked) |
+| Mentions in use | 1,930 |
+| Mentions in use waiting for review (goal: 25% or less) | 1,390 (72.0%) |
+| Cafe source links (health department and Overture, an open map dataset) | 10,316 rows; 4,868 match reviews pending |
+| Cafes excluded from matching / marked as a chain | 148 / 1,338 |
 
-Carried from the last report, not re-counted (nothing was loaded since):
-independent cafes with a linked mention 485 of 3,156 (goal of 21: 1,500), cafes
-with two or more source types 141 (goal 600), cafes with a laptop or wifi fact
-213 (goal 1,000).
+Carried from earlier reports, not re-counted (nothing was loaded since): cafes
+with a linked mention 559 (369 confirmed), cafes with a creator's linked mention
+103, cafe profiles 531 (28 cafes with a mention have none), independent cafes
+with a linked mention 485 of 3,156 (goal of 21: 1,500), cafes with two or more
+source types 141 (goal 600), cafes with a laptop or wifi fact 213 (goal 1,000),
+cafes with opening hours or from OpenStreetMap 0. 108 of 109 automatic links on
+the hand-labelled set are right.
 
-- "Linked" includes suggestions that nobody has confirmed. "Waiting for review"
-  means the factory is not sure the mention points to the right cafe.
-- Match accuracy on the hand-labelled set: 108 of 109 automatic links are right
-  (measured earlier).
+**Places rebuild (152).** Ten new empty tables and the core "build" logic exist,
+but nothing runs them yet. The old refresh steps still read and rewrite the cafes
+table.
+
+**Public database keys** cannot read the ten new tables (checked live today).
+Older tables were not re-tested; two smaller gaps remain (items 11 and 13).
 
 ## 2. Needs the owner
 
-No task is blocked and none is approved, so the next pass has nothing to build
-until you answer items 1 or 2, or approve a draft. Numbers in brackets are task
-or opportunity ids.
+No task is blocked. The next pass has work without any answer from you.
 
-### New from this pass
+### Decisions
 
 1. **Which `@handles` may stay readable in blog text? (441)** Today all are
    replaced, and some are cut in half. Recommended: keep a handle only when it
-   names a known cafe of two or more words ("@x_coffee" for "X Coffee"). Other
-   choices: also one-word cafe names (a person's username could slip through),
-   or keep every handle (not possible without changing existing tests, which the
-   goal forbids). Reply "441: option A and approve" (or B).
-2. **One goal of opportunity 60 cannot be met as written (442).** It asks the
-   next guide harvest (130 or 131) to count pages skipped for author names, but
-   both have finished. Recommended: count from their saved records (and 129's)
-   and require the count in later harvests. Reply "442: count from the records,
-   approve 442" or "keep 60 open until another harvest". 442 also needs 441.
-3. **Two questions on the places rebuild (152, accepted).** (a) Do you want a
-   Google Places source? Your request named one, but none exists, so none is
-   assumed. (b) The work-friendly flag on cafes is also read and rewritten in a
-   loop. Should a follow-up in both projects remove it? Reply with both answers,
-   then "plan 152".
-4. **Rejected ideas that asked you something.** Reply only if you disagree or
-   have an answer.
-   - 143 (count creators by cafe-naming documents): only 9 of the 35 new
-     creators with 3+ documents have 3+ that name a linked cafe. Should drafts
-     417 and 436 be merged and approved before the next creator harvest?
-   - 147 (sturdier test for adding creators): is another creator search planned?
-     If so, should 428 be approved first? Until then captions are read by hand.
-   - 153 (review queue for creator mentions, same as 9): may an agent confirm a
-     link from evidence, and how should it be marked? Should those 68 mentions
-     be cleared now, or wait for 9?
-
-### Still open from earlier
-
-5. **Decide whether YouTube search may be used.** YouTube's `robots.txt` (its
-   rules for automated visitors) disallows `/results`, the search page the
-   factory reads; task 377 ran 20 searches there. Reply "YouTube search is fine"
-   or "stop using YouTube search".
-6. **The 95 new creators are permanent** (creators are never deleted); you have
-   not read their captions. Reply "spot-check creators: fine" or name any that
-   do not belong.
-7. **Approve or drop task 428** (keep business and media accounts out of creator
-   lists). Reply "approve 428" or "drop 428".
-8. **Load OpenStreetMap (13).** Run workflow `pipeline.yml` with step
+   names a known cafe of two or more words ("@x_coffee" for "X Coffee"). Reply
+   "441: option A and approve" (or B: also one-word cafe names, where a person's
+   username could slip through).
+2. **One goal of opportunity 60 cannot be met as written (442).** It asks a
+   harvest that has already finished to count skipped pages. Recommended: count
+   from the saved records. Reply "442: count from the records, approve 442" or
+   "keep 60 open until another harvest". 442 also needs 441.
+3. **Opportunity 15 (match measurement) is over budget:** $20.21 of $15 (list
+   price, not a bill), 2 of 6 tasks done. Reply "raise 15 to $30 and approve
+   118, 120, 121", "close 15" or "re-plan 15".
+4. **Load OpenStreetMap (13).** Run workflow `pipeline.yml` with step
    `osm_refresh`, reply "I ran osm_refresh" or "close 13".
-9. **Rebuild the cafe profiles** (28 cafes lack one): run `pipeline.yml` with
+5. **The 95 new creators are permanent** (creators are never deleted) and you
+   have not read their captions. Reply "spot-check creators: fine" or name any
+   that do not belong.
+6. **Rejected ideas that asked you something** (reply only if you disagree):
+   143 (should drafts 417 and 436 land before the next creator harvest?), 147
+   (if another creator search is planned, approve 428 first?), 153 (may an agent
+   confirm a mention link from evidence, or should it wait for 9?).
+7. **Rebuild the cafe profiles** (28 cafes lack one): run `pipeline.yml` with
    step `profiles_refresh`, reply "I ran profiles_refresh".
-10. **Do chain brand images count as a location's photo** (90)? Reply "chain
-    images count" or "they don't".
-11. **Run profile rebuilds daily?** Reply "add profiles_refresh to the daily run"
-    or "keep it manual".
-12. **Task 331: stop new database functions being callable with the public
+8. **Do chain brand images count as a location's photo** (90)? Reply "chain
+   images count" or "they don't".
+9. **Run profile rebuilds daily?** Reply "add profiles_refresh to the daily run"
+   or "keep it manual".
+10. **Approve or drop task 428** (keep business and media accounts out of creator
+    lists). Reply "approve 428" or "drop 428".
+11. **Task 331: stop new database functions being callable with the public
     keys.** You need to watch the database change prompt. Reply "approve 331, I
-    am here". The build must test that it also removes the built-in right for
-    everyone.
-13. **Should pages that are only a table of hours count** toward the main goal
-    (21)? Reply "count them" or "don't count hours tables".
-14. **Supabase's own default permissions** still give both public roles full
-    rights on things its admin role creates. The factory cannot change this. Ask
+    am here".
+12. **Should pages that are only a table of hours count** toward goal 21? Reply
+    "count them" or "don't count hours tables".
+13. **Supabase's default permissions** still give both public roles full rights
+    on things its admin role creates. The factory cannot change this. Ask
     Supabase support, or reply "accept the risk".
-15. **Prices for newer model versions** are missing from `factory/config.json`
-    (this pass ran `claude-opus-5-6` and `claude-sonnet-5-6`, priced as 5-5).
-    Reply "price them the same" or give the rates.
-16. **More data per cafe (123)** needs a Firecrawl credit budget and an
-    acceptable review source (no paid keys). Reply with both, or leave it.
+14. **Prices for newer model versions** are missing from `factory/config.json`
+    (they are priced as 5-5). Reply "price them the same" or give the rates.
+15. **More data per cafe (123)** needs a Firecrawl credit budget and a review
+    source with no paid key. Reply with both, or leave it.
+16. **20 match labels are still blank.** Fill the last column of
+    `docs/quality/2026-12-08_match_labels_spotcheck.md` with `y` or `n`. Reply
+    "spot-check: all agree" or "disagree on <ids>".
 17. Optional: task 131's 108 mentions carry the wrong model label. Reply
     "relabel" or ignore.
-18. **Delete eleven merged branches on GitHub** (the factory is not permitted
-    to): `factory/task-` branches for tasks 372 to 379, 398, 399 and 440.
+18. **Delete merged branches on GitHub** (the factory is not permitted to). This
+    includes `factory/task-` 372 to 379, 398, 399, 440, 449, 467, 468 and 472;
+    many older ones also remain.
 
-### Money and review
+### Draft tasks waiting for approval or triage (44, grouped by opportunity)
 
-19. **Opportunity 15 (match measurement) is over budget:** $20.21 of $15 (list
-    price, not a bill), 2 of 6 tasks done. Reply "raise 15 to $30 and approve
-    118, 120, 121", "close 15" or "re-plan 15".
-20. **Spot-check 20 match labels** (all 20 are still blank). Fill the last column
-    of `docs/quality/2026-12-08_match_labels_spotcheck.md` with `y` or `n`.
-    Reply "spot-check: all agree" or "disagree on <ids>".
+Reply "approve <ids>" or "drop <ids>".
 
-### Draft tasks waiting for approval or triage (39, grouped by opportunity)
-
-Reply "approve <ids>" or "drop <ids>". Tasks 441, 442, 428 and 331 are above.
-
-- **60 blog cleanup, new follow-ups** (none is a failure of task 440): 443 a
-  place name stuck to a date is taken for an author and blanked across the page;
-  444 a cafe that signs its own page can lose its pick; 445 some author and
-  photo-credit forms are still kept, or cut too much.
-- **129 creator discovery (closed; optional):** 434 make saved load files
-  replayable on an empty database; 435 record every Monid (free TikTok data
-  service) request; 436 skip off-topic videos; 417 pick only videos about a
-  place (overlaps 436); 418 **your call on three near matches** (is "Spongy's
-  Cafe" SPONGIES CAFE at 121 Baxter St, is "Zoe's Cafe" Zoie's Cafe, is Buunni
-  at Haven Plaza a new branch); 390 one stored form for creator handles (needs
-  you to watch the database change); 391, 393, 400, 404, 405 smaller safety and
-  search fixes.
-- **52:** 273, 274. Suggested: "drop 273, approve 274".
+- **152 places rebuild (new):** 487 the cycle test can miss some table names;
+  488 refuse a mistyped source name in match decisions; 489 make duplicates fail
+  at build time, not at publish; 491 one contradictory pair of decisions is
+  handled differently depending on an unrelated record; 492 merging a second
+  health permit into a cafe by hand could rename it. 152 allows 15 worked tasks
+  and already has 16 on file, so approving all five leaves one over.
+- **60 blog cleanup:** 441, 442 (above), 443, 444, 445.
+- **129 creator discovery (closed; optional):** 390, 391, 393, 400, 417, 418
+  (your call on three near matches), 428, 434, 435, 436. 404 and 405 improve the
+  YouTube search you stopped. Suggested: "drop 404, 405".
 - **15 (over budget):** 118, 119 (**changes live rows**), 120, 121.
-- **21** (task cap 15, so not all six fit): 244 (changes live rows), 245, 246,
-  247, 269, 270.
-- **59:** 248, 249, 250, 251 (may change 186 live rows; do not re-load the pilot
-  files until then).
-- **6 and 20:** 228, 232, 235, 233, 82.
+- **21:** 244 (changes live rows), 245, 246, 247, 269, 270.
+- **59:** 248, 249, 250, 251 (may change 186 live rows).
+- **52:** 273, 274. Suggested: "drop 273, approve 274".
+- **95:** 331 (above). **6 and 20:** 82, 228, 232, 233, 235.
 
-### Accepted ideas with no full plan yet
+### Ideas
 
-Reply "plan <number>". No reply means they wait.
-
-- **Next by rank:** 95 test that access rules stay in place, 134 real Google
-  Maps address for reviews, 90 hours and a photo per cafe.
-- **Also waiting:** 50 web CI job, 91 "hard to get a seat", 131 useful "what to
-  order" items, 5 matching and new cafes, 79 load saved pages with a command, 19,
-  29, 9 review queue, 32, 70, 26, 152 places rebuild (item 3), 10, 27, 4, 7, 2,
-  3, and 123 (item 16).
-- **Rejected, may be reopened:** 135, videos for creators found on YouTube. It
-  still needs about 20 paid credits or a permitted free source. Reply "reopen
-  135 with 20 credits" or leave it.
+- **New proposals, not yet scored:** 154 (one shared test for database change
+  order, instead of ten hand-kept lists) and 155 (catch contradictory match
+  decisions when they are recorded). No reply needed; the next evaluation scores
+  them.
+- **Accepted with no full plan:** 95, 134, 90, 50, 91, 131, 123, 5, 79, 19, 29,
+  9, 32, 70, 26, 10, 27, 4, 7, 2, 3. Reply "plan <number>".
 
 ### Waiting in your other projects
 
-- **Front end (`nyc-cafe-web`):** 91 draft tasks, 1 in review, 48 marked failed.
-- **Lineage explorer (`dev-tools`):** 33 draft, 7 approved, 1 blocked, 2 marked
+- **Front end (`nyc-cafe-web`):** 89 draft, 19 approved, 2 in progress, 48
+  marked failed.
+- **Lineage explorer (`dev-tools`):** 33 draft, 17 approved, 1 blocked, 2 marked
   failed.
 
 ## 3. Recent changes (newest first)
 
-### Task 440, cleaner blog text ([PR #255](https://github.com/dpatl/NYC-Cafe-Finder/pull/255))
+All of the places work serves your 2026-12-30 direction: every source feeds one
+cafes build, and no step reads and rewrites the cafes table.
 
-- **What changed.** When a guide page is converted to text, author names stuck
-  to a date or to "by", "Photo: name" credits after a caption, and the author's
-  biography are now removed.
-- **Why.** Opportunity 60: an earlier pilot (task 134) had to skip 2 of 3 found
-  pages because names were left in, so paid scraping bought less evidence.
-- **How it was tested.** 108 new tests, 78 of which fail with the old code; two
-  trimmed copies of the skipped pages with invented names; a check that real
-  cafe names survive (212 names). 6,190 tests pass (590 database tests skipped).
-  One review round, passed: none of the 48 stored blog pages would lose text.
-  2 Firecrawl credits.
-- **Effect on data.** None. The two skipped pages are not loaded yet (442).
-- **Known gaps.** 443, 444, 445. `factory/CODEBASE.md` still says these forms are
-  kept until 442 updates it.
+### Task 468, the core cafes build ([PR #264](https://github.com/dpatl/NYC-Cafe-Finder/pull/264))
 
-Also merged: a refresh of the code map `factory/CODEBASE.md`
-([PR #254](https://github.com/dpatl/NYC-Cafe-Finder/pull/254)). It is 1,569
-lines against a limit of 200 and needs condensing; no task exists for that yet.
+- **What changed.** A function that turns landed source records, pinned cafe ids,
+  match decisions and hand edits into cafes, links and reviews. It touches no
+  database.
+- **Why.** It replaces matching that reads the tables it then writes.
+- **How it was tested.** Same result for 20 shuffled input orders; pinned ids
+  keep all their keys; hand edits and rejections hold. 6,270 tests pass (590
+  database tests skipped). Two review rounds: round 1 found a rejected link could
+  come back for a newly created cafe; fixed, then passed (12,000 random cases, no
+  violation).
+- **Effect on data.** None.
+- **Known gaps.** 490 (approved), 491, 492.
+
+### Task 467, ten new tables ([PR #263](https://github.com/dpatl/NYC-Cafe-Finder/pull/263))
+
+- **What changed.** Added empty tables: one landing table per source (health
+  department, Overture, OpenStreetMap), three for pinned ids, decisions and hand
+  edits, and four "shadow" tables where a build is written for comparison before
+  it goes live.
+- **Why.** The sources and the build each need somewhere of their own to write.
+- **How it was tested.** 132 new tests; 6,915 pass with a local database. One
+  review round, passed. Applied to the live database and checked: the public keys
+  are refused and the cafe tables are identical before and after.
+- **Effect on data.** No rows added or changed.
+- **Known gaps.** 488, 489.
+
+### Task 472, no-loop test ([PR #262](https://github.com/dpatl/NYC-Cafe-Finder/pull/262))
+
+- **What changed.** A list of what every places step reads and writes, and a test
+  that fails if they form a loop.
+- **Why.** It is how you can tell the rebuild really is one-way.
+- **How it was tested.** It finds the loop in today's refresh code and none in
+  the planned design; 300 random graphs agree with a standard library check.
+  6,235 tests pass. One review round, passed.
+- **Effect on data.** None.
+- **Known gaps.** Checks of the real code against the plan are marked "expected
+  to fail" until tasks 469, 470, 473 and 475. 487.
+
+### Task 449, YouTube search stopped ([PR #260](https://github.com/dpatl/NYC-Cafe-Finder/pull/260))
+
+- **What changed.** The YouTube search step now refuses to make any request.
+- **Why.** You said "Stop YouTube search"; YouTube's rules for automated visitors
+  disallow the search page.
+- **How it was tested.** New tests with the network blocked; 6,193 pass. Built
+  and checked by the coordinator, with no separate reviewer.
+- **Effect on data.** None. Earlier YouTube creators and candidates stay.
+
+Earlier today: task 440, cleaner blog text
+([PR #255](https://github.com/dpatl/NYC-Cafe-Finder/pull/255)).
+
+The code map `factory/CODEBASE.md` is 1,591 lines against a limit of 200 and
+needs condensing; no task exists for that yet.
 
 ## 4. Up next
 
-**There is no approved task to build.**
+All belong to 152. The first four can start now.
 
-1. **441, whole handles** (after your answer). Matters because a brand name is
-   sometimes cut in half. Tests: a known cafe's handle stays whole, every other handle
-   is replaced whole, old tests unchanged.
-2. **442, load the two skipped pages** (after 441 and your answer). Tests: blog
-   documents go from 48 to 50, nothing existing changes, a second load adds
-   nothing, and a reviewer reads both pages for names.
+1. **470, land the health department records.** The build needs them in their own
+   table. Tests: 2,209 rows; a second run keeps the count and first-seen dates.
+2. **471, copy today's Overture records, cafe ids and hand edits** into the new
+   tables, so nothing is lost. Tests: 8,107 Overture rows, 5,703 pinned links, all
+   4,648 cafes covered, existing tables unchanged.
+3. **469, the build step** that writes the shadow tables. Tests: reads only its
+   six inputs; dry run writes nothing; two runs give the same rows.
+4. **490, fix a merge-of-a-merge that is held for review** instead of linked.
+   Tests: chains link to the final cafe; loops are held for review.
 
-The main goal (21) still needs 1,015 more independent cafes with a linked
-mention (from the last count).
+Then 473 (publish without ever deleting), 474 (compare with live), 475 (refresh
+steps only land data) and 476 (the switch, with a before/after comparison).
 
 ## 5. Cost and effort
 
@@ -209,21 +213,22 @@ coordinator's own tokens are not captured.
 
 | Run since the last report | Wall time | Subagent tokens | Hypothetical cost |
 | --- | --- | --- | --- |
-| Score 4 proposals | 5 min | 412,575 | $2.31 |
-| Plan 60 and refresh the code map | 10 min | 271,020 | $1.19 |
-| Build task 440 | 30 min | 339,745 | $1.62 |
-| Previous report | 6 min | 149,404 | $0.42 |
+| Re-score 152 | 3 min | 109,675 | $0.61 |
+| Stop YouTube search (449) | 12 min | none recorded | none recorded |
+| Plan 152 | 7 min | 152,698 | $0.86 |
+| Build 472, 467, 468 (side by side) | 65 min | 1,442,148 | $6.84 |
 
-2 Firecrawl credits (task 440); no Monid calls.
+No Firecrawl credits or Monid calls (a paid TikTok data service) recorded for
+152.
 
-All runs of this project to date, this report not included: **63,658,889 tokens,
-$350.27**. One early run also recorded 18,311,206 tokens ($102.44) on its
+All runs of this project to date, this report not included: **65,482,324 tokens,
+$358.91**. One early run also recorded 18,311,206 tokens ($102.44) on its
 top-level entry; that is not in the total.
 
 | Opportunity | Spent | Budget | Tasks done |
 | --- | --- | --- | --- |
+| 152 Places rebuild | $8.94 | $40 | 3 of 16 (8 approved, 5 draft) |
 | 60 Blog cleanup | $3.20 | $25 | 1 of 6 |
 | 13 Coverage | $37.80 | $50 | 12 of 12 |
 | 15 Match measurement | $20.21 | $15 (**over**) | 2 of 6 |
 | 21 Evidence coverage | $26.73 | $40 | 10 of 16 |
-| 129 Creator discovery (closed) | $20.53 | $40 | 10 of 22 (the rest are optional) |
