@@ -17,7 +17,6 @@ import urllib.request
 from collections import Counter
 from collections.abc import Callable
 from datetime import date, timedelta
-from email.message import Message
 from pathlib import Path
 from typing import Any
 
@@ -678,27 +677,10 @@ def _urlopen(reply: Callable[[], Any]) -> tuple[list[Any], Callable[..., Any]]:
     return seen, fake
 
 
-def test_spec_default_http_get_reads_a_whole_live_sized_page(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Live pages were 1.5 to 1.7 MB, over the 1 MB cap of the caption fetcher."""
-    body = b"x" * 3_000_000
-    seen, fake = _urlopen(lambda: _Response(body))
-    monkeypatch.setattr(urllib.request, "urlopen", fake)
-    status, got = youtube().default_http_get("https://example.invalid/", {"User-Agent": "t"}, 20)
-    assert (status, len(got)) == (200, len(body))
-    [(request, timeout)] = seen
-    assert request.get_method() == "GET" and timeout == 20
-    assert request.get_header("User-agent") == "t"
-
-
-def test_spec_default_http_get_returns_an_error_status(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse() -> Any:
-        raise urllib.error.HTTPError("u", 429, "slow down", Message(), io.BytesIO(b"no"))
-
-    _, fake = _urlopen(refuse)
-    monkeypatch.setattr(urllib.request, "urlopen", fake)
-    assert youtube().default_http_get("https://example.invalid/", {}, 20)[0] == 429
+def test_spec_default_http_get_is_stopped() -> None:
+    """Superseded by the owner's stop on 2026-12-30 (task 449): the getter now refuses."""
+    with pytest.raises(youtube().SearchStoppedError):
+        youtube().default_http_get("https://example.invalid/", {}, 20)
 
 
 # --- docs -----------------------------------------------------------------------------------
