@@ -1,0 +1,1986 @@
+{
+ "build_id": "f2d8c373-9fea-4641-8840-cdb62aa2e9ee",
+ "counts": {
+  "cafes": 4648,
+  "cafes_present": 4648,
+  "linked_keys": 5703,
+  "linked_keys_same": 5703,
+  "reviews": 4868,
+  "reviews_same": 4496,
+  "linked_mentions": 1067,
+  "linked_mentions_present": 1067,
+  "build_cafes": 4655,
+  "build_cafes_not_live": 7,
+  "build_reviews": 4920
+ },
+ "unnamed_cafes": [],
+ "differences": [
+  {
+   "kind": "field_source_request",
+   "cause": "the build's record carries another harvest request",
+   "count": 13165,
+   "items": [
+    {
+     "cafe_id": 1,
+     "field": "address",
+     "source": "dohmh",
+     "live": 113,
+     "build": 735
+    },
+    {
+     "cafe_id": 1,
+     "field": "borough",
+     "source": "dohmh",
+     "live": 113,
+     "build": 735
+    },
+    {
+     "cafe_id": 1,
+     "field": "latitude",
+     "source": "dohmh",
+     "live": 113,
+     "build": 735
+    },
+    {
+     "cafe_id": 1,
+     "field": "longitude",
+     "source": "dohmh",
+     "live": 113,
+     "build": 735
+    },
+    {
+     "cafe_id": 1,
+     "field": "name",
+     "source": "dohmh",
+     "live": 113,
+     "build": 735
+    }
+   ],
+   "by_source": {
+    "dohmh": 13165
+   },
+   "reason": "dohmh_land recorded its own request (735) for the _cafes_raw extract; the live DOHMH field sources keep the seed request (113). Publishing never updates an existing field source, so live keeps 113. Not fixed. Five example items are kept here; the count is complete."
+  },
+  {
+   "kind": "missing_review",
+   "cause": "the build has no such review",
+   "count": 372,
+   "items": [
+    {
+     "source": "overture",
+     "source_id": "015ac5d8-7624-40df-b4c3-95dcb6950119",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "01632388-4fba-460a-904d-e195e942decc",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0222747c-e3eb-495e-985c-f4934bb00624",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "02a25409-1f19-4529-9d13-fc3304cff41a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "02d05e0d-0f6e-4f6d-b364-d4864e6d648a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0326ad41-77e7-4f38-a7e0-41c88aade818",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "045eef82-d7b5-460e-b2ca-098a36ffa447",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "087f2078-56b6-4ac6-a94b-5bc4e62765b0",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "095b4dc9-57c7-4e04-b053-84bc74a13ff6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0974322a-a76b-43a3-8207-a47bdc3cbc7a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0accd46d-0e97-4682-8467-7c42f46d6e1c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0adea6a7-4bd1-4722-b120-d347e37274a6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0b3a95f9-8919-4bd4-b045-f95df313e2d2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0b4d5f15-40f2-4fb3-9478-fdb05fdd3c36",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0b653c64-0582-44f9-aa87-2845bdab2399",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0e1e42a5-1085-454f-b029-2c0e658397e5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0ebfdd2c-f55b-414b-8628-da3cdb04be42",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0f0a3c6d-4d37-4c46-a17e-4eb2d0250077",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "0f93a8a9-d51c-40c0-85a4-6cad6b0375a1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "10f69298-1a91-45ef-8b5f-bd1ec1fba58f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "111b9aa3-a3e3-40d5-a2fb-ae87c4b564d4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "112f580e-68eb-4e08-be5f-cd3944968a52",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "11c4ae4b-8b46-4d01-8453-6f3eb57b5104",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "11cbd56a-6b73-4448-ba80-e6968d5dad2b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "131e5f07-1098-426d-bd76-3d14a956f995",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "15a50da9-5de6-4794-bb38-066a619aa300",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "15f898f5-5870-4380-9457-0f0d0c4c24d4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "161f0f9a-a933-4b03-b294-808d2d2844e2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1644b7f6-4617-4d88-a305-422758bbb7d7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "175717fb-85de-4dfd-a04e-6cf2231a1b09",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "17e3d6ef-6292-412f-aeaa-0851665b2d12",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "186bce17-bda2-4814-ac61-a9d7d5bf8925",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "18c2822f-39f7-49fc-ba5a-96fda4ff5978",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1a1b0ecc-9c9c-4540-a947-ae564e19ab46",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1a1d6cb3-49af-40ba-a1d1-17db6cb893f9",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1a494043-9f19-48da-ac7d-3da16a71a95d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1a985383-044b-4399-bced-7ba0e5b7c4ce",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1b25ef5c-21d0-4335-b537-5c458197dba7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1c3487f4-d587-4da8-a6e1-02ffd70bd482",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1cd81a67-637d-4274-8e3a-1d68012baf18",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1d6b22c9-875a-4a7b-9eeb-a0f2da9d13ae",
+     "candidate_cafe_id": 969
+    },
+    {
+     "source": "overture",
+     "source_id": "1d6b22c9-875a-4a7b-9eeb-a0f2da9d13ae",
+     "candidate_cafe_id": 970
+    },
+    {
+     "source": "overture",
+     "source_id": "1da88cfa-2a00-4f35-b161-dbd7dbc94961",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "1de9b7dc-b559-4f03-8482-ba246ec080ab",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "241d3346-c816-421b-ad2c-f97c52fd31b1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "24bfaa76-4596-484b-b48b-0a72a86846ec",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "250b1fdb-2959-4988-8320-bc020c4eed35",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "26140b47-1741-4493-acba-8bd420ccdd6c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "26427cc0-d90b-44ff-ad9c-d68f95a63c9a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "26cc94ab-9d8d-48a5-9545-0cb158f48091",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "26ec2bb8-e31e-4d01-ac9d-357722e2c42e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "270c7578-33ef-453a-af87-89a7ec7475f9",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "270ec178-e5b8-4be2-a188-56a8d0902182",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "28154757-7b96-4579-b50f-441b9c52acc5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "28b587b1-56c4-4797-a191-d7a7ba688e38",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "28fb98bb-38d9-4c61-954b-2d401e7a4edf",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "29ac3ebd-85f4-403e-8d4a-c1e8506b5692",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "29c7dd1d-9589-451c-b7d6-de3cddfe76de",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "2b650089-ee80-4172-8fdf-8265d9637d81",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "2b67d53d-999a-41cd-8425-3c1488883fda",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "2d265b13-f0fd-45af-b53d-03eee17e49ad",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "2da723c2-d5ab-4504-8ca0-6b0e7f6a32f1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "2e6a5842-f34a-4272-9ba9-13302aeb0e03",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3118652f-388d-4a62-8624-a7b243570843",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3304ce8c-0826-4870-900a-b464d1663bab",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "33268246-c1c8-4273-b6a3-5cc135725b9c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3407ce98-adc4-497d-8b0c-4ab7364c14e8",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3518ad5f-353a-4793-8bbb-1424df667866",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "35339d30-6765-4252-a42d-bd9d5542fb85",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3621e4b6-7579-4461-89c7-16df04ecf779",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "38f45abd-e2e0-4a8f-925e-ac5a14169342",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "399fd6e7-021e-4c80-abcb-8bb4022f134e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "39fc9a36-fe09-45f8-b568-513e3dc56bde",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3a131306-6e19-4db4-bdf5-716aeb67900f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3ad09e9c-0991-4925-9102-f7a536d15f2e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3ad4c9b9-c6a3-4e31-a066-2918ae47e0e4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3b0c6aaa-d7b3-41d3-9997-503769b69e83",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3bc9e19c-0aad-47cb-9ff4-8f7e48c06334",
+     "candidate_cafe_id": 17
+    },
+    {
+     "source": "overture",
+     "source_id": "3be27a2b-e950-4127-b542-29536f90678b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "3d9ea063-a8ce-4b0a-a7e3-3c399fe5f3cf",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "40ae8c81-e88b-4642-988c-4f3c0d6f9649",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "41f1d176-ef6e-422a-b0b2-d1dc80bee56d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "43ec5954-3150-4be4-ad2f-0976291215ce",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "447f2cc5-0e89-42e8-be0c-af8b3334a7a9",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "44c6d6e9-a1c9-4088-b89b-90a0bbaf590b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "45a96487-00ac-4a69-8d16-bf2be09e4d82",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "465b97ab-f2e4-4cef-ac1a-951a84f0c411",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "467859f0-3236-4ead-869d-718ca2641c5a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "46946c28-f3c0-4aea-b2e8-09fd8c123059",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "46aaf3c7-bee7-4087-b180-956ce1ee0f3b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "482d440c-5c7f-48a8-b5c0-4c0ef1246cc0",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "485bc5a3-2822-4161-bd31-e20deab38924",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "48c5e27c-5e23-40b4-9cd1-783b1afd21be",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "490f12ec-96a4-445c-8f92-f1aeebfd1d06",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "49111a86-d176-4193-9ba7-2c991ef5329b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "499c9b5f-301b-4125-bbd3-08a7b956c5ab",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "49abe334-47b4-411c-8efb-77839b1546d5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4a6f2bc8-88fb-414d-84e1-0694240ec845",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4ba54b5f-2082-4d03-98e1-0167e6eed018",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4bff7f41-222f-418b-b607-dda40d261921",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4db3048c-33d5-4dfc-85d7-fad4ee070f16",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4dce130d-60bc-4cbc-b6d9-afb58b41f943",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4de38457-a05c-4818-91c5-38543e864524",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4f152e62-1cea-4dcd-929e-8d627037b2f3",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "4fd4dbf4-a2bd-4f9d-8819-10b88b65f17a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "51fbb38f-1dc2-43d2-bf6e-1ed5fb483414",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5275d259-4237-402e-b956-bf002cb5ba9a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "52a13a77-0ed9-4005-9080-aff3d9641917",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "53076510-9549-4eea-87d3-831f30dac843",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "53701dd7-cc9b-409c-9bbf-dc137c543108",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "53be0ba1-2309-4807-a721-d823abac12b3",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "550a8320-7989-4958-b807-465b032f039c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "550a9857-6d65-4e43-bcb0-707eced8c7cd",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "56a58b34-5cf8-48ad-8543-2b0dc6805df1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "56a7ba80-612d-474c-8322-c6c6ddfe0c3f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "56c1306c-dadb-49b0-a3d8-df28bb987f5a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "57dba678-6b71-4828-a331-2b1739271f79",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "59150e1b-2b55-45df-9263-56c79bbf3ab1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5956f168-8659-4145-a462-54a3e0d11d2e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "59fab436-7252-41e6-9960-ac584bf73201",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5b8efa07-5bf6-495e-943a-45c84a9b6cc7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5d055695-9504-4ab3-8a92-8c817675bea6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5e5bb7e5-c982-44f7-bb8e-93aeedcd4992",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5f13b7f6-9e46-4a16-93ee-6bf7aa481442",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "5fde60e5-ef3f-4963-bbdf-fc32e0311e82",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "603519b2-e080-4ef2-82f0-61c72b11c08a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6073edbb-36c8-4e58-9db8-158fc0d3182a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6262cf83-0abc-42c8-81cc-209f83fce091",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "62c8daad-c330-4002-915d-3d6e35a97927",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "62fbef64-7dde-4bfd-8138-07685e7009a4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6435658c-4b2a-423d-b198-5bd127f3d91c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6451d8ed-ee2a-43d6-a824-984eed293d69",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "657b549a-12fa-4cb2-b8cf-0dd86b36330f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "65b4447c-af7a-4320-81b3-326de053817d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "67299399-0734-4ee3-afdb-278f4a4ee513",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "69a4df29-d1b3-4c99-bac4-66467605b265",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "69f80103-6531-4abb-b4ab-c77d958a884f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6a893c2b-b45d-4e87-a0db-b90c6a7a9fc6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6a9a8c9e-e96c-419d-8384-9ffb01071835",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6b09d5d4-699c-4849-a712-1cba9434ff02",
+     "candidate_cafe_id": 940
+    },
+    {
+     "source": "overture",
+     "source_id": "6ba0a1f3-b4ae-43cc-b442-981c1fe918ac",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6c1d4c89-0699-4406-b9c6-2697f61dec9e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6c73731e-dfe8-4655-9d39-8fe0fec94241",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6cd4ee25-75bd-472b-9f2c-7e5873625cb7",
+     "candidate_cafe_id": 969
+    },
+    {
+     "source": "overture",
+     "source_id": "6cd4ee25-75bd-472b-9f2c-7e5873625cb7",
+     "candidate_cafe_id": 970
+    },
+    {
+     "source": "overture",
+     "source_id": "6db898ad-2c4d-42e6-9af4-be4af24008d6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6dbb02e4-174f-4e97-a02e-f9ff0c9fbce8",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6e60a465-eebe-4ca9-acad-25290a557479",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6eeeaa5b-0497-46e7-a1fe-233d1198b055",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6f2719e9-7634-416f-bf5c-114df6a37ea2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6fde5487-c84d-44ec-b90e-8f4431968af6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "6fe97e39-6e8d-4c5d-b10a-65c827f66ceb",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "706c569a-0122-4c23-94d7-9218a080e275",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "717d5fca-0c50-4bf9-9478-2a73ccf32982",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "72444841-199d-445e-a398-c1b2daecdf0d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "72af1fb2-c035-4f43-8c25-673cbb4b7cac",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "72d1efae-267d-415c-8b49-b99c31c7acdc",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "73fe50bb-9cdf-4ffd-82ba-28a7b637105c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "74a35bd5-2121-4da9-91de-14bbbdbe32a6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "74e27a95-a507-4f70-b504-433692793c53",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "754fba67-a751-4015-8559-dd028cd34179",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "759deb18-e0b9-4598-ae63-f2bd2a5f9668",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "778cc06e-ffa0-4181-af20-4c142493e61c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "77cb3bfa-e7e1-407a-bb65-6656244c7c33",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "786810a8-dc2e-4742-9c16-f2f9fef5fd29",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "79d6c305-e84f-49d8-bcfb-a1182110069e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "79dfb38a-0290-4b06-8def-f8d87c2865a5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7a0fb227-1ea6-4723-ba2e-4717009c2503",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7a7b73c4-9a0a-4ac3-a989-e0feaafaf570",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7ab33da5-6b34-4930-8f07-c6f41f45024e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7b78a2c6-ab20-40c1-9ad5-580eb01c7431",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7d3807c7-010a-4d4f-a7b7-3676b8513a33",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7d6845c2-36f1-4091-9bf5-7f1787f52816",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "7db84315-d1ef-4ebf-94f0-b316a6cf61be",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "80b4fb7a-99a7-42f2-987c-481340f07f95",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "817848d2-6d3a-4cab-a521-8104685610b6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "81a298e3-8467-4c39-80f2-7b671c99309b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "81b48ef9-2199-4045-bd09-00f34dff999f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "81f158fc-c8d3-4b20-bf9a-6f4e5704522e",
+     "candidate_cafe_id": 969
+    },
+    {
+     "source": "overture",
+     "source_id": "81f158fc-c8d3-4b20-bf9a-6f4e5704522e",
+     "candidate_cafe_id": 970
+    },
+    {
+     "source": "overture",
+     "source_id": "824ba687-ca40-4469-9737-36c87df09cf4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "825a4adf-c623-48f2-bd72-f920d20b6b6a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "833743c6-1f98-4ef6-b730-ac0662477c5e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "835f6b67-e6b9-4318-ac46-d5c9948b441d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "84321729-3728-48bd-bdad-ba79c29a382d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "84eab31e-4a03-4061-b5fe-1d70d9056461",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "85776dd2-8be3-4d05-aaa7-6fb5e3650021",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8645d462-939e-4423-abb1-05bf5b62a31f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8750dd26-4c3b-455a-9203-f47fb0afcfde",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "882e9ee4-b37c-4ae5-9f16-caebd3b80b04",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "887f1dbf-da82-4ffd-aede-f5e9ed1cf043",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8a70ad52-644b-4c6e-8863-0dcd7e7df810",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8b2b31b2-2b8c-437d-a744-9a59218e755a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8baa3542-4eac-4642-b997-a91a17045e2a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8bbb0f55-8323-49ae-8e08-4a25157cb305",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8bf00544-102c-4e0c-a0f7-59a3d6a3fd63",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8c045c43-aa9f-4f69-9f67-0aa9984c2bb5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8cb4c3a0-81c1-4b7e-a66b-206079bc6275",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8e0ce2aa-4c6c-4b60-81ce-ef8149158b7c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8e3ae1cb-f5a3-4026-a1a7-aa4f00855061",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8e508161-f5ef-415d-9e32-3c517d7c6ffe",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "8ea39c10-288f-4171-9db9-3af697a80971",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "903a7a38-ee91-480e-bb7b-cd2616440c4c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9094d35f-d49b-44ff-9f23-b89be6d63bf7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9126f5f0-6f99-4275-94af-093681083110",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "91c47356-c051-4dfc-91fb-b935168dc200",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "92268d01-8cea-4f7e-bab6-f4862c6e2157",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "92ada647-4c79-46e8-aa1b-844f2bd73abf",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "937c1705-1213-470f-bcba-019f440836ae",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "93a6b3a1-45b5-44ff-bcbf-ed36c22a2400",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "940b69ab-c1d3-4a64-a08b-4227291c77ba",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "95d12230-bb28-4ad2-9d8c-2535fb0612e7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "96150a12-3c32-4dc6-a84d-edcdc06d7f8c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9684e3d3-c94e-49ea-a392-498d1155fe67",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "969627cf-9237-41fe-980e-bab26542982b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9793b7dc-289f-444d-adb8-9bfd2bfb8b3d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "97f74856-fe46-4bbb-a99a-0ff3f315dde1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "98b39ad6-4bcc-4388-bd01-9897ef5ec2aa",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9922a264-0aee-4992-90d6-671f1bafc19e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9b2b57c5-c870-4cc4-9ce9-63b2b1b6f378",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9c926b3c-5c96-498b-aef1-57d0c916f402",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9d3d72b2-e7eb-4d04-aa53-61ae46ee7507",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9db6bdaa-c420-4187-b763-e0679922e1ea",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9dd1108f-2e16-4103-84b2-d97d9faabbc2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9dd59974-6c18-46cd-abb7-1556a7d4c84e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "9f3f7b31-6a61-4ede-85de-a0a2bcaa986f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a013dded-11dd-416a-84bb-6182f17429f0",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a13d12f1-582f-44ff-9755-42b207672c20",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a16a36d7-18d3-40ec-a5df-8f56f2d2a8d5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a28700ad-9dca-4a09-9e11-60afea5d64ef",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a2fbc10a-bd41-4abb-beb1-3091526f6f2d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a3d6dadf-10e0-402b-9653-b13997880770",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a3f5ca1a-7a86-43ec-9719-b64310996101",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a461277e-89c7-4507-993f-10616266ba77",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a46ade8a-4a06-4a73-95e7-a9bdcdcbe104",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a49b3c49-da92-47e1-8535-4bbeee176d6d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a4ab6ecf-2e1c-4ae2-aa7f-66d38c784c81",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a5e3d98e-94ba-4b72-8122-03fafad89b20",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a5e7f760-8d76-416d-b9a8-724008f6fd08",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a6309729-bd63-4283-9e37-78c7fecb7a5a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a63f2b59-fbc8-4020-bffd-a3c7516b1b08",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "a74d9d2f-af2b-4d57-83cb-1cb407c908f5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "aaa20b26-f968-46fe-af26-d2effb700ac1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "aab6efb5-5ef4-4794-a378-4f43ed2c35fe",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ab4ad90d-1811-4b0a-bf20-95ca05c88d59",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ac9c29d2-f4cf-408e-966d-456efbbb3a14",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ad01a8ac-7227-41ec-8e49-1c5daafe2fb7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ad079785-e1f6-45b1-81d8-7add4fe5cf0b",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "adcc242a-f7c7-4fd8-9825-a5bc9dba799a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "af6d8f96-9bac-4ff4-8d5e-42437aa9acbd",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b0279c0d-be5f-409e-b3ce-0c01d33fccfd",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b03fb214-5ff7-4102-ba5d-68b790130ede",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b0538162-9325-4b07-9d98-3c2485ae33a0",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b178ac8e-3d80-48cb-b4f1-abb7268bcfdb",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b1c8f3c7-2203-4517-97a5-13084372fec6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b2bcfe5e-fe88-4190-b851-5ddcd6e38932",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b2fb2cff-bf39-4636-9f9f-43119bcaa14e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b48c162e-e7c2-4277-b0e6-809038baee3f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b4b64ef2-e318-46ce-8907-4231588d359a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b742f094-49c4-47f0-8476-38b4b899440a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b827b2aa-62b5-4e00-ba40-23c4d00be39f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b8d0a486-eb46-482e-ae16-d066044c8d83",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b95076f4-b4d4-44e3-be2d-96a0182c5618",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "b98f37e6-81f7-43f8-b7f0-14ad69253b47",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "baa60c91-2f0a-4741-90d2-034e77eb555a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bae6206d-1468-47fe-80fd-0c541a58ca67",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bb2d867c-f1fe-499d-9321-bbe83eb9a884",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bbef5dfb-9672-409a-a510-3c0a317ba8ce",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bc444cd4-5c9c-4b17-84a1-b7398177b0ff",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bcaaf553-f4e4-4bea-bc7d-3e82da491142",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bd48ee5f-3506-433f-83bb-f9418746c488",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "be491ebc-689f-42f5-b6fb-96fe69c2dd85",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bec483d8-4cf3-42b4-842c-1b980f641b5f",
+     "candidate_cafe_id": 969
+    },
+    {
+     "source": "overture",
+     "source_id": "bec483d8-4cf3-42b4-842c-1b980f641b5f",
+     "candidate_cafe_id": 970
+    },
+    {
+     "source": "overture",
+     "source_id": "bec74ed7-102a-41d4-bc6e-83ea37c36e48",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bf29685d-c7ad-4412-ab69-89ddd27d3ced",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bf56da83-1740-4803-9c84-642dca174685",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bf646d01-a5af-49b2-bb5a-ab7ee7da3b2e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bf8092ba-bdd1-486b-8bb0-f2f1b1a574ab",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "bfb0b2f7-f059-4843-a343-9b52719cb7e8",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c042c7c2-4d3d-4f86-b039-db068c58a6ce",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c0435c1c-51c2-4a73-a334-653de98380ed",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c04f7095-d758-4e82-a8f8-6ede262c1fbe",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c1693245-d179-4e08-9946-f7afbd60b380",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c1acc98f-cbc9-406a-a63a-beed486ead4e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c43f23b1-70b9-4a54-9ec3-1b39c0b2a006",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c4963b78-96f1-4f0e-b0a7-f028f01886d7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c50da7df-73f5-4cee-8a96-bd428cab1666",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c6f76ae8-b997-4e4a-b668-1c4f81f36c9f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c7cb1683-9307-48d9-9fef-09f771b0350a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c7f02179-a7c9-434e-892c-2638f22fce4e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c82f69e0-f200-4e15-82fe-7fc31882e6a2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c868e81a-43b5-4eaa-b056-0c0b11f6e446",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "c9329472-8d62-4f02-a916-4a75432ae128",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ca695042-59ee-46af-bd2f-e683a3057ad6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "cac214fd-a954-4a2b-989f-50f37dd4df38",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "cb07cd03-4439-4811-bdbc-9a0c350be153",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "cc1e20e4-86c6-4f3d-998b-7e45f6774fad",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ce02e791-2394-4a34-8d86-6d574327779c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "cf63ce90-b4dd-42fd-be16-eb19dfeaa657",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d03775f9-3e66-48a1-ad3a-2bc2e2be19e5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d0c7f1d3-e455-4e38-922e-6051df064f64",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d117bd68-29af-494a-8aaa-f45cc4656763",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d2ef3fc7-02e1-4bc2-8a51-2d0bfa2e9fc7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d429b836-07fc-45e1-8299-ff3c07ae8e2c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d5a364b7-bc8c-4e70-a655-7241f45237e4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d6c472b6-7061-47d4-99f5-4732ebf25a38",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d79dea1b-142d-4ea9-95f6-4f2de0ba62c4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d830b06d-1ec9-4bc8-b772-7a2b09bd9ca3",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d896635d-ca12-4b70-95e2-6a58e80e3309",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d8b04b54-9b84-4577-b25d-cc58730c2c5e",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d9720554-a7c1-4c73-bab5-3d0638aa1831",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "d9907e47-6e03-45fc-b8e3-f27bcd80cf64",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "da731751-54bf-4b29-abe6-c8114f2ba1f5",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "dbc4f4e0-9c6c-46e4-838b-7232363155a4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "dd8e8189-0da8-4367-b40d-0c93931e5edc",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "dda70cb3-39c0-4263-8ce9-f9d51e31187d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ddeb3830-2509-462e-bd11-8e29fea62480",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ddff8316-7386-4b43-a100-38ae816c5bfa",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "dede0803-0b30-48c0-97ba-a39a1a6f72d9",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "dfb99707-7845-4e4e-96c7-8d946dc6e3c1",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e02a6381-f4c2-4b37-b078-7e7748fc79ec",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e0b6c5d6-f95b-402a-9a50-62d2ee4d78b2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e1045af7-c401-4db5-80df-5d7b52aa150d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e3903fb3-9d8e-4eba-a4e8-e5e88d551439",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e57ce333-cbf6-49d0-bbef-a0e97aebd2d0",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e6031e37-b134-4db6-b9b3-463936b08f05",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e615917d-e9ea-4409-9f14-b18db5b3e655",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e6265d97-4576-4464-bbdc-29f0f6537007",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e651caa9-7543-499b-997c-2e39803c885c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e6f03ce5-5a23-4de9-9ff8-bf536c3c3a51",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e785f8b1-bd0a-485a-9a22-e436aec424db",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e7c2293d-d2c5-4f1a-8d03-3c008c75c121",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "e8d01e2c-3769-49d2-8aaf-dfc57f330c08",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "eb6c2998-ea0f-4e2e-bdf9-e865e13c4e77",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ebe0a538-5049-493c-986a-86477a9b90af",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ec001e2a-c136-4fdd-98e9-74da9a0ab6eb",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ed1443ba-f1e4-4c2b-99bc-f75a1498f8a0",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ed30a896-ec6d-41d1-a3fa-7bb28f5635f4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "edf258b4-2709-4546-a05d-57f37cb64c3a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "eebfae7b-ab23-4657-95b0-689ec98d3639",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "eee0009d-f5f2-4da8-9cc7-5625d40afcae",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "eeed4c9a-988f-4805-9e4c-4c6a653ff96f",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "eefa35ff-0435-4a18-b28e-d5fe9093dfe7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ef0075cf-757d-4d16-a630-682885d064ff",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ef03fcb5-2fa7-4ffb-9e1b-990ee2bbabdf",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ef3d1ef9-9256-46ee-b1ee-d0d53ebaf3c2",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ef987c31-a1ca-4254-8b0a-364abdbce2d6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "efa9837b-80f4-4898-a97f-7ba84c3ad985",
+     "candidate_cafe_id": 18
+    },
+    {
+     "source": "overture",
+     "source_id": "efb97cf7-90ce-468d-b85f-454f898f3db8",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f0248415-8e5f-403d-b313-23abdb748516",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f1832386-559c-4f39-8c2c-82333f74a0d7",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f241332c-7dfc-4960-af35-da830a224a6d",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f32660fc-815a-4a2f-bc9d-c3ff3b835c33",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f378e91f-22cc-49dd-aed7-ed11536443ad",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f3bc3ccd-d544-450c-843c-4664407ebc80",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f4713d07-0a2b-43c6-9776-d526e80b1f2c",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f4d1e991-7e7b-4656-b98e-3a704e2a00b4",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f5075cb7-2e7e-45bb-b572-679e51a77276",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f658623d-4ce5-459d-a58a-71b3d81e7a93",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f6f2606d-3560-44c0-8c89-f7718cafadd6",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f732c184-25e4-43fa-92de-b5dfbfd04945",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f7acf8e6-20f0-476a-bef7-9f54b8433c42",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f834d4ea-e900-4b02-b2f0-9c070b5d2d71",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f8b8ac36-10d8-485e-84d1-1979b3d96eca",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "f8e40794-7691-49b0-b29b-5cbfc1d2fefd",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "fabd59c2-071f-4013-9f60-e9d1b9d1f29a",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "fb0d220a-c0e0-4045-b130-0ce29a4e5d74",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "fbac4722-f46f-4230-9d56-7f02596299ce",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "fbf342a1-c57a-4121-b84a-c50dbc655c27",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "fe8fda55-ed38-4550-ad22-e8dce43efcdc",
+     "candidate_cafe_id": null
+    },
+    {
+     "source": "overture",
+     "source_id": "ffb5e60f-f65c-4b6b-a0fa-ee8115fe1184",
+     "candidate_cafe_id": null
+    }
+   ],
+   "reason": "NOT ACCEPTABLE, open: the build re-matches every held Overture key against all pinned cafes, including the 2,439 the first load created itself; that load matched against the 2,209 DOHMH cafes (its 54-source second run against all). Needs the held keys as a build input."
+  },
+  {
+   "kind": "value",
+   "cause": "phone: a value only in the build",
+   "count": 1,
+   "items": [
+    {
+     "cafe_id": 2376,
+     "field": "phone",
+     "live": null,
+     "build": "(set)"
+    }
+   ],
+   "reason": "Open, same cause as the missing reviews: the build links an Overture key that live holds for review to this cafe and takes this value from it. Goes away once held keys stay held."
+  },
+  {
+   "kind": "value",
+   "cause": "website: a value only in the build",
+   "count": 3,
+   "items": [
+    {
+     "cafe_id": 17,
+     "field": "website",
+     "live": null,
+     "build": "(set)"
+    },
+    {
+     "cafe_id": 18,
+     "field": "website",
+     "live": null,
+     "build": "(set)"
+    },
+    {
+     "cafe_id": 2376,
+     "field": "website",
+     "live": null,
+     "build": "(set)"
+    }
+   ],
+   "reason": "Open, same cause as the missing reviews: the build links an Overture key that live holds for review to this cafe and takes this value from it. Goes away once held keys stay held."
+  }
+ ],
+ "build_only": {
+  "cafe_ids": [
+   6388762046571,
+   23330943591661,
+   97195592535958,
+   100213908954626,
+   202596700182229,
+   262418713664021,
+   262708737568013
+  ],
+  "reviews": 424,
+  "newly_linked_keys": 12
+ }
+}

@@ -284,11 +284,24 @@ needs to import `pipeline`.
   3,494 overture, `pinned_by` `backfill`) and `cafe_overrides` (1: cafe 3474 name).
   `match_decisions` is empty (all 4,868 reviews pending). `harvest_request_id` is null
   on every backfilled row. Request 114 is the origin (its notes count 8053 + 54 = 8107);
-  it is not linked because `raw` names no release. Task 474 is to set the id on the
-  backfilled rows.
+  it was not linked because `raw` names no release. Task 474 set it on all 8,107
+  (`supabase/loads/2026-12-30_task474_overture_harvest_request.sql`).
   Later hand edits of a build-owned `cafes` field need a `cafe_overrides` row.
 - Live check: `supabase/checks/places_state_backfill_live_check.sql` (compares with the
   live links, so later loads into `cafe_sources` will show as differences).
+
+### Places comparison (task 474)
+
+- `python -m pipeline places-compare [--json]` (`pipeline/places/compare.py`): selects only;
+  `read_tables(client)` then the pure `compare(build_id, tables)`. Kinds `missing_cafe`,
+  `relinked_key`, `missing_review`, `changed_review`, `field_source_request`,
+  `missing_mention_cafe`, `value`. Exit 1 unless there is exactly one build. It needs the
+  service key, so it cannot run from an agent session; it has no workflow step.
+- First live result (`docs/places_build_compare_2026-12-30.md`): **do not publish yet.** The
+  build re-matches held Overture keys against cafes the first load itself created: 372 live
+  reviews are not re-emitted, and it adds 424 reviews, 7 cafes and 12 links.
+- DOHMH field sources stay on request 113 live (the build's records are on 735).
+- `cafe_overrides` also pins the websites of cafes 267 and 642 (closed Overture records).
 
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
