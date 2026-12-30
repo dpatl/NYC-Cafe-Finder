@@ -270,7 +270,7 @@ export function Sheet({
           onKeyDown={step}
           className="mx-auto flex h-6 w-24 cursor-grab justify-center rounded-full pt-1.75 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset wide:hidden"
         >
-          <span className="h-1.25 w-9 rounded-full bg-border" />
+          <span className="h-1.25 w-9 rounded-full bg-input" />
         </button>
         <div className={cn(onClose && "pr-14")}>{header}</div>
       </div>

@@ -283,6 +283,9 @@ position; a quick flick goes one position on. Scrolling the content never moves
 the sheet, and a link that Tab scrolls into view stops 6px from the edge, so its
 focus ring is whole. The 36 by 5px grab bar is a button: Enter or Space goes to
 the next position (full back to peek), and the Up and Down arrows move one.
+The grab bar is `--input` (`bg-input`), not the mockups' `--border`: it is the
+only sign that the sheet moves, so it needs a contrast of at least 3 with the
+sheet on both surfaces.
 
 From 900px it is a panel 408px wide, 20px from the left and bottom, with 28px
 corners, no grab bar and no positions. `top` sets where it starts (84px under
