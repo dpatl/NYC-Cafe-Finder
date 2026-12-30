@@ -74,7 +74,7 @@ export function MentionMatchInfo({ mention }: { mention: Mention }) {
           No candidates were recorded for this match.
         </p>
       ) : (
-        <div className="rounded-md border border-border bg-background">
+        <div className="overflow-hidden rounded-md border border-border bg-background">
           <Table>
             <TableHeader>
               <TableRow>

@@ -3,9 +3,10 @@
 The look is redesign v2, option B "Floating cards", picked by the owner on
 2026-12-29 from the [v2 mockups](design/v2-mockups/): a green accent, a system
 sans serif, and each cafe on a card of its own, in a light and a dark theme.
-The tokens (colours, fonts, type scale) are in `src/app/globals.css`. Shapes
-(radius, shadows, motion) and page layouts are not v2 yet: the sections below
-about them describe the app as it is until the later steps replace them.
+The tokens (colours, fonts, type scale, radius, shadows, motion) are in
+`src/app/globals.css`, and `/admin/design` shows them with every shared part.
+Page layouts are not v2 yet: the sections below about them describe the app as
+it is until the later steps replace them.
 
 ## How tokens work
 
@@ -83,9 +84,29 @@ page padding) and 8 (between sections). Page content sits in
 
 ## Radius
 
-Corners are square. `--radius` = 2px is the only rounding, for controls and
-badges (`rounded-sm`, `rounded-md`). `rounded-lg` and `rounded-xl` (cards, tab
-lists) are square.
+Corners are round. Each step has one size, and pills use `rounded-full`.
+
+| Class          | Size        | Use                                     |
+| -------------- | ----------- | --------------------------------------- |
+| `rounded-sm`   | 8px         | Small chips of text, focused text links |
+| `rounded-md`   | 12px        | Menu items, inner boxes                 |
+| `rounded-lg`   | 16px        | Thumbnails, menus, table boxes          |
+| `rounded-xl`   | 20px        | Cards and rows                          |
+| `rounded-2xl`  | 28px        | The side sheet on a desktop             |
+| `rounded-3xl`  | 30px        | The bottom sheet on a phone             |
+| `rounded-full` | fully round | Buttons, badges, inputs, selects, tabs  |
+
+There are two shadows, both from the mockups. `shadow-float` lifts what floats
+over the page (menus, and later the search bar and map buttons).
+`shadow-sheet` is for the bottom sheet and casts upwards. Cards have neither.
+
+## Motion
+
+Colour and press changes take 150ms and a moving sheet takes 250ms
+(`--duration-sheet`), both on the curve `cubic-bezier(0.32, 0.72, 0, 1)`
+(`ease-standard`). A transition class gets the 150ms and the curve by itself.
+With `prefers-reduced-motion: reduce`, transitions and animations are cut to
+0.01ms, animations run once, and scrolling is not smooth.
 
 ## Component rules
 
@@ -95,17 +116,23 @@ lists) are square.
   components there and restyle them to token classes.
 - Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
   no Tailwind palette class, no inline colour styles.
-- Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
-  sections and rows. `shadow-soft` draws nothing.
-- The app also still draws ink (`--foreground`) rules: 2px above each card (`Card`
-  draws it), a 4px top rule and a 3px double rule below on the masthead, a 3px
-  double rule above the footer and 1px above the row list.
-- A card outlined in a status colour (`border-success`, `border-warning`) takes
-  that colour on all four sides, the 2px top included: no ink rule above it.
+- Buttons, badges, inputs, select triggers and tab triggers are pills. A Button
+  of size `touch` is 46px high with 16px text, for the main actions on a phone.
+- A `Card` has 20px corners and the `bg-card` surface, which sets it off from
+  the tinted page. It has no visible edge or shadow: its 1px border is
+  transparent.
+- A card outlined in a status colour (`border-success`, `border-warning`) shows
+  a 1px outline in that colour on all four sides.
+- A box with round corners around a table clips it (`overflow-hidden`), so a
+  hovered row does not stick out of a corner.
+- Menus use `shadow-float`.
+- The masthead, footer and row list still draw their ink (`--foreground`) rules
+  until the shell is rebuilt.
 - Headings are bold and slightly tight (see Type scale).
 - One primary action (`bg-primary`) per view; everything else is `secondary`,
   `outline` or `ghost`.
-- Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
+- Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`,
+  which follows the element's corners and is drawn together with any shadow.
   Filled buttons and tab triggers add a 2px `ring-offset` in a surface token, so
   the green ring stays apart from a green fill.
 - Filled buttons and badges have no visible edge; `outline` ones are edged in
@@ -172,7 +199,7 @@ The components are in `src/components/search/`, all server components.
 ### Search map
 
 `components/search/search-map.tsx`: the map, then a preview of the tapped cafe
-under it (flat bordered card: name as an underlined link, place line, outline
+under it (a bordered box: name as an underlined link, place line, outline
 Close button, targets at least 44px), then one muted line for cafes that are not
 on the map. From `lg` the map always shows; below it, only when the page asks.
 It fills the height its parent gives it (the map at least 320px). The map credit

@@ -23,7 +23,7 @@ function TextOrNone({ value }: { value: string | null }) {
 /** One page of the cafe list. `rows` come from `filterCafes`, already sorted. */
 export function CafeTable({ rows }: { rows: readonly CafeListRow[] }) {
   return (
-    <div className="rounded-lg border border-border bg-card">
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
