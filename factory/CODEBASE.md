@@ -272,6 +272,10 @@ needs to import `pipeline`.
   `DohmhRecord` itself. Not in `pipeline.yml` yet. Cafes without a name are left out of
   `places_build_cafes` (ids in `data.unnamed_cafes`) but keep their source rows. No
   transaction: publishing must refuse more than one `build_id` in `places_build_cafes`.
+  A single `build_id` does not prove a whole build (a failed first build whose cleanup
+  also failed, or two overlapping runs, can leave a partial one), so a publisher must
+  also check completeness, for example that every built cafe has a source row and every
+  linked source row's cafe is built or is in `data.unnamed_cafes`.
 
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 

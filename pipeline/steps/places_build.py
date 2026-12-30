@@ -17,6 +17,12 @@ Writes: there is no transaction, so the new build is inserted before the earlier
 deleted, ``places_build_cafes`` last in and first out. A failed insert removes the new
 build's rows again. After a failed run the tables can still hold rows of two builds, so a
 reader must not publish when ``places_build_cafes`` has more than one ``build_id``.
+
+A single ``build_id`` does not prove the build is whole: a failed first build whose cleanup
+also failed, or two overlapping runs, can leave a partial build under one ``build_id``. A
+publisher must therefore check completeness too, not only count build ids: for example every
+built cafe has at least one source row, and every linked source row's cafe is built or is in
+``data["unnamed_cafes"]``.
 """
 
 from __future__ import annotations
