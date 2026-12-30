@@ -277,6 +277,19 @@ needs to import `pipeline`.
   also check completeness, for example that every built cafe has a source row and every
   linked source row's cafe is built or is in `data.unnamed_cafes`.
 
+### Places state backfill (task 471)
+
+- `supabase/loads/2026-12-30_task471_places_state_backfill.sql` (applied 2026-12-30,
+  re-runnable) filled `overture_places` (8,107), `cafe_identity` (5,703: 2,209 dohmh,
+  3,494 overture, `pinned_by` `backfill`) and `cafe_overrides` (1: cafe 3474 name).
+  `match_decisions` is empty (all 4,868 reviews pending). `harvest_request_id` is null
+  on every backfilled row. Request 114 is the origin (its notes count 8053 + 54 = 8107);
+  it is not linked because `raw` names no release. Task 474 is to set the id on the
+  backfilled rows.
+  Later hand edits of a build-owned `cafes` field need a `cafe_overrides` row.
+- Live check: `supabase/checks/places_state_backfill_live_check.sql` (compares with the
+  live links, so later loads into `cafe_sources` will show as differences).
+
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
 - `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
