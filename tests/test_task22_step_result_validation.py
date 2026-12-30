@@ -45,6 +45,7 @@ EXISTING_STEPS = {
     "overture_refresh",
     "profiles_refresh",  # task 204
     "creators_link",  # task 372
+    "dohmh_land",  # task 470
 }
 VALIDATION_ERRORS = (TypeError, ValueError)
 
