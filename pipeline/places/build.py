@@ -30,6 +30,19 @@ Order of work:
    null-candidate review: ``decision_conflict`` if its target is in a cafe, else
    ``merged_target_missing``.
 8. Reviews against a rejected cafe are dropped.
+9. Each kept hold (below) gets its stored reviews, then its landed record is matched
+   against the unpinned cafes only: ``accept`` or ``review`` adds a pending review per
+   candidate. The key is never linked here and no stored review is dropped.
+
+Held keys. A ``Hold`` is an unlinked ``overture``/``osm`` key waiting for a person, with
+the record it was held on and its reviews. A kept hold's key is left out of steps 1-8:
+it stays unlinked and its stored reviews are emitted unchanged. A hold ends, and the key
+is treated as if it had none, for the first of these that applies (``split_holds``):
+``pinned`` (the key is in ``identity``), ``decided`` (it has any decision),
+``not_landed`` (no landed record), ``changed`` (the landed record differs from the held
+one in what matching uses, or the held one could not be read), ``cafe_gone`` (a stored
+review names a cafe that is not pinned). The build never makes a hold. A person resolves
+a held key with a ``match_decisions`` row; a review's status is not read.
 
 Values. A cafe with a DOHMH record takes name, address, borough, ZIP, phone and
 coordinates from it (lowest ``camis``), nulls included, and website and opening hours
@@ -77,7 +90,8 @@ Choices where the spec is silent (all conservative):
 - Two different records for one key, two different decisions for one
   ``(key, candidate)``, two values for one override, a ``merged`` with no candidate,
   an unknown decision or override field, a null ``name`` override and two cafes with
-  one id all raise ``ValueError``.
+  one id all raise ``ValueError``. So do two holds for one key, a hold with no reviews,
+  a review that is not an object and two different reviews of one hold for one candidate.
 - ``harvest_request_ids`` supplies each field source's request id.
 """
 
@@ -86,12 +100,14 @@ from __future__ import annotations
 import hashlib
 import heapq
 import math
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from typing import cast
 
 from pipeline.matching.cafe_match import ExistingCafe, match
-from pipeline.matching.geo import GridIndex
-from pipeline.places.candidate import CafeCandidate
+from pipeline.matching.geo import GridIndex, haversine_m
+from pipeline.places.candidate import CafeCandidate, normalize_phone
 from pipeline.places.plan import (
     SourceKey,
     _check_finite,
@@ -101,7 +117,12 @@ from pipeline.places.plan import (
     _review_ids,
     build_plan,
 )
-from pipeline.places.policy import qualifies_as_new_cafe
+from pipeline.places.policy import (
+    CLOSED_STATUSES,
+    is_cafe_like,
+    links_by_coffee_role,
+    qualifies_as_new_cafe,
+)
 from pipeline.places.provenance import FIELDS
 
 DOHMH = "dohmh"
@@ -114,6 +135,8 @@ COORDINATES = frozenset({"latitude", "longitude"})
 DOHMH_FIELDS = ("name", "address", "borough", "zipcode", "phone", "latitude", "longitude")
 NEW_ID_BASE = 10**12
 NEW_ID_RANGE = 9 * 10**14
+# A held record that moved further than this has changed.
+HOLD_MOVE_M = 25.0
 
 
 @dataclass(frozen=True)
@@ -133,6 +156,20 @@ class Override:
     cafe_id: int
     field: str
     value: str | None
+
+
+@dataclass(frozen=True)
+class Hold:
+    """One ``cafe_match_holds`` row.
+
+    ``record`` is the held ``raw`` mapped to a candidate, None when it cannot be mapped.
+    ``reviews`` are objects with ``candidate_cafe_id``, ``score`` and ``reasons``.
+    """
+
+    source: str
+    source_id: str
+    record: CafeCandidate | None
+    reviews: Sequence[Mapping[str, object]]
 
 
 @dataclass(frozen=True)
@@ -326,6 +363,66 @@ def _overridden(overrides: Sequence[Override]) -> dict[int, dict[str, str | floa
         if out.setdefault(o.cafe_id, {}).setdefault(o.field, value) != value:
             raise ValueError(f"two overrides for cafe {o.cafe_id}, {o.field}")
     return out
+
+
+def _matched_on(c: CafeCandidate) -> tuple[object, ...]:
+    """What matching uses of a record, apart from its point."""
+    return (
+        c.name,
+        c.address,
+        normalize_phone(c.phone),
+        c.borough,
+        is_cafe_like(c),
+        links_by_coffee_role(c),
+        qualifies_as_new_cafe(c),
+        c.operating_status in CLOSED_STATUSES,
+    )
+
+
+def _changed(held: CafeCandidate | None, landed: CafeCandidate) -> bool:
+    if held is None or _matched_on(held) != _matched_on(landed):
+        return True
+    moved = haversine_m(held.latitude, held.longitude, landed.latitude, landed.longitude)
+    return moved > HOLD_MOVE_M
+
+
+def split_holds(
+    landed: Mapping[str, Sequence[CafeCandidate]],
+    identity: Mapping[SourceKey, int],
+    decisions: Sequence[MatchDecisionRow],
+    holds: Sequence[Hold],
+) -> tuple[dict[SourceKey, Hold], dict[str, int]]:
+    """The kept holds by key, and how many ended for each reason."""
+    records = _landed_records(landed)
+    decided = {(d.source, d.source_id) for d in decisions}
+    pinned_cafes = set(identity.values())
+    kept: dict[SourceKey, Hold] = {}
+    ended: Counter[str] = Counter()
+    seen: set[SourceKey] = set()
+    for hold in sorted(holds, key=lambda h: (h.source, h.source_id)):
+        key = (hold.source, hold.source_id)
+        if key in seen:
+            raise ValueError(f"two holds for {hold.source}:{hold.source_id}")
+        seen.add(key)
+        if not hold.reviews or not all(isinstance(r, Mapping) for r in hold.reviews):
+            raise ValueError(f"no list of reviews for {hold.source}:{hold.source_id}")
+        if key in identity:
+            ended["pinned"] += 1
+        elif key in decided:
+            ended["decided"] += 1
+        elif key not in records:
+            ended["not_landed"] += 1
+        elif _changed(hold.record, records[key]):
+            ended["changed"] += 1
+        elif any(
+            r.get("candidate_cafe_id") is not None
+            and r.get("candidate_cafe_id") not in pinned_cafes
+            for r in hold.reviews
+        ):
+            ended["cafe_gone"] += 1
+        else:
+            kept[key] = hold
+    return kept, dict(ended)
 
 
 class _Build:
@@ -644,6 +741,33 @@ class _Build:
                 else:
                     self.review(key, target.pool_id, None, {"rule": "merged_conflict"})
 
+    # --- held keys ---------------------------------------------------------------------
+
+    def review_held(self, holds: Mapping[SourceKey, Hold]) -> None:
+        """Emit the stored reviews, and add one per new cafe a held key now matches.
+
+        Call this last: the new cafes are matched with their settled ids and values.
+        """
+        pool_ids: dict[int, int] = {}  # final id -> pool id
+        cafes: list[ExistingCafe] = []
+        for group in self.groups.values():
+            if not group.pinned and (cafe := self.existing(group)) is not None:
+                pool_ids[self.final_id(group)] = group.pool_id
+                cafes.append(replace(cafe, id=self.final_id(group)))
+        index = GridIndex(sorted(cafes, key=lambda c: c.id))
+        for key, hold in holds.items():
+            for row in sorted(hold.reviews, key=repr):
+                candidate = cast("int | None", row.get("candidate_cafe_id"))
+                score = _float_or_none(row.get("score"))
+                reasons = dict(cast("Mapping[str, object]", row.get("reasons") or {}))
+                self.review(key, candidate, score, reasons)
+                if self.reviews[key, candidate] != (score, reasons):
+                    raise ValueError(f"two reviews of one cafe for {key[0]}:{key[1]}")
+            decision = match(self.records[key], index)
+            if decision.kind != "new":
+                for cafe_id in _review_ids(decision):
+                    self.review(key, pool_ids[cafe_id], decision.score, decision.reasons)
+
     # --- rejections against the final ids ----------------------------------------------
 
     def misplaced(self, group: _Group) -> tuple[SourceKey, str] | None:
@@ -706,6 +830,7 @@ def build_cafes(
     dohmh: Sequence[DohmhRecord],
     *,
     harvest_request_ids: Mapping[SourceKey, int | None],
+    holds: Sequence[Hold] = (),
 ) -> BuildOutput:
     """Return the cafes, links, field sources and pending reviews; see the module docstring."""
     records = _landed_records(landed)
@@ -719,7 +844,10 @@ def build_cafes(
     for cafe_id, members in sorted(pinned.items()):
         build.add_group(cafe_id, members, pinned=True)
 
-    free = sorted((k for k in (*permits, *records) if k not in identity), key=_order)
+    kept, _ = split_holds(landed, identity, decisions, holds)
+    free = sorted(
+        (k for k in (*permits, *records) if k not in identity and k not in kept), key=_order
+    )
     merged: list[SourceKey] = []
     undecided: list[SourceKey] = []
     for key in free:
@@ -746,6 +874,7 @@ def build_cafes(
     build.settle_links()
     build.link_chained(chained, unlinkable)
     build.settle_reviews()
+    build.review_held(kept)
 
     return _output(build, harvest_request_ids)
 
@@ -849,7 +978,9 @@ __all__ = [
     "BuiltReview",
     "BuiltSource",
     "DohmhRecord",
+    "Hold",
     "MatchDecisionRow",
     "Override",
     "build_cafes",
+    "split_holds",
 ]

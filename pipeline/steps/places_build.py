@@ -1,6 +1,6 @@
 """Step ``places_build`` (task 469): build the cafes into the ``places_build_*`` shadow tables.
 
-Reads the three landing tables and the three state tables, runs
+Reads the three landing tables and the four state tables, runs
 ``pipeline.places.build.build_cafes`` and replaces the rows of the four shadow tables with
 the new build's, under one new ``build_id``. It never touches a live table.
 
@@ -10,8 +10,10 @@ is a real run; any other value is treated as a dry run.
 
 ``data`` has ``counts``, ``unreadable`` (landing table -> rows left out because they cannot
 be read), ``unnamed_cafes`` (ids of cafes left out of ``places_build_cafes`` because they
-have no name: a pinned cafe with no record left and no name override) and, after a write,
-``build_id``.
+have no name: a pinned cafe with no record left and no name override), ``holds``
+(``{"kept": n, "ended": {reason: n}}``, the rows of ``cafe_match_holds``; see
+``pipeline.places.build.split_holds``) and, after a write, ``build_id``. A held record
+that cannot be mapped counts as ``changed``, not as unreadable.
 
 Writes: there is no transaction, so the new build is inserted before the earlier ones are
 deleted, ``places_build_cafes`` last in and first out. A failed insert removes the new
@@ -39,9 +41,11 @@ from typing import Any
 from pipeline.places.build import (
     BuildOutput,
     DohmhRecord,
+    Hold,
     MatchDecisionRow,
     Override,
     build_cafes,
+    split_holds,
 )
 from pipeline.places.candidate import CafeCandidate
 from pipeline.places.osm import from_osm
@@ -53,6 +57,7 @@ DRY_RUN_ENV = "PLACES_BUILD_DRY_RUN"
 PAGE_SIZE = 1000
 INSERT_CHUNK = 500
 LANDING_COLUMNS = "source_id,raw,harvest_request_id"
+_MAPPERS = {"overture": from_overture, "osm": from_osm}
 _ID_COLLISION = "two cafes have the id"  # how build_cafes words it
 
 
@@ -128,8 +133,11 @@ def _dohmh_record(camis: str, raw: object) -> DohmhRecord | None:
 # --- read and build --------------------------------------------------------------------
 
 
-def _build(client: Any) -> tuple[BuildOutput, set[int], dict[str, int]]:
-    """The build of the six input tables, the pinned cafe ids and the unreadable rows."""
+def _build(
+    client: Any,
+) -> tuple[BuildOutput, set[int], dict[str, int], dict[str, object]]:
+    """The build of the seven input tables, the pinned cafe ids, the unreadable rows and
+    the report on the holds."""
     dohmh_rows = _read(client, "dohmh_places", LANDING_COLUMNS, "source_id")
     overture_rows = _read(client, "overture_places", LANDING_COLUMNS, "source_id")
     osm_rows = _read(client, "osm_places", LANDING_COLUMNS, "source_id")
@@ -145,6 +153,9 @@ def _build(client: Any) -> tuple[BuildOutput, set[int], dict[str, int]]:
         "candidate_cafe_id",
     )
     override_rows = _read(client, "cafe_overrides", "cafe_id,field,value", "cafe_id", "field")
+    hold_rows = _read(
+        client, "cafe_match_holds", "source,source_id,record,reviews", "source", "source_id"
+    )
 
     dohmh = [_dohmh_record(r["source_id"], r["raw"]) for r in dohmh_rows]
     places: dict[str, list[CafeCandidate | None]] = {
@@ -158,13 +169,19 @@ def _build(client: Any) -> tuple[BuildOutput, set[int], dict[str, int]]:
     identity: dict[SourceKey, int] = {
         (r["source"], r["source_id"]): r["cafe_id"] for r in identity_rows
     }
+    landed = {source: [c for c in found if c is not None] for source, found in places.items()}
+    decisions = [
+        MatchDecisionRow(r["source"], r["source_id"], r["candidate_cafe_id"], r["decision"])
+        for r in decision_rows
+    ]
+    holds = [
+        Hold(r["source"], r["source_id"], _MAPPERS[r["source"]](r["record"]), r["reviews"])
+        for r in hold_rows
+    ]
     output = build_cafes(
-        {source: [c for c in found if c is not None] for source, found in places.items()},
+        landed,
         identity,
-        [
-            MatchDecisionRow(r["source"], r["source_id"], r["candidate_cafe_id"], r["decision"])
-            for r in decision_rows
-        ],
+        decisions,
         [Override(r["cafe_id"], r["field"], r["value"]) for r in override_rows],
         [r for r in dohmh if r is not None],
         harvest_request_ids={
@@ -176,8 +193,11 @@ def _build(client: Any) -> tuple[BuildOutput, set[int], dict[str, int]]:
             )
             for r in rows
         },
+        holds=holds,
     )
-    return output, set(identity.values()), unreadable
+    kept, ended = split_holds(landed, identity, decisions, holds)
+    report: dict[str, object] = {"kept": len(kept), "ended": ended}
+    return output, set(identity.values()), unreadable, report
 
 
 def _repeated(keys: Iterable[object]) -> int:
@@ -252,7 +272,7 @@ def _replace(
 def places_build(ctx: StepContext) -> StepResult:
     dry_run = os.environ.get(DRY_RUN_ENV, "") not in ("", "0")
     try:
-        output, pinned, unreadable = _build(ctx.client)
+        output, pinned, unreadable, holds = _build(ctx.client)
     except _ReadError as exc:
         return StepResult(ok=False, summary=f"places_build: {exc}; nothing written", data={})
     except ValueError as exc:  # the build refuses the landed rows or the hand-kept state
@@ -271,6 +291,7 @@ def places_build(ctx: StepContext) -> StepResult:
         "counts": counts,
         "unreadable": unreadable,
         "unnamed_cafes": unnamed,
+        "holds": holds,
     }
     repeated = {
         "cafe id": counts["id_collisions"],

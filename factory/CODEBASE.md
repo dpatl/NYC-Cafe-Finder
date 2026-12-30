@@ -268,7 +268,7 @@ needs to import `pipeline`.
 ### Places build step (task 469)
 
 - `pipeline/steps/places_build.py`: step `places_build`, `build_cafes` over the three
-  landing and three state tables (own pager, ordered by each table's unique key; these
+  landing and four state tables (own pager, ordered by each table's unique key; these
   tables have no `id`), replacing the four `places_build_*` shadow tables under one new
   `build_id`. `PLACES_BUILD_DRY_RUN=1` writes nothing. Maps `dohmh_places.raw` to
   `DohmhRecord` itself. Not in `pipeline.yml` yet. Cafes without a name are left out of
@@ -278,6 +278,11 @@ needs to import `pipeline`.
   also failed, or two overlapping runs, can leave a partial one), so a publisher must
   also check completeness, for example that every built cafe has a source row and every
   linked source row's cafe is built or is in `data.unnamed_cafes`.
+- `cafe_match_holds` (task 511; input only, no step writes it; seeding is task 474): held
+  keys that are not matched again while their record is unchanged (`Hold`, `split_holds`
+  in `pipeline/places/build.py`; `data.holds`). Resolve a held key by adding a
+  `match_decisions` row (merged, new or rejected); changing `cafe_match_reviews.status`
+  has no effect on the build.
 
 ### Places publish (task 473)
 

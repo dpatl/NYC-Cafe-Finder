@@ -13,7 +13,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 
 _LANDED = ("dohmh_places", "overture_places", "osm_places")
-_STATE = ("cafe_identity", "match_decisions", "cafe_overrides")
+_STATE = ("cafe_identity", "match_decisions", "cafe_overrides", "cafe_match_holds")
 _SHADOW = (
     "places_build_cafes",
     "places_build_sources",
