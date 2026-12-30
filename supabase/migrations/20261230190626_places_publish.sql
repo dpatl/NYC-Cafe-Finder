@@ -13,6 +13,7 @@ as $$
 declare
     v_build constant uuid := places_publish.build_id;
     v_conflicts jsonb;
+    v_released bigint[];
     v_cafes_inserted bigint;
     v_cafes_updated bigint;
     v_sources_inserted bigint;
@@ -63,7 +64,23 @@ begin
 
     -- One subtransaction: a dry run does the same writes, then rolls them back.
     begin
-        -- camis is unique: one that another live cafe holds stays with it (a conflicting key).
+        -- A live cafe keeps its camis while the live dohmh row of that camis is linked to it,
+        -- whatever the build says. Any other camis the build takes away is freed first (it is
+        -- unique), so that its new cafe gets it in this publish and not in the next one.
+        with released as (
+            update cafes c set camis = null
+            from places_build_cafes p
+            where p.build_id = v_build and p.id = c.id and c.camis is not null
+                and c.camis is distinct from p.camis
+                and not exists (
+                    select 1 from cafe_sources l
+                    where l.source = 'dohmh' and l.source_id = c.camis and l.cafe_id = c.id)
+            returning c.id
+        )
+        select coalesce(array_agg(r.id), '{}') into v_released from released r;
+
+        -- A camis still set here stays; a cafe without one takes the build's only if no live
+        -- cafe holds it.
         update cafes c set
             camis = b.camis, name = b.name, address = b.address, borough = b.borough,
             zipcode = b.zipcode, phone = b.phone, website = b.website, latitude = b.latitude,
@@ -73,7 +90,8 @@ begin
         from (
             select
                 p.id,
-                case when exists (select 1 from cafes o where o.camis = p.camis and o.id <> p.id)
+                case when l.camis is not null
+                        or exists (select 1 from cafes o where o.camis = p.camis)
                     then l.camis else p.camis end as camis,
                 p.name, p.address, p.borough, p.zipcode, p.phone, p.website, p.latitude,
                 p.longitude, p.opening_hours, p.source, p.last_inspection_date,
@@ -83,13 +101,14 @@ begin
             where p.build_id = v_build
         ) b
         where c.id = b.id
-            and (c.camis, c.name, c.address, c.borough, c.zipcode, c.phone, c.website,
-                 c.latitude, c.longitude, c.opening_hours, c.source, c.last_inspection_date,
-                 c.neighborhood_code)
-            is distinct from
-                (b.camis, b.name, b.address, b.borough, b.zipcode, b.phone, b.website,
-                 b.latitude, b.longitude, b.opening_hours, b.source, b.last_inspection_date,
-                 b.neighborhood_code);
+            and (c.id = any (v_released)
+                 or (c.camis, c.name, c.address, c.borough, c.zipcode, c.phone, c.website,
+                     c.latitude, c.longitude, c.opening_hours, c.source, c.last_inspection_date,
+                     c.neighborhood_code)
+                 is distinct from
+                    (b.camis, b.name, b.address, b.borough, b.zipcode, b.phone, b.website,
+                     b.latitude, b.longitude, b.opening_hours, b.source, b.last_inspection_date,
+                     b.neighborhood_code));
         get diagnostics v_cafes_updated = row_count;
 
         -- A new cafe whose keys all belong to live cafes already would be a duplicate with no

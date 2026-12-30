@@ -288,8 +288,9 @@ needs to import `pipeline`.
   columns follow the build (a build null overwrites too), only a null
   `cafe_sources.cafe_id` is filled (live `name`, `confidence`, `raw` stay), field sources
   and reviews are insert-only. A key live on another cafe is returned in `id_conflicts`.
-  A `camis` another live cafe holds is not moved; a new cafe whose keys are all live on
-  other cafes is not inserted. It raises on a build that is not whole. It locks and
+  A live cafe keeps its `camis` while the live row (`dohmh`, that `camis`) is linked to it,
+  whatever the build says, null included; another cafe takes a `camis` only if no live cafe
+  holds it. A new cafe whose keys are all live on other cafes is not inserted. It raises on a build that is not whole. It locks and
   `analyze`s the shadow tables first (without statistics 30,000 rows took minutes).
   `dry_run` anything but false rolls the writes back and returns the same counts.
 - `pipeline/steps/places_publish.py`: step `places_publish`, publishes the single
