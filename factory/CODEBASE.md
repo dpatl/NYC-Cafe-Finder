@@ -290,9 +290,18 @@ needs to import `pipeline`.
   and reviews are insert-only. A key live on another cafe is returned in `id_conflicts`.
   A live cafe keeps its `camis` while the live row (`dohmh`, that `camis`) is linked to it,
   whatever the build says, null included; another cafe takes a `camis` only if no live cafe
-  holds it. A new cafe whose keys are all live on other cafes is not inserted. It raises on a build that is not whole. It locks and
-  `analyze`s the shadow tables first (without statistics 30,000 rows took minutes).
-  `dry_run` anything but false rolls the writes back and returns the same counts.
+  holds it. A new cafe whose keys are all live on other cafes is not inserted. It raises on
+  a build that is not whole. It locks and `analyze`s the shadow tables first (without
+  statistics 30,000 rows took minutes). `dry_run` anything but false rolls the writes back
+  and returns the same counts.
+- The live migration history holds this function twice, as 20261230190626 (first body) and
+  20261230193712 (the corrected body after review); the repo keeps one file,
+  `supabase/migrations/20261230190626_places_publish.sql`, which holds the corrected SQL, so
+  the extra live version is not a missing file.
+- Known limits (from the review; neither state exists live today): a cafe can take a `camis`
+  whose live DOHMH row is linked to another cafe that does not hold that `camis` (the key is
+  still reported in `id_conflicts`), and a cafe with two linked DOHMH records keeps its
+  first `camis` silently when a later build prefers the other.
 - `pipeline/steps/places_publish.py`: step `places_publish`, publishes the single
   `build_id` of `places_build_cafes` (refuses two). `PLACES_PUBLISH_DRY_RUN=1` for a dry
   run; `ok` is false on a conflict or error. Not in `pipeline.yml`; never run live yet
