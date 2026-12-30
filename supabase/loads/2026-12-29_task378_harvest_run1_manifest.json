@@ -1,0 +1,233 @@
+{
+ "task": 378,
+ "opportunity": 129,
+ "run_at": "2026-12-29",
+ "outcome": "completed",
+ "monid_calls": 79,
+ "calls": {
+  "searches": 20,
+  "picks": 59
+ },
+ "probe": {
+  "passed": true,
+  "creators": [
+   {
+    "id": 42,
+    "tiktok_handle": "mariehilbertt",
+    "own_videos": 19
+   },
+   {
+    "id": 38,
+    "tiktok_handle": "kevin.the.founder",
+    "own_videos": 9
+   },
+   {
+    "id": 32,
+    "tiktok_handle": "elizabeth_bittner",
+    "own_videos": 20
+   }
+  ]
+ },
+ "creators": [
+  {
+   "id": 42,
+   "tiktok_handle": "mariehilbertt",
+   "own_videos": 19,
+   "documents_before": 2,
+   "video_ids": [
+    "7664417440792726814"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 38,
+   "tiktok_handle": "kevin.the.founder",
+   "own_videos": 9,
+   "documents_before": 1,
+   "video_ids": [
+    "7712919956232457485",
+    "7714347831292628238"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 32,
+   "tiktok_handle": "elizabeth_bittner",
+   "own_videos": 20,
+   "documents_before": 1,
+   "video_ids": [
+    "7703717967242087693",
+    "7711496556553194765"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 51,
+   "tiktok_handle": "tashavass",
+   "own_videos": 19,
+   "documents_before": 1,
+   "video_ids": [
+    "7692655912539950367",
+    "7705703235369078046"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 28,
+   "tiktok_handle": "curatedbyrima",
+   "own_videos": 17,
+   "documents_before": 1,
+   "video_ids": [
+    "7694842601194704141",
+    "7699309356449320206"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 50,
+   "tiktok_handle": "tarah_carter",
+   "own_videos": 4,
+   "documents_before": 1,
+   "video_ids": [
+    "7665507968342953247",
+    "7701538902242266398"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 21,
+   "tiktok_handle": "_mards",
+   "own_videos": 8,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 52,
+   "tiktok_handle": "thedivinejournaphobe",
+   "own_videos": 1,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 37,
+   "tiktok_handle": "kayagracenyc",
+   "own_videos": 14,
+   "documents_before": 1,
+   "video_ids": [
+    "7567427696343387422",
+    "7590959390551854366",
+    "7622719338314878238",
+    "7646131761151216927",
+    "7710036284445691166"
+   ],
+   "documents_after": 6
+  },
+  {
+   "id": 30,
+   "tiktok_handle": "eatsandexpenses",
+   "own_videos": 0,
+   "documents_before": 2,
+   "video_ids": [],
+   "documents_after": 2
+  },
+  {
+   "id": 53,
+   "tiktok_handle": "totalprattsmove",
+   "own_videos": 3,
+   "documents_before": 1,
+   "video_ids": [
+    "7694007841471958302",
+    "7696745506445282591"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 33,
+   "tiktok_handle": "fitflyfellow",
+   "own_videos": 11,
+   "documents_before": 1,
+   "video_ids": [
+    "7677344787854363917",
+    "7687743301314694413"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 36,
+   "tiktok_handle": "jazmin_c3",
+   "own_videos": 15,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 24,
+   "tiktok_handle": "alexandraconleyy",
+   "own_videos": 20,
+   "documents_before": 1,
+   "video_ids": [
+    "7702238406205639950",
+    "7710041340360314142",
+    "7721442657246956814"
+   ],
+   "documents_after": 4
+  },
+  {
+   "id": 46,
+   "tiktok_handle": "pamelaxrojas",
+   "own_videos": 17,
+   "documents_before": 1,
+   "video_ids": [
+    "7613603126074969374",
+    "7700236705772637471",
+    "7708156930761428255"
+   ],
+   "documents_after": 4
+  },
+  {
+   "id": 27,
+   "tiktok_handle": "camdengcrook",
+   "own_videos": 20,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 35,
+   "tiktok_handle": "jasjoliee",
+   "own_videos": 19,
+   "documents_before": 1,
+   "video_ids": [
+    "7462924393203682603",
+    "7615769567083678989"
+   ],
+   "documents_after": 3
+  }
+ ],
+ "documents_added": 28,
+ "before": {
+  "creators_with_3plus": 4,
+  "documents": 51,
+  "matched_documents": 42,
+  "matched_share": 0.8235,
+  "distinct_cafes_linked": 72
+ },
+ "after": {
+  "creators_with_3plus": 16,
+  "documents": 79,
+  "matched_documents": 46,
+  "matched_share": 0.5823,
+  "distinct_cafes_linked": 75
+ },
+ "factory_run_id": 1911,
+ "mentions_added": 12,
+ "calls_note": "17 searches answered plus 3 unanswered attempts counted conservatively (two client timeout retries, one request in flight when a command timed out); 59 pick attempts include 2 HTTP 429 answers and the transcript and comments calls that answered 404. Monid reported cost 0.",
+ "files": [
+  "2026-12-29_task378_harvest_run1_documents.sql",
+  "2026-12-29_task378_harvest_run1_mentions.json",
+  "2026-12-29_task378_harvest_run1_mentions.sql"
+ ],
+ "load_note": "documents.sql is the prepare output; the rows were loaded with an equivalent compact insert through execute_sql, guarded by sha256 of each body, md5 of its comment ids and likes, and an md5 comparison of all 78 harvest_requests rows. mentions.sql was run with ON CONFLICT DO NOTHING (all rows new)."
+}

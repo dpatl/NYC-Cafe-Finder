@@ -1,0 +1,362 @@
+{
+ "vocab_version": "v2",
+ "extractor_version": "agent-claude-sonnet-5-6-v1",
+ "documents": [
+  {
+   "document_url": "https://www.tiktok.com/@jasjoliee/video/7462924393203682603",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kayagracenyc/video/7567427696343387422",
+   "mentions": [
+    {
+     "cafe_name": "Tokuya matcha",
+     "location_hint": "SoHo",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "salmon avocado",
+        "miso tuna avocado"
+       ],
+       "evidence": "We got the salmon avocado and miso tuna avocado and both were amazing,"
+      }
+     },
+     "evidence": "This is Tokuya matcha"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kayagracenyc/video/7590959390551854366",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@pamelaxrojas/video/7613603126074969374",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jasjoliee/video/7615769567083678989",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kayagracenyc/video/7622719338314878238",
+   "mentions": [
+    {
+     "cafe_name": "Spongy's Cafe",
+     "location_hint": "Chinatown",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Hong Kong style sponge cake"
+       ],
+       "evidence": "a hidden gem known for their Hong Kong style sponge cake."
+      }
+     },
+     "evidence": "Next we stopped at Spongy's Cafe,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kayagracenyc/video/7646131761151216927",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@mariehilbertt/video/7664417440792726814",
+   "mentions": [
+    {
+     "cafe_name": "noa, a café",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "#nyccoffee @noa, a café @Edikted @asos @stevemadden"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@tarah_carter/video/7665507968342953247",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@fitflyfellow/video/7677344787854363917",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@fitflyfellow/video/7687743301314694413",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@tashavass/video/7692655912539950367",
+   "mentions": [
+    {
+     "cafe_name": "Lerivez Cafe",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "noise": {
+       "value": "quiet",
+       "evidence": "This place is so calm and quiet."
+      },
+      "wifi": {
+       "value": "good",
+       "evidence": "It is actually really strong Wi Fi too."
+      },
+      "outlets": {
+       "value": "some",
+       "evidence": "And the best part is there's outlets."
+      },
+      "vibe": {
+       "value": [
+        "study"
+       ],
+       "evidence": "Honestly, if I was in college I would study here."
+      }
+     },
+     "evidence": "We're having a little East Village moment at Lerivez Cafe."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@totalprattsmove/video/7694007841471958302",
+   "mentions": [
+    {
+     "cafe_name": "Buunni Coffee",
+     "location_hint": "Washington Heights",
+     "borough": "Manhattan",
+     "address_hint": "711 W 169th St",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "will you be stopping by??? 📍@buunnicoffee Haven Plaza (711 w 169th st)"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@curatedbyrima/video/7694842601194704141",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@totalprattsmove/video/7696745506445282591",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@curatedbyrima/video/7699309356449320206",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@pamelaxrojas/video/7700236705772637471",
+   "mentions": [
+    {
+     "cafe_name": "Zoe's Cafe",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "turkey sandwich"
+       ],
+       "evidence": "This one is their Turkey sandwich."
+      }
+     },
+     "evidence": "So I got Zoe's Cafe. This is new cafe that opened up."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@tarah_carter/video/7701538902242266398",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@alexandraconleyy/video/7702238406205639950",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@elizabeth_bittner/video/7703717967242087693",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@tashavass/video/7705703235369078046",
+   "mentions": [
+    {
+     "cafe_name": "Mokafe",
+     "location_hint": "Hell's Kitchen",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "mixed",
+     "attributes": {
+      "wifi": {
+       "value": "unreliable",
+       "evidence": "but it just wasn't loading."
+      },
+      "outlets": {
+       "value": "none",
+       "evidence": "So many places to work. I didn't see outlets."
+      },
+      "what_to_order": {
+       "value": [
+        "banana caramel matcha"
+       ],
+       "evidence": "there's the front area. I got the banana caramel matcha,"
+      }
+     },
+     "evidence": "We're headed into Mokafe"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@pamelaxrojas/video/7708156930761428255",
+   "mentions": [
+    {
+     "cafe_name": "KOME",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "pistachio cream latte"
+       ],
+       "evidence": "Today I got a pistachio cream latte."
+      }
+     },
+     "evidence": "all my favorite spots are in flushing 🫂 KOME | Flushing Queens"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kayagracenyc/video/7710036284445691166",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@alexandraconleyy/video/7710041340360314142",
+   "mentions": [
+    {
+     "cafe_name": "Fifth Square",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Fifth Square latte"
+       ],
+       "evidence": "The Fifth Square latte here is to die for."
+      }
+     },
+     "evidence": "Now we're going to Fifth Square Coffee."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@elizabeth_bittner/video/7711496556553194765",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Fig",
+     "location_hint": "Nolita",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "iced matcha with banana milk"
+       ],
+       "evidence": "Iced matcha with banana milk at Cafe Fig in Nolita"
+      }
+     },
+     "evidence": "Iced matcha with banana milk at Cafe Fig in Nolita"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kevin.the.founder/video/7712919956232457485",
+   "mentions": [
+    {
+     "cafe_name": "Devocion",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "vibe": {
+       "value": [
+        "plants"
+       ],
+       "evidence": "I liked the vibe and the plants."
+      },
+      "seating": {
+       "value": "limited",
+       "evidence": "Seating is more limited and there was only one outlet that I saw."
+      },
+      "outlets": {
+       "value": "few",
+       "evidence": "Seating is more limited and there was only one outlet that I saw."
+      },
+      "wifi": {
+       "value": "good",
+       "evidence": "Wi-Fi is free and pretty fast."
+      },
+      "bathroom": {
+       "value": "no",
+       "evidence": "There's no public bathroom."
+      }
+     },
+     "evidence": "This is Devocion. They're a Brooklyn roaster"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@kevin.the.founder/video/7714347831292628238",
+   "mentions": [
+    {
+     "cafe_name": "Paper Coffee",
+     "location_hint": "NoMad",
+     "borough": "Manhattan",
+     "address_hint": "44 W 29th St",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "It's a popular spot to work,"
+      },
+      "noise": {
+       "value": "moderate",
+       "evidence": "but the space is big enough that it never gets too loud."
+      },
+      "wifi": {
+       "value": "none",
+       "evidence": "The catch is there's no Wi-Fi unless you're a hotel guest"
+      },
+      "outlets": {
+       "value": "few",
+       "evidence": "and only a couple outlets."
+      },
+      "seating_types": {
+       "value": [
+        "couches",
+        "outdoor"
+       ],
+       "evidence": "couches and a bench and stairs up to an outdoor space for nice days."
+      }
+     },
+     "evidence": "This is Paper Coffee,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@alexandraconleyy/video/7721442657246956814",
+   "mentions": []
+  }
+ ]
+}
