@@ -22,10 +22,6 @@ function noteLines({ parsed, textUsed }: SearchNotesProps): string[] {
   }
 
   // "Open now" has its own line, about the hours, in the list (task 455).
-  if (parsed.nearMe) {
-    lines.push(`${quoted("Near me")} does not change the results yet.`);
-  }
-
   if (parsed.negated.length > 0) {
     const ignored = [...new Set(parsed.negated)].map(quoted).join(" and ");
     lines.push(`We cannot leave things out yet, so we ignored ${ignored}.`);

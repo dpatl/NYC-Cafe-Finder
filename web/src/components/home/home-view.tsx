@@ -14,6 +14,10 @@
 // the browser. The address alone says what is on (`lib/home/home-state.ts`); it
 // is written with `window.history`, so that nothing is asked of the server.
 //
+// Task 458: "Near me" (the chip, or a search that says so) asks for the
+// visitor's location, moves the map there and draws a dot. The chip is on while
+// the map's uncovered part is centered on it. The location is only in memory.
+//
 // A client component; its rows are in the server's HTML. The map is added once
 // the browser knows the width.
 "use client";
@@ -33,7 +37,9 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { ChipRow } from "@/components/home/chip-row";
+import { LocationLine } from "@/components/home/location-line";
 import { SearchBar } from "@/components/home/search-bar";
+import { useLocation } from "@/components/home/use-location";
 import { LazyPublicMap } from "@/components/map/map-view";
 import type {
   MapCamera,
@@ -72,6 +78,7 @@ import {
   rememberScroll,
   rememberView,
 } from "@/lib/home/memory";
+import { isCentredOn, NEAR_ZOOM } from "@/lib/home/near";
 import { inOpeningArea, OPENING } from "@/lib/home/opening";
 import { parseSearch, type Wish } from "@/lib/search/parse";
 
@@ -367,6 +374,19 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     left?.view ? standingAt(left.view) : OPENING,
   );
 
+  /** Where the visitor was found to be. */
+  const [here, setHere] = useState<[number, number] | null>(null);
+  const goHere = useCallback((place: [number, number]) => {
+    setHere(place);
+    setCamera(({ key }) => ({
+      key: Number(key) + 1,
+      center: place,
+      zoom: NEAR_ZOOM,
+    }));
+  }, []);
+  const location = useLocation(goHere);
+  const near = here !== null && view !== null && isCentredOn(view, here);
+
   /** The search of the history entry that is shown. */
   const entry = useRef(q);
 
@@ -386,7 +406,8 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     write(next);
     setShowUnmapped(false);
     const target = matches(cafes, next).filter(isMapped);
-    if (movesMap(cafes, next) && target.length > 0) {
+    const moves = movesMap(cafes, next) && target.length > 0;
+    if (moves) {
       // The view of the search before says nothing about this one.
       showView(null);
       setCamera(({ key }) => ({
@@ -394,6 +415,10 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
         ...cameraTarget(target, true),
       }));
     }
+    // "Near me" asks; else a search that moves the map ends a wait for it.
+    if (parseSearch(next.q).nearMe) location.locate();
+    else if (moves) location.stop();
+    else location.dismiss();
     // A phone's keyboard goes away, as it did when the page was loaded.
     if (!isWide()) heading.current?.focus();
   }
@@ -402,6 +427,7 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
   function change(next: HomeState) {
     entry.current = next.q;
     write(next);
+    location.dismiss();
   }
 
   function toggle(chip: StoredChip) {
@@ -563,7 +589,11 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
         extra={chips.extra}
         onToggle={toggle}
         onRemove={(key) => change(turnOff(stateNow(), key))}
+        near={near}
+        locating={location.status === "waiting"}
+        onNear={location.locate}
       />
+      <LocationLine status={location.status} centred={near} />
       <Sheet
         label="Cafes nearby"
         position={position}
@@ -724,6 +754,7 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
             camera={camera}
             onView={showView}
             geojson={geojson}
+            here={here ?? undefined}
             selectedId={selectedId}
             onSelectHref={cafeHref}
           />
