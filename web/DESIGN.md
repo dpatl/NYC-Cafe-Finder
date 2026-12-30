@@ -5,6 +5,8 @@ The look is redesign v2, option B "Floating cards", picked by the owner on
 sans-serif, and each cafe on a card of its own, in a light and a dark theme.
 The tokens (colours, fonts, type scale, radius, shadows, motion) are in
 `src/app/globals.css`, and `/admin/design` shows them with every shared part.
+What a real browser showed, against the mockups, is recorded in
+[`design/v2/`](design/v2/).
 Page layouts are not v2 yet: the sections below about them describe the app as
 it is until the later steps replace them.
 
