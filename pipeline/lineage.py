@@ -185,7 +185,14 @@ def table_calls(module_path: Path) -> tuple[set[str], set[str]]:
     and ``delete`` write) and ``.rpc("<name>")`` (a write), in the module and in the
     functions it uses from ``pipeline.places`` and the ``pipeline.steps._*`` helpers,
     including a name passed to a helper (``fetch_all(client, "cafes", ...)``).
-    Raises ``ValueError`` on a name or verb it cannot tell, rather than leave it out.
+    Raises ``ValueError`` only when a call it recognises has a ``.table(...)`` without
+    one of those verbs chained on it, or a name argument that is neither a string
+    literal, a module constant holding one, nor a parameter of the enclosing function.
+
+    Silently missed: a helper's name parameter left to its default, calls unpacking
+    ``*args`` or ``**kwargs``, a helper passed to ``functools.partial`` or a wrapper,
+    relative imports, and aliased or ``from_`` calls (``t = c.table; t("cafes")``,
+    ``c.from_("cafes")``).
     """
     scan = _Scan()
     module = _Module(module_path)
