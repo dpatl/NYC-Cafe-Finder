@@ -204,11 +204,25 @@ opens `/cafes/<id>`. A search that names a place or a cafe moves the map to fit
 its matches; any other stays at the opening area. Without WebGL the map says so
 and the list still works. The map needs scripts.
 
-With no search every cafe is a pin, and the list is the cafes in the opening
-area (within 0.007 degrees of latitude and 0.011 of longitude), best first. The
-list does not follow the map yet. With a search the list is all its matches.
-At most 100 rows are drawn; the count in the header is of all of them, and a
-line under the rows says when it is cut.
+**The list follows the map.** Every matching cafe with coordinates is in the
+list while it is in the uncovered part of the map, best first (not by distance),
+and the list changes when a pan or zoom ends. The search bar, the side panel and
+the sheet cover the map; a sheet opened to full keeps the list it had. The
+header says how many cafes are in view ("N in view"), also those inside a
+cluster. 30 rows are shown, and "Show 30 more" adds the next ones. When the
+cafes in the list change, it goes back to its top. A view with none says "No
+cafes here. Try zooming out." A cafe without coordinates is never in view: when
+a search matches some, a line says how many are not on the map and a button
+shows them.
+
+Until the map has said what it shows (no scripts, no WebGL, still loading) the
+list is all matches of the search, or with no search the cafes of the opening
+area (within 0.007 degrees of latitude and 0.011 of longitude). "Show 30 more"
+needs scripts.
+
+Going to a cafe's page and Back to the same search shows the same map area,
+sheet position and list scroll. They are kept in the tab's memory only, never in
+the address or any storage, so a reload opens the default area.
 
 | You type                                                  | It means                      |
 | --------------------------------------------------------- | ----------------------------- |

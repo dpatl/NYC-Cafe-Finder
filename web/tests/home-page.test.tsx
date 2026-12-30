@@ -270,7 +270,8 @@ describe("criterion 2: the list of a search is its matches", () => {
     expect(new Set(rowIds(root)).size).toBe(rowIds(root).length);
   });
 
-  it("a match that is not on the map is in the list (163)", async () => {
+  // Once the map is there it is never "in view" (task 453, home-in-view).
+  it("until there is a map, a match without a place is listed (163)", async () => {
     expect(rowIds(await openHome("birch coffee"))).toEqual([163]);
   });
 

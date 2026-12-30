@@ -22,6 +22,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+// Loads the fake link once, before `vi.resetModules()` gives the page new modules.
+import "next/link";
 import { cloneElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -55,12 +57,22 @@ import {
   textOf,
   visitHome,
 } from "./helpers/home-page";
+import {
+  DESKTOP,
+  grab,
+  installScreen,
+  isUncovered,
+  PHONE,
+  SCREENS,
+  setScreen,
+  uncovered,
+  type Point,
+} from "./helpers/home-screen";
 import { deepFreeze, loadFixture } from "./helpers/rows";
 import { dataset, searchCafe } from "./helpers/search-cafes";
 import {
   featuresOn,
   idsOn,
-  installMatchMedia,
   liveMaps,
   settle,
   tapPin,
@@ -98,64 +110,6 @@ const byNumber = (ids: readonly number[]) => [...ids].sort((a, b) => a - b);
 
 // The screen -----------------------------------------------------------------
 
-const PHONE = { width: 390, height: 844 };
-const DESKTOP = { width: 1440, height: 900 };
-const SCREENS = [
-  ["a phone", PHONE],
-  ["a desktop", DESKTOP],
-] as const;
-
-let screenSize: { width: number; height: number } = PHONE;
-
-/** The heights of the sheet on a phone, from the bottom of the window. */
-const REACH: Record<string, number> = { peek: 104, half: 478, full: 834 };
-
-/**
- * jsdom lays nothing out. The sheet and the search bar get the boxes the design
- * gives them, in case the padding is measured; anything else is as big as the
- * window.
- */
-function boxOf(element: Element): DOMRect {
-  const { width, height } = screenSize;
-  const wide = width >= 900;
-  const sheet = element.closest<HTMLElement>('[data-slot="sheet"]');
-  if (sheet !== null) {
-    if (wide) return new DOMRect(20, 84, 408, height - 104);
-    const reach = REACH[sheet.dataset.position ?? "half"]!;
-    return new DOMRect(8, height - reach, width - 16, reach - 8);
-  }
-  const holdsBar =
-    element.closest("form") !== null ||
-    (element.querySelector("form") !== null &&
-      element.querySelector('[data-slot="sheet"]') === null);
-  if (holdsBar) return new DOMRect(20, 20, wide ? 408 : width - 40, 52);
-  return new DOMRect(0, 0, width, height);
-}
-
-function setScreen(size: { width: number; height: number }): void {
-  screenSize = size;
-  installMatchMedia(size.width);
-  vi.stubGlobal("innerWidth", size.width);
-  vi.stubGlobal("innerHeight", size.height);
-}
-
-/** The part of the map that nothing covers. */
-function uncovered(position = "half") {
-  const { width, height } = screenSize;
-  return width >= 900
-    ? { left: 428, top: 0, right: width, bottom: height }
-    : { left: 0, top: 72, right: width, bottom: height - REACH[position]! };
-}
-
-type Point = readonly [longitude: number, latitude: number];
-
-/** Whether a place is drawn where nothing covers it. */
-function isUncovered(map: FakeMap, point: Point, position?: string): boolean {
-  const { x, y } = map.project([...point]);
-  const { left, top, right, bottom } = uncovered(position);
-  return x > left && x < right && y > top && y < bottom;
-}
-
 function expectAtOpening(map: FakeMap): void {
   expect(map.getZoom()).toBeCloseTo(OPENING.zoom, 6);
   const { x, y } = map.project([...OPENING.center]);
@@ -171,40 +125,15 @@ const pointOf = (id: number): Point => {
   return [cafe.longitude!, cafe.latitude!];
 };
 
-const grab = (root: HTMLElement) =>
-  listSheet(root).querySelector<HTMLElement>('[data-slot="sheet-grab"]')!;
-
 const originalMatchMedia = window.matchMedia;
 
 beforeEach(() => {
   state.data = fixture;
   fake.reset();
   resetNavigation();
-  const proto = HTMLElement.prototype;
-  for (const side of ["width", "height"] as const) {
-    const name = side === "width" ? "Width" : "Height";
-    for (const kind of ["client", "offset"] as const) {
-      vi.spyOn(proto, `${kind}${name}`, "get").mockImplementation(function (
-        this: HTMLElement,
-      ) {
-        return boxOf(this)[side];
-      });
-    }
-  }
-  vi.spyOn(proto, "getBoundingClientRect").mockImplementation(function (
-    this: HTMLElement,
-  ) {
-    return boxOf(this);
-  });
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-  setScreen(PHONE);
+  // A new tab: the page remembers its last place in memory (task 453).
+  vi.resetModules();
+  installScreen(PHONE);
 });
 
 afterEach(() => {
@@ -449,8 +378,10 @@ describe("the sheet and the map", () => {
 describe("a new search without a page load", () => {
   it("the box, the rows, the pins and the view all follow", async () => {
     const { root, goTo } = await visitHome();
+    await endGlide(await homeMap());
+    await settle();
+    // Task 453: the list is what the map shows, no longer a fixed area.
     const opening = rowIds(root);
-    await homeMap();
 
     await goTo("devocion");
     let map = await homeMap();
@@ -467,7 +398,7 @@ describe("a new search without a page load", () => {
     map = await homeMap();
     await endGlide(map);
     expect(searchInput(root).value).toBe("");
-    expect(rowIds(root)).toEqual(opening);
+    await waitFor(() => expect(rowIds(root)).toEqual(opening));
     expect(idsOn(map)).toHaveLength(42);
     expectAtOpening(map);
   });

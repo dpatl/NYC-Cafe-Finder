@@ -7,7 +7,6 @@ import { PublicDataProblem } from "@/components/public-data-problem";
 import { getDataset } from "@/lib/data";
 import type { Dataset } from "@/lib/data/types";
 import { homeCafes } from "@/lib/home/home-cafes";
-import { inOpeningArea } from "@/lib/home/opening";
 import { toPublicDataset, type PublicDataset } from "@/lib/public/data";
 import { readHomeParams } from "@/lib/search/parse";
 import { findCafes } from "@/lib/search/search";
@@ -19,9 +18,6 @@ export const metadata: Metadata = {
   description:
     "Find a New York cafe to work from: search by neighborhood for quiet, outlets, Wi-Fi, laptops and seats.",
 };
-
-/** The most rows drawn; the count is still of all of them. */
-const MAX_ROWS = 100;
 
 /** The dataset, or the message of a data source problem, as on /cafes. */
 async function loadDataset(): Promise<Dataset | { problem: string }> {
@@ -35,36 +31,27 @@ async function loadDataset(): Promise<Dataset | { problem: string }> {
   }
 }
 
-/** What the view is given: the pins, the first rows and what was understood. */
+/** What the view is given: every match, best first, and what was understood. */
 function homeContent(data: PublicDataset, q: string) {
   const cafes = homeCafes(data);
   const found = findCafes(data, q);
   const byId = new Map(cafes.map((cafe) => [cafe.id, cafe]));
-  // No search: every cafe is a pin, and the list is the opening area.
+  // No search: every cafe matches.
   const matches =
     q === "" ? cafes : found.ranked.map(({ cafe }) => byId.get(cafe.id)!);
-  const listed = q === "" ? cafes.filter(inOpeningArea) : matches;
-  const pins = matches.flatMap(
-    ({ id, name, latitude, longitude, workFriendly }) =>
-      latitude !== null &&
-      longitude !== null &&
-      Math.abs(latitude) <= 90 &&
-      Math.abs(longitude) <= 180
-        ? [{ id, name, latitude, longitude, workFriendly: !!workFriendly }]
-        : [],
-  );
   return {
-    pins,
-    rows: listed
-      .slice(0, MAX_ROWS)
-      .map(({ id, name, area, summary, wishes }) => ({
+    cafes: matches.map(
+      ({ id, name, area, summary, wishes, latitude, longitude, ...cafe }) => ({
         id,
         name,
         area,
         summary,
         wishes,
-      })),
-    total: listed.length,
+        latitude,
+        longitude,
+        workFriendly: cafe.workFriendly,
+      }),
+    ),
     // Only a search that names a place or a cafe moves the map.
     fit: found.parsed.places.length > 0 || found.textUsed,
     parsed: found.parsed,

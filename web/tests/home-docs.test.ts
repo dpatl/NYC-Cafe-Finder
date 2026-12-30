@@ -101,6 +101,12 @@ describe("web/README.md describes the map-first home", () => {
     expect(home()).toMatch(/view|page=/);
   });
 
+  it("the list follows the map, 30 rows at a time (task 453)", () => {
+    expect(home()).toMatch(/\bin view\b/i);
+    expect(home()).toMatch(/show 30 more/i);
+    expect(home()).not.toMatch(/does not follow the map|at most 100 rows/i);
+  });
+
   it("nothing of the page it replaced", () => {
     expect(home()).not.toMatch(
       /show more|good places to start|stops at 200|no info|search-map\.tsx|a chip that removes it/i,
@@ -142,6 +148,12 @@ describe("web/DESIGN.md describes the map-first home", () => {
     expect(layout()).not.toMatch(
       /show more|good places to start|view=map|two equal columns|sticky/i,
     );
+  });
+
+  it("the list follows the map, 30 rows at a time (task 453)", () => {
+    expect(layout()).toMatch(/\bin view\b/i);
+    expect(layout()).toMatch(/show 30 more/i);
+    expect(layout()).not.toMatch(/best 100/i);
   });
 
   it("the shell rule says that the map page has none", () => {
