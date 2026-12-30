@@ -224,10 +224,15 @@ The components are in `src/components/search/`, all server components.
 `components/map/public-map.tsx`, MapLibre on OpenFreeMap's styles (free, no
 key): `liberty` in the light theme and `dark` in the dark one. The device
 decides; an open map changes style with it and keeps its camera, cafes and
-selection. A single cafe is a `--card` disc with a `--primary` ring, the
-selected cafe a larger `--primary` disc with a `--card` ring, and a cluster a
-`--primary` disc with its count in `--primary-foreground`. MapLibre's own CSS
-is light only, so the credit and the "use Ctrl + scroll" hint take the tokens.
+selection. A single cafe is a 28px `--card` disc with a `--primary` ring and
+cup, as in b-home. The selected cafe is a larger (36px) `--primary` pin with a
+`--card` ring and a `--primary-foreground` cup, drawn from its own source above
+everything, so it shows also while its neighbours, or it, are in a cluster. Both
+are images painted from the tokens (no image file); where that fails they are
+plain circles. A cluster is a `--primary` disc with its count in
+`--primary-foreground`. A lone pin is tappable over 44px; where tap areas
+overlap, the pin under the finger wins. MapLibre's own CSS is light only, so
+the credit and the "use Ctrl + scroll" hint take the tokens.
 
 For a map-first page the component takes, all optional:
 

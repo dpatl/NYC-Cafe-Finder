@@ -4,6 +4,11 @@
 // cafe is drawn on top. Below the map, a text note gives the number of cafes
 // shown, since screen readers cannot use the canvas.
 //
+// Cafes are pin images painted from the tokens (task 456), the plain circles
+// where that fails. The selected cafe has a source of its own, so clustering
+// never hides it. A click is matched to one thing: the selected pin, else the
+// pin under it, else the cluster under it, else the nearest pin within 22px.
+//
 // With `focus` (task 309, the one-cafe map of the public page) it starts at
 // street level on that point, asks for two fingers or a modifier key to move
 // (`cooperativeGestures`), so the page still scrolls, has no count note and
@@ -54,7 +59,8 @@ import {
 import type {
   GeoJSONSource,
   LngLatBoundsLike,
-  MapLayerMouseEvent,
+  MapGeoJSONFeature,
+  MapMouseEvent,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
@@ -284,19 +290,65 @@ const CLUSTERS = "public-cafes-clusters";
 const CLUSTER_COUNT = "public-cafes-cluster-count";
 const POINTS = "public-cafes-points";
 const SELECTED = "public-cafes-selected";
+/** The source of the selected cafe alone, never clustered. */
+const CHOSEN = "public-cafes-chosen";
+const PIN = "public-cafes-pin";
+const SELECTED_PIN = "public-cafes-selected-pin";
+
+/** How far from a pin's middle a tap still opens it: 44px across. */
+const TAP_REACH = 22;
+
+/** The cup of the b-home mockup, around the middle of a pin. */
+const CUP =
+  "M-4.5-3h7.5v3.5a3.75 3.75 0 0 1-7.5 0ZM3-2h1.2a2 2 0 0 1 0 4H2.6M-4.5 6.5h8";
+
+/** Sizes in px on the map; `fill`, `ring` and `cup` are token names. */
+interface PinStyle {
+  size: number;
+  radius: number;
+  line: number;
+  cupScale: number;
+  fill: string;
+  ring: string;
+  cup: string;
+}
+
+/** 28px across. */
+const CAFE_PIN: PinStyle = {
+  size: 30,
+  radius: 12.75,
+  line: 2.5,
+  cupScale: 1,
+  fill: "--card",
+  ring: "--primary",
+  cup: "--primary",
+};
+
+/** 36px across. */
+const CHOSEN_PIN: PinStyle = {
+  size: 38,
+  radius: 16.5,
+  line: 3,
+  cupScale: 1.3,
+  fill: "--primary",
+  ring: "--card",
+  cup: "--primary-foreground",
+};
 
 type Filter = NonNullable<Parameters<MapLibreMap["setFilter"]>[1]>;
 
 const CLUSTERED: Filter = ["has", "point_count"];
 const UNCLUSTERED: Filter = ["!", ["has", "point_count"]];
 
-/** The selected layer's filter: the one cafe, or nothing (ids are positive). */
-function selectedFilter(id: number | null): Filter {
-  return [
-    "all",
-    ["!", ["has", "point_count"]],
-    ["==", ["get", "id"], id ?? -1],
-  ];
+/** The selected cafe alone, or nothing when it is not among the features. */
+function chosenData(
+  { features }: PublicMapGeoJson,
+  id: number | null,
+): PublicMapGeoJson {
+  return {
+    type: "FeatureCollection",
+    features: features.filter(({ properties }) => properties.id === id),
+  };
 }
 
 /** A token's resolved value, e.g. the colour behind `--primary`. */
@@ -354,6 +406,75 @@ function colour(prop: string, name: string): Record<string, string> {
   return { [prop]: rgba ?? value };
 }
 
+/** Paints a pin, sharp on this screen. Throws where that cannot be done. */
+function paintPin(style: PinStyle, ratio: number): ImageData {
+  const paintOf = (name: string): string => {
+    const value = token(name);
+    const rgba = value === "" ? null : toRgba(value);
+    if (!rgba) throw new Error(`No colour in ${name}`);
+    return rgba;
+  };
+  const [fill, ring, cup] = [style.fill, style.ring, style.cup].map(paintOf);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = style.size * ratio;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (context === null) throw new Error("No 2D canvas");
+  context.scale(ratio, ratio);
+  context.translate(style.size / 2, style.size / 2);
+  context.beginPath();
+  context.arc(0, 0, style.radius, 0, 2 * Math.PI);
+  context.fillStyle = fill!;
+  context.fill();
+  context.lineWidth = style.line;
+  context.strokeStyle = ring!;
+  context.stroke();
+  context.scale(style.cupScale, style.cupScale);
+  context.lineWidth = 1.9;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.strokeStyle = cup!;
+  context.stroke(new Path2D(CUP));
+  return context.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+/** Gives the style a pin image; false when it cannot be made or added. */
+function addPin(map: MapLibreMap, name: string, style: PinStyle): boolean {
+  const pixelRatio = Math.max(1, Math.ceil(window.devicePixelRatio || 1));
+  try {
+    map.addImage(name, paintPin(style, pixelRatio), { pixelRatio });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A pin drawn whatever else is there, hiding no label and no cluster count. */
+function pinLayout(image: string) {
+  return {
+    "icon-image": image,
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+  };
+}
+
+/** The feature whose place is nearest to the point, at most `reach` px away. */
+function nearest(
+  map: MapLibreMap,
+  features: MapGeoJSONFeature[],
+  { x, y }: { x: number; y: number },
+  reach = Infinity,
+): MapGeoJSONFeature | undefined {
+  const away = ({ geometry }: MapGeoJSONFeature): number => {
+    if (geometry.type !== "Point") return 0;
+    const at = map.project(geometry.coordinates as [number, number]);
+    return Math.hypot(at.x - x, at.y - y);
+  };
+  return features
+    .map((feature) => ({ feature, distance: away(feature) }))
+    .filter(({ distance }) => distance <= reach)
+    .sort((one, other) => one.distance - other.distance)[0]?.feature;
+}
+
 function cafeCountNote(count: number): string {
   if (count === 0) return "No cafes to show";
   const n = count.toLocaleString("en-US");
@@ -392,30 +513,53 @@ function addCafeLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
     },
     paint: { ...colour("text-color", "--primary-foreground") },
   });
-  map.addLayer({
-    id: POINTS,
-    type: "circle",
-    source: SOURCE,
-    filter: UNCLUSTERED,
-    paint: {
-      ...colour("circle-color", "--card"),
-      ...colour("circle-stroke-color", "--primary"),
-      "circle-stroke-width": 2.5,
-      "circle-radius": 7,
-    },
-  });
-  map.addLayer({
-    id: SELECTED,
-    type: "circle",
-    source: SOURCE,
-    filter: selectedFilter(null),
-    paint: {
-      ...colour("circle-color", "--primary"),
-      ...colour("circle-stroke-color", "--card"),
-      "circle-stroke-width": 3,
-      "circle-radius": 10,
-    },
-  });
+  if (addPin(map, PIN, CAFE_PIN)) {
+    map.addLayer({
+      id: POINTS,
+      type: "symbol",
+      source: SOURCE,
+      filter: UNCLUSTERED,
+      layout: pinLayout(PIN),
+    });
+  } else {
+    map.addLayer({
+      id: POINTS,
+      type: "circle",
+      source: SOURCE,
+      filter: UNCLUSTERED,
+      paint: {
+        ...colour("circle-color", "--card"),
+        ...colour("circle-stroke-color", "--primary"),
+        "circle-stroke-width": 2.5,
+        "circle-radius": 7,
+      },
+    });
+  }
+}
+
+/** The selected cafe's own source and layer, above all the others. */
+function addChosenLayer(map: MapLibreMap, data: PublicMapGeoJson): void {
+  map.addSource(CHOSEN, { type: "geojson", data });
+  if (addPin(map, SELECTED_PIN, CHOSEN_PIN)) {
+    map.addLayer({
+      id: SELECTED,
+      type: "symbol",
+      source: CHOSEN,
+      layout: pinLayout(SELECTED_PIN),
+    });
+  } else {
+    map.addLayer({
+      id: SELECTED,
+      type: "circle",
+      source: CHOSEN,
+      paint: {
+        ...colour("circle-color", "--primary"),
+        ...colour("circle-stroke-color", "--card"),
+        "circle-stroke-width": 3,
+        "circle-radius": 10,
+      },
+    });
+  }
 }
 
 export function PublicMap({
@@ -516,9 +660,10 @@ export function PublicMap({
       map.on("style.load", () => {
         if (map.getSource(SOURCE) !== undefined) return;
         addCafeLayers(map, geojsonRef.current);
-        if (map.getLayer(SELECTED) !== undefined) {
-          map.setFilter(SELECTED, selectedFilter(selectedRef.current));
-        }
+        addChosenLayer(
+          map,
+          chosenData(geojsonRef.current, selectedRef.current),
+        );
         loadedRef.current = true;
       });
       map.on("load", () => {
@@ -528,15 +673,26 @@ export function PublicMap({
       // Also after a zoom: every zoom is a move too.
       map.on("moveend", reportView);
 
-      map.on("click", CLUSTERS, (event: MapLayerMouseEvent) => {
-        const feature = event.features?.[0];
-        const clusterId = Number(feature?.properties?.cluster_id);
-        if (feature === undefined || !Number.isFinite(clusterId)) return;
-        const geometry = feature.geometry;
+      const openCafe = (feature: MapGeoJSONFeature) => {
+        const id = Number(feature.properties?.id);
+        if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
+        if (onSelectRef.current !== undefined) {
+          onSelectRef.current(id);
+          return;
+        }
+        routerRef.current.push(hrefRef.current(id), { scroll: false });
+      };
+
+      const openCluster = (
+        { properties, geometry }: MapGeoJSONFeature,
+        lngLat: MapMouseEvent["lngLat"],
+      ) => {
+        const clusterId = Number(properties?.cluster_id);
+        if (!Number.isFinite(clusterId)) return;
         const center =
           geometry.type === "Point"
             ? (geometry.coordinates as [number, number])
-            : event.lngLat;
+            : lngLat;
         const source = map.getSource<GeoJSONSource>(SOURCE);
         if (source === undefined) return;
         void source
@@ -546,20 +702,37 @@ export function PublicMap({
             map.easeTo({ center, zoom, offset });
           })
           .catch(() => undefined);
-      });
+      };
 
-      map.on("click", POINTS, (event: MapLayerMouseEvent) => {
-        const id = Number(event.features?.[0]?.properties?.id);
-        if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
-        if (onSelectRef.current !== undefined) {
-          onSelectRef.current(id);
-          return;
-        }
-        routerRef.current.push(hrefRef.current(id), { scroll: false });
+      // One listener for the whole map, so that one tap does one thing.
+      map.on("click", ({ point, lngLat }: MapMouseEvent) => {
+        const { x, y } = point;
+        /** What the layers draw at the point, or within `reach` px of it. */
+        const find = (ids: string[], reach = 0) => {
+          const layers = ids.filter((id) => map.getLayer(id) !== undefined);
+          if (layers.length === 0) return [];
+          return map.queryRenderedFeatures(
+            reach === 0
+              ? point
+              : [
+                  [x - reach, y - reach],
+                  [x + reach, y + reach],
+                ],
+            { layers },
+          );
+        };
+        const pin = find([SELECTED])[0] ?? nearest(map, find([POINTS]), point);
+        if (pin !== undefined) return openCafe(pin);
+        const [cluster] = find([CLUSTERS]);
+        if (cluster !== undefined) return openCluster(cluster, lngLat);
+        const around = find([SELECTED, POINTS], TAP_REACH);
+        const near = nearest(map, around, point, TAP_REACH);
+        if (near !== undefined) openCafe(near);
       });
 
       // No pointer cursor where a click does nothing.
-      for (const layer of center === undefined ? [CLUSTERS, POINTS] : []) {
+      const clickable = [CLUSTERS, POINTS, SELECTED];
+      for (const layer of center === undefined ? clickable : []) {
         map.on("mouseenter", layer, () => {
           map.getCanvas().style.cursor = "pointer";
         });
@@ -620,6 +793,9 @@ export function PublicMap({
     }
     if (!loadedRef.current) return;
     map.getSource<GeoJSONSource>(SOURCE)?.setData(geojson);
+    map
+      .getSource<GeoJSONSource>(CHOSEN)
+      ?.setData(chosenData(geojson, selectedRef.current));
   }, [geojson]);
 
   // Move the highlight to the selected cafe.
@@ -627,8 +803,9 @@ export function PublicMap({
     selectedRef.current = selectedId;
     const map = mapRef.current;
     if (map === null || !loadedRef.current) return;
-    if (map.getLayer(SELECTED) === undefined) return;
-    map.setFilter(SELECTED, selectedFilter(selectedId));
+    map
+      .getSource<GeoJSONSource>(CHOSEN)
+      ?.setData(chosenData(geojsonRef.current, selectedId));
   }, [selectedId]);
 
   // One move for each new key, on each map (StrictMode makes a second one).
