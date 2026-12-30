@@ -218,6 +218,15 @@ def _make_recorded(places: int | None = None) -> Recorded:
             s.override(live[2][1]["id"], "latitude", "40.7"),
             s.override(live[3][1]["id"], "phone", None),
         ],
+        # Task 511: its key is not landed, so it changes nothing in the build.
+        "cafe_match_holds": [
+            s.hold(
+                "overture",
+                "never-landed",
+                s.place("never-landed", "Never Landed", 40.7),
+                [{"candidate_cafe_id": None, "score": 1.0, "reasons": {}}],
+            )
+        ],
     }
     dohmh = [_dohmh_record(raw, v) for raw, v in live]
     held = [
@@ -333,7 +342,7 @@ def _seed_stale(client: FakeClient, build_id: str) -> None:
 # --- criterion 1: the tables it names --------------------------------------------------
 
 
-def test_criterion_1_reads_the_six_inputs_and_writes_the_four_shadow_tables(
+def test_criterion_1_reads_the_seven_inputs_and_writes_the_four_shadow_tables(
     recorded: Recorded,
 ) -> None:
     client = FakeClient(recorded.inputs)

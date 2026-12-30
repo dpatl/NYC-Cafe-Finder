@@ -413,6 +413,8 @@ def test_task275_criterion_3_is_the_newest_migration() -> None:
         "_creator_candidates.sql",
         "_places_build_tables.sql",
         "_places_publish.sql",
+        # Task 511: the service-only cafe_match_holds table.
+        "_cafe_match_holds.sql",
     )
     others = [
         p.name
