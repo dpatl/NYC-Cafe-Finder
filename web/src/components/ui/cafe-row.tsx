@@ -32,7 +32,7 @@ export function CafeRow({
         href={href}
         aria-current={selected ? "true" : undefined}
         className={cn(
-          "flex min-h-21 items-center gap-3 rounded-xl py-2.5 pr-3 pl-4 transition-colors outline-none hover:bg-muted focus-visible:ring-ring",
+          "flex min-h-21 items-center gap-3 rounded-xl py-2.5 pr-3 pl-4 wide:py-2 transition-colors outline-none hover:bg-muted focus-visible:ring-ring",
           // Selected has a ring already, so focus makes it thicker.
           selected
             ? "ring-2 ring-ring focus-visible:ring-4"

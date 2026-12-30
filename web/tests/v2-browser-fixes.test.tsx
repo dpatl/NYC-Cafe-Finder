@@ -3,12 +3,15 @@
 // Task 415: what the real-browser check of design system v2 found wrong, in the
 // parts that jsdom and the CSS compiler can see.
 import { cleanup, render } from "@testing-library/react";
+import postcss, { type AtRule } from "postcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DesignSamplesPage from "@/app/admin/design/page";
+import { CafeRow } from "@/components/ui/cafe-row";
 import { contrastRatio } from "./helpers/contrast";
 import {
   compileCss,
   declarationsFor,
+  radiusPx,
   resolveVars,
   rootVariables,
   THEMES,
@@ -64,5 +67,30 @@ describe("/admin/design", () => {
     const page = render(<DesignSamplesPage />).container;
     // The panel is 408px wide, 20px from the window's edge (sheet.tsx).
     expect(page.firstElementChild!.classList).toContain("wide:pl-104");
+  });
+});
+
+describe("cafe row", () => {
+  it("has 10px above and below its text, and 8px from 900px, as b.css", async () => {
+    const page = render(<CafeRow name="Teacup Harbour" href="#" />).container;
+    const css = await compileCss(globals(), [
+      ...page.querySelector("a")!.classList,
+    ]);
+    const variables = rootVariables(css);
+    // In source order: the rules weigh the same, so the last that applies wins.
+    const paddings: string[] = [];
+    postcss.parse(css).walkDecls("padding-block", (declaration) => {
+      let around = declaration.parent as AtRule["parent"];
+      let media = "";
+      while (around && around.type !== "root") {
+        const { type, name, params } = around as AtRule;
+        if (type === "atrule" && name === "media") media = `${params} `;
+        around = around.parent as AtRule["parent"];
+      }
+      const px = radiusPx(resolveVars(declaration.value, variables));
+      paddings.push(`${media}${px}px`);
+    });
+    // Tailwind's own reset comes before these two.
+    expect(paddings.slice(-2)).toEqual(["10px", "(width >= 56.25rem) 8px"]);
   });
 });
