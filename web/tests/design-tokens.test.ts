@@ -52,6 +52,7 @@ import {
   markdownSection,
   shownMarkdown,
 } from "./helpers/mood-board";
+import { LEFTOVER_FONT_FILES as LEFTOVER } from "./helpers/morning-paper";
 import { findOldLook, headingTags } from "./helpers/old-look";
 import { baseRef, git, lines, readWeb, walkWeb, webPath } from "./helpers/repo";
 import { tokenSets } from "./helpers/v2-mockups";
@@ -817,7 +818,6 @@ describe("task 409 criteria 4, 5 and 7: what Tailwind's classes show", () => {
     built = await compileCss(globals(), [
       ...COLOUR_NAMES.map((name) => `bg-${name.slice(2)}`),
       ...SCALE.map(([name]) => name),
-      "font-heading",
       "font-sans",
     ]);
   });
@@ -856,7 +856,8 @@ describe("task 409 criteria 4, 5 and 7: what Tailwind's classes show", () => {
     expect(shown("body", "color", theme)).toBe(wanted(theme)["--foreground"]);
   });
 
-  it.each(["body", "h1", "h2", ".font-sans", ".font-heading"])(
+  // Task 412 removed the alias `font-heading`.
+  it.each(["body", "h1", "h2", ".font-sans"])(
     "criterion 5: %s has the stack of the mockups",
     (selector) => {
       const stack = fontFamilies(shown(selector, "font-family"));
@@ -1115,18 +1116,6 @@ describe("task 410 criterion 9: DESIGN.md describes corners, shadows and motion"
     }
   });
 });
-
-/**
- * Files of the old look that task 409 leaves on disk, unused. A later task
- * deletes them, so nothing here needs them to exist.
- */
-const LEFTOVER = [
-  "newsreader-OFL.txt",
-  "newsreader-latin-500-normal.woff2",
-  "source-sans-3-OFL.txt",
-  "source-sans-3-latin-400-normal.woff2",
-  "source-sans-3-latin-600-normal.woff2",
-].map((name) => `src/app/fonts/${name}`);
 
 const FONT_FILE = /\.(?:woff2?|ttf|otf|eot)$/i;
 /** Font files that no @font-face loads, but for the five leftover ones. */

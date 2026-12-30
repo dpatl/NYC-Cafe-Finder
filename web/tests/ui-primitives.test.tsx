@@ -643,19 +643,23 @@ describe("criterion 4: disabled controls look disabled", () => {
   });
 });
 
-// Task 409 replaced the serif and its one weight.
+// Task 409 replaced the serif and its one weight; task 412 removed the alias
+// `font-heading` and set small headings at 600.
 describe("criterion 5: CardTitle is a heading in the app's font", () => {
   it.each([undefined, "text-xl", "leading-snug break-words"])(
-    "uses font-heading in a loaded weight over 400 (page class: %s)",
+    "is in the app's stack at weight 600 (page class: %s)",
     async (className) => {
       render(<CardTitle className={className}>Café</CardTitle>);
       const title = slot("card-title");
-      expect(tokensOf(title)).toContain("font-heading");
+      expect(tokensOf(title)).not.toContain("font-heading");
       const shown = await look(title);
-      const families = fontFamilies(shown.get("font-family") ?? "");
-      expect(families[0]).toBe("-apple-system");
-      expect(families).toContain("Inter");
-      expect(["500", "600", "700"]).toContain(shown.get("font-weight"));
+      // Without a font class of its own it has the page's, the same stack.
+      const own = shown.get("font-family");
+      if (own !== undefined) {
+        expect(fontFamilies(own)[0]).toBe("-apple-system");
+        expect(fontFamilies(own)).toContain("Inter");
+      }
+      expect(shown.get("font-weight")).toBe("600");
     },
   );
 });

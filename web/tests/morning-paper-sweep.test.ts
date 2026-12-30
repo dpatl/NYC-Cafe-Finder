@@ -144,6 +144,26 @@ describe("criterion 1: no old class in a .tsx file", () => {
   });
 });
 
+describe("spec, point 2: small headings have weight 600", () => {
+  it("sweep: every h3 under src, in its own classes", () => {
+    const tags = walkWeb("src")
+      .filter((file) => file.endsWith(".tsx"))
+      .flatMap((file) =>
+        [...readWeb(file).matchAll(/<h3\b[^>]*>/g)].map(
+          ([tag]) => `${file} ${tag}`,
+        ),
+      );
+    expect(tags.length).toBeGreaterThan(5);
+    expect(
+      tags.filter(
+        (tag) =>
+          !/\bfont-semibold\b/.test(tag) ||
+          /\bfont-(?:normal|medium|bold)\b/.test(tag),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("criterion 2: no word of the old look", () => {
   it("sweep: no file under src, apart from the five", () => {
     const files = walkWeb("src");

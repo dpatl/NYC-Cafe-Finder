@@ -4,6 +4,9 @@
 // frame) and the not-found page. Criterion 7 needs a real browser.
 // Amended by task 336: this is the shell of the owner's pages; the visitors'
 // is in `visitor-shell.test.tsx`.
+// Amended by task 412 (redesign v2): the product name is no longer in the
+// heading font at 500, and the current section is a filled pill. How both look
+// is in `shell-look.test.tsx`.
 //
 // Surface assumed, all of it named in the spec:
 // - `src/components/shell/{site-header,nav-links,site-footer}.tsx` and
@@ -218,15 +221,6 @@ describe("criterion 2: the header's links on the owner's pages; no links in the 
     expect(lines).not.toEqual([]);
   });
 
-  it("the product name is in the heading font, at the weight that is loaded", async () => {
-    const header = banner(await renderShell());
-    const home = linksIn(header).find((a) => a.getAttribute("href") === "/")!;
-    const names = [home, ...home.querySelectorAll("*")].flatMap(classesOf);
-    expect(names).toContain("font-heading");
-    expect(names).toContain("font-medium");
-    expect(names.filter((n) => /font-(semi|extra)?bold/.test(n))).toEqual([]);
-  });
-
   it("every header link has the token focus ring", async () => {
     const without = linksIn(banner(await renderShell()))
       .filter((link) => {
@@ -285,7 +279,7 @@ describe('criterion 3: aria-current="page" marks the current section', () => {
     );
   });
 
-  it("the mark is not colour alone", async () => {
+  it("the mark is not the colour of the text alone", async () => {
     const nav = within(banner(await renderShell("/conflicts"))).getByRole(
       "navigation",
     );
@@ -305,7 +299,8 @@ describe('criterion 3: aria-current="page" marks the current section', () => {
         .at(-1)!
         .replace(/\/\d+$/, "");
       return tokens.some((token) =>
-        new RegExp(`^(bg|text|border(-[trblxy])?|decoration)-${token}$`).test(
+        // Task 412: a filled background is a mark, so `bg-` is not here.
+        new RegExp(`^(text|border(-[trblxy])?|decoration)-${token}$`).test(
           utility,
         ),
       );
