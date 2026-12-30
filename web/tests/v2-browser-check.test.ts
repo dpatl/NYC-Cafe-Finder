@@ -29,7 +29,7 @@ import {
   plain,
   shownMarkdown,
 } from "./helpers/mood-board";
-import { git, gitStatus, readWeb, webPath } from "./helpers/repo";
+import { baseRef, git, gitStatus, readWeb, webPath } from "./helpers/repo";
 import { pngSize, realDate } from "./helpers/v2-mockups";
 
 const FOLDER = "design/v2";
@@ -514,17 +514,14 @@ const locked = (lock: { packages: Record<string, unknown> }): string[] =>
   Object.keys(lock.packages);
 
 describe("criterion 7: no new dependency", () => {
-  // Local `main` can be stale, so origin/main comes first. Once this task is on
-  // it, the comparison is over: later tasks may add what they need.
-  const base = ["origin/main", "main"].find(
-    (ref) =>
-      gitStatus("rev-parse", "--verify", "--quiet", `${ref}^{commit}`) === 0,
-  );
+  // Once this task is on the base, the comparison is over: later tasks may add
+  // what they need.
+  const base = baseRef();
   const merged =
-    base !== undefined &&
+    base !== null &&
     gitStatus("cat-file", "-e", `${base}:web/${FOLDER}/README.md`) === 0;
 
-  it.skipIf(base === undefined || merged)(
+  it.skipIf(base === null || merged)(
     "package.json and its lockfile gain nothing",
     () => {
       const before = (file: string) =>

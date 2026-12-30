@@ -50,9 +50,12 @@ export function gitStatus(...args: string[]): number | null {
   }
 }
 
-/** The ref to compare against: `main`, else `origin/main`, else null. */
+/**
+ * The ref to compare against: `origin/main`, else `main`, else null. The local
+ * `main` can be stale or hold unpushed commits, so it comes second.
+ */
 export function baseRef(): string | null {
-  for (const ref of ["main", "origin/main"]) {
+  for (const ref of ["origin/main", "main"]) {
     if (
       gitStatus("rev-parse", "--verify", "--quiet", `${ref}^{commit}`) === 0
     ) {
