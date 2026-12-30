@@ -257,8 +257,9 @@ bottom edges, or the phone's safe area where that is more, with 30px corners and
 
 Dragging the grab bar or header follows the finger and settles on the nearest
 position; a quick flick goes one position on. Scrolling the content never moves
-the sheet. The 36 by 5px grab bar is a button: Enter or Space goes to the next
-position (full back to peek), and the Up and Down arrows move one.
+the sheet, and a link that Tab scrolls into view stops 6px from the edge, so its
+focus ring is whole. The 36 by 5px grab bar is a button: Enter or Space goes to
+the next position (full back to peek), and the Up and Down arrows move one.
 
 From 900px it is a panel 408px wide, 20px from the left and bottom, with 28px
 corners, no grab bar and no positions. `top` sets where it starts (84px under
