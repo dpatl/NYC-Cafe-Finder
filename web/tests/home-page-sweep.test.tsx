@@ -160,7 +160,8 @@ describe("odd real names", () => {
     const data = toPublicDataset(
       serve(asOwnerDataset(dataset([...ODD_CAFES]))),
     );
-    const root = await openHome("wifi");
+    // Task 455: "wifi" would leave out what is not confirmed.
+    const root = await openHome("cafe");
     expect([...rowIds(root)].sort()).toEqual(
       ODD_CAFES.map(({ id }) => id).sort(),
     );

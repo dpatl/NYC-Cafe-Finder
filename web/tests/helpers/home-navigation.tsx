@@ -5,10 +5,18 @@
 //
 // `fakeNavigation` replaces parts of "next/navigation", `fakeLink` all of
 // "next/link". Both write to the same list, so it does not matter whether a
-// press goes through the link itself or through the router.
+// press goes through the link itself or through the router: each of them asks
+// the server for the page.
+//
+// Task 455: the address is that of the document. As in Next 16.5.1
+// (`client/components/app-router.js`), `history.pushState` and `replaceState`
+// change what `useSearchParams` gives without asking the server, unless the
+// state handed to them is Next's own (`__NA`, as in `history.state`), and Back
+// and Forward give the address of the entry they come to.
 import {
   createContext,
   use,
+  useMemo,
   useSyncExternalStore,
   type ComponentProps,
   type MouseEvent,
@@ -21,29 +29,76 @@ export interface Visit {
   via: "link" | "router";
 }
 
-/** Every navigation asked for since `resetNavigation`. */
-export const visits: Visit[] = [];
+interface Store {
+  visits: Visit[];
+  /** Path and query, as the router has them. */
+  address: string;
+  loading: string | null;
+  listeners: Set<() => void>;
+}
 
-let address = "/";
-let loading: string | null = null;
-const listeners = new Set<() => void>();
-const tell = () => listeners.forEach((listener) => listener());
+// On the global object: `vi.resetModules()` can make a second copy of this
+// module, and there is one address bar.
+const kept = globalThis as { homeNavigation?: Store };
+const isNew = kept.homeNavigation === undefined;
+const store: Store = (kept.homeNavigation ??= {
+  visits: [],
+  address: "/",
+  loading: null,
+  listeners: new Set(),
+});
+
+/** Every navigation asked for since `resetNavigation`. */
+export const visits: Visit[] = store.visits;
+
+const tell = () => store.listeners.forEach((listener) => listener());
 
 function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
+  store.listeners.add(listener);
+  return () => void store.listeners.delete(listener);
 }
 
 function visit(entry: Visit): void {
   visits.push(entry);
-  loading = entry.href;
+  store.loading = entry.href;
   tell();
 }
 
+const addressBar = () => window.location.pathname + window.location.search;
+
+type Write = "pushState" | "replaceState";
+
+/** What Next's router itself does: past its own patch, and past any spy. */
+function write(how: Write, href: string): void {
+  if (typeof window === "undefined") return;
+  History.prototype[how].call(window.history, { __NA: true }, "", href);
+}
+
+if (isNew && typeof window !== "undefined") {
+  for (const how of ["pushState", "replaceState"] as const) {
+    window.history[how] = (data: unknown, unused, url) => {
+      const given = data as { __NA?: boolean } | null | undefined;
+      const next = given?.__NA ? data : { ...(given ?? {}), __NA: true };
+      History.prototype[how].call(window.history, next, unused, url);
+      if (given?.__NA) return;
+      store.address = addressBar();
+      tell();
+    };
+  }
+  window.addEventListener("popstate", () => {
+    store.address = addressBar();
+    tell();
+  });
+}
+
 /** The page at `href` is there: nothing is loading any more. */
-export function arrivedAt(href: string): void {
-  address = href;
-  loading = null;
+export function arrivedAt(
+  href: string,
+  history: Visit["history"] = "replace",
+): void {
+  write(history === "push" ? "pushState" : "replaceState", href);
+  store.address = href;
+  store.loading = null;
   tell();
 }
 
@@ -66,12 +121,23 @@ const router = {
   forward: () => undefined,
 };
 
-const query = () => new URL(address, "http://home.test").searchParams;
+function useAddress(): string {
+  const now = () => store.address;
+  return useSyncExternalStore(subscribe, now, now);
+}
+
+function useQuery(): URLSearchParams {
+  const address = useAddress();
+  return useMemo(
+    () => new URL(address, "http://home.test").searchParams,
+    [address],
+  );
+}
 
 export const fakeNavigation = {
   useRouter: () => router,
   usePathname: () => "/",
-  useSearchParams: query,
+  useSearchParams: useQuery,
 };
 
 const LinkHref = createContext<string | null>(null);
@@ -117,7 +183,7 @@ function useLinkStatus(): { pending: boolean } {
   const href = use(LinkHref);
   const now = useSyncExternalStore(
     subscribe,
-    () => loading,
+    () => store.loading,
     () => null,
   );
   return { pending: href !== null && now === href };

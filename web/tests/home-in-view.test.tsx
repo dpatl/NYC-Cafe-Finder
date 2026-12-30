@@ -77,6 +77,7 @@ import {
   dataset,
   liveSample,
   searchCafe,
+  searchMention,
   type SearchCafe,
 } from "./helpers/search-cafes";
 import { idsOn, settle } from "./helpers/search-map";
@@ -133,6 +134,13 @@ const crowd = (count: number, first: number, right = 0): SearchCafe[] =>
     ),
   );
 
+/** Confirmed Wi-Fi for all of them: since task 455 a wish filters. */
+const withWifi = (cafes: readonly SearchCafe[]): PublicDataset =>
+  dataset(
+    [...cafes],
+    cafes.map(({ id }) => searchMention(id, { wifi: "good" })),
+  );
+
 /** Three cafes HERE, best first 13, 11, 12, and two THERE, 21 and 22. */
 const TWO_PLACES: readonly SearchCafe[] = [
   // The nearest is the last by name: distance does not count.
@@ -158,9 +166,9 @@ async function openAtRest(params: SearchParams | string = {}) {
 const expectRows = (root: HTMLElement, ids: readonly number[]) =>
   waitFor(() => expect(rowIds(root)).toEqual(ids));
 
-/** The header's "N in view". */
+/** The header's "N in view", or "N matches" when something is on (task 455). */
 function inView(root: HTMLElement): number | null {
-  const found = /(\d[\d,]*) in view\b/.exec(sheetHeader(root));
+  const found = /(\d[\d,]*) (?:in view|match)/.exec(sheetHeader(root));
   return found === null ? null : Number(found[1]!.replaceAll(",", ""));
 }
 
@@ -463,7 +471,7 @@ describe("criterion 4: 30 rows, then 30 more", () => {
 
   it("without a map the button works too", async () => {
     fake.constructorError = new Error("Failed to initialize WebGL");
-    serve(dataset(crowd(45, 1)));
+    serve(withWifi(crowd(45, 1)));
     const root = await openHome("wifi");
     await waitFor(() => expect(textOf(root)).toContain(NO_WEBGL_MESSAGE));
     expect(rowIds(root)).toEqual(firstRows(30));
@@ -656,7 +664,7 @@ describe("a match that is not on the map", () => {
       .filter((each) => each !== grab(root) && textOf(each) !== MORE);
 
   it("is not in view; a line says how many, and a button shows them", async () => {
-    serve(dataset([...TWO_PLACES, ...UNMAPPED]));
+    serve(withWifi([...TWO_PLACES, ...UNMAPPED]));
     const { root } = await openAtRest("wifi");
     await expectInView(root, AT_HERE);
     expect(aroundRows(root)).toMatch(/\b3\b[^.]*\bnot on the map\b/i);

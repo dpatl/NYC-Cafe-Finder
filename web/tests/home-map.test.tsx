@@ -244,9 +244,12 @@ describe("where the map stands", () => {
 
   it.each(
     SCREENS.flatMap(([label, size]) =>
-      ["devocion", "Williamsburg", "wifi in Williamsburg", "Staten Island"].map(
-        (q) => [q, label, size] as const,
-      ),
+      [
+        "devocion",
+        "Williamsburg",
+        "laptop in Williamsburg",
+        "Staten Island",
+      ].map((q) => [q, label, size] as const),
     ),
   )("%s on %s: every match is in the uncovered part", async (q, _l, size) => {
     setScreen(size);

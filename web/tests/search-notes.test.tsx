@@ -5,8 +5,11 @@
 // removed the chips this file also tested. Props: see helpers/search-items.ts.
 //
 // Left open, because the spec does not decide it: how a note names several
-// left-out words or negations (one note, naming them all, in order), and
-// whether near me and open now share a sentence when both are asked for.
+// left-out words or negations (one note, naming them all, in order).
+//
+// Amended by task 455: "Open now" has its own line about the hours, no longer
+// "does not change the results yet". Whether this component or the list draws
+// that line is left open; home-chips.test.tsx checks it on the page.
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentType } from "react";
 import {
@@ -19,6 +22,7 @@ import {
   vi,
 } from "vitest";
 import { parseSearch } from "@/lib/search/parse";
+import { HOURS_LINE } from "./helpers/home-chips";
 import { deepFreeze } from "./helpers/rows";
 import {
   loadComponent,
@@ -55,13 +59,13 @@ describe("criterion 9: each note exactly when its condition holds", () => {
   const COZY =
     "No cafe here has “cozy” in its name or address, so we left it out.";
   const NEAR = "“Near me” does not change the results yet.";
-  const OPEN = "“Open now” does not change the results yet.";
-  const BOTH = "“Near me” and “Open now” do not change the results yet.";
   const NEGATED = "We cannot leave things out yet, so we ignored “no laptops”.";
 
   /** The text that is left when each sentence is taken out once. */
   function leftOver(root: HTMLElement, sentences: string[]): string {
-    let text = (root.textContent ?? "").replace(/\s+/g, " ");
+    let text = (root.textContent ?? "")
+      .replace(/\s+/g, " ")
+      .replace(HOURS_LINE, " ");
     for (const sentence of sentences) {
       expect(text).toContain(sentence);
       text = text.replace(sentence, " ");
@@ -72,10 +76,13 @@ describe("criterion 9: each note exactly when its condition holds", () => {
   it.each([
     ["cozy", false, COZY],
     ["near me", false, NEAR],
-    ["open now", false, OPEN],
     ["no laptops", false, NEGATED],
   ])("%s, by itself", (q, textUsed, sentence) => {
     expect(leftOver(renderNotes(q, textUsed), [sentence])).toBe("");
+  });
+
+  it("open now: the line about the hours, or nothing here", () => {
+    expect(leftOver(renderNotes("open now", false), [])).toBe("");
   });
 
   it("sweep: all 32 combinations of the conditions and textUsed", () => {
@@ -92,16 +99,13 @@ describe("criterion 9: each note exactly when its condition holds", () => {
         .filter(Boolean)
         .join(" ");
       const root = renderNotes(q, textUsed!);
-      const shared = root.textContent?.includes(BOTH);
       const expected = [
         ...(cozy && !textUsed ? [COZY] : []),
-        ...(near && open && shared
-          ? [BOTH]
-          : [...(near ? [NEAR] : []), ...(open ? [OPEN] : [])]),
+        ...(near ? [NEAR] : []),
         ...(negated ? [NEGATED] : []),
       ];
       expect(leftOver(root, expected), `${q}, textUsed ${textUsed}`).toBe("");
-      if (expected.length === 0) expect(root.innerHTML).toBe("");
+      if (expected.length === 0 && !open) expect(root.innerHTML).toBe("");
       cleanup();
     }
   });

@@ -89,7 +89,8 @@ describe("web/README.md describes the map-first home", () => {
       /seat/i,
       /near me/i,
       /open now/i,
-      /rank/i,
+      // Task 455: they filter (was: rank).
+      /confirmed/i,
     ]) {
       expect(home()).toMatch(word);
     }
@@ -99,6 +100,15 @@ describe("web/README.md describes the map-first home", () => {
     expect(home()).toMatch(/\bmap\b/i);
     expect(home()).toMatch(/\b(?:sheet|panel)\b/i);
     expect(home()).toMatch(/view|page=/);
+  });
+
+  it("the filter chips and their address (task 455)", () => {
+    expect(home()).toMatch(/\bchips?\b/i);
+    expect(home()).toMatch(/with=/);
+    expect(home()).toMatch(/opening hours/i);
+    expect(home()).not.toMatch(
+      /wishes only rank|open now[^|]*\| read, not used/i,
+    );
   });
 
   it("the list follows the map, 30 rows at a time (task 453)", () => {
@@ -117,7 +127,8 @@ describe("web/README.md describes the map-first home", () => {
     const smoke = section(readWeb("README.md"), /smoke run/i);
     for (const page of [
       "/",
-      "/?q=quiet+cafe+in+Williamsburg",
+      "/?q=quiet+cafe+with+outlets+in+Williamsburg",
+      "/?with=wifi",
       "/?view=map&page=2",
     ]) {
       expect(smoke).toContain(`\`${page}\``);
@@ -147,6 +158,15 @@ describe("web/DESIGN.md describes the map-first home", () => {
     }
     expect(layout()).not.toMatch(
       /show more|good places to start|view=map|two equal columns|sticky/i,
+    );
+  });
+
+  it("the row of chips and the header of a filtered list (task 455)", () => {
+    expect(layout()).toMatch(/\bchips?\b/i);
+    expect(layout()).toMatch(/\bN matches\b/);
+    expect(layout()).toMatch(/confirmed/i);
+    expect(readWeb("DESIGN.md")).not.toMatch(
+      /"Near me" and\s+"Open now" \(one shared line/,
     );
   });
 
