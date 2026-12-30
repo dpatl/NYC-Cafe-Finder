@@ -16,6 +16,8 @@ import {
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
+  type UIEventHandler,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +94,9 @@ export interface SheetProps {
   halfHeight?: number;
   /** Pixels from the top of the window, from 900px up. */
   top?: number;
+  /** The part that scrolls, under the header. */
+  contentRef?: Ref<HTMLDivElement>;
+  onContentScroll?: UIEventHandler<HTMLDivElement>;
 }
 
 export function Sheet({
@@ -104,6 +109,8 @@ export function Sheet({
   onClose,
   halfHeight = 478,
   top = 20,
+  contentRef,
+  onContentScroll,
 }: SheetProps) {
   const wide = useSyncExternalStore(subscribeWide, isWide, serverWide);
   /** The reach under the finger; null when nothing is being dragged. */
@@ -268,6 +275,8 @@ export function Sheet({
         <div className={cn(onClose && "pr-14")}>{header}</div>
       </div>
       <div
+        ref={contentRef}
+        onScroll={onContentScroll}
         inert={hidden && !wide}
         className={cn(
           // The scroll padding keeps the focus ring of a link whole when the Tab
