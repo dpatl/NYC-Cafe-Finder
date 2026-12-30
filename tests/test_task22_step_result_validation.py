@@ -44,6 +44,7 @@ EXISTING_STEPS = {
     "osm_refresh",
     "overture_refresh",
     "places_build",  # task 469
+    "places_publish",  # task 473
     "profiles_refresh",  # task 204
     "creators_link",  # task 372
     "dohmh_land",  # task 470
@@ -332,6 +333,17 @@ def test_existing_step_places_build_builds_valid_results(monkeypatch: pytest.Mon
     monkeypatch.delenv("PLACES_BUILD_DRY_RUN", raising=False)
     assert _run_step("places_build", FakeClient()).ok is True
     assert _run_step("places_build", _ReadFailsClient()).ok is False
+
+
+def test_existing_step_places_publish_builds_valid_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Task 473: the step returns a valid StepResult on success and on a failing read."""
+    from tests.test_task473_places_publish_step import FakeClient
+
+    monkeypatch.delenv("PLACES_PUBLISH_DRY_RUN", raising=False)
+    assert _run_step("places_publish", FakeClient()).ok is True
+    assert _run_step("places_publish", _ReadFailsClient()).ok is False
 
 
 def test_existing_step_profiles_refresh_builds_valid_results() -> None:
