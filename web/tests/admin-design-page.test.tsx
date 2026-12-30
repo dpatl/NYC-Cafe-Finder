@@ -6,6 +6,8 @@
 // (not async) component. How the primitives look is in
 // `ui-primitives.test.tsx`; the served page, its status and its styles are in
 // `smoke.test.ts`; criterion 10 needs a real browser.
+// Task 413, criterion 9: it also shows the chip, the fact icons, the score and
+// the cafe row, with their edge cases, and DESIGN.md describes the four.
 import { cleanup, render, screen } from "@testing-library/react";
 import { existsSync } from "node:fs";
 import { createElement, type ComponentType } from "react";
@@ -14,9 +16,12 @@ import { badgeVariants } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { isOwnerPath } from "@/lib/site";
 import { compileCss } from "./helpers/design-css";
-import { colourTokens } from "./helpers/mood-board";
+import { lookOf } from "./helpers/item-look";
+import { colourTokens, markdownSection } from "./helpers/mood-board";
 import { readWeb, walkWeb, webPath } from "./helpers/repo";
 import { loadFixture } from "./helpers/rows";
+import { textRuns } from "./helpers/search-items";
+import { stylePx } from "./helpers/ui-parts";
 
 const getDataset = vi.hoisted(() => vi.fn());
 
@@ -203,6 +208,117 @@ describe("criterion 8: /admin/design shows the design system", () => {
     }
     const ids = [...page.querySelectorAll("[id]")].map(({ id }) => id);
     expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
+  });
+});
+
+describe("task 413 criterion 9: the chip, icons, score and row samples", () => {
+  const rows = async (): Promise<Element[]> =>
+    slots(await openPage(), "cafe-row");
+  const texts = (row: Element): string[] =>
+    textRuns(row).map(({ text }) => text);
+  const has = (row: Element, slot: string): boolean =>
+    slots(row, slot).length > 0;
+
+  it("shows chips off, on and disabled", async () => {
+    const chips = slots(await openPage(), "chip");
+    const pressed = chips.map((each) => each.getAttribute("aria-pressed"));
+    expect(pressed).toContain("false");
+    expect(pressed).toContain("true");
+    expect(chips.some((each) => each.matches(":disabled"))).toBe(true);
+  });
+
+  it("shows every fact icon in both sizes", async () => {
+    const seen = new Set<string>();
+    for (const icon of slots(await openPage(), "fact-icon")) {
+      const width = stylePx(await lookOf(icon as HTMLElement), icon, "width");
+      seen.add(`${icon.getAttribute("aria-label")} ${width}`);
+    }
+    expect([...seen].sort()).toEqual([
+      "Outlets 22",
+      "Outlets 28",
+      "Quiet 22",
+      "Quiet 28",
+      "Wi-Fi 22",
+      "Wi-Fi 28",
+    ]);
+  });
+
+  it("shows scores, the lowest and the highest among them", async () => {
+    const page = await openPage();
+    const shown = slots(page, "score").map((each) => each.textContent);
+    expect(shown).toEqual(expect.arrayContaining(["1/10", "10/10"]));
+  });
+
+  it("shows a row with everything", async () => {
+    expect(
+      (await rows()).filter(
+        (row) =>
+          has(row, "score") &&
+          slots(row, "fact-icon").length === 3 &&
+          row.querySelector("img") !== null &&
+          // The name, the area and the summary, beside the score.
+          textRuns(row).filter(
+            ({ element }) => element.closest('[data-slot="score"]') === null,
+          ).length >= 3,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it("shows a row with no photo, and one with a name only", async () => {
+    const all = await rows();
+    const plain = all.filter((row) => row.querySelector("img") === null);
+    expect(
+      plain.some((row) => has(row, "fact-icon") && texts(row).length >= 2),
+    ).toBe(true);
+    expect(
+      plain.some(
+        (row) => row.querySelector("svg") === null && texts(row).length === 1,
+      ),
+    ).toBe(true);
+  });
+
+  it("shows the edge cases: a long unbroken name, and a selected row", async () => {
+    const all = await rows();
+    expect(
+      all.some((row) => texts(row).some((text) => /\S{60}/.test(text))),
+    ).toBe(true);
+    expect(
+      all.some(
+        (row) =>
+          row.matches('[aria-current="true"]') ||
+          row.querySelector('[aria-current="true"]') !== null,
+      ),
+    ).toBe(true);
+  });
+
+  it("loads its pictures from no other site", async () => {
+    const page = await openPage();
+    const images = [...page.querySelectorAll("img")];
+    expect(images.length).toBeGreaterThan(0);
+    expect(
+      images
+        .map((each) => each.getAttribute("src") ?? "")
+        .filter((src) => src === "" || /^(?:https?:)?\/\//i.test(src)),
+    ).toEqual([]);
+  });
+
+  it("DESIGN.md describes the four parts under Component rules", () => {
+    const rules = (
+      markdownSection(readWeb("DESIGN.md"), /component rules/i) ?? ""
+    ).replace(/\s+/g, " ");
+    const missing = (
+      [
+        ["chip", ["`Chip`", "36px", "44px", "check mark", "aria-pressed"]],
+        ["fact icons", ["`FactIcon`", "22px", "28px", "Outlets"]],
+        ["score", ["`Score`", "out of 10", "nothing"]],
+        ["row", ["`CafeRow`", "84px", "64px", "aria-current"]],
+      ] as const
+    ).flatMap(([part, words]) =>
+      words
+        .filter((word) => !rules.includes(word))
+        .map((word) => `${part}: ${word}`),
+    );
+    expect(missing).toEqual([]);
   });
 });
 

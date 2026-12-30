@@ -1,0 +1,1112 @@
+{
+ "vocab_version": "v2",
+ "extractor_version": "agent-claude-sonnet-5-6-v1",
+ "documents": [
+  {
+   "document_url": "https://www.tiktok.com/@byflorr/video/7453584568310828319",
+   "mentions": [
+    {
+     "cafe_name": "Coffee Project NYC",
+     "location_hint": "Chelsea",
+     "borough": "Manhattan",
+     "address_hint": "155 7th Ave",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Coffee Project NYC 155 7th Av Chelsea"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@byflorr/video/7453919269429038367",
+   "mentions": [
+    {
+     "cafe_name": "Birch",
+     "location_hint": "West Village",
+     "borough": "Manhattan",
+     "address_hint": "56 7th Ave",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "at Birch 56 7th Ave West Village"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sip.nseek/video/7566439641553882398",
+   "mentions": [
+    {
+     "cafe_name": "Urban Backyard",
+     "location_hint": "Hudson Square",
+     "borough": "Manhattan",
+     "address_hint": "161 6th Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "It also seems laptop-friendly"
+      },
+      "vibe": {
+       "value": [
+        "cozy",
+        "plants",
+        "bright"
+       ],
+       "evidence": "Spacious, plant-filled, and filled with natural light from its high ceilings"
+      }
+     },
+     "evidence": "Urban Backyard — Nolita's beloved coffee shop"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sip.nseek/video/7587268979266161950",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Susanne",
+     "location_hint": "Williamsburg",
+     "borough": "Brooklyn",
+     "address_hint": "8 River St",
+     "sentiment": "positive",
+     "attributes": {
+      "vibe": {
+       "value": [
+        "bright"
+       ],
+       "evidence": "The space is bright and airy with high ceilings"
+      }
+     },
+     "evidence": "Cafe Susanne is a newly opened café + cocktail bar"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@aarushiseats/video/7612032061553052942",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@emilyfree_nyc/video/7619864223417486606",
+   "mentions": [
+    {
+     "cafe_name": "Matcha Café Maiko",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Sakura Matcha float"
+       ],
+       "evidence": "So today I tried the new Sakura Matcha float."
+      }
+     },
+     "evidence": "@Matcha Café Maiko"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@thechewyorkers/video/7623439927807659295",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@emilyfree_nyc/video/7623982328573857038",
+   "mentions": [
+    {
+     "cafe_name": "Blank Street",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "neutral",
+     "attributes": {},
+     "evidence": "#matcha #blankstreet #nyccafe #nyc #viral"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@thechewyorkers/video/7627728463813774606",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@thechewyorkers/video/7629786551035137293",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@ledyn1.18/video/7634341033039449357",
+   "mentions": [
+    {
+     "cafe_name": "Le Café Louis Vuitton",
+     "location_hint": null,
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Le Café Louis Vuitton NYC es una experiencia que vale totalmente la pena"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@withynine5/video/7635339125373127967",
+   "mentions": [
+    {
+     "cafe_name": "Café Colmado",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Episode 10 - Café Colmado 🇵🇷"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@danimorri77/video/7646471513599757598",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@emilyfree_nyc/video/7647007737276075278",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@danimorri77/video/7648706505524383007",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@findstoa/video/7650558439491456270",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@findstoa/video/7651335092534529310",
+   "mentions": [
+    {
+     "cafe_name": "Coffee Rx",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "one of the most slept on WFH spots"
+      },
+      "wifi": {
+       "value": "good",
+       "evidence": "Great coffee, amazing baristas, fast WiFi, and outdoor seating!"
+      },
+      "seating_types": {
+       "value": [
+        "outdoor"
+       ],
+       "evidence": "Great coffee, amazing baristas, fast WiFi, and outdoor seating!"
+      }
+     },
+     "evidence": "Coffee Rx  is one of the most slept on WFH spots!"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@emilyfree_nyc/video/7651696768987532557",
+   "mentions": [
+    {
+     "cafe_name": "Dunkin",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "They have a Barbie Dunkin Dream House in New York City,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@findstoa/video/7651761258651340063",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@heretoventinyc/video/7663088816088976653",
+   "mentions": [
+    {
+     "cafe_name": "Aida's Park Side",
+     "location_hint": "Astoria",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Aida's Park side is the cutest little coffee and gelato spot"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@heretoventinyc/video/7664677183855627533",
+   "mentions": [
+    {
+     "cafe_name": "Howard Beach Bagel Cafe",
+     "location_hint": "Howard Beach",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "always starts with Howard Beach Bagel Cafe"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@withynine5/video/7666489860135357727",
+   "mentions": [
+    {
+     "cafe_name": "Sundays Off",
+     "location_hint": null,
+     "borough": "Bronx",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "please check out Sundays Off, a true grab-n-go cafe"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sip.nseek/video/7667026600608779550",
+   "mentions": [
+    {
+     "cafe_name": "Himawari Cafe",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": "69 1st Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Matcha Kakigori"
+       ],
+       "evidence": "What we tried: 🍵 Matcha Kakigori: Earthy matcha with red bean and mochi."
+      }
+     },
+     "evidence": "Himawari Cafe just added Japanese shaved ice"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@heretoventinyc/video/7673151938543766797",
+   "mentions": [
+    {
+     "cafe_name": "Zibetto Espresso Bar",
+     "location_hint": "Midtown",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "So come with me to Zibetto Espresso Bar in Midtown"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@heretoventinyc/video/7675497908518636813",
+   "mentions": [
+    {
+     "cafe_name": "Parkside Panini",
+     "location_hint": "Astoria",
+     "borough": "Queens",
+     "address_hint": "18-59 Ditmars Blvd",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Parkside Panini is a brand new"
+    },
+    {
+     "cafe_name": "Aida's Cafe",
+     "location_hint": "Astoria",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Don't skip Aida's Cafe next door"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@aarushiseats/video/7676560690655563021",
+   "mentions": [
+    {
+     "cafe_name": "Maru Coffee",
+     "location_hint": "Williamsburg",
+     "borough": "Brooklyn",
+     "address_hint": "320 Wythe Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "seating": {
+       "value": "ample",
+       "evidence": "lots of seating as well, highly recommend!"
+      },
+      "what_to_order": {
+       "value": [
+        "iced breve macchiato"
+       ],
+       "evidence": "the iced breve macchiato was yummm"
+      }
+     },
+     "evidence": "maru coffee 320 wythe ave williamsburg, bk"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@emilyfree_nyc/video/7685983865613159693",
+   "mentions": [
+    {
+     "cafe_name": "The Oasis Cafe",
+     "location_hint": null,
+     "borough": "Manhattan",
+     "address_hint": "468 Third Ave",
+     "sentiment": "positive",
+     "attributes": {
+      "open_late": {
+       "value": true,
+       "evidence": "It's open all the way until midnight,"
+      },
+      "food": {
+       "value": "pastries",
+       "evidence": "and they also have the most gorgeous pastries you can get."
+      }
+     },
+     "evidence": "The Oasis Cafe 468 Third Ave."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sip.nseek/video/7692261812850511135",
+   "mentions": [
+    {
+     "cafe_name": "Davelle",
+     "location_hint": "Lower East Side",
+     "borough": "Manhattan",
+     "address_hint": "Suffolk St",
+     "sentiment": "positive",
+     "attributes": {
+      "food": {
+       "value": "full_menu",
+       "evidence": "Davelle Signature Curry: Sweet, savory & packed with spices."
+      }
+     },
+     "evidence": "LES favorite Davelle is back!"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@maddlyelsewhere/video/7696181432380591391",
+   "mentions": [
+    {
+     "cafe_name": "CHONG",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": "201 E 10th St",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "CHONG NYC: 201 E 10th street NY, New York"
+    },
+    {
+     "cafe_name": "Matcha House",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "neutral",
+     "attributes": {},
+     "evidence": "And it's right next to Matcha House,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@maddlyelsewhere/video/7696901136208497950",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@flatwhitefrank/video/7699067381066255649",
+   "mentions": [
+    {
+     "cafe_name": "Enly",
+     "location_hint": "SoHo",
+     "borough": "Manhattan",
+     "address_hint": "Mott Street",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍& ☕️ Enly (Mott Street, Manhattan)"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@flatwhitefrank/video/7699456533389708576",
+   "mentions": [
+    {
+     "cafe_name": "Park at Kim's",
+     "location_hint": "Chinatown",
+     "borough": "Manhattan",
+     "address_hint": "Elizabeth Street",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "We're here today at park at Kim's on Elizabeth Street."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@flatwhitefrank/video/7702196746088123681",
+   "mentions": [
+    {
+     "cafe_name": "Sey",
+     "location_hint": "East Williamsburg",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "What did you Sey? FRANKS IN BROOKLYN?"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@zoekathryn12/video/7702519014806867214",
+   "mentions": [
+    {
+     "cafe_name": "Blank Street",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "So we went to Blank Street and got their limited Lemon Bun Latte."
+    },
+    {
+     "cafe_name": "Caffe Paradiso",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "@Caffe Paradiso"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@andygetscreative3/video/7703930900622494989",
+   "mentions": [
+    {
+     "cafe_name": "Chaotic Good Cafe",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Last but not least, we have the Chaotic Good Cafe,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@andygetscreative3/video/7704436437931855117",
+   "mentions": [
+    {
+     "cafe_name": "About Coffee",
+     "location_hint": "Upper West Side",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍 About Coffee — Upper West Side"
+    },
+    {
+     "cafe_name": "Ground Central",
+     "location_hint": null,
+     "borough": "Manhattan",
+     "address_hint": "888 8th Ave",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍 Ground Central — 888 8th Ave"
+    },
+    {
+     "cafe_name": "Tatte",
+     "location_hint": "Gramercy",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍 Tatte — Gramercy"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@sip.nseek/video/7704475559396412702",
+   "mentions": [
+    {
+     "cafe_name": "Table Service",
+     "location_hint": "Ridgewood",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "and @Table Service is no exception!"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@flatwhitefrank/video/7706145816800513302",
+   "mentions": [
+    {
+     "cafe_name": "Cafe Lyria",
+     "location_hint": null,
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Today we're at a coffee shop called Cafe Lyria."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@andygetscreative3/video/7706269710630817038",
+   "mentions": [
+    {
+     "cafe_name": "Breads Bakery",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍 Breads Bakery"
+    },
+    {
+     "cafe_name": "Frenchette Bakery",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍 Frenchette Bakery"
+    },
+    {
+     "cafe_name": "Tall Poppy",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "📍 Tall Poppy"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@plugandbrew/video/7708771276352998686",
+   "mentions": [
+    {
+     "cafe_name": "Buddy Buddy",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "BUDDY BUDDY, East Village"
+    },
+    {
+     "cafe_name": "Semm",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Semm, East Village"
+    },
+    {
+     "cafe_name": "La Colombe Coffee",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "La Colombe Coffee, East Village"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@yolieashley/video/7711077015901834526",
+   "mentions": [
+    {
+     "cafe_name": "Sweet Sundays Cafe",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "This just did something for me @Sweet Sundays Cafe"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@plugandbrew/video/7711370387300404493",
+   "mentions": [
+    {
+     "cafe_name": "Sammy L Coffee",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Sammy L Coffee, East Village"
+    },
+    {
+     "cafe_name": "Tatte",
+     "location_hint": "Flatiron",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "Tatte, Flatiron"
+    },
+    {
+     "cafe_name": "On Lab",
+     "location_hint": "Lower East Side",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "On Lab, Lower East Side"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@plugandbrew/video/7711523582135897375",
+   "mentions": [
+    {
+     "cafe_name": "Joe Coffee",
+     "location_hint": "Greenwich Village",
+     "borough": "Manhattan",
+     "address_hint": "9 E 13th St",
+     "sentiment": "positive",
+     "attributes": {
+      "laptop_friendly": {
+       "value": "yes",
+       "evidence": "Want a big table while working from a cafe?"
+      },
+      "outlets": {
+       "value": "few",
+       "evidence": "Outlets: A few"
+      },
+      "wifi": {
+       "value": "available",
+       "evidence": "📶 Wifi: Yes\n💻 Laptops: Yes"
+      }
+     },
+     "evidence": "Plug & Brew at @Joe Coffee NYC 13th St."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@eatsbydelphine/video/7711859975936593183",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@withynine5/video/7712224424103054623",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jericafeasts/video/7715399639591062797",
+   "mentions": [
+    {
+     "cafe_name": "Spongies Cafe",
+     "location_hint": "Chinatown",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "black sesame"
+       ],
+       "evidence": "But of course, I got the black sesame one today."
+      }
+     },
+     "evidence": "Spongies Cafe spongiescafe only $2!!"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@momilgillani/video/7716278779164790038",
+   "mentions": [
+    {
+     "cafe_name": "Hancock Cafe",
+     "location_hint": "Lower East Side",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "If you haven't been to Hancock Cafe in Lower East Side yet, definitely go."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jericafeasts/video/7716514430883728670",
+   "mentions": [
+    {
+     "cafe_name": "Kuih Cafe",
+     "location_hint": "Chinatown",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Basque cheesecake"
+       ],
+       "evidence": "So when I saw they had this black sesame mochi Basque cheesecake,"
+      }
+     },
+     "evidence": "Kuih Cafe my fav hole in wall malaysian dessert shop"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@withynine5/video/7717350231863577887",
+   "mentions": [
+    {
+     "cafe_name": "Half and Half",
+     "location_hint": "Astoria",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "try out Half and Half in Astoria"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@alyssaseith/video/7717724857823169822",
+   "mentions": [
+    {
+     "cafe_name": "Blank Street",
+     "location_hint": null,
+     "borough": null,
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "s'mores iced latte"
+       ],
+       "evidence": "the s'mores iced latte is DEFINITELY worth the hype"
+      }
+     },
+     "evidence": "from @Blank Street"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jazmin_c3/video/7718988110922550558",
+   "mentions": [
+    {
+     "cafe_name": "Sundays Off Cafe",
+     "location_hint": null,
+     "borough": "Bronx",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "today's all about @Sundays Off Cafe"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@lornadoone4/video/7719412518925520158",
+   "mentions": [
+    {
+     "cafe_name": "Think Coffee",
+     "location_hint": "Greenwich Village",
+     "borough": "Manhattan",
+     "address_hint": "248 Mercer St",
+     "sentiment": "mixed",
+     "attributes": {},
+     "evidence": "my honest review of Think Coffee on Mercer Street"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jericafeasts/video/7719483216389770509",
+   "mentions": [
+    {
+     "cafe_name": "Bibble & Sip",
+     "location_hint": "Hell's Kitchen",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "cream puff"
+       ],
+       "evidence": "I came for their black sesame cream puff,"
+      }
+     },
+     "evidence": "Today we're at Bibble and sip in Hills Kitchen."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@ashleymallouk/video/7720833632230804750",
+   "mentions": [
+    {
+     "cafe_name": "La Farine Pâtisserie et Café",
+     "location_hint": "Upper West Side",
+     "borough": "Manhattan",
+     "address_hint": "2394 Broadway",
+     "sentiment": "positive",
+     "attributes": {
+      "food": {
+       "value": "pastries",
+       "evidence": "Freshly baked pastries, specialty coffee, and the coziest café vibes."
+      },
+      "vibe": {
+       "value": [
+        "cozy"
+       ],
+       "evidence": "specialty coffee, and the coziest café vibes."
+      }
+     },
+     "evidence": "La Farine Pâtisserie et Café  2394 Broadway"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jericafeasts/video/7721338211028536590",
+   "mentions": [
+    {
+     "cafe_name": "Himawari",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "black sesame daifuku"
+       ],
+       "evidence": "We're trying their black sesame daifuku today."
+      }
+     },
+     "evidence": "Today we are at Himawari, the cutest,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@eatsbydelphine/video/7721441280550554910",
+   "mentions": [
+    {
+     "cafe_name": "Blue People",
+     "location_hint": "East Village",
+     "borough": "Manhattan",
+     "address_hint": "443 East 9th Street",
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "keep your eyes out for Blue People's grand opening"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@megndom/video/7721744891209960717",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@eatsbydelphine/video/7721811984647310623",
+   "mentions": [
+    {
+     "cafe_name": "Best Friend Cafe",
+     "location_hint": "Prospect Heights",
+     "borough": "Brooklyn",
+     "address_hint": "535 Carlton Avenue",
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "black sesame matcha"
+       ],
+       "evidence": "I got their black sesame matcha with warm"
+      }
+     },
+     "evidence": "Best Friend Cafe 535 Carlton Avenue, Brooklyn NY"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@destlovexo/video/7721861301466615070",
+   "mentions": [
+    {
+     "cafe_name": "Milk & Honey Cafe",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "banana matcha"
+       ],
+       "evidence": "I got the banana matcha and it was"
+      }
+     },
+     "evidence": "Milk & Honey Cafe 📍 Brooklyn NY"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@maddlyelsewhere/video/7721943310503349535",
+   "mentions": [
+    {
+     "cafe_name": "Matcha Lab",
+     "location_hint": "Lower East Side",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "mixed",
+     "attributes": {},
+     "evidence": "to Matcha Lab on the Lower East Side"
+    },
+    {
+     "cafe_name": "Sunday Morning",
+     "location_hint": "Lower East Side",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "took my matcha over to Sunday morning"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jericafeasts/video/7722452007633603854",
+   "mentions": [
+    {
+     "cafe_name": "foreigner",
+     "location_hint": "NoHo",
+     "borough": "Manhattan",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "pinwheel croissant"
+       ],
+       "evidence": "And they have this black sesame pinwheel croissant."
+      }
+     },
+     "evidence": "Today we're at foreigner,"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@megndom/video/7722478409355382030",
+   "mentions": [
+    {
+     "cafe_name": "twist",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "number one always is gonna be twist"
+    },
+    {
+     "cafe_name": "Villa Bata",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "it's gonna be Villa Bata Villa Bata"
+    },
+    {
+     "cafe_name": "coffee and cheese mate",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "coffee and cheese mate yeah"
+    },
+    {
+     "cafe_name": "Brooklyn Brew",
+     "location_hint": null,
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {},
+     "evidence": "and then Brooklyn Brew was really good too"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@flatwhitefrank/video/7722522647174597921",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@megndom/video/7722915429714283790",
+   "mentions": [
+    {
+     "cafe_name": "Latte Da",
+     "location_hint": "Bay Ridge",
+     "borough": "Brooklyn",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Honeycomb"
+       ],
+       "evidence": "Thank you. Honeycomb,\nshaken espresso."
+      }
+     },
+     "evidence": "Today we're trying out latte in Bay Ridge, Brooklyn."
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@ashleymallouk/video/7723008660657458445",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@alyssaseith/video/7723032961980845343",
+   "mentions": []
+  },
+  {
+   "document_url": "https://www.tiktok.com/@alyssaseith/video/7724145494666071327",
+   "mentions": [
+    {
+     "cafe_name": "Forest Cafe",
+     "location_hint": "Forest Hills",
+     "borough": "Queens",
+     "address_hint": null,
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "Biscoff latte"
+       ],
+       "evidence": "Trying the Forest Cafe's iced Biscoff latte."
+      }
+     },
+     "evidence": "@Forest Cafe 🌲  in 📍forest hills, queens!!!!"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@ashleymallouk/video/7724536659831721230",
+   "mentions": [
+    {
+     "cafe_name": "Florist Bar & Co.",
+     "location_hint": "Flushing",
+     "borough": "Queens",
+     "address_hint": "135-18 Northern Blvd",
+     "sentiment": "positive",
+     "attributes": {
+      "what_to_order": {
+       "value": [
+        "gingerbread Biscoff latte"
+       ],
+       "evidence": "The gingerbread Biscoff latte was a must."
+      }
+     },
+     "evidence": "Florist Bar & Co. 135-18 Northern Blvd, Flushing"
+    }
+   ]
+  },
+  {
+   "document_url": "https://www.tiktok.com/@jazmin_c3/video/7724590580419824910",
+   "mentions": []
+  }
+ ]
+}
