@@ -1,5 +1,3 @@
-// @vitest-environment node
-//
 // Task 415: the record of the real-browser check of design system v2, in
 // web/design/v2/. The check itself is run by hand; these tests read what was
 // committed: no browser, no network, no database.
