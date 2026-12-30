@@ -71,6 +71,7 @@ export const LG = 1024;
 
 let width = LG;
 let theme: Theme = "light";
+let reduced = false;
 const queries = new Set<{
   update: () => void;
   media: string;
@@ -83,7 +84,8 @@ function lengthPx(value: string, unit: string): number {
 
 /**
  * Answers width queries for the current width and `prefers-color-scheme` for
- * the current theme; other features are "no".
+ * the current theme, and `prefers-reduced-motion` (task 451); other features
+ * are "no".
  */
 function matches(query: string): boolean {
   const text = query.trim().toLowerCase();
@@ -105,6 +107,9 @@ function matches(query: string): boolean {
     if (condition.includes("width")) {
       throw new Error(`The fake matchMedia cannot read "${query}"`);
     }
+    if (condition.startsWith("prefers-reduced-motion")) {
+      return condition.includes("no-preference") ? !reduced : reduced;
+    }
     const scheme = /^prefers-color-scheme:\s*(light|dark)$/.exec(condition);
     return scheme !== null && scheme[1] === theme;
   });
@@ -118,6 +123,7 @@ function matches(query: string): boolean {
 export function installMatchMedia(px: number, device: Theme = "light"): void {
   width = px;
   theme = device;
+  reduced = false;
   queries.clear();
   window.matchMedia = vi.fn((query: string) => {
     const listeners = new Set<(event: unknown) => void>();
@@ -164,6 +170,16 @@ export async function resizeTo(px: number): Promise<void> {
 /** The device goes to this theme, as when a phone goes dark in the evening. */
 export async function changeTheme(device: Theme): Promise<void> {
   await changeDevice(() => (theme = device));
+}
+
+/** The device's "reduce motion" setting is turned on or off. */
+export async function reduceMotion(on: boolean): Promise<void> {
+  await changeDevice(() => (reduced = on));
+}
+
+/** How many listeners wait for any change of the device. */
+export function deviceListeners(): number {
+  return [...queries].reduce((sum, { listening }) => sum + listening(), 0);
 }
 
 /** How many listeners wait for a change of the device's theme. */
