@@ -133,6 +133,8 @@ def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
         "_places_build_tables.sql",
         # Task 473: the service-only places_publish() function.
         "_places_publish.sql",
+        # Task 511: the service-only cafe_match_holds table.
+        "_cafe_match_holds.sql",
     )
     others = [
         p.name
