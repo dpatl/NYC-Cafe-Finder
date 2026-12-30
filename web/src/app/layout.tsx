@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
+import { SiteShell } from "@/components/shell/site-shell";
 import { getDataset } from "@/lib/data";
 import type { DatasetMeta } from "@/lib/data/types";
 import "./globals.css";
@@ -34,11 +35,9 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
-        <SiteHeader />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+        <SiteShell header={<SiteHeader />} footer={<SiteFooter meta={meta} />}>
           {children}
-        </main>
-        <SiteFooter meta={meta} />
+        </SiteShell>
       </body>
     </html>
   );
