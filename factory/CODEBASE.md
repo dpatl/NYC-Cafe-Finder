@@ -97,6 +97,17 @@ needs to import `pipeline`.
 - `pipeline/steps/creators_link.py`: step `creators_link` (task 372), calls the SQL
   function `link_creator_documents()`; `data = {"linked": N}`, a failed or malformed call
   is `ok=False`. Not in the daily cron. See "Creator links" below.
+- `pipeline/steps/dohmh_land.py`: step `dohmh_land` (task 470), lands the DOHMH extract:
+  reads `_cafes_raw` (exactly one row), writes `harvest_requests` and `dohmh_places`
+  (`source_id` = `camis`, `name` = `dba`, `raw` = the record). The request key
+  (`dohmh:dohmh_land:<payload fetched_at>`) is **reused**: one request row per extract, so a
+  second run adds none. `first_seen_at` is kept, places gone from the payload stay.
+  Records without a `camis` or `dba` are counted as skipped; two different records with one
+  `camis` fail the run before any write. `data = {"landed", "skipped",
+  "harvest_request_id"}`. Not in the daily cron (`workflow_dispatch`, `step=dohmh_land`).
+- `pipeline/places/dohmh.py`: `from_dohmh(record) -> CafeCandidate | None` (task 470) for
+  the places build; never raises. None without `camis`, `dba` or a usable point (`0, 0`
+  counts as none).
 - `pipeline/cli.py`: `main(argv=None, *, env=None, client_factory=get_client)
   -> int`. `list` prints sorted step names (no env needed); `run <step>` loads
   settings, builds the client, runs the step, prints exactly one strict JSON
@@ -738,7 +749,7 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | `content_creators` | 150 | read (count) | 130 with a TikTok handle, 10 Instagram, 10 YouTube (task 377 added 95); each handle unique per platform ignoring case (task 372: partial unique indexes on `lower(<platform>_handle)`); anon/authenticated: select all columns (task 272) |
 | `documents` | 435 | read (count) | 273 TikTok, 17 Instagram, 94 Reddit, 48 blog, 3 Google Maps reviews; `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body). Anon/authenticated: select 11 columns only (task 272) |
 | `cafe_mentions` | 1,994 | read (count) | 1,930 not superseded, 1,054 of those linked to a cafe; `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews`. Anon/authenticated: select all columns (task 272) |
-| `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
+| `_cafes_raw` | 1 | read by step `dohmh_land` | Raw DOHMH JSON payload (staging); no `id` column |
 | `cafe_sources` | 10,316 (2026-12-28) | read (count) by `healthcheck` | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 4,868 (2026-12-28) | written by `overture_refresh`; 7 columns read by `anon`/`authenticated` | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three. Anon/authenticated: select 7 columns only (task 272) |
 | `cafe_profiles` | 531 (all linked; 2026-12-28; one per cafe with an active linked mention) | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |

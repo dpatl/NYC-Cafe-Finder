@@ -1,6 +1,5 @@
-// Helpers for the search map tests (task 333). Test only.
+// The screen, the device and the map of the map tests (task 333). Test only.
 import { act, waitFor } from "@testing-library/react";
-import type { ComponentType } from "react";
 import { expect, vi } from "vitest";
 import {
   clickFeature,
@@ -10,59 +9,6 @@ import {
   type FakeMap,
 } from "./fake-maplibre";
 import type { Theme } from "./design-css";
-import { webPath } from "./repo";
-
-/** One cafe as the task's spec gives it, restated. */
-export interface SearchMapCafe {
-  id: number;
-  name: string;
-  place: string;
-  href: string;
-  latitude: number | null;
-  longitude: number | null;
-  workFriendly: boolean;
-}
-
-export interface SearchMapProps {
-  cafes: readonly SearchMapCafe[];
-  openOnPhone: boolean;
-}
-
-/**
- * `SearchMap`, imported by file path so the type-check passes before the
- * component exists. The spec leaves the list's prop name open; `cafes` is the
- * name these tests fix.
- */
-export async function loadSearchMap(): Promise<ComponentType<SearchMapProps>> {
-  const file = webPath("src", "components", "search", "search-map.tsx");
-  const mod = (await import(/* @vite-ignore */ file)) as {
-    SearchMap?: unknown;
-  };
-  if (typeof mod.SearchMap !== "function") {
-    throw new Error(
-      "Expected web/src/components/search/search-map.tsx to export SearchMap",
-    );
-  }
-  return mod.SearchMap as ComponentType<SearchMapProps>;
-}
-
-export function cafe(
-  id: number,
-  longitude: number | null,
-  latitude: number | null,
-  rest: Partial<SearchMapCafe> = {},
-): SearchMapCafe {
-  return {
-    id,
-    name: `Made-up cafe ${id}`,
-    place: `${id} Example St, Brooklyn`,
-    href: `/cafes/${id}`,
-    latitude,
-    longitude,
-    workFriendly: false,
-    ...rest,
-  };
-}
 
 // Screen width ---------------------------------------------------------------
 
@@ -373,21 +319,4 @@ export function expectAllOfNyc(map: FakeMap): void {
   expect(Math.abs(box!.south - 40.49)).toBeLessThan(0.1);
   expect(Math.abs(box!.east - -73.7)).toBeLessThan(0.1);
   expect(Math.abs(box!.north - 40.92)).toBeLessThan(0.1);
-}
-
-// Tap targets ----------------------------------------------------------------
-
-/**
- * The height in px that an element's own phone classes promise (`min-h-11`,
- * `h-12`, `size-11`, `min-h-[44px]`), or 0. `--spacing` is 0.25rem.
- */
-export function promisedHeight(element: Element): number {
-  const sizes = [...element.classList].map((name) => {
-    const match =
-      /^(?:min-h|h|size)-(?:(\d+(?:\.\d+)?)|\[([\d.]+)(px|rem)\])$/.exec(name);
-    if (match === null) return 0;
-    if (match[1] !== undefined) return Number(match[1]) * 4;
-    return Number(match[2]) * (match[3] === "rem" ? 16 : 1);
-  });
-  return Math.max(0, ...sizes);
 }

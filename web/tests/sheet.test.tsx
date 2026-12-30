@@ -60,6 +60,7 @@ import {
   transitionMs,
   wait,
 } from "./helpers/sheet";
+import { radiusPx } from "./helpers/design-css";
 import { readWeb, webPath } from "./helpers/repo";
 
 let Sheet: ComponentType<SheetProps>;
@@ -743,6 +744,21 @@ describe("the surface", () => {
     const colour = { background: "#eef3ef", card: "#ffffff" }[surface];
     expect(styleOf(css, region(), "background-color")).toBe(colour);
   });
+});
+
+describe("a link the Tab key scrolls into view", () => {
+  it.each([PHONE, DESKTOP])(
+    "stops clear of the edge, with room for a 4px focus ring (%o)",
+    async (device) => {
+      changeDevice(device);
+      show();
+      const css = await documentCss();
+      const scroller = content().parentElement!;
+      expect(styleOf(css, scroller, "overflow-y")).toBe("auto");
+      const room = styleOf(css, scroller, "scroll-padding-block");
+      expect(radiusPx(room ?? "0px")).toBeGreaterThanOrEqual(4);
+    },
+  );
 });
 
 describe("criterion 9: the browser takes over the server's HTML", () => {

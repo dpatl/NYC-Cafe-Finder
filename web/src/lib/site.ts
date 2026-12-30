@@ -15,6 +15,14 @@ export function isOwnerPath(pathname: string | null): boolean {
   );
 }
 
+/**
+ * True for the pages that are a map filling the window, which have no site
+ * header, footer or page padding (task 452).
+ */
+export function isMapPath(pathname: string | null): boolean {
+  return pathname === "/";
+}
+
 /** What a visitor reads when the data source failed. */
 export const PLAIN_PROBLEM =
   "We cannot show cafes right now. Please try again in a little while.";

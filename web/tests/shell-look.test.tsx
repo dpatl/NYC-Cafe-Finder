@@ -8,6 +8,7 @@
 // The classes are compiled with the app's tokens, and what they do is read, so
 // their names are free. Rows of the database do not reach the shell: only the
 // source's name and load time do.
+// Amended by task 452: "/" has no header or footer, so it is not among the paths.
 import { within } from "@testing-library/react";
 import postcss from "postcss";
 import type { ReactElement, ReactNode } from "react";
@@ -76,7 +77,6 @@ const textOf = (element: Element): string =>
   (element.textContent ?? "").replace(/\s+/g, " ").trim();
 
 const PATHS = [
-  "/",
   "/cafes/739",
   "/nothing-here",
   "/cafes",
@@ -156,7 +156,7 @@ afterEach(() => {
 });
 
 describe("criterion 3: the header", () => {
-  it.each(["/", "/cafes"])(
+  it.each(["/cafes/739", "/cafes"])(
     "at %s the product name is in the app's font at weight 700",
     async (path) => {
       const link = nameLink(await shell(path));
@@ -274,7 +274,7 @@ describe("spec, point 1: no ink, thick or double rules, no capitals", () => {
 
 describe("criterion 4: the footer's texts", () => {
   it("a public page: the name, its line and the Owner link", async () => {
-    const foot = footer(await shell("/"));
+    const foot = footer(await shell("/nothing-here"));
     expect([...foot.querySelectorAll("p, a")].map(textOf)).toEqual([
       "NYC Cafe Finder",
       "Cafes to work from in New York, picked from what people say about them.",

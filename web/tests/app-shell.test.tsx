@@ -165,7 +165,8 @@ describe("criterion 3: app shell renders with nav links", () => {
     expect(within(body).getByRole("banner").contains(child)).toBe(false);
   });
 
-  it.each(["/", "/cafes/739", "/nope"])(
+  // Amended by task 452: "/" has no shell.
+  it.each(["/cafes/739", "/nope"])(
     "task 336: at %s the shell links only to / and, for the owner, /cafes",
     async (path) => {
       address.path = path;

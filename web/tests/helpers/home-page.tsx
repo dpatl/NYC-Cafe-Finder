@@ -1,29 +1,41 @@
-// Task 284: opening and reading the home page for its tests
-// (tests/home-page.test.tsx, tests/home-page-sweep.test.tsx). Test-only.
+// Opening and reading the home page for its tests. Test-only.
 //
 // The page is opened as Next opens it: an async function that gets
 // `searchParams` as a promise. It is found by what a visitor meets (roles,
-// names, addresses), never by a component or class name of its own.
-import { cleanup, render, within } from "@testing-library/react";
-import type { ReactElement } from "react";
+// names, addresses) and by the `Sheet` that holds the list, never by a class.
+//
+// Task 452 (the map-first home) replaced the helpers for the old result cards,
+// chips, "Show more" and the "Map" and "List" links.
+import { act, cleanup, render, waitFor } from "@testing-library/react";
+import {
+  isValidElement,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { expect } from "vitest";
 import type { Dataset } from "@/lib/data/types";
-import type { PublicDataset } from "@/lib/public/data";
 import { makeDataset } from "@/lib/data/testing";
+import { homeCafes, type HomeCafe } from "@/lib/home/home-cafes";
+import type { PublicDataset } from "@/lib/public/data";
+import { parseSearch } from "@/lib/search/parse";
+import { cafeInPlaces } from "@/lib/search/places";
+import { hasWords, rankCafes } from "@/lib/search/search";
+import { loadMap, type FakeMap } from "./fake-maplibre";
+import { webPath } from "./repo";
 import { cafeRow, mentionRow } from "./rows";
-import { installMatchMedia } from "./search-map";
+import { installMatchMedia, liveMaps } from "./search-map";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-export const EXAMPLE = "quiet cafe with outlets in Williamsburg";
+export const EXAMPLE = "quiet cafe in Williamsburg";
 export const H1 = "Find a cafe to work from";
-export const NO_SEARCH_HEADING = "Good places to start";
-/** What "/" lists on the fixture, in order (task 334). */
-export const STARTER_IDS = [611, 20, 417, 1049, 3194, 1201, 739, 2562];
+/** The opening place of the spec, `[longitude, latitude]`, and its zoom. */
+export const OPENING = { center: [-73.989, 40.729], zoom: 15 } as const;
 
 /**
- * The page element, as the server would render it. Task 335: the page has a
- * map that asks `matchMedia` for the width, which jsdom lacks; a test that sets
- * no width gets a phone.
+ * The page element, as the server would render it. The page asks `matchMedia`
+ * for the width, which jsdom lacks; a test that sets none gets a phone.
  */
 export async function homeElement(params: SearchParams): Promise<ReactElement> {
   if (typeof window.matchMedia !== "function") installMatchMedia(390);
@@ -33,28 +45,29 @@ export async function homeElement(params: SearchParams): Promise<ReactElement> {
   return await page({ searchParams: Promise.resolve(params) });
 }
 
+const paramsOf = (params: SearchParams | string): SearchParams =>
+  typeof params === "string" ? { q: params } : params;
+
 /** Opens the page in an empty document. */
 export async function openHome(
   params: SearchParams | string = {},
 ): Promise<HTMLElement> {
   cleanup();
-  const element = await homeElement(
-    typeof params === "string" ? { q: params } : params,
-  );
-  return render(element).container;
+  return render(await homeElement(paramsOf(params))).container;
 }
 
-/** The query of a link on the home page. Fails for any other address. */
-export function homeParams(link: Element): Record<string, string> {
-  const url = new URL(link.getAttribute("href") ?? "", "http://home.test/");
-  if (url.origin !== "http://home.test" || url.pathname !== "/") {
-    throw new Error(`Not a home page link: ${link.outerHTML}`);
-  }
-  return Object.fromEntries(url.searchParams);
+/** Opens the page, and lets a link or search change it as Next does. */
+export async function visitHome(params: SearchParams | string = {}) {
+  cleanup();
+  const view = render(await homeElement(paramsOf(params)));
+  return {
+    root: view.container,
+    goTo: async (next: SearchParams | string) => {
+      view.rerender(await homeElement(paramsOf(next)));
+      await act(async () => Promise.resolve());
+    },
+  };
 }
-
-export const follow = (link: Element): Promise<HTMLElement> =>
-  openHome(homeParams(link));
 
 export const textOf = (element: Element): string =>
   (element.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -67,73 +80,147 @@ export function searchInput(root: HTMLElement): HTMLInputElement {
   return inputs[0]!;
 }
 
-export interface Item {
-  id: number;
-  kind: "card" | "row";
-  element: HTMLElement;
-}
+// The list -------------------------------------------------------------------
 
-/** The results: the items of the page's one ordered list. */
-export function resultItems(root: HTMLElement): Item[] {
-  const lists = root.querySelectorAll("ol");
-  if (lists.length > 1) throw new Error(`${lists.length} ordered lists`);
-  return [...(lists[0]?.children ?? [])].map((element) => {
-    const link = element.querySelector('a[href^="/cafes/"]');
-    return {
-      id: Number(link?.getAttribute("href")?.slice("/cafes/".length)),
-      // A card names its cafe in a heading, a row does not (task 282).
-      kind: element.querySelector("h3") ? "card" : "row",
-      element: element as HTMLElement,
-    };
-  });
-}
-
-export const resultIds = (root: HTMLElement): number[] =>
-  resultItems(root).map(({ id }) => id);
-
-/** The links of the chips, in order. None when there is no chip list. */
-export function chipLinks(root: HTMLElement): HTMLElement[] {
-  const list = within(root).queryByRole("list", { name: "Your filters" });
-  return list ? within(list).getAllByRole("link") : [];
-}
-
-export const chipLabels = (root: HTMLElement): string[] =>
-  chipLinks(root).map(textOf);
-
-/** The text of the h2 that stands above the results. */
-export const resultsHeading = (root: HTMLElement): string =>
-  [...root.querySelectorAll("h2")].map(textOf).join(" | ");
-
-/** The lines that say a wish is confirmed for none of the cafes. */
-export const notConfirmedLines = (root: HTMLElement): string[] =>
-  [...root.querySelectorAll("p")]
-    .map(textOf)
-    .filter((text) => /^No cafe here is confirmed\b/.test(text));
-
-/** The link under the results that lists more of them (task 332). */
-export const showMoreLink = (root: HTMLElement): HTMLElement | null =>
-  within(root).queryByRole("link", { name: /^show more\b/i });
-
-/** The phone's link to the map, and the one back to the list (task 335). */
-export const mapLink = (root: HTMLElement): HTMLElement | null =>
-  within(root).queryByRole("link", { name: "Map" });
-export const listLink = (root: HTMLElement): HTMLElement | null =>
-  within(root).queryByRole("link", { name: "List" });
-
-/** The ids listed at first and after each "Show more", opened as a page. */
-export async function listsByShowingMore(
-  params: SearchParams | string,
-): Promise<number[][]> {
-  const lists: number[][] = [];
-  let root = await openHome(params);
-  for (;;) {
-    lists.push(resultIds(root));
-    if (lists.length > 50) throw new Error("Show more never ends");
-    const more = showMoreLink(root);
-    if (more === null) return lists;
-    root = await follow(more);
+/** The `Sheet` with the list. */
+export function listSheet(root: ParentNode): HTMLElement {
+  const sheets = root.querySelectorAll<HTMLElement>('[data-slot="sheet"]');
+  if (sheets.length !== 1) {
+    throw new Error(`Expected one sheet with the list, found ${sheets.length}`);
   }
+  return sheets[0]!;
 }
+
+/** The links of the rows, in order. */
+export const rowLinks = (root: ParentNode): HTMLAnchorElement[] => [
+  ...listSheet(root).querySelectorAll<HTMLAnchorElement>('a[href^="/cafes/"]'),
+];
+
+export const rowIds = (root: ParentNode): number[] =>
+  rowLinks(root).map((link) =>
+    Number(link.getAttribute("href")!.slice("/cafes/".length)),
+  );
+
+/** The text of the sheet without its rows: header, notes, messages, Owner. */
+export function aroundRows(root: ParentNode): string {
+  const copy = listSheet(root).cloneNode(true) as HTMLElement;
+  for (const link of copy.querySelectorAll('a[href^="/cafes/"]')) link.remove();
+  return [...copy.querySelectorAll("*")]
+    .flatMap((each) => [...each.childNodes])
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent ?? "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The header of the sheet, which also shows at peek. */
+export function sheetHeader(root: ParentNode): string {
+  const grab = listSheet(root).querySelector('[data-slot="sheet-grab"]');
+  if (grab?.parentElement == null) throw new Error("The sheet has no header");
+  return textOf(grab.parentElement);
+}
+
+/** The numbers in the header: "1,234 cafes" gives [1234]. */
+export const headerNumbers = (root: ParentNode): number[] =>
+  (sheetHeader(root).match(/\d[\d,]*/g) ?? []).map((text) =>
+    Number(text.replaceAll(",", "")),
+  );
+
+// What is expected -----------------------------------------------------------
+
+/** All matches of the existing search, best first, on no pages. */
+export function expectedMatches(data: PublicDataset, q: string): number[] {
+  const { places, text, wishes } = parseSearch(q);
+  const inPlaces = data.cafes.filter(
+    (cafe) => cafe.match_exclude === null && cafeInPlaces(cafe, places),
+  );
+  const named =
+    text.length > 0 ? inPlaces.filter((cafe) => hasWords(cafe, text)) : [];
+  return rankCafes(
+    named.length > 0 ? named : inPlaces,
+    data.mentions,
+    wishes,
+  ).map(({ cafe }) => cafe.id);
+}
+
+const ICONS = [
+  ["wifi", "Wi-Fi"],
+  ["outlets", "Outlets"],
+  ["quiet", "Quiet"],
+] as const;
+
+/** What a row says of a cafe, and nothing else. */
+export function expectedRow(cafe: HomeCafe): { text: string; icons: string[] } {
+  return {
+    text: [cafe.name, cafe.area, cafe.summary]
+      .filter(Boolean)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim(),
+    icons: ICONS.filter(([wish]) => cafe.wishes?.includes(wish)).map(
+      ([, label]) => label,
+    ),
+  };
+}
+
+export function readRow(link: Element): { text: string; icons: string[] } {
+  return {
+    text: textOf(link),
+    icons: [...link.querySelectorAll('[role="img"]')].map(
+      (icon) => icon.getAttribute("aria-label") ?? "",
+    ),
+  };
+}
+
+export const homeCafesById = (data: PublicDataset): Map<number, HomeCafe> =>
+  new Map(homeCafes(data).map((cafe) => [cafe.id, cafe]));
+
+// HomeView -------------------------------------------------------------------
+
+type HomeViewProps = { selectedId: number | null } & Record<string, unknown>;
+
+/**
+ * The page's `HomeView` element (`components/home/home-view.tsx`). Only its
+ * name and its `selectedId` are fixed: the seam for the cafe sheet (127).
+ */
+export async function homeViewOf(
+  page: ReactElement,
+): Promise<ReactElement<HomeViewProps>> {
+  const file = webPath("src", "components", "home", "home-view.tsx");
+  const { HomeView } = (await import(/* @vite-ignore */ file)) as {
+    HomeView?: ComponentType<HomeViewProps>;
+  };
+  if (HomeView === undefined) throw new Error(`${file} exports no HomeView`);
+  const find = (node: ReactNode): ReactElement<HomeViewProps> | undefined => {
+    if (Array.isArray(node)) {
+      for (const each of node as ReactNode[]) {
+        const found = find(each);
+        if (found !== undefined) return found;
+      }
+      return undefined;
+    }
+    if (!isValidElement<HomeViewProps & { children?: ReactNode }>(node)) {
+      return undefined;
+    }
+    return node.type === HomeView ? node : find(node.props.children);
+  };
+  const found = find(page);
+  if (found === undefined) throw new Error("The page renders no HomeView");
+  return found;
+}
+
+// The map --------------------------------------------------------------------
+
+/** The one live map, loaded; also after a link gave the page a new one. */
+export async function homeMap(): Promise<FakeMap> {
+  await waitFor(() => expect(liveMaps()).toHaveLength(1), { timeout: 5000 });
+  const map = liveMaps()[0]!;
+  if (!map.loadFired) await loadMap(map);
+  return map;
+}
+
+// Data -----------------------------------------------------------------------
 
 /** Public rows as the owner's dataset, which the page reads. */
 export function asOwnerDataset({ cafes, mentions }: PublicDataset): Dataset {

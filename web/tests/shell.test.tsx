@@ -7,6 +7,8 @@
 // Amended by task 412 (redesign v2): the product name is no longer in the
 // heading font at 500, and the current section is a filled pill. How both look
 // is in `shell-look.test.tsx`.
+// Amended by task 452: "/" has no shell (`visitor-shell.test.tsx`), so it is no
+// longer among the paths where no link is marked.
 //
 // Surface assumed, all of it named in the spec:
 // - `src/components/shell/{site-header,nav-links,site-footer}.tsx` and
@@ -249,7 +251,6 @@ describe('criterion 3: aria-current="page" marks the current section', () => {
   });
 
   it.each([
-    ["the home page", "/"],
     ["no path", null],
     ["an empty path", ""],
     ["an unknown path", "/nope"],

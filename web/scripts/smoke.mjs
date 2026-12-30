@@ -15,7 +15,7 @@ const NEXT_BIN = path.join(WEB, "node_modules", "next", "dist", "bin", "next");
 
 // Cafe 739 in fixtures/dataset.json.
 const CAFE_739_NAME = "FELIX ROASTING CO.";
-// The h1 of app/page.tsx.
+// The h1 of app/page.tsx (task 452: visually hidden).
 const HOME_HEADING = "Find a cafe to work from";
 
 /**
@@ -23,13 +23,14 @@ const HOME_HEADING = "Find a cafe to work from";
  * must contain (matched ignoring case, after HTML comments are removed).
  */
 const RULES = [
-  // Task 284: the home search, empty and with its first example.
+  // Task 452: the home map and list, empty, with a search and by an old link.
   { path: "/", status: 200, texts: [HOME_HEADING], endsAt: "/" },
   {
-    path: "/?q=quiet+cafe+with+outlets+in+Williamsburg",
+    path: "/?q=quiet+cafe+in+Williamsburg",
     status: 200,
-    texts: ["DEVOCION", "Remove Quiet", "No info on noise"],
+    texts: ["Devocion"],
   },
+  { path: "/?view=map&page=2", status: 200, texts: [HOME_HEADING] },
   { path: "/cafes", status: 200, texts: ["cafes"] },
   // Task 311: the public cafe page.
   {
