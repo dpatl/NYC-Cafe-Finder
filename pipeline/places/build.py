@@ -39,9 +39,9 @@ the record it was held on and its reviews. A kept hold's key is left out of step
 it stays unlinked and its stored reviews are emitted unchanged. A hold ends, and the key
 is treated as if it had none, for the first of these that applies (``split_holds``):
 ``pinned`` (the key is in ``identity``), ``decided`` (it has any decision),
-``not_landed`` (no landed record), ``changed`` (the landed record differs from the held
-one in what matching uses, or the held one could not be read), ``cafe_gone`` (a stored
-review names a cafe that is not pinned). The build never makes a hold. A person resolves
+``not_landed`` (no readable landed record), ``changed`` (the landed record differs from
+the held one in what matching uses, or the held one could not be read), ``cafe_gone`` (a
+stored review names a cafe that is not pinned). The build never makes a hold. A person resolves
 a held key with a ``match_decisions`` row; a review's status is not read.
 
 Values. A cafe with a DOHMH record takes name, address, borough, ZIP, phone and
