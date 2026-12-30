@@ -33,21 +33,21 @@ destructive and warning pairs are the app's own. In both themes text on its
 surface has a contrast of at least 4.5, and `--input` and `--ring` at least 3 on
 the page and on cards.
 
-| Token                                       | Class example    | Use                               |
-| ------------------------------------------- | ---------------- | --------------------------------- |
-| `--background`, `--foreground`              | `bg-background`  | Page (tinted ground) and text     |
-| `--card`, `--card-foreground`               | `bg-card`        | Cards                             |
-| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                             |
-| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (green)   |
-| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Secondary action (pale green)     |
-| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover, selected states, bars      |
-| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text |
-| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks (red)   |
-| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags (amber)            |
-| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks (green)           |
-| `--border`                                  | `border-border`  | Thin rules and card edges         |
-| `--input`                                   | `border-input`   | Outlines of controls              |
-| `--ring`                                    | `ring-ring`      | Keyboard focus ring               |
+| Token                                       | Class example    | Use                                        |
+| ------------------------------------------- | ---------------- | ------------------------------------------ |
+| `--background`, `--foreground`              | `bg-background`  | Page (tinted ground) and text              |
+| `--card`, `--card-foreground`               | `bg-card`        | Cards                                      |
+| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                      |
+| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (green)            |
+| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Secondary action (pale green)              |
+| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover, selected states, bars               |
+| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text          |
+| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks (red)            |
+| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags (amber)                     |
+| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks (green)                    |
+| `--border`                                  | `border-border`  | Thin rules and card edges                  |
+| `--input`                                   | `border-input`   | Outlines of controls, the sheet's grab bar |
+| `--ring`                                    | `ring-ring`      | Keyboard focus ring                        |
 
 `--border` is a quiet rule, too light to be the only sign of a control: a control
 is outlined with `--input`.
@@ -283,6 +283,9 @@ position; a quick flick goes one position on. Scrolling the content never moves
 the sheet, and a link that Tab scrolls into view stops 6px from the edge, so its
 focus ring is whole. The 36 by 5px grab bar is a button: Enter or Space goes to
 the next position (full back to peek), and the Up and Down arrows move one.
+The grab bar is `--input` (`bg-input`), not the mockups' `--border`: it is the
+only sign that the sheet moves, so it needs a contrast of at least 3 with the
+sheet on both surfaces.
 
 From 900px it is a panel 408px wide, 20px from the left and bottom, with 28px
 corners, no grab bar and no positions. `top` sets where it starts (84px under
