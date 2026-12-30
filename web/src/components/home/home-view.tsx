@@ -6,12 +6,18 @@
 // uncovered part of it, 30 rows at a time. Where the page was left is kept in
 // memory (`lib/home/memory.ts`).
 //
+// Task 455: the search box and the chips filter the pins and the list here, in
+// the browser. The address alone says what is on (`lib/home/home-state.ts`); it
+// is written with `window.history`, so that nothing is asked of the server.
+//
 // A client component; its rows are in the server's HTML. The map is added once
 // the browser knows the width.
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -19,8 +25,10 @@ import {
   useState,
   useSyncExternalStore,
   type FocusEvent,
+  type MouseEvent,
 } from "react";
 import { flushSync } from "react-dom";
+import { ChipRow } from "@/components/home/chip-row";
 import { SearchBar } from "@/components/home/search-bar";
 import { LazyPublicMap } from "@/components/map/map-view";
 import type {
@@ -33,35 +41,35 @@ import { SearchNotes } from "@/components/search/search-notes";
 import { Button } from "@/components/ui/button";
 import { CafeRow } from "@/components/ui/cafe-row";
 import { Sheet, type SheetPosition } from "@/components/ui/sheet";
-import { cafesInView, middleOf } from "@/lib/home/in-view";
-import { recall, remember, rememberScroll } from "@/lib/home/memory";
+import type { HomeCafe } from "@/lib/home/home-cafe";
+import {
+  chipsOn,
+  homeStateHref,
+  matches,
+  nameWordsIgnored,
+  readHomeState,
+  turnOff,
+  turnOn,
+  unconfirmedWishes,
+  type ChipsOn,
+  type HomeState,
+  type StoredChip,
+} from "@/lib/home/home-state";
+import { cafesInView, middleOf, type ViewBox } from "@/lib/home/in-view";
+import {
+  recall,
+  recallView,
+  remember,
+  rememberScroll,
+  rememberView,
+} from "@/lib/home/memory";
 import { inOpeningArea, OPENING } from "@/lib/home/opening";
-import type { ParsedSearch, Wish } from "@/lib/search/parse";
-
-// Restated here: the module of `HomeCafe` reaches server-only code through a
-// type import, and the client-file guard follows type imports too.
-interface HomeViewCafe {
-  id: number;
-  name: string;
-  area?: string;
-  summary?: string;
-  wishes?: readonly Wish[];
-  latitude: number | null;
-  longitude: number | null;
-  workFriendly?: boolean;
-}
+import { parseSearch, type Wish } from "@/lib/search/parse";
 
 interface HomeViewProps {
-  q: string;
   selectedId: number | null;
-  /** Every match, best first. */
-  cafes: readonly HomeViewCafe[];
-  /** The search names a place or a cafe, so the map shows its matches. */
-  fit: boolean;
-  parsed: ParsedSearch;
-  textUsed: boolean;
-  /** Asked-for wishes that no match is confirmed for. */
-  unconfirmed: readonly Wish[];
+  /** Every cafe, in the order of a search that asks for nothing. */
+  cafes: readonly HomeCafe[];
 }
 
 /** Rows drawn at first, and added by each "Show 30 more". */
@@ -90,29 +98,106 @@ function watchWidth(changed: () => void): () => void {
 const isWide = () => window.matchMedia(WIDE).matches;
 const unknownWidth = () => null;
 
+function watchHeight(changed: () => void): () => void {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
+}
+const windowHeight = () => window.innerHeight;
+const unknownHeight = () => 0;
+
+/** On a phone, px from the top: the ends of the search bar and the chip row. */
+const BAR_END = 64;
+const CHIPS_END = 116;
+/** The least px of map between the chip row and the sheet. */
+const LEAST_ROOM = 24;
+
 /**
- * The part of the map under the search bar and the sheet or panel. A full
- * sheet leaves no map to speak of, so it counts as the height it came from.
+ * The part of the map under the search bar, the chip row and the sheet or
+ * panel. A full sheet leaves no map to speak of, so it counts as the height it
+ * came from. On a short phone the half sheet leaves almost nothing under the
+ * chips; their share then gives way, so that a search can still be fitted.
  */
-function covered(wide: boolean, resting: "peek" | "half"): MapPadding {
+function covered(
+  wide: boolean,
+  height: number,
+  resting: "peek" | "half",
+): MapPadding {
   if (wide) return { top: 0, right: 0, bottom: 0, left: 428 };
-  return {
-    top: 64,
-    right: 0,
-    bottom: resting === "peek" ? 104 : 478,
-    left: 0,
-  };
+  const bottom = resting === "peek" ? 104 : 478;
+  const top = Math.max(
+    BAR_END,
+    Math.min(CHIPS_END, height - bottom - LEAST_ROOM),
+  );
+  return { top, right: 0, bottom, left: 0 };
 }
 
 const cafeHref = (id: number) => `/cafes/${id}`;
 
-type Mapped = HomeViewCafe & { latitude: number; longitude: number };
+type Mapped = HomeCafe & { latitude: number; longitude: number };
 
-const isMapped = (cafe: HomeViewCafe): cafe is Mapped =>
+const isMapped = (cafe: HomeCafe): cafe is Mapped =>
   cafe.latitude !== null &&
   cafe.longitude !== null &&
   Math.abs(cafe.latitude) <= 90 &&
   Math.abs(cafe.longitude) <= 180;
+
+/** Where the map stands for a view it has shown before. */
+const standingAt = (view: { bounds: ViewBox; zoom: number }) => ({
+  center: middleOf(view.bounds),
+  zoom: view.zoom,
+});
+
+/** A search that names a place or a cafe moves the map. */
+function movesMap(cafes: readonly HomeCafe[], state: HomeState): boolean {
+  const { places, text } = parseSearch(state.q);
+  return (
+    places.length > 0 || (text.length > 0 && !nameWordsIgnored(cafes, state))
+  );
+}
+
+/** A query string as `readHomeState` takes it. */
+function stateOf(query: URLSearchParams): HomeState {
+  return readHomeState(
+    Object.fromEntries(
+      [...new Set(query.keys())].map((name) => {
+        const all = query.getAll(name);
+        return [name, all.length === 1 ? all[0] : all];
+      }),
+    ),
+  );
+}
+
+/** The state of the address now: a press may come before the next drawing. */
+const stateNow = () => stateOf(new URLSearchParams(window.location.search));
+
+const FIXED_WORDS = [
+  ["wifi", "Wi-Fi"],
+  ["outlets", "outlets"],
+  ["quiet", "quiet"],
+] as const;
+
+const LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+/** What is on, in words, such as "Wi-Fi and outlets in Williamsburg". */
+function saidOn({ on, extra }: ChipsOn, nameLeftOut: boolean): string {
+  const wishes: string[] = [
+    ...FIXED_WORDS.filter(([key]) => on[key]).map(([, word]) => word),
+    ...extra
+      .filter(({ kind }) => kind === "wish")
+      .map(({ label }) => label.toLowerCase()),
+  ];
+  const places = extra
+    .filter(({ kind }) => kind === "place")
+    .map(({ label }) => label);
+  const name = nameLeftOut ? undefined : extra.find((c) => c.kind === "text");
+  if (name) wishes.push(`“${name.label.slice("Name: ".length)}”`);
+  let said = LIST.format(wishes);
+  if (places.length > 0) {
+    const where = places.join(" or ");
+    said = said === "" ? where : `${said} in ${where}`;
+  }
+  return said.charAt(0).toUpperCase() + said.slice(1);
+}
 
 /** Where the map should stand for these pins. */
 function cameraTarget(pins: readonly Mapped[], fit: boolean) {
@@ -129,16 +214,14 @@ function cameraTarget(pins: readonly Mapped[], fit: boolean) {
   };
 }
 
-const sameIds = (
-  one: readonly HomeViewCafe[],
-  other: readonly HomeViewCafe[],
-) => one.length === other.length && one.every((c, i) => c.id === other[i]!.id);
+const sameIds = (one: readonly HomeCafe[], other: readonly HomeCafe[]) =>
+  one.length === other.length && one.every((c, i) => c.id === other[i]!.id);
 
 function Rows({
   cafes,
   selectedId,
 }: {
-  cafes: readonly HomeViewCafe[];
+  cafes: readonly HomeCafe[];
   selectedId: number | null;
 }) {
   return (
@@ -164,16 +247,27 @@ function Rows({
 
 const number = (value: number) => value.toLocaleString("en-US");
 
-export function HomeView({
-  q,
-  selectedId,
-  cafes,
-  fit,
-  parsed,
-  textUsed,
-  unconfirmed,
-}: HomeViewProps) {
+export function HomeView({ selectedId, cafes }: HomeViewProps) {
   const wide = useSyncExternalStore(watchWidth, isWide, unknownWidth);
+  const height = useSyncExternalStore(watchHeight, windowHeight, unknownHeight);
+  const params = useSearchParams();
+  const query = params.toString();
+  const state = useMemo(() => stateOf(new URLSearchParams(query)), [query]);
+  const { q } = state;
+  const chips = useMemo(() => chipsOn(state), [state]);
+  const found = useMemo(() => matches(cafes, state), [cafes, state]);
+  const parsed = useMemo(() => parseSearch(q), [q]);
+  const ignored = useMemo(() => nameWordsIgnored(cafes, state), [cafes, state]);
+  const unconfirmed = useMemo(
+    () => unconfirmedWishes(cafes, state),
+    [cafes, state],
+  );
+  const wishOn =
+    FIXED_WORDS.some(([key]) => chips.on[key]) ||
+    chips.extra.some(({ kind }) => kind === "wish");
+  /** Something is on that the list is filtered or searched by. */
+  const filtering = wishOn || chips.extra.length > 0;
+
   // Read once: null on a first load, and for another search.
   const [left] = useState(() => recall(q));
   const [position, setPosition] = useState<SheetPosition>(
@@ -181,32 +275,25 @@ export function HomeView({
   );
   const [resting, setResting] = useState(left?.resting ?? "half");
   if (position !== "full" && position !== resting) setResting(position);
-  /** What the map last said it shows. */
+  /** What the map last said it shows; also kept for the event handlers. */
   const [view, setView] = useState<MapView | null>(left?.view ?? null);
+  const viewNow = useRef(view);
+  const showView = useCallback((next: MapView | null) => {
+    viewNow.current = next;
+    setView(next);
+  }, []);
   const [showUnmapped, setShowUnmapped] = useState(left?.showUnmapped ?? false);
-  // One camera request for each search: the map is otherwise left alone.
-  const [request, setRequest] = useState({
-    q,
-    key: 0,
-    back: left?.view ?? null,
-  });
-  if (request.q !== q) {
-    setRequest({ q, key: request.key + 1, back: null });
-    // The view of the search before says nothing about this one.
-    setView(null);
-    setShowUnmapped(false);
-  }
 
-  const pins = useMemo(() => cafes.filter(isMapped), [cafes]);
+  const pins = useMemo(() => found.filter(isMapped), [found]);
   const unmapped = useMemo(
-    () => cafes.filter((cafe) => !isMapped(cafe)),
-    [cafes],
+    () => found.filter((cafe) => !isMapped(cafe)),
+    [found],
   );
   const listed = useMemo(() => {
     if (view !== null) return cafesInView(pins, view.bounds);
-    // Until the map says: all matches, or with no search the opening area.
-    return q === "" ? cafes.filter(inOpeningArea) : cafes;
-  }, [view, pins, cafes, q]);
+    // Until the map says: all matches, or with nothing asked the opening area.
+    return q === "" && !filtering ? found.filter(inOpeningArea) : found;
+  }, [view, pins, found, q, filtering]);
 
   // Other cafes start again from the first rows.
   const [paging, setPaging] = useState(() => ({
@@ -218,14 +305,110 @@ export function HomeView({
   }
   const rows = listed.slice(0, paging.limit);
 
-  const back = request.back && {
-    center: middleOf(request.back.bounds),
-    zoom: request.back.zoom,
-  };
-  const camera: MapCamera = {
-    key: request.key,
-    ...(back ?? cameraTarget(pins, fit)),
-  };
+  // The map moves only for a new key: on the first load, a search that names a
+  // place or a cafe, and Back or Forward. Never for a chip.
+  const [camera, setCamera] = useState<MapCamera>(() => ({
+    key: 0,
+    ...(left?.view
+      ? standingAt(left.view)
+      : cameraTarget(pins, movesMap(cafes, state))),
+  }));
+  const [opening] = useState(() =>
+    left?.view ? standingAt(left.view) : OPENING,
+  );
+
+  /** The search of the history entry that is shown. */
+  const entry = useRef(q);
+
+  function write(next: HomeState) {
+    const href = homeStateHref(next);
+    const here = window.location.pathname + window.location.search;
+    // A new search is a new entry; a chip replaces the one there is.
+    const push = next.q !== entry.current && href !== here;
+    entry.current = next.q;
+    // Not `history.state`: Next would then not see the new address.
+    window.history[push ? "pushState" : "replaceState"](null, "", href);
+  }
+
+  function search(text: string) {
+    const next = readHomeState({ q: text, with: stateNow().with.join(",") });
+    rememberView(entry.current, viewNow.current);
+    write(next);
+    setShowUnmapped(false);
+    const target = matches(cafes, next).filter(isMapped);
+    if (movesMap(cafes, next) && target.length > 0) {
+      // The view of the search before says nothing about this one.
+      showView(null);
+      setCamera(({ key }) => ({
+        key: Number(key) + 1,
+        ...cameraTarget(target, true),
+      }));
+    }
+    // A phone's keyboard goes away, as it did when the page was loaded.
+    if (!isWide()) heading.current?.focus();
+  }
+
+  /** A chip: it replaces the entry, also when it takes a word from the box. */
+  function change(next: HomeState) {
+    entry.current = next.q;
+    write(next);
+  }
+
+  function toggle(chip: StoredChip) {
+    const now = stateNow();
+    change(chipsOn(now).on[chip] ? turnOff(now, chip) : turnOn(now, chip));
+  }
+
+  function showAll(event: MouseEvent) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    rememberView(entry.current, viewNow.current);
+    write({ q: "", with: [] });
+    heading.current?.focus();
+  }
+
+  // A navigation that brought another search from outside (a link of Next's):
+  // the map goes where that search would open.
+  useEffect(() => {
+    // Not for this view's own writes, nor for a drawing behind the address.
+    if (q === entry.current || q !== stateNow().q) return;
+    entry.current = q;
+    setShowUnmapped(false);
+    showView(null);
+    setCamera(({ key }) => ({
+      key: Number(key) + 1,
+      ...cameraTarget(pins, movesMap(cafes, state)),
+    }));
+  }, [q, state, pins, cafes, showView]);
+
+  // Back and Forward: the map goes to where that search was left.
+  useEffect(() => {
+    function travelled() {
+      if (window.location.pathname !== "/") return;
+      const next = stateNow();
+      const from = entry.current;
+      entry.current = next.q;
+      rememberView(from, viewNow.current);
+      setShowUnmapped(false);
+      const saved = recallView(next.q);
+      const target = matches(cafes, next).filter(isMapped);
+      if (saved !== null) {
+        showView(saved);
+        setCamera(({ key }) => ({
+          key: Number(key) + 1,
+          ...standingAt(saved),
+        }));
+      } else if (next.q !== from && movesMap(cafes, next) && target.length) {
+        showView(null);
+        setCamera(({ key }) => ({
+          key: Number(key) + 1,
+          ...cameraTarget(target, true),
+        }));
+      }
+    }
+    window.addEventListener("popstate", travelled);
+    return () => window.removeEventListener("popstate", travelled);
+  }, [cafes, showView]);
 
   const geojson = useMemo<PublicMapGeoJson>(
     () => ({
@@ -281,16 +464,28 @@ export function HomeView({
     list.current?.querySelectorAll("a")[first]?.focus();
   }
 
-  const count =
-    view === null
-      ? `${number(listed.length)} ${listed.length === 1 ? "cafe" : "cafes"}`
+  const one = listed.length === 1;
+  const title = filtering
+    ? `${number(listed.length)} ${one ? "match" : "matches"}`
+    : "Cafes nearby";
+  const beside = filtering
+    ? saidOn(chips, ignored)
+    : view === null
+      ? `${number(listed.length)} ${one ? "cafe" : "cafes"}`
       : `${number(listed.length)} in view`;
-  const noMatch = view === null ? listed.length === 0 : cafes.length === 0;
+  const asked = q !== "" || filtering;
+  const noMatch = view === null ? listed.length === 0 : found.length === 0;
 
   // The order is that of the Tab key: the search box, the list, the map.
   return (
     <>
-      <SearchBar q={q} />
+      <SearchBar q={q} tapped={state.with} onSearch={search} />
+      <ChipRow
+        on={chips.on}
+        extra={chips.extra}
+        onToggle={toggle}
+        onRemove={(key) => change(turnOff(stateNow(), key))}
+      />
       <Sheet
         label="Cafes nearby"
         position={position}
@@ -301,20 +496,21 @@ export function HomeView({
           rememberScroll(event.currentTarget.scrollTop)
         }
         header={
-          <div className="flex items-baseline justify-between gap-3 px-5 pt-1 pb-2 wide:px-5.5 wide:pt-4">
+          // One region, there from the start, so that a new count is said.
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className="flex items-baseline justify-between gap-3 px-5 pt-1 pb-2 wide:px-5.5 wide:pt-4"
+          >
             <h2
               ref={heading}
               tabIndex={-1}
-              className="rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex-none rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Cafes nearby
+              {title}
             </h2>
-            <p
-              aria-live="polite"
-              aria-atomic="true"
-              className="text-sm text-muted-foreground"
-            >
-              {count}
+            <p className="min-w-0 truncate text-sm text-muted-foreground">
+              {beside}
             </p>
           </div>
         }
@@ -327,7 +523,22 @@ export function HomeView({
           onBlur={() => (focused.current = null)}
         >
           <div className="flex flex-col gap-1 px-2.5 empty:hidden">
-            <SearchNotes parsed={parsed} textUsed={textUsed} />
+            {wishOn && (
+              <p className="text-sm text-muted-foreground">
+                Showing only cafes where this is confirmed. Others may have it
+                too.
+              </p>
+            )}
+            {chips.hoursUnknown && (
+              <p className="text-sm text-muted-foreground">
+                We have no opening hours yet, so this list is not filtered by
+                them.
+              </p>
+            )}
+            <SearchNotes
+              parsed={parsed}
+              textUsed={parsed.text.length > 0 && !ignored}
+            />
             {unconfirmed.map((wish) => (
               <p key={wish} className="text-sm text-muted-foreground">
                 No cafe here is confirmed {CONFIRMED_AS[wish]} yet.
@@ -335,14 +546,16 @@ export function HomeView({
             ))}
           </div>
           {noMatch &&
-            (q === "" ? (
+            (!asked ? (
               <p className="px-2.5">There are no cafes to list here yet.</p>
             ) : (
               <div className="px-2.5">
                 <p>No cafes match this search.</p>
-                <Link href="/" className={LINK}>
+                {/* Not a `Link`: that would ask the server for the page. */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/" className={LINK} onClick={showAll}>
                   Show all cafes
-                </Link>
+                </a>
               </div>
             ))}
           {view !== null && listed.length === 0 && pins.length > 0 && (
@@ -363,7 +576,7 @@ export function HomeView({
               Show {STEP} more
             </Button>
           )}
-          {view !== null && q !== "" && unmapped.length > 0 && (
+          {view !== null && asked && unmapped.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-3 px-2.5 text-sm text-muted-foreground">
                 <p>
@@ -395,15 +608,15 @@ export function HomeView({
           </Link>
         </div>
       </Sheet>
-      {/* Under the search bar and the sheet. */}
+      {/* Under the search bar, the chips and the sheet. */}
       <div className="fixed inset-0 z-0">
         {wide !== null && (
           <LazyPublicMap
             fullScreen
-            opening={back ?? OPENING}
-            padding={covered(wide, resting)}
+            opening={opening}
+            padding={covered(wide, height, resting)}
             camera={camera}
-            onView={setView}
+            onView={showView}
             geojson={geojson}
             selectedId={selectedId}
             onSelectHref={cafeHref}

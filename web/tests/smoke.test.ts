@@ -63,9 +63,16 @@ const SMOKE = webPath("scripts", "smoke.mjs");
 const ORIGIN = "http://localhost:4123";
 
 const HOME = "/";
-// Task 452 (was task 284's example with outlets): a search without scripts, and
-// an old link to the map view of the second page.
-const SEARCH = "/?q=quiet+cafe+in+Williamsburg";
+// Task 455 (was "quiet cafe in Williamsburg", which listed Devocion): a wish
+// filters now, and no cafe of the fixture is confirmed for this search, so its
+// message is served. The chips alone have cafes.
+const SEARCH = "/?q=quiet+cafe+with+outlets+in+Williamsburg";
+const CHIP_ON = "/?with=wifi";
+/** Not a smoke page: a search with six cafes, on the built app only. */
+const PLACE = "/?q=Williamsburg";
+const NO_MATCH = "No cafes match";
+const EXAMPLE_TEXT = "quiet cafe with outlets in Williamsburg";
+// Task 452: an old link to the map view of the second page.
 const OLD_LINK = "/?view=map&page=2";
 const HOME_H1 = "Find a cafe to work from";
 const CAFES = "/cafes";
@@ -95,11 +102,11 @@ function html(inner: string): string {
 }
 
 /** Task 452: the home page, which has no header or footer. */
-function homeBody(q: string, names: readonly string[]): string {
+function homeBody(q: string, names: readonly string[], more = ""): string {
   const rows = names.map(
     (name, i) => `<a href="/cafes/${i + 1}"><span>${name}</span></a>`,
   );
-  return `<!DOCTYPE html><html><head><title>${HOME_H1}</title></head><body><main><h1 class="sr-only">${HOME_H1}</h1><form action="/"><input name="q" value="${q}"/></form><section><h2>Cafes nearby</h2>${rows.join("")}<a href="/cafes">Owner</a></section></main></body></html>`;
+  return `<!DOCTYPE html><html><head><title>${HOME_H1}</title></head><body><main><h1 class="sr-only">${HOME_H1}</h1><form action="/"><input name="q" value="${q}"/></form><section><h2>Cafes nearby</h2>${more}${rows.join("")}<a href="/cafes">Owner</a></section></main></body></html>`;
 }
 
 /** A response each page should pass with. */
@@ -117,7 +124,16 @@ const GOOD: Record<string, FakeResponse> = {
   [SEARCH]: {
     status: 200,
     url: `${ORIGIN}${SEARCH}`,
-    body: homeBody("quiet cafe in Williamsburg", ["Devocion", "Bright Side"]),
+    body: homeBody(
+      EXAMPLE_TEXT,
+      [],
+      `<p>${NO_MATCH} this search.</p><a href="/">Show all cafes</a>`,
+    ),
+  },
+  [CHIP_ON]: {
+    status: 200,
+    url: `${ORIGIN}${CHIP_ON}`,
+    body: homeBody("", ["Café Miguel", "Capital One Cafe", "Devocion"]),
   },
   [CAFES]: {
     status: 200,
@@ -315,12 +331,14 @@ describe("criterion 2: what the smoke run asserts", () => {
   // Amended by task 307: adds the owner's cafe page, found and not found.
   // Amended by task 410: adds the design samples.
   // Amended by task 452: another search, and an old link to the home page.
+  // Amended by task 455: the search with outlets again, and a chip.
   it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174, the search of task 284, the owner pages of task 307 and the design samples of task 410", () => {
     expect(mapCafePath, "a /map?show=all&cafe=<id> page").not.toBe("");
     expect([...smoke.PAGES.map((page) => page.path)].sort()).toEqual(
       [
         HOME,
         SEARCH,
+        CHIP_ON,
         OLD_LINK,
         CAFES,
         CAFE,
@@ -392,13 +410,34 @@ describe("criterion 2: what the smoke run asserts", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("task 452, criterion 6: the search fails without its first row", () => {
+  // Amended by task 455 (was: the search fails without "Devocion").
+  it("task 455, criterion 7: the search must say that nothing matches", () => {
     const good = GOOD[SEARCH]!;
     expect(smoke.checkPage(SEARCH, good)).toEqual([]);
-    const body = good.body.replace("Devocion", "");
-    expect(
-      smoke.checkPage(SEARCH, variant(SEARCH, { body })).length,
-    ).toBeGreaterThan(0);
+    for (const change of [
+      { status: 500 },
+      { body: good.body.replace(NO_MATCH, "") },
+      { body: homeBody(EXAMPLE_TEXT, ["Devocion", "Bright Side"]) },
+    ]) {
+      expect(
+        smoke.checkPage(SEARCH, variant(SEARCH, change)).length,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("task 455, criterion 7: the chip must have a cafe with Wi-Fi", () => {
+    const good = GOOD[CHIP_ON]!;
+    expect(smoke.checkPage(CHIP_ON, good)).toEqual([]);
+    for (const change of [
+      { status: 404 },
+      // The home page as if the chip did nothing.
+      { body: homeBody("", ["787 Coffee", "Kona Coffee Roasters"]) },
+      { body: homeBody("", []) },
+    ]) {
+      expect(
+        smoke.checkPage(CHIP_ON, variant(CHIP_ON, change)).length,
+      ).toBeGreaterThan(0);
+    }
   });
 
   it("task 452, criterion 6: the old link must stay at the home page", () => {
@@ -1093,7 +1132,7 @@ describe.skipIf(existsSync(webPath(".env.local")))(
     );
 
     it("task 307, criterion 4: the home search links to /cafes/<id> and never to /admin", async () => {
-      const links = hrefsIn((await open(SEARCH)).page);
+      const links = hrefsIn((await open(PLACE)).page);
       expect(
         links.filter((href) => /^\/cafes\/[1-9]\d*$/.test(href)),
       ).not.toEqual([]);
@@ -1102,7 +1141,7 @@ describe.skipIf(existsSync(webPath(".env.local")))(
 
     // ------------------------------------------------------------ task 452
 
-    it.each([HOME, SEARCH, OLD_LINK, "/?q=devocion", "/?q=zzyzx"])(
+    it.each([HOME, PLACE, CHIP_ON, OLD_LINK, "/?q=devocion", "/?q=zzyzx"])(
       "task 452, criteria 1, 4 and 6: %s has rows, the form and no shell",
       async (path) => {
         const response = await fetch(`${origin}${path}`, {
@@ -1138,6 +1177,31 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       expect(hrefsIn(main).filter((href) => /^\/cafes\/\d/.test(href))).toEqual(
         ["/cafes/611", "/cafes/608"],
       );
+    }, 30_000);
+
+    it("task 455, criteria 6 and 7: the search and the chip, as served", async () => {
+      const read = async (path: string) => {
+        const { status, page } = await open(path);
+        expect(status, path).toBe(200);
+        expect(page, path).not.toMatch(/no info on|closed/i);
+        const main = part(page, "main");
+        const rows = hrefsIn(main).filter((href) => /^\/cafes\/\d/.test(href));
+        const on = [...main.matchAll(/<button\b[^>]*data-slot="chip"[^>]*>/g)];
+        const pressed = on.filter(([tag]) => /aria-pressed="true"/.test(tag));
+        return { main: decodeEntities(main), rows, pressed: pressed.length };
+      };
+      const search = await read(SEARCH);
+      expect(search.rows).toEqual([]);
+      expect(search.main).toContain(NO_MATCH);
+      expect(search.pressed).toBe(3);
+      const wifi = await read(CHIP_ON);
+      expect(wifi.rows).toEqual(
+        [2562, 417, 608, 3194, 739].map((id) => `/cafes/${id}`),
+      );
+      expect(wifi.pressed).toBe(1);
+      const open_ = await read("/?with=open");
+      expect(open_.rows).toEqual((await read(HOME)).rows);
+      expect(open_.main).toContain("We have no opening hours yet");
     }, 30_000);
 
     // ------------------------------------------------------------ task 311
@@ -1224,7 +1288,7 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       }
     }, 60_000);
 
-    it.each([HOME, SEARCH])(
+    it.each([HOME, PLACE])(
       "task 311, criterion 6: every result link of %s opens that cafe",
       async (path) => {
         const { main } = await openDirect(path);

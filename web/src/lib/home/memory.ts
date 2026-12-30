@@ -22,6 +22,17 @@ export interface HomePlace {
 
 let kept: HomePlace | null = null;
 
+/** What the map showed when a search was left, for Back and Forward. */
+const views = new Map<string, NonNullable<HomePlace["view"]>>();
+
+export function rememberView(q: string, view: HomePlace["view"]): void {
+  if (view !== null) views.set(q, view);
+}
+
+export function recallView(q: string): HomePlace["view"] {
+  return views.get(q) ?? null;
+}
+
 export function remember(place: HomePlace): void {
   kept = place;
 }

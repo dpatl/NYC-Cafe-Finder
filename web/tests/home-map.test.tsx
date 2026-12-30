@@ -65,8 +65,11 @@ import {
   PHONE,
   SCREENS,
   setScreen,
+  SHORT_PHONE,
+  SHORTEST_PHONE,
   uncovered,
   type Point,
+  type Size,
 } from "./helpers/home-screen";
 import { deepFreeze, loadFixture } from "./helpers/rows";
 import { dataset, searchCafe } from "./helpers/search-cafes";
@@ -231,6 +234,50 @@ describe("where the map stands", () => {
     },
   );
 
+  // Task 455: on a phone the row of chips covers the map down to 116px.
+  it.each([
+    ["a phone: between the chips and the sheet", PHONE, 195, 241],
+    ["a desktop: right of the panel, as before the chips", DESKTOP, 934, 450],
+  ])("the opening place is in the middle, %s", async (_l, size, x, y) => {
+    setScreen(size);
+    await openHome();
+    const map = await homeMap();
+    await endGlide(map);
+    const drawn = map.project([...OPENING.center]);
+    // A few px for a row that is measured.
+    expect(Math.abs(drawn.x - x), `x ${drawn.x}`).toBeLessThan(5);
+    expect(Math.abs(drawn.y - y), `y ${drawn.y}`).toBeLessThan(5);
+  });
+
+  // A tap on a pin under the chips pressed a chip instead (UX check of 455).
+  it.each(
+    [
+      ["390 x 844", PHONE],
+      ["320 x 640", SHORT_PHONE],
+      ["320 x 568", SHORTEST_PHONE],
+    ].flatMap(([label, size]) =>
+      [
+        "devocion",
+        "gong cha",
+        "787 coffee",
+        "dunkin",
+        "laptop friendly in manhattan",
+      ].map((q) => [q, label as string, size as Size] as const),
+    ),
+  )("%s at %s: no pin under the chips or the sheet", async (q, _l, size) => {
+    setScreen(size);
+    const root = await openHome(q);
+    const map = await homeMap();
+    await endGlide(map);
+    const ids = idsOn(map);
+    expect(ids.length).toBeGreaterThan(0);
+    const hidden = ids
+      .filter((id) => !isUncovered(map, pointOf(id)))
+      .map((id) => `${id} at y ${Math.round(map.project([...pointOf(id)]).y)}`);
+    expect(hidden).toEqual([]);
+    await waitFor(() => expect(byNumber(rowIds(root))).toEqual(ids));
+  });
+
   // Nothing here names a place or a cafe that there is.
   it.each(["wifi", "quiet outlets", "zzyzx", "near me", "no wifi", "cafe"])(
     "%s stays at the opening area",
@@ -244,9 +291,12 @@ describe("where the map stands", () => {
 
   it.each(
     SCREENS.flatMap(([label, size]) =>
-      ["devocion", "Williamsburg", "wifi in Williamsburg", "Staten Island"].map(
-        (q) => [q, label, size] as const,
-      ),
+      [
+        "devocion",
+        "Williamsburg",
+        "laptop in Williamsburg",
+        "Staten Island",
+      ].map((q) => [q, label, size] as const),
     ),
   )("%s on %s: every match is in the uncovered part", async (q, _l, size) => {
     setScreen(size);

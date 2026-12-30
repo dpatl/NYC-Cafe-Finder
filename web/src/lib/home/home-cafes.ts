@@ -7,23 +7,9 @@ import { displayName } from "../public/display-name";
 import { cafeGlances } from "../public/glance";
 import type { Wish } from "../search/parse";
 import { rankCafes } from "../search/search";
+import type { HomeCafe } from "./home-cafe";
 
-export interface HomeCafe {
-  id: number;
-  /** As shown. */
-  name: string;
-  /** With `address`, for matching typed words only; never shown. */
-  storedName: string;
-  address?: string;
-  /** A neighborhood's name, else the borough's. */
-  area?: string;
-  latitude: number | null;
-  longitude: number | null;
-  workFriendly?: true;
-  /** The wishes whose verdict is "yes". */
-  wishes?: Wish[];
-  summary?: string;
-}
+export type { HomeCafe } from "./home-cafe";
 
 /** Five decimals are about a metre. */
 const rounded = (degrees: number | null) =>

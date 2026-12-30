@@ -21,15 +21,9 @@ function noteLines({ parsed, textUsed }: SearchNotesProps): string[] {
     );
   }
 
-  const unused = [
-    ...(parsed.nearMe ? ["Near me"] : []),
-    ...(parsed.openNow ? ["Open now"] : []),
-  ];
-  if (unused.length > 0) {
-    const verb = unused.length > 1 ? "do" : "does";
-    lines.push(
-      `${unused.map(quoted).join(" and ")} ${verb} not change the results yet.`,
-    );
+  // "Open now" has its own line, about the hours, in the list (task 455).
+  if (parsed.nearMe) {
+    lines.push(`${quoted("Near me")} does not change the results yet.`);
   }
 
   if (parsed.negated.length > 0) {

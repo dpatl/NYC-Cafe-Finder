@@ -25,11 +25,13 @@ const HOME_HEADING = "Find a cafe to work from";
 const RULES = [
   // Task 452: the home map and list, empty, with a search and by an old link.
   { path: "/", status: 200, texts: [HOME_HEADING], endsAt: "/" },
+  // Task 455: a wish filters; no cafe of the fixture matches this search.
   {
-    path: "/?q=quiet+cafe+in+Williamsburg",
+    path: "/?q=quiet+cafe+with+outlets+in+Williamsburg",
     status: 200,
-    texts: ["Devocion"],
+    texts: ["No cafes match"],
   },
+  { path: "/?with=wifi", status: 200, texts: ["Devocion"] },
   { path: "/?view=map&page=2", status: 200, texts: [HOME_HEADING] },
   { path: "/cafes", status: 200, texts: ["cafes"] },
   // Task 311: the public cafe page.

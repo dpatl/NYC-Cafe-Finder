@@ -17,11 +17,10 @@ import { expect } from "vitest";
 import type { Dataset } from "@/lib/data/types";
 import { makeDataset } from "@/lib/data/testing";
 import { homeCafes, type HomeCafe } from "@/lib/home/home-cafes";
+import { matches, readHomeState } from "@/lib/home/home-state";
 import type { PublicDataset } from "@/lib/public/data";
-import { parseSearch } from "@/lib/search/parse";
-import { cafeInPlaces } from "@/lib/search/places";
-import { hasWords, rankCafes } from "@/lib/search/search";
 import { loadMap, type FakeMap } from "./fake-maplibre";
+import { arrivedAt, type Visit } from "./home-navigation";
 import { webPath } from "./repo";
 import { cafeRow, mentionRow } from "./rows";
 import { installMatchMedia, liveMaps } from "./search-map";
@@ -33,16 +32,39 @@ export const H1 = "Find a cafe to work from";
 /** The opening place of the spec, `[longitude, latitude]`, and its zoom. */
 export const OPENING = { center: [-73.989, 40.729], zoom: 15 } as const;
 
-/**
- * The page element, as the server would render it. The page asks `matchMedia`
- * for the width, which jsdom lacks; a test that sets none gets a phone.
- */
-export async function homeElement(params: SearchParams): Promise<ReactElement> {
+/** The address with these parameters. */
+export function addressOf(params: SearchParams): string {
+  const query = new URLSearchParams(
+    Object.entries(params).flatMap(([name, value]) =>
+      [value ?? []].flat().map((each) => [name, each]),
+    ),
+  ).toString();
+  return query === "" ? "/" : `/?${query}`;
+}
+
+/** What the server answers, whatever address the browser is at. */
+export async function serverElement(
+  params: SearchParams,
+): Promise<ReactElement> {
   if (typeof window.matchMedia !== "function") installMatchMedia(390);
   const page = (await import("@/app/page")).default as unknown as (props: {
     searchParams: Promise<SearchParams>;
   }) => Promise<ReactElement>;
   return await page({ searchParams: Promise.resolve(params) });
+}
+
+/**
+ * The page element, as the server would render it, at its own address. The page
+ * asks `matchMedia` for the width, which jsdom lacks; a test that sets none
+ * gets a phone.
+ */
+export async function homeElement(
+  params: SearchParams,
+  history: Visit["history"] = "replace",
+): Promise<ReactElement> {
+  const element = await serverElement(params);
+  arrivedAt(addressOf(params), history);
+  return element;
 }
 
 const paramsOf = (params: SearchParams | string): SearchParams =>
@@ -63,8 +85,11 @@ export async function visitHome(params: SearchParams | string = {}) {
   return {
     root: view.container,
     goTo: async (next: SearchParams | string) => {
-      view.rerender(await homeElement(paramsOf(next)));
-      await act(async () => Promise.resolve());
+      const element = await serverElement(paramsOf(next));
+      await act(async () => {
+        arrivedAt(addressOf(paramsOf(next)), "push");
+        view.rerender(element);
+      });
     },
   };
 }
@@ -129,19 +154,12 @@ export const headerNumbers = (root: ParentNode): number[] =>
 
 // What is expected -----------------------------------------------------------
 
-/** All matches of the existing search, best first, on no pages. */
+/**
+ * All matches of a typed search, best first, on no pages. Task 455: `matches`
+ * of lib/home/home-state.ts decides, so a wish filters; before, it only ranked.
+ */
 export function expectedMatches(data: PublicDataset, q: string): number[] {
-  const { places, text, wishes } = parseSearch(q);
-  const inPlaces = data.cafes.filter(
-    (cafe) => cafe.match_exclude === null && cafeInPlaces(cafe, places),
-  );
-  const named =
-    text.length > 0 ? inPlaces.filter((cafe) => hasWords(cafe, text)) : [];
-  return rankCafes(
-    named.length > 0 ? named : inPlaces,
-    data.mentions,
-    wishes,
-  ).map(({ cafe }) => cafe.id);
+  return matches(homeCafes(data), readHomeState({ q })).map(({ id }) => id);
 }
 
 const ICONS = [

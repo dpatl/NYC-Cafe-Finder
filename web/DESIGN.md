@@ -222,7 +222,14 @@ For a map-first page the component takes, all optional:
   search". The pill takes the focus ring.
 - **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
   most one line of `text-muted-foreground` for each: name words that were left
-  out, "Near me" and "Open now" (one shared line when both), and negated words.
+  out, "Near me", and negated words. "Open now" has its own line about the
+  missing hours, drawn by the list.
+- **Chip row** (`components/home/chip-row.tsx`). `Chip` buttons, 8px apart, in
+  one row that scrolls sideways with no visible scrollbar; padding keeps shadows
+  and focus rings whole, and a chip focused by keyboard scrolls into view (a tap
+  never moves the row). Below `wide` it is under the search bar, from 900px right of it. Extra chips of the typed
+  search come first, pressed, named "<label>, remove". Hidden without scripts
+  (`scripting: none`).
 
 ## Photography
 
@@ -288,9 +295,14 @@ centred column (see Spacing).
   hidden. The search bar floats on the map: below `wide` 12px from the top and
   10px from the sides; from `wide` (900px) 408px wide, 20px from the top and
   left. The list is in the `Sheet`: it opens at half on a phone, and from `wide`
-  it is the left panel starting 84px from the top. Its header says "Cafes
-  nearby" and "N in view", which is announced politely ("N cafes" until the map
-  has said what it shows). The list is the matches in the uncovered part of the
+  it is the left panel starting 84px from the top. A row of filter chips (see
+  "Chip row") stands under the bar, or right of it from 900px. With nothing on
+  the header says "Cafes nearby" and "N in view" ("N cafes" until the map has
+  said what it shows); with a filter or a search on it says "N matches" (in
+  view) and, muted, what is on ("Wi-Fi and outlets"). With only "Open now" on
+  nothing is filtered, and the header stays as with nothing on. It is one polite
+  live region and fits the peek. A list filtered by a wish starts with one muted
+  line: only confirmed cafes are shown, others may have it too. The list is the matches in the uncovered part of the
   map, best first; a full sheet keeps the list it had. Under the header: the
   search notes, one muted line for each wish no match is confirmed for, 30 rows
   (`CafeRow`, 8px apart, 10px from the sides so that rings are whole), a "Show
@@ -301,8 +313,10 @@ centred column (see Spacing).
   list at its top; focus stays where it is, and goes to the "Cafes nearby"
   heading only when the focused row or button leaves. A search with no match
   says so and links to all cafes. The map keeps the part under the bar and the
-  sheet or panel out of its fits. When the data fails, the plain message stands
-  alone on the page.
+  sheet or panel out of its fits, and on a phone the part under the chip row
+  too: 116px from the top, less (down to 64px) where the half sheet leaves under
+  24px below the chips. When the data fails, the plain message stands alone on
+  the page.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
   `max-w-5xl` with "Working here" on the left and "Find it" on the right.
   Top to bottom: "Back to the search" (44px high, arrow icon); under a thin

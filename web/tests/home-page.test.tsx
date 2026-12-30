@@ -23,6 +23,7 @@ import type { Dataset } from "@/lib/data/types";
 import { homeCafes } from "@/lib/home/home-cafes";
 import type { PublicDataset } from "@/lib/public/data";
 import { AREA, FAR, UNMAPPED } from "./helpers/home-area";
+import { HOURS_LINE } from "./helpers/home-chips";
 import { resetNavigation, visits } from "./helpers/home-navigation";
 import {
   aroundRows,
@@ -251,7 +252,17 @@ describe("criterion 2: the list of a search is its matches", () => {
     expect(headerNumbers(root)).toContain(2);
   });
 
-  it.each(["wifi", "quiet outlets", "Brooklyn", EXAMPLE, "zzyzx"])(
+  // Amended by task 455: a wish filters now (see `expectedMatches`), and no cafe
+  // of the fixture has what EXAMPLE and "quiet outlets" ask for.
+  it.each([
+    "wifi",
+    "laptop",
+    "wifi in Brooklyn",
+    "quiet outlets",
+    "Brooklyn",
+    EXAMPLE,
+    "zzyzx",
+  ])(
     "%s: in the order of the search, and the header counts them all",
     async (q) => {
       const root = await openHome(q);
@@ -265,7 +276,7 @@ describe("criterion 2: the list of a search is its matches", () => {
 
   it("more than the old limit of 200 are counted", async () => {
     serve(dataset(someCafes(1234)));
-    const root = await openHome("wifi");
+    const root = await openHome("cafe");
     expect(headerNumbers(root)).toContain(1234);
     expect(new Set(rowIds(root)).size).toBe(rowIds(root).length);
   });
@@ -401,8 +412,9 @@ describe("criteria 3 and 5: a row", () => {
 describe("criteria 4 and 6: the server's HTML", () => {
   it.each<[string, SearchParams]>([
     ["/", {}],
-    ["/?q=quiet+cafe+in+Williamsburg", { q: EXAMPLE }],
-    ["all five wishes", { q: "quiet outlets wifi laptop seating" }],
+    // Amended by task 455: these two were searches that match nothing now.
+    ["/?q=Williamsburg", { q: "Williamsburg" }],
+    ["a wish", { q: "wifi" }],
     ["/?view=map&page=2", { view: "map", page: "2" }],
   ])(
     "%s has rows and the form without scripts, and no No info on",
@@ -424,7 +436,8 @@ describe("today's notes stand at the top of the list", () => {
   it.each([
     ["zzyzx", "No cafe here has “zzyzx” in its name or address"],
     ["near me", "“Near me” does not change the results yet."],
-    ["open now", "“Open now” does not change the results yet."],
+    // Amended by task 455 (was: “Open now” does not change the results yet).
+    ["open now", HOURS_LINE],
     ["no wifi in Williamsburg", "so we ignored “no wifi”"],
   ])("%s", async (q, note) => {
     const root = await openHome(q);
@@ -520,12 +533,19 @@ describe("hostile searches", () => {
     ["right-to-left marks", "\u202ewifi\u202c"],
     ["only signs", "?!&=#%+"],
     ["names of object members", "constructor __proto__ toString"],
-  ])("%s: every cafe is counted, 200 characters kept", async (_label, q) => {
+    // Amended by task 455 (was: always all 43; a wish filters now).
+  ])("%s: every match is counted, 200 characters kept", async (_label, q) => {
     const root = await openHome(q);
-    expect(headerNumbers(root)).toContain(43);
+    const all = expectedMatches(fixture, q);
+    expect(all.length).toBeGreaterThanOrEqual(5);
+    expect(headerNumbers(root)).toContain(all.length);
     const typed = searchInput(root).value;
     expect(typed.length).toBeLessThanOrEqual(200);
-    expect(q.trim().startsWith(typed.slice(0, 100))).toBe(true);
+    // An address cannot hold half an emoji: it arrives as U+FFFD.
+    const [sent, box] = [q.trim(), typed.slice(0, 100)].map((text) =>
+      text.replace(/[\ud800-\udfff]|\ufffd/g, "?"),
+    );
+    expect(sent!.startsWith(box!)).toBe(true);
   });
 
   it("a q given twice opens the page", async () => {
