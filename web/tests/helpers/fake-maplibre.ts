@@ -22,6 +22,18 @@
 // Not modelled: on the real default (diff) path, after three or more quick
 // changes an earlier request can still arrive last. The component passes
 // `diff: false`, which avoids that.
+//
+// The camera (task 451) is a flat Web Mercator one with a size, centre, zoom,
+// bearing and padding, after `ui/camera.ts` of 6.22.0:
+// - `padding` given to `jumpTo`, `easeTo`, `flyTo` or `setPadding` stays on the
+//   map and moves its centre point; `fitBounds` adds its own padding to that
+//   for one move only, and does not move when nothing is left to fit into.
+// - `setPadding`, `setCenter` and `setZoom` are jumps: they end a glide.
+// - A glide waits for the test: `stepGlide` draws a frame, `endGlide` the last.
+//   Without a duration, or with reduced motion (unless `essential`), a move is
+//   over at once. A new move first ends the old one, with its `moveend`.
+// - A zoom fires both `zoomend` and `moveend`.
+// Pitch, terrain, limits of the world and `around` are not modelled.
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 
@@ -103,7 +115,97 @@ export class FakeSource {
   }
 }
 
-const CAMERA_METHODS = ["easeTo", "flyTo", "jumpTo", "zoomTo", "fitBounds"];
+const CAMERA_METHODS = [
+  "easeTo",
+  "flyTo",
+  "jumpTo",
+  "zoomTo",
+  "fitBounds",
+  "fitScreenCoordinates",
+  "panBy",
+  "panTo",
+  "zoomIn",
+  "zoomOut",
+  "setCenter",
+  "setZoom",
+  "setPadding",
+  "setBearing",
+  "rotateTo",
+];
+
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+interface Xy {
+  x: number;
+  y: number;
+}
+
+interface CameraState {
+  /** The centre in world units: 0 to 1, x to the east and y to the south. */
+  center: Xy;
+  zoom: number;
+  bearing: number;
+  padding: Insets;
+}
+
+type MoveOptions = Record<string, unknown>;
+
+const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+function insets(value: unknown): Insets {
+  const all =
+    typeof value === "number"
+      ? { top: value, right: value, bottom: value, left: value }
+      : { ...NO_INSETS, ...(value as Partial<Insets> | undefined) };
+  for (const side of Object.values(all)) {
+    if (!(side >= 0)) throw new Error("Invalid value for edge-insets");
+  }
+  return all;
+}
+
+function toWorld([lng, lat]: Corner): Xy {
+  const sin = Math.sin((lat * Math.PI) / 180);
+  return {
+    x: (lng + 180) / 360,
+    y: 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI),
+  };
+}
+
+function fromWorld({ x, y }: Xy): FakeLngLat {
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+  return new FakeLngLat(x * 360 - 180, lat);
+}
+
+/** A step on the ground (east, south) as a step on a map turned by `bearing`. */
+function turned({ x, y }: Xy, bearing: number): Xy {
+  const angle = (bearing * Math.PI) / 180;
+  return {
+    x: x * Math.cos(angle) + y * Math.sin(angle),
+    y: -x * Math.sin(angle) + y * Math.cos(angle),
+  };
+}
+
+function screenPoint(value: unknown): Xy {
+  if (Array.isArray(value)) return { x: Number(value[0]), y: Number(value[1]) };
+  return value as Xy;
+}
+
+/** The size of the world in px at a zoom. */
+const worldPx = (zoom: number): number => 512 * 2 ** zoom;
+
+const between = (from: number, to: number, t: number): number =>
+  from + (to - from) * t;
+
+function reducedMotion(): boolean {
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
+}
 
 /** Keys the Proxy must not invent: they would make the map look like a promise or a React element. */
 const NOT_METHODS = new Set(["then", "catch", "finally", "toJSON", "$$typeof"]);
@@ -130,6 +232,20 @@ export class FakeMap {
   styleErrors: string[] = [];
   removed = false;
   canvas: HTMLCanvasElement;
+  width = 0;
+  height = 0;
+  camera: CameraState = {
+    center: toWorld([-73.98, 40.73]),
+    zoom: 10,
+    bearing: 0,
+    padding: NO_INSETS,
+  };
+  /** The glide the map is in, waiting for `stepGlide` or `endGlide`. */
+  glide: { from: CameraState; to: CameraState; zooming: boolean } | null = null;
+  /** The user's hand is on the map. */
+  gesture: { zooming: boolean } | null = null;
+  private waiting: string[] = [];
+  private delivering = false;
 
   constructor(options: Record<string, unknown>) {
     this.options = options ?? {};
@@ -155,6 +271,23 @@ export class FakeMap {
         };
       },
     });
+    this.readSize();
+    if (this.options.center !== undefined) {
+      this.camera.center = toWorld(corner(this.options.center));
+    }
+    if (this.options.zoom !== undefined) {
+      this.camera.zoom = Number(this.options.zoom);
+    }
+    if (this.options.bearing !== undefined) {
+      this.camera.bearing = Number(this.options.bearing);
+    }
+    if (this.options.bounds !== undefined && this.options.bounds !== null) {
+      const fit = this.cameraForBounds(
+        this.options.bounds,
+        (this.options.fitBoundsOptions ?? {}) as MoveOptions,
+      );
+      if (fit !== undefined) this.camera = this.target(fit);
+    }
     fake.maps.push(proxy);
     return proxy;
   }
@@ -472,11 +605,351 @@ export class FakeMap {
   // Camera, controls, lifecycle -----------------------------------------
 
   getZoom(): number {
-    return 10;
+    return this.camera.zoom;
   }
 
-  getCenter(): { lng: number; lat: number } {
-    return { lng: -73.98, lat: 40.73 };
+  getBearing(): number {
+    return this.camera.bearing;
+  }
+
+  getPitch(): number {
+    return 0;
+  }
+
+  getCenter(): FakeLngLat {
+    return fromWorld(this.camera.center);
+  }
+
+  getPadding(): Insets {
+    return { ...this.camera.padding };
+  }
+
+  /** The container's size, or MapLibre's 400 x 300 where it has none. */
+  private readSize(): void {
+    this.width = this.container.clientWidth || 400;
+    this.height = this.container.clientHeight || 300;
+    this.canvas.width = this.width * window.devicePixelRatio;
+    this.canvas.height = this.height * window.devicePixelRatio;
+  }
+
+  /** The point of the screen the camera's centre is drawn at. */
+  private centerPoint({ padding }: CameraState): Xy {
+    const middle = (from: number, to: number, size: number): number =>
+      Math.min(Math.max((from + size - to) / 2, 0), size);
+    return {
+      x: middle(padding.left, padding.right, this.width),
+      y: middle(padding.top, padding.bottom, this.height),
+    };
+  }
+
+  project(lngLat: unknown): Xy {
+    const { center, zoom, bearing } = this.camera;
+    const at = toWorld(corner(lngLat));
+    const size = worldPx(zoom);
+    const step = turned(
+      { x: (at.x - center.x) * size, y: (at.y - center.y) * size },
+      bearing,
+    );
+    const middle = this.centerPoint(this.camera);
+    return { x: middle.x + step.x, y: middle.y + step.y };
+  }
+
+  unproject(point: unknown): FakeLngLat {
+    const { x, y } = screenPoint(point);
+    const { center, zoom, bearing } = this.camera;
+    const middle = this.centerPoint(this.camera);
+    const step = turned({ x: x - middle.x, y: y - middle.y }, -bearing);
+    const size = worldPx(zoom);
+    return fromWorld({
+      x: center.x + step.x / size,
+      y: center.y + step.y / size,
+    });
+  }
+
+  /** The box around the whole canvas, padding or not. */
+  getBounds(): FakeLngLatBounds {
+    const { width, height } = this;
+    const bounds = new FakeLngLatBounds();
+    for (const x of [0, width]) {
+      for (const y of [0, height]) bounds.extend(this.unproject([x, y]));
+    }
+    return bounds;
+  }
+
+  cameraForBounds(
+    value: unknown,
+    options: MoveOptions = {},
+  ): MoveOptions | undefined {
+    const box =
+      value instanceof FakeLngLatBounds ? value : new FakeLngLatBounds(value);
+    const own = insets(options.padding);
+    const absolute = options.absolutePadding === true;
+    const fit = absolute ? NO_INSETS : own;
+    const kept = absolute ? own : this.camera.padding;
+    const bearing = Number(options.bearing ?? 0);
+    const [w, s] = box.sw!;
+    const [e, n] = box.ne!;
+    const corners = [
+      [w, s],
+      [w, n],
+      [e, s],
+      [e, n],
+    ].map((one) => turned(toWorld(one as Corner), bearing));
+    const xs = corners.map(({ x }) => x);
+    const ys = corners.map(({ y }) => y);
+    const wide = Math.max(...xs) - Math.min(...xs);
+    const high = Math.max(...ys) - Math.min(...ys);
+    const roomX = this.width - kept.left - kept.right - fit.left - fit.right;
+    const roomY = this.height - kept.top - kept.bottom - fit.top - fit.bottom;
+    // MapLibre warns and answers nothing.
+    if (roomX < 0 || roomY < 0) return undefined;
+    const zoom = Math.max(
+      0,
+      Math.min(
+        Math.log2(Math.min(roomX / wide, roomY / high) / 512),
+        Number(options.maxZoom ?? 22),
+      ),
+    );
+    const size = worldPx(zoom);
+    const offset = screenPoint(options.offset ?? [0, 0]);
+    const middle = turned(
+      {
+        x:
+          (Math.max(...xs) + Math.min(...xs)) / 2 -
+          (offset.x + (fit.left - fit.right) / 2) / size,
+        y:
+          (Math.max(...ys) + Math.min(...ys)) / 2 -
+          (offset.y + (fit.top - fit.bottom) / 2) / size,
+      },
+      -bearing,
+    );
+    return {
+      center: fromWorld(middle),
+      zoom,
+      bearing,
+      ...(absolute ? { padding: own } : {}),
+    };
+  }
+
+  /** Where a move with these options ends. */
+  private target(options: MoveOptions): CameraState {
+    const { camera } = this;
+    const next: CameraState = {
+      center:
+        options.center === undefined
+          ? camera.center
+          : toWorld(corner(options.center)),
+      zoom: Math.min(Math.max(Number(options.zoom ?? camera.zoom), 0), 22),
+      bearing: Number(options.bearing ?? camera.bearing),
+      padding:
+        options.padding === undefined || options.padding === null
+          ? camera.padding
+          : insets(options.padding),
+    };
+    if (options.offset !== undefined) {
+      const { x, y } = screenPoint(options.offset);
+      const step = turned({ x, y }, -next.bearing);
+      const size = worldPx(next.zoom);
+      next.center = {
+        x: next.center.x - step.x / size,
+        y: next.center.y - step.y / size,
+      };
+    }
+    return next;
+  }
+
+  /** Fires in order; what a listener causes comes after what is waiting. */
+  private emit(...events: string[]): void {
+    this.waiting.push(...events);
+    if (this.delivering) return;
+    this.delivering = true;
+    try {
+      while (this.waiting.length > 0) this.fire(this.waiting.shift()!);
+    } finally {
+      this.waiting = [];
+      this.delivering = false;
+    }
+  }
+
+  isMoving(): boolean {
+    return this.glide !== null || this.gesture !== null;
+  }
+
+  isZooming(): boolean {
+    return this.glide?.zooming === true || this.gesture?.zooming === true;
+  }
+
+  /** Ends a glide where it is. */
+  private interrupt(): void {
+    if (this.glide === null) return;
+    const { zooming } = this.glide;
+    this.glide = null;
+    this.emit(...(zooming ? ["zoomend"] : []), "moveend");
+  }
+
+  private jump(options: MoveOptions): void {
+    this.interrupt();
+    const next = this.target({ ...options, offset: undefined });
+    const zooms = next.zoom !== this.camera.zoom;
+    this.camera = next;
+    this.emit(
+      "movestart",
+      "move",
+      ...(zooms ? ["zoomstart", "zoom", "zoomend"] : []),
+      "moveend",
+    );
+  }
+
+  private move(options: MoveOptions, flies: boolean): void {
+    this.interrupt();
+    const to = this.target(options);
+    const zooming = flies || to.zoom !== this.camera.zoom;
+    this.glide = { from: this.camera, to, zooming };
+    this.emit("movestart", ...(zooming ? ["zoomstart"] : []));
+    const atOnce =
+      options.animate === false ||
+      options.duration === 0 ||
+      (options.essential !== true && reducedMotion());
+    if (atOnce) this.finish();
+  }
+
+  private frame(t: number): void {
+    if (this.glide === null || this.removed) return;
+    const { from, to, zooming } = this.glide;
+    const side = (name: keyof Insets) =>
+      between(from.padding[name], to.padding[name], t);
+    this.camera =
+      t === 1
+        ? to
+        : {
+            center: {
+              x: between(from.center.x, to.center.x, t),
+              y: between(from.center.y, to.center.y, t),
+            },
+            zoom: between(from.zoom, to.zoom, t),
+            bearing: between(from.bearing, to.bearing, t),
+            padding: {
+              top: side("top"),
+              right: side("right"),
+              bottom: side("bottom"),
+              left: side("left"),
+            },
+          };
+    this.emit("move", ...(zooming ? ["zoom"] : []));
+  }
+
+  private finish(): void {
+    const { glide } = this;
+    this.frame(1);
+    // A listener may have started another move.
+    if (this.glide === glide && !this.removed) this.interrupt();
+  }
+
+  /** For tests: a frame of the glide, `t` of the way (0 to 1). */
+  drawGlide(t: number): void {
+    if (t === 1) this.finish();
+    else this.frame(t);
+  }
+
+  /** For tests: the user's hand moves the map to this camera, frame by frame. */
+  startGesture(zooming: boolean): void {
+    this.interrupt();
+    this.gesture = { zooming };
+    this.emit("movestart", ...(zooming ? ["zoomstart"] : []));
+  }
+
+  dragGesture(change: Partial<CameraState>): void {
+    this.camera = { ...this.camera, ...change };
+    this.emit("move", ...(this.gesture?.zooming ? ["zoom"] : []));
+  }
+
+  endGesture(): void {
+    const zooming = this.gesture?.zooming;
+    this.gesture = null;
+    this.emit(...(zooming ? ["zoomend"] : []), "moveend");
+  }
+
+  jumpTo(options: MoveOptions): this {
+    this.record("jumpTo", [options]);
+    this.jump(options);
+    return this;
+  }
+
+  easeTo(options: MoveOptions): this {
+    this.record("easeTo", [options]);
+    this.move(options, false);
+    return this;
+  }
+
+  flyTo(options: MoveOptions): this {
+    this.record("flyTo", [options]);
+    this.move(options, true);
+    return this;
+  }
+
+  fitBounds(bounds: unknown, options: MoveOptions = {}): this {
+    this.record("fitBounds", [bounds, options]);
+    const fit = this.cameraForBounds(bounds, options);
+    if (fit === undefined) return this;
+    const { padding, offset, ...rest } = options;
+    void padding;
+    void offset;
+    this.move({ ...rest, ...fit }, options.linear !== true);
+    return this;
+  }
+
+  setPadding(padding: unknown): this {
+    this.record("setPadding", [padding]);
+    this.jump({ padding });
+    return this;
+  }
+
+  setCenter(center: unknown): this {
+    this.record("setCenter", [center]);
+    this.jump({ center });
+    return this;
+  }
+
+  setZoom(zoom: unknown): this {
+    this.record("setZoom", [zoom]);
+    this.jump({ zoom });
+    return this;
+  }
+
+  panTo(center: unknown, options: MoveOptions = {}): this {
+    this.record("panTo", [center, options]);
+    this.move({ ...options, center }, false);
+    return this;
+  }
+
+  panBy(offset: unknown, options: MoveOptions = {}): this {
+    this.record("panBy", [offset, options]);
+    const { x, y } = screenPoint(offset);
+    const center = this.getCenter();
+    this.move({ ...options, center, offset: [-x, -y] }, false);
+    return this;
+  }
+
+  zoomTo(zoom: unknown, options: MoveOptions = {}): this {
+    this.record("zoomTo", [zoom, options]);
+    this.move({ ...options, zoom }, false);
+    return this;
+  }
+
+  stop(): this {
+    this.record("stop", []);
+    this.interrupt();
+    return this;
+  }
+
+  /** The container has a new size: MapLibre keeps the centre and zoom. */
+  resize(): this {
+    this.record("resize", []);
+    this.readSize();
+    const moving = this.isMoving();
+    if (moving) this.emit("resize");
+    else this.emit("movestart", "move", "resize", "moveend");
+    return this;
   }
 
   getCanvas(): HTMLCanvasElement {
@@ -502,7 +975,7 @@ export class FakeMap {
     this.removed = true;
   }
 
-  /** Every camera move (easeTo, flyTo, jumpTo, zoomTo, fitBounds) in order. */
+  /** Every call that moves the camera (`CAMERA_METHODS`), in order. */
   cameraCalls(): Call[] {
     return this.calls.filter((c) => CAMERA_METHODS.includes(c.method));
   }
@@ -554,7 +1027,7 @@ export const fake = {
   },
 };
 
-class FakeAttributionControl {
+export class FakeAttributionControl {
   options: unknown;
   constructor(options?: unknown) {
     this.options = options;
@@ -598,6 +1071,23 @@ function corner(value: unknown): Corner {
   return [lng!, lat!];
 }
 
+class FakeLngLat {
+  lng: number;
+  lat: number;
+
+  constructor(lng: number, lat: number) {
+    [this.lng, this.lat] = corner([lng, lat]);
+  }
+
+  static convert(value: unknown): FakeLngLat {
+    return new FakeLngLat(...corner(value));
+  }
+
+  toArray(): Corner {
+    return [this.lng, this.lat];
+  }
+}
+
 /** Grows like the real one (task 333), so tests can read the box it holds. */
 class FakeLngLatBounds {
   sw?: Corner;
@@ -638,6 +1128,38 @@ class FakeLngLatBounds {
     return this.sw === undefined;
   }
 
+  getWest(): number {
+    return this.sw![0];
+  }
+
+  getSouth(): number {
+    return this.sw![1];
+  }
+
+  getEast(): number {
+    return this.ne![0];
+  }
+
+  getNorth(): number {
+    return this.ne![1];
+  }
+
+  getSouthWest(): FakeLngLat {
+    return new FakeLngLat(...this.sw!);
+  }
+
+  getNorthEast(): FakeLngLat {
+    return new FakeLngLat(...this.ne!);
+  }
+
+  getNorthWest(): FakeLngLat {
+    return new FakeLngLat(this.getWest(), this.getNorth());
+  }
+
+  getSouthEast(): FakeLngLat {
+    return new FakeLngLat(this.getEast(), this.getSouth());
+  }
+
   toArray(): (Corner | undefined)[] {
     return [this.sw, this.ne];
   }
@@ -674,6 +1196,7 @@ const named = {
   GeolocateControl: FakeControl,
   ScaleControl: FakeControl,
   FullscreenControl: FakeControl,
+  LngLat: FakeLngLat,
   LngLatBounds: FakeLngLatBounds,
   Popup: FakePopup,
   Marker: FakePopup,
@@ -714,6 +1237,23 @@ export async function loadMap(map: FakeMap = theMap()): Promise<void> {
 export async function arriveStyle(map: FakeMap = theMap()): Promise<void> {
   await act(async () => {
     map.installRequested();
+    await Promise.resolve();
+  });
+}
+
+/** Draws a frame of the glide, `t` of the way. Fails if the map is still. */
+export async function stepGlide(t: number, map = theMap()): Promise<void> {
+  if (map.glide === null) throw new Error("The map is not gliding");
+  await act(async () => {
+    map.drawGlide(t);
+    await Promise.resolve();
+  });
+}
+
+/** Lets a glide run to its end; a map that is still stays as it is. */
+export async function endGlide(map: FakeMap = theMap()): Promise<void> {
+  await act(async () => {
+    if (map.glide !== null) map.drawGlide(1);
     await Promise.resolve();
   });
 }
