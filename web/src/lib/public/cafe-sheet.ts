@@ -145,7 +145,10 @@ function pointsOf(
   const mixed = ofKind("mixed").map(({ subject, label }) =>
     fact(subject, label, "varies"),
   );
-  // Below the floor, the known facts the page has no subject for.
+  // Below the floor, the known facts the page has no subject for. `known` does
+  // not carry `varies`, so a disagreement is recognised by its label starting
+  // with "Reports vary". This depends on the summary's wording, which tasks 384,
+  // 387 and 388 change.
   const covered = new Set(onPage.map(({ subject }) => subject));
   const others = (overview.kind === "not-enough" ? overview.known : [])
     .filter(({ subject }) => !covered.has(subject))

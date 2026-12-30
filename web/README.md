@@ -743,6 +743,9 @@ say about one cafe into one model, and is null in the same cases as the page.
 - `goodToKnow` holds what sources disagree on and the facts not already in
   `likes` or `complaints`. "Work friendly" is left out only when laptops are
   liked. An `icon` is set only for a "yes" about Wi-Fi, outlets or quiet.
+- A `goodToKnow` fact's `tone` is "varies" for a disagreement and "neutral" for a
+  fact the public page has no subject for. Neutral facts can be plainly bad, such
+  as "Often packed", so "neutral" must not be styled as positive.
 
 No quote, source, count or mention id is in the result.
 
