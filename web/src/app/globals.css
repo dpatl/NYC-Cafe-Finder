@@ -138,6 +138,9 @@
   --radius-2xl: 28px;
   --radius-3xl: 30px;
 
+  /* From here the floating sheet is a side panel: the `wide:` variant. */
+  --breakpoint-wide: 56.25rem;
+
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
 

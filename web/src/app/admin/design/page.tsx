@@ -37,6 +37,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SheetSample } from "./sheet-sample";
 
 export const metadata: Metadata = { title: "Design samples" };
 
@@ -137,6 +138,10 @@ export default function DesignSamplesPage() {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section title="Floating sheet">
+        <SheetSample />
       </Section>
 
       <Section title="Buttons">
