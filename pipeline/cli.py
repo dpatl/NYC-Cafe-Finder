@@ -1,4 +1,9 @@
-"""Command line entry point: ``python -m pipeline list``, ``run <step>`` and ``trace``.
+"""Command line entry point: ``python -m pipeline list``, ``run <step>``, ``trace`` and
+``places-compare``.
+
+``places-compare [--json]`` (task 474) compares the ``places_build_*`` shadow tables with the
+live tables (``pipeline.places.compare``). It only reads. Exit codes: 0 it ran, differences or
+not; 1 a read failed or there is not exactly one build; 2 usage; 3 missing settings.
 
 ``trace --cafe <id|name> [--attr <attribute>] [--json]`` (task 78) prints the
 provenance chain of every datapoint of one cafe (``pipeline.provenance.trace``). It
@@ -27,6 +32,7 @@ from supabase import Client
 
 from pipeline.db import get_client
 from pipeline.healthcheck import PRODUCT_TABLES
+from pipeline.places import compare as places_compare
 from pipeline.provenance.trace import TraceError, datapoints, find_cafe, render_text
 from pipeline.settings import MissingSettingError, Settings, load_settings
 from pipeline.steps import (
@@ -42,8 +48,9 @@ discover_steps()  # registers every step module in pipeline/steps (task 19)
 
 USAGE = (
     "usage: python -m pipeline {list | run <step> |"
-    " trace --cafe <id|name> [--attr <attribute>] [--json]}"
+    " trace --cafe <id|name> [--attr <attribute>] [--json] | places-compare [--json]}"
 )
+COMPARE_USAGE = "usage: python -m pipeline places-compare [--json]"
 TRACE_USAGE = "usage: python -m pipeline trace --cafe <id|name> [--attr <attribute>] [--json]"
 REDACTED = "[REDACTED]"
 
@@ -61,11 +68,14 @@ commands:
               --cafe <id|name>  the cafe (an id, or its name; ambiguous names list ids)
               --attr <name>     only this attribute (wifi, outlets, ...)
               --json            one JSON object instead of text
+  places-compare  compare the built cafes with the live ones (read-only):
+              --json            one JSON object instead of text
 
 exit codes:
   {EXIT_OK}  ok: the step passed (or list/--help succeeded)
   {EXIT_STEP_FAILED}  step failed: returned ok=false, raised, or returned an invalid result;
      trace: unknown or ambiguous cafe, or a failed read
+     places-compare: a failed read, or not exactly one build
   {EXIT_USAGE}  usage error: unknown step or bad arguments
   {EXIT_MISSING_SETTINGS}  missing settings: SUPABASE_URL or SUPABASE_SERVICE_KEY not set"""
 
@@ -282,6 +292,37 @@ def _trace(
     return EXIT_OK
 
 
+def _places_compare(
+    args: list[str],
+    env: Mapping[str, str],
+    client_factory: Callable[[Settings], Client],
+) -> int:
+    """``places-compare [--json]``: read-only; errors never carry response text or the key."""
+    if args not in ([], ["--json"]):
+        print(COMPARE_USAGE, file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        settings = load_settings(env)
+    except MissingSettingError as exc:
+        print(f"{exc}. {SETTINGS_HINT}", file=sys.stderr)
+        return EXIT_MISSING_SETTINGS
+    secret = settings.supabase_service_key
+    try:
+        report = places_compare.compare(*places_compare.read_tables(client_factory(settings)))
+        if args:
+            text = json.dumps(report, ensure_ascii=False, allow_nan=False)
+        else:
+            text = places_compare.render_text(report)
+    except places_compare.CompareError as exc:
+        print(_redact(f"places-compare: {exc}", secret), file=sys.stderr)
+        return EXIT_STEP_FAILED
+    except Exception as exc:  # the type only, never response text
+        print(_redact(f"places-compare failed: {type(exc).__name__}", secret), file=sys.stderr)
+        return EXIT_STEP_FAILED
+    print(_redact(text, secret))
+    return EXIT_OK
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -301,6 +342,8 @@ def main(
         return EXIT_OK
     if args and args[0] == "trace":
         return _trace(args[1:], source, client_factory)
+    if args and args[0] == "places-compare":
+        return _places_compare(args[1:], source, client_factory)
     if len(args) == 2 and args[0] == "run":
         return _run(args[1], source, client_factory)
 
