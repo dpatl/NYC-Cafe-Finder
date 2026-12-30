@@ -1,36 +1,36 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-30 (about 20:35 UTC). Task, cafe and mention numbers were read live from Supabase.
+Dated 2026-12-30 (about 23:00 UTC). Task, cafe and mention numbers were read live from Supabase.
 
 ## 1. Where the product stands
 
-**The map home screen now does its main job: the list follows the map, and filter chips (small
-filter buttons) filter pins and list together.** It runs on your computer:
-`npm --prefix web run viewer`. We know of **no public app**.
+**The map home screen now has "Near me": one press centers the map on where you are.** The list
+follows the map, and filter chips (small filter buttons) filter pins and list together. It runs on
+your computer: `npm --prefix web run viewer`. We know of **no public app**.
 
 **What you can do today:**
 
 - Open on a full-screen map (East Village / Union Square) and pan or zoom; the list shows the
   cafes in view.
+- Press **Near me** to jump to your location (asked only when you press it).
 - Tap **Wi-Fi**, **Outlets**, **Quiet** or **Open now**, or search in plain words.
 - When few or no cafes are in view, jump to the nearest ones, drop a filter or clear all.
 - Tap a row or pin to open a page for that cafe.
 
 **Not there yet:**
 
-- **No "Near me"** (task 458 is next).
 - **A cafe still opens as the old page**, not over the map (idea 127).
 - No score. "Open now" filters nothing and says so: **no real cafe has opening hours.**
 - A filter shows only cafes where the fact is **confirmed**, so it often leaves very few.
 
-**Caution:** the browser checks used mostly made-up test data. The final check of the whole home
-screen (task 459) has not run.
+**Caution:** the browser checks used mostly made-up test data and simulated locations. The final
+check of the whole home screen (task 459) has not run.
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
-| Tasks merged | 81 | 78 |
-| Tasks approved and waiting | 12 | 15 |
-| Draft tasks | 110 | 101 |
+| Tasks merged | 84 | 81 |
+| Tasks approved and waiting | 9 | 12 |
+| Draft tasks | 116 | 110 |
 | Tasks blocked | 0 | 0 |
 
 Live data (kept by the pipeline project, `nyc-cafe-finder`), same counts as the previous report:
@@ -61,21 +61,25 @@ No task is blocked, and **building can go on without you** (12 tasks are approve
 - **Rows with no facts (idea 136).** Most cafes have no confirmed fact. To see 2 or 3 versions of
   such a row, reply **"/factory-plan nyc-cafe-web 136"**.
 
-**New drafts from this run** (reply "approve" or "reject" with numbers)
+**New drafts** (reply "approve" or "reject" with numbers)
 
-- **We suggest "approve 506 508 509 510"** (visible faults):
-  - **506:** a search can show a row, then remove it, so it looks like it failed.
-  - **508:** on phones the map credit hides pins; at 320 x 640 it covers all the tappable map.
-  - **509:** a "Name: ..." chip can look on although its words were ignored.
-  - **510:** after a reload, Back can leave the map in the wrong place.
-- **Optional:** **505** (a rotated map lists off-screen cafes), **507** (say when better matches
-  are elsewhere), **515** (offer to drop a chip when nothing matches), **516** (show the ways on
-  when the sheet is low), **517** (one message, not three).
+- **From this run:**
+  - **518:** the "you are here" dot is lost after Back from a cafe.
+  - **519:** a failed second press can leave Near me looking on beside a failure message.
+  - **520:** on a phone, the failure message is hidden when the list is at full height.
+  - **521, 522:** tighten two automated checks. **523:** keep the grab bar (the list's drag
+    handle) visible in Windows-style "forced colours" mode.
+- **From the run before, still waiting:** **506** (a search can look failed), **508** (map credit
+  hides pins on phones), **509** (a chip can look on although ignored), **510** (Back after reload).
+- **We suggest "approve 506 508 509 510 519 520"** (visible faults).
+- **Optional:** **505** (rotated or tilted map; Near me's chip also stays off when tilted), **507**,
+  **515**, **516**, **517**.
 
 **Still waiting from before**
 
 - **495:** also about the map credit hiding pins. **"approve 495"** goes well with 508.
-- **500 to 504:** short-phone sheet height, search wording, keyboard focus, pin details.
+- **500 to 504:** short-phone sheet height (on very small screens it also covers Near me), search
+  wording, keyboard focus, pin details.
 - **493, 494, 498, 499:** capitals in names and addresses. **496, 497:** map credit, chip removal.
 - **Keys for live checks (361, 365, 384).** Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in
   `web/.env.local`, then reply **"approve 361 365 384"**. 361 also waits for the score.
@@ -90,14 +94,16 @@ No task is blocked, and **building can go on without you** (12 tasks are approve
 
 **Other open items**
 
-- **Ideas:** 156 (a search for a place with no cafes moves the map there) was **accepted**; 157
-  (more pins on a phone's opening view) was **rejected**, as the single pin came from test data.
-- **Three new ideas, not yet scored:** 158 (search without reloading the page), 159 (a count on
-  each chip), 160 ("3 quiet cafes nearby, outlets not confirmed").
+- **Ideas:** 159 (a count on each chip) was **accepted**, rank 14. 160 ("3 quiet cafes nearby,
+  outlets not confirmed") was **accepted**, rank 27. 158 (search without reloading) was
+  **rejected**: task 455 already does it. 156 was accepted earlier.
+- **New idea, not yet scored:** 161 (nothing in view with no filter on: offer the nearest cafes).
 - **Ideas 44 and 62** (browser tests, "Show on map") stay open. Reply **"close 44 62"** or say
   what to do.
 - **Old branches to delete** (this session may not): `factory/task-453-list-follows-map`,
-  `factory/task-455-filter-chips`, `factory/task-457-few-or-no-cafes`.
+  `factory/task-455-filter-chips`, `factory/task-457-few-or-no-cafes`,
+  `factory/task-458-near-me`, `factory/task-386-scaffold-base-ref`,
+  `factory/task-437-grab-bar-contrast`, and earlier `factory/report-*` branches.
 - **Recorded at earlier reports, not rechecked now:**
   [PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207) was open (**"merge 207"**); a "cf"
   commit (`web/cloudflare.config.ts`) was only on your computer (push or drop it?); nobody is
@@ -109,56 +115,52 @@ No task is blocked, and **building can go on without you** (12 tasks are approve
 All checks (lint, types, tests with a basic page check) passed before each merge. **None changes
 any data.**
 
-### 457: ways on when few or no cafes are in view ([#283](https://github.com/dpatl/NYC-Cafe-Finder/pull/283)), idea 126
+### 437: a grab bar you can see ([#287](https://github.com/dpatl/NYC-Cafe-Finder/pull/287)), idea 125
 
-- **What:** with a filter on and 0 to 2 cafes in view, the list offers "Show the nearest", "Drop
-  <filter> (count)" and "Clear all". With no filter and no cafe, "Back to New York cafes".
-- **Why:** facts are rare, so an almost empty list is common.
-- **Tested:** the offers, counts, nearest-fit, keyboard focus and announcements in automated
-  tests; real browser by touch at phone width and by keyboard on desktop, light and dark. An
-  accessibility check (axe) found nothing. 8,526 tests passed.
-- **Rounds:** one review and one usability check, both passed. One suggested test tightening was
-  not applied.
-- **Gaps:** 515, 516, 517; idea 160.
+- **What:** the drag handle on the floating list is darker, in light and dark.
+- **Why:** it was too faint to see (contrast 1.14 to 1.51; 3 to 1 is the usual minimum).
+- **Tested:** new tests; the review recomputed contrast and broke the code on purpose seven times,
+  and each was caught. In a real browser it measured 3.29 to 4.50 at every list height. 8,616
+  tests passed.
+- **Rounds:** one review and one usability check, both passed; one document line added.
+- **Gaps:** 523.
 
-### 455: filter chips on the map ([#280](https://github.com/dpatl/NYC-Cafe-Finder/pull/280)), idea 126
+### 386: a test that failed on an out-of-date copy ([#286](https://github.com/dpatl/NYC-Cafe-Finder/pull/286)), idea 122
 
-- **What:** Wi-Fi, Outlets, Quiet and Open now chips, plus chips for what you typed. Pins and list
-  always match, without reloading, and the web address keeps your choice.
-- **Why:** this is how you narrow the map by what you care about.
-- **Tested:** automated tests; real browser at both widths. 8,447 tests passed.
-- **Rounds:** the **review asked for a change**: a tap on a chip cut off by the screen edge did
-  nothing. Fixed and passed. The **usability check then asked for a change**: a pin could hide
-  behind the chips. Fixed: 40 of 40 taps reached the map.
-- **Left open on purpose:** the re-check found that on test data the only opening pin moved behind
-  the map credit. The coordinating step made it a follow-up (**508**), not a blocker, because no
-  stated pass condition failed and live data has at least 12 cafes clear of it.
-- **Gaps:** 508, 509, 510; idea 159.
+- **What:** the tests now compare your work with the shared version first, not your local copy.
+- **Why:** a stale local copy made one test fail for no real reason.
+- **Tested:** 10 new tests on a throwaway repository; the review reproduced the stale-copy case and
+  all tests passed there (the old code failed 3). The safety checks still catch changes outside
+  `web/`. 8,607 tests passed.
+- **Rounds:** one review, passed.
+- **Gaps:** 521, 522.
 
-### 453: the list follows the map ([#278](https://github.com/dpatl/NYC-Cafe-Finder/pull/278)), idea 126
+### 458: Near me ([#285](https://github.com/dpatl/NYC-Cafe-Finder/pull/285)), idea 126
 
-- **What:** the list shows the cafes in view and updates as you pan and zoom, 30 rows at a time.
-- **Why:** before, the list stayed on the opening area while the map moved.
-- **Tested:** automated tests; real browser at both widths, light and dark, with no
-  accessibility violations found.
-- **Rounds:** one review and one usability check, both passed; one document layout nit.
-- **Gaps:** 505, 506, 507; idea 158.
+- **What:** a Near me chip centers the map on you and draws a dot.
+- **Why:** to start where you are.
+- **Tested:** 66 new tests; real browser by touch at phone width and by keyboard on desktop, light
+  and dark, with allow, refuse, outside New York and a 10-second timeout. Your location never left
+  the browser tab. An accessibility check (axe) found nothing. 8,594 tests passed.
+- **Rounds:** one review and one usability check, both passed; two small wording fixes.
+- **Gaps:** 518, 519, 520; notes added to 500 and 505. Also noted but not turned into tasks:
+  Jersey City counts as New York, and "williamsburg near me" gives 0 matches.
 
 **Not verified:** Safari and a real phone.
 
 ## 4. Up next
 
-All approved, with what they depend on already merged:
+All approved. 438 and 439 are ready now.
 
 | Order | Task | Why it matters | How it will be judged |
 | --- | --- | --- | --- |
-| 1 | 458: Near me | Start where you are | Asks for location only when pressed; refusal or a spot outside New York shows one line; your location is never stored or sent to our server |
-| 2 | 438, 437, 439: sheet polish | 438 is needed before the cafe view | A tall header stays visible; grab bar and dark edge easy to see |
-| 3 | 386: a test fix | A test fails on an out-of-date local copy | The test compares with the shared version first |
+| 1 | 438: list's low position fits its header | Needed before the cafe view | A tall header stays visible above the phone's bottom edge |
+| 1 | 439: dark-mode edge | The list can blend into the background | A visible edge in dark mode |
+| 2 | 459: final check of the home screen (after 439) | Proves idea 126 is finished | Both widths, keyboard and touch, accessibility, speed with about 4,500 cafes |
+| 2 | 461: a cafe opens over the map (after 438) | Starts idea 127 | The cafe view has its own web address over the live map |
 
-Then **459**, the final browser check of the home screen (after 437, 439 and 458): both widths,
-keyboard and touch, accessibility, and speed with about 4,500 cafes. The cafe view starts with
-**461** (a cafe opens over the map), after 438.
+Housekeeping: the engineers' map `factory/nyc-cafe-web/CODEBASE.md` (lines 38-43) still describes
+the old comparison order from before task 386; refresh it at the next mapping.
 
 ## 5. Cost and effort
 
@@ -167,15 +169,16 @@ the factory runs on a subscription, and the figure ignores caching discounts, so
 
 | This run (UTC 2026-12-30, this report not included) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| Task 453 | about 50 min | 735,897 | $3.50 |
-| Task 455 (two rounds of fixes) | about 1 h 40 min | 1,212,297 | $6.20 |
-| Task 457 | about 1 h | 729,686 | $3.63 |
-| **Run in total** | about 3 h 30 min | **2,677,880** | **$13.33** |
+| Task 458 | about 1 h | 678,387 | $3.22 |
+| Task 386 | about 30 min | 233,340 | $1.10 |
+| Task 437 | about 30 min | 311,600 | $1.56 |
+| **Run in total** | about 2 h | **1,223,327** | **$5.88** |
 
-The idea evaluation before it (156, 157) used 313,746 tokens, $1.76.
+The idea evaluation before it (158 to 160) used 444,570 tokens, $2.49. The 5.6 models are priced
+with the 5.5 rows.
 
-**Idea 126** so far: 6,370,555 tokens, **$31.37 of its $50 cap**.
+**Idea 126** so far: 7,048,942 tokens, **$34.59 of its $50 cap**.
 **Idea 127** so far: 808,008 tokens, **$4.05 of its $40 cap**.
 
-**All recorded front end work:** 57,128,892 tokens, **$321.91**. The total is incomplete: the
-coordinating steps record no tokens, and 37 other finished steps recorded none.
+**All recorded front end work:** 58,910,724 tokens, **$330.61**. The total is incomplete: 255
+finished steps, the coordinating ones among them, recorded no tokens.
