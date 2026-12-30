@@ -1,11 +1,6 @@
-// Loading the search components for their tests, and reading what a rendered
-// part says and how its classes look (tasks 282 and 337). Test-only. Task 452
-// removed the parts for the old result cards, rows and chips.
-//
-// Props assumed: SearchNotes { parsed, textUsed }, as `searchCafes` returns them.
-import { existsSync } from "node:fs";
-import type { ComponentType } from "react";
-import type { ParsedSearch } from "@/lib/search/parse";
+// Reading what a rendered part says and how its classes look (tasks 282 and
+// 337). Test-only. Task 452 removed the parts for the old result cards, rows
+// and chips, task 457 the one that loaded `SearchNotes`.
 import {
   compileCss,
   declarationsFor,
@@ -13,34 +8,8 @@ import {
   resolveVars,
   rootVariables,
 } from "./design-css";
-import { readWeb, webPath } from "./repo";
+import { readWeb } from "./repo";
 import { searchCafe, type SearchCafe } from "./search-cafes";
-
-export interface NotesProps {
-  parsed: ParsedSearch;
-  textUsed: boolean;
-}
-
-/**
- * A component of src/components/search/. While the file or the export is
- * missing, rendering it throws, so that each test fails by itself.
- */
-export async function loadComponent<Props>(
-  file: string,
-  name: string,
-): Promise<ComponentType<Props>> {
-  const full = webPath("src", "components", "search", file);
-  const loaded = existsSync(full)
-    ? ((await import(/* @vite-ignore */ full)) as Record<string, unknown>)
-    : {};
-  const found = loaded[name];
-  if (typeof found === "function") return found as ComponentType<Props>;
-  return function Missing(): never {
-    throw new Error(
-      `Expected web/src/components/search/${file} to export ${name}`,
-    );
-  };
-}
 
 export interface Run {
   text: string;

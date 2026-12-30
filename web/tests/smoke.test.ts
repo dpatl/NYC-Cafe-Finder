@@ -127,7 +127,7 @@ const GOOD: Record<string, FakeResponse> = {
     body: homeBody(
       EXAMPLE_TEXT,
       [],
-      `<p>${NO_MATCH} this search.</p><a href="/">Show all cafes</a>`,
+      `<p>${NO_MATCH} this search.</p><a href="/">Clear all</a>`,
     ),
   },
   [CHIP_ON]: {

@@ -432,13 +432,16 @@ describe("criteria 4 and 6: the server's HTML", () => {
   );
 });
 
-describe("today's notes stand at the top of the list", () => {
+// Amended by task 457: its lines replace the old notes on left-out words, so
+// only the words are fixed, no longer the sentence around them; the rest is in
+// home-few.test.tsx. "Near me" keeps its line until task 458 gives it a use.
+describe("the lines on a search stand at the top of the list", () => {
   it.each([
-    ["zzyzx", "No cafe here has “zzyzx” in its name or address"],
+    ["zzyzx", "zzyzx"],
     ["near me", "“Near me” does not change the results yet."],
     // Amended by task 455 (was: “Open now” does not change the results yet).
     ["open now", HOURS_LINE],
-    ["no wifi in Williamsburg", "so we ignored “no wifi”"],
+    ["no wifi in Williamsburg", "no wifi"],
   ])("%s", async (q, note) => {
     const root = await openHome(q);
     expect(aroundRows(root)).toContain(note);
