@@ -383,8 +383,12 @@ describe("criterion 2: the GeoJSON becomes one clustered source", () => {
       theMap().fire("idle");
       await Promise.resolve();
     });
-    const adds = theMap().calls.filter((c) => c.method === "addSource");
-    expect(adds).toHaveLength(1);
+    // The chosen cafe has a source of its own (task 456).
+    const added = theMap()
+      .calls.filter((c) => c.method === "addSource")
+      .map(({ args }) => args[0]);
+    expect(new Set(added).size).toBe(added.length);
+    expect(clusteredSources()).toHaveLength(1);
     expect(fake.MapCtor).toHaveBeenCalledTimes(1);
   });
 

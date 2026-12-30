@@ -184,25 +184,20 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   least 44px high, and the footer is pushed to the bottom of the window on short
   pages.
 
-### Search bar and notes
-
-- **Search bar** (`components/home/search-bar.tsx`). A 52px `bg-card` pill with
-  `shadow-float`, floating on the map: a magnifier, the box (a GET form to `/`,
-  field `q`) and, when the box holds text, a 44px clear control named "Clear
-  search". The pill takes the focus ring.
-- **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
-  most one line of `text-muted-foreground` for each: name words that were left
-  out, "Near me" and "Open now" (one shared line when both), and negated words.
-
 ### Maps
 
 `components/map/public-map.tsx`, MapLibre on OpenFreeMap's styles (free, no
 key): `liberty` in the light theme and `dark` in the dark one. The device
 decides; an open map changes style with it and keeps its camera, cafes and
-selection. A single cafe is a `--card` disc with a `--primary` ring, the
-selected cafe a larger `--primary` disc with a `--card` ring, and a cluster a
-`--primary` disc with its count in `--primary-foreground`. MapLibre's own CSS
-is light only, so the credit and the "use Ctrl + scroll" hint take the tokens.
+selection. A single cafe is a 28px `--card` disc with a `--primary` ring and
+cup, as in b-home. The selected cafe is a larger (36px) `--primary` pin with a
+`--card` ring and a `--primary-foreground` cup, drawn from its own source above
+everything, so it shows also while its neighbours, or it, are in a cluster. Both
+are images painted from the tokens (no image file); where that fails they are
+plain circles. A cluster is a `--primary` disc with its count in
+`--primary-foreground`. A lone pin is tappable over 44px; where tap areas
+overlap, the pin under the finger wins. MapLibre's own CSS is light only, so
+the credit and the "use Ctrl + scroll" hint take the tokens.
 
 For a map-first page the component takes, all optional:
 
@@ -218,6 +213,16 @@ For a map-first page the component takes, all optional:
 - `camera`: a `key` with `bounds` (at most zoom 15), or with `center` and `zoom`.
   Each new key moves the map once, into the uncovered part, without animation
   under reduced motion.
+
+### Search bar and notes
+
+- **Search bar** (`components/home/search-bar.tsx`). A 52px `bg-card` pill with
+  `shadow-float`, floating on the map: a magnifier, the box (a GET form to `/`,
+  field `q`) and, when the box holds text, a 44px clear control named "Clear
+  search". The pill takes the focus ring.
+- **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
+  most one line of `text-muted-foreground` for each: name words that were left
+  out, "Near me" and "Open now" (one shared line when both), and negated words.
 
 ## Photography
 

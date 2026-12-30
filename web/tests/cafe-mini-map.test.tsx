@@ -39,11 +39,12 @@ import {
   arriveStyle,
   clickFeature,
   fake,
-  isClusterLayer,
   loadMap,
+  theClusteredSource,
   theMap,
   type FakeMap,
 } from "./helpers/fake-maplibre";
+import { selectedPins } from "./helpers/map-pins";
 import { loadFixture } from "./helpers/rows";
 import { changeTheme, installMatchMedia } from "./helpers/search-map";
 
@@ -101,23 +102,13 @@ interface Feature {
   properties: Record<string, unknown>;
 }
 
-/** Every feature of every source the component added. */
+/** The cafes on the map; the chosen one has a source of its own (task 456). */
 function features(map: FakeMap): Feature[] {
-  return [...map.sources.values()].flatMap(
-    (source) => (source.data as { features: Feature[] }).features,
-  );
+  return (theClusteredSource(map).data as { features: Feature[] }).features;
 }
 
-/** Layers drawing single cafes whose current filter picks this feature's id. */
-function layersSelecting(map: FakeMap, id: unknown): string[] {
-  const wanted = `["==",["get","id"],${JSON.stringify(id)}]`;
-  return map.layers
-    .filter((layer) => !isClusterLayer(layer))
-    .filter((layer) =>
-      JSON.stringify(map.getFilter(layer.id) ?? null).includes(wanted),
-    )
-    .map((layer) => layer.id);
-}
+/** Where the chosen pin is drawn. */
+const chosenAt = (map: FakeMap) => selectedPins(map).map(({ at }) => at);
 
 /** Elements exposed under `name`, in a role that may carry one. */
 function namedBoxes(name: string): HTMLElement[] {
@@ -145,10 +136,7 @@ function expectShows(map: FakeMap, props: MiniMapProps): void {
     type: "Point",
     coordinates: point,
   });
-  expect(
-    layersSelecting(map, found[0]!.properties.id),
-    `${props.name}: the selected layer's filter`,
-  ).toHaveLength(1);
+  expect(chosenAt(map), `${props.name}: the chosen pin`).toEqual([point]);
 }
 
 describe("criterion 1: one map, centred on the one selected cafe", () => {
@@ -184,10 +172,7 @@ describe("criterion 1: one map, centred on the one selected cafe", () => {
 
   it("the source holds exactly one feature, at the cafe, and it is selected", async () => {
     const { map } = await show();
-    expect(map.sources.size).toBe(1);
     expectShows(map, CAFE);
-    // -1 is the filter's "nothing is selected" value.
-    expect(features(map)[0]!.properties.id).not.toBe(-1);
   });
 
   it("a re-render with the same cafe makes no second map or source", async () => {
@@ -195,7 +180,10 @@ describe("criterion 1: one map, centred on the one selected cafe", () => {
     rerender(onPage(MiniMap, { ...CAFE }));
     await settle();
     expect(fake.MapCtor).toHaveBeenCalledTimes(1);
-    expect(map.calls.filter((c) => c.method === "addSource")).toHaveLength(1);
+    const added = map.calls
+      .filter((c) => c.method === "addSource")
+      .map(({ args }) => args[0]);
+    expect(new Set(added).size).toBe(added.length);
     expectShows(map, CAFE);
   });
 
@@ -210,9 +198,7 @@ describe("criterion 1: one map, centred on the one selected cafe", () => {
     if (map.sources.size === 0) await loadMap(map);
     const point = [next.longitude, next.latitude];
     expect(features(map).map((f) => f.geometry.coordinates)).toEqual([point]);
-    expect(layersSelecting(map, features(map)[0]!.properties.id)).toHaveLength(
-      1,
-    );
+    expect(chosenAt(map)).toEqual([point]);
     const moved = map.cameraCalls().at(-1)?.args[0] as
       { center?: unknown } | undefined;
     expect(moved?.center ?? map.options.center).toEqual(point);

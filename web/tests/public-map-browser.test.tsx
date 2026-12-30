@@ -27,6 +27,7 @@ import {
 } from "vitest";
 import { PublicMap, type PublicMapGeoJson } from "@/components/map/public-map";
 import { fake, loadMap, theMap } from "./helpers/fake-maplibre";
+import { pinLayers, selectedLayers } from "./helpers/map-pins";
 import { webPath } from "./helpers/repo";
 
 vi.mock("server-only", () => ({}));
@@ -198,10 +199,10 @@ describe("UX 2: colours reach MapLibre as rgba, and no layer is lost", () => {
         value === TOKENS["--card"] ? false : supports(property, value ?? ""),
     );
     await renderMap();
-    const map = theMap();
-    expect(map.layers).toHaveLength(4);
-    const selected = map.layers.find((l) =>
-      JSON.stringify(l.filter).includes('["get","id"]'),
+    // This stub cannot paint a pin, so both are plain circles (task 456).
+    expect(pinLayers().map(({ type }) => type)).toContain("circle");
+    const selected = selectedLayers().find(
+      ({ paint }) => paint?.["circle-color"] !== undefined,
     );
     expect(selected).toBeDefined();
     // The selected cafe is a primary disc with a card ring (task 411).
@@ -210,7 +211,7 @@ describe("UX 2: colours reach MapLibre as rgba, and no layer is lost", () => {
   });
 
   it("never filters a layer MapLibre did not keep", async () => {
-    render(
+    const view = render(
       <PublicMap
         geojson={geojson()}
         selectedId={417}
@@ -223,10 +224,18 @@ describe("UX 2: colours reach MapLibre as rgba, and no layer is lost", () => {
     const addLayer = map.addLayer.bind(map);
     map.addLayer = (layer, beforeId) =>
       layer.type === "circle" &&
-      JSON.stringify(layer.filter).includes('["get","id"]')
+      map.sources.get(String(layer.source))?.spec.cluster !== true
         ? map
         : addLayer(layer, beforeId);
     await loadMap(map);
+    view.rerender(
+      <PublicMap
+        geojson={geojson()}
+        selectedId={2903}
+        onSelectHref={(id) => `/map?cafe=${id}`}
+      />,
+    );
+    expect(map.styleErrors).toEqual([]);
     const filtered = map.calls
       .filter((c) => c.method === "setFilter")
       .map((c) => c.args[0]);
