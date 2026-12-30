@@ -1,75 +1,78 @@
 # Design
 
-The look is "Morning paper", direction A of the
-[mood board](design/mood-board/), approved by the owner on 2026-12-28: paper
-cream, espresso ink and a terracotta accent, serif headlines, thin rules, square
-corners and flat cards, like a magazine. The tokens are in
-`src/app/globals.css`.
+The look is redesign v2, option B "Floating cards", picked by the owner on
+2026-12-29 from the [v2 mockups](design/v2-mockups/): a green accent, a system
+sans serif, and each cafe on a card of its own, in a light and a dark theme.
+The tokens (colours, fonts, type scale) are in `src/app/globals.css`. Shapes
+(radius, shadows, motion) and page layouts are not v2 yet: the sections below
+about them describe the app as it is until the later steps replace them.
 
 ## How tokens work
 
-Tokens are CSS variables in `src/app/globals.css` (`:root`), wired into
-Tailwind in the `@theme inline` block of the same file. Components use the
-resulting classes (`bg-primary`, `text-muted-foreground`, `rounded-lg`) and
-never a literal colour. Tailwind's built-in palette is switched off
-(`--color-*: initial`), so `bg-red-500` or `text-white` produce nothing, and
+Tokens are CSS variables in `src/app/globals.css`, wired into Tailwind in the
+`@theme inline` block of the same file. The first `:root` holds the light
+theme. A `@media (prefers-color-scheme: dark)` block sets the same colour names
+again for the dark theme: the device decides, and there is no switch.
+Components use the resulting classes (`bg-primary`, `text-muted-foreground`,
+`rounded-lg`) and never a literal colour, so they follow the theme without any
+`dark:` class. Tailwind's built-in palette is switched off (`--color-*:
+initial`), so `bg-red-500` or `text-white` produce nothing, and
 `tests/design-tokens.test.ts` fails on any hard-coded colour in
 `src/components` or `src/app/**/*.tsx`.
-
-## Pending: redesign v2
-
-Redesign v2 is pending. On 2026-12-29 the owner picked option B, "Floating
-cards", with its own green accent and no mix, from the
-[v2 mockups](design/v2-mockups/). This document and the app still describe
-"Morning paper" until redesign step 2 (opportunity 125) replaces them.
 
 ## Colours
 
 Each surface colour has a `-foreground` partner for text placed on it. The
-values are direction A's on the mood board. Text on its surface has a contrast of
-at least 4.5, and `--input` and `--ring` at least 3 on the page.
+values are those of option B in
+[`b.css`](design/v2-mockups/b.css), in light and in dark; `popover` is the card
+pair, `accent` the secondary pair, `success` the primary pair, and the
+destructive and warning pairs are the app's own. In both themes text on its
+surface has a contrast of at least 4.5, and `--input` and `--ring` at least 3 on
+the page and on cards.
 
-| Token                                       | Class example    | Use                                  |
-| ------------------------------------------- | ---------------- | ------------------------------------ |
-| `--background`, `--foreground`              | `bg-background`  | Page (paper cream) and text (ink)    |
-| `--card`, `--card-foreground`               | `bg-card`        | Cards                                |
-| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                                |
-| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (terracotta) |
-| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Secondary action (oat)               |
-| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover and selected states (blush)    |
-| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text    |
-| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks            |
-| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags                       |
-| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks                      |
-| `--border`                                  | `border-border`  | Thin rules and card edges            |
-| `--input`                                   | `border-input`   | Outlines of controls                 |
-| `--ring`                                    | `ring-ring`      | Keyboard focus ring                  |
+| Token                                       | Class example    | Use                               |
+| ------------------------------------------- | ---------------- | --------------------------------- |
+| `--background`, `--foreground`              | `bg-background`  | Page (tinted ground) and text     |
+| `--card`, `--card-foreground`               | `bg-card`        | Cards                             |
+| `--popover`, `--popover-foreground`         | `bg-popover`     | Menus                             |
+| `--primary`, `--primary-foreground`         | `bg-primary`     | Main action, active tab (green)   |
+| `--secondary`, `--secondary-foreground`     | `bg-secondary`   | Secondary action (pale green)     |
+| `--accent`, `--accent-foreground`           | `bg-accent`      | Hover, selected states, bars      |
+| `--muted`, `--muted-foreground`             | `bg-muted`       | Quiet surfaces and secondary text |
+| `--destructive`, `--destructive-foreground` | `bg-destructive` | Errors and negative marks (red)   |
+| `--warning`, `--warning-foreground`         | `bg-warning`     | Conflict flags (amber)            |
+| `--success`, `--success-foreground`         | `bg-success`     | Confirmed marks (green)           |
+| `--border`                                  | `border-border`  | Thin rules and card edges         |
+| `--input`                                   | `border-input`   | Outlines of controls              |
+| `--ring`                                    | `ring-ring`      | Keyboard focus ring               |
 
 `--border` is a quiet rule, too light to be the only sign of a control: a control
-is outlined with `--input`. There is no dark theme yet.
+is outlined with `--input`.
 
 ## Type scale
 
-Two fonts, served by the app itself from `src/app/fonts/` (no other host):
-
-- **Newsreader** (500), a serif, for headings: `font-heading`. `h1` and `h2` use
-  it without any class, and are never drawn in a faked bold. Elsewhere, pair
-  `font-heading` with `font-medium`, so no bold is faked from the one weight.
-- **Source Sans 3** (400 and 600) for everything else: `font-sans`.
+One stack for headings and text: the device's system font, with **Inter** (400,
+500, 600 and 700) where there is none: `-apple-system, BlinkMacSystemFont,
+"Inter", "Segoe UI", sans-serif`. Inter is served by the app itself from
+`src/app/fonts/` (no other host). `h1` and `h2` use the stack at weight 700 with
+letter spacing -0.02em, without any class. `font-heading` is an alias of
+`font-sans`, kept until the shell is rebuilt.
 
 Ids and raw values use the device's monospace font (`font-mono`).
 
-| Class       | Size     | Use                         |
-| ----------- | -------- | --------------------------- |
-| `text-xs`   | 0.75rem  | Badges, labels              |
-| `text-sm`   | 0.875rem | Tables, controls            |
-| `text-base` | 1rem     | Body text                   |
-| `text-lg`   | 1.25rem  | Card titles                 |
-| `text-xl`   | 1.5rem   | Product name, section heads |
-| `text-2xl`  | 2rem     | Page heading (`h1`)         |
-| `text-3xl`  | 2.75rem  | Big numbers                 |
+| Class       | Size      | Line height | Use                         |
+| ----------- | --------- | ----------- | --------------------------- |
+| `text-xs`   | 0.75rem   | 1rem        | Badges, labels              |
+| `text-sm`   | 0.8125rem | 1.125rem    | Tables, controls            |
+| `text-base` | 0.9375rem | 1.3125rem   | Body text                   |
+| `text-md`   | 1rem      | 1.375rem    | Cafe names, text inputs     |
+| `text-lg`   | 1.0625rem | 1.4375rem   | Card titles                 |
+| `text-xl`   | 1.25rem   | 1.5rem      | Product name, section heads |
+| `text-2xl`  | 1.5rem    | 1.875rem    | Page heading (`h1`)         |
+| `text-3xl`  | 1.75rem   | 2.125rem    | Big numbers                 |
 
-Strong text, controls and badges use the 600 weight.
+Strong text, controls and badges use the 600 weight. A text input is `text-md`
+(16px), so that a phone does not zoom in when it takes the focus.
 
 ## Spacing
 
@@ -94,17 +97,17 @@ lists) are square.
   no Tailwind palette class, no inline colour styles.
 - Cards are flat: no shadow. A thin 1px `border-border` rule separates cards,
   sections and rows. `shadow-soft` draws nothing.
-- The board also draws ink (`--foreground`) rules: 2px above each card (`Card`
+- The app also still draws ink (`--foreground`) rules: 2px above each card (`Card`
   draws it), a 4px top rule and a 3px double rule below on the masthead, a 3px
   double rule above the footer and 1px above the row list.
 - A card outlined in a status colour (`border-success`, `border-warning`) takes
   that colour on all four sides, the 2px top included: no ink rule above it.
-- Headings are serif (`font-heading`).
+- Headings are bold and slightly tight (see Type scale).
 - One primary action (`bg-primary`) per view; everything else is `secondary`,
   `outline` or `ghost`.
 - Every interactive element shows `focus-visible:ring-2 focus-visible:ring-ring`.
   Filled buttons and tab triggers add a 2px `ring-offset` in a surface token, so
-  the terracotta ring stays apart from a terracotta fill.
+  the green ring stays apart from a green fill.
 - Filled buttons and badges have no visible edge; `outline` ones are edged in
   `--input`.
 - Status is never colour alone: a badge always carries a text label.
@@ -192,7 +195,7 @@ No cafe has a photo yet. When one is added:
   image is never downloaded, stored or committed. Revisit this rule before the
   site goes public.
 - **No photo.** A cafe with no photo gets a layout that looks finished without
-  one: the name leads in large serif under a rule. No broken image, no grey box
+  one: the name leads in large bold type under a rule. No broken image, no grey box
   and no "no photo" text.
 
 ## Shell and widths

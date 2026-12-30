@@ -2,66 +2,105 @@
 @source not "../../design";
 
 /*
- * Design tokens: mood board direction A, "Morning paper", approved by the owner
- * on 2026-12-28. See DESIGN.md. Components use the token classes (bg-primary,
- * text-muted-foreground, rounded-lg ...), never a literal colour.
+ * Design tokens: redesign v2, option B "Floating cards", picked by the owner on
+ * 2026-12-29, in light and dark (the device decides). See DESIGN.md. Components
+ * use the token classes (bg-primary, text-muted-foreground, rounded-lg ...),
+ * never a literal colour.
  */
 
-/* Self-hosted fonts (SIL Open Font License; the texts are in ./fonts). */
+/* Self-hosted font (SIL Open Font License; the text is in ./fonts). */
 @font-face {
-  font-family: "Newsreader";
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  src: url("./fonts/newsreader-latin-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Source Sans 3";
+  font-family: "Inter";
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url("./fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+  src: url("./fonts/inter-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Source Sans 3";
+  font-family: "Inter";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url("./fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+  src: url("./fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/inter-latin-700-normal.woff2") format("woff2");
 }
 
 :root {
-  --background: #f8f1e3;
-  --foreground: #2b1d14;
-  --card: #fdf8ee;
-  --card-foreground: #2b1d14;
-  --popover: #fffaf1;
-  --popover-foreground: #2b1d14;
-  --primary: #a4452a;
-  --primary-foreground: #fff8ee;
-  --secondary: #ecdfc6;
-  --secondary-foreground: #2b1d14;
-  --accent: #f0d2c0;
-  --accent-foreground: #4a1f10;
-  --muted: #efe6d3;
-  --muted-foreground: #66503f;
-  --destructive: #8f1d1d;
-  --destructive-foreground: #fff5f0;
-  --warning: #e8b54a;
-  --warning-foreground: #2b1d14;
-  --success: #3f6136;
-  --success-foreground: #f7f5e9;
-  --border: #cdbb9c;
-  --input: #8a735a;
-  --ring: #a4452a;
+  color-scheme: light dark;
+
+  --background: #eef3ef;
+  --foreground: #16201a;
+  --card: #ffffff;
+  --card-foreground: #16201a;
+  --popover: #ffffff;
+  --popover-foreground: #16201a;
+  --primary: #16703f;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f1e6;
+  --secondary-foreground: #0f5330;
+  --accent: #e0f1e6;
+  --accent-foreground: #0f5330;
+  --muted: #e9efea;
+  --muted-foreground: #526058;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --warning: #f5c451;
+  --warning-foreground: #2b2000;
+  --success: #16703f;
+  --success-foreground: #ffffff;
+  --border: #dde6df;
+  --input: #7c887f;
+  --ring: #16703f;
 
   /* The corners of controls and badges. Cards are square. */
   --radius: 2px;
 
-  --font-heading: "Newsreader", Georgia, "Times New Roman", serif;
+  /* The device's own sans serif, with Inter where there is none. */
   --font-body:
-    "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  --font-heading: var(--font-body);
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121714;
+    --foreground: #eff5f1;
+    --card: #1e2621;
+    --card-foreground: #eff5f1;
+    --popover: #1e2621;
+    --popover-foreground: #eff5f1;
+    --primary: #55c886;
+    --primary-foreground: #052312;
+    --secondary: #173a27;
+    --secondary-foreground: #b6eccc;
+    --accent: #173a27;
+    --accent-foreground: #b6eccc;
+    --muted: #29322c;
+    --muted-foreground: #a6b4ab;
+    --destructive: #ff8a80;
+    --destructive-foreground: #3b0906;
+    --warning: #e8b84a;
+    --warning-foreground: #2b2000;
+    --success: #55c886;
+    --success-foreground: #052312;
+    --border: #2f3932;
+    --input: #748279;
+    --ring: #55c886;
+  }
 }
 
 @theme inline {
@@ -104,18 +143,20 @@
   /* Type scale (size / line height). */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.75rem;
-  --text-xl: 1.5rem;
-  --text-xl--line-height: 2rem;
-  --text-2xl: 2rem;
-  --text-2xl--line-height: 2.5rem;
-  --text-3xl: 2.75rem;
-  --text-3xl--line-height: 3rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.3125rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.375rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.4375rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.875rem;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.125rem;
 
   /* Spacing: every p-*, m-*, gap-* step is a multiple of this unit. */
   --spacing: 0.25rem;
@@ -138,10 +179,10 @@
     font-family: var(--font-body);
   }
 
-  /* One serif weight is loaded: never fake a bold one. */
   h1,
   h2 {
     font-family: var(--font-heading);
-    font-synthesis: none;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 }

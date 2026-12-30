@@ -28,7 +28,7 @@ export function SearchForm({
           name="q"
           maxLength={200}
           defaultValue={q}
-          className="h-11 flex-1 text-base"
+          className="h-11 flex-1"
         />
         <Button type="submit" className="h-11">
           Search
