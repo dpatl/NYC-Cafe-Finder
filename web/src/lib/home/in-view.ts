@@ -1,5 +1,6 @@
-// Task 453: which cafes are in a box of the map, and the box's middle. Pure,
-// client safe, the input is not changed.
+// Task 453: which cafes are in a box of the map, and the box's middle. Task
+// 457: which are nearest to a place. Pure, client safe, the input is not
+// changed.
 
 export interface ViewBox {
   west: number;
@@ -38,4 +39,28 @@ export function middleOf({
   const y = (latitude: number) => Math.atanh(Math.sin(latitude * RADIANS));
   const middle = (y(south) + y(north)) / 2;
   return [(west + east) / 2, Math.asin(Math.tanh(middle)) / RADIANS];
+}
+
+/**
+ * The `count` cafes nearest to `[longitude, latitude]`, over the ground
+ * (haversine), nearest first. A cafe without a place is never one of them.
+ */
+export function nearestTo<
+  T extends { latitude: number | null; longitude: number | null },
+>(cafes: readonly T[], [lng, lat]: [number, number], count: number): T[] {
+  // Rises with the distance, which is all that sorting needs.
+  const away = (latitude: number, longitude: number) =>
+    Math.sin(((latitude - lat) * RADIANS) / 2) ** 2 +
+    Math.cos(lat * RADIANS) *
+      Math.cos(latitude * RADIANS) *
+      Math.sin(((longitude - lng) * RADIANS) / 2) ** 2;
+  return cafes
+    .flatMap((cafe) =>
+      cafe.latitude === null || cafe.longitude === null
+        ? []
+        : [{ cafe, far: away(cafe.latitude, cafe.longitude) }],
+    )
+    .sort((one, other) => one.far - other.far)
+    .slice(0, count)
+    .map(({ cafe }) => cafe);
 }

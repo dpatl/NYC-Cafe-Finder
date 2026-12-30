@@ -19,19 +19,23 @@ interface SearchBarProps {
   q: string;
   /** The chips turned on by tapping, which a search keeps. */
   tapped: HomeState["with"];
+  /** Goes up when the box is to lose its text, also with the same search. */
+  cleared: number;
   onSearch: (text: string) => void;
 }
 
-export function SearchBar({ q, tapped, onSearch }: SearchBarProps) {
+export function SearchBar({ q, tapped, cleared, onSearch }: SearchBarProps) {
   const input = useRef<HTMLInputElement>(null);
   // Whether the box holds text that was typed since the search `q`.
-  const [typed, setTyped] = useState({ q, any: q !== "" });
-  if (typed.q !== q) setTyped({ q, any: q !== "" });
+  const [typed, setTyped] = useState({ q, cleared, any: q !== "" });
+  if (typed.q !== q || typed.cleared !== cleared) {
+    setTyped({ q, cleared, any: q !== "" });
+  }
 
   // The box is kept, so that it keeps the focus; only its text follows.
   useLayoutEffect(() => {
     if (input.current) input.current.value = q;
-  }, [q]);
+  }, [q, cleared]);
 
   return (
     <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-2.5 left-2.5 z-30 wide:top-5 wide:right-auto wide:left-5 wide:w-102">
@@ -59,7 +63,7 @@ export function SearchBar({ q, tapped, onSearch }: SearchBarProps) {
           maxLength={200}
           defaultValue={q}
           onInput={(event) =>
-            setTyped({ q, any: event.currentTarget.value !== "" })
+            setTyped({ q, cleared, any: event.currentTarget.value !== "" })
           }
           className="h-full min-w-0 flex-1 bg-transparent text-md text-ellipsis outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
         />
@@ -89,7 +93,7 @@ export function SearchBar({ q, tapped, onSearch }: SearchBarProps) {
             onClick={() => {
               input.current!.value = "";
               input.current!.focus();
-              setTyped({ q, any: false });
+              setTyped({ q, cleared, any: false });
             }}
           >
             <X aria-hidden className="size-4.5" />
