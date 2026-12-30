@@ -222,7 +222,7 @@ For a map-first page the component takes, all optional:
   search". The pill takes the focus ring.
 - **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
   most one line of `text-muted-foreground` for each: name words that were left
-  out, "Near me", and negated words. "Open now" has its own line about the
+  out, and negated words. "Open now" has its own line about the
   missing hours, drawn by the list.
 - **Chip row** (`components/home/chip-row.tsx`). `Chip` buttons, 8px apart, in
   one row that scrolls sideways with no visible scrollbar; padding keeps shadows
@@ -230,6 +230,17 @@ For a map-first page the component takes, all optional:
   never moves the row). Below `wide` it is under the search bar, from 900px right of it. Extra chips of the typed
   search come first, pressed, named "<label>, remove". Hidden without scripts
   (`scripting: none`).
+- **Near me** is the fifth and last chip. It is on while the map is centered on
+  the visitor. While it waits it reads "Locating…" with `aria-busy` and
+  `aria-disabled` (not `disabled`, so it keeps the focus).
+- **You are here dot.** An HTML marker: a 20px `--foreground` disc with a 3px
+  `--card` edge and an 8px halo. It has no cup and no number, so its shape tells it
+  from a pin and a cluster. Named "Your location"; taps go through to the map.
+- **Location line** (`components/home/location-line.tsx`). A polite status region
+  under the chip row, always there. A failure is one line on a `bg-card` box with
+  `shadow-float`; "Finding your location…" and "The map is centered on your
+  location." are for screen readers only. A chip or a search takes a failure away;
+  "Clear all" leaves the line.
 
 ## Photography
 

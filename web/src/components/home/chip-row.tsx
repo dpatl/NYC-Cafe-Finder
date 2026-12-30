@@ -1,7 +1,7 @@
 // Task 455: the row of filter chips, under the search bar on a phone and right
 // of it from 900px. What the typed search says beyond the fixed chips stands
 // first; a press removes it. Without scripts the row is not shown, since a chip
-// cannot work then.
+// cannot work then. The last chip, "Near me" (task 458), filters nothing.
 "use client";
 
 import { useLayoutEffect, useRef, type FocusEvent } from "react";
@@ -20,9 +20,22 @@ interface ChipRowProps {
   extra: ChipsOn["extra"];
   onToggle: (chip: StoredChip) => void;
   onRemove: (key: string) => void;
+  /** The map is centered on the visitor. */
+  near: boolean;
+  /** The browser has been asked, and has not answered. */
+  locating: boolean;
+  onNear: () => void;
 }
 
-export function ChipRow({ on, extra, onToggle, onRemove }: ChipRowProps) {
+export function ChipRow({
+  on,
+  extra,
+  onToggle,
+  onRemove,
+  near,
+  locating,
+  onNear,
+}: ChipRowProps) {
   const row = useRef<HTMLDivElement>(null);
   /** A focused chip that was pressed away, and where it stood. */
   const removed = useRef<{ chip: Element; index: number } | null>(null);
@@ -71,6 +84,15 @@ export function ChipRow({ on, extra, onToggle, onRemove }: ChipRowProps) {
           {label}
         </Chip>
       ))}
+      {/* Not `disabled`: it keeps the focus while it waits. */}
+      <Chip
+        pressed={near}
+        aria-disabled={locating || undefined}
+        aria-busy={locating || undefined}
+        onClick={onNear}
+      >
+        {locating ? "Locating…" : "Near me"}
+      </Chip>
     </div>
   );
 }

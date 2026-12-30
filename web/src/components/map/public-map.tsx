@@ -40,6 +40,8 @@
 //   zoom 15. MapLibre makes the move a jump when the device asks for less
 //   motion. Only the last key is remembered, so use a fresh key per request (a
 //   counter), not a fixed name.
+// - `here` (`[lng, lat]`, task 458) draws the "you are here" dot: an HTML marker,
+//   so it is no part of the style and stays through a change of theme.
 // `fullScreen` and `opening` are read when the map is made.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
@@ -54,6 +56,7 @@
 import {
   AttributionControl,
   Map as MapLibreMap,
+  Marker,
   setWorkerUrl,
 } from "maplibre-gl";
 import type {
@@ -65,6 +68,7 @@ import type {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { NEW_YORK } from "@/lib/home/near";
 
 /**
  * The shape of `MapFeatureCollection` (`@/lib/map/map`), restated here: that
@@ -97,6 +101,8 @@ export interface PublicMapProps {
   padding?: MapPadding;
   onView?: (view: MapView) => void;
   camera?: MapCamera;
+  /** Where the visitor is. */
+  here?: [number, number];
 }
 
 export interface MapBox {
@@ -145,10 +151,9 @@ const GLYPH_FONT = ["Noto Sans Regular"];
 export const NO_WEBGL_MESSAGE =
   "The map needs WebGL, which this browser does not have.";
 
-/** NYC: lng -74.26..-73.70, lat 40.49..40.92. */
 const NYC_BOUNDS: LngLatBoundsLike = [
-  [-74.26, 40.49],
-  [-73.7, 40.92],
+  [NEW_YORK.west, NEW_YORK.south],
+  [NEW_YORK.east, NEW_YORK.north],
 ];
 
 /** Street level, for the one-cafe map and the closest a fit goes. */
@@ -475,6 +480,19 @@ function nearest(
     .sort((one, other) => one.distance - other.distance)[0]?.feature;
 }
 
+/**
+ * The "you are here" dot: smaller than a pin, with a halo and no cup, so that
+ * its shape tells it from a pin and a cluster. A tap goes through to the map.
+ */
+function hereDot(): HTMLElement {
+  const dot = document.createElement("div");
+  dot.className =
+    "pointer-events-none size-5 rounded-full border-3 border-card bg-foreground outline-8 outline-foreground/20";
+  dot.setAttribute("role", "img");
+  dot.setAttribute("aria-label", "Your location");
+  return dot;
+}
+
 function cafeCountNote(count: number): string {
   if (count === 0) return "No cafes to show";
   const n = count.toLocaleString("en-US");
@@ -574,6 +592,7 @@ export function PublicMap({
   padding = NO_PADDING,
   onView,
   camera,
+  here,
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -817,6 +836,18 @@ export function PublicMap({
     movedRef.current = { map, key: camera.key };
     moveCamera(map, camera, paddingRef.current);
   }, [camera]);
+
+  const [hereLng, hereLat] = here ?? [];
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map === null || hereLng === undefined || hereLat === undefined) return;
+    const marker = new Marker({ element: hereDot() })
+      .setLngLat([hereLng, hereLat])
+      .addTo(map);
+    return () => {
+      marker.remove();
+    };
+  }, [hereLng, hereLat]);
 
   return (
     <div
