@@ -65,6 +65,16 @@ export function baseRef(): string | null {
   return null;
 }
 
+/**
+ * The commit where HEAD left `baseRef()`, so that what the base gained since is
+ * not read as the branch's change. The ref itself if they share no commit.
+ */
+export function forkPoint(): string | null {
+  const base = baseRef();
+  if (base === null) return null;
+  return git("merge-base", base, "HEAD")?.trim() ?? base;
+}
+
 export function lines(output: string | null): string[] {
   return (output ?? "")
     .split("\n")

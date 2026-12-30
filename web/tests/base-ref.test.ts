@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { baseRef, lines } from "./helpers/repo";
+import { baseRef, forkPoint, lines } from "./helpers/repo";
 
 const LOCAL = "refs/heads/main";
 const REMOTE = "refs/remotes/origin/main";
@@ -142,5 +142,30 @@ describe("task 386 criterion 2: falls back to main, then skips", () => {
   it("returns null, so callers skip, outside a git repository", () => {
     vi.stubEnv("GIT_DIR", path.join(dir, "no-such-repository"));
     expect(baseRef()).toBeNull();
+  });
+});
+
+describe("task 386: diffs start where the branch left the base", () => {
+  it("leaves out what origin/main gained after the branch was cut", () => {
+    setRef(LOCAL, first);
+    inRepo("checkout", "--quiet", "-b", "upstream");
+    setRef(REMOTE, commit("factory/report.md"));
+    inRepo("checkout", "--quiet", "work");
+    commit("web/page.tsx");
+    const changed = lines(
+      inRepo("diff", "--name-only", forkPoint() ?? "", "HEAD"),
+    );
+    expect(changed).toEqual(["web/page.tsx"]);
+  });
+
+  it("is the base itself when the branch shares no commit with it", () => {
+    inRepo("checkout", "--quiet", "--orphan", "other");
+    setRef(REMOTE, commit("other.md"));
+    inRepo("checkout", "--quiet", "work");
+    expect(forkPoint()).toBe("origin/main");
+  });
+
+  it("returns null, so callers skip, when there is no base", () => {
+    expect(forkPoint()).toBeNull();
   });
 });
