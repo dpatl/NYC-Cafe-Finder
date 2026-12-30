@@ -16,6 +16,12 @@ Order of work:
    so far. Then each key with a ``rejected`` decision goes through it alone, without
    the cafes it was rejected for.
 5. ``merged`` keys are linked.
+6. ``rejected`` decisions are checked again, because a key linked late can change a new
+   cafe's id. A linked key that was rejected for its cafe is taken out and held with a
+   null-candidate ``decision_conflict`` review, matched keys before ``merged`` ones and
+   the lowest key first, one at a time until none is left. The key a cafe was made from
+   always stays: what it rejected is taken out instead. A ``merged`` key whose target
+   left the cafe is held too, and reviews against a rejected cafe are dropped.
 
 Values. A cafe with a DOHMH record takes name, address, borough, ZIP, phone and
 coordinates from it (lowest ``camis``), nulls included, and website and opening hours
@@ -28,13 +34,19 @@ before the cafe is matched against.
 A new cafe's id comes from its lowest key (``dohmh`` < ``overture`` < ``osm``, then
 ``source_id``). A decision may name a new cafe by the id of any of its keys, so it
 still applies after a lower key joins the cafe and changes its id. The same goes for an
-override.
+override. This holds only while the cafe is new: once its keys are pinned to, or matched
+with, a pinned cafe, the old id is not recognised (a ``merged`` naming it is held as
+``merged_target_missing``, a ``rejected`` or an override naming it has no effect).
 
 Choices where the spec is silent (all conservative):
 
 - ``rejected`` with a null candidate: the key may still link to a cafe or be reviewed
   against one, but never creates a cafe and gets no null-candidate review. With nothing
-  left, it has no output row. ``new`` wins over any ``rejected`` for the same key.
+  left, it has no output row. ``new`` wins over any ``rejected`` for the same key,
+  except one for the id its own cafe would get: that key is held for review.
+- ``merged`` with the id a cafe has without its ``merged`` keys wins over a ``rejected``
+  for another key's id in that cafe (its own or that of the key the cafe was made
+  from), but never over one for the cafe's final id.
 - An override for a ``cafe_id`` the build does not make is ignored.
 - A pinned cafe with no landed record left keeps its id and links. Its values are null
   (``name`` too) unless overridden; ``stats["cafes_without_record"]`` counts these, and
@@ -414,15 +426,29 @@ class _Build:
         return [cafe for cafe in found if cafe is not None]
 
     def blocked(self, key: SourceKey, group: _Group) -> bool:
-        """True when ``key`` was rejected for ``group``, under any id it goes by."""
-        rejected = self.decided[key].rejected if key in self.decided else set()
-        if not rejected:
+        """True when ``key``, in ``group`` or joining it, was rejected for that cafe.
+
+        A new cafe goes by the id of each of its other keys and by its final id.
+        """
+        entry = self.decided.get(key)
+        if entry is None or not entry.rejected:
             return False
-        ids = {group.pool_id}
-        if not group.pinned:
-            ids.update(_new_id(k) for k in group.keys)
-            ids.add(_new_id(min([*group.keys, key], key=_order)))
-        return bool(ids & rejected)
+        if group.pinned:
+            return group.pool_id in entry.rejected
+        others = [k for k in group.keys if k != key]
+        if {self.final_id(group), _new_id(min([*others, key], key=_order))} & entry.rejected:
+            return True
+        if self.names_cafe(key, group):
+            return False
+        return any(_new_id(k) in entry.rejected for k in others)
+
+    def names_cafe(self, key: SourceKey, group: _Group) -> bool:
+        """True when ``key`` is merged with the id ``group`` has without merged keys."""
+        lowest = min((k for k in group.keys if not self.is_merged(k)), key=_order)
+        return self.is_merged(key) and _new_id(lowest) in self.decided[key].merged
+
+    def is_merged(self, key: SourceKey) -> bool:
+        return key in self.decided and bool(self.decided[key].merged)
 
     # --- unlinked rows -----------------------------------------------------------------
 
@@ -433,8 +459,11 @@ class _Build:
         score: float | None,
         reasons: Mapping[str, object],
     ) -> None:
-        """Hold ``key`` for review, unless its rejections leave nothing to ask."""
-        if key in self.decided and candidate in self.decided[key].rejected:
+        """Hold ``key`` for review, unless it may not be a new cafe and none is named.
+
+        ``settle_reviews`` drops the reviews against a cafe the key was rejected for.
+        """
+        if candidate is None and key in self.decided and None in self.decided[key].rejected:
             return
         self.unlinked.add(key)
         self.reviews.setdefault((key, candidate), (score, dict(reasons)))
@@ -539,6 +568,59 @@ class _Build:
                 else:
                     self.review(key, target.pool_id, None, {"rule": "merged_conflict"})
 
+    # --- rejections against the final ids ----------------------------------------------
+
+    def misplaced(self, group: _Group) -> tuple[SourceKey, str] | None:
+        """The next key to take out of ``group`` and the rule for its review, if any.
+
+        Matched keys come before merged ones: taking one out can settle a merged key's
+        conflict, never the other way round. Lowest first, as the lowest sets the id.
+        """
+        attached = sorted(group.attached, key=lambda k: (self.is_merged(k), _order(k)))
+        ids = {_new_id(k) for k in group.keys}
+        for key in attached:
+            if self.is_merged(key) and not self.decided[key].merged & ids:
+                return key, "merged_target_missing"
+        for key in attached:
+            if self.blocked(key, group) or self.unwanted(key, group):
+                return key, "decision_conflict"
+        return None
+
+    def unwanted(self, key: SourceKey, group: _Group) -> bool:
+        """True when a key ``group`` was made from was rejected for the cafe of ``key``."""
+        own_id = _new_id(key)
+        if not any(k in self.decided and own_id in self.decided[k].rejected for k in group.members):
+            return False
+        return own_id == self.final_id(group) or not self.names_cafe(key, group)
+
+    def settle_links(self) -> None:
+        """Take out keys until every link agrees with the decisions.
+
+        Each round removes one key and none is ever added, so this ends. Cafes do not
+        affect each other here, and within one the order is fixed by the keys.
+        """
+        for group in self.groups.values():
+            if group.pinned:  # its id never changes, so the checks made earlier hold
+                continue
+            while (found := self.misplaced(group)) is not None:
+                key, rule = found
+                group.attached.remove(key)
+                self.review(key, None, None, {"rule": rule})
+
+    def settle_reviews(self) -> None:
+        """Drop reviews against a rejected cafe; a key left with none gets a null one."""
+        dropped = [
+            (key, candidate)
+            for key, candidate in self.reviews
+            if candidate is not None and self.blocked(key, self.groups[candidate])
+        ]
+        for row in dropped:
+            del self.reviews[row]
+        reviewed = {key for key, _ in self.reviews}
+        for key in sorted({key for key, _ in dropped} - reviewed):
+            self.unlinked.discard(key)
+            self.review(key, None, None, {"rule": "decision_conflict"})
+
 
 def build_cafes(
     landed: Mapping[str, Sequence[CafeCandidate]],
@@ -569,7 +651,10 @@ def build_cafes(
         if entry is not None and entry.merged:
             merged.append(key)
         elif entry is not None and entry.new:
-            build.add_new([key])
+            if _new_id(key) in entry.rejected:
+                build.review(key, None, None, {"rule": "decision_conflict"})
+            else:
+                build.add_new([key])
         else:
             undecided.append(key)
 
@@ -582,6 +667,8 @@ def build_cafes(
         allowed = [g for g in build.groups.values() if not build.blocked(key, g)]
         build.plan([key], build.pool(allowed), True)
     build.link_merged(merged)
+    build.settle_links()
+    build.settle_reviews()
 
     return _output(build, harvest_request_ids)
 
