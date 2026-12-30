@@ -19,6 +19,22 @@
 // dark. A change puts the other style on the same map, and each style that
 // loads gets our source and layers again, in the colours of that theme.
 //
+// For a map-first page (task 451), all optional:
+// - `fullScreen` fills the container: no border, corners, minimum height or
+//   count note, and the credit lies on the map just above the covered part.
+// - `opening` (`{ center, zoom }`) is where the map starts; it then never fits
+//   the features.
+// - `padding` (`{ top, right, bottom, left }`, px) is the part of the map under
+//   a search bar, sheet or panel. Changing it moves nothing; the next fit,
+//   request or cluster click uses it. It is not left on the MapLibre map.
+// - `onView` gets the box and zoom of the uncovered part: once the map has
+//   loaded, after each move or zoom ends, and when `padding` changes.
+// - `camera` (a `key` with `bounds`, or with `center` and `zoom`) moves the map
+//   once for each new key, into the uncovered part; `bounds` go no closer than
+//   zoom 15. MapLibre makes the move a jump when the device asks for less
+//   motion.
+// `fullScreen` and `opening` are read when the map is made.
+//
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId`, `onSelectHref` and `onSelect`
 // changes reach it through refs and effects. Colours are the design tokens of `globals.css`,
@@ -67,7 +83,37 @@ export interface PublicMapProps {
   /** Show the bounds of the features; read when the map is made. */
   fit?: boolean;
   onSelect?: (id: number) => void;
+  fullScreen?: boolean;
+  opening?: { center: [number, number]; zoom: number };
+  padding?: MapPadding;
+  onView?: (view: MapView) => void;
+  camera?: MapCamera;
 }
+
+export interface MapBox {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
+/** The covered part of the map, in px from each side. */
+export interface MapPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/** What the uncovered part of the map shows. */
+export interface MapView {
+  bounds: MapBox;
+  zoom: number;
+}
+
+export type MapCamera = { key: string | number } & (
+  { bounds: MapBox } | { center: [number, number]; zoom: number }
+);
 
 const STYLES = "https://tiles.openfreemap.org/styles/";
 
@@ -99,7 +145,100 @@ const NYC_BOUNDS: LngLatBoundsLike = [
 /** Street level, for the one-cafe map and the closest a fit goes. */
 const FOCUS_ZOOM = 15;
 
-const FIT_OPTIONS = { padding: 40, maxZoom: FOCUS_ZOOM };
+/** The room left around what is fitted, in px. */
+const FIT_MARGIN = 40;
+
+const FIT_OPTIONS = { padding: FIT_MARGIN, maxZoom: FOCUS_ZOOM };
+
+const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/**
+ * The covered part plus a margin, which shrinks where little is uncovered, so
+ * that a fit into a thin strip still works.
+ */
+function fitInsets(container: HTMLElement, covered: MapPadding): MapPadding {
+  const margin = (room: number) => Math.max(0, Math.min(FIT_MARGIN, room / 4));
+  const { top, right, bottom, left } = covered;
+  const x = margin(container.clientWidth - left - right);
+  const y = margin(container.clientHeight - top - bottom);
+  return { top: top + y, right: right + x, bottom: bottom + y, left: left + x };
+}
+
+/** Fit options that keep out of the covered part, if anything is uncovered. */
+function fitOptions(container: HTMLElement, covered: MapPadding) {
+  const { top, right, bottom, left } = covered;
+  const none = top + right + bottom + left === 0;
+  const full =
+    left + right >= container.clientWidth ||
+    top + bottom >= container.clientHeight;
+  if (none || full) return FIT_OPTIONS;
+  return { padding: fitInsets(container, covered), maxZoom: FOCUS_ZOOM };
+}
+
+/**
+ * From the middle of the map to the middle of its uncovered part. Given with a
+ * move, instead of MapLibre's `padding`, which would stay on the map.
+ */
+function uncoveredOffset({
+  top,
+  right,
+  bottom,
+  left,
+}: MapPadding): [number, number] {
+  return [(left - right) / 2, (top - bottom) / 2];
+}
+
+function moveCamera(
+  map: MapLibreMap,
+  camera: MapCamera,
+  covered: MapPadding,
+): void {
+  if (!("bounds" in camera)) {
+    const { center, zoom } = camera;
+    map.easeTo({ center, zoom, offset: uncoveredOffset(covered) });
+    return;
+  }
+  const { west, south, east, north } = camera.bounds;
+  // The centre it answers already allows for the padding.
+  const fit = map.cameraForBounds(
+    [
+      [west, south],
+      [east, north],
+    ],
+    {
+      padding: fitInsets(map.getContainer(), covered),
+      maxZoom: FOCUS_ZOOM,
+      bearing: map.getBearing(),
+    },
+  );
+  if (fit !== undefined) map.easeTo({ center: fit.center, zoom: fit.zoom });
+}
+
+/** The box around the four corners of the uncovered part, and the zoom. */
+function uncoveredView(map: MapLibreMap, covered: MapPadding): MapView {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const left = Math.min(covered.left, clientWidth);
+  const top = Math.min(covered.top, clientHeight);
+  const right = Math.max(left, clientWidth - covered.right);
+  const bottom = Math.max(top, clientHeight - covered.bottom);
+  const corners = [
+    map.unproject([left, top]),
+    map.unproject([right, top]),
+    map.unproject([left, bottom]),
+    map.unproject([right, bottom]),
+  ];
+  const lngs = corners.map(({ lng }) => lng);
+  const lats = corners.map(({ lat }) => lat);
+  return {
+    bounds: {
+      west: Math.min(...lngs),
+      south: Math.min(...lats),
+      east: Math.max(...lngs),
+      north: Math.max(...lats),
+    },
+    zoom: map.getZoom(),
+  };
+}
 
 /** The box around the features, or all of NYC when there are none. */
 function featureBounds({ features }: PublicMapGeoJson): LngLatBoundsLike {
@@ -283,6 +422,11 @@ export function PublicMap({
   focus,
   fit,
   onSelect,
+  fullScreen = false,
+  opening,
+  padding = NO_PADDING,
+  onView,
+  camera,
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -297,110 +441,155 @@ export function PublicMap({
   const fittedRef = useRef("");
   const onSelectRef = useRef(onSelect);
   const [noWebGl, setNoWebGl] = useState(false);
+  const [full] = useState(fullScreen);
+  const openingRef = useRef(opening);
+  const { top, right, bottom, left } = padding;
+  const paddingRef = useRef<MapPadding>({ top, right, bottom, left });
+  const onViewRef = useRef(onView);
+  const readyRef = useRef(false);
+  const movedRef = useRef<{ map: MapLibreMap; key: MapCamera["key"] }>(null);
+
+  const reportView = useCallback(() => {
+    const map = mapRef.current;
+    if (map === null || !readyRef.current || map.isMoving()) return;
+    onViewRef.current?.(uncoveredView(map, paddingRef.current));
+  }, []);
 
   useEffect(() => {
     hrefRef.current = onSelectHref;
     routerRef.current = router;
     onSelectRef.current = onSelect;
-  }, [onSelectHref, router, onSelect]);
+    onViewRef.current = onView;
+  }, [onSelectHref, router, onSelect, onView]);
 
   // Create the map once, when its container mounts (a ref callback with a
   // cleanup, so a missing WebGL can be shown without a state update inside an
   // effect).
-  const attachMap = useCallback((container: HTMLDivElement | null) => {
-    if (container === null) return;
-    setWorkerUrl(WORKER_URL);
-    const center = focusRef.current;
-    // Absent outside a browser (tests): the map is then light and stays so.
-    const darkTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
-    let map: MapLibreMap;
-    fittedRef.current = placesKey(geojsonRef.current);
-    try {
-      map = new MapLibreMap({
-        container,
-        style: styleUrl(darkTheme?.matches ?? false),
-        // Not both: MapLibre would use `bounds` instead of the center.
-        ...(center === undefined
-          ? fitRef.current
-            ? {
-                bounds: featureBounds(geojsonRef.current),
-                fitBoundsOptions: FIT_OPTIONS,
-              }
-            : { bounds: NYC_BOUNDS }
-          : { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }),
-        // With `fit` the credit is put under the map, by the effect below.
-        attributionControl: fitRef.current ? false : CREDIT_OPTIONS,
-      });
-    } catch {
-      // No WebGL (MapLibre throws while creating its context): show a note
-      // instead of letting the page fall into the error boundary.
-      setNoWebGl(true);
-      return;
-    }
-    mapRef.current = map;
-
-    // Not the default diff: MapLibre can then lose track of an aborted style
-    // request, and an earlier theme's style could arrive last. A rebuild drops
-    // our source and layers, which `style.load` below adds again.
-    const followTheme = (event: MediaQueryListEvent) => {
-      map.setStyle(styleUrl(event.matches), { diff: false });
-    };
-    darkTheme?.addEventListener("change", followTheme);
-
-    // `style.load` fires for every style (`load` only for the first).
-    map.on("style.load", () => {
-      if (map.getSource(SOURCE) !== undefined) return;
-      addCafeLayers(map, geojsonRef.current);
-      if (map.getLayer(SELECTED) !== undefined) {
-        map.setFilter(SELECTED, selectedFilter(selectedRef.current));
-      }
-      loadedRef.current = true;
-    });
-
-    map.on("click", CLUSTERS, (event: MapLayerMouseEvent) => {
-      const feature = event.features?.[0];
-      const clusterId = Number(feature?.properties?.cluster_id);
-      if (feature === undefined || !Number.isFinite(clusterId)) return;
-      const geometry = feature.geometry;
-      const center =
-        geometry.type === "Point"
-          ? (geometry.coordinates as [number, number])
-          : event.lngLat;
-      const source = map.getSource<GeoJSONSource>(SOURCE);
-      if (source === undefined) return;
-      void source
-        .getClusterExpansionZoom(clusterId)
-        .then((zoom: number) => map.easeTo({ center, zoom }))
-        .catch(() => undefined);
-    });
-
-    map.on("click", POINTS, (event: MapLayerMouseEvent) => {
-      const id = Number(event.features?.[0]?.properties?.id);
-      if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
-      if (onSelectRef.current !== undefined) {
-        onSelectRef.current(id);
+  const attachMap = useCallback(
+    (container: HTMLDivElement | null) => {
+      if (container === null) return;
+      setWorkerUrl(WORKER_URL);
+      const center = focusRef.current;
+      const start = openingRef.current;
+      // Absent outside a browser (tests): the map is then light and stays so.
+      const darkTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
+      let map: MapLibreMap;
+      fittedRef.current = placesKey(geojsonRef.current);
+      try {
+        map = new MapLibreMap({
+          container,
+          style: styleUrl(darkTheme?.matches ?? false),
+          // Not both: MapLibre would use `bounds` instead of the center.
+          ...(center !== undefined
+            ? { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }
+            : start !== undefined
+              ? { center: start.center, zoom: start.zoom }
+              : fitRef.current
+                ? {
+                    bounds: featureBounds(geojsonRef.current),
+                    fitBoundsOptions: fitOptions(container, paddingRef.current),
+                  }
+                : { bounds: NYC_BOUNDS }),
+          // With `fit` or `fullScreen` the effect below places the credit.
+          attributionControl: fitRef.current || full ? false : CREDIT_OPTIONS,
+        });
+      } catch {
+        // No WebGL (MapLibre throws while creating its context): show a note
+        // instead of letting the page fall into the error boundary.
+        setNoWebGl(true);
         return;
       }
-      routerRef.current.push(hrefRef.current(id), { scroll: false });
-    });
+      mapRef.current = map;
 
-    // No pointer cursor where a click does nothing.
-    for (const layer of center === undefined ? [CLUSTERS, POINTS] : []) {
-      map.on("mouseenter", layer, () => {
-        map.getCanvas().style.cursor = "pointer";
+      // Not the default diff: MapLibre can then lose track of an aborted style
+      // request, and an earlier theme's style could arrive last. A rebuild drops
+      // our source and layers, which `style.load` below adds again.
+      const followTheme = (event: MediaQueryListEvent) => {
+        map.setStyle(styleUrl(event.matches), { diff: false });
+      };
+      darkTheme?.addEventListener("change", followTheme);
+
+      // `style.load` fires for every style (`load` only for the first).
+      map.on("style.load", () => {
+        if (map.getSource(SOURCE) !== undefined) return;
+        addCafeLayers(map, geojsonRef.current);
+        if (map.getLayer(SELECTED) !== undefined) {
+          map.setFilter(SELECTED, selectedFilter(selectedRef.current));
+        }
+        loadedRef.current = true;
       });
-      map.on("mouseleave", layer, () => {
-        map.getCanvas().style.cursor = "";
+      map.on("load", () => {
+        readyRef.current = true;
+        reportView();
       });
+      // Also after a zoom: every zoom is a move too.
+      map.on("moveend", reportView);
+
+      map.on("click", CLUSTERS, (event: MapLayerMouseEvent) => {
+        const feature = event.features?.[0];
+        const clusterId = Number(feature?.properties?.cluster_id);
+        if (feature === undefined || !Number.isFinite(clusterId)) return;
+        const geometry = feature.geometry;
+        const center =
+          geometry.type === "Point"
+            ? (geometry.coordinates as [number, number])
+            : event.lngLat;
+        const source = map.getSource<GeoJSONSource>(SOURCE);
+        if (source === undefined) return;
+        void source
+          .getClusterExpansionZoom(clusterId)
+          .then((zoom: number) => {
+            const offset = uncoveredOffset(paddingRef.current);
+            map.easeTo({ center, zoom, offset });
+          })
+          .catch(() => undefined);
+      });
+
+      map.on("click", POINTS, (event: MapLayerMouseEvent) => {
+        const id = Number(event.features?.[0]?.properties?.id);
+        if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
+        if (onSelectRef.current !== undefined) {
+          onSelectRef.current(id);
+          return;
+        }
+        routerRef.current.push(hrefRef.current(id), { scroll: false });
+      });
+
+      // No pointer cursor where a click does nothing.
+      for (const layer of center === undefined ? [CLUSTERS, POINTS] : []) {
+        map.on("mouseenter", layer, () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", layer, () => {
+          map.getCanvas().style.cursor = "";
+        });
+      }
+
+      return () => {
+        darkTheme?.removeEventListener("change", followTheme);
+        loadedRef.current = false;
+        readyRef.current = false;
+        mapRef.current = null;
+        map.remove();
+      };
+    },
+    [full, reportView],
+  );
+
+  // Before the effects that move the map, so they use the padding of now.
+  useEffect(() => {
+    const old = paddingRef.current;
+    if (
+      old.top === top &&
+      old.right === right &&
+      old.bottom === bottom &&
+      old.left === left
+    ) {
+      return;
     }
-
-    return () => {
-      darkTheme?.removeEventListener("change", followTheme);
-      loadedRef.current = false;
-      mapRef.current = null;
-      map.remove();
-    };
-  }, []);
+    paddingRef.current = { top, right, bottom, left };
+    reportView();
+  }, [top, right, bottom, left, reportView]);
 
   // MapLibre's own control, so it still lists what the style's sources ask for.
   useEffect(() => {
@@ -417,9 +606,14 @@ export function PublicMap({
     const map = mapRef.current;
     if (map === null) return;
     // The camera can move before the style has loaded; the data cannot.
-    if (fitRef.current && placesKey(geojson) !== fittedRef.current) {
+    if (
+      fitRef.current &&
+      openingRef.current === undefined &&
+      placesKey(geojson) !== fittedRef.current
+    ) {
       fittedRef.current = placesKey(geojson);
-      map.fitBounds(featureBounds(geojson), FIT_OPTIONS);
+      const options = fitOptions(map.getContainer(), paddingRef.current);
+      map.fitBounds(featureBounds(geojson), options);
     }
     if (!loadedRef.current) return;
     map.getSource<GeoJSONSource>(SOURCE)?.setData(geojson);
@@ -434,30 +628,54 @@ export function PublicMap({
     map.setFilter(SELECTED, selectedFilter(selectedId));
   }, [selectedId]);
 
+  // One move for each new key, on each map (StrictMode makes a second one).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map === null || camera === undefined) return;
+    const moved = movedRef.current;
+    if (moved?.map === map && moved.key === camera.key) return;
+    movedRef.current = { map, key: camera.key };
+    moveCamera(map, camera, paddingRef.current);
+  }, [camera]);
+
   return (
     <div
-      className={`flex h-full flex-col gap-2 ${focus ? "" : "min-h-80"}`.trim()}
+      className={
+        full
+          ? "relative h-full w-full"
+          : `flex h-full flex-col gap-2 ${focus ? "" : "min-h-80"}`.trim()
+      }
     >
       <div
         ref={attachMap}
         // MapLibre's own CSS is light only: it draws the credit half-white with
         // dark links, and its "use Ctrl + scroll" hint white on a thin shade.
         // Both take the tokens, so they can be read in either theme.
-        className={`w-full flex-1 overflow-hidden rounded-lg border border-border [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! [&_.maplibregl-cooperative-gesture-screen]:bg-background/85! [&_.maplibregl-cooperative-gesture-screen]:text-foreground! ${focus ? "" : "min-h-80"}`.trim()}
+        className={`w-full overflow-hidden [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! [&_.maplibregl-cooperative-gesture-screen]:bg-background/85! [&_.maplibregl-cooperative-gesture-screen]:text-foreground! ${full ? "h-full" : `flex-1 rounded-lg border border-border ${focus ? "" : "min-h-80"}`}`.trim()}
       >
         {noWebGl ? (
-          <p role="status" className="p-4 text-sm text-muted-foreground">
+          <p
+            role="status"
+            className="p-4 text-sm text-muted-foreground"
+            // Clear of a search bar or panel.
+            style={full ? { marginTop: top, marginLeft: left } : undefined}
+          >
             {NO_WEBGL_MESSAGE}
           </p>
         ) : null}
       </div>
-      {fit && !noWebGl ? (
+      {(fit || full) && !noWebGl ? (
         <div
           ref={creditRef}
-          className="text-xs text-muted-foreground [&_.maplibregl-ctrl-attrib]:bg-transparent! [&_.maplibregl-ctrl-attrib]:p-0! [&_a]:text-muted-foreground!"
+          style={full ? { bottom, left, right } : undefined}
+          className={`text-xs text-muted-foreground [&_a]:text-muted-foreground! ${
+            full
+              ? "pointer-events-none absolute flex justify-end [&_.maplibregl-ctrl-attrib]:pointer-events-auto [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:px-2! [&_.maplibregl-ctrl-attrib]:py-0.5!"
+              : "[&_.maplibregl-ctrl-attrib]:bg-transparent! [&_.maplibregl-ctrl-attrib]:p-0!"
+          }`}
         />
       ) : null}
-      {focus ? null : (
+      {focus || full ? null : (
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {cafeCountNote(geojson.features.length)}
         </p>

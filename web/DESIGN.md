@@ -229,6 +229,21 @@ selected cafe a larger `--primary` disc with a `--card` ring, and a cluster a
 `--primary` disc with its count in `--primary-foreground`. MapLibre's own CSS
 is light only, so the credit and the "use Ctrl + scroll" hint take the tokens.
 
+For a map-first page the component takes, all optional:
+
+- `fullScreen`: the map fills its container, with no border, corners, minimum
+  height or count note. The credit is a `--background` strip on the map, at the
+  bottom right of the uncovered part.
+- `opening`: the centre and zoom the map starts at, instead of fitting the
+  cafes.
+- `padding`: the px covered on each side by a search bar, sheet or panel.
+  Changing it never moves the map.
+- `onView`: called with the box and zoom of the uncovered part when the map has
+  loaded, after each move or zoom, and when `padding` changes.
+- `camera`: a `key` with `bounds` (at most zoom 15), or with `center` and `zoom`.
+  Each new key moves the map once, into the uncovered part, without animation
+  under reduced motion.
+
 ### Search map
 
 `components/search/search-map.tsx`: the map, then a preview of the tapped cafe
