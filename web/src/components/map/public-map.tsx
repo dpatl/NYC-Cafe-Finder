@@ -127,7 +127,7 @@ function placesKey({ features }: PublicMapGeoJson): string {
 }
 
 /**
- * Credit shown in our own attribution control. The liberty style's tilejson
+ * Credit shown in our own attribution control. Both styles' tilejson
  * also credits OpenStreetMap, so the credit may appear twice; that is
  * intended, so the required OSM credit never depends on the remote style.
  */

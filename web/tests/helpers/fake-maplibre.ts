@@ -19,6 +19,9 @@
 // when MapLibre cannot turn one style into the other (`dropOldStyle`), the old
 // style goes first, and until the new one is there adding to it throws. Tests
 // say when a style arrives: `loadMap` for the first, `arriveStyle` for others.
+// Not modelled: on the real default (diff) path, after three or more quick
+// changes an earlier request can still arrive last. The component passes
+// `diff: false`, which avoids that.
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 
