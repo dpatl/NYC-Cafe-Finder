@@ -235,6 +235,36 @@ No cafe has a photo yet. When one is added:
   one: the name leads in large bold type under a rule. No broken image, no grey box
   and no "no photo" text.
 
+## Floating sheet
+
+`Sheet` (`components/ui/sheet.tsx`) holds the list and the cafe over the map.
+It is a region with its own label, not a modal: no backdrop and no focus trap,
+and the rest of the page stays usable. It has a `header` and content, a surface
+(`background` for the list, `card` for a cafe) and, when given `onClose`, a
+round Close button, 32px drawn with a 44px tap area.
+
+Below 900px (the `wide` breakpoint) it floats 8px from the left, right and
+bottom edges, or the phone's safe area where that is more, with 30px corners and
+`shadow-float`. The page keeps its position (`position`, `onPositionChange`):
+
+- **peek**: the grab bar and header only, about 96px; the content takes no focus.
+- **half**: the top edge 478px above the bottom (`halfHeight` changes it), never
+  above full.
+- **full**: up to 10px below the top of the window.
+
+Dragging the grab bar or header follows the finger and settles on the nearest
+position; a quick flick goes one position on. Scrolling the content never moves
+the sheet. The 36 by 5px grab bar is a button: Enter or Space goes to the next
+position (full back to peek), and the Up and Down arrows move one.
+
+From 900px it is a panel 408px wide, 20px from the left and bottom, with 28px
+corners, no grab bar and no positions. `top` sets where it starts (84px under
+the search bar, 20px for a cafe). It is as tall as its content, up to the space
+there is, and then the content scrolls.
+
+Height changes take 250ms (`--duration-sheet`); with reduced motion it does not
+move but jumps.
+
 ## Shell and widths
 
 Designed at 390px (phone) and 1440px (desktop), with neither treated as the
