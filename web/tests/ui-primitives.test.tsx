@@ -6,8 +6,11 @@
 // tests check the result (a 1px border, a 600 weight, readable text).
 // Criterion 6 is the rest of the suite; criterion 7 needs a real browser.
 // Task 409: the heading font and weights are those of redesign v2, and the
-// readable-text checks run in light and in dark. Shapes are task 410's.
+// readable-text checks run in light and in dark.
+// Task 410: pills, 20px cards with no visible edge, and shadows on menus only.
+// It replaces task 239's square corners and the 2px ink rule above a Card.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { VariantProps } from "class-variance-authority";
 import type { ReactElement } from "react";
 import {
   afterEach,
@@ -28,17 +31,22 @@ import * as tableModule from "@/components/ui/table";
 import * as tabsModule from "@/components/ui/tabs";
 import { contrastRatio } from "./helpers/contrast";
 import {
+  boxShadowLayers,
   compileCss,
   declarationsFor,
   fontFamilies,
   isFlatShadowList,
+  isFullyRound,
   radiusPx,
   resolveVars,
   rootVariables,
+  splitList,
   type Theme,
   THEMES,
+  timeMs,
 } from "./helpers/design-css";
 import { readWeb, walkWeb } from "./helpers/repo";
+import { tokenSets } from "./helpers/v2-mockups";
 
 const { Badge } = badgeModule;
 const { Button } = buttonModule;
@@ -63,7 +71,13 @@ const BUTTON_VARIANTS = [
   "link",
 ] as const;
 const FILLED_BUTTONS = ["default", "secondary", "destructive"] as const;
-const BUTTON_SIZES = ["default", "sm", "lg", "icon"] as const;
+type ButtonSize = NonNullable<
+  VariantProps<typeof buttonModule.buttonVariants>["size"]
+>;
+// Through `string`, so that without "touch" (task 410) the tests fail, not the
+// type check, which would also stop the build of the smoke run.
+const TOUCH = "touch" as string as ButtonSize;
+const BUTTON_SIZES = ["default", "sm", "lg", "icon", TOUCH] as const;
 const BADGE_VARIANTS = [
   "default",
   "secondary",
@@ -166,10 +180,10 @@ function splitClass(token: string): [state: string, utility: string] {
 const selectorOf = (name: string): string =>
   `.${name.replace(/[^\w-]/g, "\\$&")}`;
 
-/** The tokens in the theme under test: light unless `useTheme` says so. */
+/** The tokens in the theme under test: light unless `inTheme` says so. */
 let variables = new Map<string, string>();
 let themes: Record<Theme, Map<string, string>>;
-const useTheme = (theme: Theme): void => {
+const inTheme = (theme: Theme): void => {
   variables = themes[theme];
 };
 const token = (name: string): string => {
@@ -185,11 +199,17 @@ const token = (name: string): string => {
  */
 async function look(element: Element, ...states: string[]) {
   const split = tokensOf(element).map(splitClass);
-  const utilities = ["", ...states].flatMap((state) =>
+  const groups = ["", ...states].map((state) =>
     split.filter(([own]) => own === state).map(([, utility]) => utility),
   );
-  const css = await compileCss(readWeb("src/app/globals.css"), utilities);
+  const css = await compileCss(readWeb("src/app/globals.css"), groups.flat());
   const all = new Map([...rootVariables(css), ...variables]);
+  // Within a state, classes apply in stylesheet order, as in the browser.
+  const place = (utility: string): number =>
+    css.indexOf(`${selectorOf(utility)} {`);
+  const utilities = groups.flatMap((group) =>
+    group.sort((a, b) => place(a) - place(b)),
+  );
   const set = new Map<string, string>();
   const from = new Map<string, string>();
   for (const utility of utilities) {
@@ -217,12 +237,12 @@ const SIDES = ["top", "right", "bottom", "left"] as const;
 
 /**
  * Each side's border as "2px #rrggbb". Classes apply in stylesheet order, as
- * in the browser, so `border-t-2` beats `border` wherever it is written.
+ * in the browser, so `border-t-4` beats `border` wherever it is written.
  */
 async function borderSides(element: Element): Promise<Record<string, string>> {
   const names = tokensOf(element).filter((name) => splitClass(name)[0] === "");
   const css = await compileCss(readWeb("src/app/globals.css"), names);
-  const all = rootVariables(css);
+  const all = new Map([...rootVariables(css), ...variables]);
   const at = (name: string): number => css.indexOf(`${selectorOf(name)} {`);
   const width = new Map<string, string>();
   const colour = new Map<string, string>();
@@ -257,9 +277,9 @@ function blend(front: string, back: string, alpha: number): string {
     .join("")}`;
 }
 
-/** Contrast of an element's text on its own fill, or on the page if none. */
-function textContrast(shown: Look): number {
-  const page = token("--background");
+/** Contrast of an element's text on its own fill, or on `ground` if none. */
+function textContrast(shown: Look, ground = "--background"): number {
+  const page = token(ground);
   const over = (prop: string, back: string, fallback: string): string => {
     const value = shown.get(prop) ?? fallback;
     return value === "transparent"
@@ -279,7 +299,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  useTheme("light");
+  inTheme("light");
   // jsdom has no layout; the open Radix menu calls these.
   vi.stubGlobal(
     "ResizeObserver",
@@ -320,9 +340,15 @@ describe("criterion 1: the old look's classes are gone", () => {
   it.each(files)("%s has no border-2, shadow-pop or bold", (file) => {
     const source = readWeb(file);
     expect(
-      ["border-2", "shadow-pop", "font-bold", "font-extrabold"].filter((name) =>
-        source.includes(name),
-      ),
+      [
+        "border-2",
+        "border-t-2",
+        "border-t-foreground",
+        "shadow-pop",
+        "shadow-soft",
+        "font-bold",
+        "font-extrabold",
+      ].filter((name) => source.includes(name)),
     ).toEqual([]);
   });
 });
@@ -515,23 +541,27 @@ describe("criterion 3: the focus ring", () => {
     expect(width).not.toBe("ring-0");
   }
 
-  it("sweep: every control in every variant has one, in the ring token", async () => {
-    render(<Everything />);
-    const controls = slots().filter((each) =>
-      CONTROLS.includes(slotName(each)),
-    );
-    expect(new Set(controls.map(slotName)).size).toBe(CONTROLS.length);
-    const seen = new Map(controls.map((each) => [each.className, each]));
-    for (const element of seen.values()) await expectRing(element);
-  });
+  it.each(THEMES)(
+    "sweep: every control in every variant has one, in the ring token (%s)",
+    async (theme) => {
+      inTheme(theme);
+      render(<Everything />);
+      const controls = slots().filter((each) =>
+        CONTROLS.includes(slotName(each)),
+      );
+      expect(new Set(controls.map(slotName)).size).toBe(CONTROLS.length);
+      const seen = new Map(controls.map((each) => [each.className, each]));
+      for (const element of seen.values()) await expectRing(element);
+    },
+  );
 
   it("is kept when a page adds its own classes, and on asChild", async () => {
     render(
       <>
-        <Button asChild className="w-full shadow-soft">
+        <Button asChild className="w-full shadow-float">
           <a href="/map">Map</a>
         </Button>
-        <Input className="w-full shadow-soft" />
+        <Input className="w-full shadow-float" />
       </>,
     );
     await expectRing(slot("button"));
@@ -644,14 +674,11 @@ describe("DESIGN.md's component rules", () => {
     const utilities = pairs.map(([, name]) => splitClass(name)[1]);
     const css = await compileCss(readWeb("src/app/globals.css"), utilities);
     const all = rootVariables(css);
-    const wrong = pairs.filter(([name, own]) => {
+    const wrong = pairs.filter(([, own]) => {
       const set = declarationsFor(css, selectorOf(splitClass(own)[1]));
       return [...set.keys()].some(
         (prop) =>
-          props.test(prop) &&
-          // The board draws a 2px ink rule above a card.
-          !(name === "card" && prop === "border-top-width") &&
-          !check(resolveVars(set.get(prop) ?? "", all)),
+          props.test(prop) && !check(resolveVars(set.get(prop) ?? "", all)),
       );
     });
     return [...new Set(wrong.map((pair) => pair.join(": ")))];
@@ -673,20 +700,32 @@ describe("DESIGN.md's component rules", () => {
     expect(thick).toEqual([]);
   });
 
-  it("sweep: no corner is rounder than 2px", async () => {
-    const round = await sweep(
-      (value) => radiusPx(value) <= 2,
+  it("sweep: every corner is a step of the scale or a pill", async () => {
+    const steps = [0, 8, 12, 16, 20, 28, 30];
+    const odd = await sweep(
+      (value) => isFullyRound(value) || steps.includes(radiusPx(value)),
       /^border(-\w+)*-radius$/,
     );
-    expect(round).toEqual([]);
+    expect(odd).toEqual([]);
   });
 
-  it("sweep: no shadow is drawn", async () => {
-    const raised = await sweep(
-      (value) => isFlatShadowList(value),
-      /^--tw-shadow$/,
-    );
-    expect(raised).toEqual([]);
+  it("sweep: only a menu has a shadow, and it is shadow-float", async () => {
+    render(<Everything />);
+    const shared = tokenSets(readWeb("design/v2-mockups/shared.css")).light;
+    const float = splitList(shared.get("--shadow-float") ?? "");
+    expect(float.length).toBeGreaterThan(0);
+    const raised = new Map<string, string[]>();
+    for (const element of slots()) {
+      const names = tokensOf(element).filter(
+        (name) => splitClass(name)[0] === "",
+      );
+      const css = await compileCss(readWeb("src/app/globals.css"), names);
+      const layers = boxShadowLayers(css, names).filter(
+        (layer) => !isFlatShadowList(layer),
+      );
+      if (layers.length > 0) raised.set(slotName(element), layers);
+    }
+    expect([...raised]).toEqual([["select-content", float]]);
   });
 
   it("sweep: only loaded weights: Inter 400, 500, 600 or 700", async () => {
@@ -711,38 +750,139 @@ describe("DESIGN.md's component rules", () => {
     },
   );
 
-  it("Card is square with a border-border edge", async () => {
+  // Task 410, criterion 3 (was: square, 1px of --border and a 2px ink top).
+  it("Card has 20px corners and no edge that shows, on all four sides", async () => {
     render(<Card />);
     const shown = await look(slot("card"));
-    expect(shown.get("border-width")).toBe("1px");
-    expect(shown.get("border-color")).toBe(token("--border"));
-    expect(radiusPx(shown.get("border-radius") ?? "0")).toBe(0);
-  });
-
-  it("a plain Card has a 2px ink top and 1px border-border elsewhere", async () => {
-    render(<Card />);
-    const edge = `1px ${token("--border")}`;
+    expect(radiusPx(shown.get("border-radius") ?? "0")).toBe(20);
+    expect(shown.get("background-color")).toBe(token("--card"));
     expect(await borderSides(slot("card"))).toEqual({
-      top: `2px ${token("--foreground")}`,
-      right: edge,
-      bottom: edge,
-      left: edge,
+      top: "1px transparent",
+      right: "1px transparent",
+      bottom: "1px transparent",
+      left: "1px transparent",
     });
   });
 
-  it.each(["success", "warning"])(
-    "a Card with border-%s is that colour on all four sides, top still 2px",
-    async (status) => {
-      render(<Card className={`border-${status}`} />);
-      const colour = token(`--${status}`);
+  // Task 410, criterion 4 (was: the top still 2px).
+  it.each(
+    THEMES.flatMap((theme) =>
+      ["success", "warning"].map((status) => [theme, status] as const),
+    ),
+  )(
+    "%s: a Card with border-%s is outlined in 1px of that colour on all sides",
+    async (theme, status) => {
+      inTheme(theme);
+      // With other classes around it too, as the owner pages have.
+      render(<Card className={`max-w-3xl border-${status} gap-1 p-3`} />);
+      const edge = `1px ${token(`--${status}`)}`;
       expect(await borderSides(slot("card"))).toEqual({
-        top: `2px ${colour}`,
-        right: `1px ${colour}`,
-        bottom: `1px ${colour}`,
-        left: `1px ${colour}`,
+        top: edge,
+        right: edge,
+        bottom: edge,
+        left: edge,
       });
+      expect(radiusPx((await look(slot("card"))).get("border-radius")!)).toBe(
+        20,
+      );
     },
   );
+
+  it("task 410 criterion 3: Button, Badge, Input, both selects and tabs are pills", async () => {
+    render(<Everything />);
+    const PILLS = [
+      "button",
+      "badge",
+      "input",
+      "native-select",
+      "select-trigger",
+      "tabs-trigger",
+    ];
+    const pills = slots().filter((each) => PILLS.includes(slotName(each)));
+    expect(new Set(pills.map(slotName)).size).toBe(PILLS.length);
+    const wrong: string[] = [];
+    for (const element of pills) {
+      // In every state: no hover or focus class may square a corner off.
+      const names = tokensOf(element).map((name) => splitClass(name)[1]);
+      const css = await compileCss(readWeb("src/app/globals.css"), names);
+      const corners = names.flatMap((name) =>
+        [...declarationsFor(css, selectorOf(name))].filter(([prop]) =>
+          /^border(-\w+)*-radius$/.test(prop),
+        ),
+      );
+      const isPill =
+        corners.some(([prop]) => prop === "border-radius") &&
+        corners.every(([, value]) =>
+          isFullyRound(resolveVars(value, rootVariables(css))),
+        );
+      if (!isPill) wrong.push(`${slotName(element)}: ${element.className}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it.each(BUTTON_VARIANTS)(
+    "task 410 criterion 5: Button %s, size touch, is 46px high in 16px text",
+    async (variant) => {
+      render(
+        <Button variant={variant} size={TOUCH} asChild>
+          <a href="/map">Directions</a>
+        </Button>,
+      );
+      const shown = await look(slot("button"));
+      expect(radiusPx(shown.get("height") ?? "0")).toBe(46);
+      expect(radiusPx(shown.get("font-size") ?? "0")).toBe(16);
+      expect(shown.get("font-weight")).toBe("600");
+    },
+  );
+
+  it("task 410: the other button sizes keep their heights", async () => {
+    render(<Everything />);
+    const heights: Record<string, number> = {};
+    for (const [at, size] of BUTTON_SIZES.entries()) {
+      const shown = await look(slots()[at]!);
+      heights[size] = radiusPx(shown.get("height") ?? "0");
+    }
+    expect(heights).toEqual({
+      default: 36,
+      sm: 32,
+      lg: 40,
+      icon: 36,
+      touch: 46,
+    });
+  });
+
+  it("task 410 criterion 5: Input text is 16px at every width", async () => {
+    // Under 16px a phone zooms in; "md:text-sm" would do that on a tablet.
+    render(<Input />);
+    const input = slot("input");
+    expect(radiusPx((await look(input)).get("font-size") ?? "0")).toBe(16);
+    expect(
+      tokensOf(input).filter((name) =>
+        /:text-(?:xs|sm|base|lg|xl|\[)/.test(name),
+      ),
+    ).toEqual([]);
+  });
+
+  it("task 410: what changes colour does so in 150ms, on the one curve", async () => {
+    render(<Everything />);
+    const moving = new Map<string, string>();
+    for (const element of slots()) {
+      const shown = await look(element);
+      const props = shown.get("transition-property");
+      if (props === undefined || props === "none") continue;
+      const curve = (shown.get("transition-timing-function") ?? "")
+        .replace(/\s+/g, "")
+        .replace(/(?<!\d)0(?=\.)/g, "");
+      moving.set(
+        slotName(element),
+        `${timeMs(shown.get("transition-duration") ?? "")} ${curve}`,
+      );
+    }
+    expect([...moving.keys()]).toContain("button");
+    expect([...new Set(moving.values())]).toEqual([
+      "150 cubic-bezier(.32,.72,0,1)",
+    ]);
+  });
 
   it("table rows are parted by a full-strength border-border rule", async () => {
     // At 20% the new, lighter --border would all but vanish.
@@ -767,10 +907,20 @@ describe("DESIGN.md's component rules", () => {
     ],
   ])("%s is outlined in 1px of --input", async (_name, element) => {
     render(element);
-    const shown = await look(slots()[0]!);
-    expect(shown.get("border-width")).toBe("1px");
-    expect(shown.get("border-color")).toBe(token("--input"));
-    expect(shown.alpha("border-color")).toBe(1);
+    for (const theme of THEMES) {
+      inTheme(theme);
+      const shown = await look(slots()[0]!);
+      expect(shown.get("border-width")).toBe("1px");
+      expect(shown.get("border-color")).toBe(token("--input"));
+      expect(shown.alpha("border-color")).toBe(1);
+      // Task 410, criterion 6.
+      for (const ground of ["--card", "--background"]) {
+        expect(
+          contrastRatio(shown.get("border-color")!, token(ground)),
+          `${theme} ${ground}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it("an invalid Input is still marked with the destructive token", async () => {
@@ -786,13 +936,18 @@ describe("DESIGN.md's component rules", () => {
   )(
     "%s: Button %s text is readable, also under the pointer",
     async (theme, variant) => {
-      useTheme(theme);
+      inTheme(theme);
       render(<Button variant={variant}>Go</Button>);
       const button = slot("button");
-      expect(textContrast(await look(button))).toBeGreaterThanOrEqual(4.5);
-      expect(textContrast(await look(button, "hover"))).toBeGreaterThanOrEqual(
-        4.5,
-      );
+      // Task 410: a see-through fill also mixes with a card, and when pressed.
+      for (const ground of ["--background", "--card"]) {
+        for (const states of [[], ["hover"], ["hover", "active"]]) {
+          expect(
+            textContrast(await look(button, ...states), ground),
+            `${ground} ${states.join()}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
       expect(tokensOf(button).some((name) => name.startsWith("hover:"))).toBe(
         true,
       );
@@ -804,7 +959,7 @@ describe("DESIGN.md's component rules", () => {
       BADGE_VARIANTS.map((variant) => [theme, variant] as const),
     ),
   )("%s: Badge %s text is readable", async (theme, variant) => {
-    useTheme(theme);
+    inTheme(theme);
     render(<Badge variant={variant}>yes</Badge>);
     expect(textContrast(await look(slot("badge")))).toBeGreaterThanOrEqual(4.5);
   });
@@ -812,7 +967,7 @@ describe("DESIGN.md's component rules", () => {
   it.each(THEMES)(
     "%s: the active tab is primary and readable, and unlike the others",
     async (theme) => {
-      useTheme(theme);
+      inTheme(theme);
       render(<Everything />);
       const tab = screen.getByText("One");
       expect(tab.getAttribute("data-state")).toBe("active");

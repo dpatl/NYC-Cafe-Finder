@@ -78,7 +78,7 @@ export function rootVariables(
 }
 
 /**
- * Declarations for a selector (`h1`, `.shadow-soft`) in source order: a later
+ * Declarations for a selector (`h1`, `.shadow-float`) in source order: a later
  * rule replaces an earlier one, whichever layer it is in. Rules inside
  * `@media` and `@supports` are left out.
  */
@@ -237,4 +237,112 @@ export function isFlatShadowList(value: string): boolean {
       );
     })
   );
+}
+
+/** True for `rounded-full`: a radius no control is tall enough to use up. */
+export function isFullyRound(value: string): boolean {
+  if (/^calc\(\s*infinity\s*\*\s*1px\s*\)$/i.test(value)) return true;
+  try {
+    return radiusPx(value) >= 999;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The `box-shadow` layers of an element with these classes, resolved (task
+ * 410). Tailwind puts the shadow and the ring in one list, through variables
+ * whose starting values are in `@property` rules. In a browser one bad layer
+ * drops the whole list, so read all of it.
+ */
+export function boxShadowLayers(
+  css: string,
+  classes: string[],
+  theme: Theme = "light",
+): string[] {
+  const all = new Map<string, string>();
+  const root = postcss.parse(css);
+  root.walkAtRules("property", (rule) => {
+    rule.each((node) => {
+      if (node.type === "decl" && node.prop === "initial-value") {
+        all.set(rule.params.trim(), node.value.trim());
+      }
+    });
+  });
+  for (const [name, value] of rootVariables(css, theme)) all.set(name, value);
+  let list = "";
+  const selectors = classes.map(
+    (name) => `.${name.replace(/[^\w-]/g, "\\$&")}`,
+  );
+  root.walkRules((rule) => {
+    if (!rule.selectors.some((selector) => selectors.includes(selector)))
+      return;
+    rule.each((node) => {
+      if (node.type !== "decl") return;
+      if (node.prop.startsWith("--")) all.set(node.prop, node.value.trim());
+      if (node.prop === "box-shadow") list = node.value;
+    });
+  });
+  return splitList(resolveVars(list, all));
+}
+
+/** Milliseconds of a CSS time such as `0.01ms`, `.15s` or `0s`, else null. */
+export function timeMs(value: string): number | null {
+  const hit = /^(\d*\.?\d+)(ms|s)$/i.exec(value.trim());
+  if (hit === null) return null;
+  const size = Number(hit[1]) * (hit[2]?.toLowerCase() === "s" ? 1000 : 1);
+  return Math.round(size * 1e6) / 1e6;
+}
+
+/**
+ * What still moves for a device that asks for less motion; [] means nothing
+ * (task 410). Only rules for every element count, in a plain
+ * `@media (prefers-reduced-motion: reduce)`, and only with `!important`:
+ * without it a transition class, or a library's own stylesheet, wins. `*` does
+ * not reach `::before` and `::after`, so they are asked for by name. A
+ * shortened animation that repeats for ever would flicker, so it must also
+ * run once.
+ */
+export function movesWhenReduced(css: string): string[] {
+  const rules = new Map<string, Map<string, string>>();
+  postcss.parse(css).walkRules((rule) => {
+    const around = wrappers(rule).filter((name) => !name.startsWith("layer "));
+    if (
+      around.length !== 1 ||
+      !/^media \(\s*prefers-reduced-motion\s*:\s*reduce\s*\)$/i.test(around[0]!)
+    ) {
+      return;
+    }
+    for (const written of rule.selectors) {
+      const selector = written.replace(/^\*?::?(before|after)$/, "::$1");
+      const set = rules.get(selector) ?? new Map<string, string>();
+      rules.set(selector, set);
+      rule.each((node) => {
+        if (node.type === "decl" && node.important) {
+          set.set(node.prop, node.value.trim().toLowerCase());
+        }
+      });
+    }
+  });
+  const problems: string[] = [];
+  for (const selector of ["*", "::before", "::after"]) {
+    const get = (prop: string): string => rules.get(selector)?.get(prop) ?? "";
+    const isOff = (kind: string): boolean =>
+      get(kind) === "none" ||
+      (timeMs(get(`${kind}-duration`)) ?? Infinity) <= 0.01;
+    if (!isOff("transition") && get("transition-property") !== "none") {
+      problems.push(`${selector} transition`);
+    }
+    if (get("animation") !== "none" && get("animation-name") !== "none") {
+      if (!isOff("animation")) problems.push(`${selector} animation`);
+      else if (get("animation-iteration-count") !== "1") {
+        problems.push(`${selector} animation repeats`);
+      }
+    }
+  }
+  const scrolls = ["*", "html", ":root"].map((selector) =>
+    rules.get(selector)?.get("scroll-behavior"),
+  );
+  if (!scrolls.includes("auto")) problems.push("smooth scrolling");
+  return problems;
 }
