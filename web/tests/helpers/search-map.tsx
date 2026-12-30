@@ -9,6 +9,7 @@ import {
   theClusteredSource,
   type FakeMap,
 } from "./fake-maplibre";
+import type { Theme } from "./design-css";
 import { webPath } from "./repo";
 
 /** One cafe as the task's spec gives it, restated. */
@@ -69,13 +70,21 @@ export function cafe(
 export const LG = 1024;
 
 let width = LG;
-const queries = new Set<{ update: () => void }>();
+let theme: Theme = "light";
+const queries = new Set<{
+  update: () => void;
+  media: string;
+  listening: () => number;
+}>();
 
 function lengthPx(value: string, unit: string): number {
   return Number(value) * (unit === "px" ? 1 : 16);
 }
 
-/** Answers width queries for the current width; other features are "no". */
+/**
+ * Answers width queries for the current width and `prefers-color-scheme` for
+ * the current theme; other features are "no".
+ */
 function matches(query: string): boolean {
   const text = query.trim().toLowerCase();
   const negated = /^not all and /.test(text);
@@ -96,14 +105,19 @@ function matches(query: string): boolean {
     if (condition.includes("width")) {
       throw new Error(`The fake matchMedia cannot read "${query}"`);
     }
-    return false;
+    const scheme = /^prefers-color-scheme:\s*(light|dark)$/.exec(condition);
+    return scheme !== null && scheme[1] === theme;
   });
   return all !== negated;
 }
 
-/** Puts a `matchMedia` on `window` (jsdom has none) for a screen this wide. */
-export function installMatchMedia(px: number): void {
+/**
+ * Puts a `matchMedia` on `window` (jsdom has none) for a screen this wide, on
+ * a device in this theme (task 411).
+ */
+export function installMatchMedia(px: number, device: Theme = "light"): void {
   width = px;
+  theme = device;
   queries.clear();
   window.matchMedia = vi.fn((query: string) => {
     const listeners = new Set<(event: unknown) => void>();
@@ -127,6 +141,8 @@ export function installMatchMedia(px: number): void {
       dispatchEvent: () => true,
     };
     queries.add({
+      media: query,
+      listening: () => listeners.size + (list.onchange === null ? 0 : 1),
       update() {
         const now = matches(query);
         if (now === last) return;
@@ -142,8 +158,24 @@ export function installMatchMedia(px: number): void {
 
 /** Turns the phone or drags the window to a new width. */
 export async function resizeTo(px: number): Promise<void> {
+  await changeDevice(() => (width = px));
+}
+
+/** The device goes to this theme, as when a phone goes dark in the evening. */
+export async function changeTheme(device: Theme): Promise<void> {
+  await changeDevice(() => (theme = device));
+}
+
+/** How many listeners wait for a change of the device's theme. */
+export function themeListeners(): number {
+  return [...queries]
+    .filter(({ media }) => media.includes("prefers-color-scheme"))
+    .reduce((sum, { listening }) => sum + listening(), 0);
+}
+
+async function changeDevice(change: () => void): Promise<void> {
   await act(async () => {
-    width = px;
+    change();
     for (const query of [...queries]) query.update();
     await Promise.resolve();
   });
