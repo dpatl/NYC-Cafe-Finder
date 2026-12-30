@@ -60,6 +60,8 @@ def test_task205_criterion_9_migration_is_the_newest() -> None:
         "_factory_plan_reports.sql",
         "_creator_handles_unique.sql",
         "_creator_candidates.sql",
+        # Task 467: the service-only places landing, state and shadow tables.
+        "_places_build_tables.sql",
     )
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)

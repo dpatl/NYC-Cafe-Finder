@@ -101,6 +101,8 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and not p.name.endswith("_creator_handles_unique.sql")
         # Task 374 adds the service-only creator_candidates table.
         and not p.name.endswith("_creator_candidates.sql")
+        # Task 467 adds the service-only places landing, state and shadow tables.
+        and not p.name.endswith("_places_build_tables.sql")
         # Factory-state migrations (factory_* tables) are not pipeline schema.
         and "_factory_" not in p.name
     ]

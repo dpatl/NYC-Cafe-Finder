@@ -129,6 +129,8 @@ def test_task77_criterion_1_migration_committed_after_existing_ones() -> None:
         "_creator_handles_unique.sql",
         # Task 374: the service-only creator_candidates table.
         "_creator_candidates.sql",
+        # Task 467: the service-only places landing, state and shadow tables.
+        "_places_build_tables.sql",
     )
     others = [
         p.name
