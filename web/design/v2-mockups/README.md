@@ -288,7 +288,8 @@ Status: picked by the owner
 - Option: **B, "Floating cards"**, no mix
 - Accent: its own green, `#16703f` in light and `#55c886` in dark
 - The owner's words: "B Floating cards"
-- Question 2 (score, summary and mentions): not answered yet
+- Question 2 (score, summary and mentions): "Show score and summary": score
+  and summary yes; mention counts, quotes, sources and timeline no
 
 ## For developers
 
