@@ -252,7 +252,9 @@ needs to import `pipeline`.
   the five places steps), `table_calls(path)` (static: `.table`/`.rpc` names in a step
   and in the functions it uses from `pipeline.places` and `pipeline.steps._*`),
   `find_cycles(edges)`, and `python -m pipeline.lineage` for the edge list. An rpc
-  counts as a write of its own name; the tables behind it are not known to the scan.
+  counts as a write of its own name, except those in `_RPC_IO`, which count as the
+  tables listed there (`places_publish`: reads the four `places_build_*`, writes the
+  four live tables). A step calling a new SQL function needs an entry there.
 - `table_calls` raises `ValueError` only when a call it recognises has a `.table(...)`
   with no `select`/`insert`/`upsert`/`update`/`delete` chained on it, or a name argument
   that is neither a string literal, a module constant holding one, nor a parameter of the
@@ -276,6 +278,25 @@ needs to import `pipeline`.
   also failed, or two overlapping runs, can leave a partial one), so a publisher must
   also check completeness, for example that every built cafe has a source row and every
   linked source row's cafe is built or is in `data.unnamed_cafes`.
+
+### Places publish (task 473)
+
+- SQL `places_publish(build_id uuid, dry_run boolean) returns jsonb` (migration
+  `places_publish`; security definer, execute for `service_role` only) is the one merge
+  of a build into `cafes`, `cafe_sources`, `cafe_field_sources` and `cafe_match_reviews`.
+  It removes nothing: new cafes are inserted with the build's ids, build-owned `cafes`
+  columns follow the build (a build null overwrites too), only a null
+  `cafe_sources.cafe_id` is filled (live `name`, `confidence`, `raw` stay), field sources
+  and reviews are insert-only. A key live on another cafe is returned in `id_conflicts`.
+  A `camis` another live cafe holds is not moved; a new cafe whose keys are all live on
+  other cafes is not inserted. It raises on a build that is not whole. It locks and
+  `analyze`s the shadow tables first (without statistics 30,000 rows took minutes).
+  `dry_run` anything but false rolls the writes back and returns the same counts.
+- `pipeline/steps/places_publish.py`: step `places_publish`, publishes the single
+  `build_id` of `places_build_cafes` (refuses two). `PLACES_PUBLISH_DRY_RUN=1` for a dry
+  run; `ok` is false on a conflict or error. Not in `pipeline.yml`; never run live yet
+  (the cutover task does that).
+- Tests: `tests/test_task473_*.py` (the `postgres` one runs the step on the real function).
 
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
