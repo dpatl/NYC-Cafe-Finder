@@ -1,20 +1,18 @@
 # CODEBASE: nyc-cafe-web
-Map of `web/` at ba46af2 (after task 406); checks run and counts queried 2026-12-30. Rules:
+Map of `web/` at 4f0b6d3 (after task 415); checks run and counts queried 2026-12-30. Rules:
 `CLAUDE.md`, `factory/PROJECTS.md`. URL parameters and wording: `web/README.md`.
 
-## 1. Where it stands, and what is about to replace it
+## 1. Where it stands
 
-A read-only, local app (no login, no writes). Visitors: search-first home `/` with a map, cafe page
-`/cafes/<id>`. Owner: `/cafes`, `/admin/cafes/<id>` (evidence), `/conflicts`, `/explore`, `/map`.
+A read-only, local app. Visitors: home `/`, cafe page `/cafes/<id>`. Owner: `/cafes`, `/admin/cafes/<id>` (evidence), `/admin/design` (samples),
+`/conflicts`, `/explore`, `/map`.
 
-**`docs/frontend_redesign_v2_brief.md` (2026-12-29) replaces the look and the public side:**
-map-first home, floating search and chips, bottom sheet / side panel list synced to the map, cafe
-detail as a sheet with its own URL, system sans (Inter fallback), light and dark, Wi-Fi/outlets/
-quiet icons (hidden when unknown), neighborhood in rows. Public side = icons, 1-10 score and
-summary; no mention counts, quotes, sources or timeline. Pure logic in `src/lib` can carry over.
-Also `docs/ux_brief.md`. Step 1 (mockups, opportunity 124) is done: the owner picked **option B
-"Floating cards"**. The app still wears "Morning paper". Next: 125 (design system v2), then 126
-(home), 127 (cafe sheet), 128 (owner pages).
+**`docs/frontend_redesign_v2_brief.md`:** map-first home, floating search and chips, bottom sheet /
+side panel list synced to the map, cafe detail as a sheet with its own URL. Public side = icons,
+1-10 score and summary; no mention counts, quotes, sources or timeline. Owner picked mockup option B
+"Floating cards". **125 (design system v2) is done:** new tokens, Inter, round primitives, shell, dark
+map, new `ui/` parts, `Sheet`. **No page uses the new parts yet** (only `/admin/design`). Next: 126
+(home), 127 (cafe sheet), 128 (owner pages); 136 and 140 are related.
 
 This project owns `web/` and `factory/nyc-cafe-web/`; CI, migrations, views, RLS, hours, photos
 and `pipeline/` belong to `nyc-cafe-finder` (raise an opportunity, never edit).
@@ -22,158 +20,161 @@ and `pipeline/` belong to `nyc-cafe-finder` (raise an opportunity, never edit).
 ## 2. Stack and commands
 
 Next.js 16.5 (App Router, server components), React 19, TypeScript 6 strict, Tailwind 4 (CSS
-config), shadcn/ui on Radix, lucide, Recharts 3, MapLibre GL 6.22.0 (exact pin, OpenFreeMap, no
-key), zod 4, `supabase-js` (server only), ESLint 9, Prettier 3, Vitest 5 + jsdom + Testing Library.
-Alias `@/` = `web/src/`. A second Cloudflare toolchain (`vinext`, `*:vinext` scripts) is not used by
-the checks.
+config), shadcn/ui on Radix, lucide, Recharts 3, MapLibre GL 6.22.0 (exact pin, OpenFreeMap),
+zod 4, `supabase-js` (server only), ESLint 9, Prettier 3, Vitest 5 + jsdom. `@/` = `web/src/`.
 
 | What (from the repo root) | Command |
 | --- | --- |
 | Install | `npm --prefix web ci` |
-| Run (owner's one command) | `npm --prefix web run viewer` (installs, then `next dev` on :3000) |
+| Run | `npm --prefix web run viewer` (installs, then `next dev` on :3000) |
 | Lint | `npm --prefix web run lint` (ESLint `--max-warnings 0`, then `prettier --check .`) |
 | Type-check | `npm --prefix web run typecheck` |
-| Test | `npm --prefix web test` (`vitest run`, then `node scripts/smoke.mjs`: build + 12 pages) |
-| Smoke / build / format | `npm --prefix web run smoke` / `run build` / `run format` |
-| Summary report (reads only) | `npm --prefix web run summaries` (fixture, or live with the anon key) |
+| Test | `npm --prefix web test` (`vitest run`, then `node scripts/smoke.mjs`: build + 13 pages) |
+| Smoke / build | `npm --prefix web run smoke` / `run build` |
 
-`checks` in `factory/nyc-cafe-web/config.json` holds the lint, type-check and test commands above
-(run `npm --prefix web ci` first). CI on `main` still checks Python only; a `web` CI job waits in
-PR #207 (`ci/web-checks`). Run for this map at ba46af2: lint and type-check pass, 122 test files,
-7,185 tests passed, 12 skipped, smoke 12/12.
+`checks` in `factory/nyc-cafe-web/config.json` holds the lint, type-check and test commands. CI
+(`.github/workflows/ci.yml`) checks Python only. At 4f0b6d3: lint and type-check pass, smoke 13/13,
+133 test files, 7,937 passed, 13 skipped, **1 failed**: `tests/scaffold.test.ts` criterion 7
+(`git diff --name-only main` must list only `web/`). `baseRef()` takes local `main` before
+`origin/main`, and local `main` here is stale with an unpushed commit `cf`
+(`web/cloudflare.config.ts`). Draft task 386 is the fix; do not move `main` yourself. Because
+`&&` chains them, a vitest failure skips the smoke run: run `run smoke` on its own.
 
-**Real-browser check:** Playwright must not be a `web/` dependency. After `run build`, in `web/`:
-`CAFE_DATA_SOURCE=fixture node node_modules/next/dist/bin/next start --port <p>`, drive it with a
-script kept outside the repo (Chromium in `/opt/pw-browsers`), then stop the server by its PID.
+**Real-browser check:** there is no `/opt/pw-browsers` on this machine and Playwright must not be a
+`web/` dependency. After `run build`, in `web/`:
+`CAFE_DATA_SOURCE=fixture node node_modules/next/dist/bin/next start --port <p>`; drive the system
+Google Chrome headless over the DevTools protocol (CDP) with throwaway scripts kept **outside the
+repo**, at 390x844 (touch) and 1440x900, light and dark; then stop the server by its PID.
+`web/design/v2/README.md` records the last one (task 415; axe from `node_modules`).
 
 ## 3. Layout (`web/`)
+`src/app/` (routes; `page.tsx` = home), `src/components/` (`search/` home, `cafe/`, `ui/`, `map/`,
+`shell/`, owner dirs), `src/lib/` (pure logic; `data/`), `tests/`, `fixtures/`, `design/`, `scripts/`.
 
-| Path | What |
-| --- | --- |
-| `src/app/` | `page.tsx` (home), `cafes/`, `admin/cafes/[id]`, `conflicts/`, `explore/`, `map/`; layout, error, not-found, `globals.css` |
-| `src/components/` | `search/` (home), `cafe/` (public page), `shell/`, `cafes/` (owner), `conflicts/`, `explore/`, `map/`, `ui/` |
-| `src/lib/` | `data/`, `public/`, `search/`, `cafes/`, `conflicts/`, `breakdown/`, `map/`, `site.ts` (public vs owner path, plain error text) |
-| `tests/`, `fixtures/`, `design/`, `scripts/`, `docs/` | Tests and `helpers/`; data snapshot; design artefacts; `smoke.mjs`, `summaries.mjs`; `cafe-score.md` |
-
-## 4. How data reaches the public pages
+## 4. Data flow
 
 - `getDataset()` (`lib/data/index.ts`, `server-only`, once per process) picks by `CAFE_DATA_SOURCE`:
   empty/`fixture` = zod-checked `fixtures/dataset.json`; `supabase` = `supabase-source.ts` with
-  `SUPABASE_URL` + `SUPABASE_SERVER_KEY`. Live reads go through `selectAll` (`readonly-client.ts`,
-  the only `supabase-js` importer). Columns are the zod keys: **add a new field to the schema**.
-- `lib/data/schema.ts`: `cafes`, `mentions` (`attributes` = key -> {value, evidence, locator},
-  sentiment, needs_review), `documents`, `creators`, `matchReviews`, optional `photos`.
-  `lib/public/data.ts` cuts it to the allowlisted `PublicDataset` (documents include
-  `account_handle`/`account_url`). No neighborhood (derived from coordinates) or mention date
-  (join `documents.published_at`).
-- **Every public page calls `toPublicDataset(await getDataset())`**, so live mode needs the server
-  key. `getPublicDataset()` (anon key) is called only by `scripts/summaries.mjs`.
-- `lib/search/search.ts`: `verdictsFor(cafe, confirmed)` gives per wish (quiet, outlets, wifi,
-  laptop, seating) yes/partly/no/unknown from `RULES`; laptop falls back to `work_friendly`.
-  Also `rankCafes`, `searchCafes`, `foldName`. `wording.ts`: `WORDING`, `VALUE_LABELS`.
-- `lib/search/places.ts`: `NEIGHBORHOODS` is a **hand copy** of
-  `pipeline/matching/neighborhoods.py`. `lib/public/cafe-page.ts`: `publicCafePage(data, id)` (null
-  if unknown or match-excluded), `verdictLabel`; `links.ts`: `websiteLink`, `photoOf`; `profile.ts`
-  (quotes) is used only by `/map`.
-- `lib/data/derive.ts` (`mentionsByCafe`, `evidenceRows`) and `lib/cafes/by-source.ts` serve
-  `/admin/cafes/<id>`.
+  `SUPABASE_URL` + `SUPABASE_SERVER_KEY`, read through `selectAll` (`readonly-client.ts`, the only
+  `supabase-js` importer). Columns are the zod keys (`schema.ts`): **add a new field there**.
+- Public pages call `toPublicDataset(await getDataset())` (`lib/public/data.ts`, an allowlist). No
+  neighborhood column (derived from coordinates, `lib/search/places.ts`, a **hand copy** of
+  `pipeline/matching/neighborhoods.py`). Client files restate types; they may not import them.
+- Tables: `cafes` 4,648 (4,500 eligible, 4,458 with coordinates, 361 of them work friendly; **0
+  with hours**), `documents` 435, `content_creators` 150, `cafe_mentions` 1,994 (542 confirmed and
+  matched, on 369 cafes), `cafe_match_reviews` 4,868 (owner only). `cafe_profiles` (531) and other
+  pipeline tables are not read. Web never writes. No photo column. The fixture is small (47 cafes,
+  no hours or photos): add cases in `tests/helpers/`.
 
-## 5. Public cafe page, and the data built for v2 that no page shows
+## 5. Home `/` today (`app/page.tsx`, server, `force-dynamic`)
 
-`app/cafes/[id]/page.tsx` (server, `force-dynamic`): `parseCafeId` -> `publicCafePage` ->
-`CafePhoto`, header (borough + zip), `components/cafe/{working-here,opening-hours,find-it}`,
-`cafe-mini-map` (lazy `PublicMap`). Only the page model reaches components; query parameters are
-ignored; metadata description = name, place, fact labels. Data failure shows `PublicDataProblem`.
+**URL** (`lib/search/parse.ts`): `readHomeParams` -> `{q, page, view}`; `q` cut to 200 chars;
+`page` a positive integer (else 1); `view=map` (else `list`). `homeHref()` builds it. Nothing else
+is read: no selected cafe, chip, bounds or location parameter.
 
-**Tests forbid quotes on it** (`tests/cafe-page.test.tsx`, criterion 5): no quote, source, creator
-or owner link, and no "conflict", "mention" or "evidence" in the HTML. Showing the timeline or
-counts is ruled out by the owner's "Show score and summary" (2026-12-29; drafts 366, 370, 383, 385
-need replanning).
+**Flow:** `getDataset` -> `searchCafes(publicData, q, page)` (`lib/search/search.ts`), or for an
+empty `q` `goodPlacesToStart` (`starters.ts`: at most 12, one per chain, spread over areas; the
+page adds `chain` from owner rows).
+- `parseSearch`: places (only these and name words filter), wishes `quiet|outlets|wifi|laptop|
+  seating` (only rank), `nearMe`/`openNow` (**read, do nothing**), negations (ignored), chips.
+- `SearchResults`: `results` = the **first `page` x 20** (max 10 pages = 200), `total`,
+  `unconfirmed`, `page`, `parsed`, `textUsed`. Each result: `{cafe, tier 1-3, verdicts, score}`;
+  `score` is a ranking number, **not** the public 1-10 score.
+- `verdictsFor(cafe, confirmed)`: per wish yes/partly/no/unknown (+`varies`, `value`) from `RULES`.
 
-All pure, client safe, in `src/lib/public/`, and **imported by no page** (`README.md` has the
-rules): `cafe-summary.ts` (`cafeFacts`, `summaryLine`: max 3 facts, 70 chars, or null); `glance.ts`
-(`cafeGlances`: area, Wi-Fi/outlets/noise/food, summary, mention count, photo); `cafe-overview.ts`
-(`cafeOverview`: `not-enough` or a 1-3 sentence summary; floor 2 facts from 2 documents);
-`timeline.ts` (dated then undated entries, anchor `mention-<id>` is a contract);
-`timeline-filter.ts` (URL state); `summary-coverage.ts` (behind `npm run summaries`).
+**Page:** h1, `SearchForm` (GET `/`), three example links, `SearchChips` (server; each is a link
+that **removes** its words via `withoutChip`; there is **no helper that adds a wish or place**),
+`SearchNotes`, a phone-only "Map"/"List" link, then `lg:grid-cols-2`: `ResultList` (tier 1
+`result-card`, else `result-row`; one link each, via `cafe-name-link`) + `ShowMore` (client;
+`replace`, no scroll; finds `#results a[href^="/cafes/"]`), and `SearchMap`.
 
-**Cafe score:** wanted on the public side, but the formula in `docs/cafe-score.md` still waits for
-the owner (task 358); **no code computes a score** (`cafe-score-doc.test.ts` checks the document).
+**Map:** gets exactly the listed cafes (`mapCafes`: id, name, place text, href, lat, lng,
+workFriendly): at most 12 on an empty search, at most 200 otherwise, never all cafes.
+`components/search/search-map.tsx` (client) holds the chosen cafe in **local state**: a pin tap
+shows a preview card under the map; **the list and map do not know each other** and the URL does
+not change. It mounts only from `lg` (64rem, `matchMedia`) or with `view=map`.
 
-## 6. Home search and result components
+**`components/map/public-map.tsx`** (client, loaded by `LazyPublicMap` in `map-view.tsx`, `ssr:
+false`): props `geojson` (`{id,name,workFriendly}` points), `selectedId`, `onSelectHref(id)`,
+`onSelect?`, `fit?`, `focus?` (`[lng,lat]`, the one-cafe map). Clusters up to zoom 14; `fit` refits
+when the set of places changes, with fixed 40px padding (maxZoom 15), and puts the credit and a
+count note under the map. **No** prop for padding around a sheet, pan to selection, move/bounds
+events, empty-map click, user location or external hover; a selected cafe inside a cluster is not
+drawn. `focus`/`fit` are read once. Styles are OpenFreeMap `liberty` / `dark` by device theme, with
+layers re-added in token colours on change.
 
-`app/page.tsx` (server): `readHomeParams` (`/?q=&page=&view=map`) -> `searchCafes`, or
-`goodPlacesToStart` (`lib/search/starters.ts`) when `q` is empty; 20 a page, at most 200;
-`parse.ts` reads the text ("Near me" and "Open now" still change nothing).
-`components/search/`: `result-list` (tier 1 = `result-card`, tiers 2-3 = `result-row`),
-`verdicts.tsx` (`VerdictList`), `cafe-name-link` (the only link; its `::after` covers the card, so
-nothing inside may be positioned), `show-more` and `search-map` (client; MapLibre loads only when
-shown). Shell: `app/layout.tsx`, `SiteHeader` (owner nav only on owner paths), `SiteFooter`.
+**`/map`** (owner) uses `lib/map/map.ts` (`mapPoints`, `toGeoJson`, `isOnMap`, `?show=all&cafe=<id>`):
+work friendly by default (361 live), or all 4,458.
 
-## 7. Tables (live, 2026-12-30)
+**Shell:** `app/layout.tsx` always renders `SiteHeader` (name; owner nav on owner paths), `<main
+class="mx-auto max-w-7xl px-4 py-8 sm:px-6">` and `SiteFooter` (visitors: a line and "Owner"). A
+full-bleed map home has to change or escape this for public paths only.
 
-Read by web/: `cafes` 4,648 (**0 with hours**), `documents` 351 (never `body`, `raw_meta`),
-`content_creators` 55, `cafe_mentions` 1,915 (live only), `cafe_match_reviews` 4,868 (owner source
-only, pending ones). `cafe_profiles` (531) and the other pipeline tables are not read. Web never
-writes. There is no photo column.
+## 6. Public cafe page `/cafes/<id>`
 
-**Evidence is thin:** 525 confirmed, matched mention rows on 358 cafes; about 75 cafes clear the
-summary floor (REPORT.md, not re-counted). The fixture (47 cafes, 22 confirmed mentions on 12, no
-hours or photos) is small: add cases in `tests/helpers/*-sample.ts` or `rows.ts`.
+`app/cafes/[id]/page.tsx` (server, `force-dynamic`): `parseCafeId` -> `publicCafePage(data, id)`
+(`lib/public/cafe-page.ts`); null -> `notFound()` (404); data failure -> `PublicDataProblem`. Query
+parameters are ignored, so "Back to the search" is a plain link to `/`. Title `<name> | NYC Cafe
+Finder`, description = name, address, borough, fact labels. **No intercepting or parallel routes**:
+it is a full page, not an overlay.
 
-## 8. Design system today ("Morning paper"; 125 replaces it)
+Model `PublicCafePage`: `id`, `name`, `place {address?, borough?, zipcode?}`, `website {href,label}
+| null`, `location {latitude,longitude} | null`, `facts [{subject, label, tone:
+yes|partly|no|varies}]`, `noInfoOn: string[]`, `hours: string[] | null`, `photo {imageUrl,
+sourceUrl, credit} | null`. **No area, summary or score.** Rendered by `components/cafe/`:
+`cafe-photo` (client), `working-here` (badges), `opening-hours`, `find-it` -> `cafe-mini-map`
+(`PublicMap` with `focus`, 240px). `tests/cafe-page.test.tsx` criterion 5 forbids quotes, sources,
+creators, owner links and "conflict", "mention", "evidence" in the HTML.
 
-- **Tokens:** only `src/app/globals.css` (no `tailwind.config`; PostCSS plugin). One `:root` with
-  23 hex colours (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `accent`,
-  `muted`, `destructive`, `warning`, `success`, their `-foreground`s, `border`, `input`, `ring`),
-  `--radius: 2px`, three font variables; `@theme inline` removes Tailwind's palette, maps them, sets
-  type scale, `--spacing`, square `lg`/`xl` corners and an invisible `shadow-soft`. No dark theme.
-  `@source not "../../design";` sits right after the import.
-- **Fonts:** `src/app/fonts/` (Newsreader 500, Source Sans 3 400/600, OFL), `@font-face` in
-  globals.css; no `next/font`, no other host.
-- **Primitives** (`components/ui/`, shadcn new-york on Radix, `cva`, `cn()`): `button`, `badge`,
-  `card`, `input`, `native-select`, `select`, `table`, `tabs`. **No sheet or chip** (search chips
-  are outline buttons in `components/search/`). Icons: lucide. Shell: `components/shell/`.
-- **`DESIGN.md`:** tokens, type, component rules, photography, per-page layouts, charts, plus
-  "Pending: redesign v2" (records pick B; no v2 values).
-- **Map:** OpenFreeMap **`liberty`** style (`STYLE_URL` in `components/map/public-map.tsx`; no dark
-  variant). Cafe layers read `--primary`, `--primary-foreground`, `--accent`, `--foreground` when
-  added and convert them to rgba (a theme change would not re-read them).
+**Built but shown by no page** (`lib/public/`, pure): `glance.ts` `cafeGlances(data, ids, places)`
+-> `{id, name, area, facts[wifi|outlets|noise|food {label,tone,varies}], summary, mentions, photo}`
+(**drop `mentions` on the public side**); `cafe-summary.ts` (`cafeFacts`, `summaryLine`: max 3
+facts, 70 chars, or null); `cafe-overview.ts` (`cafeOverview`: `not-enough` or 1-3 sentences; about
+75 cafes clear its floor, not re-counted); `timeline*.ts` (ruled out publicly).
+**Score:** no code computes one; `docs/cafe-score.md` waits for the owner (task 358).
 
-**Tests that pin this look** (125 must rewrite them with the code):
+## 7. New UI parts (`components/ui/`; none takes data-layer types)
 
-| Test (`tests/`) | Pins |
+| Part | Props and behavior |
 | --- | --- |
-| `design-tokens.test.ts` | exactly those colour names, **one `:root`** (a dark `@media` `:root` fails), palette = mood board A, radius <= 2px, flat shadow, both fonts byte-identical to the board's (< 400 KB, none unused), h1/h2 classes, DESIGN.md's top and sections |
-| `ui-primitives.test.tsx` | compiled look of the 8 primitives: square, 1px borders, ink rule on `Card`, no shadow, weights 400/500/600, focus ring, contrast |
-| `contrast.test.ts`, `helpers/contrast.ts` | the helper; `PAIRS` (used by design-tokens) lists today's token pairs |
-| `mood-board.test.ts` | `design/mood-board/` only |
-| `v2-mockups.test.ts` | the mockups, and (not skipped later) DESIGN.md's "Pending: redesign v2" section naming "Morning paper ... until", "the app", "opportunity 125": **removing it fails** |
-| `shell`, `visitor-shell`, `home-*`, `result-cards`, `search-*`, `breakdown-chart-look`, `*-docs` | layout, classes, wording, DESIGN.md sentences |
-| `public-map`, `public-map-package`, `cafe-mini-map` | the `liberty` URL; `public-map` reads the first `:root` |
+| `Chip` (client) | button props + `pressed: boolean` (required), `asChild?` (child link becomes the chip; `aria-current`). Caller owns state. 36px pill, check mark when on, `shadow-float`; leave 8px between wrapped rows |
+| `FactIcon` / `FactIcons` | `fact: "wifi"\|"outlets"\|"quiet"`, `size?: "row"\|"sheet"`; `facts[]`, `className?`; also `knownFacts()`. Draws only those given; no "no" or unknown state |
+| `Score` | `value: number \| null`; draws "n/10" only for an integer 1-10; `isScore()` |
+| `CafeRow` | `name`, `href`, `area?`, `summary?` (one truncated line), `facts?`, `score?`, `thumbnail?` (URL), `selected?` (ring, `aria-current="true"`). A card that is one `next/link`; no `onClick`, hover or `id` props; no photo credit |
+| `RowThumbnail` (client) | `src`; 64px, hides itself on load error |
+| `Sheet` (client) | `label`, `position: "peek"\|"half"\|"full"`, `onPositionChange`, `header`, `children`, `surface?: "background"` (list) `\|"card"` (cafe), `onClose?` (adds Close), `halfHeight?=478`, `top?=20` (desktop; 84 under a search bar). Controlled. `position: fixed; z-40`; below `wide` (900px) a bottom sheet dragged by grab bar/header (peek 104px), from 900px a 408px left panel with no positions. A labelled region, not a modal: no focus trap, Escape or focus return |
 
-**Test setup:** `vitest.config.mts`: jsdom by default, `tests/**` and `src/**/*.test.ts(x)`. Lib
-tests sit beside code, page tests in `tests/` (no network; mocked `server-only`, `next/navigation`,
-MapLibre, `matchMedia`). `src/guards.test.ts`: no writes, no secrets. `smoke.mjs` asserts page texts.
+`Button` has `size="touch"` (46px). Other primitives: `badge`, `card`, `input`, `native-select`,
+`select`, `table`, `tabs`. There is no floating search box component.
 
-## 9. Design artefacts (`web/design/`)
+## 8. Design system
 
-- **`v2-mockups/`** (401-403): static `{a,b,c}-{home,search,cafe}.html` (+ `a-extras-*`) on
-  `shared.css` and `a|b|c.css`, `fonts/` (Inter 400-700), `photos/*.svg`, 40 screenshots (390 and
-  1440 px, light and dark), `README.md` with the owner's pick. Under 12 MB by test.
-- **`b.css` is the source for 125:** light / dark: `background` #eef3ef/#121714, `foreground`
-  #16201a/#eff5f1, `card` #ffffff/#1e2621, `muted` #e9efea/#29322c, `muted-foreground`
-  #526058/#a6b4ab, `primary` = `ring` #16703f/#55c886, `primary-foreground` #ffffff/#052312,
-  `secondary` #e0f1e6/#173a27, `secondary-foreground` #0f5330/#b6eccc, `border` #dde6df/#2f3932,
-  `input` #7c887f/#748279. **No** `popover`, `accent`, `destructive`, `warning`, `success`.
-- B's shapes: radii sheet 30px (28 desktop), search 26, button 23, row card 20, chip 18, thumbnail
-  16; desktop (from 900px) panel 408px. `shared.css`: `--shadow-float`, `--shadow-sheet`, stack
-  `-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif` at 15px, dark by
-  `prefers-color-scheme`, hand-drawn map colours (not a real tile style). B uses a moon for quiet.
-- **`mood-board/`**: Morning paper's source. **`shell/`, `pages/`, `home/`, `cafe/`**: screenshots
-  of the built app (**no screenshot script committed**).
-- **Whole-`web/` rules:** image files only under `web/design/`; no real key or project URL; no
-  Playwright dependency. Prettier checks `design/`; the colour-literal scan covers `src` only.
+- Tokens only in `app/globals.css`: light `:root` and a dark `prefers-color-scheme` `:root`;
+  `@theme inline` removes Tailwind's palette; radii sm 8 to 3xl 30; `shadow-float`, `shadow-sheet`;
+  `--duration-sheet`; breakpoint `wide:` 56.25rem (**the home still uses `lg`, 64rem**); 15px body.
+  `cn()` knows the shadow names. No hex or palette classes elsewhere.
+- `web/DESIGN.md`: "Component rules", "Search chips and results", "Search map", "Photography"
+  (linked photos local only), "Floating sheet", "Shell and widths", "Page layouts". Update it with a
+  layout change: tests read it.
+- Target layouts for 126/127: `web/design/v2-mockups/b-{home,search,cafe}.html` (+ `b.css`,
+  `shared.css`, `screenshots/`).
+
+## 9. Tests that pin the current pages
+
+`vitest.config.mts`: jsdom, `tests/**` and `src/**/*.test.ts(x)`; no network (mocked `server-only`,
+`next/navigation`, MapLibre (`helpers/fake-maplibre.ts`), `matchMedia`; `helpers/home-page.tsx`,
+`cafe-page.tsx`, `sheet.tsx`). Replace these together with the code they pin:
+
+| Change | Tests in `web/tests/` |
+| --- | --- |
+| 126 home | `home-page`, `home-page-sweep`, `home-map-view`, `home-map-loading`, `home-show-more`, `home-docs` (README, DESIGN.md sentences, screenshots), `result-cards`, `search-results`, `search-chips`, `search-map`, `search-map-loading` |
+| 127 cafe | `cafe-page`, `cafe-page-hours-photo`, `cafe-page-docs` (docs, screenshots), `cafe-mini-map*` (4 files) |
+| Either | `smoke.mjs` + `smoke.test.ts` (`/`: h1 "Find a cafe to work from", "DEVOCION", "Remove Quiet", "No info on noise"; `/cafes/739`: name, "Reports vary on outlets"; unknown id 404), `shell`, `shell-look`, `visitor-shell`, `app-shell`, `header-phone-width` (header/footer), `readme-final` |
+| If `PublicMap` changes | `public-map*` (5 files), `map-credit-contrast`, `map-page*` |
+
+Lib tests beside the code (`lib/search`, `lib/public`) and the `ui/` part tests (`cafe-row`,
+`chip-icons-score`, `sheet*`, `v2-browser-fixes`, `admin-design-page`) should stay green.
+`design-tokens`, `morning-paper-sweep`, `guards` sweep all of `src`.
 
 ## 10. Conventions
 
@@ -185,15 +186,12 @@ MapLibre, `matchMedia`). `src/guards.test.ts`: no writes, no secrets. `smoke.mjs
   pure logic in `src/lib`; no hex or palette classes outside `globals.css`; no `next/image`.
 
 ## 11. Gaps and fragile spots
-
-- **Branch-diff tests** compare with local `main` (keep it current): `scaffold.test.ts` fails on
-  any change outside `web/` (also docs-only factory branches) and on a changed web `config.json`;
+- **Branch-diff tests** compare with local `main` (section 2): `scaffold.test.ts` also fails on
+  docs-only factory branches and a changed web `config.json`;
   `explore-rows-page-size-guards.test.ts` freezes `.env.example`.
 - **Guards** reject `.insert( .update( .upsert( .delete( .rpc(` and `URLSearchParams.delete`.
-- Live mode of the pages is untested against the real database; every page would load the whole
-  dataset, and hand-copied place circles overlap. Cafe names are shown as stored, often ALL CAPS.
-- The summary, glance, overview and timeline modules have no caller in the app; live checks
-  (tasks 361, 365, 384) wait for keys. `publicCafeProfile` is used only by `/map`.
-- Waiting on the owner (REPORT.md): score formula (358), rows with no facts (idea 136), search
-  bar while a cafe is open on desktop (140), small fixes 387, 388, 394-397, PR #207.
-- Older UI follow-ups: tasks 350, 351 (map notes and preview), 352 (two links named "Map").
+- Live mode is untested; every page loads the whole dataset. Cafe names are shown as stored, often ALL CAPS.
+- Few cafes have facts, so most rows would have a name and area only (idea 136). No hours, so
+  "Open now" cannot work; no location use for "Near me".
+- Sheet and row follow-ups in draft: 419, 433, 437-439, 447. Map follow-up 431 (style fetch fails
+  after a theme change). Older home/cafe drafts (295-306, 314-320, 325-327) may be overtaken.
