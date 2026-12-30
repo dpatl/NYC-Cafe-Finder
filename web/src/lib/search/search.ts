@@ -138,7 +138,10 @@ export function verdictsFor(
 }
 
 /** Every word starts a word of the cafe's name or address. */
-function hasWords(cafe: Cafe, words: readonly string[]): boolean {
+export function hasWords(
+  cafe: Pick<Cafe, "name" | "address">,
+  words: readonly string[],
+): boolean {
   const own = normalizeWords(`${cafe.name} ${cafe.address ?? ""}`);
   return words.every((word) => own.some((other) => other.startsWith(word)));
 }
