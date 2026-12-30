@@ -59,16 +59,21 @@ import {
   type SearchParams,
 } from "./helpers/home-page";
 import {
+  BAR_END,
   beside,
   changeScreen,
+  CHIPS_END,
   DESKTOP,
   glideTo,
   grab,
   installScreen,
   PHONE,
   restAt,
+  restWith,
   SCREENS,
   setScreen,
+  SHORT_PHONE,
+  SHORTEST_PHONE,
   uncovered,
   type Point,
 } from "./helpers/home-screen";
@@ -385,6 +390,97 @@ describe("criterion 3: the covered part of the map does not count", () => {
     const { root } = await openAtRest();
     await expectInView(root, [1, 2, 4]);
   });
+
+  // Task 455: the row of chips lies on the map under the search bar.
+  it.each(["half", "peek"] as const)(
+    "a phone at %s: a cafe under the chips is not counted nor listed",
+    async (position) => {
+      serve(dataset([cafeAt(1, "ALONE", HERE)]));
+      const { root, map } = await openAtRest();
+      await setSheet(root, position);
+      const sheet = PHONE.height - (position === "half" ? 478 : 104);
+      for (const [y, ids] of [
+        [BAR_END - 10, []],
+        [BAR_END + 6, []],
+        [90, []],
+        // Where the pin of the UX check was.
+        [104, []],
+        [CHIPS_END - 5, []],
+        [CHIPS_END + 5, [1]],
+        [sheet - 5, [1]],
+        [sheet + 5, []],
+      ] as const) {
+        await restWith(map, HERE, [195, y]);
+        await settle();
+        expect([y, rowIds(root), inView(root)]).toEqual([y, ids, ids.length]);
+      }
+    },
+  );
+
+  it("a desktop: the chips beside the bar take nothing away", async () => {
+    setScreen(DESKTOP);
+    serve(dataset([cafeAt(1, "ALONE", HERE)]));
+    const { root, map } = await openAtRest();
+    for (const [x, y, ids] of [
+      [900, 5, [1]],
+      [500, 46, [1]],
+      [900, 104, [1]],
+      [900, 895, [1]],
+      [433, 450, [1]],
+      [423, 450, []],
+    ] as const) {
+      await restWith(map, HERE, [x, y]);
+      await settle();
+      expect([x, y, rowIds(root)]).toEqual([x, y, ids]);
+      expect(inView(root)).toBe(ids.length);
+    }
+  });
+
+  // The sheet is 478px at half on every phone. Where it leaves less than 24px
+  // under the chips, their share gives way, so that the list is not always
+  // empty: a strip of 24px above the sheet counts as uncovered.
+  it.each([
+    ["320 x 640", SHORT_PHONE, true],
+    ["320 x 600", { width: 320, height: 600 }, false],
+    ["320 x 568", SHORTEST_PHONE, false],
+  ])("%s: a strip above the half sheet still counts", async (_l, size, row) => {
+    setScreen(size);
+    serve(dataset([cafeAt(1, "ALONE", HERE)]));
+    const { root, map } = await openAtRest();
+    await expectInView(root, [1]);
+    const sheet = size.height - 478;
+    for (const [y, ids] of [
+      [BAR_END - 6, []],
+      [sheet - 20, [1]],
+      [sheet - 4, [1]],
+      [sheet + 4, []],
+      ...(row ? ([[CHIPS_END - 5, []]] as const) : []),
+    ] as const) {
+      await restWith(map, HERE, [160, y]);
+      await settle();
+      expect([y, rowIds(root), inView(root)]).toEqual([y, ids, ids.length]);
+    }
+  });
+
+  it.each([
+    ["320 x 480", { width: 320, height: 480 }],
+    ["667 x 375, on its side", { width: 667, height: 375 }],
+  ])(
+    "%s: a half sheet over all of the map; peek uncovers it",
+    async (_l, size) => {
+      setScreen(size);
+      serve(dataset([cafeAt(1, "ALONE", HERE)]));
+      const { root, map } = await openAtRest();
+      await restWith(map, HERE, [160, 200]);
+      await expectInView(root, []);
+      const { lng, lat } = map.getCenter();
+      expect([lng, lat, map.getZoom()].every(Number.isFinite)).toBe(true);
+      await setSheet(root, "peek");
+      await expectInView(root, [1]);
+      await restWith(map, HERE, [160, 90]);
+      await expectInView(root, []);
+    },
+  );
 
   it("full keeps the last list, from half and back", async () => {
     const { root, map } = await openAtRest();

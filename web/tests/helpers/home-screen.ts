@@ -16,6 +16,9 @@ export type Point = readonly [longitude: number, latitude: number];
 
 export const PHONE: Size = { width: 390, height: 844 };
 export const DESKTOP: Size = { width: 1440, height: 900 };
+/** Small phones on which the half sheet leaves little of the map. */
+export const SHORT_PHONE: Size = { width: 320, height: 640 };
+export const SHORTEST_PHONE: Size = { width: 320, height: 568 };
 export const SCREENS = [
   ["a phone", PHONE],
   ["a desktop", DESKTOP],
@@ -27,7 +30,19 @@ let screenSize: Size = PHONE;
 const REACH: Record<string, number> = { peek: 104, half: 478, full: 834 };
 
 /**
- * jsdom lays nothing out. The sheet and the search bar get the boxes the design
+ * On a phone, from the top of the window: where the search bar ends, and where
+ * the row of filter chips under it ends (its box is 64 to 116; task 455).
+ */
+export const BAR_END = 64;
+export const CHIPS_END = 116;
+/**
+ * Where the half sheet leaves less than this under the chips, the chips' share
+ * of the covered top gives way, down to the end of the search bar.
+ */
+export const LEAST_ROOM = 24;
+
+/**
+ * jsdom lays nothing out. The sheet, the search bar and the chips get the boxes the design
  * gives them, in case the padding is measured; anything else is as big as the
  * window.
  */
@@ -39,6 +54,11 @@ function boxOf(element: Element): DOMRect {
     if (wide) return new DOMRect(20, 84, 408, height - 104);
     const reach = REACH[sheet.dataset.position ?? "half"]!;
     return new DOMRect(8, height - reach, width - 16, reach - 8);
+  }
+  if (element.closest('[role="group"][aria-label="Filters"]') !== null) {
+    return wide
+      ? new DOMRect(436, 20, width - 436, 52)
+      : new DOMRect(0, BAR_END, width, CHIPS_END - BAR_END);
   }
   const holdsBar =
     element.closest("form") !== null ||
@@ -98,9 +118,10 @@ export function installScreen(size: Size = PHONE): void {
 /** The part of the map that nothing covers. */
 export function uncovered(position = "half") {
   const { width, height } = screenSize;
-  return width >= 900
-    ? { left: 428, top: 0, right: width, bottom: height }
-    : { left: 0, top: 72, right: width, bottom: height - REACH[position]! };
+  if (width >= 900) return { left: 428, top: 0, right: width, bottom: height };
+  const bottom = height - REACH[position]!;
+  const top = Math.max(BAR_END, Math.min(CHIPS_END, bottom - LEAST_ROOM));
+  return { left: 0, top, right: width, bottom };
 }
 
 /** Whether a place is drawn where nothing covers it. */
@@ -148,6 +169,23 @@ export async function restAt(
 ): Promise<void> {
   await act(async () => {
     map.easeTo({ ...centred(place, zoom, position), duration: 0 });
+  });
+}
+
+/** The map comes to rest with the place at this px of the window. */
+export async function restWith(
+  map: FakeMap,
+  place: Point,
+  [x, y]: readonly [x: number, y: number],
+): Promise<void> {
+  const offset = [x - screenSize.width / 2, y - screenSize.height / 2];
+  await act(async () => {
+    map.easeTo({
+      center: [...place],
+      zoom: OPENING.zoom,
+      offset,
+      duration: 0,
+    });
   });
 }
 
