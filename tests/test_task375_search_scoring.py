@@ -61,6 +61,18 @@ AMBIGUOUS = [
     "lic",
     "ues",
 ]
+# Task 399: area names that also exist far from NYC may lose their signal in a search item too.
+TASK399_AREAS = [
+    "chinatown",
+    "little italy",
+    "union square",
+    "financial district",
+    "st george",
+    "st. george",
+    "saint george",
+    "harlem",
+    "manhattan beach",
+]
 BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
 
 Flags = list[tuple[bool, bool]]  # (names_cafe, nyc_signal) per caption
@@ -227,7 +239,10 @@ def test_criterion_p_sweep_live_bodies_as_search_items(tmp_path: Path) -> None:
             assert any(name in body.casefold() for name in may_count), body
         assert before or not nyc, body
         if before and not nyc:
-            assert any(re.search(rf"\b{a}\b", body.casefold()) for a in AMBIGUOUS), body
+            assert any(
+                re.search(rf"\b{re.escape(a)}\b", body.casefold())
+                for a in [*AMBIGUOUS, *TASK399_AREAS]
+            ), body
 
 
 # --- the documents route is unchanged ---------------------------------------------------
