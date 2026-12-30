@@ -252,6 +252,16 @@ needs to import `pipeline`.
 - `tests/test_places_lineage.py` holds code to `STEP_IO`; steps not there yet are
   `xfail(strict=True)` naming the task that removes the mark.
 
+### Places build step (task 469)
+
+- `pipeline/steps/places_build.py`: step `places_build`, `build_cafes` over the three
+  landing and three state tables (own pager, ordered by each table's unique key; these
+  tables have no `id`), replacing the four `places_build_*` shadow tables under one new
+  `build_id`. `PLACES_BUILD_DRY_RUN=1` writes nothing. Maps `dohmh_places.raw` to
+  `DohmhRecord` itself. Not in `pipeline.yml` yet. Cafes without a name are left out of
+  `places_build_cafes` (ids in `data.unnamed_cafes`) but keep their source rows. No
+  transaction: publishing must refuse more than one `build_id` in `places_build_cafes`.
+
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
 - `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
