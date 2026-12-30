@@ -111,7 +111,8 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
 ## Component rules
 
 - Use the primitives in `src/components/ui/` (button, badge, table, input,
-  select, native-select, card, tabs) before writing new markup. Filter menus
+  select, native-select, card, tabs, chip, fact-icon, score, cafe-row) before
+  writing new markup. Filter menus
   use `NativeSelect` (a browser `<select>`); `Select` is for custom content. Add further shadcn/ui
   components there and restyle them to token classes.
 - Colours come from tokens only: no hex, no literal `rgb()`/`hsl()`/`oklch()`,
@@ -149,6 +150,25 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   `https` address.
 - Parts that sit side by side are also separated as text (a space between
   them), so copied text and screen readers do not run words together.
+- `Chip` is a toggle filter: a 36px pill with 13.5px text on `bg-card` with
+  `shadow-float`; on, `bg-primary`, the 600 weight and a check mark, so the
+  state is not shown by colour alone. An invisible extension makes its tap area
+  44px high without widening it, so leave at least 8px between wrapped lines of
+  chips. It is a `<button aria-pressed>`; the caller owns the state. With
+  `asChild` it is its link instead, which says it is on with `aria-current`.
+- `FactIcon` draws one confirmed fact, "Wi-Fi", "Outlets" or "Quiet" (a moon),
+  as a filled `--primary` disc: 22px in a row, 28px in the cafe sheet.
+  `FactIcons` draws those given, in that order; an unknown fact is neither drawn
+  nor worded.
+- `Score` is "8/10" in a `bg-secondary` tile, read as "Score 8 out of 10". For
+  anything but a whole number from 1 to 10 it draws nothing. It computes no
+  score.
+- `CafeRow` is a 20px card at least 84px high, all of it one link: the name
+  (`text-md`, 600, as given, wrapping), the area, a one-line summary, the fact
+  icons, the score and a 64px picture with 16px corners. A part it is not given
+  leaves no gap, and a picture that does not load goes away. The selected row
+  has `aria-current` on its link and a ring; keyboard focus draws a ring, a
+  thicker one on a selected row. It shows no mention count, quote or source.
 - The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
   header, nav and footer; pages render only their own content, starting with
   one `h1`. Public pages have only the product name in the header, and a footer
