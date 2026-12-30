@@ -594,6 +594,100 @@ def _without_creator_link_update(name: str, sql: str) -> str:
     return _LINK_FUNCTION_BODY.sub(body, sql)
 
 
+# Task 473: ``places_publish(build_id, dry_run)`` updates the build-owned columns of ``cafes`` and
+# fills links in ``cafe_sources`` when the function runs (step ``places_publish``); applying the
+# migration changes no rows. Only in that file, only inside that function's body, and only when
+# every ``set`` target is listed here.
+_PUBLISH_FILE = "_places_publish.sql"
+_PUBLISH_FUNCTION_BODY = re.compile(
+    r"(create or replace function places_publish ?\([^$]*? as (\$[a-z0-9_]*\$))(.*?)(\2)"
+)
+_PUBLISH_UPDATE = re.compile(r"\bupdate (cafes|cafe_sources)(?: (?:as )?\w+)? set ")
+_PUBLISH_TARGETS = {
+    "cafes": frozenset(
+        "camis name address borough zipcode phone website latitude longitude opening_hours"
+        " source last_inspection_date neighborhood_code updated_at".split()
+    ),
+    "cafe_sources": frozenset(("cafe_id", "updated_at")),
+}
+
+
+def _set_list(sql: str, start: int) -> tuple[list[str], int] | None:
+    """The assignments from ``start`` to the first ``from``/``where``/``returning`` outside
+    parentheses, and where they end; None (never exempt) if that cannot be read safely."""
+    parts, depth, begin = [], 0, start
+    for token in re.finditer(r"[(),;']|(?<!distinct )\b(?:from|where|returning)\b", sql[start:]):
+        at, text = start + token.start(), token.group()
+        if text in (";", "'"):
+            return None
+        if text == "(":
+            depth += 1
+        elif text == ")":
+            depth -= 1
+            if depth < 0:
+                return None
+        elif depth == 0:
+            parts.append(sql[begin:at])
+            if text != ",":
+                return parts, at
+            begin = at + 1
+    return None
+
+
+def _without_places_publish_updates(name: str, sql: str) -> str:
+    """``sql`` with task 473's exempt updates removed (that file only)."""
+    if not name.endswith(_PUBLISH_FILE):
+        return sql
+
+    def body(function: re.Match[str]) -> str:
+        text, kept, done = function.group(3), "", 0
+        for stmt in _PUBLISH_UPDATE.finditer(text):
+            if (assignments := _set_list(text, stmt.end())) is None:
+                continue
+            parts, end = assignments
+            columns = ",".join(part.split("=")[0].strip(" ()") for part in parts)
+            targets = {c.strip().split(".")[-1] for c in columns.split(",")}
+            if targets <= _PUBLISH_TARGETS[stmt.group(1)]:
+                kept, done = kept + text[done : stmt.start()], end
+        return function.group(1) + kept + text[done:] + function.group(4)
+
+    return _PUBLISH_FUNCTION_BODY.sub(body, sql)
+
+
+@pytest.mark.parametrize(
+    ("statement", "exempt"),
+    [
+        ("update cafes c set name = b.name, updated_at = now() from places_build_cafes b", True),
+        ("update cafes c set (name, phone) = (b.name, b.phone) from places_build_cafes b", True),
+        ("update cafe_sources s set cafe_id = b.cafe_id from places_build_sources b", True),
+        ("update cafes c set name = b.name, chain = null from places_build_cafes b", False),
+        ("update cafes c set work_friendly = coalesce(null, true) where true", False),
+        ("update cafe_sources s set source_id = 'x' where true", False),
+        ("update cafe_sources l set raw = '{}' where true", False),
+        ("update cafe_sources l set raw = b.raw from places_build_sources b", False),
+        (
+            "update cafes c set name = (select b.name from t b where b.id=c.id), chain = null"
+            " where true",
+            False,
+        ),
+        ("update cafes c set name = (select b.name from t b where b.id=c.id) where true", True),
+        ("update cafes c set name = (a is distinct from b), chain = null where true", False),
+        ("update cafes c set name = a is distinct from b, chain = null where true", False),
+        ("update cafes c set name = '(', chain = ')' where true", False),
+    ],
+)
+def test_task473_only_build_owned_updates_inside_places_publish_are_exempt(
+    statement: str, exempt: bool
+) -> None:
+    head = "create or replace function places_publish(build_id uuid, dry_run boolean) as $$ "
+    inside = normalise(f"{head} begin {statement}; end $$;")
+    outside = normalise(f"{head} begin end $$; {statement};")
+    name = "20261231000000_places_publish.sql"
+    assert ("update cafe" not in _without_places_publish_updates(name, inside)) is exempt
+    assert _without_places_publish_updates(name, outside) == outside
+    assert _without_places_publish_updates("20261231000000_other.sql", inside) == inside
+
+
 @pytest.mark.parametrize("table", PROTECTED_TABLES)
 def test_task24_criterion_2_no_update_or_delete_of_product_rows(table: str) -> None:
     for path in _sql_files():
@@ -601,6 +695,7 @@ def test_task24_criterion_2_no_update_or_delete_of_product_rows(table: str) -> N
         updates = _without_creator_link_update(
             path.name, _without_work_friendly_update(path.name, sql)
         )
+        updates = _without_places_publish_updates(path.name, updates)
         assert not re.search(rf"\bupdate (only )?{table}\b", updates), (
             f"{path.name} updates {table}"
         )

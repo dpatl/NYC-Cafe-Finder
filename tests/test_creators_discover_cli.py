@@ -379,6 +379,7 @@ def test_task374_spec_no_pipeline_step_added() -> None:
         "osm_refresh",
         "overture_refresh",
         "places_build",
+        "places_publish",  # task 473
         "profiles_refresh",
     }, steps
 

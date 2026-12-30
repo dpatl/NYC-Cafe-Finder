@@ -64,6 +64,8 @@ def test_criterion_4_migration_committed_and_newest() -> None:
         "_creator_candidates.sql",
         # Task 467: the service-only places landing, state and shadow tables.
         "_places_build_tables.sql",
+        # Task 473: the service-only places_publish() function.
+        "_places_publish.sql",
     )
     others = [
         p.name

@@ -29,6 +29,7 @@ EXISTING_STEPS = {
     "osm_refresh",
     "overture_refresh",
     "places_build",  # task 469
+    "places_publish",  # task 473
     "profiles_refresh",
     "creators_link",  # task 372
     "dohmh_land",  # task 470

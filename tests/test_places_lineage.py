@@ -5,7 +5,7 @@ finds what the code really does (``table_calls``) and finds cycles (``find_cycle
 These tests hold the declared design to its shape, and the code to the declaration.
 
 A case of ``test_criterion_4_code_matches_its_declaration`` whose step still has the old
-read-then-write path, or does not exist yet, is ``xfail(strict=True)`` and names the task
+read-then-write path is ``xfail(strict=True)`` and names the task
 that flips it. That task removes the mark: strict makes a forgotten mark fail the suite.
 """
 
@@ -290,6 +290,24 @@ def test_criterion_3_real_rpc_steps(lineage: Any, step: str, rpc: str) -> None:
     assert _calls(lineage, STEPS_DIR / f"{step}.py") == (set(), {rpc})
 
 
+@pytest.mark.parametrize("name", ['"places_publish"', "RPC"], ids=["literal", "constant"])
+def test_task473_places_publish_rpc_counts_as_the_tables_behind_it(
+    lineage: Any, tmp_path: Path, name: str
+) -> None:
+    """Only this function is known: another rpc in the same module is still its own name."""
+    path = _module(
+        tmp_path,
+        f"""
+        RPC = "places_publish"
+
+        def run(client):
+            client.rpc({name}, {{"dry_run": True}}).execute()
+            client.rpc("places_publish_other", {{}}).execute()
+        """,
+    )
+    assert _calls(lineage, path) == (SHADOW, LIVE | {"places_publish_other"})
+
+
 # --- criterion 4: shape of the declared design, and code against declaration ----------
 
 
@@ -343,7 +361,7 @@ def _until(step: str, task: int, why: str) -> Any:
     [
         "dohmh_land",
         "places_build",
-        _until("places_publish", 473, "the step does not exist yet"),
+        "places_publish",
         _until("overture_refresh", 475, "the step still reads and writes the live tables"),
         _until("osm_refresh", 475, "the step still reads and writes the live tables"),
     ],

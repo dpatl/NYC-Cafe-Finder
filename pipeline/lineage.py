@@ -37,6 +37,9 @@ STEP_IO: dict[str, tuple[frozenset[str], frozenset[str]]] = {
 _ROOT = Path(__file__).resolve().parent.parent
 _FOLLOWED = ("pipeline.places", "pipeline.steps._")
 _WRITE_VERBS = frozenset({"insert", "upsert", "update", "delete"})
+# SQL functions whose tables are known: rpc name -> (tables read, tables written). Any other
+# rpc counts as a write of its own name.
+_RPC_IO = {"places_publish": (_SHADOW, _LIVE)}
 
 Edge = tuple[str, str]
 Use = tuple[bool, str]  # (is a write, table or rpc name, or parameter name)
@@ -182,7 +185,8 @@ def table_calls(module_path: Path) -> tuple[set[str], set[str]]:
     """The ``(reads, writes)`` of the step module at ``module_path``, read and not run.
 
     Covers ``.table("<name>")`` (``select`` reads; ``insert``, ``upsert``, ``update``
-    and ``delete`` write) and ``.rpc("<name>")`` (a write), in the module and in the
+    and ``delete`` write) and ``.rpc("<name>")`` (a write of its name, or the tables
+    ``_RPC_IO`` lists for it), in the module and in the
     functions it uses from ``pipeline.places`` and the ``pipeline.steps._*`` helpers,
     including a name passed to a helper (``fetch_all(client, "cafes", ...)``).
     Raises ``ValueError`` only when a call it recognises has a ``.table(...)`` without
@@ -201,10 +205,13 @@ def table_calls(module_path: Path) -> tuple[set[str], set[str]]:
         uses.found |= scan.symbol(module, name).found
     for stmt in module.other:
         scan.statement(module, stmt, uses)
-    return (
-        {name for is_write, name in uses.found if not is_write},
-        {name for is_write, name in uses.found if is_write},
-    )
+    reads = {name for is_write, name in uses.found if not is_write}
+    writes = {name for is_write, name in uses.found if is_write}
+    for rpc in writes & _RPC_IO.keys():
+        writes.remove(rpc)
+        reads.update(_RPC_IO[rpc][0])
+        writes.update(_RPC_IO[rpc][1])
+    return reads, writes
 
 
 def find_cycles(edges: Iterable[Edge]) -> list[list[str]]:
