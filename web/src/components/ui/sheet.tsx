@@ -270,7 +270,9 @@ export function Sheet({
       <div
         inert={hidden && !wide}
         className={cn(
-          "min-h-0 flex-auto overflow-y-auto overscroll-contain",
+          // The scroll padding keeps the focus ring of a link whole when the Tab
+          // key scrolls that link into view.
+          "min-h-0 flex-auto scroll-py-1.5 overflow-y-auto overscroll-contain",
           // Gone once the sheet has come down to peek, back at once.
           hidden &&
             "max-wide:invisible max-wide:transition-[visibility] max-wide:duration-(--duration-sheet)",

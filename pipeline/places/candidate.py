@@ -16,8 +16,8 @@ _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 class CafeCandidate:
     """One place from an external source, normalised for matching against ``cafes``.
 
-    ``source`` is ``"overture"`` or ``"osm"``; ``raw`` is the original record. ``raw`` is
-    left out of equality and hashing, so candidates are hashable.
+    ``source`` is ``"overture"``, ``"osm"`` or ``"dohmh"``; ``raw`` is the original record.
+    ``raw`` is left out of equality and hashing, so candidates are hashable.
 
     ``alternate_categories`` holds only the source's true alternates;
     ``category_hierarchy`` holds the taxonomy path from root to leaf (for example

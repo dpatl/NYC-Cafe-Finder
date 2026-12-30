@@ -1,20 +1,11 @@
-// Task 282: loading, building and reading the search components for their
-// tests (tests/search-chips.test.tsx, tests/search-results.test.tsx).
-// Test-only.
+// Loading the search components for their tests, and reading what a rendered
+// part says and how its classes look (tasks 282 and 337). Test-only. Task 452
+// removed the parts for the old result cards, rows and chips.
 //
-// Props assumed (the spec names none):
-//   SearchChips  { q, chips, textUsed }   chips as `parseSearch(q).chips`
-//   SearchNotes  { parsed, textUsed }     both as `searchCafes` returns them
-//   ResultCard   { result, wishes }       one of `searchCafes(...).results`,
-//   ResultRow    { result, wishes }       and `parsed.wishes`
-// Task 337: both are also given `places` (`parsed.places`), so that a
-// neighborhood named in the search can come first. A card may take it under
-// another name if it is optional; the page's own tests cover the wiring.
+// Props assumed: SearchNotes { parsed, textUsed }, as `searchCafes` returns them.
 import { existsSync } from "node:fs";
 import type { ComponentType } from "react";
-import type { Chip, ParsedSearch, Wish } from "@/lib/search/parse";
-import { neighborhoodOf, type Place } from "@/lib/search/places";
-import type { SearchResult, Verdict, VerdictName } from "@/lib/search/search";
+import type { ParsedSearch } from "@/lib/search/parse";
 import {
   compileCss,
   declarationsFor,
@@ -25,19 +16,9 @@ import {
 import { readWeb, webPath } from "./repo";
 import { searchCafe, type SearchCafe } from "./search-cafes";
 
-export interface ChipsProps {
-  q: string;
-  chips: Chip[];
-  textUsed: boolean;
-}
 export interface NotesProps {
   parsed: ParsedSearch;
   textUsed: boolean;
-}
-export interface ItemProps {
-  result: SearchResult;
-  wishes: Wish[];
-  places: Place[];
 }
 
 /**
@@ -58,98 +39,6 @@ export async function loadComponent<Props>(
     throw new Error(
       `Expected web/src/components/search/${file} to export ${name}`,
     );
-  };
-}
-
-export const WISHES: readonly Wish[] = [
-  "quiet",
-  "outlets",
-  "wifi",
-  "laptop",
-  "seating",
-];
-
-/** The wording list of the spec, typed out by hand. */
-export const WORDING: Readonly<
-  Record<Wish, Readonly<Record<VerdictName | "varies", string>>>
-> = {
-  quiet: {
-    yes: "Quiet",
-    partly: "Moderate noise",
-    no: "Loud",
-    unknown: "No info on noise",
-    varies: "Reports vary on noise",
-  },
-  outlets: {
-    yes: "Outlets",
-    partly: "Few outlets",
-    no: "No outlets",
-    unknown: "No info on outlets",
-    varies: "Reports vary on outlets",
-  },
-  wifi: {
-    yes: "Wi-Fi",
-    partly: "Limited Wi-Fi",
-    no: "No Wi-Fi",
-    unknown: "No info on Wi-Fi",
-    varies: "Reports vary on Wi-Fi",
-  },
-  laptop: {
-    yes: "Laptop friendly",
-    partly: "Laptops limited",
-    no: "No laptops",
-    unknown: "No info on laptops",
-    varies: "Reports vary on laptops",
-  },
-  seating: {
-    yes: "Plenty of seats",
-    partly: "Limited seating",
-    no: "Very few seats",
-    unknown: "No info on seating",
-    varies: "Reports vary on seating",
-  },
-};
-
-export const NO_DETAILS =
-  "Mentioned by our sources, with no details on working there yet.";
-export const WORK_FRIENDLY = "Work friendly";
-
-export function wordingOf(wish: Wish, { verdict, varies }: Verdict): string {
-  return WORDING[wish][varies ? "varies" : verdict];
-}
-
-/** "noise", "noise or outlets", "noise, outlets or Wi-Fi". */
-export function noInfoLine(unknown: readonly Wish[]): string {
-  const names = unknown.map((wish) =>
-    WORDING[wish].unknown.replace("No info on ", ""),
-  );
-  const last = names.pop();
-  return `No info on ${names.length > 0 ? `${names.join(", ")} or ` : ""}${last}`;
-}
-
-/** A result with every verdict unknown, apart from `known`. */
-export function resultOf(
-  cafe: Partial<SearchCafe> = {},
-  known: Partial<Record<Wish, VerdictName | "varies">> = {},
-  tier: SearchResult["tier"] = 1,
-): SearchResult {
-  const verdict = (wish: Wish): Verdict => {
-    const name = known[wish] ?? "unknown";
-    return name === "varies"
-      ? { verdict: "partly", varies: true, value: null }
-      : { verdict: name, varies: false, value: null };
-  };
-  return {
-    cafe: searchCafe(cafe),
-    tier,
-    verdicts: {
-      quiet: verdict("quiet"),
-      outlets: verdict("outlets"),
-      wifi: verdict("wifi"),
-      laptop: verdict("laptop"),
-      seating: verdict("seating"),
-    },
-    score: 0,
   };
 }
 
@@ -179,49 +68,6 @@ export function textRuns(root: Element): Run[] {
   };
   visit(root);
   return runs;
-}
-
-const VOCABULARY: ReadonlySet<string> = new Set([
-  ...WISHES.flatMap((wish) => Object.values(WORDING[wish])),
-  NO_DETAILS,
-  WORK_FRIENDLY,
-]);
-const isSaid = (text: string) =>
-  VOCABULARY.has(text) || text.startsWith("No info on ");
-
-/** What a card or row says: its link, its verdicts in order, and the rest. */
-export function readItem(root: Element) {
-  const links = [...root.querySelectorAll("a")];
-  const runs = textRuns(root).filter(
-    ({ element }) => element.closest("a") === null,
-  );
-  return {
-    links,
-    said: runs.filter(({ text }) => isSaid(text)),
-    /** Everything else: only the place line belongs here. */
-    place: runs
-      .filter(({ text }) => !isSaid(text))
-      .map(({ text }) => text)
-      .join(" "),
-  };
-}
-
-const squeeze = (text: string | null): string =>
-  (text ?? "").replace(/\s+/g, " ").trim();
-
-/**
- * The place line of task 337: the neighborhood (one named in the search
- * first), else the borough, then the address. "" when nothing is known.
- */
-export function placeLine(
-  cafe: SearchCafe,
-  places: readonly Place[] = [],
-): string {
-  const asked = places.filter((place) => place.kind === "neighborhood");
-  const area = neighborhoodOf(cafe, asked)?.name ?? squeeze(cafe.borough);
-  return [area, squeeze(cafe.address)]
-    .filter((part) => part !== "")
-    .join(" · ");
 }
 
 /** All text and all attribute values: what a reader of the HTML could find. */
@@ -278,24 +124,6 @@ export async function unknownClasses(root: Element): Promise<string[]> {
   ].filter((name) => !/^lucide(?:-|$)/.test(name));
   const css = await compileCss(readWeb("src/app/globals.css"), names);
   return names.filter((name) => !css.includes(selectorOf(name)));
-}
-
-/**
- * True when text in `element` can go on to a next line: nothing from it up to
- * `root` keeps it on one line or cuts it.
- */
-export async function wraps(element: Element, root: Element): Promise<boolean> {
-  for (
-    let each: Element | null = element;
-    each !== null && each !== root;
-    each = each.parentElement
-  ) {
-    const styles = await stylesOf(each);
-    if (/^(?:nowrap|pre)$/.test(styles.get("white-space") ?? "")) return false;
-    if (styles.has("text-overflow")) return false;
-    if (styles.has("-webkit-line-clamp")) return false;
-  }
-  return true;
 }
 
 /**
