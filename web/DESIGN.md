@@ -98,7 +98,8 @@ Corners are round. Each step has one size, and pills use `rounded-full`.
 
 There are two shadows, both from the mockups. `shadow-float` lifts what floats
 over the page (menus, and later the search bar and map buttons).
-`shadow-sheet` is for the bottom sheet and casts upwards. Cards have neither.
+`shadow-sheet` casts upwards, for a sheet fixed to the bottom edge; the floating
+sheet stands clear of the edges and uses `shadow-float`. Cards have neither.
 
 ## Motion
 
