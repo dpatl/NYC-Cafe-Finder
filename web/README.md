@@ -198,6 +198,18 @@ quotes, sources or conflicts. The search is in the address, `/?q=<search>`
 list work without scripts. Old links with `view` or `page=` still open the
 home; both are ignored. No AI reads the search: it looks for these words.
 
+**Near me.** The last chip of the row asks the browser for your location, only
+when you press it or send a search that says "near me" (an address with "near
+me" in it asks nothing on load). The map moves there at zoom 15 and draws a "you
+are here" dot; the list follows as with any move. The chip is on while the map is
+centered there, and a press after you have moved centers it again. It waits at
+most 10 seconds. When the location is refused, not found, too slow, not available
+(a page that is not https or localhost) or outside New York, the map stays and one
+line says so and that you can search a neighborhood instead. The location is kept
+in the tab's memory only: it never goes into the address, storage, cookies, logs
+or a request to our server. Moving the map there loads the map tiles of that area
+from OpenFreeMap, as any pan does. No distances or walking times are shown.
+
 **Filter chips.** Wi-Fi, Outlets, Quiet and Open now stand under the search bar
 (right of it from 900px). What the typed search says beyond them (a place, a
 name, "Laptop friendly", "Seating") is a chip that stands first; pressing it
@@ -214,7 +226,7 @@ the chips are hidden and the form still works.
 
 The map (`src/components/home/home-view.tsx`) opens around Union Square and the
 East Village (`OPENING` in `src/lib/home/opening.ts`, zoom 15) and does not ask
-for the location. Every matching cafe with coordinates is a pin, and a pin tap
+for the location on load. Every matching cafe with coordinates is a pin, and a pin tap
 opens `/cafes/<id>`. A search that names a place or a cafe moves the map to fit
 its matches; any other leaves the map where it is. Without WebGL the map says so
 and the list still works. The map needs scripts.
@@ -269,7 +281,7 @@ the address or any storage, so a reload opens the default area.
 | wifi, wi-fi, internet, wireless                           | wish: Wi-Fi                   |
 | laptop(s), work, working, study, studying, remote work    | wish: laptop friendly         |
 | seating, seat(s), spacious, roomy                         | wish: seating                 |
-| near me, nearby, close to me, around me                   | not used yet                  |
+| near me, nearby, close to me, around me                   | the Near me chip              |
 | open now                                                  | the Open now chip (no hours)  |
 | "no", "not" or "without" before a wish                    | ignored, and the page says so |
 | any other word                                            | part of a name or address     |
