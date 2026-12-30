@@ -235,6 +235,17 @@ needs to import `pipeline`.
 - Tests: `tests/test_task62_boroughs.py`, `tests/test_task62_osm_fixes.py`,
   `tests/test_task62_review_round2.py`.
 
+### Places lineage contract (task 472)
+
+- `pipeline/lineage.py`: `STEP_IO` (step -> `(reads, writes)`, the target design of
+  the five places steps), `table_calls(path)` (static: `.table`/`.rpc` names in a step
+  and in the functions it uses from `pipeline.places` and `pipeline.steps._*`; raises
+  `ValueError` on a computed name, so write literals or module constants),
+  `find_cycles(edges)`, and `python -m pipeline.lineage` for the edge list. An rpc
+  counts as a write of its own name; the tables behind it are not known to the scan.
+- `tests/test_places_lineage.py` holds code to `STEP_IO`; steps not there yet are
+  `xfail(strict=True)` naming the task that removes the mark.
+
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
 - `pipeline/harvest/sql.py`: `render_documents_sql` upserts on `url`; the
