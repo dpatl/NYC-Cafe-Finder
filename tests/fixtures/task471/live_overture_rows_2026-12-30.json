@@ -1,0 +1,13 @@
+{
+  "note": "Sampled read-only from live cafe_sources (source overture) on 2026-12-30: names stored trimmed while raw keeps the trailing space (27 of 8,107), runs of spaces, and mis-encoded names kept as delivered. Only id and names of raw are kept; phones, websites and addresses removed.",
+  "rows": [
+    {"source_id": "34ed0225-b551-46a8-914d-504cce9fa4a1", "cafe_id": 1459, "name": "Perk Up Coffeehouse", "primary": "Perk Up Coffeehouse "},
+    {"source_id": "3d8e5cd9-c3ad-452d-81b5-f488e7ff45f7", "cafe_id": 117, "name": "Aura D’Or", "primary": "Aura D’Or "},
+    {"source_id": "d88da0f0-152e-4e9b-bba5-2ad2f28b861e", "cafe_id": 4264, "name": "Burly Coffee", "primary": "Burly Coffee "},
+    {"source_id": "73d8a511-863a-4dd2-9920-bc85b80b0d00", "cafe_id": null, "name": "Quán ăn của Dương", "primary": "Quán ăn của Dương "},
+    {"source_id": "aedd56b1-6913-441e-b056-8a90822c5093", "cafe_id": null, "name": "CUPPA TEA 廣芳園 Flushing", "primary": "CUPPA TEA 廣芳園 Flushing "},
+    {"source_id": "efdf1c4f-f8ed-4797-8946-b921da608256", "cafe_id": null, "name": "Jessy’s bakery       panadería mexicana", "primary": "Jessy’s bakery       panadería mexicana "},
+    {"source_id": "bf8092ba-bdd1-486b-8bb0-f2f1b1a574ab", "cafe_id": null, "name": "Petrie Court CafÃ©", "primary": "Petrie Court CafÃ©"},
+    {"source_id": "c2e35d6f-125c-4a73-9264-1412fba8c60c", "cafe_id": null, "name": "illy caffÃ¨", "primary": "illy caffÃ¨"}
+  ]
+}
