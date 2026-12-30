@@ -1,5 +1,5 @@
-// The public map (task 173): MapLibre GL JS on the free OpenFreeMap "liberty"
-// style (no key, no account), one clustered GeoJSON source, a cluster click
+// The public map (task 173): MapLibre GL JS on the free OpenFreeMap styles
+// (no key, no account), one clustered GeoJSON source, a cluster click
 // zooms in, a cafe click navigates to `onSelectHref(id)`, and the selected
 // cafe is drawn on top. Below the map, a text note gives the number of cafes
 // shown, since screen readers cannot use the canvas.
@@ -14,6 +14,10 @@
 // of over it, where it would cover the southernmost pins of a narrow map. With
 // `onSelect` a cafe click calls it
 // instead of navigating.
+//
+// The style follows the device theme (task 411): "liberty" in light, "dark" in
+// dark. A change puts the other style on the same map, and each style that
+// loads gets our source and layers again, in the colours of that theme.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId`, `onSelectHref` and `onSelect`
@@ -65,7 +69,10 @@ export interface PublicMapProps {
   onSelect?: (id: number) => void;
 }
 
-const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+const STYLES = "https://tiles.openfreemap.org/styles/";
+
+const styleUrl = (dark: boolean): string =>
+  `${STYLES}${dark ? "dark" : "liberty"}`;
 
 /**
  * MapLibre finds its worker next to its own module (`import.meta.url`), which
@@ -77,7 +84,7 @@ const WORKER_URL = new URL(
   import.meta.url,
 ).href;
 
-/** A font the liberty style's glyph server has (MapLibre's default is not). */
+/** A font both styles' glyph server has (MapLibre's default is not). */
 const GLYPH_FONT = ["Noto Sans Regular"];
 
 export const NO_WEBGL_MESSAGE =
@@ -249,9 +256,9 @@ function addCafeLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
     source: SOURCE,
     filter: UNCLUSTERED,
     paint: {
-      ...colour("circle-color", "--primary"),
-      ...colour("circle-stroke-color", "--primary-foreground"),
-      "circle-stroke-width": 1.5,
+      ...colour("circle-color", "--card"),
+      ...colour("circle-stroke-color", "--primary"),
+      "circle-stroke-width": 2.5,
       "circle-radius": 7,
     },
   });
@@ -261,8 +268,8 @@ function addCafeLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
     source: SOURCE,
     filter: selectedFilter(null),
     paint: {
-      ...colour("circle-color", "--accent"),
-      ...colour("circle-stroke-color", "--foreground"),
+      ...colour("circle-color", "--primary"),
+      ...colour("circle-stroke-color", "--card"),
       "circle-stroke-width": 3,
       "circle-radius": 10,
     },
@@ -304,12 +311,14 @@ export function PublicMap({
     if (container === null) return;
     setWorkerUrl(WORKER_URL);
     const center = focusRef.current;
+    // Absent outside a browser (tests): the map is then light and stays so.
+    const darkTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
     let map: MapLibreMap;
     fittedRef.current = placesKey(geojsonRef.current);
     try {
       map = new MapLibreMap({
         container,
-        style: STYLE_URL,
+        style: styleUrl(darkTheme?.matches ?? false),
         // Not both: MapLibre would use `bounds` instead of the center.
         ...(center === undefined
           ? fitRef.current
@@ -330,8 +339,16 @@ export function PublicMap({
     }
     mapRef.current = map;
 
-    // `load` fires once, after the style: add our source and layers then.
-    map.on("load", () => {
+    // Not the default diff: MapLibre can then lose track of an aborted style
+    // request, and an earlier theme's style could arrive last. A rebuild drops
+    // our source and layers, which `style.load` below adds again.
+    const followTheme = (event: MediaQueryListEvent) => {
+      map.setStyle(styleUrl(event.matches), { diff: false });
+    };
+    darkTheme?.addEventListener("change", followTheme);
+
+    // `style.load` fires for every style (`load` only for the first).
+    map.on("style.load", () => {
       if (map.getSource(SOURCE) !== undefined) return;
       addCafeLayers(map, geojsonRef.current);
       if (map.getLayer(SELECTED) !== undefined) {
@@ -378,6 +395,7 @@ export function PublicMap({
     }
 
     return () => {
+      darkTheme?.removeEventListener("change", followTheme);
       loadedRef.current = false;
       mapRef.current = null;
       map.remove();
@@ -422,9 +440,10 @@ export function PublicMap({
     >
       <div
         ref={attachMap}
-        // MapLibre draws the credit half-white with dark links; in dark mode our
-        // light text on it could not be read, so it takes the tokens.
-        className={`w-full flex-1 overflow-hidden rounded-lg border border-border [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! ${focus ? "" : "min-h-80"}`.trim()}
+        // MapLibre's own CSS is light only: it draws the credit half-white with
+        // dark links, and its "use Ctrl + scroll" hint white on a thin shade.
+        // Both take the tokens, so they can be read in either theme.
+        className={`w-full flex-1 overflow-hidden rounded-lg border border-border [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! [&_.maplibregl-cooperative-gesture-screen]:bg-background/85! [&_.maplibregl-cooperative-gesture-screen]:text-foreground! ${focus ? "" : "min-h-80"}`.trim()}
       >
         {noWebGl ? (
           <p role="status" className="p-4 text-sm text-muted-foreground">

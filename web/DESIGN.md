@@ -196,6 +196,16 @@ The components are in `src/components/search/`, all server components.
   text. No quotes, sources, counts, scores, conflicts or photos.
 - Cards and rows stack; there is no table. Names wrap anywhere they must.
 
+### Maps
+
+`components/map/public-map.tsx`, MapLibre on OpenFreeMap's styles (free, no
+key): `liberty` in the light theme and `dark` in the dark one. The device
+decides; an open map changes style with it and keeps its camera, cafes and
+selection. A single cafe is a `--card` disc with a `--primary` ring, the
+selected cafe a larger `--primary` disc with a `--card` ring, and a cluster a
+`--primary` disc with its count in `--primary-foreground`. MapLibre's own CSS
+is light only, so the credit and the "use Ctrl + scroll" hint take the tokens.
+
 ### Search map
 
 `components/search/search-map.tsx`: the map, then a preview of the tapped cafe
