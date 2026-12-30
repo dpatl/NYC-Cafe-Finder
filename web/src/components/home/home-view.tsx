@@ -2,8 +2,8 @@
 // the sheet's position and the map's padding are kept here, in one place (the
 // seam for the cafe sheet, task 127).
 //
-// Client only in the sense of its state; its first render, with the rows, is in
-// the server's HTML. The map is added once the browser knows the width.
+// A client component; its rows are in the server's HTML. The map is added once
+// the browser knows the width.
 "use client";
 
 import Link from "next/link";

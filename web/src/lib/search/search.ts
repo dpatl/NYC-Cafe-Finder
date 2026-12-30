@@ -197,7 +197,7 @@ export function searchCafes(
   return {
     parsed,
     textUsed,
-    // The first N pages, not the Nth: "Show more" adds to the list.
+    // Every match from the first to the end of page `shown`, not that page alone.
     results: ranked.slice(0, shown * PAGE_SIZE),
     total,
     unconfirmed,
