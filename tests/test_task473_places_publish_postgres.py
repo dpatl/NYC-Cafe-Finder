@@ -499,6 +499,19 @@ def _conflict_case(conn: Any, case: str) -> tuple[Build, list[Row]]:
         build.rows["places_build_cafes"].append({**moved_row, "id": other})
         build.source(FOSTER_KEY)["cafe_id"] = other
         return build, [conflict(FOSTER_KEY, FOSTER, other)]
+    if case == "dohmh-key-on-a-live-cafe-without-camis":
+        # Foster stays in the build through another key, and the build takes its camis away.
+        build.add_source(("overture", "f2"), FOSTER)
+        build.source(FOSTER_KEY)["cafe_id"] = CAONABO
+        build.cafe(CAONABO)["camis"] = build.cafe(FOSTER)["camis"]
+        build.cafe(FOSTER)["camis"] = None
+        return build, [conflict(FOSTER_KEY, FOSTER, CAONABO)]
+    if case == "dohmh-key-on-a-new-cafe-while-the-old-one-stays":
+        build.add_source(("overture", "f2"), FOSTER)
+        build.source(FOSTER_KEY)["cafe_id"] = other
+        build.rows["places_build_cafes"].append({**build.cafe(FOSTER), "id": other})
+        build.cafe(FOSTER)["camis"] = None
+        return build, [conflict(FOSTER_KEY, FOSTER, other)]
     assert case == "two-dohmh-keys-swapped"
     one, two = build.cafe(FOSTER), build.cafe(BIRCH)
     one["camis"], two["camis"] = two["camis"], one["camis"]
@@ -512,6 +525,8 @@ CONFLICT_CASES = (
     "a-new-cafe",
     "dohmh-key-on-a-new-cafe",
     "two-dohmh-keys-swapped",
+    "dohmh-key-on-a-live-cafe-without-camis",
+    "dohmh-key-on-a-new-cafe-while-the-old-one-stays",
 )
 
 
@@ -521,12 +536,12 @@ def test_task473_criterion_2_a_live_link_is_never_moved(db: Any, case: str) -> N
     build.write(db)
     keys = [(c["source"], c["source_id"]) for c in expected]
     before = [source(db, k) for k in keys]
-    camis = {i: cafe(db, i)["camis"] for i in (FOSTER, BIRCH)}
+    camis = {i: cafe(db, i)["camis"] for i in (FOSTER, BIRCH, CAONABO)}
 
     result = call(db)
     assert by_key(result["id_conflicts"]) == by_key(expected)
     assert [source(db, k) for k in keys] == before, "the whole live row stays"
-    assert {i: cafe(db, i)["camis"] for i in (FOSTER, BIRCH)} == camis
+    assert {i: cafe(db, i)["camis"] for i in (FOSTER, BIRCH, CAONABO)} == camis
 
     # The rest of the build is published, and a second run only repeats the conflicts.
     assert cafe(db, BIRCH)["name"] == "Birch Coffee"
@@ -535,6 +550,28 @@ def test_task473_criterion_2_a_live_link_is_never_moved(db: Any, case: str) -> N
     again = call(db)
     assert moved(again) == NOTHING_MOVED
     assert by_key(again["id_conflicts"]) == by_key(expected)
+    assert snapshot(db) == after
+
+
+def test_task473_criterion_1_a_camis_whose_live_row_is_unlinked_moves_in_one_publish(
+    db: Any,
+) -> None:
+    """No link holds it on Foster, so the build decides, and a second publish has nothing left."""
+    build = changed(db)
+    build.add_source(("overture", "f2"), FOSTER)
+    build.source(FOSTER_KEY)["cafe_id"] = CAONABO
+    build.cafe(CAONABO)["camis"] = build.cafe(FOSTER)["camis"]
+    build.cafe(FOSTER)["camis"] = None
+    build.write(db)
+    db.execute(
+        "update cafe_sources set cafe_id = null where (source, source_id) = (%s, %s)", FOSTER_KEY
+    )
+    first = call(db)
+    assert first["id_conflicts"] == []
+    assert first["counts"]["cafes"]["updated"] == 3  # Birch's name, Foster and Caonabo
+    assert (cafe(db, FOSTER)["camis"], cafe(db, CAONABO)["camis"]) == (None, FOSTER_KEY[1])
+    after = snapshot(db)
+    assert call(db)["counts"] == counts_of()
     assert snapshot(db) == after
 
 
