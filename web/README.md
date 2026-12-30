@@ -225,8 +225,9 @@ and the list changes when a pan or zoom ends. The search bar, the side panel and
 the sheet cover the map; a sheet opened to full keeps the list it had. The
 header says how many cafes are in view ("N in view"), also those inside a
 cluster; with a filter or a search on it says "N matches" (those in view) and
-what is on. 30 rows are shown, and "Show 30 more" adds the next ones. When the
-cafes in the list change, it goes back to its top. A view with none says "No
+what is on. "Open now" alone filters nothing, so the header stays "Cafes nearby"
+and "N in view". 30 rows are shown, and "Show 30 more" adds the next ones. When
+the cafes in the list change, it goes back to its top. A view with none says "No
 cafes here. Try zooming out." A cafe without coordinates is never in view: when
 a search matches some, a line says how many are not on the map and a button
 shows them.

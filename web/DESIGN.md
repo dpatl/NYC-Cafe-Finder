@@ -226,8 +226,8 @@ For a map-first page the component takes, all optional:
   missing hours, drawn by the list.
 - **Chip row** (`components/home/chip-row.tsx`). `Chip` buttons, 8px apart, in
   one row that scrolls sideways with no visible scrollbar; padding keeps shadows
-  and focus rings whole, and a focused chip scrolls into view. Below `wide` it
-  is under the search bar, from 900px right of it. Extra chips of the typed
+  and focus rings whole, and a chip focused by keyboard scrolls into view (a tap
+  never moves the row). Below `wide` it is under the search bar, from 900px right of it. Extra chips of the typed
   search come first, pressed, named "<label>, remove". Hidden without scripts
   (`scripting: none`).
 
@@ -299,8 +299,9 @@ centred column (see Spacing).
   "Chip row") stands under the bar, or right of it from 900px. With nothing on
   the header says "Cafes nearby" and "N in view" ("N cafes" until the map has
   said what it shows); with a filter or a search on it says "N matches" (in
-  view) and, muted, what is on ("Wi-Fi and outlets"). It is one polite live
-  region and fits the peek. A list filtered by a wish starts with one muted
+  view) and, muted, what is on ("Wi-Fi and outlets"). With only "Open now" on
+  nothing is filtered, and the header stays as with nothing on. It is one polite
+  live region and fits the peek. A list filtered by a wish starts with one muted
   line: only confirmed cafes are shown, others may have it too. The list is the matches in the uncovered part of the
   map, best first; a full sheet keeps the list it had. Under the header: the
   search notes, one muted line for each wish no match is confirmed for, 30 rows
