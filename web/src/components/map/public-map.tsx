@@ -23,7 +23,8 @@
 // - `fullScreen` fills the container: no border, corners, minimum height or
 //   count note, and the credit lies on the map just above the covered part.
 // - `opening` (`{ center, zoom }`) is where the map starts; it then never fits
-//   the features.
+//   the features. `center` is the middle of the whole map, not of the uncovered
+//   part, so a caller with padding should send a first `camera` request.
 // - `padding` (`{ top, right, bottom, left }`, px) is the part of the map under
 //   a search bar, sheet or panel. Changing it moves nothing; the next fit,
 //   request or cluster click uses it. It is not left on the MapLibre map.
@@ -32,12 +33,14 @@
 // - `camera` (a `key` with `bounds`, or with `center` and `zoom`) moves the map
 //   once for each new key, into the uncovered part; `bounds` go no closer than
 //   zoom 15. MapLibre makes the move a jump when the device asks for less
-//   motion.
+//   motion. Only the last key is remembered, so use a fresh key per request (a
+//   counter), not a fixed name.
 // `fullScreen` and `opening` are read when the map is made.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
-// is created once; `geojson`, `selectedId`, `onSelectHref` and `onSelect`
-// changes reach it through refs and effects. Colours are the design tokens of `globals.css`,
+// is created once; `geojson`, `selectedId`, `onSelectHref`, `onSelect`,
+// `padding`, `onView` and `camera` changes reach it through refs and effects.
+// Colours are the design tokens of `globals.css`,
 // resolved from the CSS custom properties (MapLibre cannot read `var()`) and
 // converted to rgba (MapLibre cannot read the `lab()`/`oklch()` the browser
 // returns). Without WebGL the map shows a short message instead of throwing.
