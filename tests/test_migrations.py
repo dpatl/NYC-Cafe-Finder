@@ -602,16 +602,36 @@ _PUBLISH_FILE = "_places_publish.sql"
 _PUBLISH_FUNCTION_BODY = re.compile(
     r"(create or replace function places_publish ?\([^$]*? as (\$[a-z0-9_]*\$))(.*?)(\2)"
 )
-_PUBLISH_UPDATE = re.compile(
-    r"\bupdate (cafes|cafe_sources)(?: (?:as )?\w+)? set (.*?) (?=from |where |returning )"
-)
+_PUBLISH_UPDATE = re.compile(r"\bupdate (cafes|cafe_sources)(?: (?:as )?\w+)? set ")
 _PUBLISH_TARGETS = {
     "cafes": frozenset(
         "camis name address borough zipcode phone website latitude longitude opening_hours"
         " source last_inspection_date neighborhood_code updated_at".split()
     ),
-    "cafe_sources": frozenset("cafe_id name confidence raw fetched_at updated_at".split()),
+    "cafe_sources": frozenset(("cafe_id", "updated_at")),
 }
+
+
+def _set_list(sql: str, start: int) -> tuple[list[str], int] | None:
+    """The assignments from ``start`` to the first ``from``/``where``/``returning`` outside
+    parentheses, and where they end; None (never exempt) if that cannot be read safely."""
+    parts, depth, begin = [], 0, start
+    for token in re.finditer(r"[(),;']|(?<!distinct )\b(?:from|where|returning)\b", sql[start:]):
+        at, text = start + token.start(), token.group()
+        if text in (";", "'"):
+            return None
+        if text == "(":
+            depth += 1
+        elif text == ")":
+            depth -= 1
+            if depth < 0:
+                return None
+        elif depth == 0:
+            parts.append(sql[begin:at])
+            if text != ",":
+                return parts, at
+            begin = at + 1
+    return None
 
 
 def _without_places_publish_updates(name: str, sql: str) -> str:
@@ -619,16 +639,19 @@ def _without_places_publish_updates(name: str, sql: str) -> str:
     if not name.endswith(_PUBLISH_FILE):
         return sql
 
-    def update(stmt: re.Match[str]) -> str:
-        targets: set[str] = set()
-        for part in re.split(r", (?![^()]*\))", stmt.group(2)):
-            columns = part.split("=")[0].strip(" ()")
-            targets |= {c.strip().split(".")[-1] for c in columns.split(",")}
-        return "" if targets and targets <= _PUBLISH_TARGETS[stmt.group(1)] else stmt.group(0)
+    def body(function: re.Match[str]) -> str:
+        text, kept, done = function.group(3), "", 0
+        for stmt in _PUBLISH_UPDATE.finditer(text):
+            if (assignments := _set_list(text, stmt.end())) is None:
+                continue
+            parts, end = assignments
+            columns = ",".join(part.split("=")[0].strip(" ()") for part in parts)
+            targets = {c.strip().split(".")[-1] for c in columns.split(",")}
+            if targets <= _PUBLISH_TARGETS[stmt.group(1)]:
+                kept, done = kept + text[done : stmt.start()], end
+        return function.group(1) + kept + text[done:] + function.group(4)
 
-    return _PUBLISH_FUNCTION_BODY.sub(
-        lambda m: m.group(1) + _PUBLISH_UPDATE.sub(update, m.group(3)) + m.group(4), sql
-    )
+    return _PUBLISH_FUNCTION_BODY.sub(body, sql)
 
 
 @pytest.mark.parametrize(
@@ -640,6 +663,17 @@ def _without_places_publish_updates(name: str, sql: str) -> str:
         ("update cafes c set name = b.name, chain = null from places_build_cafes b", False),
         ("update cafes c set work_friendly = coalesce(null, true) where true", False),
         ("update cafe_sources s set source_id = 'x' where true", False),
+        ("update cafe_sources l set raw = '{}' where true", False),
+        ("update cafe_sources l set raw = b.raw from places_build_sources b", False),
+        (
+            "update cafes c set name = (select b.name from t b where b.id=c.id), chain = null"
+            " where true",
+            False,
+        ),
+        ("update cafes c set name = (select b.name from t b where b.id=c.id) where true", True),
+        ("update cafes c set name = (a is distinct from b), chain = null where true", False),
+        ("update cafes c set name = a is distinct from b, chain = null where true", False),
+        ("update cafes c set name = '(', chain = ')' where true", False),
     ],
 )
 def test_task473_only_build_owned_updates_inside_places_publish_are_exempt(
