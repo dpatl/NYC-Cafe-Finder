@@ -8,6 +8,9 @@ A cafe that the build's sources link to, but with no name in any of them, is lef
 ``places_build_cafes`` by ``places_build``: it is listed in ``unnamed_cafes`` and none of its
 rows is a difference. Field sources are only checked where the build emits the same
 (cafe, field, source), because publishing never deletes one.
+
+What only the build has is ``extra_cafe``, ``extra_link`` (a key the build links and live
+links to no cafe) and ``extra_review``.
 """
 
 from __future__ import annotations
@@ -191,6 +194,10 @@ def compare(build_id: str, tables: Tables) -> dict[str, Any]:
     build_sources = tables["places_build_sources"]
     unnamed = _unnamed(set(live_cafes) - set(built), build_sources)
 
+    extra_cafes = sorted(set(built) - set(live_cafes))
+    for cafe_id in extra_cafes:
+        found.add("extra_cafe", "live has no such cafe", cafe_id=cafe_id)
+
     for cafe_id, live in sorted(live_cafes.items()):
         if cafe_id not in built:
             if cafe_id not in unnamed:
@@ -220,6 +227,15 @@ def compare(build_id: str, tables: Tables) -> dict[str, Any]:
             cause = "the build links the key to another cafe"
         found.add("relinked_key", cause, source=key[0], source_id=key[1], live=cafe_id, build=new)
 
+    extra_links = sorted(
+        (key, cafe_id)
+        for key, cafe_id in build_links.items()
+        if cafe_id is not None and key not in links
+    )
+    for key, cafe_id in extra_links:
+        cause = "live links the key to no cafe"
+        found.add("extra_link", cause, source=key[0], source_id=key[1], live=None, build=cafe_id)
+
     statuses = {_review_key(r): r["status"] for r in tables["places_build_reviews"]}
     same_reviews = 0
     for row in sorted(
@@ -236,6 +252,15 @@ def compare(build_id: str, tables: Tables) -> dict[str, Any]:
             found.add("changed_review", cause, **item, live=row["status"], build=status)
         else:
             same_reviews += 1
+
+    live_reviews = {_review_key(r) for r in tables["cafe_match_reviews"]}
+    extra_reviews = sorted(
+        set(statuses) - live_reviews, key=lambda k: (k[0], k[1], _null_first(k[2]))
+    )
+    for source, source_id, candidate in extra_reviews:
+        cause = "live has no such review"
+        item = {"source": source, "source_id": source_id, "candidate_cafe_id": candidate}
+        found.add("extra_review", cause, **item)
 
     requests = {
         (r["cafe_id"], r["field"], r["source"]): r["harvest_request_id"]
@@ -276,8 +301,10 @@ def compare(build_id: str, tables: Tables) -> dict[str, Any]:
             "linked_mentions": len(mentions),
             "linked_mentions_present": sum(r["cafe_id"] in built for r in mentions),
             "build_cafes": len(built),
-            "build_cafes_not_live": len(set(built) - set(live_cafes)),
             "build_reviews": len(statuses),
+            "extra_cafes": len(extra_cafes),
+            "extra_links": len(extra_links),
+            "extra_reviews": len(extra_reviews),
         },
         "unnamed_cafes": sorted(unnamed),
         "differences": found.listed(),
