@@ -313,8 +313,10 @@ centred column (see Spacing).
   list at its top; focus stays where it is, and goes to the "Cafes nearby"
   heading only when the focused row or button leaves. A search with no match
   says so and links to all cafes. The map keeps the part under the bar and the
-  sheet or panel out of its fits. When the data fails, the plain message stands
-  alone on the page.
+  sheet or panel out of its fits, and on a phone the part under the chip row
+  too: 116px from the top, less (down to 64px) where the half sheet leaves under
+  24px below the chips. When the data fails, the plain message stands alone on
+  the page.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
   `max-w-5xl` with "Working here" on the left and "Find it" on the right.
   Top to bottom: "Back to the search" (44px high, arrow icon); under a thin

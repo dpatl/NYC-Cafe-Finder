@@ -98,18 +98,37 @@ function watchWidth(changed: () => void): () => void {
 const isWide = () => window.matchMedia(WIDE).matches;
 const unknownWidth = () => null;
 
+function watchHeight(changed: () => void): () => void {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
+}
+const windowHeight = () => window.innerHeight;
+const unknownHeight = () => 0;
+
+/** On a phone, px from the top: the ends of the search bar and the chip row. */
+const BAR_END = 64;
+const CHIPS_END = 116;
+/** The least px of map between the chip row and the sheet. */
+const LEAST_ROOM = 24;
+
 /**
- * The part of the map under the search bar and the sheet or panel. A full
- * sheet leaves no map to speak of, so it counts as the height it came from.
+ * The part of the map under the search bar, the chip row and the sheet or
+ * panel. A full sheet leaves no map to speak of, so it counts as the height it
+ * came from. On a short phone the half sheet leaves almost nothing under the
+ * chips; their share then gives way, so that a search can still be fitted.
  */
-function covered(wide: boolean, resting: "peek" | "half"): MapPadding {
+function covered(
+  wide: boolean,
+  height: number,
+  resting: "peek" | "half",
+): MapPadding {
   if (wide) return { top: 0, right: 0, bottom: 0, left: 428 };
-  return {
-    top: 64,
-    right: 0,
-    bottom: resting === "peek" ? 104 : 478,
-    left: 0,
-  };
+  const bottom = resting === "peek" ? 104 : 478;
+  const top = Math.max(
+    BAR_END,
+    Math.min(CHIPS_END, height - bottom - LEAST_ROOM),
+  );
+  return { top, right: 0, bottom, left: 0 };
 }
 
 const cafeHref = (id: number) => `/cafes/${id}`;
@@ -230,6 +249,7 @@ const number = (value: number) => value.toLocaleString("en-US");
 
 export function HomeView({ selectedId, cafes }: HomeViewProps) {
   const wide = useSyncExternalStore(watchWidth, isWide, unknownWidth);
+  const height = useSyncExternalStore(watchHeight, windowHeight, unknownHeight);
   const params = useSearchParams();
   const query = params.toString();
   const state = useMemo(() => stateOf(new URLSearchParams(query)), [query]);
@@ -588,13 +608,13 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
           </Link>
         </div>
       </Sheet>
-      {/* Under the search bar and the sheet. */}
+      {/* Under the search bar, the chips and the sheet. */}
       <div className="fixed inset-0 z-0">
         {wide !== null && (
           <LazyPublicMap
             fullScreen
             opening={opening}
-            padding={covered(wide, resting)}
+            padding={covered(wide, height, resting)}
             camera={camera}
             onView={showView}
             geojson={geojson}

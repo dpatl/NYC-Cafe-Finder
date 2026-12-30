@@ -222,7 +222,9 @@ and the list still works. The map needs scripts.
 **The list follows the map.** Every matching cafe with coordinates is in the
 list while it is in the uncovered part of the map, best first (not by distance),
 and the list changes when a pan or zoom ends. The search bar, the side panel and
-the sheet cover the map; a sheet opened to full keeps the list it had. The
+the sheet cover the map, and on a phone the chip row does too (where the half
+sheet leaves less than 24px under the chips, their share gives way, down to the
+search bar); a sheet opened to full keeps the list it had. The
 header says how many cafes are in view ("N in view"), also those inside a
 cluster; with a filter or a search on it says "N matches" (those in view) and
 what is on. "Open now" alone filters nothing, so the header stays "Cafes nearby"
