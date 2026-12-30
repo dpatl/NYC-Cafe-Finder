@@ -160,7 +160,7 @@ export function BreakdownChart({ bars }: { bars: readonly ChartBar[] }) {
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <span
             aria-hidden="true"
-            className="inline-block h-3 w-6 rounded-sm border border-dashed border-muted-foreground bg-muted"
+            className="inline-block h-3 w-6 shrink-0 rounded-sm border border-dashed border-muted-foreground bg-muted"
           />
           Dashed bars count rows with no value. They are listed last, whatever
           their size.
