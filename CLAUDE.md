@@ -42,3 +42,4 @@ end). Do not edit the files in `.claude/agents` or
 ## Open decisions
 
 - Approved pipeline stack (2026-11-28): Python 3.12 with `uv`, `ruff`, strict `mypy`, `pytest`, GitHub Actions cron, `supabase-py` with one secret; package in `pipeline/`, tests in `tests/`. Other stack choices stay open.
+- YouTube search stopped (2026-12-30): the owner said "Stop YouTube search". YouTube's `robots.txt` disallows `/results`, so `pipeline.creators.youtube` makes no request; do not search YouTube's site by any other route either. Rows it already added stay.

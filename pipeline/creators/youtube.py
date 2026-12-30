@@ -1,6 +1,9 @@
 """The YouTube search route: observations from the public results page (no API key).
 
 ``python -m pipeline.creators.youtube --query Q [--query Q ...] --cafes <json> --out DIR``
+Stopped by the owner on 2026-12-30 (YouTube's robots.txt disallows ``/results``): the CLI
+makes no request and exits 2 if any query is not already saved, and ``default_http_get``
+refuses. It still rebuilds observations from saved searches. Before the stop, it
 GETs one results page per query, saves the parsed videos as ``<out>/search-<hash>.json``
 (never the page, never a video) and writes ``<out>/observations.jsonl`` from every saved
 search, for ``pipeline.creators.discover --observations``. A saved query is not searched
@@ -20,8 +23,6 @@ import json
 import os
 import re
 import sys
-import urllib.error
-import urllib.request
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -79,15 +80,19 @@ class YouTubeVideo:
 # --- the page ------------------------------------------------------------------------------
 
 
+class SearchStoppedError(RuntimeError):
+    """YouTube search is stopped: no request to the results page is made."""
+
+
+STOPPED_REASON = (
+    "YouTube search is stopped by the owner (2026-12-30): YouTube's robots.txt disallows "
+    "/results. Saved searches are still read; no new query is searched."
+)
+
+
 def default_http_get(url: str, headers: Mapping[str, str], timeout: float) -> tuple[int, bytes]:
-    """GET with ``urllib``; an ``HTTPError`` becomes its status."""
-    request = urllib.request.Request(url, headers=dict(headers), method="GET")
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return int(response.status), response.read()
-    except urllib.error.HTTPError as error:
-        error.close()
-        return error.code, b""
+    """Refuses: the owner stopped YouTube search on 2026-12-30 (robots.txt disallows it)."""
+    raise SearchStoppedError(STOPPED_REASON)
 
 
 def fetch_search(query: str, http_get: HttpGet = default_http_get) -> tuple[int, str]:
@@ -343,6 +348,10 @@ def main(
     try:
         cafes = json.loads(args.cafes.read_text(encoding="utf-8"))
         names = [c["name"] for c in cafes if c["name"]]
+        unsaved = [q for q in queries if _load(_saved_path(out, q)) is None]
+        if unsaved and http_get is default_http_get:
+            print(f"error: {STOPPED_REASON}", file=sys.stderr)
+            return EXIT_USAGE
         out.mkdir(parents=True, exist_ok=True)
         for query in queries:
             path = _saved_path(out, query)

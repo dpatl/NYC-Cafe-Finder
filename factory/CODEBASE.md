@@ -853,6 +853,11 @@ stored runs (`<out>/.monid-runs/`); `--out` must be outside the repo.
 
 #### YouTube search route (task 376)
 
+Stopped by the owner on 2026-12-30 (task 449): YouTube's `robots.txt` disallows `/results`.
+The CLI exits 2 without a request if any query is not already saved, and
+`default_http_get` raises `SearchStoppedError`; saved searches are still turned into
+observations. The 132 `youtube_search` candidates and 10 YouTube creators from task 377 stay.
+
 `uv run python -m pipeline.creators.youtube --query Q [--query Q...] --cafes <json> --out
 <dir outside the repo>` (no key): one GET of the public results page per query (20 s, no
 cookies), parsed from its `ytInitialData` (`parse_search_page`; videos and Shorts whose
