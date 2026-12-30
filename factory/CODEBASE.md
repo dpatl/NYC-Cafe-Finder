@@ -1,15 +1,14 @@
 # CODEBASE: nyc-cafe-finder
 
-Code map, refreshed 2026-11-29 after PRs #3 to #8 (tasks 1, 2, 3, 12, 13, 17).
-Rules live in `CLAUDE.md`; read it first. Row counts below were queried on
-2026-11-29; re-query before relying on one.
+Code map, refreshed 2026-12-30 (through task 379). Rules live in `CLAUDE.md`; read it
+first. Row counts were read on 2026-12-30 unless dated; re-query before relying on one.
 
 ## 1. Product
 
 Find NYC cafes by the criteria people care about (laptop friendly, wifi,
 outlets, seating, noise, open late), built from creator videos, Reddit, blogs
-and reviews. Single owner, no budget for paid APIs. Today the repo holds only the
-data pipeline skeleton; there is no front end yet.
+and reviews. Single owner, no budget for paid APIs. This project is the data
+pipeline; the front end (`web/`) belongs to nyc-cafe-web.
 
 ## 2. Stack and commands
 
@@ -24,7 +23,8 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
   (py312, line length 100, rules E F I UP B; isort: `pipeline` first-party,
   `supabase` third-party)
 - Type-check: `uv run mypy` (strict, files `pipeline` and `tests`)
-- Test: `uv run pytest` (110 tests, about 1 s, fully offline)
+- Test: `uv run pytest` (2026-12-30: 6,082 passed, 590 skipped, about 2.5 min, offline;
+  `postgres` tests skip without a local server)
 - Lock is current: `uv lock --check`
 - Run: `uv run python -m pipeline list` and `uv run python -m pipeline run <step>`
   (`run` needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`)
@@ -43,12 +43,16 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
 | --- | --- |
 | `pipeline/` | The Python package (`__version__ = "0.1.0"`) |
 | `pipeline/steps/` | Step registry (`__init__.py`) and one module per step |
-| `tests/` | pytest suite, one file per module plus scaffold and tooling checks |
+| `pipeline/harvest/` | Raw agent responses to `documents` rows and load SQL (one converter per source, `prepare`, privacy scrubbers, Monid client) |
+| `pipeline/extract/`, `pipeline/matching/` | Mention validation and load SQL, re-match; cafe and mention matching and its evaluation |
+| `pipeline/places/`, `pipeline/provenance/` | DOHMH/Overture/OSM places merge; request records, locators, `trace` |
+| `tests/` | pytest suite (`test_<area>_*.py`, `test_task<id>_*.py`), `*_support.py` helpers, `fixtures/` |
+| `docs/` | Extraction guide, harvest findings, quality gates, profile queries (front-end briefs too) |
 | `pipeline/creators/` | Creator discovery: candidates, score, documents route, SQL, `discover` CLI (task 374), Monid route (task 375), YouTube search route (task 376) |
 | `pipeline/places/data/` | Committed reference data: `nyc_boroughs.geojson` (task 62) |
 | `scripts/` | One-off reproducible build scripts (`build_nyc_boroughs.py`), stdlib only |
-| `supabase/migrations/` | Committed migration SQL; only `.gitkeep` so far |
-| `factory/` | `config.json`, `TRACING.md`, this file |
+| `supabase/` | `migrations/` (committed SQL) and `loads/` (per-run data manifests and load SQL/JSON) |
+| `factory/` | `config.json`, `PROJECTS.md`, `TRACING.md`, `REPORT.md`, this file |
 | `.claude/` | Installed AI Factory agents and commands; never edit here |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Project, lock, Python 3.12 pin |
 | `README.md`, `CLAUDE.md`, `.gitignore` | Docs, rules; ignore blocks `.env*`, caches, video/audio |
@@ -679,12 +683,11 @@ Needs `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`; read-only; output redacted.
 ## 5. How to add a step
 
 1. Create `pipeline/steps/<name>.py` with
-   `@step("<name>") def <name>(ctx: StepContext) -> StepResult`.
-2. Import the module in `pipeline/cli.py` next to
-   `import pipeline.steps.healthcheck  # noqa: F401` so it registers.
-3. Keep `data` JSON-serialisable; never put the key or raw exception text from
+   `@step("<name>") def <name>(ctx: StepContext) -> StepResult`. `cli.py` calls
+   `discover_steps()`, so every module in `pipeline/steps` registers itself (task 19).
+2. Keep `data` JSON-serialisable; never put the key or raw exception text from
    requests in `summary` or `data` (use the exception type).
-4. Test it with a fake client (see `tests/test_healthcheck.py`) and, for CLI
+3. Test it with a fake client (see `tests/test_healthcheck.py`) and, for CLI
    behaviour, `main([...], env=..., client_factory=FakeFactory(...))`.
 
 ## 6. Conventions
@@ -715,17 +718,16 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | Table | Rows | Read/written by code | Notes |
 | --- | --- | --- | --- |
 | `cafes` | 4,648 | read (count) by `healthcheck` | Seeded from NYC DOHMH inspections (Coffee/Tea); `camis` unique; `category`, `chain`, `work_friendly` (366 true, 9 false, 4,273 null on 2026-12-28; 272 of the true are the seed), lat/lon missing on 42; `website`, `opening_hours` text (added by task 24, all null); anon/authenticated: select all columns (task 272) |
-| `content_creators` | 20 | read (count) | 10 TikTok, 10 Instagram handles, each unique per platform ignoring case (task 372: partial unique indexes on `lower(<platform>_handle)`); anon/authenticated: select all columns (task 272) |
-| `documents` | 325 | read (count) | Read 2026-12-18 03:01 UTC (task 133, while tasks 130 and 184 were still loading): 168 TikTok, 17 Instagram, 94 Reddit, 43 blog, 3 Google Maps reviews (task 38); `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body). Anon/authenticated: select 11 columns only (task 272) |
-| `cafe_mentions` | 1,688 | read (count) | 1,624 not superseded, 861 of those linked to a cafe (2026-12-18 03:01 UTC, same read); `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews`. Anon/authenticated: select all columns (task 272) |
+| `content_creators` | 150 | read (count) | 130 with a TikTok handle, 10 Instagram, 10 YouTube (task 377 added 95); each handle unique per platform ignoring case (task 372: partial unique indexes on `lower(<platform>_handle)`); anon/authenticated: select all columns (task 272) |
+| `documents` | 435 | read (count) | 273 TikTok, 17 Instagram, 94 Reddit, 48 blog, 3 Google Maps reviews; `url` unique, `processed_at` set once a load's mentions are in; `source_type` in reddit/blog/video/review/other (TikTok and Instagram are `video`), `source_name` the platform or blog host. Task 30 added `raw_meta` jsonb not null default `{}` (platform ids, engagement, permalinks, harvest run id; never usernames), `media_kind` text null or `video`/`photo`/`text`, `content_hash` text (sha256 of body). Anon/authenticated: select 11 columns only (task 272) |
+| `cafe_mentions` | 1,994 | read (count) | 1,930 not superseded, 1,054 of those linked to a cafe; `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews`. Anon/authenticated: select all columns (task 272) |
 | `_cafes_raw` | 1 | none | Raw DOHMH JSON payload (staging) |
 | `cafe_sources` | 10,316 (2026-12-28) | read (count) by `healthcheck` | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
 | `cafe_match_reviews` | 4,868 (2026-12-28) | written by `overture_refresh`; 7 columns read by `anon`/`authenticated` | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three. Anon/authenticated: select 7 columns only (task 272) |
 | `cafe_profiles` | 531 (all linked; 2026-12-28; one per cafe with an active linked mention) | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
-| `creator_candidates` | 0 (new, task 374) | loaded and promoted by the SQL from `pipeline.creators.discover` | Scored creator candidates, unique (`platform`, `handle`); service only (RLS, no policy). See "Creator candidates" below |
-| `factory_opportunities` | 14 | agents via MCP | 11 accepted, 1 in progress, 2 proposed |
-| `factory_tasks` / `factory_task_deps` | 22 / 5 | agents via MCP | 6 done, 5 approved, 11 draft |
-| `factory_runs` / `factory_events` | 49 / ~165 | agents via MCP | Tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
+| `creator_candidates` | 622 | loaded and promoted by the SQL from `pipeline.creators.discover` | Scored creator candidates (loaded by task 377), unique (`platform`, `handle`); service only (RLS, no policy). See "Creator candidates" below |
+| `harvest_requests` | 611 | written by load SQL and the places refresh steps; read by `trace` | One row per provider request (`request_key`), see "Provenance going forward"; service only |
+| `factory_*` | not listed | agents via MCP | Factory state and tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
 
 RLS is on for every table. Policies are select-only, for `anon` and
 `authenticated`: `<table>_viewer_select` (all rows) on `cafes`, `cafe_mentions`,
@@ -928,6 +930,57 @@ run in `factory/config.json` and log credits used in `factory_runs.metadata`.
 Extraction is done by the agent into a fixed attribute vocabulary with evidence
 quotes, validated by repo code; no paid model API. Matching places and mentions
 to `cafes` (name similarity plus distance) is part of opportunities 13 and 14.
+
+### Blog harvest path (`pipeline/harvest/blog.py`)
+
+Flow: the agent saves one `firecrawl_scrape` result (or `{"url", "markdown", "title",
+"published_at"}`) per JSON file, then `python -m pipeline.harvest.prepare --kind blog
+--raw <dir> --out <dir> [--cafes <names.json>] [--stored <json>]`; `prepare._blog` calls
+`blog.from_blog(url, markdown, title, published_at, keep_names)`, and the numbered SQL
+is run with `execute_sql`; `pipeline.extract.prepare` then handles the mentions. The row
+has `source_type` `blog`, `source_name` and `account_handle` = host, canonical url.
+
+`clean_markdown` is line-based, in this order: find author-link slugs
+(`/author|contributor|writer|staff/<first-last>`); drop banner lines (300 chars or
+fewer); cut at a comments heading, then at an author heading ("Written by", "About the
+author") or "About this author" link after the first third; trim link-only runs at both
+ends; drop images and unlink prose links (`_unlink`); drop credit lines (`_is_credit`:
+a whole line `Photo: ...`, `By Jane Roe`, `Jane Roe, Staff Writer`, staff and contact
+forms); cut "Photo by Jane Roe" clauses (lines up to 200 chars); replace author-slug
+names with `[name]`; scrub emails, handles, account names (`privacy.py`).
+
+Still kept (checked 2026-12-30; opportunity 60, accepted, not built):
+
+- a byline glued to the date ("<name>July 30, 2025Food & Drink") or to "by"
+  ("by<name>September 2"); also "By <name> | <date>" (`_BYLINE` needs the whole line);
+- an inline "Photo: <name>" after caption text (`_PHOTO_CREDIT` is start-of-line only,
+  `_PHOTO_BY` needs "by" or "courtesy");
+- an author bio under a linked-name heading with no author-shaped url slug;
+- a markdown-escaped handle is half scrubbed: `@x\_coffee` -> `@[user]\_coffee`
+  (unescaped `@x_coffee` goes whole, even with `X Coffee` in `keep_names`).
+
+Tests: `tests/test_harvest_blog.py` (5 `from_blog` checks on
+`tests/fixtures/firecrawl/blog_eater.md`), `tests/test_task37_blog_links.py` (links,
+images, bylines, credits, author and comment cuts, cafe-name protection, inline pages),
+plus blog cases in `test_harvest_privacy.py`, `test_privacy_corpus.py`,
+`test_task45_review_fixes.py`, `test_task68_keep_tagged_accounts.py` and
+`test_harvest_empty_threads.py`. None covers the four forms above.
+
+### Creator-linked runs (tasks 377 to 379, opportunity 129)
+
+- Task 377 (2026-12-30): discovery over documents, Monid search (40 calls) and YouTube
+  search; 622 candidates, 119 would promote, 24 rejected after reading captions (scorer
+  precision 0.80: cafe businesses, media, one-offs), `content_creators` 55 to 150. Read
+  captions before running `promote.sql`. Manifest only (`..._task377_discovery_manifest.json`).
+- Task 378 (run 1, 2026-12-29): 79 Monid calls, 28 documents, 12 mentions.
+- Task 379 (run 2, 2026-12-30): 140 Monid calls, 69 documents, 67 mentions
+  (`agent-claude-sonnet-5-6-v1`). Creators with 3+ documents 16 to 35; distinct cafes
+  linked through a creator 75 to 103. Its `mentions.sql` uses live document ids 580-648
+  and will not replay on a fresh database; match documents by url.
+- Manifests in `supabase/loads/` are checked by `tests/test_task378_harvest_run1.py` and
+  `tests/test_task379_harvest_run2.py` (shared `tests/task378_support.py`,
+  `tests/task379_support.py`; baseline `tests/fixtures/task379/`). The support modules
+  hold the read-only SQL for the targets (`uv run python -m tests.task379_support`).
 
 ### Pilot harvest (task 34, 2026-11-29)
 
@@ -1501,17 +1554,16 @@ Harvest runs against the worklist (each manifest is in `supabase/loads/`):
 
 ## 9. Known gaps and fragile points
 
-- CI and the scheduled `pipeline` workflow exist, but the Actions
-  secret `SUPABASE_SERVICE_KEY` still has to be added by the owner (until then
-  every `pipeline` run exits 3). GitHub pauses the cron after 60 days without
+- The Actions secret `SUPABASE_SERVICE_KEY` had to be added by the owner (unverified);
+  without it every `pipeline` run exits 3. GitHub pauses the cron after 60 days without
   repo activity.
-- Only one step (`healthcheck`); nothing writes to Supabase yet.
-- Steps are registered by explicit import in `cli.py`; forgetting the import
-  means `run` reports the step as unknown.
-- No migrations committed; schema exists only in the database.
-- `pg_trgm`/`postgis` not installed, which matching may need.
-- Merged task branches (`factory/task-1`, `-2`, `-3`, `-12`, `-13`, `-17`) and
-  `claude/intelligent-dijkstra-mr1mty` still exist locally and on origin: the
-  git proxy refuses branch deletes. Delete them from the GitHub UI.
-- `uv` prints a deprecation warning for `UV_NATIVE_TLS` in this container;
-  harmless.
+- The daily cron runs only `healthcheck`; other steps are manual, and harvest and
+  extraction run only from agent sessions.
+- `pipeline.harvest.blog` leaves some names in bodies (see "Blog harvest path"), so read
+  each body before loading.
+- Some tests read this file (`tests/test_migrations.py` section 7,
+  `test_creators_link.py`, `test_creators_discover_cli.py`): rerun them after editing it.
+- `pg_trgm`/`postgis` not installed.
+- This file is far over the 200-line limit its mapper is given; it needs a condensing pass.
+- The git proxy refuses branch deletes: delete merged branches from the GitHub UI.
+- `uv` prints a deprecation warning for `UV_NATIVE_TLS` in this container; harmless.
