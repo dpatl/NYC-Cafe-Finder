@@ -287,21 +287,22 @@ centred column (see Spacing).
   `src/lib/site.ts`): the page does not scroll, and the one `h1` is visually
   hidden. The search bar floats on the map: below `wide` 12px from the top and
   10px from the sides; from `wide` (900px) 408px wide, 20px from the top and
-  left. The list is in the `Sheet`: it opens at half on a phone, and from
-  `wide` it is the left panel starting 84px from the top. Its header says
-  "Cafes nearby" and "N in view", which is announced politely ("N cafes" until
-  the map has said what it shows). The list is the matches in the uncovered part
-  of the map, best first; a full sheet keeps the list it had. Under the header:
-  the search notes, one muted line for each wish no match is confirmed for, 30
-  rows (`CafeRow`, 8px apart, 10px from the sides so that rings are whole), a
-  "Show 30 more" button (`secondary`, `touch`) when there are more, and a quiet
+  left. The list is in the `Sheet`: it opens at half on a phone, and from `wide`
+  it is the left panel starting 84px from the top. Its header says "Cafes
+  nearby" and "N in view", which is announced politely ("N cafes" until the map
+  has said what it shows). The list is the matches in the uncovered part of the
+  map, best first; a full sheet keeps the list it had. Under the header: the
+  search notes, one muted line for each wish no match is confirmed for, 30 rows
+  (`CafeRow`, 8px apart, 10px from the sides so that rings are whole), a "Show
+  30 more" button (`secondary`, `touch`) when there are more, and a quiet
   "Owner" link. When a search matches cafes without coordinates, a muted line
   says how many are not on the map, with a button that shows and hides them. A
   view with no cafe says "No cafes here. Try zooming out." Other cafes start the
   list at its top; focus stays where it is, and goes to the "Cafes nearby"
-  heading only when the focused row or button leaves. A search with no match says so and links
-  to all cafes. The map keeps the part under the bar and the sheet or panel out
-  of its fits. When the data fails, the plain message stands alone on the page.
+  heading only when the focused row or button leaves. A search with no match
+  says so and links to all cafes. The map keeps the part under the bar and the
+  sheet or panel out of its fits. When the data fails, the plain message stands
+  alone on the page.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
   `max-w-5xl` with "Working here" on the left and "Find it" on the right.
   Top to bottom: "Back to the search" (44px high, arrow icon); under a thin
