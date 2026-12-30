@@ -36,6 +36,7 @@ import {
   type SampleCafe,
 } from "./helpers/cafe-map-sample";
 import {
+  arriveStyle,
   clickFeature,
   fake,
   isClusterLayer,
@@ -44,6 +45,7 @@ import {
   type FakeMap,
 } from "./helpers/fake-maplibre";
 import { loadFixture } from "./helpers/rows";
+import { changeTheme, installMatchMedia } from "./helpers/search-map";
 
 vi.mock("server-only", () => ({}));
 vi.mock(
@@ -224,6 +226,27 @@ describe("criterion 1: one map, centred on the one selected cafe", () => {
     expectShows(await readyMap(), CAFE);
     view.unmount();
     expect(liveMaps()).toHaveLength(0);
+  });
+});
+
+describe("task 411: the small map follows the device's theme", () => {
+  const original = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = original;
+  });
+
+  it("starts dark, and goes light with its cafe, place and gestures", async () => {
+    installMatchMedia(390, "dark");
+    const { map } = await show();
+    expect(map.options.style).toBe("https://tiles.openfreemap.org/styles/dark");
+    expect(map.options.cooperativeGestures).toBe(true);
+    expectShows(map, CAFE);
+    await changeTheme("light");
+    await arriveStyle(map);
+    expect(map.shownStyle).toBe("https://tiles.openfreemap.org/styles/liberty");
+    expectShows(map, CAFE);
+    expect(map.cameraCalls()).toEqual([]);
+    expect(fake.MapCtor).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -87,12 +87,24 @@ describe("spec: public-map.tsx is a client component with token colours", () => 
     expect(source).toMatch(/["'`]--[a-z][\w-]*["'`]/);
   });
 
-  it("names the OpenFreeMap liberty style and no key, token or paid host", () => {
+  // Which style is used when is in `public-map-theme.test.tsx` (task 411).
+  it("names the OpenFreeMap styles and no key, token or paid host", () => {
     const source = readWeb(...COMPONENT);
-    expect(source).toContain("https://tiles.openfreemap.org/styles/liberty");
+    expect(source).toContain("https://tiles.openfreemap.org/styles/");
     expect(source).not.toMatch(/access_?token|api_?key|[?&]key=|token=/i);
     expect(source).not.toMatch(/mapbox\.com|maptiler\.com|googleapis\.com/i);
     expect(source).not.toMatch(/process\.env/);
+  });
+
+  it("task 411, criterion 6: does not read `--accent`", () => {
+    expect(readWeb(...COMPONENT)).not.toMatch(/--accent\b/);
+  });
+
+  it("task 411: DESIGN.md names the light and the dark map style", () => {
+    const design = readWeb("DESIGN.md");
+    expect(design).toMatch(/OpenFreeMap/);
+    expect(design).toMatch(/`liberty`/);
+    expect(design).toMatch(/`dark`/);
   });
 
   it("does not import server-only code (it runs in the browser)", () => {

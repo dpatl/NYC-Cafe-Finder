@@ -10,6 +10,18 @@
 // default export and as named exports, both callback and promise forms of
 // `getClusterExpansionZoom`, and treats any method it does not know as a
 // recorded no-op.
+//
+// `setStyle` (task 411) follows maplibre-gl 6.22.0. The new style is asked for
+// and only the last request counts: an earlier one that has not arrived never
+// does, so it fires nothing. Until it arrives the old style, with our source
+// and layers, stays. Then all that is not in the new style goes, ours too, and
+// `style.load` fires (`load` only once in a map's life). With `diff: false`, or
+// when MapLibre cannot turn one style into the other (`dropOldStyle`), the old
+// style goes first, and until the new one is there adding to it throws. Tests
+// say when a style arrives: `loadMap` for the first, `arriveStyle` for others.
+// Not modelled: on the real default (diff) path, after three or more quick
+// changes an earlier request can still arrive last. The component passes
+// `diff: false`, which avoids that.
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 
@@ -37,6 +49,17 @@ export interface SourceSpec {
   data?: unknown;
   cluster?: boolean;
   [key: string]: unknown;
+}
+
+interface StyleJson {
+  version: number;
+  sources: Record<string, SourceSpec>;
+  layers: LayerSpec[];
+}
+
+interface StyleRequest {
+  url: unknown;
+  transformStyle?: (previous: StyleJson, next: StyleJson) => StyleJson;
 }
 
 export interface Call {
@@ -98,6 +121,13 @@ export class FakeMap {
   controls: unknown[] = [];
   calls: Call[] = [];
   styleLoaded = false;
+  /** The style the map shows, once it has loaded. */
+  shownStyle: unknown = null;
+  /** The last `setStyle` that has not arrived. */
+  requested: StyleRequest | null = null;
+  loadFired = false;
+  /** What MapLibre reports with an `error` event instead of throwing. */
+  styleErrors: string[] = [];
   removed = false;
   canvas: HTMLCanvasElement;
 
@@ -212,6 +242,89 @@ export class FakeMap {
     }
   }
 
+  // Style ------------------------------------------------------------------
+
+  setStyle(url: unknown, options: Record<string, unknown> = {}): this {
+    this.record("setStyle", [url, options]);
+    this.requested = {
+      url,
+      transformStyle: options.transformStyle as StyleRequest["transformStyle"],
+    };
+    if (options.diff === false) this.dropOldStyle();
+    return this;
+  }
+
+  /** The style as JSON, with our source and layers as they are now. */
+  getStyle(): StyleJson {
+    return {
+      version: 8,
+      sources: Object.fromEntries(
+        [...this.sources].map(([id, { spec, data }]) => [
+          id,
+          { ...spec, data },
+        ]),
+      ),
+      layers: this.layers.map((layer) => ({
+        ...layer,
+        ...(this.filters.has(layer.id)
+          ? { filter: this.filters.get(layer.id) }
+          : {}),
+        paint: { ...this.paint.get(layer.id) },
+        layout: { ...this.layout.get(layer.id) },
+      })),
+    };
+  }
+
+  /** MapLibre rebuilds: the old style is gone, the new one not yet there. */
+  dropOldStyle(): void {
+    this.styleLoaded = false;
+    this.sources.clear();
+    this.layers = [];
+    for (const part of [
+      this.filters,
+      this.paint,
+      this.layout,
+      this.featureState,
+    ]) {
+      part.clear();
+    }
+  }
+
+  /** The last requested style arrives; without one, or a map, nothing does. */
+  installRequested(): void {
+    const request = this.requested;
+    if (request === null || this.removed) return;
+    this.requested = null;
+    const empty: StyleJson = { version: 8, sources: {}, layers: [] };
+    const next = request.transformStyle?.(this.getStyle(), empty) ?? empty;
+    this.dropOldStyle();
+    this.styleLoaded = true;
+    this.shownStyle = request.url;
+    for (const [id, spec] of Object.entries(next.sources)) {
+      this.sources.set(id, new FakeSource(spec));
+    }
+    for (const layer of next.layers) this.keepLayer(layer);
+    this.fire("styledata");
+    this.fire("style.load");
+    if (!this.loadFired) {
+      this.loadFired = true;
+      this.fire("load");
+    }
+    this.fire("idle");
+  }
+
+  private checkLoaded(): void {
+    if (!this.styleLoaded) throw new Error("Style is not done loading.");
+  }
+
+  /** False, with the error MapLibre reports, when there is no such layer. */
+  private hasLayer(id: string): boolean {
+    this.checkLoaded();
+    if (this.getLayer(id) !== undefined) return true;
+    this.styleErrors.push(`There is no layer "${id}".`);
+    return false;
+  }
+
   loaded(): boolean {
     return this.styleLoaded;
   }
@@ -224,6 +337,7 @@ export class FakeMap {
 
   addSource(id: string, spec: SourceSpec): this {
     this.record("addSource", [id, spec]);
+    this.checkLoaded();
     if (this.sources.has(id)) {
       throw new Error(`There is already a source with ID "${id}".`);
     }
@@ -237,22 +351,28 @@ export class FakeMap {
 
   removeSource(id: string): this {
     this.record("removeSource", [id]);
+    this.checkLoaded();
     this.sources.delete(id);
     return this;
   }
 
   addLayer(layer: LayerSpec, beforeId?: string): this {
     this.record("addLayer", [layer, beforeId]);
+    this.checkLoaded();
     if (this.layers.some((l) => l.id === layer.id)) {
       throw new Error(
         `Layer with id "${layer.id}" already exists on this map.`,
       );
     }
+    this.keepLayer(layer);
+    return this;
+  }
+
+  private keepLayer(layer: LayerSpec): void {
     this.layers.push(layer);
     if (layer.filter !== undefined) this.filters.set(layer.id, layer.filter);
     this.paint.set(layer.id, { ...(layer.paint ?? {}) });
     this.layout.set(layer.id, { ...(layer.layout ?? {}) });
-    return this;
   }
 
   getLayer(id: string): LayerSpec | undefined {
@@ -261,6 +381,7 @@ export class FakeMap {
 
   removeLayer(id: string): this {
     this.record("removeLayer", [id]);
+    if (!this.hasLayer(id)) return this;
     this.layers = this.layers.filter((l) => l.id !== id);
     this.filters.delete(id);
     this.paint.delete(id);
@@ -270,6 +391,7 @@ export class FakeMap {
 
   setFilter(id: string, filter: unknown): this {
     this.record("setFilter", [id, filter]);
+    if (!this.hasLayer(id)) return this;
     this.filters.set(id, filter);
     return this;
   }
@@ -280,12 +402,14 @@ export class FakeMap {
 
   setPaintProperty(id: string, name: string, value: unknown): this {
     this.record("setPaintProperty", [id, name, value]);
+    if (!this.hasLayer(id)) return this;
     this.paint.set(id, { ...(this.paint.get(id) ?? {}), [name]: value });
     return this;
   }
 
   setLayoutProperty(id: string, name: string, value: unknown): this {
     this.record("setLayoutProperty", [id, name, value]);
+    if (!this.hasLayer(id)) return this;
     this.layout.set(id, { ...(this.layout.get(id) ?? {}), [name]: value });
     return this;
   }
@@ -576,10 +700,20 @@ export function theMap(): FakeMap {
 export async function loadMap(map: FakeMap = theMap()): Promise<void> {
   await act(async () => {
     map.styleLoaded = true;
+    map.shownStyle = map.options.style;
+    map.loadFired = true;
     map.fire("styledata");
     map.fire("style.load");
     map.fire("load");
     map.fire("idle");
+    await Promise.resolve();
+  });
+}
+
+/** The style last given to `setStyle` arrives (nothing waits: no change). */
+export async function arriveStyle(map: FakeMap = theMap()): Promise<void> {
+  await act(async () => {
+    map.installRequested();
     await Promise.resolve();
   });
 }
