@@ -70,6 +70,7 @@ import {
   matchCount,
   press,
   pressed,
+  ROW_LABELS,
   submitSearch,
   travel,
 } from "./helpers/home-chips";
@@ -255,10 +256,11 @@ function expectNoRequest(): void {
 }
 
 describe("the row of chips", () => {
-  it("the four, off, in order, between the box and the list", async () => {
+  // Amended by task 458 (was: the four): "Near me" is the fifth and last.
+  it("the five, off, in order, between the box and the list", async () => {
     const root = await openHome();
     const row = chips(root);
-    expect(row.map(textOf)).toEqual(FIXED_LABELS.map(([, label]) => label));
+    expect(row.map(textOf)).toEqual(ROW_LABELS);
     for (const each of row) {
       expect(each.tagName).toBe("BUTTON");
       // It must not send the search form.
@@ -292,6 +294,7 @@ describe("the row of chips", () => {
       "Outlets",
       "Quiet",
       "Open now",
+      "Near me",
     ]);
     expect(pressed(root)).toEqual([
       "Laptop friendly",
@@ -307,14 +310,14 @@ describe("the row of chips", () => {
         chip(root, label),
       );
     }
-    for (const [, label] of FIXED_LABELS) {
+    for (const label of ROW_LABELS) {
       expect(nameOf(chip(root, label))).toBe(label);
     }
   });
 
   it("typed words, one or many times, light one chip; a negation none", async () => {
     let root = await openHome("wifi internet WI-FI plugs open now");
-    expect(chips(root)).toHaveLength(4);
+    expect(chips(root)).toHaveLength(5);
     expect(pressed(root)).toEqual(["Wi-Fi", "Outlets", "Open now"]);
     root = await openHome("no wifi");
     expect(pressed(root)).toEqual([]);
@@ -479,9 +482,7 @@ describe("criterion 2: a typed search lights the chips and fits the map", () => 
     }
 
     await press(root, "Williamsburg");
-    expect(chips(root).map(textOf)).toEqual(
-      FIXED_LABELS.map(([, label]) => label),
-    );
+    expect(chips(root).map(textOf)).toEqual(ROW_LABELS);
     expect(pressed(root)).toEqual(["Outlets", "Quiet"]);
     expect(searchInput(root).value).not.toMatch(/williamsburg/i);
     expect(searchInput(root).value).toBe(addressState().q);

@@ -9,13 +9,22 @@ import type { FakeMap } from "./fake-maplibre";
 import { searchInput, sheetHeader, textOf } from "./home-page";
 import { idsOn } from "./search-map";
 
-/** The fixed chips of task 455, in the order of the row; "Near me" is 458. */
+/** The fixed chips that filter (task 455), in the order of the row. */
 export const FIXED_LABELS = [
   ["wifi", "Wi-Fi"],
   ["outlets", "Outlets"],
   ["quiet", "Quiet"],
   ["open", "Open now"],
 ] as const;
+
+/** The fifth and last chip (task 458). It filters nothing: helpers/near-me.ts. */
+export const NEAR_LABEL = "Near me";
+
+/** All fixed chips, in the order of the row. */
+export const ROW_LABELS: readonly string[] = [
+  ...FIXED_LABELS.map(([, label]) => label),
+  NEAR_LABEL,
+];
 
 export const CONFIRMED_LINE =
   "Showing only cafes where this is confirmed. Others may have it too.";
@@ -99,7 +108,10 @@ export function addressState(): HomeState {
   );
 }
 
-/** The texts of the chips that a state asks for: the extra ones come first. */
+/**
+ * The texts of the chips that a state asks for: the extra ones come first. Not
+ * "Near me", also when it is typed: that is on while the map is there.
+ */
 export function labelsOn(state: HomeState): string[] {
   const { on, extra } = chipsOn(state);
   return [

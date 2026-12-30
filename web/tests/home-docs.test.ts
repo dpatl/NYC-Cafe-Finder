@@ -121,6 +121,23 @@ describe("web/README.md describes the map-first home", () => {
     );
   });
 
+  it("Near me: when it asks, and where the location stays (task 458)", () => {
+    expect(home()).not.toMatch(/near me[^|]*\|\s*not used yet/i);
+    // Not on load: only by the chip or a search.
+    expect(home()).toMatch(/near me/i);
+    expect(home()).toMatch(
+      /\bonly (?:then|when|after|by|if)\b|on (?:page )?load/i,
+    );
+    expect(home()).toMatch(/you are here|\bdot\b/i);
+    expect(home()).toMatch(/neighbou?rhood instead/i);
+    // Moving the map there loads the tiles of that area from another server.
+    expect(home()).toMatch(/OpenFreeMap/);
+    expect(home()).toMatch(/\btiles\b/i);
+    for (const place of [/address/i, /storage/i, /cookie/i, /\blogs?\b/i]) {
+      expect(home()).toMatch(place);
+    }
+  });
+
   it("the list follows the map, 30 rows at a time (task 453)", () => {
     expect(home()).toMatch(/\bin view\b/i);
     expect(home()).toMatch(/show 30 more/i);
@@ -183,6 +200,13 @@ describe("web/DESIGN.md describes the map-first home", () => {
     expect(readWeb("DESIGN.md")).not.toMatch(
       /"Near me" and\s+"Open now" \(one shared line/,
     );
+  });
+
+  it("the Near me chip and its dot (task 458)", () => {
+    const design = oneLine(readWeb("DESIGN.md"));
+    expect(design).toMatch(/you are here|location dot/i);
+    // Its note on the list is gone.
+    expect(design).not.toMatch(/left out, "Near me", and negated words/);
   });
 
   it("the list follows the map, 30 rows at a time (task 453)", () => {

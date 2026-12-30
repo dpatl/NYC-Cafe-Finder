@@ -1102,12 +1102,15 @@ export const fake = {
   /** When set, `new Map()` throws it (e.g. no WebGL), after recording the call. */
   constructorError: null as Error | null,
   maps: [] as FakeMap[],
+  /** Every marker made, also those not on a map. */
+  markers: [] as FakeMarker[],
   reset(): void {
     fake.MapCtor.mockClear();
     fake.AttributionControlCtor.mockClear();
     fake.setWorkerUrl.mockClear();
     fake.constructorError = null;
     fake.maps.length = 0;
+    fake.markers.length = 0;
   },
 };
 
@@ -1273,6 +1276,54 @@ class FakePopup {
   }
 }
 
+/**
+ * A marker (task 458): an HTML element the map keeps over a place. As in
+ * 6.22.0 it is no part of the style, so a new style leaves it, and the element
+ * goes into the map's container. Drawn nowhere: jsdom has no layout.
+ */
+export class FakeMarker {
+  options: Record<string, unknown>;
+  element: HTMLElement;
+  place: Corner | null = null;
+  map: FakeMap | null = null;
+
+  constructor(options: Record<string, unknown> = {}) {
+    this.options = options;
+    const { element } = options;
+    this.element =
+      element instanceof HTMLElement ? element : document.createElement("div");
+    this.element.classList.add("maplibregl-marker");
+    fake.markers.push(this);
+  }
+  setLngLat(value: unknown): this {
+    this.place = corner(value);
+    return this;
+  }
+  getLngLat(): FakeLngLat | undefined {
+    return this.place === null ? undefined : new FakeLngLat(...this.place);
+  }
+  getElement(): HTMLElement {
+    return this.element;
+  }
+  addTo(map: FakeMap): this {
+    this.remove();
+    this.map = map;
+    map.getCanvasContainer().append(this.element);
+    return this;
+  }
+  remove(): this {
+    this.map = null;
+    this.element.remove();
+    return this;
+  }
+  setOffset(): this {
+    return this;
+  }
+  setPopup(): this {
+    return this;
+  }
+}
+
 const named = {
   Map: FakeMap,
   AttributionControl: FakeAttributionControl,
@@ -1283,7 +1334,7 @@ const named = {
   LngLat: FakeLngLat,
   LngLatBounds: FakeLngLatBounds,
   Popup: FakePopup,
-  Marker: FakePopup,
+  Marker: FakeMarker,
   setRTLTextPlugin: () => undefined,
   setWorkerUrl: (url: string) => fake.setWorkerUrl(url),
   getWorkerUrl: () => fake.setWorkerUrl.mock.calls.at(-1)?.[0] ?? "",

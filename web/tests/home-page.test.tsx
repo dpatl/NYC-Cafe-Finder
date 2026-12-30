@@ -434,11 +434,11 @@ describe("criteria 4 and 6: the server's HTML", () => {
 
 // Amended by task 457: its lines replace the old notes on left-out words, so
 // only the words are fixed, no longer the sentence around them; the rest is in
-// home-few.test.tsx. "Near me" keeps its line until task 458 gives it a use.
+// home-few.test.tsx. Amended by task 458: "Near me" has a use (the chip), so its
+// line "does not change the results yet" is gone.
 describe("the lines on a search stand at the top of the list", () => {
   it.each([
     ["zzyzx", "zzyzx"],
-    ["near me", "“Near me” does not change the results yet."],
     // Amended by task 455 (was: “Open now” does not change the results yet).
     ["open now", HOURS_LINE],
     ["no wifi in Williamsburg", "no wifi"],
@@ -456,7 +456,7 @@ describe("the lines on a search stand at the top of the list", () => {
     expect(sheetHeader(root)).not.toContain(note);
   });
 
-  it.each(["", "devocion", EXAMPLE])("%j has none", async (q) => {
+  it.each(["", "devocion", EXAMPLE, "near me"])("%j has none", async (q) => {
     expect(aroundRows(await openHome(q))).not.toMatch(
       /left it out|does not change|ignored/,
     );
