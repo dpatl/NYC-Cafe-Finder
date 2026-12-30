@@ -43,16 +43,14 @@ vi.mock("next/navigation", () => ({
 const TOKENS: Record<string, string> = {
   "--primary": "oklch(0.62 0.24 20)",
   "--primary-foreground": "oklch(0.99 0.01 90)",
-  "--accent": "oklch(0.86 0.12 190)",
-  "--foreground": "oklch(0.2 0.03 280)",
+  "--card": "oklch(0.86 0.12 190)",
 };
 
 /** What the stub canvas reads back for each painted value: [r, g, b, a]. */
 const PIXELS: Record<string, [number, number, number, number]> = {
   [TOKENS["--primary"] ?? ""]: [231, 30, 74, 255],
   [TOKENS["--primary-foreground"] ?? ""]: [254, 251, 240, 255],
-  [TOKENS["--accent"] ?? ""]: [92, 220, 216, 255],
-  [TOKENS["--foreground"] ?? ""]: [28, 24, 48, 128],
+  [TOKENS["--card"] ?? ""]: [28, 24, 48, 128],
 };
 
 const RGBA = /^rgba\(\d{1,3}, \d{1,3}, \d{1,3}, (0|1|0?\.\d+)\)$/;
@@ -197,7 +195,7 @@ describe("UX 2: colours reach MapLibre as rgba, and no layer is lost", () => {
     const supports = CSS.supports.bind(CSS);
     vi.spyOn(CSS, "supports").mockImplementation(
       (property: string, value?: string) =>
-        value === TOKENS["--accent"] ? false : supports(property, value ?? ""),
+        value === TOKENS["--card"] ? false : supports(property, value ?? ""),
     );
     await renderMap();
     const map = theMap();
@@ -206,8 +204,9 @@ describe("UX 2: colours reach MapLibre as rgba, and no layer is lost", () => {
       JSON.stringify(l.filter).includes('["get","id"]'),
     );
     expect(selected).toBeDefined();
-    expect(selected?.paint?.["circle-color"]).toBeUndefined();
-    expect(selected?.paint?.["circle-stroke-color"]).toMatch(RGBA);
+    // The selected cafe is a primary disc with a card ring (task 411).
+    expect(selected?.paint?.["circle-stroke-color"]).toBeUndefined();
+    expect(selected?.paint?.["circle-color"]).toMatch(RGBA);
   });
 
   it("never filters a layer MapLibre did not keep", async () => {
