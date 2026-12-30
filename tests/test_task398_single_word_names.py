@@ -39,7 +39,7 @@ REPRO = [
 # an ordinary English word.
 COUNTED = frozenset(
     """
-    3coffee :3coffee ?tea abraco alicecafe alita amiras_cafe angelina aquino's aritzia
+    3coffee :3coffee ?tea abraco alicecafe alita amiras_cafe angelina aquino's
     arteassan artizen artxnyc auntea babydudes baconery balancero bamcafé barachou barcey's
     beanmonger beepublic bilqis bobavise bomberino bonberi bontree bosqenyc brewlita
     butterdose cafe-flor caffebene caffetto calyer canteenm cantine capucine carmela
@@ -50,13 +50,13 @@ COUNTED = frozenset(
     filoncino fiorella firbos flipper's formosa fruitea ghaya gizzi's golda gongcha gotan
     greenpot himawari igam inerro ionestea jenny's judy's julia's kabisera kaffe kaffeine
     kafi kahve kitaro kiwilime kofee koke koneko kopifellas kustom kyan kyotofu l'insolent
-    laankee lalin's lano's lattente lifecafe m.a.c.c. maillard mangia manjul mastercard
+    laankee lalin's lano's lattente lifecafe m.a.c.c. mangia manjul
     matchabar matisa mattina matto mazaji mike's mikel mixue mocada mochii mokafe mokafé
-    moncheri moomoochaa moshava mtea nako neiberhud neuhaus nili norman nuar nurish nuul
+    moncheri moomoochaa moshava mtea nako neiberhud neuhaus nili nuar nurish nuul
     ocafe okka ol'days ortine ourika padmore's pancafe pando's paquita parco partea piada
     pk&bl poppy's raffaella rel8tiv remo's resobox ringolevio roamlic roast&co rofaqaa
     rosecrans salento salud setsugekka shaghf shelly's simpl sipsteria softbite sonbobs
-    sonnyboy sorate spyscape sunberry's sunoco sweetea sweetleaf sweetory swick2 tacoffee
+    sonnyboy sorate spyscape sunberry's sweetea sweetleaf sweetory swick2 tacoffee
     tartinery tazza teabydo teadora teaful tealicious teamakers teaporation teapsy teaus
     teazzi tekoá thayer thuma toastique tozzarella tsaocaa ucrew velocci vernissagecafe
     vineapple vitabewell walking.tea werkshop yedang 灵魂密室
@@ -90,7 +90,10 @@ UNUSABLE = frozenset(
     aon cafe café che coffee dae kyo n25 na rex 茶水站
     """.split()
 )
-NOT_COUNTED = ORDINARY | frozenset(MISSED) | CHAIN | UNUSABLE
+# Not counted (task 399): brands, a person's or street name and a cooking term, which captions
+# use without meaning the cafe ("paid with mastercard", "the maillard reaction").
+BRANDS = frozenset("aritzia mastercard norman sunoco maillard".split())
+NOT_COUNTED = ORDINARY | frozenset(MISSED) | CHAIN | UNUSABLE | BRANDS
 
 
 def _unclassified(names: Iterable[str]) -> list[str]:
@@ -183,7 +186,7 @@ def test_criterion_1_multi_word_names_holding_a_missed_word_still_name() -> None
 def test_criterion_2_every_live_single_word_name_is_classified_once() -> None:
     assert len(SINGLE) == 315
     assert _unclassified(SINGLE) == []
-    groups = [COUNTED, ORDINARY, frozenset(MISSED), CHAIN, UNUSABLE]
+    groups = [COUNTED, ORDINARY, frozenset(MISSED), CHAIN, UNUSABLE, BRANDS]
     assert sum(len(g) for g in groups) == len(frozenset().union(*groups)), "in two lists"
     assert sorted((COUNTED | NOT_COUNTED) - set(SINGLE)) == [], "no longer a live name"
 

@@ -41,6 +41,34 @@ ORDINARY_WORDS = frozenset(
     roast semicolon september sesame somewhere sounds stonefruit suited sunburst
     sunlight supercollider tawny toast verse verve villager viva weekends yardsale""".split()
 )
+# Multi-word cafe names that a caption uses as an ordinary phrase ("this coffee shop is so
+# good"). A partial list picked from a sample of the live ``cafes`` table (2026-12-30): many
+# generic live names are still missing (for example "coffee table", "work cafe", "park cafe"),
+# so a search-only promotion still needs its evidence captions read first (task 377).
+# Accents and apostrophes are ignored, so write entries without them.
+GENERIC_PHRASES = frozenset(
+    name.strip()
+    for name in """
+    a bar|art cafe + bar|avenue coffee house|bean house|beans cafe & grill|best coffee shop|
+    blue bar|blue cups cafe|boba coffee|boba tea time|book club bar|bread & tea|brew bar|
+    cafe & sweets|cafe cafe|cafe east|cafe green|cafe here|cafe lounge|cafe mocha|cafe new|
+    cafe one|caffe cafe|city cafe|coffee & donuts|coffee at|coffee ave|coffee bar|
+    coffee break|coffee break cafe|coffee lab|coffee near me|coffee shop|coffee spot cafe|
+    coffee time|corner cafe|corner cafe & bakery|corner spot cafe|cream coffee & tea shop|
+    cups and books|donut shoppe|espresso me|express caffe|favorite cafe|for my sweet|
+    fresh food corner|fresh kitchen|gold coffee|green house cafe|green spot cafe|
+    grind espresso bar|happy hour|little house|love cafe|market cafe|market place cafe|
+    matcha house|milk bar|milk tea house|moon cafe|new city cafe|no more cafe|one cup tea|
+    one nice tea|only one|perk coffee|pure & fresh|red & black cafe|red cafe|sip + co|
+    sip a cup|sip coffee|sips cafe|snack time grill|so good|social house cafe|star cafe|
+    stars cafe|studio cafe|tea & snacks|tea art|tea bar|tea spot|tea time|the coffee club|
+    the coffee lab|the coffee shop|the corner|the corner cafe|the grind coffe bar|
+    the grind coffee bar|the little sweet cafe|the spot cafe|the west|world cafe|
+    your house cafe
+    """.split("|")
+)
+# Single-word cafe names that captions use for a brand, a person or street, or a cooking term.
+BRAND_WORDS = frozenset({"aritzia", "maillard", "mastercard", "norman", "sunoco"})
 # Area aliases that are also everyday words or places far from NYC. In a search item they
 # are no NYC signal of their own; nyc, New York or a borough name beside them is one.
 AMBIGUOUS_AREAS = frozenset(
@@ -63,6 +91,15 @@ AMBIGUOUS_AREAS = frozenset(
         "the village",
         "lic",
         "ues",
+        "chinatown",
+        "little italy",
+        "union square",
+        "union sq",
+        "financial district",
+        "st george",
+        "saint george",
+        "harlem",
+        "manhattan beach",
     }
 )
 
@@ -77,6 +114,10 @@ _AREAS = tuple(
     )
 )
 _SEARCH_AREAS = tuple(a for a in _AREAS if a.strip() not in AMBIGUOUS_AREAS)
+# Ambiguous areas holding a borough name, which would otherwise still match on its own.
+_HIDES_AREA = tuple(
+    f" {a} " for a in AMBIGUOUS_AREAS if any(area in f" {a} " for area in _SEARCH_AREAS)
+)
 
 
 @dataclass(frozen=True)
@@ -116,8 +157,14 @@ def _chain_key(name: str) -> str:
     return " ".join(_APOSTROPHES.sub("", _fold(name)).split())
 
 
+def _phrase_key(name: str) -> str:
+    """``_chain_key`` without accents: "Green House Café" is "green house cafe"."""
+    decomposed = unicodedata.normalize("NFD", _chain_key(name))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
 def search_names(cafe_names: Iterable[str]) -> list[str]:
-    """``usable_names`` without chains and ordinary words.
+    """``usable_names`` without chains, ordinary words, brand words and generic phrases.
 
     ``cafe_names`` holds one entry per ``cafes`` row: repeats are how a chain is recognised.
     """
@@ -126,15 +173,20 @@ def search_names(cafe_names: Iterable[str]) -> list[str]:
     return [
         n
         for n in usable_names(names)
-        if n not in ORDINARY_WORDS and rows[_chain_key(n)] < CHAIN_ROWS
+        if n not in ORDINARY_WORDS
+        and n not in BRAND_WORDS
+        and _phrase_key(n) not in GENERIC_PHRASES
+        and rows[_chain_key(n)] < CHAIN_ROWS
     ]
 
 
-def _has_signal(text: str, areas: tuple[str, ...]) -> bool:
+def _has_signal(text: str, areas: tuple[str, ...], hidden: tuple[str, ...] = ()) -> bool:
     words = _WORD.findall(text.casefold())
     if any(w.startswith("nyc") or w.endswith("nyc") or "newyork" in w for w in words):
         return True
     padded = f" {normalize_hint(text)} "
+    for phrase in hidden:
+        padded = padded.replace(phrase, " | ")
     return " new york " in padded or any(area in padded for area in areas)
 
 
@@ -148,7 +200,7 @@ def search_signals(text: str, names: Iterable[str]) -> tuple[bool, bool]:
 
     An item names a cafe only when it also has an NYC signal of its own.
     """
-    nyc = _has_signal(text, _SEARCH_AREAS)
+    nyc = _has_signal(text, _SEARCH_AREAS, _HIDES_AREA)
     return nyc and names_any(text, names), nyc
 
 
