@@ -44,7 +44,8 @@ ORDINARY_WORDS = frozenset(
 # Multi-word cafe names that a caption uses as an ordinary phrase ("this coffee shop is so
 # good"). A partial list picked from a sample of the live ``cafes`` table (2026-12-30): many
 # generic live names are still missing (for example "coffee table", "work cafe", "park cafe"),
-# so a search-only promotion still needs its evidence captions read first (task 377). Accents and apostrophes are ignored, so write entries without them.
+# so a search-only promotion still needs its evidence captions read first (task 377).
+# Accents and apostrophes are ignored, so write entries without them.
 GENERIC_PHRASES = frozenset(
     name.strip()
     for name in """
