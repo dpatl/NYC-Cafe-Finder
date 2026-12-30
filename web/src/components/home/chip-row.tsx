@@ -42,9 +42,12 @@ export function ChipRow({ on, extra, onToggle, onRemove }: ChipRowProps) {
       ref={row}
       role="group"
       aria-label="Filters"
-      onFocus={(event: FocusEvent) =>
-        event.target.scrollIntoView?.({ block: "nearest", inline: "nearest" })
-      }
+      // Keyboard focus only: a tap focuses before its click, and a chip that
+      // moved in between would not get the click.
+      onFocus={({ target }: FocusEvent) => {
+        if (!target.matches(":focus-visible")) return;
+        target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      }}
       className="fixed top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] left-0 z-30 flex w-max max-w-full touch-pan-x scroll-px-2.5 [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-2.5 py-2 wide:top-5 wide:left-109 wide:max-w-[calc(100%-27.25rem)] [@media(scripting:none)]:hidden [&::-webkit-scrollbar]:hidden"
     >
       {extra.map(({ kind, key, label }, index) => (

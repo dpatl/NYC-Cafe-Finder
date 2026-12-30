@@ -905,6 +905,41 @@ describe("the focus", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
+  // A tap focuses the chip at mousedown. If the row scrolls then, the chip is
+  // gone from under the finger at mouseup, and the click misses it.
+  it("scrolls a chip into view for the keyboard, never for a tap", async () => {
+    const { root } = await openAtRest();
+    const proto = Element.prototype;
+    const own = Object.getOwnPropertyDescriptor(proto, "scrollIntoView");
+    const scrolled = vi.fn();
+    proto.scrollIntoView = scrolled;
+    // jsdom does not know which device moved the focus; a browser does.
+    let byKeyboard = false;
+    const real = proto.matches;
+    const spy = vi.spyOn(proto, "matches").mockImplementation(function (
+      this: Element,
+      selector: string,
+    ) {
+      return selector === ":focus-visible"
+        ? byKeyboard && this === document.activeElement
+        : real.call(this, selector);
+    });
+    try {
+      act(() => chip(root, "Wi-Fi").focus());
+      expect(document.activeElement).toBe(chip(root, "Wi-Fi"));
+      expect(scrolled).not.toHaveBeenCalled();
+
+      byKeyboard = true;
+      act(() => chip(root, "Outlets").focus());
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      expect(scrolled.mock.contexts[0]).toBe(chip(root, "Outlets"));
+    } finally {
+      spy.mockRestore();
+      if (own) Object.defineProperty(proto, "scrollIntoView", own);
+      else Reflect.deleteProperty(proto, "scrollIntoView");
+    }
+  });
+
   it("nor when a search is sent", async () => {
     const { root } = await openAtRest();
     await submitSearch(root, "wifi");
