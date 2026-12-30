@@ -10,8 +10,8 @@ Interface pinned (as tasks 375 and 398 use it): ``search_signals(text, search_na
 gives ``(names_cafe, nyc_signal)`` for a search item, and ``monid_route.observations_from_runs``
 and ``discover --observations`` score search items with the same rules.
 
-The spec leaves the rule open: a stop list, or stronger evidence (two different named cafes).
-So these tests never assert that ONE distinctive cafe name is enough or not enough. They assert
+The spec settled on the stop-list rule (2026-12-30), but these tests were written to hold
+under a stronger-evidence rule too (two different named cafes). So they never assert that ONE distinctive cafe name is enough or not enough. They assert
 outcomes that hold under either rule: generic names never change a caption's naming, two
 distinctive live cafes in an NYC area always name, and a caption that names one cafe in
 disguise (repeated, overlapping spellings, a generic name beside it) names exactly as a plain
