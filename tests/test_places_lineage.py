@@ -30,7 +30,7 @@ STEPS_DIR = ROOT / "pipeline" / "steps"
 Edge = tuple[str, str]
 
 LIVE = {"cafes", "cafe_sources", "cafe_field_sources", "cafe_match_reviews"}
-STATE = {"cafe_identity", "match_decisions", "cafe_overrides"}
+STATE = {"cafe_identity", "match_decisions", "cafe_overrides", "cafe_match_holds"}
 LANDING = {
     "dohmh_land": "dohmh_places",
     "overture_refresh": "overture_places",

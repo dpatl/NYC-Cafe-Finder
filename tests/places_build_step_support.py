@@ -1,6 +1,6 @@
 """Fake client and recorded inputs for the ``places_build`` step tests (task 469).
 
-Not a test module. ``FakeClient`` stands in for ``supabase.Client`` over the six input
+Not a test module. ``FakeClient`` stands in for ``supabase.Client`` over the seven input
 tables and the four shadow tables of the ``places_build_tables`` migration, and is strict
 where the real service is:
 
@@ -47,6 +47,8 @@ INPUT_COLUMNS: dict[str, tuple[str, ...]] = {
         "notes",
     ),
     "cafe_overrides": ("cafe_id", "field", "value", "reason", "created_at"),
+    # Task 511.
+    "cafe_match_holds": ("source", "source_id", "record", "reviews", "held_by", "held_at"),
 }
 # column -> (type, not null)
 SHADOW_COLUMNS: dict[str, dict[str, tuple[str, bool]]] = {
@@ -431,6 +433,11 @@ def decision(source: str, source_id: str, candidate: int | None, what: str) -> R
 
 def override(cafe_id: int, name: str, value: str | None) -> Row:
     return {"cafe_id": cafe_id, "field": name, "value": value, "reason": "test"}
+
+
+def hold(source: str, source_id: str, record: Any, reviews: list[Row]) -> Row:
+    """One ``cafe_match_holds`` row (task 511); ``record`` is the ``raw`` it was held on."""
+    return {"source": source, "source_id": source_id, "record": record, "reviews": reviews}
 
 
 def place(source_id: str, name: str, lat: float, lon: float = -73.98, **over: Any) -> Row:
