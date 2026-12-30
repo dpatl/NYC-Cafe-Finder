@@ -1,7 +1,7 @@
 // Tasks 401 to 403: the v2 mockups in web/design/v2-mockups/ and the option the
 // owner picked. Reads committed files only: no network, no browser, no database.
 // Everything runs once per entry of OPTIONS, so a new option is one more entry.
-// "Criterion 1" to "15" are those of task 401; those of 402 and 403 say so.
+// "Criterion 1" to "15" are those of task 401; those of 402, 403 and 406 say so.
 //
 // Marks the spec names: data-option, data-screen, data-sample, data-facts,
 // data-fact, data-extra. Readings chosen where it left room, because a test
@@ -128,10 +128,24 @@ const OPTIONS: readonly Option[] = [
 ];
 
 /**
- * The owner's answer, copied from the OWNER ANSWER line of task 403. Question 2
- * was still open then; a later answer to it changes these tests.
+ * The owner's answers: question 1 from the OWNER ANSWER line of task 403,
+ * question 2 (`second`) from task 406. A later answer changes these tests.
  */
-const PICK = { id: "b", date: "2026-12-29", words: "B Floating cards" };
+const PICK = {
+  id: "b",
+  date: "2026-12-29",
+  words: "B Floating cards",
+  second: {
+    words: "Show score and summary",
+    shown: { score: /\bscores?\b/i, summary: /\bsummar(?:y|ies)\b/i },
+    hidden: {
+      "mention counts": /\bmentions? counts?\b/i,
+      quotes: /\bquotes?\b/i,
+      sources: /\bsources?\b/i,
+      timeline: /\btimeline\b/i,
+    },
+  },
+};
 const PICKED = OPTIONS.find(({ id }) => id === PICK.id)!;
 
 const SCREENS = ["home", "search", "cafe"] as const;
@@ -1394,6 +1408,78 @@ function pickProblems(text: string): string[] {
   return problems;
 }
 
+/**
+ * What is wrong with the record of question 2. It is one line that quotes the
+ * owner and then says yes or no per thing, each part between semicolons, full
+ * stops or "but" having one of the two: "score and summary yes; quotes no", or
+ * "The public side shows the score. It does not show quotes."
+ */
+function secondProblems(section: string, blocks: string[]): string[] {
+  const { words, shown, hidden } = PICK.second;
+  const problems: string[] = [];
+  // The raw text too: not in an HTML comment either.
+  const open =
+    /\bnot (?:yet )?(?:been )?answered\b|\bunanswered\b|\bundecided\b|\bnot decided\b/i;
+  if ([plain(section), ...blocks].some((text) => open.test(text))) {
+    problems.push("question 2: still open");
+  }
+  const topics = [...Object.values(shown), ...Object.values(hidden)];
+  const about = blocks.filter(
+    (block) =>
+      /\bquestion \(?2\b|\bsecond question\b|\bmentions?\b/i.test(block) ||
+      topics.some((topic) => topic.test(block)),
+  );
+  const line = about[0] ?? "";
+  if (about.length !== 1 || !/\bquestion 2\b/i.test(line)) {
+    problems.push("question 2: one line");
+  }
+  const quotes = [...line.matchAll(/["\u201c]([^"\u201d]*)["\u201d]/g)];
+  if (quotes.length !== 1 || quotes[0]?.[1]?.replace(/[.,;]$/, "") !== words) {
+    problems.push("question 2: owner's words");
+  }
+
+  // Neither the label, which names what was asked, nor the quote is a verdict.
+  const parts = line
+    .replace(/\bquestion 2\b(?:\s*\([^)]*\))?/i, "")
+    .replace(/["\u201c][^"\u201d]*["\u201d]/g, "")
+    .split(/[.;]|\bbut\b|(?<=\b(?:yes|no)),|,\s*(?=(?:not|no to)\b)/i)
+    .map((part) => {
+      const rest = part.replace(
+        /(?:\bnot|n['\u2019]t|\bnever)\s+(?:be\s+)?(?:show(?:n|s)?|visible)\b/gi,
+        "no",
+      );
+      return {
+        part,
+        yes: /\b(?:yes|show(?:n|s)?|visible)\b/i.test(rest),
+        no: /\b(?:no|not|never|none|neither|nor|without|hidden|owner area)\b|n['\u2019]t\b/i.test(
+          rest,
+        ),
+      };
+    });
+  const check = (name: string, topic: RegExp, wanted: boolean): void => {
+    const said = parts.filter(({ part }) => topic.test(part));
+    if (
+      said.length === 0 ||
+      said.some(({ yes, no }) => yes !== wanted || no === wanted)
+    ) {
+      problems.push(`question 2: ${name}`);
+    }
+  };
+  for (const [name, topic] of Object.entries(shown)) check(name, topic, true);
+  for (const [name, topic] of Object.entries(hidden)) check(name, topic, false);
+  // A yes to "mentions" or "everything", or a bare yes or no to it all.
+  if (
+    parts.some(
+      ({ part, yes }) =>
+        (yes && /\b(?:mentions?|everything)\b/i.test(part)) ||
+        /^[^\p{L}\p{N}]*(?:yes|no)[^\p{L}\p{N}]*$/iu.test(part),
+    )
+  ) {
+    problems.push("question 2: contradiction");
+  }
+  return problems;
+}
+
 /** What is wrong with "The owner's answer" of the README. */
 function answerProblems(section: string): string[] {
   const blocks = markdownBlocks(section).map(plain);
@@ -1431,15 +1517,7 @@ function answerProblems(section: string): string[] {
     problems.push("hex");
   }
 
-  const second = blocks.filter((block) =>
-    /\bquestion \(?2\b|\(2\)|\bsecond question\b|\bscore\b/i.test(block),
-  );
-  if (
-    !second.some((block) => /\bnot answered yet\b/i.test(block)) ||
-    second.some((block) => /[:|]\s*(?:yes|no|only)\b/i.test(block))
-  ) {
-    problems.push("question 2");
-  }
+  problems.push(...secondProblems(section, blocks));
   return problems;
 }
 
@@ -1467,7 +1545,7 @@ function pendingProblems(section: string): string[] {
 describe("task 403: the owner's pick is recorded", () => {
   const answer = (): string => markdownSection(read("README.md"), ANSWER) ?? "";
 
-  it("criteria 2 and 3: README.md records the pick, its accent and question 2", () => {
+  it("criteria 2 and 3, and 1 of task 406: README.md records the pick, its accent and the answer to question 2", () => {
     expect(answerProblems(answer())).toEqual([]);
   });
 
@@ -1556,7 +1634,8 @@ describe("task 403: the checks of the record", () => {
     '- Option: **B, "Floating cards"**, no mix',
     `- Accent: its own green, \`${light}\` in light and \`${dark}\` in dark`,
     '- The owner\'s words: "B Floating cards"',
-    "- Question 2 (score, summary, mentions): not answered yet",
+    '- Question 2 (score, summary and mentions): "Show score and summary":',
+    "  score and summary yes; mention counts, quotes, sources and timeline no",
   ].join("\n");
   const swap = (text: string, from: string, to: string): string => {
     expect(text).toContain(from);
@@ -1578,6 +1657,20 @@ describe("task 403: the checks of the record", () => {
     [
       "with dark first",
       good.replace(/Accent:.*/, `Accent: green, dark ${dark}, light ${light}`),
+    ],
+    [
+      "with question 2 in sentences",
+      good.replace(
+        /score and summary yes;.*/,
+        "the public side shows the 1-10 score and the summary. It does not show mention counts, quotes, sources or the mentions timeline; those stay in the owner area (`/admin`).",
+      ),
+    ],
+    [
+      "with question 2 thing by thing",
+      good.replace(
+        /score and summary yes;.*/,
+        "score: yes, summary: yes, mention counts: no, quotes: no, sources: no, timeline: no",
+      ),
     ],
   ])("a right answer passes %s", (_label, text) => {
     expect(answerProblems(text)).toEqual([]);
@@ -1601,12 +1694,64 @@ describe("task 403: the checks of the record", () => {
     ["hex", `\`${light}\` in light and `, ""],
     ["hex", "in light and", "in dark and"],
     ["owner's words", '"B Floating cards"', "B Floating cards, it seems"],
-    ["question 2", "not answered yet", ""],
-    ["question 2", "not answered yet", "yes"],
-    ["question 2", ": not answered yet", ": yes, though not answered yet"],
   ])("an answer with a wrong %s fails: %j as %j", (problem, from, to) => {
     expect(answerProblems(swap(good, from, to))).toContain(problem);
   });
+
+  const verdicts =
+    "score and summary yes; mention counts, quotes, sources and timeline no";
+  const said = `"Show score and summary":\n  ${verdicts}`;
+
+  // Criterion 2 of task 406.
+  it.each([
+    ["still open", said, "not answered yet"],
+    ["still open", said, "not **answered**\n  yet"],
+    ["still open", said, `${said}, though not answered yet`],
+    ["still open", said, `${said}\n\n<!-- not answered yet -->`],
+    ["one line", said, `${said}\n- Question 2: ${said}`],
+    ["one line", said, `${said}\n- Quotes: yes`],
+    ["one line", "- Question 2 (score, summary and mentions): ", "- "],
+    ["owner's words", '"Show score and summary"', "Show score and summary"],
+    ["owner's words", '"Show score and summary"', '"Show the summary"'],
+    [
+      "owner's words",
+      '"Show score and summary"',
+      '"Show score and summary too"',
+    ],
+    [
+      "owner's words",
+      '"Show score and summary"',
+      `"Don't show score and summary"`,
+    ],
+    ["score", said, ""],
+    ["score", said, "yes"],
+    ["score", verdicts, ""],
+    ["score", "score and summary yes", "summary yes"],
+    ["score", "score and summary yes", "summary yes, score no"],
+    ["score", "score and summary yes", "score and summary no"],
+    ["summary", "score and summary yes", "score yes"],
+    ["summary", "score and summary yes", "score yes; summary no"],
+    ["summary", "score and summary yes", "score and summary yes and no"],
+    ["mention counts", "mention counts, ", ""],
+    ["mention counts", "mention counts, ", "mention counts yes; "],
+    ["quotes", "quotes, ", ""],
+    ["quotes", "timeline no", "timeline no; quotes yes"],
+    ["sources", "sources and ", ""],
+    ["sources", "timeline no", "timeline no; sources are shown"],
+    ["timeline", " and timeline", ""],
+    ["timeline", "timeline no", "timeline yes"],
+    ["timeline", "timeline no", "timeline no. The timeline is shown"],
+    ["contradiction", "timeline no", "timeline no; mentions yes"],
+    ["contradiction", "timeline no", "timeline no; everything yes"],
+    ["contradiction", "score and summary yes", "no; score and summary yes"],
+  ])(
+    "criterion 2 of task 406: question 2 with a wrong %s fails: %j as %j",
+    (problem, from, to) => {
+      expect(answerProblems(swap(good, from, to))).toContain(
+        `question 2: ${problem}`,
+      );
+    },
+  );
 
   it.each(["", " \n\u200b\n", "Status: waiting for the owner"])(
     "an answer that is not filled in fails: %j",
