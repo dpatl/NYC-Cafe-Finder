@@ -278,7 +278,8 @@ def test_task374_spec_is_the_newest_migration() -> None:
     assert files, f"no *_{MIGRATION_NAME}.sql"
     name = files[0]
     # Task 467's ``*_places_build_tables.sql`` (service-only places tables) comes after it.
-    later = ("_places_build_tables.sql",)
+    # So does task 473's ``*_places_publish.sql`` (service-only function).
+    later = ("_places_build_tables.sql", "_places_publish.sql")
     others = [
         p.name
         for p in MIGRATIONS_DIR.glob("*.sql")

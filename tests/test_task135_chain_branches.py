@@ -527,6 +527,8 @@ def test_task135_no_new_migration() -> None:
                 "_creator_candidates.sql",
                 # Task 467: the service-only places landing, state and shadow tables.
                 "_places_build_tables.sql",
+                # Task 473: the service-only places_publish() function.
+                "_places_publish.sql",
             )
         )
     )

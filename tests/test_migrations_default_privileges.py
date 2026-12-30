@@ -407,10 +407,12 @@ def test_task275_criterion_3_is_the_newest_migration() -> None:
     # Task 372's ``*_creator_handles_unique.sql`` (creator indexes, link function) comes after.
     # So does task 374's ``*_creator_candidates.sql`` (the service-only candidates table).
     # And task 467's ``*_places_build_tables.sql`` (service-only places tables).
+    # And task 473's ``*_places_publish.sql`` (service-only function).
     later = (
         "_creator_handles_unique.sql",
         "_creator_candidates.sql",
         "_places_build_tables.sql",
+        "_places_publish.sql",
     )
     others = [
         p.name
