@@ -285,9 +285,6 @@ def test_sweep_no_key_ends_at_an_id_it_was_rejected_for() -> None:
             names = {_new_id(*k): k for k in links}
             if more or target not in links.values() or (key, "new") in kinds:
                 continue
-            # Not covered: a target named by a key that is itself merged is held today.
-            if target not in identity.values() and names[target] in merged:
-                continue
             if target in identity.values() or _anchor([names[target], key]) != key:
                 assert cafe_id == target, f"seed {seed}: {key} is not linked to its merged cafe"
         held += "decision_conflict" in _rules(out).values()
