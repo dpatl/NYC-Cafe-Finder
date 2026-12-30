@@ -184,16 +184,6 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   least 44px high, and the footer is pushed to the bottom of the window on short
   pages.
 
-### Search bar and notes
-
-- **Search bar** (`components/home/search-bar.tsx`). A 52px `bg-card` pill with
-  `shadow-float`, floating on the map: a magnifier, the box (a GET form to `/`,
-  field `q`) and, when the box holds text, a 44px clear control named "Clear
-  search". The pill takes the focus ring.
-- **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
-  most one line of `text-muted-foreground` for each: name words that were left
-  out, "Near me" and "Open now" (one shared line when both), and negated words.
-
 ### Maps
 
 `components/map/public-map.tsx`, MapLibre on OpenFreeMap's styles (free, no
@@ -223,6 +213,16 @@ For a map-first page the component takes, all optional:
 - `camera`: a `key` with `bounds` (at most zoom 15), or with `center` and `zoom`.
   Each new key moves the map once, into the uncovered part, without animation
   under reduced motion.
+
+### Search bar and notes
+
+- **Search bar** (`components/home/search-bar.tsx`). A 52px `bg-card` pill with
+  `shadow-float`, floating on the map: a magnifier, the box (a GET form to `/`,
+  field `q`) and, when the box holds text, a 44px clear control named "Clear
+  search". The pill takes the focus ring.
+- **Notes** (`components/search/search-notes.tsx`). At the top of the list, at
+  most one line of `text-muted-foreground` for each: name words that were left
+  out, "Near me" and "Open now" (one shared line when both), and negated words.
 
 ## Photography
 
