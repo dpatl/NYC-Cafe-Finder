@@ -223,7 +223,9 @@ const holdsAll = (look: Look, link: Element): boolean =>
 
 /** Why part of the row is not the link; none when the link covers it. */
 export function coverProblems(look: Look, link: Element): string[] {
-  if (!holdsAll(look, link)) return clickProblems(look, link);
+  // A link stretched over the row, as the search results have it.
+  const stretched = clickProblems(look, link);
+  if (stretched.length === 0 || !holdsAll(look, link)) return stretched;
   const problems: string[] = [];
   if (!isBox(look, link)) problems.push("the link is an inline box");
   for (
@@ -247,9 +249,11 @@ export function coverProblems(look: Look, link: Element): string[] {
  */
 export function rowRings(look: Look, link: Element, focused: boolean) {
   const boxes: [Element, "before" | "after" | null][] = [[look.item, null]];
-  if (holdsAll(look, link)) {
-    if (link !== look.item) boxes.push([link, null]);
-  } else boxes.push([link, "before"], [link, "after"]);
+  if (clickProblems(look, link).length === 0) {
+    boxes.push([link, "before"], [link, "after"]);
+  } else if (holdsAll(look, link) && link !== look.item) {
+    boxes.push([link, null]);
+  }
   return boxes.flatMap(([element, pseudo]) => {
     const styles = stylesWith(look, element, pseudo, link, focused);
     const colour = ringColour(styles, look.variables);
