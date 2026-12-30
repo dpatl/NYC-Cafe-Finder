@@ -1,0 +1,39 @@
+{
+  "task_id": 471,
+  "load": "supabase/loads/2026-12-30_task471_places_state_backfill.sql",
+  "applied_at": "2026-12-30",
+  "counts": {
+    "overture_places": 8107,
+    "cafe_identity": 5703,
+    "cafe_overrides": 1,
+    "match_decisions": 0
+  },
+  "counts_before": {
+    "overture_places": 0,
+    "cafe_identity": 0,
+    "cafe_overrides": 0,
+    "match_decisions": 0
+  },
+  "cafe_identity_by_source": {"dohmh": 2209, "overture": 3494},
+  "overture_harvest_requests": {"matched": 0, "unmatched": 8107},
+  "overture_harvest_requests_note": "No live Overture raw names a release, so harvest_request_id is null on all 8107 rows. harvest_requests 114 (release 2026-11-18.0, first fetched_at equals the earliest cafe_sources fetched_at) looks like their provenance; it was not linked. A later task can decide.",
+  "pending_reviews": 4868,
+  "match_decisions_note": "None: no review is resolved; all 4868 are pending.",
+  "overrides": [
+    {
+      "cafe_id": 3474,
+      "field": "name",
+      "value": "Caonabo Café",
+      "reason": "task 136 repair of double-encoded name"
+    }
+  ],
+  "overrides_search": "factory_tasks history, committed supabase/loads and a read-only comparison of the base fields in cafe_field_sources with cafes: task 136 (cafe 3474 name) is the only hand update of a build-owned field.",
+  "rerun_inserted": {"overture_places": 0, "cafe_identity": 0, "cafe_overrides": 0},
+  "live_tables": {
+    "cafes": {"before": 4648, "after": 4648, "md5": "c0c72d02ac1e3611e2af9a8f33aaad97"},
+    "cafe_sources": {"before": 10316, "after": 10316, "md5": "e3dc8b920bab5b52b5cc1606db432881"},
+    "cafe_field_sources": {"before": 30508, "after": 30508, "md5": "ae252a21c4bf3a3b7d1145f44fd7d51d"},
+    "cafe_match_reviews": {"before": 4868, "after": 4868, "md5": "3bfd9c2ef17682273332b241c56fe2d1"}
+  },
+  "live_check": "supabase/checks/places_state_backfill_live_check.sql, block 2 returned no rows after the load."
+}
