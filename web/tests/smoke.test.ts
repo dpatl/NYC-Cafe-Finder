@@ -41,7 +41,7 @@ import {
   secretsOf,
 } from "./helpers/cafe-page";
 import { movesWhenReduced } from "./helpers/design-css";
-import { baseRef, gitStatus, readWeb, webPath } from "./helpers/repo";
+import { forkPoint, gitStatus, readWeb, webPath } from "./helpers/repo";
 import { loadFixture } from "./helpers/rows";
 import { ownerWordsIn, PLAIN_PROBLEM } from "./helpers/visitor-words";
 
@@ -712,7 +712,7 @@ describe("criterion 7: npm test runs the unit tests and then the smoke run", () 
     );
   });
 
-  const base = baseRef();
+  const base = forkPoint();
   it.skipIf(base === null)(
     "factory/nyc-cafe-web/config.json is unchanged from main",
     () => {

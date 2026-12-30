@@ -6,7 +6,7 @@
 import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  baseRef,
+  forkPoint,
   git,
   gitStatus,
   lines,
@@ -38,7 +38,7 @@ function hasCommand(text: string, command: string): boolean {
   return new RegExp(`(?<![\\w-])${escaped}(?![\\w:-])`).test(text);
 }
 
-const base = baseRef();
+const base = forkPoint();
 
 describe("criterion 1: lint, typecheck, test and build scripts exist", () => {
   it("lint runs eslint with zero warnings allowed and prettier --check .", () => {

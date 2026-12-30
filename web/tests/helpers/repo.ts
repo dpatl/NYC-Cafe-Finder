@@ -50,9 +50,12 @@ export function gitStatus(...args: string[]): number | null {
   }
 }
 
-/** The ref to compare against: `main`, else `origin/main`, else null. */
+/**
+ * The ref to compare against: `origin/main`, else `main`, else null. The local
+ * `main` can be stale or hold unpushed commits, so it comes second.
+ */
 export function baseRef(): string | null {
-  for (const ref of ["main", "origin/main"]) {
+  for (const ref of ["origin/main", "main"]) {
     if (
       gitStatus("rev-parse", "--verify", "--quiet", `${ref}^{commit}`) === 0
     ) {
@@ -60,6 +63,16 @@ export function baseRef(): string | null {
     }
   }
   return null;
+}
+
+/**
+ * The commit where HEAD left `baseRef()`, so that what the base gained since is
+ * not read as the branch's change. The ref itself if they share no commit.
+ */
+export function forkPoint(): string | null {
+  const base = baseRef();
+  if (base === null) return null;
+  return git("merge-base", base, "HEAD")?.trim() ?? base;
 }
 
 export function lines(output: string | null): string[] {

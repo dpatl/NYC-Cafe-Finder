@@ -89,7 +89,14 @@ import {
   type SearchRules,
 } from "./helpers/cafe-score-doc";
 import { sampleDocument } from "./helpers/cafe-score-sample";
-import { git, gitStatus, lines, readWeb, webPath } from "./helpers/repo";
+import {
+  forkPoint,
+  git,
+  gitStatus,
+  lines,
+  readWeb,
+  webPath,
+} from "./helpers/repo";
 
 const FILE = "docs/cafe-score.md";
 
@@ -163,10 +170,7 @@ describe("web/docs/cafe-score.md", () => {
 const onBranch = (git("branch", "--show-current") ?? "").startsWith(
   "factory/task-357-",
 );
-// origin/main first: the local main of a second checkout can be behind.
-const base = ["origin/main", "main"]
-  .map((ref) => git("merge-base", ref, "HEAD")?.trim())
-  .find((commit) => commit);
+const base = forkPoint();
 
 describe.skipIf(!onBranch)("on the branch of task 357", () => {
   it("criterion 9: the owner has not answered yet", () => {
