@@ -377,6 +377,7 @@ def test_task374_spec_no_pipeline_step_added() -> None:
         "healthcheck",
         "osm_refresh",
         "overture_refresh",
+        "places_build",
         "profiles_refresh",
     }, steps
 

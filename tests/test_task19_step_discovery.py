@@ -28,6 +28,7 @@ EXISTING_STEPS = {
     "healthcheck",
     "osm_refresh",
     "overture_refresh",
+    "places_build",  # task 469
     "profiles_refresh",
     "creators_link",  # task 372
 }  # as task 22
