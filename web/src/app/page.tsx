@@ -1,15 +1,14 @@
 // The home page (task 452): a map that fills the window, a search bar on it and
-// the list of cafes in a sheet. The search is in the address, `/?q=...`; other
-// parameters, such as the old `page` and `view`, are ignored.
+// the list of cafes in a sheet. The search and the chips are in the address,
+// `/?q=...&with=...`, which the view reads (task 455); other parameters, such as
+// the old `page` and `view`, are ignored.
 import type { Metadata } from "next";
 import { HomeView } from "@/components/home/home-view";
 import { PublicDataProblem } from "@/components/public-data-problem";
 import { getDataset } from "@/lib/data";
 import type { Dataset } from "@/lib/data/types";
 import { homeCafes } from "@/lib/home/home-cafes";
-import { toPublicDataset, type PublicDataset } from "@/lib/public/data";
-import { readHomeParams } from "@/lib/search/parse";
-import { findCafes } from "@/lib/search/search";
+import { toPublicDataset } from "@/lib/public/data";
 
 export const dynamic = "force-dynamic";
 
@@ -31,41 +30,8 @@ async function loadDataset(): Promise<Dataset | { problem: string }> {
   }
 }
 
-/** What the view is given: every match, best first, and what was understood. */
-function homeContent(data: PublicDataset, q: string) {
-  const cafes = homeCafes(data);
-  const found = findCafes(data, q);
-  const byId = new Map(cafes.map((cafe) => [cafe.id, cafe]));
-  // No search: every cafe matches.
-  const matches =
-    q === "" ? cafes : found.ranked.map(({ cafe }) => byId.get(cafe.id)!);
-  return {
-    cafes: matches.map(
-      ({ id, name, area, summary, wishes, latitude, longitude, ...cafe }) => ({
-        id,
-        name,
-        area,
-        summary,
-        wishes,
-        latitude,
-        longitude,
-        workFriendly: cafe.workFriendly,
-      }),
-    ),
-    // Only a search that names a place or a cafe moves the map.
-    fit: found.parsed.places.length > 0 || found.textUsed,
-    parsed: found.parsed,
-    textUsed: found.textUsed,
-    unconfirmed: found.ranked.length > 0 ? found.unconfirmed : [],
-  };
-}
-
-interface HomePageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-export default async function HomePage({ searchParams }: HomePageProps) {
-  const [params, dataset] = await Promise.all([searchParams, loadDataset()]);
+export default async function HomePage() {
+  const dataset = await loadDataset();
   if ("problem" in dataset) {
     return (
       <div className="p-4">
@@ -74,16 +40,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     );
   }
 
-  // Nothing past the limit is read, so it is not kept in the box.
-  const q = readHomeParams(params).q.slice(0, 200);
+  // The view reads the search from the address, also on the server.
   return (
     <>
       <h1 className="sr-only">Find a cafe to work from</h1>
-      <HomeView
-        q={q}
-        selectedId={null}
-        {...homeContent(toPublicDataset(dataset), q)}
-      />
+      <HomeView selectedId={null} cafes={homeCafes(toPublicDataset(dataset))} />
     </>
   );
 }
