@@ -13,6 +13,9 @@
 // or which `setStyle` options are used. No network: the tile host is only a
 // string here.
 //
+// Task 456: the chosen cafe has a source of its own. jsdom has no canvas, so
+// the pins here are the plain circles; the images are in `cafe-pins.test.tsx`.
+//
 // Real data: every mapped cafe of `fixtures/dataset.json`. Writes: none.
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { StrictMode, type ComponentProps } from "react";
@@ -42,6 +45,15 @@ import {
   theMap,
   type LayerSpec,
 } from "./helpers/fake-maplibre";
+import {
+  hover,
+  leave,
+  looksOf,
+  pinFeatures,
+  pinLayers,
+  selectedLayers,
+  selectedPins,
+} from "./helpers/map-pins";
 import { readWeb } from "./helpers/repo";
 import { deepFreeze, loadFixture } from "./helpers/rows";
 import {
@@ -163,26 +175,45 @@ async function show(props: Partial<Props> = {}) {
 interface CafeLayers {
   clusters: LayerSpec;
   numbers: LayerSpec;
-  points: LayerSpec;
-  selected: LayerSpec;
+  /** Null when there is no cafe to see it by. */
+  points: LayerSpec | null;
+  selected: LayerSpec | null;
 }
 
-/** Our four layers, told apart by what they draw. Fails unless one of each. */
+/** The layers that can be seen, told apart by what they draw. */
 function cafeLayers(): CafeLayers {
   const { layers } = theMap();
-  const namesOne = (layer: LayerSpec) =>
-    JSON.stringify(layer.filter ?? null).includes('["get","id"]');
-  const one = (what: string, test: (layer: LayerSpec) => boolean) => {
-    const found = layers.filter(test);
+  const one = (what: string, found: LayerSpec[]) => {
     expect(found, what).toHaveLength(1);
     return found[0]!;
   };
-  expect(layers, "all layers of ours").toHaveLength(4);
+  /** The one layer that shows it: others may only widen its tap area. */
+  const seen = (what: string, among: LayerSpec[], shown: string[]) =>
+    one(
+      what,
+      among.filter(({ id }) => shown.includes(id)),
+    );
+  const clusters = layers.filter((layer) => isClusterLayer(layer));
+  const [cafe] = pinFeatures();
+  const [chosen] = selectedPins();
+  const idsOf = (looks: { layer: string }[]) => looks.map((l) => l.layer);
   return {
-    clusters: one("clusters", (l) => l.type === "circle" && isClusterLayer(l)),
-    numbers: one("numbers", (l) => l.type === "symbol" && isClusterLayer(l)),
-    points: one("cafes", (l) => !isClusterLayer(l) && !namesOne(l)),
-    selected: one("selected", (l) => !isClusterLayer(l) && namesOne(l)),
+    clusters: one(
+      "clusters",
+      clusters.filter(({ type }) => type === "circle"),
+    ),
+    numbers: one(
+      "numbers",
+      clusters.filter(({ type }) => type === "symbol"),
+    ),
+    points:
+      cafe === undefined
+        ? null
+        : seen("cafes", pinLayers(), idsOf(looksOf(cafe))),
+    selected:
+      chosen === undefined
+        ? null
+        : seen("selected", selectedLayers(), idsOf(chosen.looks)),
   };
 }
 
@@ -191,18 +222,25 @@ const paintOf = (layer: LayerSpec, prop: string): unknown =>
 
 function expectColours(theme: Theme): void {
   const { clusters, numbers, points, selected } = cafeLayers();
+  const discOf = (layer: LayerSpec | null) =>
+    layer && {
+      fill: paintOf(layer, "circle-color"),
+      ring: paintOf(layer, "circle-stroke-color"),
+    };
   expect({
-    pointFill: paintOf(points, "circle-color"),
-    pointRing: paintOf(points, "circle-stroke-color"),
-    selectedFill: paintOf(selected, "circle-color"),
-    selectedRing: paintOf(selected, "circle-stroke-color"),
+    point: discOf(points),
+    selected: discOf(selected),
     clusterFill: paintOf(clusters, "circle-color"),
     clusterText: paintOf(numbers, "text-color"),
   }).toEqual({
-    pointFill: tokenOf("--card", theme),
-    pointRing: tokenOf("--primary", theme),
-    selectedFill: tokenOf("--primary", theme),
-    selectedRing: tokenOf("--card", theme),
+    point: points && {
+      fill: tokenOf("--card", theme),
+      ring: tokenOf("--primary", theme),
+    },
+    selected: selected && {
+      fill: tokenOf("--primary", theme),
+      ring: tokenOf("--card", theme),
+    },
     clusterFill: tokenOf("--primary", theme),
     clusterText: tokenOf("--primary-foreground", theme),
   });
@@ -218,21 +256,23 @@ function expectShown(
   expect(fake.MapCtor, "maps made").toHaveBeenCalledTimes(1);
   expect(map.shownStyle).toBe(STYLE[theme]);
   expect(map.requested, "a style still on its way").toBeNull();
-  expect(map.sources.size).toBe(1);
   expect(theClusteredSource(map).data).toEqual(geojson);
   expectColours(theme);
-  const { selected, ...rest } = cafeLayers();
-  for (const layer of [selected, ...Object.values(rest)]) {
+  for (const layer of map.layers) {
     expect(map.sources.has(String(layer.source)), layer.id).toBe(true);
   }
-  const filter = JSON.stringify(map.getFilter(selected.id));
-  if (selectedId !== null) {
-    expect(filter).toContain(`["==",["get","id"],${selectedId}]`);
-  } else {
-    for (const { properties } of geojson.features) {
-      expect(filter).not.toContain(`["get","id"],${properties.id}]`);
-    }
-  }
+  expect(cafeLayers().points === null, "cafes that can be seen").toBe(
+    geojson.features.length === 0,
+  );
+  const chosen = geojson.features.filter(
+    ({ properties }) => properties.id === selectedId,
+  );
+  expect(selectedPins().map(({ id, at }) => ({ id, at }))).toEqual(
+    chosen.map(({ geometry, properties }) => ({
+      id: properties.id,
+      at: geometry.coordinates,
+    })),
+  );
   expect(map.styleErrors).toEqual([]);
 }
 
@@ -504,14 +544,18 @@ describe("criterion 4: clicks work once after a theme change", () => {
     });
 
     it("the pointer still shows what can be clicked", async () => {
-      await show();
+      await show({ selectedId: null });
       await change();
-      const { clusters, points } = cafeLayers();
-      for (const { id } of [clusters, points]) {
-        theMap().fireOnLayer("mouseenter", id, {});
-        expect(theMap().canvas.style.cursor, id).toBe("pointer");
-        theMap().fireOnLayer("mouseleave", id, {});
-        expect(theMap().canvas.style.cursor, id).toBe("");
+      const cursor = () => theMap().canvas.style.cursor;
+      const cluster = { feature: { ...CLUSTER }, ids: [417, 2903] };
+      for (const place of [
+        { from: CROWN_HEIGHTS },
+        { from: MIDTOWN, clusters: [cluster] },
+      ]) {
+        await hover(place);
+        expect(cursor()).toBe("pointer");
+        await leave(place);
+        expect(cursor()).toBe("");
       }
     });
   });
@@ -603,14 +647,14 @@ describe("criterion 6: colours are the current theme's", () => {
       expectColours(theme);
       const { points, selected } = cafeLayers();
       const [small, large] = [points, selected].map((layer) =>
-        paintOf(layer, "circle-radius"),
+        paintOf(layer!, "circle-radius"),
       );
       expect(large, "the selected cafe is larger").toBeGreaterThan(
         small as number,
       );
       for (const layer of [points, selected]) {
         expect(
-          paintOf(layer, "circle-stroke-width"),
+          paintOf(layer!, "circle-stroke-width"),
           "the ring is drawn",
         ).toBeGreaterThan(0);
       }

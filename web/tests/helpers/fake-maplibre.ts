@@ -34,6 +34,10 @@
 //   over at once. A new move first ends the old one, with its `moveend`.
 // - A zoom fires both `zoomend` and `moveend`.
 // Pitch, terrain, limits of the world and `around` are not modelled.
+//
+// Images (task 456) belong to the style and go with it. As in 6.22.0, a second
+// image of one name and a value that is no image are `error` events, and data
+// of the wrong length throws.
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 
@@ -72,6 +76,14 @@ interface StyleJson {
 interface StyleRequest {
   url: unknown;
   transformStyle?: (previous: StyleJson, next: StyleJson) => StyleJson;
+}
+
+/** An image given to `addImage`. */
+export interface StyleImage {
+  width: number;
+  height: number;
+  data: ArrayLike<number>;
+  pixelRatio: number;
 }
 
 export interface Call {
@@ -220,6 +232,7 @@ export class FakeMap {
   paint = new Map<string, Record<string, unknown>>();
   layout = new Map<string, Record<string, unknown>>();
   featureState = new Map<string, Record<string, unknown>>();
+  images = new Map<string, StyleImage>();
   controls: unknown[] = [];
   calls: Call[] = [];
   styleLoaded = false;
@@ -412,6 +425,7 @@ export class FakeMap {
   dropOldStyle(): void {
     this.styleLoaded = false;
     this.sources.clear();
+    this.images.clear();
     this.layers = [];
     for (const part of [
       this.filters,
@@ -497,15 +511,85 @@ export class FakeMap {
         `Layer with id "${layer.id}" already exists on this map.`,
       );
     }
-    this.keepLayer(layer);
+    this.keepLayer(layer, beforeId);
     return this;
   }
 
-  private keepLayer(layer: LayerSpec): void {
-    this.layers.push(layer);
+  private keepLayer(layer: LayerSpec, beforeId?: string): void {
+    const at = this.layers.findIndex(({ id }) => id === beforeId);
+    this.layers.splice(at === -1 ? this.layers.length : at, 0, layer);
     if (layer.filter !== undefined) this.filters.set(layer.id, layer.filter);
     this.paint.set(layer.id, { ...(layer.paint ?? {}) });
     this.layout.set(layer.id, { ...(layer.layout ?? {}) });
+  }
+
+  /** Under `beforeId`, or without one on top. */
+  moveLayer(id: string, beforeId?: string): this {
+    this.record("moveLayer", [id, beforeId]);
+    if (!this.hasLayer(id)) return this;
+    const layer = this.getLayer(id)!;
+    const rest = this.layers.filter((l) => l !== layer);
+    const at = rest.findIndex((l) => l.id === beforeId);
+    rest.splice(at === -1 ? rest.length : at, 0, layer);
+    this.layers = rest;
+    return this;
+  }
+
+  // Images ---------------------------------------------------------------
+
+  addImage(
+    id: string,
+    image: Partial<StyleImage> | null | undefined,
+    options: { pixelRatio?: number } = {},
+  ): this {
+    this.record("addImage", [id, image, options]);
+    const { width, height, data } = image ?? {};
+    if (width === undefined || height === undefined || data === undefined) {
+      this.styleErrors.push("Invalid arguments to map.addImage().");
+      return this;
+    }
+    if (data.length !== width * height * 4) {
+      throw new RangeError("mismatched image size.");
+    }
+    if (this.images.has(id)) {
+      this.styleErrors.push(`An image named "${id}" already exists.`);
+      return this;
+    }
+    const { pixelRatio = 1 } = options;
+    this.images.set(id, { width, height, data, pixelRatio });
+    return this;
+  }
+
+  updateImage(id: string, image: Omit<StyleImage, "pixelRatio">): this {
+    this.record("updateImage", [id, image]);
+    const old = this.images.get(id);
+    if (old === undefined) {
+      this.styleErrors.push("The map has no image with that id.");
+    } else if (old.width !== image.width || old.height !== image.height) {
+      this.styleErrors.push("The updated image has another size.");
+    } else {
+      this.images.set(id, { ...old, data: image.data });
+    }
+    return this;
+  }
+
+  hasImage(id: string): boolean {
+    return this.images.has(id);
+  }
+
+  getImage(id: string): StyleImage | undefined {
+    return this.images.get(id);
+  }
+
+  listImages(): string[] {
+    return [...this.images.keys()];
+  }
+
+  removeImage(id: string): void {
+    this.record("removeImage", [id]);
+    if (!this.images.delete(id)) {
+      this.styleErrors.push(`An image named "${id}" does not exist.`);
+    }
   }
 
   getLayer(id: string): LayerSpec | undefined {
