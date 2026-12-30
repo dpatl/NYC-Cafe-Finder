@@ -1,7 +1,7 @@
 /**
  * Finds leftovers of the old bold look in component source (task 241,
- * criterion 1): 2px borders on any side, the hard shadow and the extra-bold
- * weight, with any variant (`hover:`) or `!` around them, also when the same
+ * criterion 1): 2px borders on any side, the hard shadow, the empty shadow
+ * (`shadow-soft`, removed by task 410) and the extra-bold weight, with any variant (`hover:`) or `!` around them, also when the same
  * value is written in brackets (`border-[2px]`, `font-[800]`).
  */
 export interface OldLookFinding {
@@ -10,7 +10,7 @@ export interface OldLookFinding {
 }
 
 const OLD_LOOK =
-  /(?<![\w-])(?:border(?:-[xytrblse])?-(?:2|\[2px\])|shadow-pop|font-(?:extrabold|\[800\]))(?![\w.-])/g;
+  /(?<![\w-])(?:border(?:-[xytrblse])?-(?:2|\[2px\])|shadow-(?:pop|soft)|font-(?:extrabold|\[800\]))(?![\w.-])/g;
 
 export function findOldLook(source: string): OldLookFinding[] {
   return source.split(/\r?\n/).flatMap((text, index) =>

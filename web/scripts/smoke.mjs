@@ -67,6 +67,8 @@ const RULES = [
     ],
   },
   { path: "/explore", status: 200, texts: [] },
+  // Task 410: the owner's samples of the design system.
+  { path: "/admin/design", status: 200, texts: ["Design samples"] },
   {
     path: "/explore?rowSet=mentions&groupBy=attribute&bar=wifi",
     status: 200,

@@ -38,6 +38,7 @@ the live database).
 |                     | rows sit behind a bar?                                         |
 | `/map`              | Where are the work-friendly cafes (or all cafes), and what do  |
 |                     | the quotes say about one of them?                              |
+| `/admin/design`     | What do the colours and shared parts look like? (not linked)   |
 
 Each page is described in detail further down.
 
@@ -106,6 +107,7 @@ and one expected text:
 | `/map`                                                | be 200, contain "work-friendly cafes" and     |
 |                                                       | "show all"                                    |
 | `/map?show=all&cafe=739`                              | be 200, contain the cafe's name and "close"   |
+| `/admin/design`                                       | be 200 and contain "Design samples"           |
 
 It prints the address it used, stops the server whether the pages pass or
 not, and exits non-zero if any page fails. No browser is needed. The UX check

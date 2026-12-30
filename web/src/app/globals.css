@@ -65,8 +65,8 @@
   --input: #7c887f;
   --ring: #16703f;
 
-  /* The corners of controls and badges. Cards are square. */
-  --radius: 2px;
+  /* How long a moving sheet takes. */
+  --duration-sheet: 250ms;
 
   /* The device's own sans serif, with Inter where there is none. */
   --font-body:
@@ -131,10 +131,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
-  --radius-lg: 0px;
-  --radius-xl: 0px;
+  /* Corners: thumbnails lg, cards and rows xl, the sheet 2xl and 3xl. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-3xl: 30px;
 
   --font-sans: var(--font-body);
   --font-heading: var(--font-heading);
@@ -161,11 +164,17 @@
   /* Spacing: every p-*, m-*, gap-* step is a multiple of this unit. */
   --spacing: 0.25rem;
 
+  /* The two shadows of the mockups: floating parts and the bottom sheet. */
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 16px rgb(0 0 0 / 0.12);
+  --shadow-sheet: 0 -2px 24px rgb(0 0 0 / 0.14);
+
   /*
-   * Cards are flat, so the shadow draws nothing. Not `none`: Tailwind joins
-   * the shadow and the focus ring in one list, which `none` would break.
+   * Motion. Every transition takes these unless it says otherwise: colour and
+   * press changes. A moving sheet uses `duration-(--duration-sheet)`.
    */
-  --shadow-soft: 0 0 #0000;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -184,5 +193,22 @@
     font-family: var(--font-heading);
     font-weight: 700;
     letter-spacing: -0.02em;
+  }
+
+  /*
+   * A device that asks for less motion: nothing slides or fades, and scrolling
+   * jumps. `!important` so that no class or library stylesheet wins.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

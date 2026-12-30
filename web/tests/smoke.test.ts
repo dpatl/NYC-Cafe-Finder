@@ -39,6 +39,7 @@ import {
   plainText,
   secretsOf,
 } from "./helpers/cafe-page";
+import { movesWhenReduced } from "./helpers/design-css";
 import { baseRef, gitStatus, readWeb, webPath } from "./helpers/repo";
 import { loadFixture } from "./helpers/rows";
 import { ownerWordsIn, PLAIN_PROBLEM } from "./helpers/visitor-words";
@@ -73,6 +74,8 @@ const ADMIN_CAFE = "/admin/cafes/739";
 const ADMIN_MISSING = "/admin/cafes/999999";
 const CONFLICTS = "/conflicts";
 const EXPLORE = "/explore";
+// Task 410: the samples of the design system, for the owner.
+const DESIGN = "/admin/design";
 const WIFI_BAR = "/explore?rowSet=mentions&groupBy=attribute&bar=wifi";
 
 // Cafe 739 in web/fixtures/dataset.json (a real row, public inspection data).
@@ -154,6 +157,16 @@ function variant(path: string, change: Partial<FakeResponse>): FakeResponse {
 
 let smoke: SmokeModule;
 
+/** The page of task 410 as HTML, or only its heading while there is none. */
+async function designBody(): Promise<string> {
+  const file = webPath("src", "app", "admin", "design", "page.tsx");
+  if (!existsSync(file)) return html("<h1>Design samples</h1>");
+  const page = (await import(/* @vite-ignore */ file)) as {
+    default: ComponentType;
+  };
+  return html(renderToStaticMarkup(createElement(page.default)));
+}
+
 // Task 174: the local map adds `/map` and `/map?show=all&cafe=<id>` (any
 // eligible fixture cafe; 739 is a good one). The good bodies below hold the
 // texts the real page shows; the smoke rules must ask only for texts in them.
@@ -211,6 +224,11 @@ beforeAll(async () => {
       body: missingBody(missingHeading),
     };
   }
+  GOOD[DESIGN] = {
+    status: 200,
+    url: `${ORIGIN}${DESIGN}`,
+    body: await designBody(),
+  };
   GOOD[MAP] = {
     status: 200,
     url: `${ORIGIN}${MAP}`,
@@ -281,7 +299,8 @@ describe("criterion 2: what the smoke run asserts", () => {
   // criterion 7 adds /map and /map?show=all&cafe=<a fixture id>.
   // Amended by task 284: adds the example search of the home page.
   // Amended by task 307: adds the owner's cafe page, found and not found.
-  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174, the search of task 284 and the owner pages of task 307", () => {
+  // Amended by task 410: adds the design samples.
+  it("fetches exactly the seven pages the spec lists, plus the two map pages of task 174, the search of task 284, the owner pages of task 307 and the design samples of task 410", () => {
     expect(mapCafePath, "a /map?show=all&cafe=<id> page").not.toBe("");
     expect([...smoke.PAGES.map((page) => page.path)].sort()).toEqual(
       [
@@ -297,8 +316,24 @@ describe("criterion 2: what the smoke run asserts", () => {
         WIFI_BAR,
         MAP,
         mapCafePath,
+        DESIGN,
       ].sort(),
     );
+  });
+
+  it("task 410, criterion 8: /admin/design must be 200 and be the samples", () => {
+    expect(smoke.checkPage(DESIGN, GOOD[DESIGN]!)).toEqual([]);
+    for (const change of [
+      { status: 404 },
+      { status: 500 },
+      { body: html("<h1>Cafes</h1>") },
+      { body: "" },
+    ]) {
+      expect(
+        smoke.checkPage(DESIGN, variant(DESIGN, change)).length,
+        JSON.stringify(change),
+      ).toBeGreaterThan(0);
+    }
   });
 
   it("task 174: the map cafe page names an eligible fixture cafe", () => {
@@ -639,6 +674,19 @@ const hrefsIn = (page: string): string[] =>
     match[1]!.replaceAll("&amp;", "&"),
   );
 
+/** The primitives of `src/components/ui/` a page's HTML does not show. */
+const missingSamples = (page: string): string[] =>
+  [
+    "badge",
+    "button",
+    "card",
+    "input",
+    "native-select",
+    "select-trigger",
+    "table",
+    "tabs",
+  ].filter((name) => !page.includes(`data-slot="${name}"`));
+
 interface App {
   origin: string;
   /** What the server has written to its log so far (task 336). */
@@ -882,6 +930,61 @@ describe.skipIf(existsSync(webPath(".env.local")))(
     );
 
     // ------------------------------------------------------------ task 307
+
+    // ------------------------------------------------------------ task 410
+
+    it("task 410, criterion 8: /admin/design answers 200 itself, in the owner's shell", async () => {
+      const { page, main, h1s } = await openDirect(DESIGN);
+      expect(h1s).toHaveLength(1);
+      expect(main).toContain("<h1");
+      expect(missingSamples(main)).toEqual([]);
+      const header = part(page, "header");
+      expect(hrefsIn(header)).toEqual(["/", CAFES, CONFLICTS, EXPLORE, MAP]);
+      expect(header).not.toContain("aria-current");
+    }, 30_000);
+
+    it("task 410, criterion 8: no page links to /admin/design", async () => {
+      const paths = smoke.PAGES.map(({ path }) => path).filter(
+        (path) => path !== DESIGN,
+      );
+      expect(paths.length).toBeGreaterThan(10);
+      for (const path of [...paths, "/nothing-here"]) {
+        const { page } = await open(path);
+        expect(
+          hrefsIn(page).filter((href) => href.includes(DESIGN)),
+          path,
+        ).toEqual([]);
+      }
+    }, 30_000);
+
+    it("task 410, criteria 7 and 8: the served styles stop motion and have every sample's classes", async () => {
+      const { page, main } = await openDirect(DESIGN);
+      const sheets = (page.match(/<link\b[^>]*>/g) ?? [])
+        .filter((link) => link.includes('rel="stylesheet"'))
+        .map((link) => /href="([^"]*)"/.exec(link)![1]!);
+      expect(sheets).not.toEqual([]);
+      const css = (
+        await Promise.all(
+          sheets.map(async (href) =>
+            (await fetch(new URL(decodeEntities(href), origin))).text(),
+          ),
+        )
+      ).join("\n");
+      expect(movesWhenReduced(css)).toEqual([]);
+      // A class put together in code ("bg-" + name) is never compiled, and the
+      // sample would be drawn without its colour.
+      const names = [...main.matchAll(/\bclass="([^"]*)"/g)]
+        .flatMap(([, text]) => text!.split(/\s+/))
+        .filter((name) =>
+          /^(?:bg|text|border|rounded|shadow)-[a-z\d-]+$/.test(name),
+        );
+      expect(names.length).toBeGreaterThan(20);
+      expect(
+        [...new Set(names)].filter(
+          (name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css),
+        ),
+      ).toEqual([]);
+    }, 30_000);
 
     it("task 307, criterion 1: /admin/cafes/739 answers 200 itself, with the marks, conflicts, quotes and Mentions", async () => {
       const response = await fetch(`${origin}${ADMIN_CAFE}`, {
@@ -1171,6 +1274,16 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       },
       30_000,
     );
+
+    it("task 410, criterion 8: /admin/design is whole without the data", async () => {
+      const { page, main } = await read(DESIGN);
+      expect(page.match(/<h1\b/g)).toHaveLength(1);
+      expect(missingSamples(main)).toEqual([]);
+      expect(plainText(main)).not.toMatch(
+        /could not load|no-such-source|CAFE_DATA_SOURCE/i,
+      );
+      expect(plainText(main)).not.toContain(PLAIN_PROBLEM);
+    }, 30_000);
 
     it("/cafes still shows the detail of the setting", async () => {
       const { main } = await read(CAFES);

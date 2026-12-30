@@ -8,8 +8,13 @@
 // dark. It replaces task 238's "Morning paper". Expected colours are read from
 // design/v2-mockups/b.css, except the five pairs that file does not define;
 // those are the spec's. "Under 400 KB" is decimal, which also meets the binary
-// reading. Criterion 10 needs a real browser and is not covered here. Radius,
-// shadow and ink rules are task 410's: their checks are as task 238 left them.
+// reading. Criterion 10 needs a real browser and is not covered here.
+//
+// Task 410: rounded corners, two real shadows and motion. It replaces task 238's
+// "corners are square" and "shadow-soft draws nothing", and task 241's exception
+// for the ink rule above a Card. Expected shadows are read from the mockups'
+// shared.css; the corners and the motion values are the spec's. The primitives
+// are in ui-primitives.test.tsx, the sample page in admin-design-page.test.tsx.
 //
 // Task 241, criterion 1: the old bold look is gone from pages and components.
 // It also removed --shadow-pop, so of the task 238 tests that used it, one
@@ -23,16 +28,20 @@ import { findHardCodedColours } from "./helpers/colour-scan";
 import { APP_PAIRS, contrastRatio, isHex6, PAIRS } from "./helpers/contrast";
 import {
   compileCss,
+  boxShadowLayers,
   declarationsFor,
   fontFaces,
   fontFamilies,
   isFlatShadowList,
+  isFullyRound,
+  movesWhenReduced,
   radiusPx,
   resolveVars,
   rootVariables,
   splitList,
   type Theme,
   THEMES,
+  timeMs,
 } from "./helpers/design-css";
 import {
   colourTokens,
@@ -256,7 +265,6 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
   ].filter(
     (file) => file.endsWith(".tsx") && !/\.(?:test|spec)\.tsx$/.test(file),
   );
-  const CARD = "src/components/ui/card.tsx";
 
   it("the sweep reads every page and every component folder", () => {
     expect(files).toEqual(
@@ -270,7 +278,7 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
         "src/app/map/page.tsx",
         "src/components/data-source-problem.tsx",
         "src/components/cafes/EvidenceList.tsx",
-        CARD,
+        "src/components/ui/card.tsx",
       ]),
     );
     for (const folder of ["conflicts", "explore", "map", "shell"]) {
@@ -281,23 +289,14 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
     }
   });
 
-  it("sweep: no 2px border, shadow-pop or font-extrabold", () => {
-    const found = files
-      .filter((file) => file !== CARD)
-      .flatMap((file) =>
-        findOldLook(readWeb(file)).map(
-          ({ line, match }) => `${file}:${line} ${match}`,
-        ),
-      );
+  // Amended by task 410: the 2px ink rule above a Card is no exception now.
+  it("sweep: no 2px border, shadow-pop, shadow-soft or font-extrabold", () => {
+    const found = files.flatMap((file) =>
+      findOldLook(readWeb(file)).map(
+        ({ line, match }) => `${file}:${line} ${match}`,
+      ),
+    );
     expect(found).toEqual([]);
-  });
-
-  it("the one exception is the ink rule above a Card", () => {
-    // From the approved board: DESIGN.md asks for it and
-    // ui-primitives.test.tsx (task 239) checks it.
-    expect(findOldLook(readWeb(CARD)).map(({ match }) => match)).toEqual([
-      "border-t-2",
-    ]);
   });
 
   it.each(["src/app/globals.css", "DESIGN.md"])(
@@ -373,6 +372,7 @@ describe("task 241: the readers used by the sweep", () => {
     ["'sm:hover:border-b-2'", ["border-b-2"]],
     ['"!border-2 shadow-pop!"', ["border-2", "shadow-pop"]],
     ["`font-extrabold`", ["font-extrabold"]],
+    ['"hover:shadow-soft"', ["shadow-soft"]],
     ['"border-[2px] font-[800]"', ["border-[2px]", "font-[800]"]],
   ])("findOldLook flags %s", (source, expected) => {
     expect(findOldLook(source).map(({ match }) => match)).toEqual(expected);
@@ -383,7 +383,7 @@ describe("task 241: the readers used by the sweep", () => {
     " \n\t",
     '"border border-t border-4 border-l-4 border-20 border-2.5"',
     '"border-border border-input ring-2 ring-offset-2 underline-offset-2"',
-    '"shadow-soft shadow-popover font-bold font-semibold"',
+    '"shadow-float shadow-softer shadow-popover font-bold font-semibold"',
     '"my-border-2 my-font-extrabold --shadow-pop-up"',
   ])("findOldLook leaves %j alone", (source) => {
     expect(findOldLook(source)).toEqual([]);
@@ -802,7 +802,6 @@ describe("task 409 criterion 3: contrast in both themes", () => {
 });
 
 describe("task 409 criteria 4, 5 and 7: what Tailwind's classes show", () => {
-  const RADII = ["rounded-sm", "rounded-md", "rounded-lg", "rounded-xl"];
   let built = "";
   const shown = (
     selector: string,
@@ -817,11 +816,9 @@ describe("task 409 criteria 4, 5 and 7: what Tailwind's classes show", () => {
   beforeAll(async () => {
     built = await compileCss(globals(), [
       ...COLOUR_NAMES.map((name) => `bg-${name.slice(2)}`),
-      ...RADII,
       ...SCALE.map(([name]) => name),
       "font-heading",
       "font-sans",
-      "shadow-soft",
     ]);
   });
 
@@ -910,19 +907,212 @@ describe("task 409 criteria 4, 5 and 7: what Tailwind's classes show", () => {
     expect(cn("text-sm", "text-md")).toBe("text-md");
     expect(cn("text-md", "text-base")).toBe("text-base");
   });
+});
 
-  // Task 238's, until task 410 gives v2 its shapes.
-  it('shadow-soft draws nothing, and is not "none", which would remove the focus ring', () => {
-    const value = shown(".shadow-soft", "--tw-shadow");
-    expect(isFlatShadowList(value), value).toBe(true);
+// ---------------------------------------------------------------- task 410
+
+/** The corners, from the spec, in pixels. */
+const CORNERS = [
+  ["rounded-sm", 8],
+  ["rounded-md", 12],
+  ["rounded-lg", 16],
+  ["rounded-xl", 20],
+  ["rounded-2xl", 28],
+  ["rounded-3xl", 30],
+] as const;
+const SHADOWS = ["shadow-float", "shadow-sheet"] as const;
+/** The motion values of the spec. */
+const CURVE = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+const oneSpace = (value: string): string => value.replace(/\s+/g, " ").trim();
+/** A shadow as the mockups define it. */
+const drawnShadow = (name: string): string =>
+  oneSpace(tokenSets(mockup("shared.css")).light.get(`--${name}`) ?? "");
+
+describe("task 410 criteria 1, 2 and 7: corners, shadows and motion", () => {
+  let built = "";
+
+  beforeAll(async () => {
+    built = await compileCss(globals(), [
+      ...CORNERS.map(([name]) => name),
+      "rounded-full",
+      ...SHADOWS,
+      "shadow-soft",
+      "ring-2",
+      "ring-ring",
+      "ring-offset-2",
+      "ring-offset-background",
+      // Things that move, for the reduced-motion rule to stop.
+      "transition-colors",
+      "animate-spin",
+      "scroll-smooth",
+    ]);
   });
 
-  it("corners are square: no radius step is over the board's 2px", () => {
-    const sizes = RADII.map((name) => [
-      name,
-      radiusPx(shown(`.${name}`, "border-radius")),
-    ]);
-    expect(sizes.filter(([, size]) => Number(size) > 2)).toEqual([]);
+  it.each(CORNERS)("criterion 1: %s is %dpx", (name, px) => {
+    const value = declarationsFor(built, `.${name}`).get("border-radius");
+    expect(value, name).toBeDefined();
+    expect(radiusPx(resolveVars(value!, rootVariables(built)))).toBe(px);
+  });
+
+  it("the one --radius of 2px is gone, and rounded-full is a pill", () => {
+    expect(globals()).not.toMatch(/--radius\s*:/);
+    expect(globals()).not.toMatch(/var\(\s*--radius\s*[,)]/);
+    expect(
+      isFullyRound(
+        declarationsFor(built, ".rounded-full").get("border-radius") ?? "",
+      ),
+    ).toBe(true);
+  });
+
+  it("shared.css gives two shadows that draw something", () => {
+    // Else the checks below would compare nothing with nothing.
+    expect(new Set(SHADOWS.map(drawnShadow)).size).toBe(2);
+    for (const name of SHADOWS) {
+      expect(drawnShadow(name)).toMatch(/\d+px/);
+      expect(isFlatShadowList(drawnShadow(name)), name).toBe(false);
+    }
+  });
+
+  it.each(
+    THEMES.flatMap((theme) => SHADOWS.map((name) => [theme, name] as const)),
+  )("criterion 2: in %s, %s is that of shared.css", (theme, name) => {
+    expect(
+      boxShadowLayers(built, [name], theme).filter(
+        (layer) => !isFlatShadowList(layer),
+      ),
+    ).toEqual(splitList(drawnShadow(name)));
+  });
+
+  it.each(
+    THEMES.flatMap((theme) => SHADOWS.map((name) => [theme, name] as const)),
+  )("criterion 2: in %s, a %s element still draws its ring", (theme, name) => {
+    const ring = wanted(theme)["--ring"];
+    const page = wanted(theme)["--background"];
+    const plain = boxShadowLayers(built, [name, "ring-2", "ring-ring"], theme);
+    // One layer that is not a length list ("none") would drop them all.
+    expect(
+      plain.filter((layer) => !/^(?:-?[\d.]+\S* ){2}/.test(layer)),
+    ).toEqual([]);
+    expect(plain).toContain(`0 0 0 calc(2px + 0px) ${ring}`);
+    expect(plain).toEqual(expect.arrayContaining(splitList(drawnShadow(name))));
+    // The ring of a filled button stands off from it.
+    const offset = boxShadowLayers(
+      built,
+      [name, "ring-2", "ring-ring", "ring-offset-2", "ring-offset-background"],
+      theme,
+    );
+    expect(offset).toContain(`0 0 0 calc(2px + 2px) ${ring}`);
+    expect(offset).toContain(`0 0 0 2px ${page}`);
+    expect(offset).toEqual(
+      expect.arrayContaining(splitList(drawnShadow(name))),
+    );
+  });
+
+  it("criterion 2: shadow-soft is in no file of src, nor in DESIGN.md", () => {
+    const files = walkWeb("src").filter((file) => !FONT_FILE.test(file));
+    expect(files).toContain(GLOBALS);
+    expect(
+      [...files, "DESIGN.md"].filter((file) =>
+        readWeb(file).includes("shadow-soft"),
+      ),
+    ).toEqual([]);
+    expect(declarationsFor(built, ".shadow-soft").size).toBe(0);
+  });
+
+  it.each(SHADOWS)(
+    "cn() knows %s is a shadow, not a shadow's colour",
+    (name) => {
+      // Unknown names count as a colour, and then both classes stay.
+      expect(cn(name, "shadow-none")).toBe("shadow-none");
+      expect(cn("shadow-none", name)).toBe(name);
+      expect(cn(SHADOWS.join(" "))).toBe("shadow-sheet");
+      expect(cn(`${name} ring-2 ring-ring`)).toBe(`${name} ring-2 ring-ring`);
+    },
+  );
+
+  it("the motion values are tokens: 150ms, 250ms and one curve", () => {
+    const values: string[] = [];
+    postcss.parse(globals()).walkDecls(/^--/, ({ value }) => {
+      values.push(value);
+    });
+    const times = values.map(timeMs);
+    expect(times).toContain(150);
+    expect(times).toContain(250);
+    const bare = (value: string): string =>
+      value.replace(/\s+/g, "").replace(/(?<!\d)0(?=\.)/g, "");
+    expect(values.map(bare)).toContain(bare(CURVE));
+  });
+
+  it("criterion 7: with reduced motion nothing moves", () => {
+    expect(movesWhenReduced(built)).toEqual([]);
+  });
+
+  it("criterion 7: without that wish, transitions still run", () => {
+    const { prop, value } = {
+      prop: "transition-duration",
+      value: declarationsFor(built, ".transition-colors").get(
+        "transition-duration",
+      ),
+    };
+    expect(value, prop).toBeDefined();
+    expect(
+      timeMs(resolveVars(value!, rootVariables(built))),
+    ).toBeGreaterThanOrEqual(100);
+    // No rule outside the media query may switch motion off for every element.
+    expect(declarationsFor(built, "*").has(prop)).toBe(false);
+    expect(declarationsFor(built, "*").has("transition")).toBe(false);
+  });
+});
+
+describe("task 410 criterion 9: DESIGN.md describes corners, shadows and motion", () => {
+  const section = (title: RegExp): string => {
+    const text = markdownSection(readWeb("DESIGN.md"), title);
+    if (text === null) throw new Error(`DESIGN.md has no heading ${title}`);
+    return text;
+  };
+  const RADIUS = /^#+\s+radius\b/i;
+  const MOTION = /^#+\s+motion\b/i;
+
+  it("Radius names each step with its size, on one line, and the pill", () => {
+    const rows = section(RADIUS).split("\n");
+    const missing = CORNERS.filter(
+      ([name, px]) =>
+        !rows.some(
+          (row) =>
+            new RegExp(`${name}(?![\\w-])`).test(row) &&
+            new RegExp(`(?<![\\d.])${px}\\s?px\\b`).test(row),
+        ),
+    );
+    expect(missing.map(([name]) => name)).toEqual([]);
+    expect(rows.join("\n")).toContain("rounded-full");
+  });
+
+  it("Radius names the two shadows", () => {
+    for (const name of SHADOWS) expect(section(RADIUS)).toContain(name);
+  });
+
+  it("Motion gives the two durations and the reduced-motion rule", () => {
+    const text = oneSpace(section(MOTION));
+    expect(isSentence(text)).toBe(true);
+    expect(text).toMatch(/\b150\s?ms\b/);
+    expect(text).toMatch(/\b250\s?ms\b/);
+    expect(text).toMatch(/prefers-reduced-motion|reduced?[\s-]motion/i);
+  });
+
+  it.each([
+    ["square corners", /\bcorners are square\b/i],
+    ["anything else as square", /\b(?:is|are) (?:also )?square\b/i],
+    ["flat cards", /\bcards? (?:is|are) flat\b/i],
+    ["cards without a shadow by rule", /\bflat: no shadow\b/i],
+    ["a radius of 2px", /--radius`? ?= ?2px|2px is the only rounding/i],
+    ["the ink rule above a card", /2px above each card|2px top included/i],
+    ["shapes as still to come", /shapes \([^)]*\)[^.]*\bnot v2 yet\b/i],
+  ])("DESIGN.md and globals.css no longer describe %s", (_label, pattern) => {
+    for (const file of ["DESIGN.md", GLOBALS]) {
+      const text = readWeb(file).replace(/[\s*]+/g, " ");
+      expect(pattern.exec(text)?.[0], file).toBeUndefined();
+    }
   });
 });
 
@@ -1213,5 +1403,85 @@ describe("task 238: the CSS readers used by these tests", () => {
     ["0 1px 2px rgb(0 0 0 / 0.05)", false],
   ])("isFlatShadowList(%j) is %s", (value, expected) => {
     expect(isFlatShadowList(value)).toBe(expected);
+  });
+
+  it.each([
+    ["calc(infinity * 1px)", true],
+    ["9999px", true],
+    ["624.9375rem", true],
+    ["30px", false],
+    ["0", false],
+    ["50%", false],
+    ["", false],
+  ])("isFullyRound(%j) is %s (task 410)", (value, expected) => {
+    expect(isFullyRound(value)).toBe(expected);
+  });
+
+  it.each([
+    ["150ms", 150],
+    ["0.15s", 150],
+    [".25s", 250],
+    [" 0.01ms ", 0.01],
+    ["0s", 0],
+    ["0", null],
+    ["150", null],
+    ["150ms ease", null],
+    ["", null],
+  ])("timeMs(%j) is %j (task 410)", (value, expected) => {
+    expect(timeMs(value)).toBe(expected);
+  });
+
+  it("boxShadowLayers: a shadow of none is seen, and a later class wins", () => {
+    const css = `@property --s { syntax: "*"; inherits: false; initial-value: 0 0 #0000 }
+      .a { --s: none; box-shadow: var(--r, 0 0 red), var(--s) }
+      .b { --s: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px blue }
+      .c { box-shadow: var(--s) }`;
+    expect(boxShadowLayers(css, ["a"])).toEqual(["0 0 red", "none"]);
+    expect(boxShadowLayers(css, ["b", "a"])).toEqual([
+      "0 0 red",
+      "0 1px 2px rgb(0 0 0 / 0.1)",
+      "0 2px blue",
+    ]);
+    expect(boxShadowLayers(css, ["c"])).toEqual(["0 0 #0000"]);
+    expect(boxShadowLayers(css, ["nothing"])).toEqual([]);
+  });
+});
+
+describe("task 410: the reader of the reduced-motion rule", () => {
+  const OFF =
+    "animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;";
+  const all = "*, *::before, *::after";
+  const reduce = "@media (prefers-reduced-motion: reduce)";
+
+  it.each([
+    [`${reduce} { ${all} { ${OFF} } }`],
+    [`@layer base { ${reduce} { *, ::before, ::after { ${OFF} } } }`],
+    [
+      `@media (prefers-reduced-motion:reduce) { *, :before, :after { animation: none !important; transition: none !important } html { scroll-behavior: auto !important } }`,
+    ],
+  ])("nothing moves with %s", (css) => {
+    expect(movesWhenReduced(css)).toEqual([]);
+  });
+
+  it.each([
+    ["", 7],
+    [`${all} { ${OFF} }`, 7],
+    [`@media (prefers-reduced-motion: no-preference) { ${all} { ${OFF} } }`, 7],
+    [`${reduce} and (min-width: 900px) { ${all} { ${OFF} } }`, 7],
+    [`@media print { ${reduce} { ${all} { ${OFF} } } }`, 7],
+    [`${reduce} { ${all} { ${OFF.replaceAll(" !important", "")} } }`, 7],
+    [`${reduce} { .motion-reduce\\:hidden { display: none !important } }`, 7],
+    [`${reduce} { * { ${OFF} } }`, 4],
+    [`${reduce} { ${all} { ${OFF.replaceAll("0.01ms", "0.01s")} } }`, 6],
+    [
+      `${reduce} { ${all} { ${OFF.replace("animation-iteration-count: 1 !important;", "")} } }`,
+      3,
+    ],
+    [
+      `${reduce} { ${all} { ${OFF.replace("scroll-behavior: auto !important;", "")} } }`,
+      1,
+    ],
+  ])("%j leaves %d things moving", (css, count) => {
+    expect(movesWhenReduced(css)).toHaveLength(count);
   });
 });
