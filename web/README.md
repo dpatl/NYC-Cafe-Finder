@@ -727,6 +727,25 @@ errors: a cafe above the floor has no summary (or the first two counts differ),
 or a stored bad value has no bad point (or the last two counts differ). There is
 no share that is good enough, as there is for the lines.
 
+## Cafe sheet
+
+`src/lib/public/cafe-sheet.ts` (task 460) is pure and client safe. No page shows
+it yet. `cafeSheet(data, id)` puts what the public cafe page and the cafe summary
+say about one cafe into one model, and is null in the same cases as the page.
+
+- `name` is the display name, `area` the neighborhood, else the borough.
+- `address` is one line, in title case when stored in capitals
+  (`display-address.ts`). "NY" is added only with a borough.
+- `directions` holds a Google Maps and an Apple Maps link to the name and
+  address, or to the coordinates without an address.
+- `summary` holds the sentences, `likes` and `complaints` the good and bad
+  points. All three are empty below the summary's floor.
+- `goodToKnow` holds what sources disagree on and the facts not already in
+  `likes` or `complaints`. "Work friendly" is left out only when laptops are
+  liked. An `icon` is set only for a "yes" about Wi-Fi, outlets or quiet.
+
+No quote, source, count or mention id is in the result.
+
 ## At a glance
 
 `src/lib/public/glance.ts` (task 363) is pure and client safe.
