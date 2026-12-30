@@ -4,6 +4,9 @@
 // visitors meet, and the owner's pages left as they were. The built app is in
 // `smoke.test.ts`; criterion 8 needs a real browser.
 //
+// Amended by task 452: "/" is a map that fills the window, so it has no header,
+// footer or page frame, also when the data fails.
+//
 // Pages are opened in the real root layout. `usePathname` and the data source
 // are replaced; the rows are the committed fixture's.
 import {
@@ -96,7 +99,6 @@ vi.mock("@/components/map/map-view", () => ({
 const fixture: Dataset = deepFreeze(loadFixture());
 const NAV = ["/cafes", "/conflicts", "/explore", "/map"];
 const PUBLIC_PATHS = [
-  "/",
   "/cafes/739",
   "/cafes/999999",
   "/nothing-here",
@@ -164,6 +166,25 @@ function expectPublicShell(body: HTMLElement): void {
   expect(ownerWordsIn(visibleText(footer(body)))).toEqual([]);
 }
 
+/** Task 452: the page of a map alone, with nothing of the site around it. */
+function expectNoShell(body: HTMLElement): void {
+  const mains = within(body).getAllByRole("main");
+  expect(mains).toHaveLength(1);
+  expect(body.querySelectorAll("footer, nav")).toHaveLength(0);
+  // A bar inside the page may be a <header>; the site's stands outside it.
+  const outside = [...body.querySelectorAll("header")].filter(
+    (each) => !mains[0]!.contains(each),
+  );
+  expect(outside).toEqual([]);
+  expect(textOf(body)).not.toContain("NYC Cafe Finder");
+  expect(textOf(body)).not.toContain("Cafes to work from in New York");
+  expect(body.querySelector("time")).toBeNull();
+  const frame = [...mains[0]!.classList].filter((name) =>
+    /(?:^|:)(?:max-w-|p[xytrbl]?-(?!0$))/.test(name),
+  );
+  expect(frame, "no page padding or width").toEqual([]);
+}
+
 function expectOwnerShell(body: HTMLElement, marked: string): void {
   expect(linkList(banner(body))).toEqual([
     ["NYC Cafe Finder", "/"],
@@ -201,7 +222,7 @@ describe("criterion 2: the header and footer of a public page", () => {
   );
 
   it("the footer has the product name and one line in visitor words", async () => {
-    const foot = footer(await serve("/"));
+    const foot = footer(await serve("/cafes/739"));
     const lines = [...foot.querySelectorAll("p")].map(textOf);
     expect(lines).toContain("NYC Cafe Finder");
     const others = lines.filter(
@@ -218,7 +239,7 @@ describe("criterion 2: the header and footer of a public page", () => {
         mode === "failed"
           ? Promise.reject(new DataSourceError("a private detail"))
           : Promise.resolve({ meta: { ...fixture.meta, origin: "supabase" } });
-      const body = await serve("/");
+      const body = await serve("/cafes/739");
       expectPublicShell(body);
       expect(textOf(footer(body))).not.toMatch(/\blive\b|\bloaded\b/i);
       expect(body.innerHTML).not.toContain("a private detail");
@@ -243,6 +264,39 @@ describe("criterion 2: the header and footer of a public page", () => {
       );
     }
   });
+});
+
+describe("task 452, criterion 1: the home page has no shell", () => {
+  it.each([
+    {},
+    { q: "devocion" },
+    { q: "Astoria" },
+    { view: "map", page: "2" },
+  ])("with %j: the page alone, its h1 in main", async (params) => {
+    const body = await serve("/", await homeElement(params));
+    expectNoShell(body);
+    const main = within(body).getByRole("main");
+    const headings = within(body).getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(main.contains(headings[0]!)).toBe(true);
+    expect(main.querySelector('input[name="q"]')).not.toBeNull();
+    expect(linkList(body).filter(([, href]) => href === "/cafes")).toEqual([
+      ["Owner", "/cafes"],
+    ]);
+  });
+
+  it.each(["supabase", "failed"])(
+    "source %s: no shell either",
+    async (mode) => {
+      state.load = () =>
+        mode === "failed"
+          ? Promise.reject(new DataSourceError("a private detail"))
+          : Promise.resolve({ meta: { ...fixture.meta, origin: "supabase" } });
+      const body = await serve("/");
+      expectNoShell(body);
+      expect(body.innerHTML).not.toContain("a private detail");
+    },
+  );
 });
 
 describe("criterion 3: no owner words on public pages", () => {
@@ -373,7 +427,8 @@ describe("criterion 5: a data source problem on a public page", () => {
       const log = watchConsole();
       state.load = () => Promise.reject(new DataSourceError(detail));
       const body = await serve(address.split("?")[0]!, await open());
-      expectPublicShell(body);
+      if (address.startsWith("/cafes/")) expectPublicShell(body);
+      else expectNoShell(body);
       const main = within(body).getByRole("main");
       expect(textOf(within(main).getByRole("alert"))).toContain(PLAIN_PROBLEM);
       expect(within(body).getAllByRole("heading", { level: 1 })).toHaveLength(
@@ -437,8 +492,8 @@ describe("criterion 7: the shell follows the path without a reload", () => {
     return render(<>{inside}</>).container;
   }
 
-  it("/ to /cafes through Owner, and back through the name", async () => {
-    const body = await openInBrowser("/");
+  it("a cafe page to /cafes through Owner, and to / through the name", async () => {
+    const body = await openInBrowser("/cafes/739");
     expectPublicShell(body);
     const load = vi.fn(() => Promise.resolve(fixture));
     state.load = load;
@@ -449,6 +504,12 @@ describe("criterion 7: the shell follows the path without a reload", () => {
 
     fireEvent.click(linksIn(banner(body))[0]!);
     expect(state.path).toBe("/");
+    expectNoShell(body);
+
+    // And back, as from the home's own Owner link or a row.
+    act(() => goTo("/cafes"));
+    expectOwnerShell(body, "/cafes");
+    act(() => goTo("/cafes/739"));
     expectPublicShell(body);
     // The layout was not asked for again.
     expect(load).not.toHaveBeenCalled();

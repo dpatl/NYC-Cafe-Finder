@@ -207,7 +207,8 @@ describe("criterion 7: the footer says fixture or live, with the load time", () 
     async (mode) => {
       if (mode === "live") goLive();
       if (mode === "bogus") vi.stubEnv("CAFE_DATA_SOURCE", "bogus");
-      for (const path of ["/", "/cafes/739", "/nope", null]) {
+      // Amended by task 452: "/" has no header or footer.
+      for (const path of ["/cafes/739", "/nope", null]) {
         state.path = path;
         const { header, footer } = await renderShell();
         for (const landmark of [header, footer]) {
