@@ -40,9 +40,9 @@
 //   zoom 15. MapLibre makes the move a jump when the device asks for less
 //   motion. Only the last key is remembered, so use a fresh key per request (a
 //   counter), not a fixed name.
-// `fullScreen` and `opening` are read when the map is made.
 // - `here` (`[lng, lat]`, task 458) draws the "you are here" dot: an HTML marker,
 //   so it is no part of the style and stays through a change of theme.
+// `fullScreen` and `opening` are read when the map is made.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId`, `onSelectHref`, `onSelect`,

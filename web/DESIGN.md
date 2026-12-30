@@ -239,7 +239,8 @@ For a map-first page the component takes, all optional:
 - **Location line** (`components/home/location-line.tsx`). A polite status region
   under the chip row, always there. A failure is one line on a `bg-card` box with
   `shadow-float`; "Finding your location…" and "The map is centered on your
-  location." are for screen readers only. A chip or a search takes a failure away.
+  location." are for screen readers only. A chip or a search takes a failure away;
+  "Clear all" leaves the line.
 
 ## Photography
 
