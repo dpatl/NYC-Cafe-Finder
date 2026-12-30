@@ -150,11 +150,8 @@ export function hasWords(
 export const foldName = (name: string) =>
   name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
-export function searchCafes(
-  data: PublicDataset,
-  q: string,
-  page: number,
-): SearchResults {
+/** All matches of a search, best first, on no pages (task 452). */
+export function findCafes(data: PublicDataset, q: string) {
   const parsed = parseSearch(q);
 
   const eligible = data.cafes.filter(
@@ -172,6 +169,24 @@ export function searchCafes(
     parsed.wishes,
   );
 
+  return {
+    parsed,
+    textUsed,
+    ranked,
+    /** Asked-for wishes that are "yes" for none of the matches. */
+    unconfirmed: parsed.wishes.filter(
+      (wish) =>
+        !ranked.some(({ verdicts }) => verdicts[wish].verdict === "yes"),
+    ),
+  };
+}
+
+export function searchCafes(
+  data: PublicDataset,
+  q: string,
+  page: number,
+): SearchResults {
+  const { parsed, textUsed, ranked, unconfirmed } = findCafes(data, q);
   const total = ranked.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const shown = Math.min(
@@ -182,13 +197,10 @@ export function searchCafes(
   return {
     parsed,
     textUsed,
-    // The first N pages, not the Nth: "Show more" adds to the list.
+    // Every match from the first to the end of page `shown`, not that page alone.
     results: ranked.slice(0, shown * PAGE_SIZE),
     total,
-    unconfirmed: parsed.wishes.filter(
-      (wish) =>
-        !ranked.some(({ verdicts }) => verdicts[wish].verdict === "yes"),
-    ),
+    unconfirmed,
     page: shown,
     pageCount,
   };
