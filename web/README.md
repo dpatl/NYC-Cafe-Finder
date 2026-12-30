@@ -93,7 +93,8 @@ and one expected text:
 | Page                                                  | Must                                          |
 | ----------------------------------------------------- | --------------------------------------------- |
 | `/`                                                   | stay at `/`, be 200, contain its heading      |
-| `/?q=quiet+cafe+in+Williamsburg`                      | be 200 and contain "Devocion"                 |
+| `/?q=quiet+cafe+with+outlets+in+Williamsburg`         | be 200 and contain "No cafes match"           |
+| `/?with=wifi`                                         | be 200 and contain "Devocion"                 |
 | `/?view=map&page=2`                                   | be 200 and contain the home heading           |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
 | `/cafes/739`                                          | be 200 and contain the cafe's name and        |
@@ -197,11 +198,25 @@ quotes, sources or conflicts. The search is in the address, `/?q=<search>`
 list work without scripts. Old links with `view` or `page=` still open the
 home; both are ignored. No AI reads the search: it looks for these words.
 
+**Filter chips.** Wi-Fi, Outlets, Quiet and Open now stand under the search bar
+(right of it from 900px). What the typed search says beyond them (a place, a
+name, "Laptop friendly", "Seating") is a chip that stands first; pressing it
+removes its words. The words of a search light the fixed chips too. A chip turns
+on only cafes where its subject is confirmed; others may have it too, and the
+list says so. No cafe has opening hours yet, so "Open now" filters nothing and
+the list says that. Filtering happens in the browser, with no page load: the
+pins and the list are always the same cafes. The address keeps the state,
+`/?q=<search>&with=wifi,outlets,quiet,open`. A new search adds a history entry
+and keeps the tapped chips; a chip replaces the entry. Back, Forward, a reload
+and a shared link give the same state, also in the server's HTML. Only a search
+that names a place or a cafe moves the map; a chip never does. Without scripts
+the chips are hidden and the form still works.
+
 The map (`src/components/home/home-view.tsx`) opens around Union Square and the
 East Village (`OPENING` in `src/lib/home/opening.ts`, zoom 15) and does not ask
 for the location. Every matching cafe with coordinates is a pin, and a pin tap
 opens `/cafes/<id>`. A search that names a place or a cafe moves the map to fit
-its matches; any other stays at the opening area. Without WebGL the map says so
+its matches; any other leaves the map where it is. Without WebGL the map says so
 and the list still works. The map needs scripts.
 
 **The list follows the map.** Every matching cafe with coordinates is in the
@@ -209,7 +224,8 @@ list while it is in the uncovered part of the map, best first (not by distance),
 and the list changes when a pan or zoom ends. The search bar, the side panel and
 the sheet cover the map; a sheet opened to full keeps the list it had. The
 header says how many cafes are in view ("N in view"), also those inside a
-cluster. 30 rows are shown, and "Show 30 more" adds the next ones. When the
+cluster; with a filter or a search on it says "N matches" (those in view) and
+what is on. 30 rows are shown, and "Show 30 more" adds the next ones. When the
 cafes in the list change, it goes back to its top. A view with none says "No
 cafes here. Try zooming out." A cafe without coordinates is never in view: when
 a search matches some, a line says how many are not on the map and a button
@@ -232,7 +248,8 @@ the address or any storage, so a reload opens the default area.
 | wifi, wi-fi, internet, wireless                           | wish: Wi-Fi                   |
 | laptop(s), work, working, study, studying, remote work    | wish: laptop friendly         |
 | seating, seat(s), spacious, roomy                         | wish: seating                 |
-| near me, nearby, close to me, around me; open now         | read, not used yet            |
+| near me, nearby, close to me, around me                   | not used yet                  |
+| open now                                                  | the Open now chip (no hours)  |
 | "no", "not" or "without" before a wish                    | ignored, and the page says so |
 | any other word                                            | part of a name or address     |
 
@@ -243,11 +260,12 @@ as "cafe", "with" or "good" says nothing. Name words that match no cafe are left
 out, and a line at the top of the list says so. A line there also says when no
 matching cafe is confirmed for a wish.
 
-**Ranking.** The place filters; the wishes only rank. Cafes with confirmed
-evidence or marked work friendly come first, then cafes with only unconfirmed
-mentions, then the rest. Within each group, each wish scores 2 for yes, 1 for
-partly, 0 for unknown and -1 for no; ties go to work friendly, then more things
-confirmed, more confirmed mentions, then the name.
+**Matching and order.** The place and every wish filter: a cafe matches when
+each wish that is on is confirmed "yes" for it. Name words narrow the matches
+when a cafe there has them all. Cafes with confirmed evidence or marked work
+friendly come first, then cafes with only unconfirmed mentions, then the rest;
+within each group ties go to work friendly, then more things confirmed, more
+confirmed mentions, then the name.
 
 ## The public cafe page (`/cafes/<id>`)
 
