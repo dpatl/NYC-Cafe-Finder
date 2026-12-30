@@ -1,6 +1,6 @@
 -- Task 467: landing, state and shadow tables for the acyclic places build.
--- Service only: RLS with no policy, and nothing for anon or authenticated. No row changes and
--- no existing table is altered. Re-runnable.
+-- Service only: RLS with no policy, and nothing for anon or authenticated. No existing column or
+-- row changes; `harvest_requests` only gains incoming foreign keys. Re-runnable.
 
 -- Landing: one table per source, written only by that source's step.
 create table if not exists public.dohmh_places (

@@ -1,9 +1,10 @@
 -- Task 467 live check: run by the validator with execute_sql on project uxyvxepuscjnqdboptzg,
--- block 0 BEFORE and blocks 0 to 6 AFTER apply_migration `places_build_tables`. Run each
--- numbered block as its own execute_sql call. Blocks 0 to 4 only read. Blocks 5 and 6 write
--- inside a DO block that ALWAYS ends by raising an exception, so every write is rolled back:
--- the expected result is an ERROR starting with `T467 LIVE CHECK OK`. A message starting with
--- `T467 LIVE CHECK FAILED` names what is wrong.
+-- block 0 BEFORE and blocks 0 to 6 AFTER apply_migration `places_build_tables`. This file is
+-- not strictly read-only: blocks 0 to 4 only read, but blocks 5 and 6 are write-capable `DO`
+-- blocks that ALWAYS end by raising an exception, so they always roll back. Run each numbered
+-- block as its own execute_sql call. For blocks 5 and 6 an ERROR starting with
+-- `T467 LIVE CHECK OK` is the pass result; one starting with `T467 LIVE CHECK FAILED` names
+-- what is wrong.
 
 -- 0. Criterion 5: counts and fingerprints. Expect the same row before and after (planning
 --    time: 4648 / 10316 / 30508 / 4868; other work may have changed it since).
