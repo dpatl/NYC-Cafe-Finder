@@ -1,0 +1,695 @@
+{
+ "task": 379,
+ "opportunity": 129,
+ "run_at": "2026-12-30",
+ "monid_calls": 140,
+ "calls": {
+  "searches": 69,
+  "picks": 71
+ },
+ "stop_reason": "targets_met",
+ "creators": [
+  {
+   "id": 36,
+   "tiktok_handle": "jazmin_c3",
+   "own_videos": 15,
+   "documents_before": 1,
+   "video_ids": [
+    "7718988110922550558",
+    "7724590580419824910"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 181,
+   "tiktok_handle": "yesitsangelxx",
+   "own_videos": 0,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 184,
+   "tiktok_handle": "zoekathryn12",
+   "own_videos": 19,
+   "documents_before": 1,
+   "video_ids": [
+    "7702519014806867214"
+   ],
+   "documents_after": 2
+  },
+  {
+   "id": 23,
+   "tiktok_handle": "aarushiseats",
+   "own_videos": 14,
+   "documents_before": 1,
+   "video_ids": [
+    "7676560690655563021",
+    "7612032061553052942"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 21,
+   "tiktok_handle": "_mards",
+   "own_videos": 8,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 22,
+   "tiktok_handle": "aahrtshop",
+   "own_videos": 1,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 142,
+   "tiktok_handle": "plugandbrew",
+   "own_videos": 3,
+   "documents_before": 0,
+   "video_ids": [
+    "7711523582135897375",
+    "7711370387300404493",
+    "7708771276352998686"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 93,
+   "tiktok_handle": "flatwhitefrank",
+   "own_videos": 18,
+   "documents_before": 0,
+   "video_ids": [
+    "7722522647174597921",
+    "7706145816800513302",
+    "7702196746088123681",
+    "7699456533389708576",
+    "7699067381066255649"
+   ],
+   "documents_after": 5
+  },
+  {
+   "id": 154,
+   "tiktok_handle": "sip.nseek",
+   "own_videos": 16,
+   "documents_before": 0,
+   "video_ids": [
+    "7667026600608779550",
+    "7587268979266161950",
+    "7566439641553882398",
+    "7692261812850511135",
+    "7704475559396412702"
+   ],
+   "documents_after": 5
+  },
+  {
+   "id": 155,
+   "tiktok_handle": "slownyc",
+   "own_videos": 1,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 183,
+   "tiktok_handle": "yourbrooklynguide",
+   "own_videos": 4,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 118,
+   "tiktok_handle": "maddlyelsewhere",
+   "own_videos": 11,
+   "documents_before": 0,
+   "video_ids": [
+    "7721943310503349535",
+    "7696181432380591391",
+    "7696901136208497950"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 73,
+   "tiktok_handle": "ashleymallouk",
+   "own_videos": 19,
+   "documents_before": 0,
+   "video_ids": [
+    "7724536659831721230",
+    "7720833632230804750",
+    "7723008660657458445"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 150,
+   "tiktok_handle": "ryaankeane",
+   "own_videos": 2,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 169,
+   "tiktok_handle": "theofficialpree",
+   "own_videos": 12,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 171,
+   "tiktok_handle": "tiffyeatsfood",
+   "own_videos": 5,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 88,
+   "tiktok_handle": "emilyfree_nyc",
+   "own_videos": 20,
+   "documents_before": 0,
+   "video_ids": [
+    "7685983865613159693",
+    "7651696768987532557",
+    "7647007737276075278",
+    "7623982328573857038",
+    "7619864223417486606"
+   ],
+   "documents_after": 5
+  },
+  {
+   "id": 124,
+   "tiktok_handle": "megndom",
+   "own_videos": 3,
+   "documents_before": 0,
+   "video_ids": [
+    "7722915429714283790",
+    "7722478409355382030",
+    "7721744891209960717"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 105,
+   "tiktok_handle": "jericafeasts",
+   "own_videos": 20,
+   "documents_before": 0,
+   "video_ids": [
+    "7719483216389770509",
+    "7715399639591062797",
+    "7716514430883728670",
+    "7721338211028536590",
+    "7722452007633603854"
+   ],
+   "documents_after": 5
+  },
+  {
+   "id": 85,
+   "tiktok_handle": "eatsbydelphine",
+   "own_videos": 20,
+   "documents_before": 0,
+   "video_ids": [
+    "7721811984647310623",
+    "7721441280550554910",
+    "7711859975936593183"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 96,
+   "tiktok_handle": "heretoventinyc",
+   "own_videos": 19,
+   "documents_before": 0,
+   "video_ids": [
+    "7673151938543766797",
+    "7675497908518636813",
+    "7663088816088976653",
+    "7664677183855627533"
+   ],
+   "documents_after": 4
+  },
+  {
+   "id": 65,
+   "tiktok_handle": "aliasimone",
+   "own_videos": 15,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 67,
+   "tiktok_handle": "alyssaseith",
+   "own_videos": 20,
+   "documents_before": 0,
+   "video_ids": [
+    "7724145494666071327",
+    "7717724857823169822",
+    "7723032961980845343"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 99,
+   "tiktok_handle": "its.sheadalton",
+   "own_videos": 4,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 27,
+   "tiktok_handle": "camdengcrook",
+   "own_videos": 20,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 26,
+   "tiktok_handle": "byflorr",
+   "own_videos": 9,
+   "documents_before": 1,
+   "video_ids": [
+    "7453584568310828319",
+    "7453919269429038367"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 25,
+   "tiktok_handle": "ashley_in_nyc",
+   "own_videos": 5,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 29,
+   "tiktok_handle": "danimorri77",
+   "own_videos": 6,
+   "documents_before": 1,
+   "video_ids": [
+    "7646471513599757598",
+    "7648706505524383007"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 39,
+   "tiktok_handle": "liv0205_",
+   "own_videos": 6,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 41,
+   "tiktok_handle": "lolik_m",
+   "own_videos": 17,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 129,
+   "tiktok_handle": "missnycdeals",
+   "own_videos": 15,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 78,
+   "tiktok_handle": "chickenbake010",
+   "own_videos": 9,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 90,
+   "tiktok_handle": "feed.my.wife",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 98,
+   "tiktok_handle": "its.mohini",
+   "own_videos": 20,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 91,
+   "tiktok_handle": "findstoa",
+   "own_videos": 4,
+   "documents_before": 0,
+   "video_ids": [
+    "7651335092534529310",
+    "7651761258651340063",
+    "7650558439491456270"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 157,
+   "tiktok_handle": "sofisofiaxo",
+   "own_videos": 6,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 158,
+   "tiktok_handle": "staceandthecity",
+   "own_videos": 1,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 137,
+   "tiktok_handle": "nycjustine",
+   "own_videos": 3,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 107,
+   "tiktok_handle": "kels.otg",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 116,
+   "tiktok_handle": "lornadoone4",
+   "own_videos": 2,
+   "documents_before": 0,
+   "video_ids": [
+    "7719412518925520158"
+   ],
+   "documents_after": 1
+  },
+  {
+   "id": 131,
+   "tiktok_handle": "natasha_in_ny",
+   "own_videos": 3,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 166,
+   "tiktok_handle": "thechewyorkers",
+   "own_videos": 7,
+   "documents_before": 0,
+   "video_ids": [
+    "7629786551035137293",
+    "7623439927807659295",
+    "7627728463813774606"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 54,
+   "tiktok_handle": "yanna_laine",
+   "own_videos": 3,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 55,
+   "tiktok_handle": "yolieashley",
+   "own_videos": 20,
+   "documents_before": 1,
+   "video_ids": [
+    "7711077015901834526"
+   ],
+   "documents_after": 2
+  },
+  {
+   "id": 48,
+   "tiktok_handle": "sarahdoodadoo",
+   "own_videos": 10,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 47,
+   "tiktok_handle": "rachblakeman",
+   "own_videos": 18,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 40,
+   "tiktok_handle": "lizziebali",
+   "own_videos": 19,
+   "documents_before": 1,
+   "video_ids": [],
+   "documents_after": 1
+  },
+  {
+   "id": 79,
+   "tiktok_handle": "cocopearle",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 135,
+   "tiktok_handle": "nyc.bgoo",
+   "own_videos": 3,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 111,
+   "tiktok_handle": "ledyn1.18",
+   "own_videos": 5,
+   "documents_before": 0,
+   "video_ids": [
+    "7634341033039449357"
+   ],
+   "documents_after": 1
+  },
+  {
+   "id": 153,
+   "tiktok_handle": "sharnelle.grimes",
+   "own_videos": 20,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 168,
+   "tiktok_handle": "thegoat.dan",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 94,
+   "tiktok_handle": "foodsyoushouldeat",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 149,
+   "tiktok_handle": "runwayrizos",
+   "own_videos": 4,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 68,
+   "tiktok_handle": "amandayann_",
+   "own_videos": 8,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 69,
+   "tiktok_handle": "andygetscreative3",
+   "own_videos": 19,
+   "documents_before": 0,
+   "video_ids": [
+    "7706269710630817038",
+    "7704436437931855117",
+    "7703930900622494989"
+   ],
+   "documents_after": 3
+  },
+  {
+   "id": 61,
+   "tiktok_handle": "_thatnycgirl",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 130,
+   "tiktok_handle": "momilgillani",
+   "own_videos": 18,
+   "documents_before": 0,
+   "video_ids": [
+    "7716278779164790038"
+   ],
+   "documents_after": 1
+  },
+  {
+   "id": 173,
+   "tiktok_handle": "traveljenny",
+   "own_videos": 1,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 146,
+   "tiktok_handle": "rachelinthebigcity",
+   "own_videos": 5,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 100,
+   "tiktok_handle": "itscatcheng",
+   "own_videos": 18,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 83,
+   "tiktok_handle": "destlovexo",
+   "own_videos": 10,
+   "documents_before": 0,
+   "video_ids": [
+    "7721861301466615070"
+   ],
+   "documents_after": 1
+  },
+  {
+   "id": 84,
+   "tiktok_handle": "eatlovegab",
+   "own_videos": 14,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 70,
+   "tiktok_handle": "angelicaaaperezz",
+   "own_videos": 5,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 122,
+   "tiktok_handle": "mandaanoelle",
+   "own_videos": 19,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 110,
+   "tiktok_handle": "ktchinnn",
+   "own_videos": 2,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 178,
+   "tiktok_handle": "withynine5",
+   "own_videos": 18,
+   "documents_before": 0,
+   "video_ids": [
+    "7717350231863577887",
+    "7712224424103054623",
+    "7666489860135357727",
+    "7635339125373127967"
+   ],
+   "documents_after": 4
+  },
+  {
+   "id": 148,
+   "tiktok_handle": "rediscover.new.yo",
+   "own_videos": 0,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  },
+  {
+   "id": 163,
+   "tiktok_handle": "sweetlifedelarosa",
+   "own_videos": 9,
+   "documents_before": 0,
+   "video_ids": [],
+   "documents_after": 0
+  }
+ ],
+ "documents_added": 69,
+ "files": [
+  "2026-12-30_task379_harvest_run2_documents.sql",
+  "2026-12-30_task379_harvest_run2_mentions.json",
+  "2026-12-30_task379_harvest_run2_mentions.sql"
+ ],
+ "before": {
+  "d1_creators": 150,
+  "d1_duplicate_handles": 0,
+  "d2_scored_candidates": 622,
+  "d2_routes": 3,
+  "d3_unlinked_tiktok_documents": 0,
+  "d4_creators_with_3plus": 16,
+  "d4_documents": 59,
+  "d4_matched_documents": 27,
+  "d4_matched_share": 0.4576,
+  "d5_distinct_cafes_linked": 75,
+  "d6_instagram_only_unlinked": 0,
+  "d6_paid_credits": 0
+ },
+ "after": {
+  "d1_creators": 150,
+  "d1_duplicate_handles": 0,
+  "d2_scored_candidates": 622,
+  "d2_routes": 3,
+  "d3_unlinked_tiktok_documents": 0,
+  "d4_creators_with_3plus": 35,
+  "d4_documents": 126,
+  "d4_matched_documents": 60,
+  "d4_matched_share": 0.4762,
+  "d5_distinct_cafes_linked": 103,
+  "d6_instagram_only_unlinked": 0,
+  "d6_paid_credits": 0
+ },
+ "shortfall": {},
+ "load_note": "Rows were loaded through execute_sql in compact hash-guarded chunks (md5 per row, sha256 per body) and checked against these files (request keys, titles, dates). Comments were not fetched, to spend the calls on more videos. picks counts transcript requests, including 2 retries of one that returned HTTP 500."
+}
