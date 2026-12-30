@@ -12,7 +12,7 @@ export function FooterContent({ sourceLabel }: { sourceLabel: ReactNode }) {
   return (
     <>
       <div>
-        <p className="font-heading text-lg font-medium">NYC Cafe Finder</p>
+        <p className="text-lg font-semibold">NYC Cafe Finder</p>
         <p className="text-sm text-muted-foreground">
           {isOwner
             ? "A read-only viewer of the NYC cafe data."

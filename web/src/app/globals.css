@@ -68,10 +68,9 @@
   /* How long a moving sheet takes. */
   --duration-sheet: 250ms;
 
-  /* The device's own sans serif, with Inter where there is none. */
+  /* The device's own sans-serif, with Inter where there is none. */
   --font-body:
     -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-  --font-heading: var(--font-body);
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -140,7 +139,6 @@
   --radius-3xl: 30px;
 
   --font-sans: var(--font-body);
-  --font-heading: var(--font-heading);
   --font-mono: var(--font-code);
 
   /* Type scale (size / line height). */
@@ -190,7 +188,7 @@
 
   h1,
   h2 {
-    font-family: var(--font-heading);
+    font-family: var(--font-body);
     font-weight: 700;
     letter-spacing: -0.02em;
   }

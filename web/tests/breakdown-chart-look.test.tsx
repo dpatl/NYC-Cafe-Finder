@@ -10,9 +10,12 @@ import {
   BreakdownChart,
   type ChartBar,
 } from "@/components/explore/breakdown-chart";
+import { Card } from "@/components/ui/card";
 import { contrastRatio } from "./helpers/contrast";
 import { resolveVars, rootVariables, THEMES } from "./helpers/design-css";
+import { lookOf } from "./helpers/item-look";
 import { readWeb } from "./helpers/repo";
+import { faintTexts, textPairs } from "./helpers/text-contrast";
 
 vi.mock("recharts", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -114,6 +117,48 @@ describe("criterion 6: bars are told apart without colour", () => {
         )
         .filter((stroke) => contrastRatio(stroke, card) < 3);
       expect(faint).toEqual([]);
+    },
+  );
+});
+
+describe("task 412, criterion 6: chart labels are at least 4.5:1", () => {
+  // On /explore the chart lies on a Card. A label stands beside its bar.
+  it.each(THEMES)(
+    "names, the note and the counts, on the card in %s",
+    async (theme) => {
+      const variables = rootVariables(readWeb("src/app/globals.css"), theme);
+      const card = variables.get("--card") ?? "";
+      const { container } = render(
+        <Card>
+          <BreakdownChart bars={BARS} />
+        </Card>,
+      );
+      // The counts are SVG text, coloured by `fill`; the rest is HTML.
+      const counts = [...container.querySelectorAll("svg text")];
+      expect(counts.map((count) => count.textContent)).toEqual([
+        "5",
+        "5",
+        "1",
+        "5",
+      ]);
+      for (const count of counts) {
+        const fill =
+          (count as SVGElement).style.fill || count.getAttribute("fill") || "";
+        expect(
+          contrastRatio(resolveVars(fill, variables), card),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+      const svg = container.querySelector("svg")!;
+      svg.remove();
+      const look = await lookOf(container.firstElementChild as HTMLElement);
+      for (const hovered of [false, true]) {
+        const pairs = textPairs(look, theme, hovered);
+        expect(pairs).toHaveLength(BARS.length + 1);
+        expect(new Set(pairs.map(({ ground }) => ground))).toEqual(
+          new Set([card]),
+        );
+        expect(faintTexts(pairs)).toEqual([]);
+      }
     },
   );
 });

@@ -20,7 +20,7 @@ function QuoteItem({ group }: { group: QuoteGroup }) {
           <Missing>no quote recorded</Missing>
         </p>
       ) : (
-        <blockquote className="border-l-4 border-border/40 pl-3 text-base">
+        <blockquote className="border-l-4 border-border pl-3 text-base">
           {group.quote}
         </blockquote>
       )}
@@ -58,7 +58,7 @@ function SourceItem({ card }: { card: SourceCard }) {
     <li>
       <Card data-testid="source-card">
         <CardHeader className="gap-2">
-          <h3 className="font-heading text-lg leading-snug font-medium break-words">
+          <h3 className="text-lg leading-snug font-semibold break-words">
             {isBlank(card.document_title) ? "Open source" : card.document_title}
           </h3>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -77,7 +77,7 @@ function SourceItem({ card }: { card: SourceCard }) {
           </p>
         </CardHeader>
         <CardContent>
-          <ul className="flex flex-col divide-y divide-border/20">
+          <ul className="flex flex-col divide-y divide-border">
             {card.quotes.map((group) => (
               <QuoteItem key={group.quote ?? ""} group={group} />
             ))}

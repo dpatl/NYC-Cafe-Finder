@@ -32,9 +32,11 @@ export function NavLinks() {
             href={link.href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-sm px-2 text-xs font-semibold tracking-widest uppercase hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              "inline-flex min-h-11 items-center rounded-full border border-transparent px-3 text-sm font-semibold hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              // The pale fill is close to the page's ground, so the pill is
+              // also edged.
               current &&
-                "underline decoration-primary decoration-2 underline-offset-8",
+                "border-primary bg-secondary text-secondary-foreground",
             )}
           >
             {link.label}

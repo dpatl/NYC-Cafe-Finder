@@ -2,7 +2,7 @@
 
 The look is redesign v2, option B "Floating cards", picked by the owner on
 2026-12-29 from the [v2 mockups](design/v2-mockups/): a green accent, a system
-sans serif, and each cafe on a card of its own, in a light and a dark theme.
+sans-serif, and each cafe on a card of its own, in a light and a dark theme.
 The tokens (colours, fonts, type scale, radius, shadows, motion) are in
 `src/app/globals.css`, and `/admin/design` shows them with every shared part.
 Page layouts are not v2 yet: the sections below about them describe the app as
@@ -56,8 +56,8 @@ One stack for headings and text: the device's system font, with **Inter** (400,
 500, 600 and 700) where there is none: `-apple-system, BlinkMacSystemFont,
 "Inter", "Segoe UI", sans-serif`. Inter is served by the app itself from
 `src/app/fonts/` (no other host). `h1` and `h2` use the stack at weight 700 with
-letter spacing -0.02em, without any class. `font-heading` is an alias of
-`font-sans`, kept until the shell is rebuilt.
+letter spacing -0.02em, without any class. Smaller headings have the 600
+weight.
 
 Ids and raw values use the device's monospace font (`font-mono`).
 
@@ -126,8 +126,7 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
 - A box with round corners around a table clips it (`overflow-hidden`), so a
   hovered row does not stick out of a corner.
 - Menus use `shadow-float`.
-- The masthead, footer and row list still draw their ink (`--foreground`) rules
-  until the shell is rebuilt.
+- The header, footer and row list are divided by 1px `border-border` rules.
 - Headings are bold and slightly tight (see Type scale).
 - One primary action (`bg-primary`) per view; everything else is `secondary`,
   `outline` or `ghost`.
@@ -156,7 +155,8 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   with one line in visitor words and a quiet "Owner" link to `/cafes`. Owner
   pages (`isOwnerPath` in `src/lib/site.ts`) have the nav and no footer link:
   under `sm` the product name and the nav are two centred rows, from `sm` up one
-  row, the nav never wraps, the current section is underlined, and the footer
+  row, the nav never wraps, the current section is a filled pill (`bg-secondary`
+  with a `--primary` edge, as the fill alone is faint on the page), and the footer
   says what the site is and where the data came from. Every shell link is at
   least 44px high, and the footer is pushed to the bottom of the window on short
   pages.
@@ -253,11 +253,11 @@ centred column (see Spacing).
   list is the good places to start: at most 12 cards of cafes with something
   good confirmed or marked work friendly, a chain once, spread over
   neighborhoods, with no paging or "Show more". Cards
-  stand 8px apart; a 1px ink rule opens the run of rows. A search with no
+  stand 8px apart; a thin rule opens the run of rows. A search with no
   cafe says so and links to `/`.
 - **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
   `max-w-5xl` with "Working here" on the left and "Find it" on the right.
-  Top to bottom: "Back to the search" (44px high, arrow icon); under a 1px ink
+  Top to bottom: "Back to the search" (44px high, arrow icon); under a thin
   rule the `h1` (`text-2xl`, `text-3xl` from `sm`) and a muted line with the
   borough and zip code (the address when there is no borough); "Working here"
   (`h2`) with the facts as badges in the search's tones (yes `success`, partly

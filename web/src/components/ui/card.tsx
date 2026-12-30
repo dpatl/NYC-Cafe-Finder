@@ -28,7 +28,7 @@ function CardTitle({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("font-heading text-lg leading-none font-medium", className)}
+      className={cn("text-lg leading-none font-semibold", className)}
       {...props}
     />
   );

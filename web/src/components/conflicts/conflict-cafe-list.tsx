@@ -126,7 +126,7 @@ export function ConflictCafeList({
   return (
     <Card>
       <CardContent>
-        <ul className="flex flex-col divide-y divide-border/20">
+        <ul className="flex flex-col divide-y divide-border">
           {entries.map((conflicts) => {
             const cafe = cafes.get(conflicts.cafe_id);
             return (
