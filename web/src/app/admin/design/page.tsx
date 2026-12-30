@@ -55,7 +55,8 @@ const COLOURS = [
   ["warning", "bg-warning text-warning-foreground"],
   ["success", "bg-success text-success-foreground"],
   ["border", "bg-border text-foreground"],
-  ["input", "bg-input text-background"],
+  // No text colour reads well on this one, so it is drawn as the outline it is.
+  ["input", "border-4 bg-card text-card-foreground"],
   ["ring", "bg-ring text-background"],
 ] as const;
 
@@ -108,7 +109,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function DesignSamplesPage() {
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    // From 900px the sample sheet is a panel at the left: keep clear of it.
+    <div className="flex min-w-0 flex-col gap-8 wide:pl-104">
       {/* The sample links lead here: they open nothing. */}
       <h1 id="samples-top" className="text-2xl">
         Design samples
