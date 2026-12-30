@@ -422,7 +422,9 @@ export function PublicMap({
     >
       <div
         ref={attachMap}
-        className={`w-full flex-1 overflow-hidden rounded-lg border border-border ${focus ? "" : "min-h-80"}`.trim()}
+        // MapLibre draws the credit half-white with dark links; in dark mode our
+        // light text on it could not be read, so it takes the tokens.
+        className={`w-full flex-1 overflow-hidden rounded-lg border border-border [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! ${focus ? "" : "min-h-80"}`.trim()}
       >
         {noWebGl ? (
           <p role="status" className="p-4 text-sm text-muted-foreground">

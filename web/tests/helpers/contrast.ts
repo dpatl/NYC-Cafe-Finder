@@ -47,8 +47,8 @@ const SURFACES = [
 ];
 
 /**
- * The pairs the mood board (task 237) and the app's tokens (task 238) must
- * meet: [foreground token, background token, least ratio].
+ * The pairs the mood board (task 237) must meet: [foreground token, background
+ * token, least ratio]. The app has its own list below.
  */
 export const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   ["--foreground", "--background", 4.5],
@@ -59,4 +59,26 @@ export const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   ),
   ["--input", "--background", 3],
   ["--ring", "--background", 3],
+];
+
+/** The pairs the app's tokens must meet in light and in dark (task 409). */
+export const APP_PAIRS: ReadonlyArray<readonly [string, string, number]> = [
+  ...SURFACES.map(
+    (name) => [`--${name}-foreground`, `--${name}`, 4.5] as const,
+  ),
+  ["--foreground", "--background", 4.5],
+  ["--foreground", "--card", 4.5],
+  ["--foreground", "--muted", 4.5],
+  ["--muted-foreground", "--background", 4.5],
+  ["--muted-foreground", "--card", 4.5],
+  // The place line of a search result under the pointer.
+  ["--muted-foreground", "--accent", 4.5],
+  ["--primary", "--background", 4.5],
+  ["--primary", "--card", 4.5],
+  ["--destructive", "--background", 4.5],
+  ["--destructive", "--card", 4.5],
+  ["--input", "--background", 3],
+  ["--input", "--card", 3],
+  ["--ring", "--background", 3],
+  ["--ring", "--card", 3],
 ];

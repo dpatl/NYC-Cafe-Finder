@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 //
 // Task 239: the shared primitives in src/components/ui/ follow the component
-// rules of DESIGN.md (direction A, "Morning paper"). Classes are not pinned:
+// rules of DESIGN.md. Classes are not pinned:
 // each rendered class is compiled with the app's own globals.css, and the
 // tests check the result (a 1px border, a 600 weight, readable text).
 // Criterion 6 is the rest of the suite; criterion 7 needs a real browser.
+// Task 409: the heading font and weights are those of redesign v2, and the
+// readable-text checks run in light and in dark. Shapes are task 410's.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import {
@@ -33,6 +35,8 @@ import {
   radiusPx,
   resolveVars,
   rootVariables,
+  type Theme,
+  THEMES,
 } from "./helpers/design-css";
 import { readWeb, walkWeb } from "./helpers/repo";
 
@@ -162,7 +166,12 @@ function splitClass(token: string): [state: string, utility: string] {
 const selectorOf = (name: string): string =>
   `.${name.replace(/[^\w-]/g, "\\$&")}`;
 
+/** The tokens in the theme under test: light unless `useTheme` says so. */
 let variables = new Map<string, string>();
+let themes: Record<Theme, Map<string, string>>;
+const useTheme = (theme: Theme): void => {
+  variables = themes[theme];
+};
 const token = (name: string): string => {
   const value = variables.get(name);
   if (value === undefined) throw new Error(`${name} is not a token`);
@@ -262,12 +271,15 @@ function textContrast(shown: Look): number {
 }
 
 beforeAll(async () => {
-  variables = rootVariables(
-    await compileCss(readWeb("src/app/globals.css"), []),
-  );
+  const css = await compileCss(readWeb("src/app/globals.css"), []);
+  themes = {
+    light: rootVariables(css, "light"),
+    dark: rootVariables(css, "dark"),
+  };
 });
 
 beforeEach(() => {
+  useTheme("light");
   // jsdom has no layout; the open Radix menu calls these.
   vi.stubGlobal(
     "ResizeObserver",
@@ -529,7 +541,7 @@ describe("criterion 3: the focus ring", () => {
   it.each(FILLED_BUTTONS)(
     "filled Button %s has a gap in a token colour between fill and ring",
     async (variant) => {
-      // The ring and the primary fill are the same terracotta. Tailwind's own
+      // The ring and the primary fill are the same colour. Tailwind's own
       // offset colour is a literal white, so the class must name a token.
       render(<Button variant={variant}>Go</Button>);
       const ringed = await look(slot("button"), "focus-visible");
@@ -601,18 +613,19 @@ describe("criterion 4: disabled controls look disabled", () => {
   });
 });
 
-describe("criterion 5: CardTitle is a serif heading", () => {
+// Task 409 replaced the serif and its one weight.
+describe("criterion 5: CardTitle is a heading in the app's font", () => {
   it.each([undefined, "text-xl", "leading-snug break-words"])(
-    "uses font-heading in its one loaded weight (page class: %s)",
+    "uses font-heading in a loaded weight over 400 (page class: %s)",
     async (className) => {
       render(<CardTitle className={className}>Café</CardTitle>);
       const title = slot("card-title");
       expect(tokensOf(title)).toContain("font-heading");
       const shown = await look(title);
-      expect(fontFamilies(shown.get("font-family") ?? "")[0]).toBe(
-        "Newsreader",
-      );
-      expect(shown.get("font-weight")).toBe("500");
+      const families = fontFamilies(shown.get("font-family") ?? "");
+      expect(families[0]).toBe("-apple-system");
+      expect(families).toContain("Inter");
+      expect(["500", "600", "700"]).toContain(shown.get("font-weight"));
     },
   );
 });
@@ -676,14 +689,13 @@ describe("DESIGN.md's component rules", () => {
     expect(raised).toEqual([]);
   });
 
-  it("sweep: only loaded weights: serif 500, sans 400 or 600", async () => {
+  it("sweep: only loaded weights: Inter 400, 500, 600 or 700", async () => {
     render(<Everything />);
     const wrong: string[] = [];
     for (const element of slots()) {
       const shown = await look(element);
       const weight = shown.get("font-weight");
-      const serif = shown.utilities.includes("font-heading");
-      const allowed = serif ? ["500"] : [undefined, "400", "600"];
+      const allowed = [undefined, "400", "500", "600", "700"];
       if (!allowed.includes(weight)) {
         wrong.push(`${slotName(element)}: ${weight}`);
       }
@@ -767,9 +779,14 @@ describe("DESIGN.md's component rules", () => {
     expect(shown.get("border-color")).toBe(token("--destructive"));
   });
 
-  it.each(BUTTON_VARIANTS)(
-    "Button %s text is readable, also under the pointer",
-    async (variant) => {
+  it.each(
+    THEMES.flatMap((theme) =>
+      BUTTON_VARIANTS.map((variant) => [theme, variant] as const),
+    ),
+  )(
+    "%s: Button %s text is readable, also under the pointer",
+    async (theme, variant) => {
+      useTheme(theme);
       render(<Button variant={variant}>Go</Button>);
       const button = slot("button");
       expect(textContrast(await look(button))).toBeGreaterThanOrEqual(4.5);
@@ -782,22 +799,31 @@ describe("DESIGN.md's component rules", () => {
     },
   );
 
-  it.each(BADGE_VARIANTS)("Badge %s text is readable", async (variant) => {
+  it.each(
+    THEMES.flatMap((theme) =>
+      BADGE_VARIANTS.map((variant) => [theme, variant] as const),
+    ),
+  )("%s: Badge %s text is readable", async (theme, variant) => {
+    useTheme(theme);
     render(<Badge variant={variant}>yes</Badge>);
     expect(textContrast(await look(slot("badge")))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the active tab is primary and readable, and unlike the others", async () => {
-    render(<Everything />);
-    const tab = screen.getByText("One");
-    expect(tab.getAttribute("data-state")).toBe("active");
-    const active = await look(tab, "data-[state=active]");
-    expect(active.get("background-color")).toBe(token("--primary"));
-    expect(textContrast(active)).toBeGreaterThanOrEqual(4.5);
-    expect((await look(tab)).get("background-color")).not.toBe(
-      token("--primary"),
-    );
-  });
+  it.each(THEMES)(
+    "%s: the active tab is primary and readable, and unlike the others",
+    async (theme) => {
+      useTheme(theme);
+      render(<Everything />);
+      const tab = screen.getByText("One");
+      expect(tab.getAttribute("data-state")).toBe("active");
+      const active = await look(tab, "data-[state=active]");
+      expect(active.get("background-color")).toBe(token("--primary"));
+      expect(textContrast(active)).toBeGreaterThanOrEqual(4.5);
+      expect((await look(tab)).get("background-color")).not.toBe(
+        token("--primary"),
+      );
+    },
+  );
 });
 
 // The reader above decides what passes, so it is tested on awkward input.

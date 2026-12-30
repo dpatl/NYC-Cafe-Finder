@@ -20,6 +20,9 @@
 //   or on one element around it. The drawing has three shapes or more.
 // - "Side by side" is one paragraph or one table row of the README.
 //
+// Task 409 put the picked look into DESIGN.md, so the checks of its "Pending:
+// redesign v2" section (criterion 5 of task 403) are gone.
+//
 // Not covered here: criterion 14 of task 401 and criterion 10 of task 402 (real
 // browser). They are checked by hand.
 import {
@@ -1221,7 +1224,6 @@ describe("task 402, criterion 6: 40 images in under 12 MB", () => {
 
 const DECISION = /^#+\s+Decision needed\s*$/i;
 const ANSWER = /^#+\s+The owner['\u2019]s answer\s*$/i;
-const PENDING = /^##\s+Pending: redesign v2\s*$/;
 const heading = ({ id, name }: Option): RegExp =>
   new RegExp(`^#+\\s.*\\b${id.toUpperCase()}\\b.*\\b${name}\\b`, "i");
 
@@ -1521,27 +1523,6 @@ function answerProblems(section: string): string[] {
   return problems;
 }
 
-/** What is wrong with "Pending: redesign v2" of DESIGN.md. */
-function pendingProblems(section: string): string[] {
-  const text = plain(section.replace(/[*`]/g, ""));
-  const problems = pickProblems(text);
-  if (/#[0-9a-f]{3,8}\b/i.test(section)) problems.push("hex");
-  const links = markdownLinks(section).map(({ url }) => localPath(url));
-  if (!links.some((file) => file !== null && file.startsWith(FOLDER))) {
-    problems.push("link");
-  }
-  if (links.some((file) => file === null || !existsSync(webPath(file)))) {
-    problems.push("broken link");
-  }
-  const keeps = text
-    .split(/(?<=[.;])\s/)
-    .some((part) => /\bMorning paper\b/i.test(part) && /\buntil\b/i.test(part));
-  if (!keeps) problems.push("Morning paper until then");
-  if (!/\bapp\b/i.test(text)) problems.push("the app");
-  if (!/\bopportunity 125\b/i.test(text)) problems.push("opportunity 125");
-  return problems;
-}
-
 describe("task 403: the owner's pick is recorded", () => {
   const answer = (): string => markdownSection(read("README.md"), ANSWER) ?? "";
 
@@ -1555,17 +1536,6 @@ describe("task 403: the owner's pick is recorded", () => {
     expect(rows.filter((row) => /waiting for the owner/i.test(row))).toEqual(
       [],
     );
-  });
-
-  it("criterion 5: DESIGN.md has the pending section, after its first 15 lines", () => {
-    const design = readWeb("DESIGN.md");
-    const rows = design.split(/\r?\n/);
-    const found = rows.flatMap((row, index) =>
-      PENDING.test(row) ? [index] : [],
-    );
-    expect(found, "one heading ## Pending: redesign v2").toHaveLength(1);
-    expect(found[0]).toBeGreaterThanOrEqual(15);
-    expect(pendingProblems(markdownSection(design, PENDING) ?? "")).toEqual([]);
   });
 
   // Only in the change that records the pick: later tasks change files freely.
@@ -1589,20 +1559,6 @@ describe("task 403: the owner's pick is recorded", () => {
       }
     },
   );
-
-  it.skipIf(!isNew)("criterion 5: the rest of DESIGN.md is as it was", () => {
-    const rows = readWeb("DESIGN.md").split("\n");
-    const start = rows.findIndex((row) => PENDING.test(row));
-    const length = rows.slice(start + 1).findIndex((row) => /^##? /.test(row));
-    const rest =
-      start === -1
-        ? rows
-        : [
-            ...rows.slice(0, start),
-            ...(length === -1 ? [] : rows.slice(start + 1 + length)),
-          ];
-    expect(rest.join("\n").trimEnd()).toBe(before("web/DESIGN.md").trimEnd());
-  });
 
   it.skipIf(!isNew)("criteria 6 and 7: only the three files change", () => {
     const changed = git("diff", "--name-only", "--no-renames", fork);
@@ -1759,36 +1715,6 @@ describe("task 403: the checks of the record", () => {
       expect(answerProblems(text)).toEqual(
         expect.arrayContaining(["status", "option", "date", "hex"]),
       );
-    },
-  );
-
-  const pending = [
-    'On 2026-12-29 the owner picked option B, "Floating cards", with its green',
-    "accent, from the [v2 mockups](design/v2-mockups/). This document and the app",
-    'still describe "Morning paper" until redesign step 2 (opportunity 125)',
-    "replaces them.",
-  ].join("\n");
-
-  it("a right pending section passes", () => {
-    expect(pendingProblems(pending)).toEqual([]);
-  });
-
-  it.each([
-    ["date", "2026-12-29", "Tuesday"],
-    ["option", "B,", "C,"],
-    ["accent", "green", "own"],
-    ["another option", "green", "raspberry"],
-    ["hex", "green", `green (${light})`],
-    ["hex", "green", "green (#fff)"],
-    ["link", "(design/v2-mockups/)", "(design/mood-board/)"],
-    ["link", "[v2 mockups](design/v2-mockups/)", "v2 mockups"],
-    ["broken link", "design/v2-mockups/", "design/v2-mockups/none.md"],
-    ["Morning paper until then", "until", "after"],
-    ["opportunity 125", "opportunity 125", "later"],
-  ])(
-    "a pending section with a wrong %s fails: %j as %j",
-    (problem, from, to) => {
-      expect(pendingProblems(swap(pending, from, to))).toContain(problem);
     },
   );
 });
