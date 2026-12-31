@@ -247,20 +247,20 @@ For a map-first page the component takes, all optional:
 
 No cafe has a photo yet. When one is added:
 
-- **Crop.** A landscape 3:2 crop that fills its frame (`object-cover`), centred on
-  the cafe itself; never stretched. The 3:2 ratio is a starting value, not taken
-  from the board.
+- **Crop.** The top of the cafe's sheet, 8px in from its edges with 23px
+  corners, 150px high on a phone and 212px in the panel. The photo fills that
+  frame (`object-cover`), centred; never stretched.
 - **Credit.** A visible caption names the photographer and the licence, and links
-  to the source.
+  to the source: a small muted "Photo: <credit>" link under the photo.
 - **Licence.** Only free-licensed images may be committed: public domain, CC0,
   CC BY, CC BY-SA, or the owner's own.
 - **Shown by link.** A cafe's own website share image may be shown by linking to
   it, hotlinked from the cafe's site, only while the app runs locally. Such an
   image is never downloaded, stored or committed. Revisit this rule before the
   site goes public.
-- **No photo.** A cafe with no photo gets a layout that looks finished without
-  one: the name leads in large bold type under a rule. No broken image, no grey box
-  and no "no photo" text.
+- **No photo.** A cafe with no photo, or one whose photo fails to load, gets a
+  layout that looks finished without one: the name leads in large bold type. No
+  broken image, no grey box and no "no photo" text.
 
 ## Floating sheet
 
@@ -277,6 +277,10 @@ as high as the header and content, at most `halfHeight` (the cafe's: 602px), and
 Below 900px (the `wide` breakpoint) it floats 8px from the left, right and
 bottom edges, or the phone's safe area where that is more, with 30px corners and
 `shadow-float`. The page keeps its position (`position`, `onPositionChange`):
+
+A part of the header marked `data-slot="sheet-cover"` (the cafe's photo) starts
+at the top of the sheet, with the grab bar (ringed in `--card`) and Close on top
+of it. Peek hides it and measures its height without it.
 
 - **peek**: the grab bar and header only; the content takes no focus. 96px tall,
   or as tall as the grab bar and header where those need more, on top of the gap
@@ -350,18 +354,24 @@ centred column (see Spacing).
   (`surface="card"`, with Close) takes the place of the list; the search bar and
   chips are hidden. Below `wide` it opens at half, as high as its content needs
   and at most 602px reach; from 900px (`wide`) it is the 408px panel, 20px from
-  the top. The header, which also shows at peek, has the `h1` (`text-2xl`, never
-  cut off) and the muted area. Under it, 16px apart and 20px from the sides: a
-  photo when there is one (3:2, `object-cover`, with its "Photo: <credit>"
-  link), at the top; "Directions" (primary) and "Website" (`secondary`) side by
-  side, `touch` size, Directions at full width without a website; "Good to know"
-  (`h2`) with rows grouped on `bg-muted`, divided by rules, each a `FactIcon`
-  for a confirmed Wi-Fi, outlets or quiet and a neutral dot otherwise; or, when
-  nothing is known, one muted line, "Not enough info yet to say what it is like
-  to work here."; "Hours" as a plain list; "Address" (`h2`) with a pin icon, the
-  line and a small "Open in Apple Maps" link. A part with nothing to show is
-  left out with its heading: no stand-in. The map puts the cafe in the middle of
-  what the sheet leaves uncovered. Designed for the sparse cafe first.
+  the top. At the top is a photo when there is one (150px high, 212px from
+  `wide`, `object-cover`), with Close on it and its "Photo: <credit>" link under
+  it. Then the header, the `h1` (`text-2xl`, never cut off) and the muted area;
+  only these show at peek. A `Score` would stand beside the name; none is passed.
+  Under the header, 16px apart and 20px from the sides: the summary as one
+  paragraph without a heading; "Directions" (primary) and "Website"
+  (`secondary`) side by side, `touch` size, Directions at full width without a
+  website; "What people like", "What people complain about" and "Good to know"
+  (`h2`), each rows grouped on `bg-muted`, divided by rules. A liked Wi-Fi,
+  outlets or quiet has its `FactIcon`, another like a `--primary` check, a
+  complaint a muted dash, so they differ by more than colour; a fact under
+  "Good to know" has its `FactIcon` when confirmed and a neutral dot otherwise.
+  Then one muted line when it applies, "Not enough info yet for a summary." with
+  facts, or "Not enough info yet to say what it is like to work here." without;
+  "Hours" (`h2`) as a plain list; "Address" (`h2`) with a pin icon, the line and
+  a small "Open in Apple Maps" link. A part with nothing to show is left out with
+  its heading: no stand-in. The map puts the cafe in the middle of what the sheet
+  leaves uncovered. Designed for the sparse cafe first.
   Opening a cafe from the list adds a history entry and another cafe opened from
   it replaces that entry. Back and Close restore the list as it was: rows,
   scroll, sheet position and map; after a direct link or a reload Close goes to
