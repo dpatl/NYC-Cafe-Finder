@@ -333,6 +333,10 @@ heading:
   what it is like to work here." when nothing is known.
 - "Hours", when opening hours are stored: one line per stored part, worded as
   stored.
+- "Work-friendly cafes nearby", only for a cafe with no work facts: up to three
+  rows, each with name, area, distance and the confirmed Wi-Fi, outlets and quiet
+  icons. A row opens that cafe in the same sheet, replacing the history entry
+  (which cafes: "Cafe sheet", below).
 - "Address", with an "Open in Apple Maps" link.
 
 At peek only the name and area show. Links to other sites open in a new tab.
@@ -835,6 +839,15 @@ say about one cafe into one model, and is null in the same cases as the page.
   as "Often packed", so "neutral" must not be styled as positive.
 
 No quote, source, count or mention id is in the result.
+
+`nearbyWorkCafes(data, id)` (`src/lib/public/nearby.ts`, task 464, pure and
+client safe) gives the suggestions of the sheet. It is empty unless the viewed
+cafe is eligible, has coordinates and has no work facts (`publicCafePage`'s
+`facts`). Candidates are the other eligible cafes with `work_friendly` true and
+coordinates, at most 1,600 m away in a straight line (`distanceMeters`,
+`src/lib/geo.ts`); the nearest three, ties by id. Each has the sheet's name and
+area, the icons of a confirmed "yes" and a distance rounded to 0.1 mile ("about
+0.3 miles away"). No walking time is given: the line can cross water.
 
 ## At a glance
 

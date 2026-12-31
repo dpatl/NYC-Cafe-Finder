@@ -12,6 +12,9 @@
 // Task 463: the summary, likes and complaints are in `cafe-sheet-summary.test.tsx`;
 // the sweeps here check them too, through `expectSheet`.
 //
+// Task 464: a cafe without work facts suggests others near it, so the sweeps say
+// which; the section itself is in `cafe-sheet-nearby.test.tsx`.
+//
 // What the model says is tested in `src/lib/public/cafe-sheet.test.ts`; here the
 // sheet must show it and nothing else. Writes: none (the page only reads).
 import { cleanup, within } from "@testing-library/react";
@@ -53,6 +56,7 @@ import {
 } from "./helpers/cafe-sheet";
 import { resetNavigation } from "./helpers/home-navigation";
 import { openApp, pageElement, propsIn, servedHtml } from "./helpers/map-app";
+import { expectedNearby } from "./helpers/nearby";
 import { pageFile, routeAt } from "./helpers/routes";
 import {
   cafeRow,
@@ -121,6 +125,9 @@ const eligible = (data: Dataset): Cafe[] =>
 
 const modelOf = (data: Dataset, id: number): CafeSheet =>
   cafeSheet(toPublicDataset(data), id)!;
+
+const nearbyOf = (data: Dataset, id: number) =>
+  expectedNearby(toPublicDataset(data), id);
 
 const LIVE_CAFES = [...ODD_LIVE_CAFES, ...SHEET_LIVE_CAFES];
 const liveData = () =>
@@ -249,7 +256,11 @@ describe("criterion 3: the facts", () => {
     const data = loadFixture();
     expect(eligible(data).length).toBeGreaterThan(40);
     for (const { id } of eligible(data)) {
-      expectSheet(await open(`/cafes/${id}`), modelOf(data, id));
+      expectSheet(
+        await open(`/cafes/${id}`),
+        modelOf(data, id),
+        nearbyOf(data, id),
+      );
     }
   });
 
@@ -257,7 +268,11 @@ describe("criterion 3: the facts", () => {
     const data = serve(liveData());
     expect(LIVE_CAFES.length).toBeGreaterThan(25);
     for (const { id } of LIVE_CAFES) {
-      expectSheet(await open(`/cafes/${id}`), modelOf(data, id));
+      expectSheet(
+        await open(`/cafes/${id}`),
+        modelOf(data, id),
+        nearbyOf(data, id),
+      );
     }
   });
 

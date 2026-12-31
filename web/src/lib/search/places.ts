@@ -6,6 +6,8 @@
 // project owns. Centres and radii are approximate: each neighborhood is a rough
 // circle, not a boundary, and circles may overlap.
 
+import { distanceMeters } from "../geo";
+
 export type BoroughName =
   "Manhattan" | "Brooklyn" | "Queens" | "Bronx" | "Staten Island";
 
@@ -293,8 +295,6 @@ const STREET_WORDS: ReadonlySet<string> = new Set(
     .split(" "),
 );
 
-const EARTH_RADIUS_M = 6_371_000;
-
 /** Lower case words with accents folded and apostrophes dropped. */
 export function normalizeWords(text: string): string[] {
   const folded = text
@@ -349,21 +349,6 @@ export function findPlaces(words: readonly string[]): PlaceMatch[] {
   return found.sort((a, b) => a.index - b.index);
 }
 
-/** Great-circle (haversine) distance in metres. */
-function distanceMeters(
-  latitude: number,
-  longitude: number,
-  place: Neighborhood,
-): number {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180;
-  const a =
-    Math.sin(radians(place.latitude - latitude) / 2) ** 2 +
-    Math.cos(radians(latitude)) *
-      Math.cos(radians(place.latitude)) *
-      Math.sin(radians(place.longitude - longitude) / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(a));
-}
-
 /**
  * A borough compares the cafe's borough. A neighborhood needs the same borough
  * and coordinates within its radius.
@@ -374,7 +359,7 @@ export function cafeInPlace(cafe: CafeLocation, place: Place): boolean {
   const { latitude, longitude } = cafe;
   if (latitude === null || longitude === null) return false;
   // Coordinates that are not finite give NaN or a huge distance: never inside.
-  return distanceMeters(latitude, longitude, place) <= place.radiusMeters;
+  return distanceMeters({ latitude, longitude }, place) <= place.radiusMeters;
 }
 
 /**
@@ -392,7 +377,10 @@ export function neighborhoodOf(
   );
   // Only a cafe with coordinates is inside a neighborhood.
   const metres = (place: Neighborhood) =>
-    distanceMeters(cafe.latitude!, cafe.longitude!, place);
+    distanceMeters(
+      { latitude: cafe.latitude!, longitude: cafe.longitude! },
+      place,
+    );
   const [nearest] = (named.length > 0 ? named : inside).sort(
     (a, b) => metres(a) - metres(b) || a.name.localeCompare(b.name, "en"),
   );

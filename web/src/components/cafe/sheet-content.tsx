@@ -2,6 +2,7 @@
 // peek, then the summary, the buttons, what people like and complain about,
 // what else is known, the hours and the address. A part with nothing to show is
 // left out with its heading. The photo (`cafe-photo`) is above the header.
+// Task 464: a cafe without work facts also offers work-friendly cafes near it.
 
 import {
   Check,
@@ -13,9 +14,11 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { CafeRow } from "@/components/ui/cafe-row";
 import { FactIcon } from "@/components/ui/fact-icon";
 import { isScore, Score } from "@/components/ui/score";
 import type { CafeSheet, SheetFact, SheetPoint } from "@/lib/public/cafe-sheet";
+import type { NearbyCafe } from "@/lib/public/nearby";
 import { OpeningHours } from "./opening-hours";
 
 export function CafeHeading({
@@ -127,7 +130,40 @@ function likeMark(subject: SheetPoint["subject"]): ReactNode {
   );
 }
 
-export function CafeDetails({ sheet }: { sheet: CafeSheet }) {
+/**
+ * Cards that each open another cafe in this sheet, taking this cafe's history
+ * entry (task 462). The border sets them off from the sheet, which has their
+ * colour.
+ */
+function Nearby({ cafes }: { cafes: readonly NearbyCafe[] }) {
+  if (cafes.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg">Work-friendly cafes nearby</h2>
+      <ul className="flex flex-col gap-2">
+        {cafes.map(({ id, name, area, facts, distance }) => (
+          <li key={id} className="rounded-xl border border-border shadow-float">
+            <CafeRow
+              name={name}
+              href={`/cafes/${id}`}
+              area={area === null ? distance : `${area} · ${distance}`}
+              facts={facts}
+              replace
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function CafeDetails({
+  sheet,
+  nearby,
+}: {
+  sheet: CafeSheet;
+  nearby: readonly NearbyCafe[];
+}) {
   const {
     summary,
     directions,
@@ -213,6 +249,7 @@ export function CafeDetails({ sheet }: { sheet: CafeSheet }) {
       </Rows>
       {quiet !== null && <p className="text-muted-foreground">{quiet}</p>}
       {hours !== null && <OpeningHours lines={hours} />}
+      <Nearby cafes={nearby} />
       {address !== null && (
         <section className="flex flex-col gap-1">
           <h2 className="text-lg">Address</h2>

@@ -15,6 +15,7 @@ export function CafeRow({
   score = null,
   thumbnail,
   selected = false,
+  replace,
 }: {
   name: string;
   href: string;
@@ -25,11 +26,14 @@ export function CafeRow({
   /** The address of the picture. */
   thumbnail?: string | null;
   selected?: boolean;
+  /** The link takes this history entry instead of adding one (task 464). */
+  replace?: boolean;
 }) {
   return (
     <div data-slot="cafe-row" className="rounded-xl bg-card">
       <Link
         href={href}
+        replace={replace}
         // The cafe opens over the map (task 461): nothing moves.
         scroll={false}
         aria-current={selected ? "true" : undefined}
