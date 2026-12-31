@@ -125,7 +125,7 @@ needs to import `pipeline`.
 - `pipeline/matching/cafe_match.py`: `ExistingCafe(id, name, address, phone,
   website, latitude, longitude, borough=None, opening_hours=None)`. `borough`
   (spelled as in `cafes.borough`) is read only by the mention matcher's borough
-  rule; the refresh step does not select it. `opening_hours` is not used for
+  rule; `opening_hours` is not used for
   matching: it lets the planner skip a fill when the cafe already has a value.
 - `pipeline/places/plan.py`: `build_plan(candidates, existing, already_linked,
   relink_keys=frozenset()) -> LoadPlan(source_rows, new_cafes, reviews,
@@ -147,30 +147,24 @@ needs to import `pipeline`.
   UTF-8 read as Latin-1 / Windows-1252 (Latin, punctuation, CJK and emoji ranges). Some
   source names arrive double-encoded (Overture `2026-11-18.0`, e.g. cafe 3474); the load
   path keeps them as delivered and does not call this check.
-- `pipeline/places/writer.py`: `apply_plan(client, plan, errors=None) ->
+- `pipeline/places/writer.py` (no step calls it since task 475): `apply_plan(client, plan, errors=None) ->
   dict[str, int]` with keys `source_rows`, `new_cafes`, `cafe_fills`,
   `relinked` (relink updates that landed, task 46), `reviews`,
   `reviews_skipped_source_failed`, `failed_batches`; errors are recorded by type
   only. `queue_missing_reviews(client, keys, plan_reviews=(), errors=None) ->
   int` heals unlinked keys with no review (`HEAL_RULE` for keys the plan has no
   review for).
-- `pipeline/steps/overture_refresh.py`: step `overture_refresh`. Reads the
-  release (DuckDB), the cafes, the `overture` rows of `cafe_sources` and, before
-  planning, the `overture` rows of `cafe_match_reviews`. An unlinked key with no
-  review at all is dropped from the linked keys and passed as `relink_keys`, so
-  it is matched again. After `apply_plan` it heals keys still unlinked with no
-  review, except keys of the plan's new cafes, which are never healed and count in
-  `unreviewed_remaining` while unlinked. `data` holds `release`, `stats`, `written` (the `apply_plan` dict as
-  is, so `relinked` included), `unreviewed_healed`, `unreviewed_remaining`,
-  `errors`. Re-running against the written state adds no cafes and no reviews.
+- `pipeline/steps/overture_refresh.py`: step `overture_refresh`. **Land-only since task
+  475**: reads the release (DuckDB) and upserts `overture_places` through
+  `_places_refresh.land`; it reads no table and writes no live one. Live cafes change only
+  through `places_build` and `places_publish`, which are not scheduled until the cutover
+  (task 476), so a refresh alone changes nothing users see. `data` holds `release`,
+  `landed`, `skipped`, `harvest_request_id`. `apply_plan`, `build_plan`'s writer path and
+  the field-source heal have no step caller (`pipeline/places/writer.py`,
+  `pipeline/places/provenance.py`; tests still cover them).
 - `tests/refresh_harness.py` (not a test module): recorded East Village input
-  (346 Overture records, 38 DOHMH cafes), `use_recorded_places`,
-  `seed_recorded_db` (the recorded cafes, new cafe ids from 10000, plus
-  `RELINK_SEED`: unlinked, unreviewed `cafe_sources` rows for three keys a run
-  makes new cafes, so every run exercises the relink), `run_step`,
-  `WRITE_STAGES` / `fail_stage` (fail modes `once`, `every_other`,
-  `whole_run`), and `snapshot` / `compare` for run-order independent state
-  checks.
+  (346 Overture records, 38 DOHMH cafes), `use_places` / `use_recorded_places`.
+  `tests/task475_support.py` drives both refresh steps and builds what they land.
 
 ### OSM Overpass source (task 29)
 
@@ -201,14 +195,14 @@ needs to import `pipeline`.
   `runtime error` (server timeout, out of memory) raises `OverpassError` without the
   remark text and without a retry, so `osm_refresh` is `ok=False` and writes nothing
   (task 62).
-- `pipeline/steps/_places_refresh.py` (task 62): helpers shared by both refresh steps,
-  `PAGE_SIZE`, `CAFE_COLUMNS`, `SOURCE_COLUMNS`, `REVIEW_COLUMNS`, `fetch_all`,
-  `existing`, `linked`, `keys`, `heal_unreviewed(client, plan_reviews, errors, skip,
-  source)`. `overture_refresh._heal_unreviewed` stays as a thin wrapper (source
-  defaults to `overture`); `osm_refresh` imports no private name from `overture_refresh`.
-- `pipeline/steps/osm_refresh.py`: step `osm_refresh`, the `overture_refresh` flow for
-  source `osm` (helpers from `_places_refresh`). `data`: `stats` (plus `skipped_invalid`),
-  `written`, `unreviewed_healed`, `unreviewed_remaining`, `errors`. A failed fetch is
+- `pipeline/steps/_places_refresh.py`: `land(client, table, label, provider, capability,
+  query, candidates, invalid, extra=None) -> StepResult`, shared by both refresh steps
+  (task 475). One new `harvest_requests` row per run, then upserts of 500 on `source_id`
+  (`name`, `raw`, `harvest_request_id`, `last_seen_at`; `first_seen_at` never sent;
+  nothing read or deleted). No valid place: `ok=False`, nothing written. Of two records
+  with one id the first lands. A failed batch stops the run; earlier batches stay.
+- `pipeline/steps/osm_refresh.py`: step `osm_refresh`, the same for source `osm` into
+  `osm_places`. `data`: `landed`, `skipped`, `harvest_request_id`. A failed fetch is
   `ok=False` and writes nothing. Not scheduled in `pipeline.yml` yet (run by
   `workflow_dispatch` with `step=osm_refresh`). Overpass from Actions is still unverified.
 - Tests: `tests/test_places_osm.py`, `tests/test_places_overpass.py`,
@@ -387,8 +381,8 @@ needs to import `pipeline`.
 
 Data flow today: env -> `load_settings` -> `get_client` -> step -> reads only
 (`healthcheck` counts the four product tables and `cafe_sources`). The
-`overture_refresh` step writes `cafes`, `cafe_sources` and `cafe_match_reviews` through `apply_plan`; so does
-`osm_refresh` (task 29) for source `osm`.
+refresh steps only land (`overture_places`, `osm_places`); live cafes change only through
+`places_build` + `places_publish` (task 475).
 
 ### Social text privacy: accounts stay visible (task 68)
 
@@ -693,11 +687,8 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
 - `pipeline.extract.prepare` stores `attributes.<attr>.locator` on every attribute it
   renders (export `source_type`, `source_name`, `raw_meta` with the documents).
 - `osm_refresh` / `overture_refresh` insert one `harvest_requests` row per run
-  (`overpass` + query, `overture` + release; a failed insert writes nothing) and
-  upsert `cafe_field_sources` (`ignore_duplicates` on `cafe_id,field,source`) for every
-  field of a new cafe and every fill that landed (`pipeline/places/provenance.py`;
-  `apply_plan(..., created=, filled=)` reports them). `data.provenance` holds the
-  request id and the field rows sent.
+  (`overpass` + query, `overture` + release; a failed insert writes nothing) and stamp its
+  id on every place they land. They write no `cafe_field_sources` (task 475).
 - `python -m pipeline trace` (`pipeline/provenance/trace.py`, wired in `cli.py`).
 - `python -m pipeline.places.prepare` is retired (review round 3): its SQL loads
   recorded no provenance, so it now refuses to run, prints that places load with
@@ -738,15 +729,8 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   keys, update-only; a re-run changes 0 rows. Per-document basis and the hash chain in
   `2026-12-03_task79_manifest.json`. `documents.harvest_request_id` still names the latest
   body request; the locator key is the section's.
-- `osm_refresh` / `overture_refresh` run `heal_field_sources`
-  (`pipeline/steps/_places_refresh.py`, rows from
-  `pipeline.places.provenance.heal_field_source_rows`) after their own field-source upsert:
-  each cafe of the refresh's source with a linked record of that source gets one row per
-  non-null base field that has no `cafe_field_sources` row yet (task 83: per field; a field
-  with a row from any request or source is never rewritten), `source_record_id` a linked
-  record of that source, this run's request and the neutral `HEAL_NOTE`. Reads page past
-  the 1000-row cap (`fetch_all(..., within=)` in chunks of 200 ids); `ignore_duplicates`
-  upsert; failures by type only. `data.provenance.field_sources_healed` counts rows written.
+- The refresh steps no longer heal field sources (task 475 removed `heal_field_sources`);
+  `pipeline.places.provenance.heal_field_source_rows` has no step caller.
 
 ### How to audit a datapoint
 
@@ -814,7 +798,7 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | `cafe_mentions` | 1,994 | read (count) | 1,930 not superseded, 1,054 of those linked to a cafe; `attributes` jsonb, `evidence` quote. Task 30 added `extractor_version` text, `mention_key` text (stable per document; partial unique `cafe_mentions_doc_key_uidx` on (`document_id`, `mention_key`) where not null), `match_reasons` jsonb default `{}`, `match_candidates` jsonb default `[]`, `superseded_at` timestamptz, `superseded_by` -> `cafe_mentions` (on delete set null), `updated_at` default now(); index `cafe_mentions_active_cafe_id_idx` on `cafe_id` where `superseded_at` is null. Mention match reviews live here, not in `cafe_match_reviews`. Anon/authenticated: select all columns (task 272) |
 | `_cafes_raw` | 1 | read by step `dohmh_land` | Raw DOHMH JSON payload (staging); no `id` column |
 | `cafe_sources` | 10,316 (2026-12-28) | read (count) by `healthcheck` | One row per (`source`, `source_id`), `source` in `dohmh`/`overture`/`osm`, unique; `cafe_id` -> `cafes` (on delete restrict), null only while a review is pending; `raw` jsonb, `confidence`. Backfilled with one `dohmh` row per cafe (`source_id` = `camis`) |
-| `cafe_match_reviews` | 4,868 (2026-12-28) | written by `overture_refresh`; 7 columns read by `anon`/`authenticated` | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three. Anon/authenticated: select 7 columns only (task 272) |
+| `cafe_match_reviews` | 4,868 (2026-12-28) | no step writes it directly since task 475 (`places_publish` adds rows); 7 columns read by `anon`/`authenticated` | Pending/merged/new/rejected match decisions for a `(source, source_id)` in `cafe_sources` against a `candidate_cafe_id`; unique nulls not distinct on all three. Anon/authenticated: select 7 columns only (task 272) |
 | `cafe_profiles` | 531 (all linked; 2026-12-28; one per cafe with an active linked mention) | written by step `profiles_refresh` (via `refresh_cafe_profiles()`); read by `anon`/`authenticated` | Task 204: `cafe_id` -> `cafes` (primary key), `linked`, `mention_count`, `document_count`, `confirmed_document_count`, `attributes` jsonb, `profile_version` `v1`, `updated_at`; task 205: `work_friendly`, `work_friendly_source`, `work_friendly_evidence`. See "Cafe profiles" below |
 | `creator_candidates` | 622 | loaded and promoted by the SQL from `pipeline.creators.discover` | Scored creator candidates (loaded by task 377), unique (`platform`, `handle`); service only (RLS, no policy). See "Creator candidates" below |
 | `harvest_requests` | 611 | written by load SQL and the places refresh steps; read by `trace` | One row per provider request (`request_key`), see "Provenance going forward"; service only |
