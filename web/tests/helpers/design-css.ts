@@ -78,6 +78,23 @@ export function rootVariables(
 }
 
 /**
+ * The stylesheet as a device in this theme applies it, `dark:` included (task
+ * 437, shared by task 439).
+ */
+export function inTheme(css: string, theme: Theme): string {
+  const root = postcss.parse(css);
+  root.walkAtRules("media", (rule) => {
+    const scheme = /^\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/.exec(
+      rule.params,
+    )?.[1];
+    if (scheme === undefined) return;
+    if (scheme === theme) rule.replaceWith(rule.nodes ?? []);
+    else rule.remove();
+  });
+  return root.toString();
+}
+
+/**
  * Declarations for a selector (`h1`, `.shadow-float`) in source order: a later
  * rule replaces an earlier one, whichever layer it is in. Rules inside
  * `@media` and `@supports` are left out.
