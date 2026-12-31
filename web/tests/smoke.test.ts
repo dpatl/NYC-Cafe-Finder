@@ -1285,6 +1285,37 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       expect(text).not.toContain("Good to know");
     }, 30_000);
 
+    it("task 463, criteria 1 and 2: 608 is served with its summary, likes and complaints, in order", async () => {
+      const { text } = await openSheet("/cafes/608");
+      const parts = [
+        "Devocion",
+        "Flatiron",
+        "A bright coffee shop with plants and couches.",
+        "Directions",
+        "What people like",
+        "Laptop friendly",
+        "What people complain about",
+        "Limited seating",
+        "Address",
+      ];
+      const places = parts.map((part) => text.indexOf(part));
+      expect(places, text).not.toContain(-1);
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+      expect(text).not.toContain("Not enough info");
+    }, 30_000);
+
+    it.each(["/cafes/287", "/cafes/568"])(
+      "task 463, criterion 2: %s has its facts and one quiet line",
+      async (path) => {
+        const { text } = await openSheet(path);
+        expect(text).toContain("Good to know");
+        expect(text.split("Not enough info")).toHaveLength(2);
+        expect(text).toContain("Not enough info yet for a summary.");
+        expect(text).not.toMatch(/What people/);
+      },
+      30_000,
+    );
+
     it("task 461, criterion 7: the title and description of /cafes/611", async () => {
       const { page } = await openSheet("/cafes/611");
       expect(plainText(part(page, "title"))).toBe("Devocion | NYC Cafe Finder");
@@ -1316,6 +1347,10 @@ describe.skipIf(existsSync(webPath(".env.local")))(
         // The script data was read, not only the HTML.
         expect(everything.split(shown).length, about).toBeGreaterThan(4);
         expect(leakedIn(everything, secrets), about).toEqual([]);
+        // Task 463, criterion 4: the script data too.
+        expect(everything, about).not.toMatch(
+          /no info on|\bclosed\b|\bno (?:score|photos?|hours)\b|\b\d+ of \d+ mentions?\b/i,
+        );
         expect(main, about).not.toMatch(/conflict|mention|evidence/i);
         expect(
           hrefsIn(main).filter((href) => href.includes("/admin")),

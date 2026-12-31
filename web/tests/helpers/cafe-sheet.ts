@@ -2,12 +2,21 @@
 // roles, names and texts, against the model `cafeSheet` gives. Test-only.
 import { within } from "@testing-library/react";
 import { expect } from "vitest";
-import type { Cafe } from "@/lib/data/types";
+import { makeDataset } from "@/lib/data/testing";
+import type { Cafe, Dataset } from "@/lib/data/types";
 import type { CafeSheet } from "@/lib/public/cafe-sheet";
+import { photoRow, type PhotoRow } from "./hours-photo";
 import { cafeRow } from "./rows";
+import type { Values } from "./summary-sample";
+import { overviewMentions, type OverviewMention } from "./timeline-sample";
 
 export const NOTHING_KNOWN =
   "Not enough info yet to say what it is like to work here.";
+
+/** Task 463: something is known, but not enough to sum it up. */
+export const NO_SUMMARY = "Not enough info yet for a summary.";
+export const LIKES = "What people like";
+export const COMPLAINTS = "What people complain about";
 
 /** What a missing value must never be shown as. */
 export const PLACEHOLDER =
@@ -81,15 +90,97 @@ export const isBefore = (first: Node, second: Node): boolean =>
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
   0;
 
-/** The rows of the first list after "Good to know". */
-export function factRows(sheet: HTMLElement): HTMLElement[] {
-  const title = h2(sheet, "Good to know");
+/** The rows of the first list after a heading; none without the heading. */
+export function rowsUnder(sheet: HTMLElement, name: string): HTMLElement[] {
+  const title = h2(sheet, name);
   if (title === null) return [];
   const list = [...sheet.querySelectorAll("ul, ol")].find((each) =>
     isBefore(title, each),
   );
-  if (list === undefined) throw new Error('No list under "Good to know"');
+  if (list === undefined) throw new Error(`No list under "${name}"`);
   return [...list.querySelectorAll("li")];
+}
+
+export const factRows = (sheet: HTMLElement): HTMLElement[] =>
+  rowsUnder(sheet, "Good to know");
+
+/** All that the sheet says, text by text, in its order. */
+function textsOf(sheet: HTMLElement): string[] {
+  const walker = sheet.ownerDocument.createTreeWalker(
+    sheet,
+    NodeFilter.SHOW_TEXT,
+  );
+  const texts: string[] = [];
+  while (walker.nextNode() !== null) {
+    const { parentElement, textContent } = walker.currentNode;
+    // Marks and the "x" of Close are drawings, also when made of a character.
+    if (parentElement!.closest('svg, .sr-only, [hidden], [aria-hidden="true"]'))
+      continue;
+    texts.push(textContent ?? "");
+  }
+  return texts.map(oneSpace).filter((text) => text !== "");
+}
+
+/** The same on one line, with one space between texts. */
+export const spoken = (sheet: HTMLElement): string =>
+  oneSpace(textsOf(sheet).join(" "));
+
+/** The same as the spec orders it (task 463). A part with nothing is not there. */
+export function wantedWords(model: CafeSheet): string {
+  const { photo, likes, complaints, goodToKnow, hours, address } = model;
+  const labels = (points: ReadonlyArray<{ label: string }>) =>
+    points.map(({ label }) => label);
+  const part = (title: string, lines: readonly string[]) =>
+    lines.length > 0 ? [title, ...lines] : [];
+  const known = likes.length + complaints.length + goodToKnow.length > 0;
+  return oneSpace(
+    [
+      photo ? `Photo: ${photo.credit}` : "",
+      model.name,
+      model.area ?? "",
+      ...model.summary,
+      model.directions ? "Directions" : "",
+      model.website ? "Website" : "",
+      ...part(LIKES, labels(likes)),
+      ...part(COMPLAINTS, labels(complaints)),
+      ...part("Good to know", labels(goodToKnow)),
+      known ? (model.enoughForSummary ? "" : NO_SUMMARY) : NOTHING_KNOWN,
+      ...part("Hours", hours ?? []),
+      ...part("Address", address === null ? [] : [address]),
+      address === null ? "" : "Open in Apple Maps",
+    ].join(" "),
+  );
+}
+
+/** What no sheet may say, whatever is or is not known (task 463). */
+const NEVER_SAID: readonly RegExp[] = [
+  /no info on/i,
+  /\bclosed\b|\bopen(?:s|ed)? (?:now|today|until|till)\b/i,
+  /%/,
+  /\b(?:score|rating|rated)\b/i,
+  /\b(?:no|not|missing|without|unknown)\b[^.\n]*\b(?:photos?|pictures?|hours)\b/i,
+  /\b(?:photos?|pictures?|hours) (?:is|are|not|un|coming)/i,
+  /\b(?:mentions?|sources?|creators?|quotes?|reviews?|positive|negative)\b/i,
+  /\b\d+ (?:of \d+|people|visitors|videos|posts|times)\b/i,
+  /\bno(?:body|\s*one)?\b[^.\n]*\bcomplain/i,
+];
+
+/** The forbidden words in what we wrote; stored texts are not ours. */
+export function neverSaid(sheet: HTMLElement, model: CafeSheet): string[] {
+  const attributes = [...sheet.querySelectorAll("*")].flatMap((each) =>
+    ["aria-label", "title", "alt"].map((name) => each.getAttribute(name) ?? ""),
+  );
+  let ours = [...textsOf(sheet), ...attributes].join("\n");
+  for (const stored of [
+    model.name,
+    model.address,
+    model.area,
+    model.photo?.credit,
+    ...(model.hours ?? []),
+  ]) {
+    if (stored) ours = ours.replaceAll(oneSpace(stored), "#");
+  }
+  return NEVER_SAID.flatMap((words) => words.exec(ours)?.[0] ?? []);
 }
 
 /** Boxes that hold nothing, and texts that are only a mark. */
@@ -119,7 +210,9 @@ export function expectSheet(root: HTMLElement, model: CafeSheet): HTMLElement {
   // Both are in the part that shows at peek, the name first.
   const head = headOf(sheet);
   expect(head.contains(h1), `${about}: the name is in the header`).toBe(true);
-  expect(seen(head).startsWith(oneSpace(model.name)), about).toBe(true);
+  if (model.photo === null) {
+    expect(seen(head).startsWith(oneSpace(model.name)), about).toBe(true);
+  }
   if (model.area !== null) expect(seen(head), about).toContain(model.area);
 
   const directions = linkNamed(sheet, /^Directions/);
@@ -142,8 +235,27 @@ export function expectSheet(root: HTMLElement, model: CafeSheet): HTMLElement {
     ]);
   }
 
+  // Task 463: one paragraph, right under the name and area.
+  const paragraphs = [...sheet.querySelectorAll("p")].filter(
+    (each) => seen(each) === oneSpace(model.summary.join(" ")),
+  );
+  expect(paragraphs, `${about}: the summary`).toHaveLength(
+    model.summary.length > 0 ? 1 : 0,
+  );
+  for (const [title, points] of [
+    [LIKES, model.likes],
+    [COMPLAINTS, model.complaints],
+  ] as const) {
+    expect(h2(sheet, title) !== null, `${about}: "${title}"`).toBe(
+      points.length > 0,
+    );
+    expect(rowsUnder(sheet, title).map(spoken), `${about}: ${title}`).toEqual(
+      points.map(({ label }) => oneSpace(label)),
+    );
+  }
+
   const good = h2(sheet, "Good to know");
-  expect(factRows(sheet).map(seen), `${about}: Good to know`).toEqual(
+  expect(factRows(sheet).map(spoken), `${about}: Good to know`).toEqual(
     model.goodToKnow.map(({ label }) => oneSpace(label)),
   );
   expect(good !== null, `${about}: the heading`).toBe(
@@ -170,12 +282,18 @@ export function expectSheet(root: HTMLElement, model: CafeSheet): HTMLElement {
     expect(isBefore(place, apple[0]!), about).toBe(true);
   }
 
-  const order = [h1, ...directions, ...website, good, place].filter(
-    (each) => each !== null,
-  );
-  for (const [i, part] of order.slice(1).entries()) {
-    expect(isBefore(order[i]!, part), `${about}: the order`).toBe(true);
+  // Every text once and in its place, and no other text.
+  const words = spoken(sheet);
+  const points = model.likes.length + model.complaints.length;
+  if (points > 0 && !model.enoughForSummary) {
+    // Enough is known, but no sentence can be made of it: the spec does not
+    // say whether the quiet line stands here, so both are right.
+    const without = (text: string) => oneSpace(text.replace(NO_SUMMARY, ""));
+    expect(without(words), about).toBe(without(wantedWords(model)));
+  } else {
+    expect(words, about).toBe(wantedWords(model));
   }
+  expect(neverSaid(sheet, model), `${about}: forbidden words`).toEqual([]);
 
   expect(emptyParts(sheet), `${about}: empty parts`).toEqual([]);
   expect(seen(sheet), about).not.toMatch(PLACEHOLDER);
@@ -227,3 +345,89 @@ export const SHEET_LIVE_CAFES: readonly Cafe[] = `
       longitude: lng == null ? null : Number(lng),
     });
   });
+
+// Task 463: made-up cafes ----------------------------------------------------
+
+/** Cafe 1 alone; each mention is in a document of its own. */
+export function oneCafe(
+  readings: readonly (Values | OverviewMention)[],
+  cafe: Partial<Cafe> = {},
+  photos: PhotoRow[] = [],
+): Dataset {
+  const mentions = readings.map((one) =>
+    "values" in one ? (one as OverviewMention) : { values: one as Values },
+  );
+  return {
+    ...makeDataset({
+      cafes: [cafeRow(cafe)],
+      documents: [],
+      mentions: overviewMentions(1, 1, mentions),
+      matchReviews: [],
+    }),
+    photos,
+  };
+}
+
+/** One line for each day. */
+export const SEVEN_DAYS = [
+  "Mo 07:00-19:00",
+  "Tu 07:00-19:00",
+  "We 07:00-19:00",
+  "Th 07:00-21:00",
+  "Fr 07:00-21:00",
+  "Sa 08:00-21:00",
+  "Su 08:00-18:00",
+];
+
+/**
+ * Criterion 7: everything at once. The name (76 characters) and the address
+ * (63) are the longest stored ones, of cafes 2541 and 4143; two of the items
+ * and the time to go are the longest stored texts of their kind (read-only
+ * selects, 2026-12-31). For the browser check, serve this from a scratch copy
+ * of the fixture, with a drawing of `design/v2-mockups/photos/` as the image.
+ */
+export const everythingCafe = (): Dataset =>
+  oneCafe(
+    [
+      {
+        vibe: [
+          "aesthetic",
+          "historic",
+          "bright",
+          "minimal",
+          "social",
+          "plants",
+        ],
+        wifi: "good",
+        outlets: "many",
+        laptop_friendly: "yes",
+        food: "light_menu",
+        seating_types: ["communal_table", "couches"],
+        what_to_order: [
+          "Colombia Huila single-origin espresso",
+          "hot espresso poured over cold gelato",
+          "butterfly pea flower latte with oat milk",
+        ],
+      },
+      {
+        noise: "loud",
+        crowding: "packed",
+        seating: "limited",
+        bathroom: "customers_only",
+        food: "none",
+        best_times: "avoid 12-3 pm weekdays, 10-4 weekends",
+      },
+    ],
+    {
+      name: "Cheesecake Diva Dessert l Delicious Pastries, Freshly Made Coffee & Catering",
+      address:
+        "HMS Host - Terminal one JFK Airport Buil, Central Terminal Area",
+      borough: "Queens",
+      zipcode: "11430",
+      website: "example.test",
+      latitude: 40.642936706543,
+      longitude: -73.7907600402832,
+      opening_hours: SEVEN_DAYS.join("; "),
+    },
+    [photoRow()],
+  );
