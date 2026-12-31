@@ -7,6 +7,8 @@ The tokens (colours, fonts, type scale, radius, shadows, motion) are in
 `src/app/globals.css`, and `/admin/design` shows them with every shared part.
 What a real browser showed, against the mockups, is recorded in
 [`design/v2/`](design/v2/).
+The same check of the home, with its known gaps, is in
+[`design/v2-home/`](design/v2-home/).
 Page layouts are not v2 yet: the sections below about them describe the app as
 it is until the later steps replace them.
 

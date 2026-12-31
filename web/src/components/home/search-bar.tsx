@@ -14,6 +14,10 @@ import {
 const CLEAR =
   "flex size-11 flex-none items-center justify-center rounded-full text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+/** The round face behind the cross, as in the b-search mockup. */
+const CLEAR_FACE =
+  "flex size-6 items-center justify-center rounded-full bg-muted";
+
 interface SearchBarProps {
   /** The search of the address. */
   q: string;
@@ -83,7 +87,9 @@ export function SearchBar({ q, tapped, cleared, onSearch }: SearchBarProps) {
               onSearch("");
             }}
           >
-            <X aria-hidden className="size-4.5" />
+            <span className={CLEAR_FACE}>
+              <X aria-hidden className="size-3.5" />
+            </span>
           </a>
         ) : typed.any ? (
           <button
@@ -96,7 +102,9 @@ export function SearchBar({ q, tapped, cleared, onSearch }: SearchBarProps) {
               setTyped({ q, cleared, any: false });
             }}
           >
-            <X aria-hidden className="size-4.5" />
+            <span className={CLEAR_FACE}>
+              <X aria-hidden className="size-3.5" />
+            </span>
           </button>
         ) : null}
       </form>
