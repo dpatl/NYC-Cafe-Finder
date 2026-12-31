@@ -19,6 +19,7 @@ import { compileCss } from "./helpers/design-css";
 import { lookOf } from "./helpers/item-look";
 import { colourTokens, markdownSection } from "./helpers/mood-board";
 import { readWeb, walkWeb, webPath } from "./helpers/repo";
+import { pageFile } from "./helpers/routes";
 import { loadFixture } from "./helpers/rows";
 import { textRuns } from "./helpers/search-items";
 import { stylePx } from "./helpers/ui-parts";
@@ -360,7 +361,7 @@ describe("criterion 8: /admin/design is the owner's, and not linked", () => {
       (file) => /\.(?:tsx?|css)$/.test(file) && !file.startsWith(`${FOLDER}/`),
     );
     expect(files).toContain("src/components/shell/nav-links.tsx");
-    expect(files).toContain("src/app/page.tsx");
+    expect(files).toContain(pageFile("/"));
     expect(files.filter((file) => readWeb(file).includes(ADDRESS))).toEqual([]);
   });
 

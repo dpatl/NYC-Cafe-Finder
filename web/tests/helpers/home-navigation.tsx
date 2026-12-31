@@ -13,6 +13,9 @@
 // change what `useSearchParams` gives without asking the server, unless the
 // state handed to them is Next's own (`__NA`, as in `history.state`), and Back
 // and Forward give the address of the entry they come to.
+//
+// Task 461: the path, its id and its segments follow the address too, and
+// `router.back()` is the browser's Back.
 import {
   createContext,
   use,
@@ -117,8 +120,8 @@ const router = {
   replace: go("replace"),
   refresh: () => undefined,
   prefetch: () => undefined,
-  back: () => undefined,
-  forward: () => undefined,
+  back: () => window.history.back(),
+  forward: () => window.history.forward(),
 };
 
 function useAddress(): string {
@@ -134,10 +137,25 @@ function useQuery(): URLSearchParams {
   );
 }
 
+function usePath(): string {
+  return new URL(useAddress(), "http://home.test").pathname;
+}
+
+/** As in the layout that `/` and `/cafes/<id>` share (task 461). */
+function useSegments(): string[] {
+  return usePath().split("/").filter(Boolean);
+}
+
 export const fakeNavigation = {
   useRouter: () => router,
-  usePathname: () => "/",
+  usePathname: usePath,
   useSearchParams: useQuery,
+  useParams: (): Record<string, string> => {
+    const [first, id] = useSegments();
+    return first === "cafes" && id !== undefined ? { id } : {};
+  },
+  useSelectedLayoutSegments: useSegments,
+  useSelectedLayoutSegment: () => useSegments()[0] ?? null,
 };
 
 const LinkHref = createContext<string | null>(null);

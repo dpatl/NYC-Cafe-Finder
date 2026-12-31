@@ -24,7 +24,6 @@ import {
   expectFittedTo,
   featuresOn,
   tapPin,
-  viewOf,
 } from "./helpers/search-map";
 
 vi.mock("server-only", () => ({}));
@@ -245,11 +244,5 @@ describe("criterion 7: without the new props nothing changes", () => {
     expect(theMap().cameraCalls()).toEqual([]);
     await tapPin(theMap(), 418);
     expect(nav.push).toHaveBeenCalledWith("/map?cafe=418", { scroll: false });
-  });
-
-  it("`focus` still starts at street level on its point", async () => {
-    await show({ geojson: geo(ASTORIA), focus: ASTORIA });
-    expect(viewOf(theMap())).toMatchObject({ center: ASTORIA, zoom: 15 });
-    expect(theMap().options.cooperativeGestures).toBe(true);
   });
 });

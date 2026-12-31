@@ -7,6 +7,7 @@ import { cleanup, render, within } from "@testing-library/react";
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pageElement } from "./helpers/map-app";
 import { installMatchMedia } from "./helpers/search-map";
 
 // Task 106 made /cafes a server component that reads the data layer and takes
@@ -165,8 +166,8 @@ describe("criterion 3: app shell renders with nav links", () => {
     expect(within(body).getByRole("banner").contains(child)).toBe(false);
   });
 
-  // Amended by task 452: "/" has no shell.
-  it.each(["/cafes/739", "/nope"])(
+  // Amended by task 452: "/" has no shell; by task 461: nor has /cafes/739.
+  it.each(["/cafes/739/extra", "/nope"])(
     "task 336: at %s the shell links only to / and, for the owner, /cafes",
     async (path) => {
       address.path = path;
@@ -214,8 +215,9 @@ describe("task 284: / is a page of its own", () => {
   it("does not redirect and has one h1", async () => {
     // Task 335: the page's map asks for the width, which jsdom cannot answer.
     installMatchMedia(390);
-    const home = (await import("../src/app/page"))
-      .default as unknown as Component<object>;
+    // Task 461: with the layout it is in, where the page is now.
+    address.path = "/";
+    const home = async () => await pageElement("/");
     let view: ReturnType<typeof render> | undefined;
     let thrown: unknown;
     try {

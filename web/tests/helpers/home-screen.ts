@@ -6,6 +6,7 @@ import { vi } from "vitest";
 import type { FakeMap } from "./fake-maplibre";
 import { listSheet, OPENING } from "./home-page";
 import { installMatchMedia, resizeTo } from "./search-map";
+import { lengthPx } from "./sheet-layout";
 
 export interface Size {
   width: number;
@@ -30,6 +31,46 @@ let screenSize: Size = PHONE;
 const REACH: Record<string, number> = { peek: 104, half: 478, full: 834 };
 
 /**
+ * Task 461: a cafe's sheet at half is as high as it needs, so there its reach
+ * is what the sheet itself asks for.
+ */
+export function reachOf(sheet: HTMLElement): number {
+  const position = sheet.dataset.position ?? "half";
+  if (position !== "half") return REACH[position]!;
+  const asked = sheet.style.getPropertyValue("--sheet-reach");
+  const reach = lengthPx(asked.replaceAll("var(--sheet-gap)", "8px"));
+  return Math.min(reach, screenSize.height - 10);
+}
+
+/**
+ * Task 461: what a cafe's sheet holds, in px: the grab bar with the name and
+ * area, and everything under them. Set by a test before it opens the page.
+ */
+export const cafeHeights = { head: 100, content: 400 };
+
+/** The sheet of a cafe (it has the page's h1) around an element, if any. */
+function cafeSheetAround(element: Element): HTMLElement | null {
+  const sheet = element.closest<HTMLElement>('[data-slot="sheet"]');
+  return sheet?.querySelector("h1") ? sheet : null;
+}
+
+/** The height of an element in a cafe's sheet. */
+function heightInCafe(sheet: HTMLElement, element: Element): number {
+  const head = sheet.querySelector('[data-slot="sheet-grab"]')?.parentElement;
+  const { height } = screenSize;
+  const { head: headPx, content } = cafeHeights;
+  const whole =
+    screenSize.width >= 900
+      ? Math.min(height - 40, headPx + content)
+      : reachOf(sheet) - 8;
+  if (element === sheet) return whole;
+  if (head?.contains(element)) return headPx;
+  // The part that scrolls is as high as the sheet leaves it.
+  if (element.parentElement === sheet) return Math.max(0, whole - headPx);
+  return content;
+}
+
+/**
  * On a phone, from the top of the window: where the search bar ends, and where
  * the row of filter chips under it ends (its box is 64 to 116; task 455).
  */
@@ -50,6 +91,12 @@ function boxOf(element: Element): DOMRect {
   const { width, height } = screenSize;
   const wide = width >= 900;
   const sheet = element.closest<HTMLElement>('[data-slot="sheet"]');
+  const cafe = cafeSheetAround(element);
+  if (cafe !== null) {
+    const tall = heightInCafe(cafe, element);
+    if (wide) return new DOMRect(20, 20, 408, tall);
+    return new DOMRect(8, height - reachOf(cafe), width - 16, tall);
+  }
   if (sheet !== null) {
     if (wide) return new DOMRect(20, 84, 408, height - 104);
     const reach = REACH[sheet.dataset.position ?? "half"]!;
@@ -104,10 +151,52 @@ export function installScreen(size: Size = PHONE): void {
   ) {
     return boxOf(this);
   });
+  const scrollHeight = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    "scrollHeight",
+  )!;
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(
+    function (this: Element) {
+      const cafe = cafeSheetAround(this);
+      if (cafe === null) return scrollHeight.get!.call(this) as number;
+      const own = heightInCafe(cafe, this);
+      return this.parentElement === cafe && !this.querySelector("h1")
+        ? Math.max(own, cafeHeights.content)
+        : own;
+    },
+  );
+  Object.assign(cafeHeights, { head: 100, content: 400 });
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      observe() {}
+      readonly #changed: ResizeObserverCallback;
+      constructor(changed: ResizeObserverCallback) {
+        this.#changed = changed;
+      }
+      // As a browser: told once at the start. Only in a cafe's sheet, whose
+      // height a page may read this way.
+      observe(element: Element) {
+        if (cafeSheetAround(element) === null) return;
+        queueMicrotask(() => {
+          if (!element.isConnected) return;
+          const contentRect = element.getBoundingClientRect();
+          const size = [
+            { blockSize: contentRect.height, inlineSize: contentRect.width },
+          ];
+          this.#changed(
+            [
+              {
+                target: element,
+                contentRect,
+                borderBoxSize: size,
+                contentBoxSize: size,
+                devicePixelContentBoxSize: size,
+              },
+            ],
+            this,
+          );
+        });
+      }
       unobserve() {}
       disconnect() {}
     },

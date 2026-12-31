@@ -26,7 +26,6 @@ import {
   headerNumbers,
   homeCafesById,
   homeElement,
-  homeViewOf,
   listSheet,
   openHome,
   readRow,
@@ -34,6 +33,7 @@ import {
   rowLinks,
   textOf,
 } from "./helpers/home-page";
+import { propsIn } from "./helpers/map-app";
 import {
   creatorRow,
   deepFreeze,
@@ -174,8 +174,10 @@ describe("nothing private is sent", () => {
   async function everythingSent(): Promise<string> {
     const sent: string[] = [];
     for (const q of SEARCHES) {
-      const { props } = await homeViewOf(await homeElement({ q }));
-      sent.push(JSON.stringify(props), everythingIn(await openHome(q)));
+      sent.push(
+        propsIn(await homeElement({ q })),
+        everythingIn(await openHome(q)),
+      );
     }
     return sent.join("\n");
   }
@@ -262,8 +264,7 @@ describe("nothing private is sent", () => {
 
   it("an excluded cafe is not sent either", async () => {
     serve(loadFixture());
-    const { props } = await homeViewOf(await homeElement({}));
-    const sent = JSON.stringify(props);
+    const sent = propsIn(await homeElement({}));
     expect(sent).toContain("787 Coffee");
     expect(sent).not.toMatch(/AIME LEON DORE|Aime Leon Dore/);
   });

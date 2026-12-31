@@ -79,6 +79,7 @@ import {
   type SearchParams,
 } from "./helpers/map-page";
 import { readWeb, webPath } from "./helpers/repo";
+import { pageFile, routeAt } from "./helpers/routes";
 import { loadFixture } from "./helpers/rows";
 
 vi.mock("server-only", () => ({}));
@@ -688,10 +689,12 @@ describe("spec: how the page is built", () => {
     );
   });
 
-  it("there is no (public) route group (owner decision)", () => {
-    expect(
-      readdirSync(webPath("src", "app")).filter((n) => n.startsWith("(")),
-    ).toEqual([]);
+  // Amended by task 461 (was: no route group at all): `/` and /cafes/<id> are
+  // in one now, for the map they share.
+  it("there is no (public) route group (owner decision), and /map is in none", () => {
+    expect(readdirSync(webPath("src", "app"))).not.toContain("(public)");
+    expect(pageFile("/map")).toBe("src/app/map/page.tsx");
+    expect(routeAt("/map").layouts).toEqual([]);
   });
 
   it("the map's files use getDataset and toPublicDataset, never getPublicDataset or the anon key", () => {

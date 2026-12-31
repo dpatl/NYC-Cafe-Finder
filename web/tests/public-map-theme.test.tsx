@@ -4,8 +4,7 @@
 // OpenFreeMap's `liberty` style and dark its `dark` style; a change while the
 // map is open puts the other style on the same map, with our cafes, colours,
 // selection and clicks. Criterion 8 is in `map-credit-contrast.test.tsx`, the
-// source rules in `public-map-package.test.ts`, the cafe page's small map in
-// `cafe-mini-map.test.tsx`.
+// source rules in `public-map-package.test.ts`.
 //
 // The fake follows how maplibre-gl 6.22.0 changes a style (see its header), so
 // each race runs twice: the old style stays until the new one is there, or
@@ -307,7 +306,6 @@ afterEach(() => {
 
 const KINDS: [string, Partial<Props>][] = [
   ["the whole map", {}],
-  ["the one-cafe map (focus)", { focus: MIDTOWN }],
   ["the search map (fit)", { fit: true }],
 ];
 
@@ -569,14 +567,6 @@ describe("criterion 4: clicks work once after a theme change", () => {
     await clickFeature(cafeFeature(TWO, 417));
     expect(first).not.toHaveBeenCalled();
     expect(second.mock.calls).toEqual([[417]]);
-  });
-
-  it("the one-cafe map still goes nowhere on a click", async () => {
-    await show({ focus: MIDTOWN });
-    await turnAndAsk("dark");
-    await arriveStyle();
-    await clickFeature(cafeFeature(TWO, 417));
-    expect(nav.push).not.toHaveBeenCalled();
   });
 });
 

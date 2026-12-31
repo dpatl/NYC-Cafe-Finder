@@ -263,9 +263,9 @@ describe('criterion 3: aria-current="page" marks the current section', () => {
     ["an accented look-alike", "/caf%C3%A9s"],
     ["a zero-width character", "/cafes\u200b"],
     // Task 307: /cafes/<id> is for visitors now, not part of the owner's list.
-    ["the public cafe address", "/cafes/739"],
-    ["a public cafe address with an unknown id", "/cafes/999999"],
-    ["a public cafe address with one digit", "/cafes/1"],
+    // Amended by task 461: that page has no header at all; what is under it is
+    // no page.
+    ["an address under a cafe's", "/cafes/739/extra"],
     ["the start of the owner's address", "/admin"],
     ["a longer word starting with /admin/cafes", "/admin/cafes-old/739"],
     ["the owner's address deeper in the path", "/nope/admin/cafes/739"],
@@ -384,7 +384,8 @@ describe("criterion 4: the data label is in the footer, not the header", () => {
 });
 
 describe("criterion 5: the not-found page", () => {
-  it.each(["/nope", "/cafes/999999", "/admin/cafes/999999"])(
+  // Amended by task 461: /cafes/999999 has no shell (visitor-shell.test.tsx).
+  it.each(["/nope", "/admin/cafes/999999"])(
     "at %s: the site header, one h1, a sentence and a link to /",
     async (path) => {
       const body = await renderShell(path, await notFoundElement());
