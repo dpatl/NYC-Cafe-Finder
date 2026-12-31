@@ -29,8 +29,11 @@ const ORDER: readonly SheetPosition[] = ["peek", "half", "full"];
 const WIDE = "(min-width: 56.25rem)";
 
 // A position's "reach" is how far its top edge is from the window's bottom:
-// the sheet's own height and the 8px gap under it.
-const PEEK_REACH = 104;
+// the sheet's own height and the gap under it, which is 8px or the phone's
+// safe area where that is more.
+/** Height of `peek` in pixels, unless the grab bar and header need more. */
+const PEEK_HEIGHT = 96;
+const MIN_GAP = 8;
 const FULL_GAP = 10;
 
 /** Pixels a press may move and still be a tap. */
@@ -54,9 +57,16 @@ const isWide = (): boolean => window.matchMedia?.(WIDE).matches ?? false;
 // The server cannot know; the classes lay out both widths without it.
 const serverWide = (): boolean => false;
 
-function reaches(halfHeight: number): Record<SheetPosition, number> {
+function reaches(
+  sheet: Element,
+  peekHeight: number,
+  halfHeight: number,
+): Record<SheetPosition, number> {
+  // The gap is CSS (`env()`), so it is read from the drawn sheet.
+  const gap = parseFloat(window.getComputedStyle(sheet).bottom) || MIN_GAP;
   const full = window.innerHeight - FULL_GAP;
-  return { peek: PEEK_REACH, half: Math.min(halfHeight, full), full };
+  const peek = Math.min(peekHeight + gap, full);
+  return { peek, half: Math.min(Math.max(halfHeight, peek), full), full };
 }
 
 /** Where a drag from `start`, let go at `reach` and `speed` (up), comes to rest. */
@@ -117,11 +127,31 @@ export function Sheet({
   const [dragReach, setDragReach] = useState<number | null>(null);
   const endDrag = useRef<(() => void) | null>(null);
   const dragged = useRef(false);
-  const latest = useRef({ position, onPositionChange, halfHeight });
+  const headRef = useRef<HTMLDivElement>(null);
+  /** Height of the grab bar and header; 0 until measured. */
+  const [headHeight, setHeadHeight] = useState(0);
+  const peekHeight = Math.max(PEEK_HEIGHT, headHeight);
+  const latest = useRef({
+    position,
+    onPositionChange,
+    peekHeight,
+    halfHeight,
+  });
   useLayoutEffect(() => {
-    latest.current = { position, onPositionChange, halfHeight };
+    latest.current = { position, onPositionChange, peekHeight, halfHeight };
   });
   useEffect(() => () => endDrag.current?.(), []);
+  // The header can grow without this component rendering (its own state, a
+  // font that loads), so its size is observed.
+  useLayoutEffect(() => {
+    const head = headRef.current;
+    if (head === null || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() =>
+      setHeadHeight(head.getBoundingClientRect().height),
+    );
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, []);
 
   const hidden = position === "peek" && dragReach === null;
 
@@ -133,6 +163,11 @@ export function Sheet({
     dragged.current = false;
 
     const handle = event.currentTarget;
+    const sheet = handle.parentElement!;
+    const stopsNow = () => {
+      const { peekHeight, halfHeight } = latest.current;
+      return reaches(sheet, peekHeight, halfHeight);
+    };
     const id = event.pointerId;
     const from = event.clientY;
     const start = latest.current.position;
@@ -140,7 +175,7 @@ export function Sheet({
     let reach: number | null = null;
 
     const follow = (y: number): number => {
-      const stops = reaches(latest.current.halfHeight);
+      const stops = stopsNow();
       return Math.min(
         stops.full,
         Math.max(stops.peek, stops[start] + from - y),
@@ -176,17 +211,8 @@ export function Sheet({
         since && last.timeStamp > since.time
           ? (since.y - last.clientY) / (last.timeStamp - since.time)
           : 0;
-      const {
-        halfHeight,
-        position: current,
-        onPositionChange,
-      } = latest.current;
-      const next = settle(
-        reaches(halfHeight),
-        start,
-        follow(last.clientY),
-        speed,
-      );
+      const { position: current, onPositionChange } = latest.current;
+      const next = settle(stopsNow(), start, follow(last.clientY), speed);
       if (next !== current) onPositionChange(next);
     };
     const cancel = (last: PointerEvent) => {
@@ -226,12 +252,13 @@ export function Sheet({
     if (next !== undefined) onPositionChange(next);
   }
 
+  const peekReach = `${peekHeight}px + var(--sheet-gap)`;
   const reach =
     dragReach !== null
       ? `${dragReach}px`
       : {
-          peek: `${PEEK_REACH}px`,
-          half: `${halfHeight}px`,
+          peek: `calc(${peekReach})`,
+          half: `max(${halfHeight}px, ${peekReach})`,
           full: "100dvh",
         }[position];
 
@@ -257,6 +284,7 @@ export function Sheet({
       )}
     >
       <div
+        ref={headRef}
         onPointerDown={press}
         onClickCapture={swallowClick}
         onDragStart={(event) => event.preventDefault()}

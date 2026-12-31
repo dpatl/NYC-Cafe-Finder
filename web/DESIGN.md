@@ -273,9 +273,11 @@ Below 900px (the `wide` breakpoint) it floats 8px from the left, right and
 bottom edges, or the phone's safe area where that is more, with 30px corners and
 `shadow-float`. The page keeps its position (`position`, `onPositionChange`):
 
-- **peek**: the grab bar and header only, about 96px; the content takes no focus.
+- **peek**: the grab bar and header only; the content takes no focus. 96px tall,
+  or as tall as the grab bar and header where those need more (the sheet
+  measures them), on top of the gap under it, so the safe area cuts nothing off.
 - **half**: the top edge 478px above the bottom (`halfHeight` changes it), never
-  above full.
+  below peek or above full.
 - **full**: up to 10px below the top of the window.
 
 Dragging the grab bar or header follows the finger and settles on the nearest
