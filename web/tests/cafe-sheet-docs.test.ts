@@ -4,6 +4,10 @@
 // say of the sheet at `/cafes/<id>`, and the eight screenshots of criterion 13.
 // What the screenshots show is for the UX check.
 //
+// Amended by task 463: both documents name the summary, likes and complaints and
+// the new photo, eight more screenshots, and the photo and hours components may
+// be renamed or merged (they were kept for that task).
+//
 // Replaces the document tests of tasks 311 and 312 (`cafe-page-docs.test.ts`).
 // The pictures of the old page in design/cafe/ are a record and stay. The two
 // rules of task 312 on images are kept at the end.
@@ -30,6 +34,11 @@ const PARTS = [
   /\baddress\b/i,
   /\bhours\b/i,
   /\bphoto\b/i,
+  // Task 463.
+  /\bsummary\b/i,
+  /What people like/,
+  /What people complain about/,
+  /Not enough info yet for a summary\./,
 ];
 
 const rowsFor = (text: string, first: string): string[] =>
@@ -43,14 +52,6 @@ describe("the old page is gone", () => {
     (name) => {
       const file = webPath("src", "components", "cafe", `${name}.tsx`);
       expect(existsSync(file)).toBe(false);
-    },
-  );
-
-  it.each(["cafe-photo", "opening-hours"])(
-    "components/cafe/%s.tsx stays, for task 463",
-    (name) => {
-      const file = webPath("src", "components", "cafe", `${name}.tsx`);
-      expect(existsSync(file)).toBe(true);
     },
   );
 
@@ -74,6 +75,7 @@ describe("web/README.md", () => {
     for (const part of PARTS) expect(section()).toMatch(part);
     expect(section()).toMatch(/\bmap\b/i);
     expect(section()).not.toMatch(OLD_PAGE);
+    expect(section(), "the photo's old crop").not.toMatch(/3:2/);
   });
 
   it("the smoke table says what /cafes/739 must show", () => {
@@ -120,6 +122,9 @@ describe("web/DESIGN.md", () => {
     expect(layout()).toMatch(/602/);
     expect(layout()).toMatch(/`wide`|900px|408px/);
     expect(layout()).not.toMatch(OLD_PAGE);
+    expect(layout()).toMatch(/\b150px/);
+    expect(layout()).toMatch(/\b212px/);
+    expect(layout(), "the photo's old crop").not.toMatch(/3:2/);
   });
 
   it("the shell rule says that an open cafe has none", () => {
@@ -199,9 +204,11 @@ describe("the history and focus rules (task 462)", () => {
   });
 });
 
+// The last two are criterion 11 of task 463: `cafe-608-390-light.webp`, and
+// `cafe-photo-hours-390-light.webp` for the made-up cafe with both.
 describe("criterion 13: screenshots in web/design/v2-cafe/screenshots/", () => {
   const FOLDER = ["design", "v2-cafe", "screenshots"] as const;
-  const shots = ["739", "2210"].flatMap((id) =>
+  const shots = ["739", "2210", "608", "photo-hours"].flatMap((id) =>
     [
       [390, 844],
       [1440, 900],
@@ -216,7 +223,9 @@ describe("criterion 13: screenshots in web/design/v2-cafe/screenshots/", () => {
     ({ id, width, height, theme }) => {
       const found = walkWeb(...FOLDER).filter((file) => {
         const words = file.split("/").at(-1)!.split(/[-_.]/);
-        return [id, String(width), theme].every((word) => words.includes(word));
+        return [...id.split("-"), String(width), theme].every((word) =>
+          words.includes(word),
+        );
       });
       expect(found).toHaveLength(1);
       const image = readFileSync(webPath(found[0]!));
@@ -229,11 +238,11 @@ describe("criterion 13: screenshots in web/design/v2-cafe/screenshots/", () => {
     },
   );
 
-  it("they are eight different pictures", () => {
+  it("they are sixteen different pictures", () => {
     const bytes = walkWeb(...FOLDER).map((file) =>
       readFileSync(webPath(file)).toString("base64"),
     );
-    expect(new Set(bytes).size).toBeGreaterThanOrEqual(8);
+    expect(new Set(bytes).size).toBeGreaterThanOrEqual(16);
     expect(new Set(bytes).size).toBe(bytes.length);
   });
 });

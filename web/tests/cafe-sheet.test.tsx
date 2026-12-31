@@ -9,6 +9,9 @@
 // It replaces the tests of task 311's page (`cafe-page.test.tsx`), which showed
 // badges, "No info yet on ...", "Find it" and a small map.
 //
+// Task 463: the summary, likes and complaints are in `cafe-sheet-summary.test.tsx`;
+// the sweeps here check them too, through `expectSheet`.
+//
 // What the model says is tested in `src/lib/public/cafe-sheet.test.ts`; here the
 // sheet must show it and nothing else. Writes: none (the page only reads).
 import { cleanup, within } from "@testing-library/react";
@@ -276,12 +279,12 @@ describe("criterion 3: the facts", () => {
     expect(linkNamed(sheet, /^Website/)).toHaveLength(1);
   });
 
-  // The summary and what is liked come with task 463. Until then the sheet says
-  // nothing of them, but it must not say that nothing is known either.
+  // Amended by task 463 (was: nothing is said of the summary and the likes).
   it.each([417, 608, 611])(
-    "%i, whose facts are all in the summary: no heading and no quiet line",
+    "%i, whose facts are all liked or complained of: no Good to know and no quiet line",
     async (id) => {
       const sheet = cafeSheetOn(await open(`/cafes/${id}`));
+      expect(h2(sheet, "What people like")).not.toBeNull();
       expect(h2(sheet, "Good to know")).toBeNull();
       expect(seen(sheet)).not.toContain("Not enough info");
       expect(emptyParts(sheet)).toEqual([]);

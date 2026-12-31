@@ -101,7 +101,11 @@ export interface SheetProps {
   label: string;
   position: SheetPosition;
   onPositionChange: (position: SheetPosition) => void;
-  /** What shows at every height; dragging it moves the sheet. */
+  /**
+   * What shows at every height; dragging it moves the sheet. A part of it with
+   * `data-slot="sheet-cover"` (a picture, task 463) shows above the rest, under
+   * the grab bar and Close, but not at peek.
+   */
   header: ReactNode;
   children: ReactNode;
   surface?: "background" | "card";
@@ -150,9 +154,13 @@ export function Sheet({
   const endDrag = useRef<(() => void) | null>(null);
   const dragged = useRef(false);
   const headRef = useRef<HTMLDivElement>(null);
-  /** Height of the grab bar and header; null until measured. */
+  /**
+   * Height of the grab bar and header, null until measured, and how much of it
+   * is the cover, which peek does not show.
+   */
   const [headHeight, setHeadHeight] = useState<number | null>(null);
-  const peekHeight = Math.max(PEEK_HEIGHT, headHeight ?? 0);
+  const [coverHeight, setCoverHeight] = useState(0);
+  const peekHeight = Math.max(PEEK_HEIGHT, (headHeight ?? 0) - coverHeight);
   /** With `fitContent`: the content's height and the gap under the sheet. */
   const bodyRef = useRef<HTMLDivElement>(null);
   const [body, setBody] = useState<{ height: number; gap: number } | null>(
@@ -189,6 +197,8 @@ export function Sheet({
     const content = bodyRef.current;
     const measure = () => {
       setHeadHeight(head.getBoundingClientRect().height);
+      const cover = head.querySelector('[data-slot="sheet-cover"]');
+      setCoverHeight(cover?.getBoundingClientRect().height ?? 0);
       if (content === null) return;
       const height = content.getBoundingClientRect().height;
       // The gap is CSS (`env()`). A panel has none: its `bottom` is not one.
@@ -382,7 +392,7 @@ export function Sheet({
         onPointerDown={press}
         onClickCapture={swallowClick}
         onDragStart={(event) => event.preventDefault()}
-        className="flex-none max-wide:touch-none max-wide:select-none"
+        className="group/head flex-none max-wide:touch-none max-wide:select-none"
       >
         <button
           type="button"
@@ -390,11 +400,22 @@ export function Sheet({
           aria-label={`Change sheet height, now ${position}`}
           onClick={cycle}
           onKeyDown={step}
-          className="mx-auto flex h-6 w-24 cursor-grab justify-center rounded-full pt-1.75 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset wide:hidden"
+          // Over a cover, so that the cover starts at the top of the sheet.
+          // The card fill there keeps the focus ring visible on any picture.
+          className="mx-auto flex h-6 w-24 cursor-grab justify-center rounded-full pt-1.75 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:absolute not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:inset-x-0 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:top-2 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:focus-visible:bg-card wide:hidden"
         >
-          <span className="h-1.25 w-9 rounded-full bg-input" />
+          {/* The ring keeps the bar visible on any picture. */}
+          <span className="h-1.25 w-9 rounded-full bg-input not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:ring-3 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:ring-card" />
         </button>
-        <div className={cn((onClose || closeHref) && "pr-14")}>{header}</div>
+        {/* Close is beside the header, or on the cover above it. */}
+        <div
+          className={cn(
+            (onClose || closeHref) &&
+              "not-has-data-[slot=sheet-cover]:pr-14 max-wide:in-data-[position=peek]:pr-14",
+          )}
+        >
+          {header}
+        </div>
       </div>
       <div
         ref={contentRef}

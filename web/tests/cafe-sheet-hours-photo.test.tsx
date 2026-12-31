@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 //
 // Task 312: opening hours and a photo of a public cafe. Moved by task 461 from
-// the old page to the sheet at `/cafes/<id>` (was `cafe-page-hours-photo`): both
-// keep their look until task 463, the photo at the top of what the sheet holds
-// and the hours just before "Address". Which texts and addresses count is tested
-// on the page model (src/lib/public/cafe-page-hours-photo.test.ts); the real 3:2
-// crop, a real failing image and sideways scroll need a browser.
+// the old page to the sheet at `/cafes/<id>` (was `cafe-page-hours-photo`).
+// Amended by task 463: the photo is the first thing in the sheet, above the
+// name (was: under it), 150px high on a phone and 212px in the panel (was: 3:2).
+// The hours stay just before "Address". Which texts and addresses count is tested
+// on the page model (src/lib/public/cafe-page-hours-photo.test.ts); the drawn
+// size and corners, a real failing image and sideways scroll need a browser.
 //
 // jsdom loads no images, so what the browser says of one (`complete`,
 // `naturalWidth`) is set by each test. By default an image is still loading.
@@ -16,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeDataset } from "@/lib/data/testing";
 import type { Cafe, Dataset } from "@/lib/data/types";
 import { displayName } from "@/lib/public/display-name";
+import { compileCss } from "./helpers/design-css";
 import { ODD_LIVE_CAFES } from "./helpers/cafe-page";
 import {
   cafeSheetOn,
@@ -35,8 +37,17 @@ import {
   type PhotoRow,
 } from "./helpers/hours-photo";
 import { openApp, pageElement, servedHtml } from "./helpers/map-app";
+import { readWeb } from "./helpers/repo";
 import { cafeRow, deepFreeze, loadFixture } from "./helpers/rows";
 import { installMatchMedia } from "./helpers/search-map";
+import {
+  DESKTOP,
+  installDevice,
+  PHONE,
+  removeDevice,
+  styleOf,
+} from "./helpers/sheet";
+import { lengthPx } from "./helpers/sheet-layout";
 
 const state = vi.hoisted(() => ({ data: null as unknown }));
 
@@ -148,8 +159,10 @@ function expectPhoto(root: HTMLElement, name: string, photo: PhotoRow): void {
   expect(link.rel).toBe("noopener noreferrer");
   expect(seen(link)).toContain(oneSpace(photo.credit));
   expect(link.querySelector("svg"), "external link icon").not.toBeNull();
-  // At the top: before everything that follows the name.
+  expect(isBefore(img, link), "the credit is under the photo").toBe(true);
+  // At the top, also for who reads the sheet by its markup.
   for (const part of [
+    root.querySelector("h1"),
     ...linkNamed(root, /^Directions/),
     h2(root, "Good to know"),
     hoursHeading(root),
@@ -219,13 +232,27 @@ describe("criterion 2: a photo", () => {
     });
   });
 
-  it("fills a 3:2 frame", async () => {
+  // Amended by task 463 (was: "fills a 3:2 frame").
+  it.each([
+    [PHONE, 150],
+    [DESKTOP, 212],
+  ])("at %j it is %ipx high and fills its frame", async (device, height) => {
     const { img, figure } = photoIn(await show({}, [photoRow()]));
-    expect(img.classList).toContain("object-cover");
-    const classes = [figure, ...figure.querySelectorAll("*")].flatMap(
-      (item) => [...item.classList],
-    );
-    expect(classes.join(" ")).toMatch(/(^| )aspect-(3\/2|\[3\s*\/\s*2\])( |$)/);
+    const boxes = [img as Element];
+    while (boxes.at(-1) !== figure) boxes.push(boxes.at(-1)!.parentElement!);
+    const classes = boxes.flatMap((each) => [...each.classList]);
+    const css = await compileCss(readWeb("src/app/globals.css"), classes);
+    installDevice(device);
+    try {
+      expect(styleOf(css, img, "object-fit")).toBe("cover");
+      const heights = boxes
+        .map((each) => styleOf(css, each, "height"))
+        .filter((value) => value !== "" && !/%|auto/.test(value))
+        .map(lengthPx);
+      expect(heights, "a height on the photo or its frame").toContain(height);
+    } finally {
+      removeDevice();
+    }
   });
 
   it("only the first valid row is shown", async () => {

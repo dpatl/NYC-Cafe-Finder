@@ -317,20 +317,35 @@ in the middle of the part the sheet leaves uncovered, at its present zoom but at
 least 15, and marks its pin, also when a filter leaves the cafe out. A cafe
 without coordinates has no pin and the map does not move.
 
-Top to bottom: the name (the page's one `h1`) and area, with Close; a photo, when
-there is one; "Directions" (Google Maps) and "Website", or Directions alone at
-full width; "Good to know", one row per known fact, or the line "Not enough info
-yet to say what it is like to work here." when nothing is known; "Hours", when
-opening hours are stored (one line per stored part, worded as stored); "Address"
-with an "Open in Apple Maps" link. A part with nothing to show is left out with
-its heading. Links to other sites open in a new tab. Close is a link to the list
-with its search, so it works without scripts; the map itself needs them.
+Top to bottom (task 463), a part with nothing to show being left out with its
+heading:
+
+- A photo, when there is one, with its credit, and Close on top of it.
+- The name (the page's one `h1`) and area. No score is shown: none is approved.
+- The summary, one to three sentences in one paragraph.
+- "Directions" (Google Maps) and "Website", or Directions alone at full width.
+- "What people like" and "What people complain about", one row per point. A like
+  about Wi-Fi, outlets or quiet has its icon, any other a check; a complaint has
+  a dash.
+- "Good to know", what is left, so nothing is said twice.
+- One quiet line: "Not enough info yet for a summary." when there are facts but
+  too little for a summary (see "Cafe summary"), or "Not enough info yet to say
+  what it is like to work here." when nothing is known.
+- "Hours", when opening hours are stored: one line per stored part, worded as
+  stored.
+- "Address", with an "Open in Apple Maps" link.
+
+At peek only the name and area show. Links to other sites open in a new tab.
+Close is a link to the list with its search, so it works without scripts; the map
+itself needs them.
 
 A cafe with a row in the dataset's `photos` section (two absolute `http` or
-`https` addresses and a credit) has that photo, cropped to 3:2, with the credit
-linking to its source. The browser loads it straight from its address, without a
-referrer; the app never downloads or stores it. A photo that fails to load is
-removed (this needs scripts). No real cafe has hours or a photo yet.
+`https` addresses and a credit) has that photo at the top of the sheet, 150px
+high on a phone and 212px in the side panel, filled and cropped around its
+middle, with the credit under it linking to its source. The browser loads it
+straight from its address, without a referrer; the app never downloads or stores
+it. A photo that fails to load is removed with its credit (this needs scripts).
+No real cafe has hours or a photo yet.
 
 **History.** Opening a cafe from the list adds a history entry. Going from one
 open cafe to another (by a pin) replaces it, so one Back from any cafe leads to
