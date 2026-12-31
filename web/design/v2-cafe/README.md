@@ -48,7 +48,7 @@ E1 to E5 are the finish line of opportunity 127: every pin and row opens the she
 
 ## Keyboard only, 1440
 
-Search box, chips, rows, then in the sheet Directions, Website, nearby cafes, Apple Maps and Close, then the map and its credit. Enter opened a row and a nearby cafe; Enter on Close, and Escape, closed. Focus went to the cafe's name on opening and to the cafe's row, else the list's heading, on closing. Every stop showed a focus ring and none was the page body between stops; only a fresh page load (reload, or a direct address) starts there, as on any page. Pan and zoom with the arrow and minus keys, list scroll by Tab, then Close and Escape brought back the same map and scroll (0 px).
+A pin cannot be opened by keyboard (see Open); the rows open the same cafes. Search box, chips, rows, then in the sheet Directions, Website, nearby cafes, Apple Maps and Close, then the map and its credit. Enter opened a row and a nearby cafe; Enter on Close, and Escape, closed. Focus went to the cafe's name on opening and to the cafe's row, else the list's heading, on closing. Every stop showed a focus ring and none was the page body between stops; only a fresh page load (reload, or a direct address) starts there, as on any page. Pan and zoom with the arrow and minus keys, list scroll by Tab, then Close and Escape brought back the same map and scroll (0 px).
 
 ## Back and Close
 
@@ -132,11 +132,11 @@ With 1,994 mentions, `/cafes/608`, on this machine, no throttling; the slowest o
 Known, and not waited for:
 
 - The 1-10 score is not shown (tasks 358, 385).
-- Search and chips are not beside an open cafe (task 140).
-- Other pins have no names (task 141).
+- Search and chips are not beside an open cafe (opportunity 140).
+- Other pins have no names (opportunity 141).
 - Keyboard focus and "selected" look the same on a cafe row (task 433).
 - A cafe row on desktop is 84px, the mockup 82px (task 447).
-- The dark sheet's edge on a dark map is faint (task 439, being built).
+- The dark sheet's edge on a dark map was faint when this was checked. Task 439 gave the home sheet a ring in dark and landed after the check, so the dark pictures here predate it; the cafe sheet itself still has no ring.
 
 Found here, too large for this task:
 
