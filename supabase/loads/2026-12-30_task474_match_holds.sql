@@ -1,10 +1,16 @@
 -- Task 474: seed cafe_match_holds with the keys live holds for review.
 -- One row per unlinked cafe_sources key: its landed raw record and its live reviews, as
 -- stored, so that places_build re-emits them instead of matching the key again.
--- One statement, so it writes all or nothing. A re-run adds 0 rows; a hold already there is
+-- One transaction, so it writes all or nothing. A re-run adds 0 rows; a hold already there is
 -- kept. If a guard finds something, its row in "problems" is inserted too: the reason is not a
 -- valid source, so the check constraint raises, the error shows the reason, and no row is
 -- written.
+-- "score" is a real, and jsonb gets it as text: where extra_float_digits is 0, as on the live
+-- database, that is 6 digits and another number. At 1 the text is exact. "set local" needs the
+-- transaction, so begin and commit are part of the load.
+
+begin;
+set local extra_float_digits = 1;
 
 with problems (why) as (
     select 'task 474: a review is not pending'
@@ -56,3 +62,5 @@ where s.cafe_id is null
 union all
 select why, why, '{}'::jsonb, '[]'::jsonb, 'backfill' from problems
 on conflict (source, source_id) do nothing;
+
+commit;
