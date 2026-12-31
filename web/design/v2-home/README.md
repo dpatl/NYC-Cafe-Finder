@@ -79,7 +79,9 @@ Pins and list (criterion 2): the ids of the pins inside the part of the screen n
 covered by the bar, chips, sheet or panel were compared with the ids of the rows
 (all pages of them) after 8 or 9 pans and zooms, each of the four chips, Wi-Fi
 with Outlets, and three or more searches, at both widths, in light and dark. No
-step differed. ("Open now" filters nothing, as there are no hours.)
+step differed. The map credit strip was counted as uncovered map, which is why
+D3 passes at 390 while D1's only pin lies under the strip. ("Open now" filters
+nothing, as there are no hours.)
 
 ## axe
 
@@ -126,8 +128,10 @@ No sideways page scroll (`scrollWidth` equal to the window) at 320, 390, 768,
 At 844 x 390 (and 667 x 375) both the search bar and a row can be reached, but
 not at once and not in an obvious way: drag the sheet down to peek for the search
 bar; from peek, a fast flick up to full keeps the rows. A tap on the grab bar or
-a slow drag goes to half, where the list is empty again. This is the worst thing
-this check found.
+a slow drag goes to half, where the list is empty again. The only button on the
+opening screen, "Back to New York cafes", does nothing there: after a tap the
+sheet still says "0 in view / No cafes here." This is the worst thing this check
+found.
 
 ## About 4,500 cafes
 
@@ -142,15 +146,16 @@ cluster, the worst of five fresh visits. List updated is from the end of a drag
 to the frame after the list changed, the worst of six drags at each of zoom 15,
 13 and 11, over two or three runs on a shared four-core machine.
 
-| Measure                | Measured | Note                                                                                                                                                             |
-| ---------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compressed HTML of `/` | 116 KB   | gzip, 115,736 bytes (931 KB before compression)                                                                                                                  |
-| Pins shown, 390        | 1.75 s   | Five visits took 1.49 to 1.75 s                                                                                                                                  |
-| Pins shown, 1440       | 1.63 s   | Five visits took 1.42 to 1.63 s                                                                                                                                  |
-| List updated, 390      | 182 ms   | Quieter runs stayed under 125 ms                                                                                                                                 |
-| List updated, 1440     | 400 ms   | Over 300 ms in the busiest run (up to 400 at zoom 15); quieter runs 160 to 310 ms. Follow-up: Home list on desktop: update within 300 ms with thousands of cafes |
+| Measure                | Measured | Note                                                                                                                                                                                 |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Compressed HTML of `/` | 116 KB   | gzip, 115,736 bytes (931 KB before compression)                                                                                                                                      |
+| Pins shown, 390        | 1.75 s   | Five visits took 1.49 to 1.75 s                                                                                                                                                      |
+| Pins shown, 1440       | 1.63 s   | Five visits took 1.42 to 1.63 s                                                                                                                                                      |
+| List updated, 390      | 182 ms   | Quieter runs stayed under 125 ms                                                                                                                                                     |
+| List updated, 1440     | 400 ms   | Usually 300 to 340 ms at zoom 15 and 13, also on a quiet machine (up to 400); under 240 ms at zoom 11. Follow-up: Home list on desktop: update within 300 ms with thousands of cafes |
 
-A chip press changed the list in under 150 ms. axe on the large set: 0 serious,
+A chip press usually changed the list in under 150 ms (60 to 130 ms; one press
+at 1440 took 491 ms in the review). axe on the large set: 0 serious,
 0 critical.
 
 ### Crowding
