@@ -1,11 +1,12 @@
-"""Shared fakes for the task 470 tests (``dohmh_land``, ``from_dohmh``).
+"""Shared fakes for the landing steps (task 470 ``dohmh_land``; task 475 the two refreshes).
 
 Not a test module. ``FakeClient`` is a strict stand-in for the part of ``supabase.Client``
 a step uses (``table(name).select/insert/upsert(...).execute()``). It logs every request and
 hands it to a backend:
 
 - ``Memory``: rows in dicts, with the real columns, not-null columns, unique keys, foreign
-  key and defaults of the three tables the step may use. Any other table is refused.
+  key and defaults of the tables the step may use: ``harvest_requests``, its landing table
+  (``landed=``) and, for ``dohmh_land``, ``_cafes_raw``. Any other table is refused.
 - ``Postgres``: the same request as SQL, built as PostgREST builds it
   (``jsonb_populate_recordset`` and ``on conflict ... do update set <sent columns>``), for
   the local Postgres tests. Any table of the schema can be reached there, so a stray write
@@ -33,12 +34,16 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures" / "task470" / "cafes_raw_
 STEP = "dohmh_land"
 SERVICE_KEY = "task470-service-key"
 RAW, LANDED, REQUESTS = "_cafes_raw", "dohmh_places", "harvest_requests"
+LANDINGS = (LANDED, "overture_places", "osm_places")  # one shape, one step each
 MAX_ROWS = 1000
 
 # table -> columns; the first is the primary key where there is one.
 COLUMNS: dict[str, tuple[str, ...]] = {
     RAW: ("payload", "fetched_at"),
-    LANDED: ("source_id", "name", "raw", "harvest_request_id", "first_seen_at", "last_seen_at"),
+    **dict.fromkeys(
+        LANDINGS,
+        ("source_id", "name", "raw", "harvest_request_id", "first_seen_at", "last_seen_at"),
+    ),
     REQUESTS: (
         "id",
         "provider",
@@ -55,11 +60,11 @@ COLUMNS: dict[str, tuple[str, ...]] = {
     ),
 }
 NOT_NULL = {
-    LANDED: ("source_id", "name", "raw", "first_seen_at", "last_seen_at"),
+    **dict.fromkeys(LANDINGS, ("source_id", "name", "raw", "first_seen_at", "last_seen_at")),
     REQUESTS: ("provider", "query_or_params", "created_at"),
 }
-UNIQUE = {LANDED: ("source_id",), REQUESTS: ("id", "request_key")}
-PRIMARY = {LANDED: "source_id", REQUESTS: "id"}
+UNIQUE = {**dict.fromkeys(LANDINGS, ("source_id",)), REQUESTS: ("id", "request_key")}
+PRIMARY = {**dict.fromkeys(LANDINGS, "source_id"), REQUESTS: "id"}
 
 # The harvest_requests row of the seed load, as live (id 113 there).
 SEED_REQUEST: dict[str, Any] = {
@@ -219,10 +224,14 @@ def _sent_columns(call: Call) -> list[str]:
 
 
 class Memory:
-    """The three tables in memory, with their constraints."""
+    """The step's own tables in memory, with their constraints."""
 
-    def __init__(self, payload: Any = None, fetched: str | None = None) -> None:
-        self.tables: dict[str, list[dict[str, Any]]] = {RAW: [], LANDED: [], REQUESTS: []}
+    def __init__(
+        self, payload: Any = None, fetched: str | None = None, *, landed: str = LANDED
+    ) -> None:
+        self.tables: dict[str, list[dict[str, Any]]] = {landed: [], REQUESTS: []}
+        if landed == LANDED:
+            self.tables[RAW] = []
         if payload is not None:
             row = {"payload": copy.deepcopy(payload), "fetched_at": fetched or fetched_at()}
             self.tables[RAW].append(row)
@@ -289,7 +298,7 @@ class Memory:
     def _defaults(self, table: str) -> dict[str, Any]:
         row: dict[str, Any] = dict.fromkeys(COLUMNS[table])
         now = datetime.now(UTC).isoformat()
-        if table == LANDED:
+        if table in LANDINGS:
             return row | {"first_seen_at": now, "last_seen_at": now}
         self._next_id += 1
         return row | {"id": self._next_id, "query_or_params": {}, "created_at": now}
@@ -342,17 +351,17 @@ class Postgres:
         return sql + " returning to_jsonb(t)", [json.dumps(call.rows)]
 
 
-def run_step(client: FakeClient) -> Any:
+def run_step(client: FakeClient, step: str = STEP) -> Any:
     """Run the registered step; its result must be a JSON-serialisable ``StepResult``."""
     from pipeline.steps import STEPS, StepContext, StepResult, discover_steps
 
     discover_steps()
-    assert STEP in STEPS, f"step {STEP!r} is not registered"
+    assert step in STEPS, f"step {step!r} is not registered"
     settings = Settings(
         supabase_url="https://example.supabase.co", supabase_service_key=SERVICE_KEY
     )
     fake: Any = client
-    result = STEPS[STEP](StepContext(settings=settings, client=fake))
+    result = STEPS[step](StepContext(settings=settings, client=fake))
     assert isinstance(result, StepResult)
     text = result.summary + json.dumps(result.data)
     assert "SECRET-BODY" not in text and SERVICE_KEY not in text

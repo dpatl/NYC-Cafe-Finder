@@ -43,11 +43,6 @@ IN_BBOX_CAFE_IDS = frozenset(
 OUTSIDE_ID = "ov-boston-coffee"
 NON_CAFE_IDS = frozenset({"ov-pizza", "ov-hardware"})
 
-# Expected outcome of planning the fixture against an empty database: four new
-# cafes and one bakery without a coffee role, which goes to review.
-NEW_CAFE_IDS = frozenset({"ov-abraco", "ov-brooklyn-cafe", "ov-tea", "ov-boba"})
-REVIEW_ID = "ov-queens-bakery"
-
 
 @dataclass(frozen=True)
 class Place:

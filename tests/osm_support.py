@@ -50,7 +50,6 @@ OUTSIDE_KEY = ("osm", "node/999")
 RELATION_KEY = ("osm", "relation/321")
 
 # The existing DOHMH cafe the node matches (same place, DOHMH-style upper case name).
-DOHMH_CAFE_ID = 1600
 DOHMH_CAFE_NAME = "TOMPKINS CORNER COFFEE"
 
 

@@ -4,9 +4,8 @@
 finds what the code really does (``table_calls``) and finds cycles (``find_cycles``).
 These tests hold the declared design to its shape, and the code to the declaration.
 
-A case of ``test_criterion_4_code_matches_its_declaration`` whose step still has the old
-read-then-write path is ``xfail(strict=True)`` and names the task
-that flips it. That task removes the mark: strict makes a forgotten mark fail the suite.
+Task 475 made ``overture_refresh`` and ``osm_refresh`` land-only, so every step must match its
+declaration and the real edges of all five steps together must hold no cycle.
 """
 
 from __future__ import annotations
@@ -44,7 +43,7 @@ SHADOW = {
 }
 STEPS = {*LANDING, "places_build", "places_publish"}
 
-# What overture_refresh and osm_refresh do before task 475 makes them land-only.
+# What overture_refresh and osm_refresh did before task 475 made them land-only.
 OLD_READS = LIVE
 OLD_WRITES = LIVE | {"harvest_requests"}
 
@@ -80,18 +79,7 @@ def _module(tmp_path: Path, source: str) -> Path:
     return path
 
 
-# --- criterion 1: today's code has the cycle, the declared design has none ------------
-
-
-@pytest.mark.parametrize("step", ["overture_refresh", "osm_refresh"])
-def test_criterion_1_todays_refresh_code_has_the_cycle(lineage: Any, step: str) -> None:
-    """Runs on the live step modules, so task 475 (land-only refreshes) deletes this test;
-    the recorded edges below keep the regression."""
-    reads, writes = _calls(lineage, STEPS_DIR / f"{step}.py")
-    assert reads == OLD_READS
-    assert writes == OLD_WRITES
-    cycles = lineage.find_cycles(_edges({step: (reads, writes)}))
-    assert any(LIVE <= set(cycle) for cycle in cycles), cycles
+# --- criterion 1: the old flow has the cycle, the code and the declared design have none ---
 
 
 def test_criterion_1_recorded_old_flow_is_one_cycle_through_all_four_live_tables(
@@ -102,6 +90,22 @@ def test_criterion_1_recorded_old_flow_is_one_cycle_through_all_four_live_tables
     assert any(LIVE <= set(cycle) for cycle in cycles), cycles
     # Written by both and read by neither, so on no cycle.
     assert all("harvest_requests" not in cycle for cycle in cycles)
+
+
+def test_task475_criterion_1_the_code_of_all_places_steps_has_no_cycle(lineage: Any) -> None:
+    real = {step: _calls(lineage, STEPS_DIR / f"{step}.py") for step in sorted(STEPS)}
+    assert lineage.find_cycles(_edges(real)) == []
+    writers = {step for step, (_, writes) in real.items() if writes & LIVE}
+    assert writers == {"places_publish"}
+
+
+@pytest.mark.parametrize("step", ["overture_refresh", "osm_refresh"])
+def test_task475_criterion_1_a_refresh_touches_only_its_landing_table(
+    lineage: Any, step: str
+) -> None:
+    """Against literals, so a changed declaration cannot hide a changed step."""
+    path = STEPS_DIR / f"{step}.py"
+    assert _calls(lineage, path) == (set(), {LANDING[step], "harvest_requests"})
 
 
 def test_criterion_1_declared_design_has_no_cycle(lineage: Any) -> None:
@@ -349,23 +353,7 @@ def test_criterion_4_no_step_writes_the_state_tables(lineage: Any) -> None:
     assert not written & STATE
 
 
-def _until(step: str, task: int, why: str) -> Any:
-    mark = pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason=f"task {task} flips this: {why}"
-    )
-    return pytest.param(step, marks=mark, id=step)
-
-
-@pytest.mark.parametrize(
-    "step",
-    [
-        "dohmh_land",
-        "places_build",
-        "places_publish",
-        _until("overture_refresh", 475, "the step still reads and writes the live tables"),
-        _until("osm_refresh", 475, "the step still reads and writes the live tables"),
-    ],
-)
+@pytest.mark.parametrize("step", sorted(STEPS))
 def test_criterion_4_code_matches_its_declaration(lineage: Any, step: str) -> None:
     path = STEPS_DIR / f"{step}.py"
     assert path.is_file(), f"{step} has no module yet"
