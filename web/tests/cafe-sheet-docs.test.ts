@@ -8,9 +8,13 @@
 // the new photo, eight more screenshots, and the photo and hours components may
 // be renamed or merged (they were kept for that task).
 //
+// Amended by task 464: both documents name the suggested cafes, README.md says
+// where their rule is, and the screenshots of 2210 are new ones.
+//
 // Replaces the document tests of tasks 311 and 312 (`cafe-page-docs.test.ts`).
 // The pictures of the old page in design/cafe/ are a record and stay. The two
 // rules of task 312 on images are kept at the end.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { THEMES } from "./helpers/design-css";
@@ -39,6 +43,8 @@ const PARTS = [
   /What people like/,
   /What people complain about/,
   /Not enough info yet for a summary\./,
+  // Task 464.
+  /Work-friendly cafes nearby/,
 ];
 
 const rowsFor = (text: string, first: string): string[] =>
@@ -76,6 +82,12 @@ describe("web/README.md", () => {
     expect(section()).toMatch(/\bmap\b/i);
     expect(section()).not.toMatch(OLD_PAGE);
     expect(section(), "the photo's old crop").not.toMatch(/3:2/);
+  });
+
+  it("says which cafes are suggested, and where the rule is (task 464)", () => {
+    const readme = oneLine(readWeb("README.md"));
+    expect(readme).toContain("nearbyWorkCafes");
+    expect(readme).toMatch(/1,600 ?m\b|1\.6 ?km\b/);
   });
 
   it("the smoke table says what /cafes/739 must show", () => {
@@ -237,6 +249,24 @@ describe("criterion 13: screenshots in web/design/v2-cafe/screenshots/", () => {
       );
     },
   );
+
+  // Task 464, criterion 10: those of task 463, without the suggestions.
+  it("those of 2210 are not the old ones", () => {
+    const OLD = [
+      "2cc84abbc8187bc589ed2d16b6e08911582e0f7bd06ddee880ffb00201d82c84",
+      "f4be998ccea4fbeee3eb1127a43dda793926c7c00a70a72e84187968fa25524b",
+      "067f5e32dcfc6e9ac5fcd2d7b7af9322ae3f5de7b4a81a50211e6b3caa559a9a",
+      "a6e7925c200cdf69c4ac8c307ef099e4e190df993f633d51bd4143483c672fd2",
+    ];
+    const old = walkWeb(...FOLDER).filter((file) =>
+      OLD.includes(
+        createHash("sha256")
+          .update(readFileSync(webPath(file)))
+          .digest("hex"),
+      ),
+    );
+    expect(old).toEqual([]);
+  });
 
   it("they are sixteen different pictures", () => {
     const bytes = walkWeb(...FOLDER).map((file) =>

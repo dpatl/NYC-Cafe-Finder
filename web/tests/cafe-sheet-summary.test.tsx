@@ -43,6 +43,7 @@ import {
 import { resetNavigation } from "./helpers/home-navigation";
 import { photoRow, type PhotoRow } from "./helpers/hours-photo";
 import { openApp, pageElement, propsIn } from "./helpers/map-app";
+import { expectedNearby } from "./helpers/nearby";
 import { liveAbove, liveBelow } from "./helpers/overview-live";
 import { readWeb } from "./helpers/repo";
 import { deepFreeze, loadFixture } from "./helpers/rows";
@@ -74,7 +75,9 @@ async function whole(data: Dataset, id = 1) {
   state.data = deepFreeze(data);
   const { root } = await openApp(`/cafes/${id}`);
   const model = modelOf(data, id);
-  return { root, sheet: expectSheet(root, model), model };
+  // Task 464: which cafes a sheet without work facts suggests.
+  const nearby = expectedNearby(toPublicDataset(data), id);
+  return { root, sheet: expectSheet(root, model, nearby), model };
 }
 
 /** Opens a cafe of the fixture. */

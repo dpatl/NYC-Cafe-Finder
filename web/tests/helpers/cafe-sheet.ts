@@ -1,11 +1,15 @@
 // Task 461: reading the cafe sheet at `/cafes/<id>` as a visitor meets it, by
 // roles, names and texts, against the model `cafeSheet` gives. Test-only.
+//
+// Task 464: `expectSheet` is also given the cafes the sheet must suggest; without
+// them it must have no such section.
 import { within } from "@testing-library/react";
 import { expect } from "vitest";
 import { makeDataset } from "@/lib/data/testing";
 import type { Cafe, Dataset } from "@/lib/data/types";
 import type { CafeSheet } from "@/lib/public/cafe-sheet";
 import { photoRow, type PhotoRow } from "./hours-photo";
+import { NEARBY, type NearbyCafe } from "./nearby";
 import { cafeRow } from "./rows";
 import type { Values } from "./summary-sample";
 import { overviewMentions, type OverviewMention } from "./timeline-sample";
@@ -104,8 +108,78 @@ export function rowsUnder(sheet: HTMLElement, name: string): HTMLElement[] {
 export const factRows = (sheet: HTMLElement): HTMLElement[] =>
   rowsUnder(sheet, "Good to know");
 
+/** Task 464: the rows of the suggested cafes. */
+export const nearbyRows = (sheet: HTMLElement): HTMLElement[] =>
+  rowsUnder(sheet, NEARBY);
+
+/**
+ * Task 464: the suggestions, each one link with name, area and distance, after
+ * the quiet line and before "Address". Gives the heading and the list. The spec
+ * does not say on which side of "Hours" they stand, so both are right.
+ */
+function expectNearby(
+  sheet: HTMLElement,
+  nearby: readonly NearbyCafe[],
+  about: string,
+): HTMLElement[] {
+  const title = h2(sheet, NEARBY);
+  const rows = nearbyRows(sheet);
+  expect(title !== null, `${about}: "${NEARBY}"`).toBe(nearby.length > 0);
+  expect(
+    rows.map((row) =>
+      [...row.querySelectorAll("a")].map((link) => link.getAttribute("href")),
+    ),
+    `${about}: the suggestions`,
+  ).toEqual(nearby.map(({ id }) => [`/cafes/${id}`]));
+  if (title === null) return [];
+
+  rows.forEach((row, i) => {
+    const { id, name, area, facts, distance } = nearby[i]!;
+    const which = `${about}: suggestion ${id}`;
+    const link = row.querySelector("a")!;
+    expect(link.hasAttribute("target"), which).toBe(false);
+    // All of the row is in its link, and it is the row of the lists.
+    expect(seen(link), which).toBe(seen(row));
+    expect(row.querySelector('[data-slot="cafe-row"]'), which).not.toBeNull();
+    const text = seen(row);
+    expect(text.startsWith(oneSpace(name)), `${which}: ${text}`).toBe(true);
+    // The second line: what stands between the two is free.
+    const line = text.slice(oneSpace(name).length).trim();
+    expect(line.startsWith(area ?? ""), `${which}: ${text}`).toBe(true);
+    expect(line.endsWith(distance), `${which}: ${text}`).toBe(true);
+    const between = line.slice((area ?? "").length, -distance.length);
+    expect(between, `${which}: ${text}`).toMatch(
+      area === null ? /^$/ : /^[\s·•,|–—-]+$/,
+    );
+    const icons = within(row)
+      .queryAllByRole("img")
+      .map((each) => each.getAttribute("aria-label"));
+    const names = { wifi: "Wi-Fi", outlets: "Outlets", quiet: "Quiet" };
+    expect(icons.sort(), `${which}: icons`).toEqual(
+      facts.map((fact) => names[fact]).sort(),
+    );
+  });
+
+  const before = [LIKES, COMPLAINTS, "Good to know"].flatMap(
+    (name) => h2(sheet, name) ?? [],
+  );
+  const quiet = [...sheet.querySelectorAll("*")].filter((each) =>
+    [NOTHING_KNOWN, NO_SUMMARY].includes(seen(each)),
+  );
+  for (const each of [...before, ...quiet]) {
+    expect(isBefore(each, title), `${about}: ${seen(each)}`).toBe(true);
+  }
+  const list = rows[0]!.closest<HTMLElement>("ul, ol")!;
+  const address = h2(sheet, "Address");
+  if (address !== null) expect(isBefore(list, address), about).toBe(true);
+  return [title, list];
+}
+
 /** All that the sheet says, text by text, in its order. */
-function textsOf(sheet: HTMLElement): string[] {
+function textsOf(
+  sheet: HTMLElement,
+  except: readonly HTMLElement[] = [],
+): string[] {
   const walker = sheet.ownerDocument.createTreeWalker(
     sheet,
     NodeFilter.SHOW_TEXT,
@@ -116,6 +190,7 @@ function textsOf(sheet: HTMLElement): string[] {
     // Marks and the "x" of Close are drawings, also when made of a character.
     if (parentElement!.closest('svg, .sr-only, [hidden], [aria-hidden="true"]'))
       continue;
+    if (except.some((each) => each.contains(parentElement))) continue;
     texts.push(textContent ?? "");
   }
   return texts.map(oneSpace).filter((text) => text !== "");
@@ -166,7 +241,11 @@ const NEVER_SAID: readonly RegExp[] = [
 ];
 
 /** The forbidden words in what we wrote; stored texts are not ours. */
-export function neverSaid(sheet: HTMLElement, model: CafeSheet): string[] {
+export function neverSaid(
+  sheet: HTMLElement,
+  model: CafeSheet,
+  nearby: readonly NearbyCafe[] = [],
+): string[] {
   const attributes = [...sheet.querySelectorAll("*")].flatMap((each) =>
     ["aria-label", "title", "alt"].map((name) => each.getAttribute(name) ?? ""),
   );
@@ -177,6 +256,7 @@ export function neverSaid(sheet: HTMLElement, model: CafeSheet): string[] {
     model.area,
     model.photo?.credit,
     ...(model.hours ?? []),
+    ...nearby.flatMap(({ name, area }) => [name, area]),
   ]) {
     if (stored) ours = ours.replaceAll(oneSpace(stored), "#");
   }
@@ -198,7 +278,11 @@ export function emptyParts(sheet: HTMLElement): string[] {
 }
 
 /** Everything the sheet must show for a cafe, and that it shows no more. */
-export function expectSheet(root: HTMLElement, model: CafeSheet): HTMLElement {
+export function expectSheet(
+  root: HTMLElement,
+  model: CafeSheet,
+  nearby: readonly NearbyCafe[] = [],
+): HTMLElement {
   const about = `cafe ${model.id}`;
   const sheet = cafeSheetOn(root);
   const all = sheet.ownerDocument.querySelectorAll("h1");
@@ -283,7 +367,8 @@ export function expectSheet(root: HTMLElement, model: CafeSheet): HTMLElement {
   }
 
   // Every text once and in its place, and no other text.
-  const words = spoken(sheet);
+  const suggested = expectNearby(sheet, nearby, about);
+  const words = oneSpace(textsOf(sheet, suggested).join(" "));
   const points = model.likes.length + model.complaints.length;
   if (points > 0 && !model.enoughForSummary) {
     // Enough is known, but no sentence can be made of it: the spec does not
@@ -293,7 +378,9 @@ export function expectSheet(root: HTMLElement, model: CafeSheet): HTMLElement {
   } else {
     expect(words, about).toBe(wantedWords(model));
   }
-  expect(neverSaid(sheet, model), `${about}: forbidden words`).toEqual([]);
+  expect(neverSaid(sheet, model, nearby), `${about}: forbidden words`).toEqual(
+    [],
+  );
 
   expect(emptyParts(sheet), `${about}: empty parts`).toEqual([]);
   expect(seen(sheet), about).not.toMatch(PLACEHOLDER);
