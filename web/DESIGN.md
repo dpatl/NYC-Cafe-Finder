@@ -320,6 +320,9 @@ there is, and then the content scrolls.
 Height changes take 250ms (`--duration-sheet`); with reduced motion it does not
 move but jumps.
 
+The cafe's sheet was last checked in a browser on 2026-12-31:
+[design/v2-cafe/](design/v2-cafe/README.md).
+
 ## Shell and widths
 
 Designed at 390px (phone) and 1440px (desktop), with neither treated as the
