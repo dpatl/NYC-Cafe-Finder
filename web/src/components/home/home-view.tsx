@@ -6,6 +6,11 @@
 // is `children`, which holds the cafe's sheet, in place of the list. The list
 // keeps what it showed, and where it stood, while the map goes to the cafe.
 //
+// Task 462: a cafe opened from the list adds a history entry, one opened from
+// another cafe takes its place, so Back leads to the list in one step. Back,
+// Close and Escape bring the list back as it was left, with the map and the
+// focus. All that is remembered for it is in this component.
+//
 // Task 453: once the map has said what it shows, the list is the matches in the
 // uncovered part of it, 30 rows at a time. Where the page was left is kept in
 // memory (`lib/home/memory.ts`).
@@ -27,7 +32,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -187,6 +192,10 @@ function coveredByCafe(
 }
 
 const cafeHref = (id: number) => `/cafes/${id}`;
+
+/** Where Escape is not the cafe's: a text field or a menu has its own use. */
+const OWN_ESCAPE =
+  'input, textarea, select, [contenteditable], [role="menu"], [role="listbox"], [role="dialog"]';
 
 type Mapped = HomeCafe & { latitude: number; longitude: number };
 
@@ -364,12 +373,15 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   // as a cafe opens at the zoom the map has.
   const [zoom, setZoom] = useState(left?.view?.zoom ?? CAFE_ZOOM);
   const latestView = useRef<MapView | null>(null);
+  /** The map has said where the last camera request took it. */
+  const arrived = useRef(false);
   const openRef = useRef(cafeOpen);
   /** The move Back or Forward asked for while a cafe was still drawn. */
-  const awaited = useRef<Travel | null>(null);
+  const [awaited, setAwaited] = useState<Travel | null>(null);
   const seeView = useCallback(
     (next: MapView) => {
       latestView.current = next;
+      arrived.current = true;
       setZoom(next.zoom);
       if (!openRef.current) showView(next);
     },
@@ -447,6 +459,11 @@ export function HomeView({ children, cafes }: HomeViewProps) {
       : cameraTarget(pins, movesMap(cafes, state))),
   }));
 
+  // Before the map's own effect, which may be there at once.
+  useLayoutEffect(() => {
+    arrived.current = false;
+  }, [camera]);
+
   /** How far the open cafe's sheet reaches, once it has measured itself. */
   const [sheetReach, setSheetReach] = useState<{
     id: number;
@@ -491,6 +508,94 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   useEffect(() => {
     if (cafeOpen) stopLocating();
   }, [cafeOpen, stopLocating]);
+
+  /** The height of the open cafe's sheet, on a phone. */
+  const [cafeSheet, setCafeSheet] = useState<SheetPosition>("half");
+  // What the way to a cafe and back needs to know, set as the address changes.
+  const [opened, setOpened] = useState(() => ({
+    id: selectedId,
+    /** The history entry before the open cafe is the list. */
+    fromList: false,
+    /** The list's last camera request, for when the map had not said. */
+    camera,
+    /** Coming back to the list moved the map to where it was. */
+    restored: false,
+    /** The address has changed since the page was opened. */
+    moved: false,
+  }));
+  if (opened.id !== selectedId) {
+    const fromList = opened.id === null;
+    const back = selectedId === null;
+    // To another search, as Back found it; else to the list as it was left.
+    const travel = !back
+      ? null
+      : awaited?.q === q
+        ? awaited
+        : opened.fromList
+          ? { view, target: view ? standingAt(view) : opened.camera }
+          : null;
+    setOpened({
+      id: selectedId,
+      fromList: !back && (fromList || opened.fromList),
+      camera: fromList ? camera : opened.camera,
+      restored: travel !== null,
+      moved: true,
+    });
+    if (fromList) setCafeSheet("half");
+    else if (cafeSheet === "peek") setCafeSheet("half");
+    if (back) setAwaited(null);
+    if (travel !== null) {
+      // In the same drawing as the list's padding.
+      setView(travel.view);
+      setCamera(({ key }) => ({ ...travel.target, key: Number(key) + 1 }));
+    }
+  }
+  useLayoutEffect(() => {
+    viewNow.current = view;
+  }, [view]);
+
+  const router = useRouter();
+  /** A step to the list has been asked for and has not been taken. */
+  const closing = useRef(false);
+  useEffect(() => {
+    closing.current = false;
+  }, [selectedId]);
+  const close = useCallback(() => {
+    // Pressed again before the list is drawn: not a second step.
+    if (closing.current) return;
+    if (cafeIdOf(window.location.pathname) === null) return;
+    closing.current = true;
+    if (opened.fromList) window.history.back();
+    else router.replace("/", { scroll: false });
+  }, [opened.fromList, router]);
+
+  /** A pin: from the list a new entry, from a cafe in that cafe's place. */
+  function openPin(id: number) {
+    const fromList = cafeIdOf(window.location.pathname) === null;
+    // Next drops a step to `/` that is still on its way. The open cafe's own pin
+    // then changes no address, so nothing else would let Close work again.
+    if (!opened.fromList) closing.current = false;
+    router[fromList ? "push" : "replace"](cafeHref(id), { scroll: false });
+  }
+
+  const mapBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!cafeOpen) return;
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.repeat || event.defaultPrevented) {
+        return;
+      }
+      const on = event.target as Element;
+      if (on.closest(OWN_ESCAPE)) return;
+      // The only sheet is the cafe's.
+      const inSheet = on.closest('[data-slot="sheet"]') !== null;
+      if (!inSheet && !mapBox.current?.contains(on)) return;
+      event.preventDefault();
+      close();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [cafeOpen, close]);
 
   /** The search of the history entry that is shown. */
   const entry = useRef(q);
@@ -594,6 +699,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   // Back and Forward: the map goes to where that search was left.
   useEffect(() => {
     function travelled() {
+      closing.current = false;
       if (window.location.pathname !== "/") return;
       const next = stateNow();
       const from = entry.current;
@@ -602,7 +708,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
       entry.current = next.q;
       rememberView(from, viewNow.current);
       setShowUnmapped(false);
-      awaited.current = null;
+      setAwaited(null);
       const saved = recallView(next.q);
       const pins = matches(cafes, next).filter(isMapped);
       if (saved === null && !(movesMap(cafes, next) && pins.length)) return;
@@ -613,10 +719,8 @@ export function HomeView({ children, cafes }: HomeViewProps) {
       };
       // The cafe's sheet still covers its part of the map, and the list's
       // another: the move waits until the list is drawn.
-      if (openRef.current) {
-        awaited.current = travel;
-        showView(saved);
-      } else goBackTo(travel);
+      if (openRef.current) setAwaited(travel);
+      else goBackTo(travel);
     }
     window.addEventListener("popstate", travelled);
     return () => window.removeEventListener("popstate", travelled);
@@ -665,6 +769,44 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     if (document.activeElement === document.body) heading.current?.focus();
   });
 
+  /** A cafe's row in the list, if it can take the focus. */
+  const rowOf = useCallback((id: number) => {
+    const row = scroller.current?.querySelector<HTMLElement>(
+      `a[href="${cafeHref(id)}"]`,
+    );
+    // The rows of a sheet at peek are inert.
+    return row && !row.closest("[inert]") ? row : null;
+  }, []);
+
+  /** The closed cafe, until the list shows what the map shows. */
+  const lookFor = useRef<number | null>(null);
+  useEffect(() => {
+    const id = lookFor.current;
+    if (id === null) return;
+    // While the map still moves, another view follows.
+    if (arrived.current) lookFor.current = null;
+    // Only from the heading: the visitor may have gone elsewhere since. The list
+    // starts at its top here, so the row is brought into sight.
+    if (document.activeElement === heading.current) rowOf(id)?.focus();
+  }, [view, rowOf]);
+
+  // Back from a cafe. The focus goes to its row, else to the list's heading.
+  // Where the map was not moved back, it stays at the cafe, and the list has yet
+  // to take what it shows: the row is looked for once more then. A desktop's
+  // panel covers what the cafe's did, so the map has nothing new to say and the
+  // list takes what it said last.
+  const wasOpen = useRef(selectedId);
+  useEffect(() => {
+    const closed = wasOpen.current;
+    wasOpen.current = selectedId;
+    if (selectedId !== null) lookFor.current = null;
+    if (closed === null || selectedId !== null) return;
+    (rowOf(closed) ?? heading.current)?.focus({ preventScroll: true });
+    if (opened.restored) return;
+    lookFor.current = closed;
+    if (wide && latestView.current) showView(latestView.current);
+  }, [selectedId, opened.restored, wide, showView, rowOf]);
+
   useEffect(() => {
     remember({
       q,
@@ -697,29 +839,24 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   const nowhere = asked && found.length === 0;
   const noneHere = view !== null && listed.length === 0 && found.length > 0;
 
-  // Back from a cafe. To another search: the map moves now, as its padding is
-  // the list's again, and what it said of the place it leaves is not listed.
-  // Else on a desktop, whose panel covers what the cafe's did, the map has
-  // nothing new to say: the list takes what it said last. A phone's map reports
-  // again, as the covered part changes.
-  const wasOpen = useRef(cafeOpen);
-  useEffect(() => {
-    if (wasOpen.current && !cafeOpen) {
-      const travel = awaited.current;
-      awaited.current = null;
-      if (travel?.q === q) goBackTo(travel);
-      else if (wide && latestView.current) showView(latestView.current);
-    }
-    wasOpen.current = cafeOpen;
-  }, [cafeOpen, q, wide, showView, goBackTo]);
-
   const sheetHost = useMemo(
     () => ({
       closeHref: homeStateHref(stateOf(new URLSearchParams(query))),
       top: SEARCH_WITH_CAFE ? 84 : 20,
       onReach,
+      position: cafeSheet,
+      onPositionChange: setCafeSheet,
+      onClose: (event: MouseEvent) => {
+        // The link opens elsewhere with these, as any link does.
+        const { metaKey, ctrlKey, shiftKey, altKey } = event;
+        if (metaKey || ctrlKey || shiftKey || altKey) return;
+        event.preventDefault();
+        close();
+      },
+      // Not for the cafe that the page was opened at.
+      focusName: opened.moved,
     }),
-    [query, onReach],
+    [query, onReach, cafeSheet, close, opened.moved],
   );
 
   // No such cafe: the page is the not-found one, alone. Next draws it inside
@@ -905,7 +1042,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
         </Sheet>
       )}
       {/* Under the search bar, the chips and the sheet. */}
-      <div className="fixed inset-0 z-0">
+      <div ref={mapBox} className="fixed inset-0 z-0">
         {wide !== null && (
           <LazyPublicMap
             fullScreen
@@ -921,6 +1058,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
             here={here ?? undefined}
             selectedId={selectedId}
             onSelectHref={cafeHref}
+            onSelect={openPin}
           />
         )}
       </div>

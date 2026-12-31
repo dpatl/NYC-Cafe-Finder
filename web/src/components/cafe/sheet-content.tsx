@@ -19,7 +19,13 @@ export function CafeHeading({
 }) {
   return (
     <div className="px-5 pt-1 pb-3 wide:pt-4">
-      <h1 className="text-2xl leading-tight wrap-anywhere">{name}</h1>
+      {/* Takes the focus when the cafe is opened (task 462). */}
+      <h1
+        tabIndex={-1}
+        className="rounded-sm text-2xl leading-tight wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {name}
+      </h1>
       {area !== null && (
         <p className="mt-0.5 wrap-anywhere text-muted-foreground">{area}</p>
       )}

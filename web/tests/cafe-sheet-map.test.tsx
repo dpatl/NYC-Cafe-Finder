@@ -8,6 +8,8 @@
 // in Next (`helpers/map-app.tsx`). Neither draws anything: that the page is not
 // reloaded, that the real canvas stays, dragging, and what covers what need a
 // real browser (criteria 9 to 12). Writes: none (the page only reads).
+//
+// Task 462: what Close and Back bring back is in `cafe-sheet-return.test.tsx`.
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 // Loads the fake link and the fake map once, before `vi.resetModules()` gives
 // the page new modules.
@@ -203,16 +205,23 @@ describe("criterion 1: a row and a pin open the cafe over the same map", () => {
     },
   );
 
-  it("from one cafe to another by a pin, without the list between", async () => {
-    const { app, map } = await openWithMap("/cafes/611");
+  // Task 462: a cafe opened from another takes its place in the history (was:
+  // Back led from the second cafe to the first).
+  it("from one cafe to another by a pin, then Back: the list", async () => {
+    const { app, map } = await openWithMap("/");
+    await tapPin(map, 611);
+    await app.follow();
     await tapPin(map, 287);
-    expect(visits.at(-1)?.href).toBe("/cafes/287");
+    expect(visits.at(-1)).toMatchObject({
+      href: "/cafes/287",
+      history: "replace",
+    });
     await app.follow();
     expect(nameShown(app.root)).toBe("Bright Side");
     expect(chosen(map)).toEqual([287]);
     await app.back();
-    expect(nameShown(app.root)).toBe("Devocion");
-    expect(chosen(map)).toEqual([611]);
+    listOn(app.root);
+    expect(chosen(map)).toEqual([]);
     expect(fake.maps).toHaveLength(1);
   });
 
@@ -532,7 +541,9 @@ describe("criterion 4: a cafe that is not on the map", () => {
 });
 
 describe("the sheet on a phone (criterion 10)", () => {
-  it("opens at half, whatever height the list or the cafe before had", async () => {
+  // Task 462: between two cafes the height is kept, and peek becomes half; see
+  // `cafe-sheet-return.test.tsx`.
+  it("opens at half from a list at full, and from a cafe at peek", async () => {
     const { app } = await openWithMap("/");
     fireEvent.keyDown(grab(app.root), { key: "ArrowUp" });
     expect(listOn(app.root).dataset.position).toBe("full");

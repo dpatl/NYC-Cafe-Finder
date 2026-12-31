@@ -145,6 +145,8 @@ export interface OpenApp {
   goTo: (address: string) => Promise<void>;
   /** The browser's Back, and the page it leads to. */
   back: () => Promise<void>;
+  /** Task 462: the browser's Forward, and the page it leads to. */
+  forward: () => Promise<void>;
 }
 
 /** Opens an address directly, in an empty document. */
@@ -203,6 +205,10 @@ export async function openApp(address: string): Promise<OpenApp> {
     goTo: (to) => arrive(to, "push"),
     back: async () => {
       act(() => window.history.back());
+      await follow();
+    },
+    forward: async () => {
+      act(() => window.history.forward());
       await follow();
     },
   };

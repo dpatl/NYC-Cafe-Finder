@@ -271,7 +271,8 @@ and the rest of the page stays usable. It has a `header` and content, a surface
 round Close button, 32px drawn with a 44px tap area; given `closeHref` instead,
 Close is a link, which works without scripts. With `fitContent`, `half` is only
 as high as the header and content, at most `halfHeight` (the cafe's: 602px), and
-`onRestReach` says how far the resting sheet reaches, for the map.
+`onRestReach` says how far the resting sheet reaches, for the map (with
+`reachAtFull`, at full too: the reach of half, which full covers).
 
 Below 900px (the `wide` breakpoint) it floats 8px from the left, right and
 bottom edges, or the phone's safe area where that is more, with 30px corners and
@@ -361,6 +362,15 @@ centred column (see Spacing).
   line and a small "Open in Apple Maps" link. A part with nothing to show is
   left out with its heading: no stand-in. The map puts the cafe in the middle of
   what the sheet leaves uncovered. Designed for the sparse cafe first.
+  Opening a cafe from the list adds a history entry and another cafe opened from
+  it replaces that entry. Back and Close restore the list as it was: rows,
+  scroll, sheet position and map; after a direct link or a reload Close goes to
+  `/` and the map stays. Between cafes the sheet keeps its height (peek becomes
+  half) and starts at the top. Escape closes the cafe from the sheet or the map,
+  unless a menu or text field uses it. Opening moves the focus to the `h1`
+  (not on a direct link); after Close or Back it is on the cafe's row, else on
+  the list's heading, never on the page body. The `h1` shows a focus ring for the
+  keyboard.
 - **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed
