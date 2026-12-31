@@ -16,6 +16,10 @@
 //
 // Task 461: the path, its id and its segments follow the address too, and
 // `router.back()` is the browser's Back.
+//
+// Next gives the address that Back leads to in a transition, so the page draws
+// once more at the old address after `popstate`. A test that needs that asks
+// for `travelLate()`; `travelArrived()` then gives the address.
 import {
   createContext,
   use,
@@ -37,6 +41,8 @@ interface Store {
   /** Path and query, as the router has them. */
   address: string;
   loading: string | null;
+  /** Back and Forward give their address only at `travelArrived`. */
+  late: boolean;
   listeners: Set<() => void>;
 }
 
@@ -48,6 +54,7 @@ const store: Store = (kept.homeNavigation ??= {
   visits: [],
   address: "/",
   loading: null,
+  late: false,
   listeners: new Set(),
 });
 
@@ -89,9 +96,19 @@ if (isNew && typeof window !== "undefined") {
     };
   }
   window.addEventListener("popstate", () => {
-    store.address = addressBar();
-    tell();
+    if (!store.late) travelArrived();
   });
+}
+
+/** From here to `resetNavigation`, Back and Forward are as late as Next's. */
+export function travelLate(): void {
+  store.late = true;
+}
+
+/** The page that Back or Forward leads to is there. */
+export function travelArrived(): void {
+  store.address = addressBar();
+  tell();
 }
 
 /** The page at `href` is there: nothing is loading any more. */
@@ -107,6 +124,7 @@ export function arrivedAt(
 
 export function resetNavigation(href = "/"): void {
   visits.length = 0;
+  store.late = false;
   arrivedAt(href);
 }
 

@@ -202,6 +202,13 @@ const standingAt = (view: { bounds: ViewBox; zoom: number }) => ({
   zoom: view.zoom,
 });
 
+/** Where Back or Forward takes the map, and what the list shows until then. */
+interface Travel {
+  q: string;
+  view: MapView | null;
+  target: ReturnType<typeof cameraTarget>;
+}
+
 /** A search that names a place or a cafe moves the map. */
 function movesMap(cafes: readonly HomeCafe[], state: HomeState): boolean {
   const { places, text } = parseSearch(state.q);
@@ -358,6 +365,8 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   const [zoom, setZoom] = useState(left?.view?.zoom ?? CAFE_ZOOM);
   const latestView = useRef<MapView | null>(null);
   const openRef = useRef(cafeOpen);
+  /** The move Back or Forward asked for while a cafe was still drawn. */
+  const awaited = useRef<Travel | null>(null);
   const seeView = useCallback(
     (next: MapView) => {
       latestView.current = next;
@@ -574,6 +583,14 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     }));
   }, [q, state, pins, cafes, showView]);
 
+  const goBackTo = useCallback(
+    ({ view, target }: Travel) => {
+      showView(view);
+      setCamera(({ key }) => ({ key: Number(key) + 1, ...target }));
+    },
+    [showView],
+  );
+
   // Back and Forward: the map goes to where that search was left.
   useEffect(() => {
     function travelled() {
@@ -585,25 +602,25 @@ export function HomeView({ children, cafes }: HomeViewProps) {
       entry.current = next.q;
       rememberView(from, viewNow.current);
       setShowUnmapped(false);
+      awaited.current = null;
       const saved = recallView(next.q);
-      const target = matches(cafes, next).filter(isMapped);
-      if (saved !== null) {
+      const pins = matches(cafes, next).filter(isMapped);
+      if (saved === null && !(movesMap(cafes, next) && pins.length)) return;
+      const travel: Travel = {
+        q: next.q,
+        view: saved,
+        target: saved ? standingAt(saved) : cameraTarget(pins, true),
+      };
+      // The cafe's sheet still covers its part of the map, and the list's
+      // another: the move waits until the list is drawn.
+      if (openRef.current) {
+        awaited.current = travel;
         showView(saved);
-        setCamera(({ key }) => ({
-          key: Number(key) + 1,
-          ...standingAt(saved),
-        }));
-      } else if (movesMap(cafes, next) && target.length) {
-        showView(null);
-        setCamera(({ key }) => ({
-          key: Number(key) + 1,
-          ...cameraTarget(target, true),
-        }));
-      }
+      } else goBackTo(travel);
     }
     window.addEventListener("popstate", travelled);
     return () => window.removeEventListener("popstate", travelled);
-  }, [cafes, showView]);
+  }, [cafes, showView, goBackTo]);
 
   const geojson = useMemo<PublicMapGeoJson>(
     () => ({
@@ -680,16 +697,21 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   const nowhere = asked && found.length === 0;
   const noneHere = view !== null && listed.length === 0 && found.length > 0;
 
-  // Back from a cafe on a desktop, whose panel covers what the cafe's did, the
-  // map has nothing new to say: the list takes what it said last. A phone's map
-  // reports again, as the covered part changes.
+  // Back from a cafe. To another search: the map moves now, as its padding is
+  // the list's again, and what it said of the place it leaves is not listed.
+  // Else on a desktop, whose panel covers what the cafe's did, the map has
+  // nothing new to say: the list takes what it said last. A phone's map reports
+  // again, as the covered part changes.
   const wasOpen = useRef(cafeOpen);
   useEffect(() => {
-    if (wasOpen.current && !cafeOpen && wide && latestView.current) {
-      showView(latestView.current);
+    if (wasOpen.current && !cafeOpen) {
+      const travel = awaited.current;
+      awaited.current = null;
+      if (travel?.q === q) goBackTo(travel);
+      else if (wide && latestView.current) showView(latestView.current);
     }
     wasOpen.current = cafeOpen;
-  }, [cafeOpen, wide, showView]);
+  }, [cafeOpen, q, wide, showView, goBackTo]);
 
   const sheetHost = useMemo(
     () => ({

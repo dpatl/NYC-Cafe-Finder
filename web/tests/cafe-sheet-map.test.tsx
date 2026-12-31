@@ -31,14 +31,20 @@ import {
   isHighlighted,
   type FakeMap,
 } from "./helpers/fake-maplibre";
-import { resetNavigation, visits } from "./helpers/home-navigation";
-import { homeMap, OPENING } from "./helpers/home-page";
+import {
+  arrivedAt,
+  resetNavigation,
+  travelLate,
+  visits,
+} from "./helpers/home-navigation";
+import { homeMap, OPENING, rowIds, sheetHeader } from "./helpers/home-page";
 import {
   cafeHeights,
   changeScreen,
   DESKTOP,
   grab,
   installScreen,
+  isUncovered,
   PHONE,
   reachOf,
   SCREENS,
@@ -407,6 +413,62 @@ describe("where the map goes (criteria 9 and 11)", () => {
       expect(map.getCenter().lat).toBeCloseTo(40.65, 6);
       expect(map.getZoom()).toBe(13);
     }
+  });
+});
+
+// The map moves with the list's padding, not that of the cafe being left.
+describe("Back from a cafe to a list with another search", () => {
+  // A short sheet, as 611 has, leaves far more of the map than the list does.
+  beforeEach(() => {
+    Object.assign(cafeHeights, { head: 90, content: 150 });
+    travelLate();
+  });
+
+  const inOrder = (ids: number[]) => ids.sort((a, b) => a - b);
+
+  function expectDevocion(app: OpenApp, map: FakeMap): void {
+    listOn(app.root);
+    for (const id of [608, 611]) {
+      expect(isUncovered(map, pointOf(id)), `pin ${id}`).toBe(true);
+    }
+    expect(inOrder(rowIds(app.root))).toEqual([608, 611]);
+    expect(sheetHeader(app.root)).toContain("2 matches");
+  }
+
+  it.each(SCREENS)("%s: after a reload of the cafe", async (_label, size) => {
+    setScreen(size);
+    arrivedAt("/?q=devocion");
+    arrivedAt("/cafes/611", "push");
+    const { app, map } = await openWithMap("/cafes/611");
+    await app.back();
+    // While the map is on its way: every match, not those near the cafe.
+    expect(inOrder(rowIds(app.root))).toEqual([608, 611]);
+    await endGlide(map);
+    await settle(0);
+    expectDevocion(app, map);
+  });
+
+  it.each(SCREENS)("%s: to a search left before", async (_label, size) => {
+    setScreen(size);
+    const { app, map } = await openWithMap("/?q=devocion");
+    const before = map.getCenter();
+    const input = app.root.querySelector<HTMLInputElement>('input[name="q"]')!;
+    fireEvent.input(input, { target: { value: "staten island" } });
+    fireEvent.submit(input.form!);
+    await endGlide(map);
+    await settle(0);
+    await app.goTo("/cafes/2368");
+    await settle(0);
+    await endGlide(map);
+
+    act(() => window.history.go(-2));
+    await app.follow();
+    expect(inOrder(rowIds(app.root))).toEqual([608, 611]);
+    await endGlide(map);
+    await settle(0);
+    expectDevocion(app, map);
+    expect(map.getCenter().lng).toBeCloseTo(before.lng, 6);
+    expect(map.getCenter().lat).toBeCloseTo(before.lat, 6);
   });
 });
 

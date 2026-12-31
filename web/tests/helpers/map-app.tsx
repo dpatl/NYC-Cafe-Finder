@@ -22,7 +22,7 @@ import {
 import { renderToString } from "react-dom/server";
 import { expect } from "vitest";
 import { ask, propsFor, type Answer, type SearchParams } from "./cafe-page";
-import { arrivedAt, visits } from "./home-navigation";
+import { arrivedAt, travelArrived, visits } from "./home-navigation";
 import { routeAt } from "./routes";
 import { installMatchMedia } from "./search-map";
 
@@ -183,6 +183,7 @@ export async function openApp(address: string): Promise<OpenApp> {
     shown = pathOf(to);
     await act(async () => {
       if (history !== undefined) arrivedAt(to, history);
+      else travelArrived();
       view.rerender(next);
     });
   }
