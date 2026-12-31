@@ -200,6 +200,15 @@ plain circles. A cluster is a `--primary` disc with its count in
 overlap, the pin under the finger wins. MapLibre's own CSS is light only, so
 the credit and the "use Ctrl + scroll" hint take the tokens.
 
+With `focusSelected` (the home passes it, `/map` does not) an open cafe stands
+out, as in b-cafe. A see-through `--primary` ring (68px, 20% opacity) lies under
+its pin, and its display name is under the pin in the map's Noto Sans,
+`--foreground` with a `--card` outline, wrapped and drawn over any other label.
+The other single cafes become small dots, about 18px, a `--card` disc with a
+`--primary` ring and centre; their tap area stays 44px and clusters do not
+change. Closing brings the normal pins back. The name has a source of its own,
+so the pin shows also if the font does not load.
+
 For a map-first page the component takes, all optional:
 
 - `fullScreen`: the map fills its container, with no border, corners, minimum
