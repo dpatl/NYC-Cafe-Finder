@@ -1262,6 +1262,23 @@ describe("criterion 8: quick actions leave no mix", () => {
     expectPlace(app, map, before);
   });
 
+  // Review of task 462: Next drops the step to the list for the pin's, which
+  // changes no address, and Close then did nothing any more.
+  it.each(WAYS.filter(([way]) => way !== "Back"))(
+    "a direct cafe, %s, its own pin before the list arrives: it still closes",
+    async (way, leave) => {
+      const { app, map } = await open("/cafes/611");
+      if (way === "Close") fireEvent.click(closeOf(app.root));
+      else pressEscape(headingOfCafe(app.root));
+      expect(visits.at(-1)).toMatchObject({ href: "/", history: "replace" });
+      await openPin(app, map, 611);
+      expectCafe(app, map, 611);
+      await leave(app);
+      await rest(map);
+      expectList(app, map, "/");
+    },
+  );
+
   it("two pins, the second while the map goes to the first", async () => {
     const { app, map } = await open("/");
     const before = placeOf(app, map);

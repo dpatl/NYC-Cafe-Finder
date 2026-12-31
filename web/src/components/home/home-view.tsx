@@ -572,6 +572,9 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   /** A pin: from the list a new entry, from a cafe in that cafe's place. */
   function openPin(id: number) {
     const fromList = cafeIdOf(window.location.pathname) === null;
+    // Next drops a step to `/` that is still on its way. The open cafe's own pin
+    // then changes no address, so nothing else would let Close work again.
+    if (!opened.fromList) closing.current = false;
     router[fromList ? "push" : "replace"](cafeHref(id), { scroll: false });
   }
 
