@@ -278,7 +278,7 @@ needs to import `pipeline`.
   also failed, or two overlapping runs, can leave a partial one), so a publisher must
   also check completeness, for example that every built cafe has a source row and every
   linked source row's cafe is built or is in `data.unnamed_cafes`.
-- `cafe_match_holds` (task 511; input only, no step writes it; seeding is task 474): held
+- `cafe_match_holds` (task 511; input only, no step writes it; seeded by task 474): held
   keys that are not matched again while their record is unchanged (`Hold`, `split_holds`
   in `pipeline/places/build.py`; `data.holds`). Resolve a held key by adding a
   `match_decisions` row (merged, new or rejected); changing `cafe_match_reviews.status`
@@ -320,11 +320,25 @@ needs to import `pipeline`.
   3,494 overture, `pinned_by` `backfill`) and `cafe_overrides` (1: cafe 3474 name).
   `match_decisions` is empty (all 4,868 reviews pending). `harvest_request_id` is null
   on every backfilled row. Request 114 is the origin (its notes count 8053 + 54 = 8107);
-  it is not linked because `raw` names no release. Task 474 is to set the id on the
-  backfilled rows.
+  it was not linked because `raw` names no release. Task 474 set it on all 8,107
+  (`supabase/loads/2026-12-30_task474_overture_harvest_request.sql`).
   Later hand edits of a build-owned `cafes` field need a `cafe_overrides` row.
 - Live check: `supabase/checks/places_state_backfill_live_check.sql` (compares with the
   live links, so later loads into `cafe_sources` will show as differences).
+
+### Places comparison (task 474)
+
+- `python -m pipeline places-compare [--json]` (`pipeline/places/compare.py`): selects only;
+  `read_tables(client)` then the pure `compare(build_id, tables)`. Kinds `missing_cafe`,
+  `relinked_key`, `missing_review`, `changed_review`, `field_source_request`,
+  `missing_mention_cafe`, `value`, `extra_cafe`, `extra_link`, `extra_review`. It does not
+  compare field source values. Exit 1 unless there is exactly one build. It needs the
+  service key, so it cannot run from an agent session; it has no workflow step.
+- `cafe_match_holds` was seeded from the live reviews (4,613 keys, 4,868 reviews,
+  `supabase/loads/2026-12-30_task474_match_holds.sql`).
+- Live result (`docs/places_build_compare_2026-12-30.md`): build and live agree. Only the
+  harvest request of the DOHMH field sources differs (735 in the build, 113 live; accepted).
+- `cafe_overrides` also pins the websites of cafes 267 and 642 (closed Overture records).
 
 ### Documents load: never downgrade (tasks 47, 50 and 54)
 
