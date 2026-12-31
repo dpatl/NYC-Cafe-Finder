@@ -336,6 +336,8 @@ needs to import `pipeline`.
   service key, so it cannot run from an agent session; it has no workflow step.
 - `cafe_match_holds` was seeded from the live reviews (4,613 keys, 4,868 reviews,
   `supabase/loads/2026-12-30_task474_match_holds.sql`).
+  Live runs with `extra_float_digits = 0`: a `real` put into jsonb or text there is rounded
+  to 6 digits, so set it to 1 in the transaction first, and compare scores as `real`.
 - Live result (`docs/places_build_compare_2026-12-30.md`): build and live agree. Only the
   harvest request of the DOHMH field sources differs (735 in the build, 113 live; accepted).
 - `cafe_overrides` also pins the websites of cafes 267 and 642 (closed Overture records).
