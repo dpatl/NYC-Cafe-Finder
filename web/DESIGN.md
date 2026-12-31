@@ -369,7 +369,11 @@ centred column (see Spacing).
   "Good to know" has its `FactIcon` when confirmed and a neutral dot otherwise.
   Then one muted line when it applies, "Not enough info yet for a summary." with
   facts, or "Not enough info yet to say what it is like to work here." without;
-  "Hours" (`h2`) as a plain list; "Address" (`h2`) with a pin icon, the line and
+  "Hours" (`h2`) as a plain list; for a cafe without work facts,
+  "Work-friendly cafes nearby" (`h2`) over up to three `CafeRow`s with area and
+  distance on the second line, each a card of its own, 8px apart, set off by a
+  `--border` edge and `shadow-float` because the sheet has the card's colour (a
+  row replaces the history entry); "Address" (`h2`) with a pin icon, the line and
   a small "Open in Apple Maps" link. A part with nothing to show is left out with
   its heading: no stand-in. The map puts the cafe in the middle of what the sheet
   leaves uncovered. Designed for the sparse cafe first.
