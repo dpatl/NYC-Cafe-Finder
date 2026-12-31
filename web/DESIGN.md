@@ -274,8 +274,10 @@ bottom edges, or the phone's safe area where that is more, with 30px corners and
 `shadow-float`. The page keeps its position (`position`, `onPositionChange`):
 
 - **peek**: the grab bar and header only; the content takes no focus. 96px tall,
-  or as tall as the grab bar and header where those need more (the sheet
-  measures them), on top of the gap under it, so the safe area cuts nothing off.
+  or as tall as the grab bar and header where those need more, on top of the gap
+  under it, so the safe area cuts nothing off. It has that height from the first
+  paint, without growing into it: CSS gives it until the scripts run, then the
+  sheet measures the header.
 - **half**: the top edge 478px above the bottom (`halfHeight` changes it), never
   below peek or above full.
 - **full**: up to 10px below the top of the window.
