@@ -5,6 +5,7 @@
 // heights, which the grab bar and header drag; from 900px a side panel.
 
 import { X } from "lucide-react";
+import Link from "next/link";
 import {
   useEffect,
   useLayoutEffect,
@@ -42,6 +43,12 @@ const SLOP = 6;
 const FLICK_SPEED = 0.4;
 /** How far back the speed is read, so that a finger at rest has none. */
 const FLICK_WINDOW = 100;
+
+/** The Close control: 32px drawn, 44px to tap. */
+const CLOSE =
+  "group absolute top-3 right-3 flex size-11 items-center justify-center rounded-full outline-none";
+const CLOSE_FACE =
+  "flex size-8 items-center justify-center rounded-full bg-card text-card-foreground shadow-float group-focus-visible:ring-2 group-focus-visible:ring-ring";
 
 interface Sample {
   y: number;
@@ -100,8 +107,14 @@ export interface SheetProps {
   surface?: "background" | "card";
   /** Gives the sheet a Close button. */
   onClose?: () => void;
+  /** Gives it a Close link instead, which also works without scripts. */
+  closeHref?: string;
   /** Height of `half` in pixels, on a phone. */
   halfHeight?: number;
+  /** `half` is only as high as the header and content, at most `halfHeight`. */
+  fitContent?: boolean;
+  /** How far the resting sheet reaches up a phone; not said at `full`. */
+  onRestReach?: (px: number) => void;
   /** Pixels from the top of the window, from 900px up. */
   top?: number;
   /** The part that scrolls, under the header. */
@@ -117,7 +130,10 @@ export function Sheet({
   children,
   surface = "background",
   onClose,
+  closeHref,
   halfHeight = 478,
+  fitContent = false,
+  onRestReach,
   top = 20,
   contentRef,
   onContentScroll,
@@ -131,14 +147,31 @@ export function Sheet({
   /** Height of the grab bar and header; null until measured. */
   const [headHeight, setHeadHeight] = useState<number | null>(null);
   const peekHeight = Math.max(PEEK_HEIGHT, headHeight ?? 0);
+  /** With `fitContent`: the content's height and the gap under the sheet. */
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [body, setBody] = useState<{ height: number; gap: number } | null>(
+    null,
+  );
+  const half =
+    fitContent && body !== null
+      ? Math.min(
+          halfHeight,
+          Math.ceil((headHeight ?? 0) + body.height) + body.gap,
+        )
+      : halfHeight;
   const latest = useRef({
     position,
     onPositionChange,
     peekHeight,
-    halfHeight,
+    halfHeight: half,
   });
   useLayoutEffect(() => {
-    latest.current = { position, onPositionChange, peekHeight, halfHeight };
+    latest.current = {
+      position,
+      onPositionChange,
+      peekHeight,
+      halfHeight: half,
+    };
   });
   useEffect(() => () => endDrag.current?.(), []);
   // Measured before the first paint. The header can grow later without this
@@ -147,18 +180,48 @@ export function Sheet({
   useLayoutEffect(() => {
     const head = headRef.current;
     if (head === null) return;
-    const measure = () => setHeadHeight(head.getBoundingClientRect().height);
+    const content = bodyRef.current;
+    const measure = () => {
+      setHeadHeight(head.getBoundingClientRect().height);
+      if (content === null) return;
+      const height = content.getBoundingClientRect().height;
+      // The gap is CSS (`env()`). A panel has none: its `bottom` is not one.
+      const bottom = window.getComputedStyle(head.parentElement!).bottom;
+      const gap = isWide() ? MIN_GAP : parseFloat(bottom) || MIN_GAP;
+      setBody((old) => {
+        // Nothing laid out yet says nothing about the height.
+        if (height <= 0) return null;
+        return old?.height === height && old.gap === gap
+          ? old
+          : { height, gap };
+      });
+    };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(head);
+    if (content !== null) observer.observe(content);
     return () => observer.disconnect();
-  }, []);
+  }, [wide]);
+
+  useLayoutEffect(() => {
+    if (onRestReach === undefined || position === "full") return;
+    if (headHeight === null) return;
+    if (position === "half" && fitContent && body === null) return;
+    const full = window.innerHeight - FULL_GAP;
+    const peek = Math.min(peekHeight + (body?.gap ?? MIN_GAP), full);
+    onRestReach(
+      position === "peek" ? peek : Math.min(Math.max(half, peek), full),
+    );
+  }, [onRestReach, position, headHeight, peekHeight, fitContent, body, half]);
 
   const hidden = position === "peek" && dragReach === null;
   // In the server's HTML nothing is measured yet: the header's own layout then
   // gives peek its height. The change from `auto` to the measured height has no
   // transition, so it does not show.
+  // The same for a `half` that fits its content: until it is measured, CSS
+  // makes the sheet as high as the content, up to `halfHeight`.
+  const unfitted = fitContent && position === "half" && body === null;
   const unmeasured = position === "peek" && headHeight === null;
 
   function press(event: ReactPointerEvent<HTMLDivElement>) {
@@ -264,7 +327,7 @@ export function Sheet({
       ? `${dragReach}px`
       : {
           peek: `calc(${peekReach})`,
-          half: `max(${halfHeight}px, ${peekReach})`,
+          half: `max(${half}px, ${peekReach})`,
           full: "100dvh",
         }[position];
 
@@ -274,7 +337,11 @@ export function Sheet({
       data-slot="sheet"
       data-position={position}
       style={
-        { "--sheet-reach": reach, "--sheet-top": `${top}px` } as CSSProperties
+        {
+          "--sheet-reach": reach,
+          "--sheet-top": `${top}px`,
+          "--sheet-most": `${halfHeight}px`,
+        } as CSSProperties
       }
       className={cn(
         "fixed z-40 flex flex-col overflow-hidden text-card-foreground shadow-float",
@@ -284,7 +351,9 @@ export function Sheet({
         unmeasured
           ? // 96px is `PEEK_HEIGHT`; the most is the height of `full`.
             "h-auto max-wide:max-h-[calc(100dvh-var(--sheet-gap)-max(10px,env(safe-area-inset-top)))] max-wide:min-h-[96px]"
-          : "h-[min(var(--sheet-reach)-var(--sheet-gap),100dvh-var(--sheet-gap)-max(10px,env(safe-area-inset-top)))]",
+          : unfitted
+            ? "h-auto max-wide:max-h-[calc(min(var(--sheet-most),100dvh-10px)-var(--sheet-gap))]"
+            : "h-[min(var(--sheet-reach)-var(--sheet-gap),100dvh-var(--sheet-gap)-max(10px,env(safe-area-inset-top)))]",
         // From 900px: a panel as tall as its content, 20px above the bottom.
         "wide:top-(--sheet-top) wide:right-auto wide:bottom-auto wide:left-5 wide:h-auto wide:max-h-[calc(100dvh-var(--sheet-top)-1.25rem)] wide:w-102 wide:rounded-2xl",
         dragReach === null
@@ -309,7 +378,7 @@ export function Sheet({
         >
           <span className="h-1.25 w-9 rounded-full bg-input" />
         </button>
-        <div className={cn(onClose && "pr-14")}>{header}</div>
+        <div className={cn((onClose || closeHref) && "pr-14")}>{header}</div>
       </div>
       <div
         ref={contentRef}
@@ -326,16 +395,31 @@ export function Sheet({
           unmeasured && "max-wide:h-0",
         )}
       >
-        {children}
+        {fitContent ? <div ref={bodyRef}>{children}</div> : children}
       </div>
+      {closeHref !== undefined && (
+        <Link
+          href={closeHref}
+          scroll={false}
+          aria-label="Close"
+          className={CLOSE}
+        >
+          <span className={CLOSE_FACE}>
+            {/* A character, so that the link holds text. */}
+            <span aria-hidden="true" className="text-2xl leading-none">
+              ×
+            </span>
+          </span>
+        </Link>
+      )}
       {onClose && (
         <button
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="group absolute top-3 right-3 flex size-11 items-center justify-center rounded-full outline-none"
+          className={CLOSE}
         >
-          <span className="flex size-8 items-center justify-center rounded-full bg-card text-card-foreground shadow-float group-focus-visible:ring-2 group-focus-visible:ring-ring">
+          <span className={CLOSE_FACE}>
             <X aria-hidden className="size-4" />
           </span>
         </button>

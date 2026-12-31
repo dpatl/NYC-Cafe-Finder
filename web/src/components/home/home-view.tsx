@@ -1,6 +1,10 @@
-// Task 452: the home page's map, search bar and list sheet. The selected cafe,
-// the sheet's position and the map's padding are kept here, in one place (the
-// seam for the cafe sheet, task 127).
+// Task 452: the home page's map, search bar and list sheet. The sheet's
+// position and the map's padding are kept here, in one place.
+//
+// Task 461: the layout of `/` and `/cafes/<id>` draws this view, so it stays
+// mounted from one to the other. The address says which cafe is open; its page
+// is `children`, which holds the cafe's sheet, in place of the list. The list
+// keeps what it showed, and where it stood, while the map goes to the cafe.
 //
 // Task 453: once the map has said what it shows, the list is the matches in the
 // uncovered part of it, 30 rows at a time. Where the page was left is kept in
@@ -23,7 +27,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -34,8 +38,10 @@ import {
   useSyncExternalStore,
   type FocusEvent,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
+import { CafeSheetHost } from "@/components/home/cafe-sheet";
 import { ChipRow } from "@/components/home/chip-row";
 import { LocationLine } from "@/components/home/location-line";
 import { SearchBar } from "@/components/home/search-bar";
@@ -81,12 +87,23 @@ import {
 import { isCentredOn, NEAR_ZOOM } from "@/lib/home/near";
 import { inOpeningArea, OPENING } from "@/lib/home/opening";
 import { parseSearch, type Wish } from "@/lib/search/parse";
+import { cafeIdOf } from "@/lib/site";
 
 interface HomeViewProps {
-  selectedId: number | null;
+  /** The page: the home's heading, or the open cafe's sheet. */
+  children?: ReactNode;
   /** Every cafe, in the order of a search that asks for nothing. */
   cafes: readonly HomeCafe[];
 }
+
+/**
+ * Whether the search bar and the chips stay while a cafe is open. They do not,
+ * as in the picked picture; opportunity 140 asks the owner.
+ */
+const SEARCH_WITH_CAFE = false;
+
+/** The least zoom at which a cafe is shown. */
+const CAFE_ZOOM = 15;
 
 /** Rows drawn at first, and added by each "Show 30 more". */
 const STEP = 30;
@@ -154,6 +171,19 @@ function covered(
     Math.min(CHIPS_END, height - bottom - LEAST_ROOM),
   );
   return { top, right: 0, bottom, left: 0 };
+}
+
+/** The same under an open cafe's sheet or panel. */
+function coveredByCafe(
+  wide: boolean,
+  height: number,
+  reach: number,
+): MapPadding {
+  if (wide) return covered(wide, height, "half");
+  const top = SEARCH_WITH_CAFE
+    ? Math.max(BAR_END, Math.min(CHIPS_END, height - reach - LEAST_ROOM))
+    : 0;
+  return { top, right: 0, bottom: reach, left: 0 };
 }
 
 const cafeHref = (id: number) => `/cafes/${id}`;
@@ -275,11 +305,23 @@ function Rows({
 
 const number = (value: number) => value.toLocaleString("en-US");
 
-export function HomeView({ selectedId, cafes }: HomeViewProps) {
+export function HomeView({ children, cafes }: HomeViewProps) {
   const wide = useSyncExternalStore(watchWidth, isWide, unknownWidth);
   const height = useSyncExternalStore(watchHeight, windowHeight, unknownHeight);
+  const selectedId = cafeIdOf(usePathname());
+  const cafeOpen = selectedId !== null;
+  const searchHidden = cafeOpen && !SEARCH_WITH_CAFE;
+  const selected = useMemo(
+    () => cafes.find(({ id }) => id === selectedId),
+    [cafes, selectedId],
+  );
+  /** Where the open cafe is, if it is on the map. */
+  const place = selected !== undefined && isMapped(selected) ? selected : null;
+  // A cafe's address has no search: the one of the list behind it is kept.
   const params = useSearchParams();
-  const query = params.toString();
+  const [kept, setKept] = useState(cafeOpen ? "" : params.toString());
+  const query = cafeOpen ? kept : params.toString();
+  if (query !== kept) setKept(query);
   const state = useMemo(() => stateOf(new URLSearchParams(query)), [query]);
   const { q } = state;
   const chips = useMemo(() => chipsOn(state), [state]);
@@ -310,6 +352,23 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
     viewNow.current = next;
     setView(next);
   }, []);
+  // The list keeps its view while a cafe is open. The zoom is still followed,
+  // as a cafe opens at the zoom the map has.
+  const [zoom, setZoom] = useState(left?.view?.zoom ?? CAFE_ZOOM);
+  const latestView = useRef<MapView | null>(null);
+  const openRef = useRef(cafeOpen);
+  const seeView = useCallback(
+    (next: MapView) => {
+      latestView.current = next;
+      setZoom(next.zoom);
+      if (!openRef.current) showView(next);
+    },
+    [showView],
+  );
+  // Before the map's own effects, which may report as the list comes back.
+  useLayoutEffect(() => {
+    openRef.current = cafeOpen;
+  }, [cafeOpen]);
   const [showUnmapped, setShowUnmapped] = useState(left?.showUnmapped ?? false);
   /** How often "Clear all" has emptied the search box. */
   const [cleared, setCleared] = useState(0);
@@ -364,15 +423,46 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
 
   // The map moves only for a new key: on the first load, a search that names a
   // place or a cafe, and Back or Forward. Never for a chip.
+  const [opening] = useState(() => {
+    if (place !== null) {
+      const center: [number, number] = [place.longitude, place.latitude];
+      return { center, zoom: CAFE_ZOOM };
+    }
+    return left?.view ? standingAt(left.view) : OPENING;
+  });
   const [camera, setCamera] = useState<MapCamera>(() => ({
     key: 0,
-    ...(left?.view
-      ? standingAt(left.view)
+    ...(place !== null || left?.view
+      ? opening
       : cameraTarget(pins, movesMap(cafes, state))),
   }));
-  const [opening] = useState(() =>
-    left?.view ? standingAt(left.view) : OPENING,
-  );
+
+  /** How far the open cafe's sheet reaches, once it has measured itself. */
+  const [sheetReach, setSheetReach] = useState<{
+    id: number;
+    px: number;
+  } | null>(null);
+  const onReach = useCallback((id: number, px: number) => {
+    setSheetReach((old) =>
+      old?.id === id && old.px === px ? old : { id, px },
+    );
+  }, []);
+  if (!cafeOpen && sheetReach !== null) setSheetReach(null);
+  const reach = sheetReach?.id === selectedId ? sheetReach.px : null;
+  // Once for each cafe that is opened, when its sheet is measured: the padding
+  // of that drawing is then the one the move uses.
+  const [movedTo, setMovedTo] = useState<number | null>(null);
+  if (!cafeOpen && movedTo !== null) setMovedTo(null);
+  if (reach !== null && movedTo !== selectedId) {
+    setMovedTo(selectedId);
+    if (place !== null) {
+      setCamera({
+        key: Number(camera.key) + 1,
+        center: [place.longitude, place.latitude],
+        zoom: Math.max(zoom, CAFE_ZOOM),
+      });
+    }
+  }
 
   /** Where the visitor was found to be. */
   const [here, setHere] = useState<[number, number] | null>(null);
@@ -386,6 +476,11 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
   }, []);
   const location = useLocation(goHere);
   const near = here !== null && view !== null && isCentredOn(view, here);
+  // A location that arrives late must not take the map from an open cafe.
+  const { stop: stopLocating } = location;
+  useEffect(() => {
+    if (cafeOpen) stopLocating();
+  }, [cafeOpen, stopLocating]);
 
   /** The search of the history entry that is shown. */
   const entry = useRef(q);
@@ -484,6 +579,8 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
       if (window.location.pathname !== "/") return;
       const next = stateNow();
       const from = entry.current;
+      // Back from a cafe: the list is as it was, and the map stays.
+      if (next.q === from) return;
       entry.current = next.q;
       rememberView(from, viewNow.current);
       setShowUnmapped(false);
@@ -495,7 +592,7 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
           key: Number(key) + 1,
           ...standingAt(saved),
         }));
-      } else if (next.q !== from && movesMap(cafes, next) && target.length) {
+      } else if (movesMap(cafes, next) && target.length) {
         showView(null);
         setCamera(({ key }) => ({
           key: Number(key) + 1,
@@ -510,13 +607,17 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
   const geojson = useMemo<PublicMapGeoJson>(
     () => ({
       type: "FeatureCollection",
-      features: pins.map(({ id, name, latitude, longitude, workFriendly }) => ({
+      // The open cafe has its pin, also when the filters leave it out.
+      features: (place === null || pins.some(({ id }) => id === place.id)
+        ? pins
+        : [...pins, place]
+      ).map(({ id, name, latitude, longitude, workFriendly }) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [longitude, latitude] },
         properties: { id, name, workFriendly: !!workFriendly },
       })),
     }),
-    [pins],
+    [pins, place],
   );
 
   const scroller = useRef<HTMLDivElement>(null);
@@ -525,14 +626,17 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
   /** The focused row or button of the list. */
   const focused = useRef<Element | null>(null);
 
+  /** Where the list's scroll stands, also while it is not drawn. */
+  const scrolled = useRef(left?.scroll ?? 0);
   useLayoutEffect(() => {
-    if (scroller.current && left) scroller.current.scrollTop = left.scroll;
-  }, [left]);
+    if (scroller.current) scroller.current.scrollTop = scrolled.current;
+  }, [cafeOpen]);
 
   const seen = useRef(paging.cafes);
   useLayoutEffect(() => {
     if (seen.current === paging.cafes) return;
     seen.current = paging.cafes;
+    scrolled.current = 0;
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [paging.cafes]);
 
@@ -551,7 +655,7 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
       resting,
       limit: paging.limit,
       showUnmapped,
-      scroll: scroller.current?.scrollTop ?? 0,
+      scroll: scrolled.current,
     });
   }, [q, view, position, resting, paging, showUnmapped]);
 
@@ -575,184 +679,217 @@ export function HomeView({ selectedId, cafes }: HomeViewProps) {
   const nowhere = asked && found.length === 0;
   const noneHere = view !== null && listed.length === 0 && found.length > 0;
 
-  // The order is that of the Tab key: the search box, the list, the map.
+  // Back from a cafe on a desktop, whose panel covers what the cafe's did, the
+  // map has nothing new to say: the list takes what it said last. A phone's map
+  // reports again, as the covered part changes.
+  const wasOpen = useRef(cafeOpen);
+  useEffect(() => {
+    if (wasOpen.current && !cafeOpen && wide && latestView.current) {
+      showView(latestView.current);
+    }
+    wasOpen.current = cafeOpen;
+  }, [cafeOpen, wide, showView]);
+
+  const sheetHost = useMemo(
+    () => ({
+      closeHref: homeStateHref(stateOf(new URLSearchParams(query))),
+      top: SEARCH_WITH_CAFE ? 84 : 20,
+      onReach,
+    }),
+    [query, onReach],
+  );
+
+  // The order is that of the Tab key: the search box, the list or the cafe,
+  // the map.
   return (
     <>
-      <SearchBar
-        q={q}
-        tapped={state.with}
-        cleared={cleared}
-        onSearch={search}
-      />
-      <ChipRow
-        on={chips.on}
-        extra={chips.extra}
-        onToggle={toggle}
-        onRemove={(key) => change(turnOff(stateNow(), key))}
-        near={near}
-        locating={location.status === "waiting"}
-        onNear={location.locate}
-      />
-      <LocationLine status={location.status} centred={near} />
-      <Sheet
-        label="Cafes nearby"
-        position={position}
-        onPositionChange={setPosition}
-        top={84}
-        contentRef={scroller}
-        onContentScroll={(event) =>
-          rememberScroll(event.currentTarget.scrollTop)
-        }
-        header={
-          // One region, there from the start, so that a new count is said.
-          <div
-            aria-live="polite"
-            aria-atomic="true"
-            className="flex items-baseline justify-between gap-3 px-5 pt-1 pb-2 wide:px-5.5 wide:pt-4"
-          >
-            <h2
-              ref={heading}
-              tabIndex={-1}
-              className="flex-none rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <CafeSheetHost value={sheetHost}>{children}</CafeSheetHost>
+      {!searchHidden && (
+        <>
+          <SearchBar
+            q={q}
+            tapped={state.with}
+            cleared={cleared}
+            onSearch={search}
+          />
+          <ChipRow
+            on={chips.on}
+            extra={chips.extra}
+            onToggle={toggle}
+            onRemove={(key) => change(turnOff(stateNow(), key))}
+            near={near}
+            locating={location.status === "waiting"}
+            onNear={location.locate}
+          />
+          <LocationLine status={location.status} centred={near} />
+        </>
+      )}
+      {!cafeOpen && (
+        <Sheet
+          label="Cafes nearby"
+          position={position}
+          onPositionChange={setPosition}
+          top={84}
+          contentRef={scroller}
+          onContentScroll={(event) => {
+            scrolled.current = event.currentTarget.scrollTop;
+            rememberScroll(scrolled.current);
+          }}
+          header={
+            // One region, there from the start, so that a new count is said.
+            <div
+              aria-live="polite"
+              aria-atomic="true"
+              className="flex items-baseline justify-between gap-3 px-5 pt-1 pb-2 wide:px-5.5 wide:pt-4"
             >
-              {title}
-            </h2>
-            <p className="min-w-0 truncate text-sm text-muted-foreground">
-              {beside}
-            </p>
-          </div>
-        }
-      >
-        {/* The room around the rows keeps their rings whole. */}
-        <div
-          className="flex flex-col gap-2 px-2.5 pt-1 pb-2.5"
-          onFocus={(event: FocusEvent) => (focused.current = event.target)}
-          // Not called for an element that React removes.
-          onBlur={() => (focused.current = null)}
-        >
-          <div className="flex flex-col gap-1 px-2.5 empty:hidden">
-            {wishOn && (
-              <p className="text-sm text-muted-foreground">
-                Showing only cafes where this is confirmed. Others may have it
-                too.
-              </p>
-            )}
-            {chips.hoursUnknown && (
-              <p className="text-sm text-muted-foreground">
-                We have no opening hours yet, so this list is not filtered by
-                them.
-              </p>
-            )}
-            <SearchNotes
-              parsed={parsed}
-              textUsed={parsed.text.length > 0 && !ignored}
-            />
-            {unconfirmed.map((wish) => (
-              <p key={wish} className="text-sm text-muted-foreground">
-                No cafe here is confirmed {CONFIRMED_AS[wish]} yet.
-              </p>
-            ))}
-          </div>
-          {noMatch && !asked && (
-            <p className="px-2.5">There are no cafes to list here yet.</p>
-          )}
-          {nowhere && <p className="px-2.5">No cafes match this search.</p>}
-          {noneHere && (
-            <p className="px-2.5">
-              {filtering ? "No matches here." : "No cafes here."}
-            </p>
-          )}
-          {rows.length > 0 && (
-            <div ref={list}>
-              <Rows cafes={rows} selectedId={selectedId} />
-            </div>
-          )}
-          {listed.length > rows.length && (
-            <Button
-              variant="secondary"
-              size="touch"
-              className="self-center"
-              onClick={showMore}
-            >
-              Show {STEP} more
-            </Button>
-          )}
-          {/* The ways on: under the rows, the main one first. */}
-          <div className="flex flex-col items-center gap-2 px-2.5 empty:hidden">
-            {nearest > 0 && (
-              <Button size="touch" className={OFFER} onClick={showNearest}>
-                Show the nearest {nearest === 1 ? "match" : nearest}
-              </Button>
-            )}
-            {noneHere && !filtering && (
-              <Button
-                size="touch"
-                className={OFFER}
-                onClick={() => moveTo(OPENING)}
+              <h2
+                ref={heading}
+                tabIndex={-1}
+                className="flex-none rounded-sm text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Back to New York cafes
-              </Button>
+                {title}
+              </h2>
+              <p className="min-w-0 truncate text-sm text-muted-foreground">
+                {beside}
+              </p>
+            </div>
+          }
+        >
+          {/* The room around the rows keeps their rings whole. */}
+          <div
+            className="flex flex-col gap-2 px-2.5 pt-1 pb-2.5"
+            onFocus={(event: FocusEvent) => (focused.current = event.target)}
+            // Not called for an element that React removes.
+            onBlur={() => (focused.current = null)}
+          >
+            <div className="flex flex-col gap-1 px-2.5 empty:hidden">
+              {wishOn && (
+                <p className="text-sm text-muted-foreground">
+                  Showing only cafes where this is confirmed. Others may have it
+                  too.
+                </p>
+              )}
+              {chips.hoursUnknown && (
+                <p className="text-sm text-muted-foreground">
+                  We have no opening hours yet, so this list is not filtered by
+                  them.
+                </p>
+              )}
+              <SearchNotes
+                parsed={parsed}
+                textUsed={parsed.text.length > 0 && !ignored}
+              />
+              {unconfirmed.map((wish) => (
+                <p key={wish} className="text-sm text-muted-foreground">
+                  No cafe here is confirmed {CONFIRMED_AS[wish]} yet.
+                </p>
+              ))}
+            </div>
+            {noMatch && !asked && (
+              <p className="px-2.5">There are no cafes to list here yet.</p>
             )}
-            {drops.map(({ key, label, count }) => (
+            {nowhere && <p className="px-2.5">No cafes match this search.</p>}
+            {noneHere && (
+              <p className="px-2.5">
+                {filtering ? "No matches here." : "No cafes here."}
+              </p>
+            )}
+            {rows.length > 0 && (
+              <div ref={list}>
+                <Rows cafes={rows} selectedId={selectedId} />
+              </div>
+            )}
+            {listed.length > rows.length && (
               <Button
-                key={key}
                 variant="secondary"
                 size="touch"
-                className={OFFER}
-                onClick={() => drop(key)}
+                className="self-center"
+                onClick={showMore}
               >
-                Drop {label} ({number(count)})
+                Show {STEP} more
               </Button>
-            ))}
-            {nowhere && (
-              // Not a `Link`: that would ask the server for the page.
-              // eslint-disable-next-line @next/next/no-html-link-for-pages
-              <a href="/" className={LINK} onClick={clearAll}>
-                Clear all
-              </a>
             )}
-          </div>
-          {view !== null && asked && unmapped.length > 0 && (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-x-3 px-2.5 text-sm text-muted-foreground">
-                <p>
-                  {unmapped.length === 1
-                    ? "1 matching cafe is not on the map."
-                    : `${number(unmapped.length)} matching cafes are not on the map.`}
-                </p>
-                <button
-                  type="button"
-                  aria-expanded={showUnmapped}
-                  className={LINK}
-                  onClick={() => setShowUnmapped(!showUnmapped)}
-                >
-                  {showUnmapped ? "Hide" : "Show"}{" "}
-                  {unmapped.length === 1 ? "it" : "them"}
-                </button>
-              </div>
-              {showUnmapped && (
-                <Rows cafes={unmapped} selectedId={selectedId} />
+            {/* The ways on: under the rows, the main one first. */}
+            <div className="flex flex-col items-center gap-2 px-2.5 empty:hidden">
+              {nearest > 0 && (
+                <Button size="touch" className={OFFER} onClick={showNearest}>
+                  Show the nearest {nearest === 1 ? "match" : nearest}
+                </Button>
               )}
-            </>
-          )}
-          <Link
-            href="/cafes"
-            prefetch={false}
-            className={`${LINK} self-center px-2.5 text-sm text-muted-foreground`}
-          >
-            Owner
-          </Link>
-        </div>
-      </Sheet>
+              {noneHere && !filtering && (
+                <Button
+                  size="touch"
+                  className={OFFER}
+                  onClick={() => moveTo(OPENING)}
+                >
+                  Back to New York cafes
+                </Button>
+              )}
+              {drops.map(({ key, label, count }) => (
+                <Button
+                  key={key}
+                  variant="secondary"
+                  size="touch"
+                  className={OFFER}
+                  onClick={() => drop(key)}
+                >
+                  Drop {label} ({number(count)})
+                </Button>
+              ))}
+              {nowhere && (
+                // Not a `Link`: that would ask the server for the page.
+                // eslint-disable-next-line @next/next/no-html-link-for-pages
+                <a href="/" className={LINK} onClick={clearAll}>
+                  Clear all
+                </a>
+              )}
+            </div>
+            {view !== null && asked && unmapped.length > 0 && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 px-2.5 text-sm text-muted-foreground">
+                  <p>
+                    {unmapped.length === 1
+                      ? "1 matching cafe is not on the map."
+                      : `${number(unmapped.length)} matching cafes are not on the map.`}
+                  </p>
+                  <button
+                    type="button"
+                    aria-expanded={showUnmapped}
+                    className={LINK}
+                    onClick={() => setShowUnmapped(!showUnmapped)}
+                  >
+                    {showUnmapped ? "Hide" : "Show"}{" "}
+                    {unmapped.length === 1 ? "it" : "them"}
+                  </button>
+                </div>
+                {showUnmapped && (
+                  <Rows cafes={unmapped} selectedId={selectedId} />
+                )}
+              </>
+            )}
+            <Link
+              href="/cafes"
+              prefetch={false}
+              className={`${LINK} self-center px-2.5 text-sm text-muted-foreground`}
+            >
+              Owner
+            </Link>
+          </div>
+        </Sheet>
+      )}
       {/* Under the search bar, the chips and the sheet. */}
       <div className="fixed inset-0 z-0">
         {wide !== null && (
           <LazyPublicMap
             fullScreen
             opening={opening}
-            padding={covered(wide, height, resting)}
+            padding={
+              reach === null
+                ? covered(wide, height, resting)
+                : coveredByCafe(wide, height, reach)
+            }
             camera={camera}
-            onView={showView}
+            onView={seeView}
             geojson={geojson}
             here={here ?? undefined}
             selectedId={selectedId}

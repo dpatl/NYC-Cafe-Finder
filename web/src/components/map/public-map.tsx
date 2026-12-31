@@ -9,11 +9,6 @@
 // never hides it. A click is matched to one thing: the selected pin, else the
 // pin under it, else the cluster under it, else the nearest pin within 22px.
 //
-// With `focus` (task 309, the one-cafe map of the public page) it starts at
-// street level on that point, asks for two fingers or a modifier key to move
-// (`cooperativeGestures`), so the page still scrolls, has no count note and
-// takes its height from the caller.
-//
 // With `fit` (task 333) it shows the bounds of the features, at the start and
 // again when their places change, and the map credit sits under the map instead
 // of over it, where it would cover the southernmost pins of a narrow map. With
@@ -88,11 +83,6 @@ export interface PublicMapProps {
   geojson: PublicMapGeoJson;
   selectedId: number | null;
   onSelectHref: (id: number) => string;
-  /**
-   * `[longitude, latitude]` of the one-cafe map, read when the map is made.
-   * A click then goes nowhere: `onSelectHref` is never called.
-   */
-  focus?: [number, number];
   /** Show the bounds of the features; read when the map is made. */
   fit?: boolean;
   onSelect?: (id: number) => void;
@@ -156,13 +146,13 @@ const NYC_BOUNDS: LngLatBoundsLike = [
   [NEW_YORK.east, NEW_YORK.north],
 ];
 
-/** Street level, for the one-cafe map and the closest a fit goes. */
-const FOCUS_ZOOM = 15;
+/** Street level: the closest a fit goes. */
+const STREET_ZOOM = 15;
 
 /** The room left around what is fitted, in px. */
 const FIT_MARGIN = 40;
 
-const FIT_OPTIONS = { padding: FIT_MARGIN, maxZoom: FOCUS_ZOOM };
+const FIT_OPTIONS = { padding: FIT_MARGIN, maxZoom: STREET_ZOOM };
 
 const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -186,7 +176,7 @@ function fitOptions(container: HTMLElement, covered: MapPadding) {
     left + right >= container.clientWidth ||
     top + bottom >= container.clientHeight;
   if (none || full) return FIT_OPTIONS;
-  return { padding: fitInsets(container, covered), maxZoom: FOCUS_ZOOM };
+  return { padding: fitInsets(container, covered), maxZoom: STREET_ZOOM };
 }
 
 /**
@@ -221,7 +211,7 @@ function moveCamera(
     ],
     {
       padding: fitInsets(map.getContainer(), covered),
-      maxZoom: FOCUS_ZOOM,
+      maxZoom: STREET_ZOOM,
       bearing: map.getBearing(),
     },
   );
@@ -584,7 +574,6 @@ export function PublicMap({
   geojson,
   selectedId,
   onSelectHref,
-  focus,
   fit,
   onSelect,
   fullScreen = false,
@@ -602,7 +591,6 @@ export function PublicMap({
   const selectedRef = useRef(selectedId);
   const hrefRef = useRef(onSelectHref);
   const routerRef = useRef(router);
-  const focusRef = useRef(focus);
   const fitRef = useRef(fit);
   const fittedRef = useRef("");
   const onSelectRef = useRef(onSelect);
@@ -635,7 +623,6 @@ export function PublicMap({
     (container: HTMLDivElement | null) => {
       if (container === null) return;
       setWorkerUrl(WORKER_URL);
-      const center = focusRef.current;
       const start = openingRef.current;
       // Absent outside a browser (tests): the map is then light and stays so.
       const darkTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -646,16 +633,14 @@ export function PublicMap({
           container,
           style: styleUrl(darkTheme?.matches ?? false),
           // Not both: MapLibre would use `bounds` instead of the center.
-          ...(center !== undefined
-            ? { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }
-            : start !== undefined
-              ? { center: start.center, zoom: start.zoom }
-              : fitRef.current
-                ? {
-                    bounds: featureBounds(geojsonRef.current),
-                    fitBoundsOptions: fitOptions(container, paddingRef.current),
-                  }
-                : { bounds: NYC_BOUNDS }),
+          ...(start !== undefined
+            ? { center: start.center, zoom: start.zoom }
+            : fitRef.current
+              ? {
+                  bounds: featureBounds(geojsonRef.current),
+                  fitBoundsOptions: fitOptions(container, paddingRef.current),
+                }
+              : { bounds: NYC_BOUNDS }),
           // With `fit` or `fullScreen` the effect below places the credit.
           attributionControl: fitRef.current || full ? false : CREDIT_OPTIONS,
         });
@@ -694,7 +679,7 @@ export function PublicMap({
 
       const openCafe = (feature: MapGeoJSONFeature) => {
         const id = Number(feature.properties?.id);
-        if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
+        if (!Number.isInteger(id) || id <= 0) return;
         if (onSelectRef.current !== undefined) {
           onSelectRef.current(id);
           return;
@@ -749,9 +734,7 @@ export function PublicMap({
         if (near !== undefined) openCafe(near);
       });
 
-      // No pointer cursor where a click does nothing.
-      const clickable = [CLUSTERS, POINTS, SELECTED];
-      for (const layer of center === undefined ? clickable : []) {
+      for (const layer of [CLUSTERS, POINTS, SELECTED]) {
         map.on("mouseenter", layer, () => {
           map.getCanvas().style.cursor = "pointer";
         });
@@ -852,17 +835,14 @@ export function PublicMap({
   return (
     <div
       className={
-        full
-          ? "relative h-full w-full"
-          : `flex h-full flex-col gap-2 ${focus ? "" : "min-h-80"}`.trim()
+        full ? "relative h-full w-full" : "flex h-full min-h-80 flex-col gap-2"
       }
     >
       <div
         ref={attachMap}
         // MapLibre's own CSS is light only: it draws the credit half-white with
-        // dark links, and its "use Ctrl + scroll" hint white on a thin shade.
-        // Both take the tokens, so they can be read in either theme.
-        className={`w-full overflow-hidden [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! [&_.maplibregl-cooperative-gesture-screen]:bg-background/85! [&_.maplibregl-cooperative-gesture-screen]:text-foreground! ${full ? "h-full" : `flex-1 rounded-lg border border-border ${focus ? "" : "min-h-80"}`}`.trim()}
+        // dark links. It takes the tokens, so they can be read in either theme.
+        className={`w-full overflow-hidden [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! ${full ? "h-full" : "min-h-80 flex-1 rounded-lg border border-border"}`}
       >
         {noWebGl ? (
           <p
@@ -886,7 +866,7 @@ export function PublicMap({
           }`}
         />
       ) : null}
-      {focus || full ? null : (
+      {full ? null : (
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {cafeCountNote(geojson.features.length)}
         </p>

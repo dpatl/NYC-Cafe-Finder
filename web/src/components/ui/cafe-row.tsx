@@ -30,6 +30,8 @@ export function CafeRow({
     <div data-slot="cafe-row" className="rounded-xl bg-card">
       <Link
         href={href}
+        // The cafe opens over the map (task 461): nothing moves.
+        scroll={false}
         aria-current={selected ? "true" : undefined}
         className={cn(
           "flex min-h-21 items-center gap-3 rounded-xl py-2.5 pr-3 pl-4 wide:py-2 transition-colors outline-none hover:bg-muted focus-visible:ring-ring",
