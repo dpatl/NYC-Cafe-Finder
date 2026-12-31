@@ -34,7 +34,9 @@
 //   once for each new key, into the uncovered part; `bounds` go no closer than
 //   zoom 15. MapLibre makes the move a jump when the device asks for less
 //   motion. Only the last key is remembered, so use a fresh key per request (a
-//   counter), not a fixed name.
+//   counter), not a fixed name. `onView` says nothing of where a request found
+//   the map: not for a `padding` given with it, nor for a glide that it ends
+//   (task 462).
 // - `here` (`[lng, lat]`, task 458) draws the "you are here" dot: an HTML marker,
 //   so it is no part of the style and stays through a change of theme.
 // `fullScreen` and `opening` are read when the map is made.
@@ -602,10 +604,13 @@ export function PublicMap({
   const onViewRef = useRef(onView);
   const readyRef = useRef(false);
   const movedRef = useRef<{ map: MapLibreMap; key: MapCamera["key"] }>(null);
+  /** A glide is being ended for the next camera request. */
+  const stoppingRef = useRef(false);
 
   const reportView = useCallback(() => {
     const map = mapRef.current;
     if (map === null || !readyRef.current || map.isMoving()) return;
+    if (stoppingRef.current) return;
     onViewRef.current?.(uncoveredView(map, paddingRef.current));
   }, []);
 
@@ -766,8 +771,11 @@ export function PublicMap({
       return;
     }
     paddingRef.current = { top, right, bottom, left };
-    reportView();
-  }, [top, right, bottom, left, reportView]);
+    // A move that comes with it says the new box when it has arrived.
+    const moved = movedRef.current;
+    const next = camera !== undefined && moved?.key !== camera.key;
+    if (!next) reportView();
+  }, [top, right, bottom, left, camera, reportView]);
 
   // MapLibre's own control, so it still lists what the style's sources ask for.
   useEffect(() => {
@@ -817,6 +825,11 @@ export function PublicMap({
     const moved = movedRef.current;
     if (moved?.map === map && moved.key === camera.key) return;
     movedRef.current = { map, key: camera.key };
+    if (map.isMoving()) {
+      stoppingRef.current = true;
+      map.stop();
+      stoppingRef.current = false;
+    }
     moveCamera(map, camera, paddingRef.current);
   }, [camera]);
 

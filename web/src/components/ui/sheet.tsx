@@ -115,6 +115,10 @@ export interface SheetProps {
   fitContent?: boolean;
   /** How far the resting sheet reaches up a phone; not said at `full`. */
   onRestReach?: (px: number) => void;
+  /** Says it at `full` too, as the reach of `half`, which `full` covers. */
+  reachAtFull?: boolean;
+  /** A press on the Close link, which this may prevent. */
+  onCloseLink?: (event: MouseEvent) => void;
   /** Pixels from the top of the window, from 900px up. */
   top?: number;
   /** The part that scrolls, under the header. */
@@ -134,6 +138,8 @@ export function Sheet({
   halfHeight = 478,
   fitContent = false,
   onRestReach,
+  reachAtFull = false,
+  onCloseLink,
   top = 20,
   contentRef,
   onContentScroll,
@@ -205,15 +211,25 @@ export function Sheet({
   }, [wide]);
 
   useLayoutEffect(() => {
-    if (onRestReach === undefined || position === "full") return;
+    if (onRestReach === undefined) return;
+    if (position === "full" && !reachAtFull) return;
     if (headHeight === null) return;
-    if (position === "half" && fitContent && body === null) return;
+    if (position !== "peek" && fitContent && body === null) return;
     const full = window.innerHeight - FULL_GAP;
     const peek = Math.min(peekHeight + (body?.gap ?? MIN_GAP), full);
     onRestReach(
       position === "peek" ? peek : Math.min(Math.max(half, peek), full),
     );
-  }, [onRestReach, position, headHeight, peekHeight, fitContent, body, half]);
+  }, [
+    onRestReach,
+    reachAtFull,
+    position,
+    headHeight,
+    peekHeight,
+    fitContent,
+    body,
+    half,
+  ]);
 
   const hidden = position === "peek" && dragReach === null;
   // In the server's HTML nothing is measured yet: the header's own layout then
@@ -402,6 +418,7 @@ export function Sheet({
           href={closeHref}
           scroll={false}
           aria-label="Close"
+          onClick={onCloseLink}
           className={CLOSE}
         >
           <span className={CLOSE_FACE}>
