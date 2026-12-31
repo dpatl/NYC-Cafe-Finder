@@ -373,12 +373,15 @@ export function HomeView({ children, cafes }: HomeViewProps) {
   // as a cafe opens at the zoom the map has.
   const [zoom, setZoom] = useState(left?.view?.zoom ?? CAFE_ZOOM);
   const latestView = useRef<MapView | null>(null);
+  /** The map has said where the last camera request took it. */
+  const arrived = useRef(false);
   const openRef = useRef(cafeOpen);
   /** The move Back or Forward asked for while a cafe was still drawn. */
   const [awaited, setAwaited] = useState<Travel | null>(null);
   const seeView = useCallback(
     (next: MapView) => {
       latestView.current = next;
+      arrived.current = true;
       setZoom(next.zoom);
       if (!openRef.current) showView(next);
     },
@@ -455,6 +458,11 @@ export function HomeView({ children, cafes }: HomeViewProps) {
       ? opening
       : cameraTarget(pins, movesMap(cafes, state))),
   }));
+
+  // Before the map's own effect, which may be there at once.
+  useLayoutEffect(() => {
+    arrived.current = false;
+  }, [camera]);
 
   /** How far the open cafe's sheet reaches, once it has measured itself. */
   const [sheetReach, setSheetReach] = useState<{
@@ -758,25 +766,43 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     if (document.activeElement === document.body) heading.current?.focus();
   });
 
+  /** A cafe's row in the list, if it can take the focus. */
+  const rowOf = useCallback((id: number) => {
+    const row = scroller.current?.querySelector<HTMLElement>(
+      `a[href="${cafeHref(id)}"]`,
+    );
+    // The rows of a sheet at peek are inert.
+    return row && !row.closest("[inert]") ? row : null;
+  }, []);
+
+  /** The closed cafe, until the list shows what the map shows. */
+  const lookFor = useRef<number | null>(null);
+  useEffect(() => {
+    const id = lookFor.current;
+    if (id === null) return;
+    // While the map still moves, another view follows.
+    if (arrived.current) lookFor.current = null;
+    // Only from the heading: the visitor may have gone elsewhere since. The list
+    // starts at its top here, so the row is brought into sight.
+    if (document.activeElement === heading.current) rowOf(id)?.focus();
+  }, [view, rowOf]);
+
   // Back from a cafe. The focus goes to its row, else to the list's heading.
-  // Where the map was not moved back, it stays at the cafe; a desktop's panel
-  // covers what the cafe's did, so the map has nothing new to say and the list
-  // takes what it said last.
+  // Where the map was not moved back, it stays at the cafe, and the list has yet
+  // to take what it shows: the row is looked for once more then. A desktop's
+  // panel covers what the cafe's did, so the map has nothing new to say and the
+  // list takes what it said last.
   const wasOpen = useRef(selectedId);
   useEffect(() => {
     const closed = wasOpen.current;
     wasOpen.current = selectedId;
+    if (selectedId !== null) lookFor.current = null;
     if (closed === null || selectedId !== null) return;
-    const row = scroller.current?.querySelector<HTMLElement>(
-      `a[href="${cafeHref(closed)}"]`,
-    );
-    // The rows of a sheet at peek are inert.
-    const target = row && !row.closest("[inert]") ? row : heading.current;
-    target?.focus({ preventScroll: true });
-    if (!opened.restored && wide && latestView.current) {
-      showView(latestView.current);
-    }
-  }, [selectedId, opened.restored, wide, showView]);
+    (rowOf(closed) ?? heading.current)?.focus({ preventScroll: true });
+    if (opened.restored) return;
+    lookFor.current = closed;
+    if (wide && latestView.current) showView(latestView.current);
+  }, [selectedId, opened.restored, wide, showView, rowOf]);
 
   useEffect(() => {
     remember({

@@ -473,6 +473,7 @@ describe("criterion 1: one rule for history", () => {
     await rest(map);
     expectList(app, map, "/");
     expect(rowIds(app.root)).toContain(287);
+    expect(document.activeElement).toBe(rowOf(app.root, 287));
     // The next cafe has a list before it again.
     await openRow(app, map, 287);
     const asked = visits.length;
@@ -977,6 +978,88 @@ describe("criterion 6: the focus", () => {
       expect([headingOfList(app.root), rowOf(app.root, 611)]).toContain(
         document.activeElement,
       );
+    },
+  );
+
+  // Review of task 462: the list did not have the map's view yet, so the row was
+  // looked for in the opening area, where 809 and 2368 are not.
+  it.each(SCREENS_AND_WAYS.filter(([, way]) => way !== "Back"))(
+    "%s, a direct cafe, then another by its pin, %s: to that one's row",
+    async (_screen, _way, size, leave) => {
+      setScreen(size);
+      const { app, map } = await open("/cafes/2368");
+      await openPin(app, map, 809);
+      await leave(app);
+      await rest(map);
+      expectList(app, map, "/");
+      expect(document.activeElement).toBe(rowOf(app.root, 809));
+    },
+  );
+
+  it.each(SCREENS)(
+    "%s, a direct cafe outside the opening area, Close: to its row",
+    async (_screen, size) => {
+      setScreen(size);
+      const { app, map } = await open("/cafes/2368");
+      fireEvent.click(closeOf(app.root));
+      await app.follow();
+      await rest(map);
+      expect(document.activeElement).toBe(rowOf(app.root, 2368));
+    },
+  );
+
+  it.each(SCREENS)(
+    "%s, Close while the map still goes to the cafe: to its row",
+    async (_screen, size) => {
+      setScreen(size);
+      const { app, map } = await open("/cafes/611");
+      await tapPin(map, 2368);
+      await app.follow();
+      await settle(0);
+      await stepGlide(0.4, map);
+      fireEvent.click(closeOf(app.root));
+      await app.follow();
+      await rest(map);
+      expectList(app, map, "/");
+      expect(document.activeElement).toBe(rowOf(app.root, 2368));
+    },
+  );
+
+  it.each(SCREENS)(
+    "%s, a direct cafe out of view, Close: the heading, also when it comes into view",
+    async (_screen, size) => {
+      setScreen(size);
+      const { app, map } = await open("/cafes/2368");
+      const [center, zoom] = [map.getCenter(), map.getZoom()];
+      await panAway(map);
+      fireEvent.click(closeOf(app.root));
+      await app.follow();
+      await rest(map);
+      expect(rowIds(app.root)).not.toContain(2368);
+      expect(document.activeElement).toBe(headingOfList(app.root));
+      await act(async () => void map.jumpTo({ center, zoom }));
+      await rest(map);
+      expect(rowIds(app.root)).toContain(2368);
+      expect(document.activeElement).toBe(headingOfList(app.root));
+    },
+  );
+
+  it.each(SCREENS)(
+    "%s, a direct cafe, Close, then the search box: it keeps the focus",
+    async (_screen, size) => {
+      setScreen(size);
+      const { app, map } = await open("/cafes/611");
+      await tapPin(map, 2368);
+      await app.follow();
+      await settle(0);
+      await stepGlide(0.4, map);
+      fireEvent.click(closeOf(app.root));
+      await app.follow();
+      const input = searchInput(app.root);
+      input.focus();
+      await rest(map);
+      expect(rowIds(app.root)).toContain(2368);
+      expect(document.activeElement).toBe(input);
     },
   );
 
