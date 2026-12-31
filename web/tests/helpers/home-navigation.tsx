@@ -20,6 +20,9 @@
 // Next gives the address that Back leads to in a transition, so the page draws
 // once more at the old address after `popstate`. A test that needs that asks
 // for `travelLate()`; `travelArrived()` then gives the address.
+//
+// Task 462: as Next's link, the fake one leaves a press with Ctrl, Cmd, Shift or
+// Alt to the browser, which opens the address elsewhere.
 import {
   createContext,
   use,
@@ -201,6 +204,8 @@ function FakeLink({
   function press(event: MouseEvent<HTMLAnchorElement>): void {
     onClick?.(event);
     if (event.defaultPrevented) return;
+    const { metaKey, ctrlKey, shiftKey, altKey } = event;
+    if (metaKey || ctrlKey || shiftKey || altKey) return;
     event.preventDefault();
     let stopped = false;
     onNavigate?.({ preventDefault: () => (stopped = true) });

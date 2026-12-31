@@ -132,6 +132,73 @@ describe("web/DESIGN.md", () => {
   });
 });
 
+// Task 462, criterion 10: the rules are written where the sheet is described.
+describe("the history and focus rules (task 462)", () => {
+  /** The section of a document under a heading of the second level. */
+  const under = (file: string, title: RegExp) =>
+    oneLine(
+      readWeb(file)
+        .split(/^## /m)
+        .find((part) => title.test(part.split("\n")[0]!)) ?? "",
+    );
+  const sentences = (text: string) => text.split(/(?<=[.:;])\s/);
+  const readmeSheet = () => under("README.md", /`\/cafes\/<id>`/);
+  const designSheet = () =>
+    `${under("DESIGN.md", /^floating sheet/i)} ${under("DESIGN.md", /^page layouts/i)}`;
+
+  it("README: what Back, Close and Forward do", () => {
+    const text = readmeSheet();
+    for (const word of [
+      /\bBack\b/,
+      /\bClose\b/,
+      /\bForward\b/,
+      /\bhistory\b/i,
+    ]) {
+      expect(text).toMatch(word);
+    }
+    // One cafe to another.
+    expect(sentences(text).some((each) => /\breplaces?\b/i.test(each))).toBe(
+      true,
+    );
+    // An address opened directly.
+    expect(text).toMatch(
+      /\bdirect(?:ly)?\b[^.]*\bClose\b|\bClose\b[^.]*\bdirect/i,
+    );
+    expect(text).toMatch(/scroll/i);
+  });
+
+  it("README no longer says that the map stays at the cafe", () => {
+    const home = under("README.md", /^home search/i);
+    expect(home).not.toMatch(/the map stays where the cafe is/i);
+    expect(home).not.toMatch(/the map as they are/i);
+  });
+
+  it.each([
+    ["README.md", readmeSheet],
+    ["DESIGN.md", designSheet],
+  ])("%s: Escape, and where the focus goes", (_file, text) => {
+    expect(text()).toMatch(/\bEsc(?:ape)?\b/);
+    const onFocus = sentences(text()).filter((each) => /\bfocus/i.test(each));
+    expect(
+      onFocus.some((each) => /`h1`|\bname\b/i.test(each)),
+      "opening moves the focus to the h1",
+    ).toBe(true);
+    expect(
+      onFocus.some((each) => /\brow\b/i.test(each) && /heading/i.test(each)),
+      "Close and Back move it to the row, else the heading",
+    ).toBe(true);
+  });
+
+  it("DESIGN.md: Close and Back restore the list", () => {
+    const text = under("DESIGN.md", /^page layouts/i);
+    expect(
+      sentences(text).some(
+        (each) => /\bBack\b(?! to)/.test(each) && /\bClose\b/.test(each),
+      ),
+    ).toBe(true);
+  });
+});
+
 describe("criterion 13: screenshots in web/design/v2-cafe/screenshots/", () => {
   const FOLDER = ["design", "v2-cafe", "screenshots"] as const;
   const shots = ["739", "2210"].flatMap((id) =>
