@@ -2,7 +2,8 @@
 
 It turned saved Alexandria ``places_in_bbox`` pages and a database snapshot into numbered
 SQL files, but those loads recorded no provenance (no ``harvest_requests`` row, no
-``cafe_field_sources``). Load places with the refresh steps instead, which record both:
+``cafe_field_sources``). Land places with the refresh steps instead (provenance of cafe
+fields is written by ``places_build`` and ``places_publish``):
 ``python -m pipeline run overture_refresh`` (or ``osm_refresh``). Run with any arguments,
 this module prints that on stderr, exits ``EXIT_RETIRED`` (2) and writes nothing (it
 does not even create ``--out``).
@@ -25,8 +26,8 @@ REFRESH_COMMAND = "python -m pipeline run overture_refresh"
 RETIRED_MESSAGE = (
     "error: python -m pipeline.places.prepare is retired (task 78): its loads recorded no"
     f" provenance. Load places with `{REFRESH_COMMAND}` (or `python -m pipeline run"
-    " osm_refresh`), which records a harvest_requests row and cafe_field_sources."
-    " Nothing was written."
+    " osm_refresh`), which records a harvest_requests row and lands the places; cafes"
+    " change only through places_build and places_publish. Nothing was written."
 )
 
 __all__ = ["EXIT_RETIRED", "REFRESH_COMMAND", "check_candidate", "from_overture", "main"]
