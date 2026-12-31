@@ -203,7 +203,8 @@ the credit and the "use Ctrl + scroll" hint take the tokens.
 With `focusSelected` (the home passes it, `/map` does not) an open cafe stands
 out, as in b-cafe. A see-through `--primary` ring (68px, 20% opacity) lies under
 its pin, and its display name is under the pin in the map's Noto Sans,
-`--foreground` with a `--card` outline, wrapped and drawn over any other label.
+`--foreground` with a `--card` outline, wrapped and always drawn; a label of the
+base map under it gives way.
 The other single cafes become small dots, about 18px, a `--card` disc with a
 `--primary` ring and centre; their tap area stays 44px and clusters do not
 change. Closing brings the normal pins back. The name has a source of its own,
