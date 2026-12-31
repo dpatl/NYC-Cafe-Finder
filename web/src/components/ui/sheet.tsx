@@ -29,8 +29,11 @@ const ORDER: readonly SheetPosition[] = ["peek", "half", "full"];
 const WIDE = "(min-width: 56.25rem)";
 
 // A position's "reach" is how far its top edge is from the window's bottom:
-// the sheet's own height and the 8px gap under it.
-const PEEK_REACH = 104;
+// the sheet's own height and the gap under it, which is 8px or the phone's
+// safe area where that is more.
+/** Height of `peek` in pixels, unless the grab bar and header need more. */
+const PEEK_HEIGHT = 96;
+const MIN_GAP = 8;
 const FULL_GAP = 10;
 
 /** Pixels a press may move and still be a tap. */
@@ -54,9 +57,16 @@ const isWide = (): boolean => window.matchMedia?.(WIDE).matches ?? false;
 // The server cannot know; the classes lay out both widths without it.
 const serverWide = (): boolean => false;
 
-function reaches(halfHeight: number): Record<SheetPosition, number> {
+function reaches(
+  sheet: Element,
+  peekHeight: number,
+  halfHeight: number,
+): Record<SheetPosition, number> {
+  // The gap is CSS (`env()`), so it is read from the drawn sheet.
+  const gap = parseFloat(window.getComputedStyle(sheet).bottom) || MIN_GAP;
   const full = window.innerHeight - FULL_GAP;
-  return { peek: PEEK_REACH, half: Math.min(halfHeight, full), full };
+  const peek = Math.min(peekHeight + gap, full);
+  return { peek, half: Math.min(Math.max(halfHeight, peek), full), full };
 }
 
 /** Where a drag from `start`, let go at `reach` and `speed` (up), comes to rest. */
@@ -117,13 +127,39 @@ export function Sheet({
   const [dragReach, setDragReach] = useState<number | null>(null);
   const endDrag = useRef<(() => void) | null>(null);
   const dragged = useRef(false);
-  const latest = useRef({ position, onPositionChange, halfHeight });
+  const headRef = useRef<HTMLDivElement>(null);
+  /** Height of the grab bar and header; null until measured. */
+  const [headHeight, setHeadHeight] = useState<number | null>(null);
+  const peekHeight = Math.max(PEEK_HEIGHT, headHeight ?? 0);
+  const latest = useRef({
+    position,
+    onPositionChange,
+    peekHeight,
+    halfHeight,
+  });
   useLayoutEffect(() => {
-    latest.current = { position, onPositionChange, halfHeight };
+    latest.current = { position, onPositionChange, peekHeight, halfHeight };
   });
   useEffect(() => () => endDrag.current?.(), []);
+  // Measured before the first paint. The header can grow later without this
+  // component rendering (its own state, a font that loads), so its size is also
+  // observed.
+  useLayoutEffect(() => {
+    const head = headRef.current;
+    if (head === null) return;
+    const measure = () => setHeadHeight(head.getBoundingClientRect().height);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, []);
 
   const hidden = position === "peek" && dragReach === null;
+  // In the server's HTML nothing is measured yet: the header's own layout then
+  // gives peek its height. The change from `auto` to the measured height has no
+  // transition, so it does not show.
+  const unmeasured = position === "peek" && headHeight === null;
 
   function press(event: ReactPointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || isWide()) return;
@@ -133,6 +169,11 @@ export function Sheet({
     dragged.current = false;
 
     const handle = event.currentTarget;
+    const sheet = handle.parentElement!;
+    const stopsNow = () => {
+      const { peekHeight, halfHeight } = latest.current;
+      return reaches(sheet, peekHeight, halfHeight);
+    };
     const id = event.pointerId;
     const from = event.clientY;
     const start = latest.current.position;
@@ -140,7 +181,7 @@ export function Sheet({
     let reach: number | null = null;
 
     const follow = (y: number): number => {
-      const stops = reaches(latest.current.halfHeight);
+      const stops = stopsNow();
       return Math.min(
         stops.full,
         Math.max(stops.peek, stops[start] + from - y),
@@ -176,17 +217,8 @@ export function Sheet({
         since && last.timeStamp > since.time
           ? (since.y - last.clientY) / (last.timeStamp - since.time)
           : 0;
-      const {
-        halfHeight,
-        position: current,
-        onPositionChange,
-      } = latest.current;
-      const next = settle(
-        reaches(halfHeight),
-        start,
-        follow(last.clientY),
-        speed,
-      );
+      const { position: current, onPositionChange } = latest.current;
+      const next = settle(stopsNow(), start, follow(last.clientY), speed);
       if (next !== current) onPositionChange(next);
     };
     const cancel = (last: PointerEvent) => {
@@ -226,12 +258,13 @@ export function Sheet({
     if (next !== undefined) onPositionChange(next);
   }
 
+  const peekReach = `${peekHeight}px + var(--sheet-gap)`;
   const reach =
     dragReach !== null
       ? `${dragReach}px`
       : {
-          peek: `${PEEK_REACH}px`,
-          half: `${halfHeight}px`,
+          peek: `calc(${peekReach})`,
+          half: `max(${halfHeight}px, ${peekReach})`,
           full: "100dvh",
         }[position];
 
@@ -248,7 +281,10 @@ export function Sheet({
         surface === "card" ? "bg-card" : "bg-background",
         // Phone: 8px clear of the edges, or the safe area where that is more.
         "right-[max(0.5rem,env(safe-area-inset-right))] bottom-(--sheet-gap) left-[max(0.5rem,env(safe-area-inset-left))] rounded-3xl [--sheet-gap:max(0.5rem,env(safe-area-inset-bottom))]",
-        "h-[min(var(--sheet-reach)-var(--sheet-gap),100dvh-var(--sheet-gap)-max(10px,env(safe-area-inset-top)))]",
+        unmeasured
+          ? // 96px is `PEEK_HEIGHT`; the most is the height of `full`.
+            "h-auto max-wide:max-h-[calc(100dvh-var(--sheet-gap)-max(10px,env(safe-area-inset-top)))] max-wide:min-h-[96px]"
+          : "h-[min(var(--sheet-reach)-var(--sheet-gap),100dvh-var(--sheet-gap)-max(10px,env(safe-area-inset-top)))]",
         // From 900px: a panel as tall as its content, 20px above the bottom.
         "wide:top-(--sheet-top) wide:right-auto wide:bottom-auto wide:left-5 wide:h-auto wide:max-h-[calc(100dvh-var(--sheet-top)-1.25rem)] wide:w-102 wide:rounded-2xl",
         dragReach === null
@@ -257,6 +293,7 @@ export function Sheet({
       )}
     >
       <div
+        ref={headRef}
         onPointerDown={press}
         onClickCapture={swallowClick}
         onDragStart={(event) => event.preventDefault()}
@@ -285,6 +322,8 @@ export function Sheet({
           // Gone once the sheet has come down to peek, back at once.
           hidden &&
             "max-wide:invisible max-wide:transition-[visibility] max-wide:duration-(--duration-sheet)",
+          // Adds nothing to the height that the header gives.
+          unmeasured && "max-wide:h-0",
         )}
       >
         {children}
