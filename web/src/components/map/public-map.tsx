@@ -601,7 +601,7 @@ function addChosenLayer(map: MapLibreMap, data: PublicMapGeoJson): void {
 
 /**
  * `focusSelected`: a ring under all of our cafes' layers, and the name over
- * them, which hides no cluster count. Also the dot image.
+ * them; a count is never dropped for it. Also the dot image.
  */
 function addFocusLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
   addPin(map, DOT, DOT_PIN);
