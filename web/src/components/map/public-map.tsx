@@ -601,10 +601,12 @@ function addChosenLayer(map: MapLibreMap, data: PublicMapGeoJson): void {
 
 /**
  * `focusSelected`: a ring under all of our cafes' layers, and the name over
- * them, which hides no label and no cluster count. Also the dot image.
+ * them, which hides no cluster count. Also the dot image.
  */
 function addFocusLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
   addPin(map, DOT, DOT_PIN);
+  // Else the name would push out the count of a cluster.
+  map.setLayoutProperty(CLUSTER_COUNT, "text-allow-overlap", true);
   map.addLayer(
     {
       id: RING,
@@ -631,8 +633,8 @@ function addFocusLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
       // In ems: just under the pin.
       "text-offset": [0, 1.6],
       "text-max-width": 12,
+      // Placed first, so a label of the map under it gives way.
       "text-allow-overlap": true,
-      "text-ignore-placement": true,
     },
     paint: {
       ...colour("text-color", "--foreground"),
