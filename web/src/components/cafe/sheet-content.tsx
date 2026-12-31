@@ -1,31 +1,51 @@
-// Task 461: what the cafe sheet says: the header that also shows at peek, then
-// the buttons, what is known and the address. A part with nothing to show is
-// left out with its heading. Photo and hours keep their look until task 463.
+// Tasks 461 and 463: what the cafe sheet says: the header that also shows at
+// peek, then the summary, the buttons, what people like and complain about,
+// what else is known, the hours and the address. A part with nothing to show is
+// left out with its heading. The photo (`cafe-photo`) is above the header.
 
-import { ExternalLink, Globe, MapPin, Navigation } from "lucide-react";
+import {
+  Check,
+  ExternalLink,
+  Globe,
+  MapPin,
+  Minus,
+  Navigation,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FactIcon } from "@/components/ui/fact-icon";
-import type { CafeSheet, SheetFact } from "@/lib/public/cafe-sheet";
-import { CafePhoto } from "./cafe-photo";
+import { isScore, Score } from "@/components/ui/score";
+import type { CafeSheet, SheetFact, SheetPoint } from "@/lib/public/cafe-sheet";
 import { OpeningHours } from "./opening-hours";
 
 export function CafeHeading({
   name,
   area,
+  score = null,
 }: {
   name: string;
   area: string | null;
+  /** Shown only from 1 to 10. No score is approved yet (task 358). */
+  score?: number | null;
 }) {
+  // Takes the focus when the cafe is opened (task 462).
+  const title = (
+    <h1
+      tabIndex={-1}
+      className="min-w-0 rounded-sm text-2xl leading-tight wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {name}
+    </h1>
+  );
   return (
     <div className="px-5 pt-1 pb-3 wide:pt-4">
-      {/* Takes the focus when the cafe is opened (task 462). */}
-      <h1
-        tabIndex={-1}
-        className="rounded-sm text-2xl leading-tight wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {name}
-      </h1>
+      {isScore(score) ? (
+        <div className="flex items-start justify-between gap-3">
+          {title} <Score value={score} />
+        </div>
+      ) : (
+        title
+      )}
       {area !== null && (
         <p className="mt-0.5 wrap-anywhere text-muted-foreground">{area}</p>
       )}
@@ -55,36 +75,81 @@ function Away({
   );
 }
 
-function Fact({ label, icon }: Pick<SheetFact, "label" | "icon">) {
+function Row({ mark, label }: { mark: ReactNode; label: string }) {
   return (
     <li className="flex items-center gap-3 px-3.5 py-2.5">
-      {icon !== null ? (
-        <FactIcon fact={icon} size="sheet" />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="flex size-7 shrink-0 items-center justify-center"
-        >
-          <span className="size-2 rounded-full bg-muted-foreground" />
-        </span>
-      )}
+      {mark}
       <span className="min-w-0 font-semibold wrap-anywhere">{label}</span>
     </li>
   );
 }
 
+/** A mark that is not one of the three fact icons, in the same space. */
+function Mark({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-7 shrink-0 items-center justify-center text-muted-foreground"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** A heading over grouped rows; nothing at all without rows. */
+function Rows({ title, children }: { title: string; children: ReactNode[] }) {
+  if (children.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg">{title}</h2>
+      <ul className="divide-y divide-border rounded-xl bg-muted">{children}</ul>
+    </section>
+  );
+}
+
+const icon = (fact: NonNullable<SheetFact["icon"]>) => (
+  <FactIcon fact={fact} size="sheet" />
+);
+
+/** The icon of a liked point; a check for what has none. */
+const LIKE_ICONS: Partial<
+  Record<SheetPoint["subject"], NonNullable<SheetFact["icon"]>>
+> = { wifi: "wifi", outlets: "outlets", noise: "quiet" };
+
+function likeMark(subject: SheetPoint["subject"]): ReactNode {
+  const fact = LIKE_ICONS[subject];
+  return fact ? (
+    icon(fact)
+  ) : (
+    <Mark>
+      <Check className="size-4.5 text-primary" />
+    </Mark>
+  );
+}
+
 export function CafeDetails({ sheet }: { sheet: CafeSheet }) {
-  const { name, photo, directions, website, goodToKnow, hours, address } =
-    sheet;
-  // What is liked or complained of comes with task 463, but it is known.
-  const nothingKnown =
-    goodToKnow.length + sheet.likes.length + sheet.complaints.length === 0;
+  const {
+    summary,
+    directions,
+    website,
+    likes,
+    complaints,
+    goodToKnow,
+    hours,
+    address,
+  } = sheet;
+  const pointed = likes.length + complaints.length;
+  const quiet =
+    pointed + goodToKnow.length === 0
+      ? "Not enough info yet to say what it is like to work here."
+      : pointed === 0 && !sheet.enoughForSummary
+        ? "Not enough info yet for a summary."
+        : null;
 
   return (
     <div className="flex flex-col gap-4 px-5 pb-5">
-      {photo !== null && (
-        // Keyed: a failed image must not hide the next cafe's photo.
-        <CafePhoto key={photo.imageUrl} name={name} {...photo} />
+      {summary.length > 0 && (
+        <p className="wrap-anywhere">{summary.join(" ")}</p>
       )}
       {(directions !== null || website !== null) && (
         <div className="flex gap-2.5">
@@ -111,21 +176,42 @@ export function CafeDetails({ sheet }: { sheet: CafeSheet }) {
           )}
         </div>
       )}
-      {goodToKnow.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg">Good to know</h2>
-          <ul className="divide-y divide-border rounded-xl bg-muted">
-            {goodToKnow.map(({ label, icon }) => (
-              <Fact key={label} label={label} icon={icon} />
-            ))}
-          </ul>
-        </section>
-      )}
-      {nothingKnown && (
-        <p className="text-muted-foreground">
-          Not enough info yet to say what it is like to work here.
-        </p>
-      )}
+      <Rows title="What people like">
+        {likes.map(({ subject, label }) => (
+          <Row key={label} label={label} mark={likeMark(subject)} />
+        ))}
+      </Rows>
+      <Rows title="What people complain about">
+        {complaints.map(({ label }) => (
+          <Row
+            key={label}
+            label={label}
+            mark={
+              <Mark>
+                <Minus className="size-4.5" />
+              </Mark>
+            }
+          />
+        ))}
+      </Rows>
+      <Rows title="Good to know">
+        {goodToKnow.map((fact) => (
+          <Row
+            key={fact.label}
+            label={fact.label}
+            mark={
+              fact.icon !== null ? (
+                icon(fact.icon)
+              ) : (
+                <Mark>
+                  <span className="size-2 rounded-full bg-muted-foreground" />
+                </Mark>
+              )
+            }
+          />
+        ))}
+      </Rows>
+      {quiet !== null && <p className="text-muted-foreground">{quiet}</p>}
       {hours !== null && <OpeningHours lines={hours} />}
       {address !== null && (
         <section className="flex flex-col gap-1">

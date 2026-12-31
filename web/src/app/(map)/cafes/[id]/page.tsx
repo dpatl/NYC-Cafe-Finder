@@ -4,6 +4,7 @@
 // layout, so this page then says nothing.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CafePhoto } from "@/components/cafe/cafe-photo";
 import { CafeDetails, CafeHeading } from "@/components/cafe/sheet-content";
 import { CafeSheet } from "@/components/home/cafe-sheet";
 import { parseCafeId } from "@/lib/cafes/detail";
@@ -74,7 +75,19 @@ export default async function CafePage({ params }: CafeProps) {
       key={sheet.id}
       id={sheet.id}
       label={sheet.name}
-      header={<CafeHeading name={sheet.name} area={sheet.area} />}
+      header={
+        <>
+          {sheet.photo !== null && (
+            // Keyed: a failed image must not hide the next cafe's photo.
+            <CafePhoto
+              key={sheet.photo.imageUrl}
+              name={sheet.name}
+              {...sheet.photo}
+            />
+          )}
+          <CafeHeading name={sheet.name} area={sheet.area} />
+        </>
+      }
     >
       <CafeDetails sheet={sheet} />
     </CafeSheet>
