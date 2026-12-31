@@ -36,7 +36,7 @@ const ZOOM = 15;
 // Reading layers --------------------------------------------------------------
 
 /** The value of a paint or layout property for this feature. */
-function valueOf(
+export function valueOf(
   map: FakeMap,
   layer: LayerSpec,
   name: string,
@@ -57,7 +57,11 @@ function valueOf(
   ) as unknown;
 }
 
-function passes(map: FakeMap, layer: LayerSpec, feature: PinFeature): boolean {
+export function passes(
+  map: FakeMap,
+  layer: LayerSpec,
+  feature: PinFeature,
+): boolean {
   const filter = map.getFilter(layer.id);
   if (filter === undefined || filter === null) return true;
   return featureFilter(filter as never, `${layer.id}.filter`).filter(
@@ -66,7 +70,7 @@ function passes(map: FakeMap, layer: LayerSpec, feature: PinFeature): boolean {
   );
 }
 
-function featuresOf(map: FakeMap, layer: LayerSpec): PinFeature[] {
+export function featuresOf(map: FakeMap, layer: LayerSpec): PinFeature[] {
   const data = map.sources.get(String(layer.source))?.data as
     PinFeature | { features?: PinFeature[] } | null | undefined;
   if (data === null || data === undefined) return [];
@@ -74,7 +78,7 @@ function featuresOf(map: FakeMap, layer: LayerSpec): PinFeature[] {
   return (data as { features?: PinFeature[] }).features ?? [];
 }
 
-const isClustered = (map: FakeMap, layer: LayerSpec): boolean =>
+export const isClustered = (map: FakeMap, layer: LayerSpec): boolean =>
   map.sources.get(String(layer.source))?.spec.cluster === true;
 
 /** Layers that draw single cafes from the clustered source. */
