@@ -280,7 +280,8 @@ bottom edges, or the phone's safe area where that is more, with 30px corners and
 
 A part of the header marked `data-slot="sheet-cover"` (the cafe's photo) starts
 at the top of the sheet, with the grab bar (ringed in `--card`) and Close on top
-of it. Peek hides it and measures its height without it.
+of it. Focused there, the grab button is filled with `--card`, so that its ring
+shows on any picture. Peek hides the cover and measures its height without it.
 
 - **peek**: the grab bar and header only; the content takes no focus. 96px tall,
   or as tall as the grab bar and header where those need more, on top of the gap

@@ -401,7 +401,8 @@ export function Sheet({
           onClick={cycle}
           onKeyDown={step}
           // Over a cover, so that the cover starts at the top of the sheet.
-          className="mx-auto flex h-6 w-24 cursor-grab justify-center rounded-full pt-1.75 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:absolute not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:inset-x-0 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:top-2 wide:hidden"
+          // The card fill there keeps the focus ring visible on any picture.
+          className="mx-auto flex h-6 w-24 cursor-grab justify-center rounded-full pt-1.75 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:absolute not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:inset-x-0 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:top-2 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:focus-visible:bg-card wide:hidden"
         >
           {/* The ring keeps the bar visible on any picture. */}
           <span className="h-1.25 w-9 rounded-full bg-input not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:ring-3 not-in-data-[position=peek]:group-has-data-[slot=sheet-cover]/head:ring-card" />
