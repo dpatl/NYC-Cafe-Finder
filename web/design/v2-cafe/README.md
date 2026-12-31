@@ -136,6 +136,7 @@ Known, and not waited for:
 - Other pins have no names (opportunity 141).
 - Keyboard focus and "selected" look the same on a cafe row (task 433).
 - A cafe row on desktop is 84px, the mockup 82px (task 447).
+- After opening a cafe by its address, Escape does nothing until focus is in the page (one Tab or a click); Close works (task 535).
 - The dark sheet's edge on a dark map was faint when this was checked. Task 439 gave the home sheet a ring in dark and landed after the check, so the dark pictures here predate it; the cafe sheet itself still has no ring.
 
 Found here, too large for this task:
