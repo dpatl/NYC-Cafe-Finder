@@ -371,7 +371,11 @@ export function Sheet({
       }
       className={cn(
         "fixed z-40 flex flex-col overflow-hidden text-card-foreground shadow-float",
-        surface === "card" ? "bg-card" : "bg-background",
+        // In dark the page and the map are as dark as the background surface,
+        // so it takes a line (task 439). A ring, unlike a border, takes no room.
+        surface === "card"
+          ? "bg-card"
+          : "bg-background dark:ring-1 dark:ring-input",
         // Phone: 8px clear of the edges, or the safe area where that is more.
         "right-[max(0.5rem,env(safe-area-inset-right))] bottom-(--sheet-gap) left-[max(0.5rem,env(safe-area-inset-left))] rounded-3xl [--sheet-gap:max(0.5rem,env(safe-area-inset-bottom))]",
         unmeasured

@@ -319,6 +319,11 @@ there is, and then the content scrolls.
 Height changes take 250ms (`--duration-sheet`); with reduced motion it does not
 move but jumps.
 
+In dark, the sheet with the `background` surface has a 1px `--input` ring around
+it, at both widths: the dark map and page are about its own colour, and no shadow
+is dark enough to show its edge. It is a ring, not a border, so it takes no room.
+Light has the shadow only. The `card` surface has no ring.
+
 ## Shell and widths
 
 Designed at 390px (phone) and 1440px (desktop), with neither treated as the
