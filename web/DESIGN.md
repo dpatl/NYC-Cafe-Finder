@@ -174,7 +174,8 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   thicker one on a selected row. It shows no mention count, quote or source.
 - The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
   header, nav and footer; pages render only their own content, starting with
-  one `h1`. The map home `/` has none of the three (`isMapPath`). Public pages have only the product name in the header, and a footer
+  one `h1`. The map home `/` and an open cafe, `/cafes/<id>`, have none of the
+  three (`isMapPath`). Public pages have only the product name in the header, and a footer
   with one line in visitor words and a quiet "Owner" link to `/cafes`. Owner
   pages (`isOwnerPath` in `src/lib/site.ts`) have the nav and no footer link:
   under `sm` the product name and the nav are two centred rows, from `sm` up one
@@ -267,7 +268,10 @@ No cafe has a photo yet. When one is added:
 It is a region with its own label, not a modal: no backdrop and no focus trap,
 and the rest of the page stays usable. It has a `header` and content, a surface
 (`background` for the list, `card` for a cafe) and, when given `onClose`, a
-round Close button, 32px drawn with a 44px tap area.
+round Close button, 32px drawn with a 44px tap area; given `closeHref` instead,
+Close is a link, which works without scripts. With `fitContent`, `half` is only
+as high as the header and content, at most `halfHeight` (the cafe's: 602px), and
+`onRestReach` says how far the resting sheet reaches, for the map.
 
 Below 900px (the `wide` breakpoint) it floats 8px from the left, right and
 bottom edges, or the phone's safe area where that is more, with 30px corners and
@@ -341,22 +345,22 @@ centred column (see Spacing).
   too: 116px from the top, less (down to 64px) where the half sheet leaves under
   24px below the chips. When the data fails, the plain message stands alone on
   the page.
-- **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
-  `max-w-5xl` with "Working here" on the left and "Find it" on the right.
-  Top to bottom: "Back to the search" (44px high, arrow icon); under a thin
-  rule the `h1` (`text-2xl`, `text-3xl` from `sm`) and a muted line with the
-  borough and zip code (the address when there is no borough); "Working here"
-  (`h2`) with the facts as badges in the search's tones (yes `success`, partly
-  and "Reports vary on ..." `outline`, no `secondary`) and one muted line for
-  the unknown subjects, or only one muted sentence when nothing is known; "Find
-  it" (`h2`) with the address, the website as an external link showing its host
-  (44px high) and the small map. With stored opening hours, "Hours" (`h2`) sits
-  just above "Find it", in the same column: a plain list, one line per stored
-  part, worded as stored. With a photo, a figure above the `h1`, at most
-  `max-w-2xl`: a 3:2 crop (`object-cover`), and under it the caption
-  "Photo: <credit>", a muted external link to the source (44px high). A photo
-  that fails to load takes its frame and caption with it. No card or stand-in: a
-  part with nothing to show is left out. Designed for the sparse cafe first.
+- **Public cafe sheet (`/cafes/<id>`).** The home's map stays, and a `Sheet`
+  (`surface="card"`, with Close) takes the place of the list; the search bar and
+  chips are hidden. Below `wide` it opens at half, as high as its content needs
+  and at most 602px reach; from 900px (`wide`) it is the 408px panel, 20px from
+  the top. The header, which also shows at peek, has the `h1` (`text-2xl`, never
+  cut off) and the muted area. Under it, 16px apart and 20px from the sides: a
+  photo when there is one (3:2, `object-cover`, with its "Photo: <credit>"
+  link), at the top; "Directions" (primary) and "Website" (`secondary`) side by
+  side, `touch` size, Directions at full width without a website; "Good to know"
+  (`h2`) with rows grouped on `bg-muted`, divided by rules, each a `FactIcon`
+  for a confirmed Wi-Fi, outlets or quiet and a neutral dot otherwise; or, when
+  nothing is known, one muted line, "Not enough info yet to say what it is like
+  to work here."; "Hours" as a plain list; "Address" (`h2`) with a pin icon, the
+  line and a small "Open in Apple Maps" link. A part with nothing to show is
+  left out with its heading: no stand-in. The map puts the cafe in the middle of
+  what the sheet leaves uncovered. Designed for the sparse cafe first.
 - **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed

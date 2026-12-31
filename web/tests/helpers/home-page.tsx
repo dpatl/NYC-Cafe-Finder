@@ -1,18 +1,13 @@
 // Opening and reading the home page for its tests. Test-only.
 //
-// The page is opened as Next opens it: an async function that gets
-// `searchParams` as a promise. It is found by what a visitor meets (roles,
+// The page is opened as Next opens it, in its layouts (task 461,
+// `map-app.tsx`). It is found by what a visitor meets (roles,
 // names, addresses) and by the `Sheet` that holds the list, never by a class.
 //
 // Task 452 (the map-first home) replaced the helpers for the old result cards,
 // chips, "Show more" and the "Map" and "List" links.
 import { act, cleanup, render, waitFor } from "@testing-library/react";
-import {
-  isValidElement,
-  type ComponentType,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import type { ReactElement } from "react";
 import { expect } from "vitest";
 import type { Dataset } from "@/lib/data/types";
 import { makeDataset } from "@/lib/data/testing";
@@ -21,9 +16,9 @@ import { matches, readHomeState } from "@/lib/home/home-state";
 import type { PublicDataset } from "@/lib/public/data";
 import { loadMap, type FakeMap } from "./fake-maplibre";
 import { arrivedAt, type Visit } from "./home-navigation";
-import { webPath } from "./repo";
+import { pageElement } from "./map-app";
 import { cafeRow, mentionRow } from "./rows";
-import { installMatchMedia, liveMaps } from "./search-map";
+import { liveMaps } from "./search-map";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -46,11 +41,7 @@ export function addressOf(params: SearchParams): string {
 export async function serverElement(
   params: SearchParams,
 ): Promise<ReactElement> {
-  if (typeof window.matchMedia !== "function") installMatchMedia(390);
-  const page = (await import("@/app/page")).default as unknown as (props: {
-    searchParams: Promise<SearchParams>;
-  }) => Promise<ReactElement>;
-  return await page({ searchParams: Promise.resolve(params) });
+  return await pageElement(addressOf(params));
 }
 
 /**
@@ -193,40 +184,6 @@ export function readRow(link: Element): { text: string; icons: string[] } {
 
 export const homeCafesById = (data: PublicDataset): Map<number, HomeCafe> =>
   new Map(homeCafes(data).map((cafe) => [cafe.id, cafe]));
-
-// HomeView -------------------------------------------------------------------
-
-type HomeViewProps = { selectedId: number | null } & Record<string, unknown>;
-
-/**
- * The page's `HomeView` element (`components/home/home-view.tsx`). Only its
- * name and its `selectedId` are fixed: the seam for the cafe sheet (127).
- */
-export async function homeViewOf(
-  page: ReactElement,
-): Promise<ReactElement<HomeViewProps>> {
-  const file = webPath("src", "components", "home", "home-view.tsx");
-  const { HomeView } = (await import(/* @vite-ignore */ file)) as {
-    HomeView?: ComponentType<HomeViewProps>;
-  };
-  if (HomeView === undefined) throw new Error(`${file} exports no HomeView`);
-  const find = (node: ReactNode): ReactElement<HomeViewProps> | undefined => {
-    if (Array.isArray(node)) {
-      for (const each of node as ReactNode[]) {
-        const found = find(each);
-        if (found !== undefined) return found;
-      }
-      return undefined;
-    }
-    if (!isValidElement<HomeViewProps & { children?: ReactNode }>(node)) {
-      return undefined;
-    }
-    return node.type === HomeView ? node : find(node.props.children);
-  };
-  const found = find(page);
-  if (found === undefined) throw new Error("The page renders no HomeView");
-  return found;
-}
 
 // The map --------------------------------------------------------------------
 

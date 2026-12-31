@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { THEMES } from "./helpers/design-css";
+import { sizeOf } from "./helpers/image-size";
 import { readWeb, walkWeb, webPath } from "./helpers/repo";
 
 /** The text under a heading that matches, up to the next one of its level. */
@@ -58,7 +59,8 @@ describe("the old home components are gone", () => {
     });
   }
 
-  it("every file of components/search/ and components/home/ is on some page", () => {
+  // Task 461 added components/cafe/: what only the old cafe page used is gone.
+  it("every file of components/search/, home/ and cafe/ is on some page", () => {
     const used = new Set<string>();
     const visit = (file: string): void => {
       if (used.has(file)) return;
@@ -69,7 +71,7 @@ describe("the old home components are gone", () => {
       .filter((file) => file.endsWith(".tsx"))
       .forEach(visit);
     expect(used).toContain("src/components/home/home-view.tsx");
-    const unused = ["search", "home"]
+    const unused = ["search", "home", "cafe"]
       .flatMap((folder) => walkWeb("src", "components", folder))
       .filter((file) => !/\.test\.tsx?$/.test(file) && !used.has(file));
     expect(unused).toEqual([]);
@@ -236,33 +238,6 @@ describe("web/DESIGN.md describes the map-first home", () => {
 });
 
 describe("criterion 11: screenshots of / in web/design/v2-home/", () => {
-  /** Width and height of a PNG or WebP, or null. */
-  function sizeOf(file: Buffer): { width: number; height: number } | null {
-    if (file.toString("latin1", 1, 4) === "PNG") {
-      return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) };
-    }
-    if (file.toString("latin1", 8, 12) !== "WEBP") return null;
-    switch (file.toString("latin1", 12, 16)) {
-      case "VP8X":
-        return {
-          width: file.readUIntLE(24, 3) + 1,
-          height: file.readUIntLE(27, 3) + 1,
-        };
-      case "VP8L": {
-        const bits = file.readUInt32LE(21);
-        return {
-          width: (bits & 0x3fff) + 1,
-          height: ((bits >> 14) & 0x3fff) + 1,
-        };
-      }
-      default:
-        return {
-          width: file.readUInt16LE(26) & 0x3fff,
-          height: file.readUInt16LE(28) & 0x3fff,
-        };
-    }
-  }
-
   const shots = [
     [390, 844],
     [1440, 900],

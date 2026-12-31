@@ -77,7 +77,7 @@ const textOf = (element: Element): string =>
   (element.textContent ?? "").replace(/\s+/g, " ").trim();
 
 const PATHS = [
-  "/cafes/739",
+  "/cafes/739/extra",
   "/nothing-here",
   "/cafes",
   "/admin",
@@ -156,7 +156,7 @@ afterEach(() => {
 });
 
 describe("criterion 3: the header", () => {
-  it.each(["/cafes/739", "/cafes"])(
+  it.each(["/nothing-here", "/cafes"])(
     "at %s the product name is in the app's font at weight 700",
     async (path) => {
       const link = nameLink(await shell(path));

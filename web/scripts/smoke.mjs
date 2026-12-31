@@ -34,11 +34,11 @@ const RULES = [
   { path: "/?with=wifi", status: 200, texts: ["Devocion"] },
   { path: "/?view=map&page=2", status: 200, texts: [HOME_HEADING] },
   { path: "/cafes", status: 200, texts: ["cafes"] },
-  // Task 311: the public cafe page.
+  // Task 461: a cafe's sheet over the map ("Directions" is on no older page).
   {
     path: "/cafes/739",
     status: 200,
-    texts: [CAFE_739_NAME, "Reports vary on outlets"],
+    texts: [CAFE_739_NAME, "Directions", "Reports vary on outlets"],
   },
   // The HTML body is empty here; the heading of app/not-found.tsx is only in
   // the script data, so it is matched as raw text. Next sends the not-found

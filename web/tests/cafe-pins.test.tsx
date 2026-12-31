@@ -148,7 +148,6 @@ async function show(props: Partial<Props> = {}) {
 
 const USERS: [string, Partial<Props>][] = [
   ["/map", {}],
-  ["the one-cafe map (focus)", { focus: at(CHOSEN) }],
   ["the search map (fit)", { fit: true }],
   ["a full-screen map", { fullScreen: true }],
 ];
@@ -828,18 +827,6 @@ describe("criterion 4: a tap does what it did before", () => {
       await leave(place);
       expect(style.cursor).toBe("");
     }
-  });
-
-  it("on the one-cafe map a tap goes nowhere and there is no hand", async () => {
-    await show({ geojson: LONE, focus: at(CHOSEN), selectedId: 739 });
-    expect(selectedPins(), "the chosen pin").toHaveLength(1);
-    await lookAt(at(CHOSEN), 17);
-    const before = moves();
-    await tap({ from: at(CHOSEN), dy: -8 });
-    await hover({ from: at(CHOSEN), dy: -8 });
-    expect(nav.push).not.toHaveBeenCalled();
-    expect(theMap().canvas.style.cursor).toBe("");
-    expect(moves()).toBe(before);
   });
 });
 

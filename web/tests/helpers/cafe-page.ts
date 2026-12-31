@@ -3,8 +3,8 @@
 // tests/admin-cafe-route.test.tsx, tests/smoke.test.ts). Test-only.
 import type { ReactElement } from "react";
 import type { Cafe, Dataset } from "../../src/lib/data/types";
-import { webPath } from "./repo";
 import { cafeRow } from "./rows";
+import { routeAt } from "./routes";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -29,11 +29,10 @@ export const propsFor = (id: string, search: SearchParams = {}): PageProps => ({
   searchParams: Promise.resolve(search),
 });
 
-/** A cafe route's module. `folder` is its folder under `src/app`. */
+/** A cafe route's module. `folder` is its address, `cafes` or `admin/cafes`. */
 export async function loadRoute(folder: string): Promise<CafeRoute> {
-  // The path is in a variable so that a missing file fails these tests only.
-  const file = webPath("src", "app", ...folder.split("/"), "[id]", "page.tsx");
-  return (await import(/* @vite-ignore */ file)) as CafeRoute;
+  const { page } = routeAt(`/${folder}/739`);
+  return (await import(/* @vite-ignore */ page)) as CafeRoute;
 }
 
 /**

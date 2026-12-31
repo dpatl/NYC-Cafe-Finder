@@ -17,10 +17,17 @@ export function isOwnerPath(pathname: string | null): boolean {
 
 /**
  * True for the pages that are a map filling the window, which have no site
- * header, footer or page padding (task 452).
+ * header, footer or page padding: `/` (task 452) and `/cafes/<anything>`
+ * (task 461; only the server knows which ids there are).
  */
 export function isMapPath(pathname: string | null): boolean {
-  return pathname === "/";
+  return pathname === "/" || /^\/cafes\/[^/?#]+$/.test(pathname ?? "");
+}
+
+/** The id of the cafe whose address this is, else null. */
+export function cafeIdOf(pathname: string | null): number | null {
+  const id = /^\/cafes\/([1-9]\d*)$/.exec(pathname ?? "")?.[1];
+  return id === undefined ? null : Number(id);
 }
 
 /** What a visitor reads when the data source failed. */

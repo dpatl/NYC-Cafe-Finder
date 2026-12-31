@@ -43,6 +43,7 @@ import {
   textOf,
   type SearchParams,
 } from "./helpers/home-page";
+import { routeAt } from "./helpers/routes";
 import { deepFreeze, loadFixture } from "./helpers/rows";
 import {
   dataset,
@@ -194,7 +195,7 @@ describe("criterion 1: the search bar, the list region and one h1", () => {
   });
 
   it("is rendered on each request, with a visitor's title", async () => {
-    const page = (await import("@/app/page")) as {
+    const page = (await import(/* @vite-ignore */ routeAt("/").page)) as {
       dynamic?: unknown;
       metadata?: { title?: unknown; description?: unknown };
     };

@@ -55,6 +55,7 @@ import {
 import { LEFTOVER_FONT_FILES as LEFTOVER } from "./helpers/morning-paper";
 import { findOldLook, headingTags } from "./helpers/old-look";
 import { baseRef, git, lines, readWeb, walkWeb, webPath } from "./helpers/repo";
+import { pageFile } from "./helpers/routes";
 import { tokenSets } from "./helpers/v2-mockups";
 
 /** 2026-12-28, 28 December 2026 or December 28, 2026. */
@@ -235,7 +236,7 @@ describe("criterion 6: every colour in web/src components is a token", () => {
       files.filter((file) => file.startsWith("src/components/ui/")).length,
     ).toBeGreaterThanOrEqual(7);
     expect(files).toContain("src/app/layout.tsx");
-    expect(files).toContain("src/app/page.tsx");
+    expect(files).toContain(pageFile("/"));
   });
 
   it("sweep: no hex literal in src/components or src/app/**/*.tsx", () => {
@@ -272,7 +273,7 @@ describe("task 241 criterion 1: the old bold look is gone", () => {
       expect.arrayContaining([
         "src/app/error.tsx",
         "src/app/cafes/page.tsx",
-        "src/app/cafes/[id]/page.tsx",
+        pageFile("/cafes/739"),
         "src/app/admin/cafes/[id]/page.tsx",
         "src/app/conflicts/page.tsx",
         "src/app/explore/page.tsx",

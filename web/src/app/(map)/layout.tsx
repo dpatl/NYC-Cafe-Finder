@@ -1,8 +1,8 @@
-// The home page (task 452): a map that fills the window, a search bar on it and
-// the list of cafes in a sheet. The search and the chips are in the address,
-// `/?q=...&with=...`, which the view reads (task 455); other parameters, such as
-// the old `page` and `view`, are ignored.
-import type { Metadata } from "next";
+// Task 461: what `/` and `/cafes/<id>` share: the map, the search and the list
+// (`HomeView`). The page inside gives the home's heading or the cafe's sheet.
+// Next keeps a shared layout mounted between its pages, so the map and the
+// list survive a visit to a cafe. A data source problem is said here, once.
+import type { ReactNode } from "react";
 import { HomeView } from "@/components/home/home-view";
 import { PublicDataProblem } from "@/components/public-data-problem";
 import { getDataset } from "@/lib/data";
@@ -11,12 +11,6 @@ import { homeCafes } from "@/lib/home/home-cafes";
 import { toPublicDataset } from "@/lib/public/data";
 
 export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "NYC Cafe Finder: find a cafe to work from",
-  description:
-    "Find a New York cafe to work from: search by neighborhood for quiet, outlets, Wi-Fi, laptops and seats.",
-};
 
 /** The dataset, or the message of a data source problem, as on /cafes. */
 async function loadDataset(): Promise<Dataset | { problem: string }> {
@@ -30,7 +24,7 @@ async function loadDataset(): Promise<Dataset | { problem: string }> {
   }
 }
 
-export default async function HomePage() {
+export default async function MapLayout({ children }: { children: ReactNode }) {
   const dataset = await loadDataset();
   if ("problem" in dataset) {
     return (
@@ -42,9 +36,6 @@ export default async function HomePage() {
 
   // The view reads the search from the address, also on the server.
   return (
-    <>
-      <h1 className="sr-only">Find a cafe to work from</h1>
-      <HomeView selectedId={null} cafes={homeCafes(toPublicDataset(dataset))} />
-    </>
+    <HomeView cafes={homeCafes(toPublicDataset(dataset))}>{children}</HomeView>
   );
 }

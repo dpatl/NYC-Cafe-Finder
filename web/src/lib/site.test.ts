@@ -73,6 +73,15 @@ describe("task 452: isMapPath", () => {
     expect((await site()).isMapPath!("/")).toBe(true);
   });
 
+  // Task 461: a cafe opens over the same map; also an id that no cafe has,
+  // which only the server knows.
+  it.each(["/cafes/739", "/cafes/1", "/cafes/999999"])(
+    "is true for %j",
+    async (path) => {
+      expect((await site()).isMapPath!(path)).toBe(true);
+    },
+  );
+
   it.each([
     null,
     "",
@@ -82,7 +91,12 @@ describe("task 452: isMapPath", () => {
     "/?q=wifi",
     "/\u200b",
     "/cafes",
-    "/cafes/739",
+    "/cafes/",
+    "/cafes?q=wifi",
+    "/cafes/739/extra",
+    "/cafes-old/739",
+    "/Cafes/739",
+    "/nope/cafes/739",
     "/map",
     "/map/739",
     "/mapping",
