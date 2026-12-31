@@ -308,7 +308,8 @@ const number = (value: number) => value.toLocaleString("en-US");
 export function HomeView({ children, cafes }: HomeViewProps) {
   const wide = useSyncExternalStore(watchWidth, isWide, unknownWidth);
   const height = useSyncExternalStore(watchHeight, windowHeight, unknownHeight);
-  const selectedId = cafeIdOf(usePathname());
+  const pathname = usePathname();
+  const selectedId = cafeIdOf(pathname);
   const cafeOpen = selectedId !== null;
   const searchHidden = cafeOpen && !SEARCH_WITH_CAFE;
   const selected = useMemo(
@@ -698,6 +699,10 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     }),
     [query, onReach],
   );
+
+  // No such cafe: the page is the not-found one, alone. Next draws it inside
+  // this layout, so the list and the map have to leave it.
+  if (pathname !== "/" && selected === undefined) return children;
 
   // The order is that of the Tab key: the search box, the list or the cafe,
   // the map.
