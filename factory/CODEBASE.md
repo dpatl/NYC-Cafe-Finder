@@ -158,7 +158,9 @@ needs to import `pipeline`.
   475**: reads the release (DuckDB) and upserts `overture_places` through
   `_places_refresh.land`; it reads no table and writes no live one. Live cafes change only
   through `places_build` and `places_publish`, which are not scheduled until the cutover
-  (task 476), so a refresh alone changes nothing users see. `data` holds `release`,
+  (task 476), so a refresh alone changes nothing users see. Do not run a refresh
+  (`overture_refresh`, `osm_refresh`, `dohmh_land`) before that cutover: new records
+  would mix with the differences being checked. `data` holds `release`,
   `landed`, `skipped`, `harvest_request_id`. `apply_plan`, `build_plan`'s writer path and
   the field-source heal have no step caller (`pipeline/places/writer.py`,
   `pipeline/places/provenance.py`; tests still cover them).
@@ -205,6 +207,8 @@ needs to import `pipeline`.
   `osm_places`. `data`: `landed`, `skipped`, `harvest_request_id`. A failed fetch is
   `ok=False` and writes nothing. Not scheduled in `pipeline.yml` yet (run by
   `workflow_dispatch` with `step=osm_refresh`). Overpass from Actions is still unverified.
+  As for `overture_refresh`, do not run it before the task 476 cutover: new records
+  would mix with the differences being checked.
 - Tests: `tests/test_places_osm.py`, `tests/test_places_overpass.py`,
   `tests/test_osm_refresh_step.py`, helpers `tests/osm_support.py` (socket blocking,
   `FakePost`, `FakeUrlopen`), invented fixture `tests/fixtures/osm_overpass.json`.
@@ -256,8 +260,7 @@ needs to import `pipeline`.
   calls unpacking `*args`/`**kwargs`, a helper passed to `functools.partial` or a wrapper,
   relative imports, and aliased or `from_` calls (`t = c.table; t("cafes")`,
   `c.from_("cafes")`). Write direct calls with literals or module constants.
-- `tests/test_places_lineage.py` holds code to `STEP_IO`; steps not there yet are
-  `xfail(strict=True)` naming the task that removes the mark.
+- `tests/test_places_lineage.py` holds code to `STEP_IO`; every step must match it.
 
 ### Places build step (task 469)
 
@@ -691,7 +694,7 @@ Task 77 added the schema (`harvest_requests`, `documents.harvest_request_id` /
   id on every place they land. They write no `cafe_field_sources` (task 475).
 - `python -m pipeline trace` (`pipeline/provenance/trace.py`, wired in `cli.py`).
 - `python -m pipeline.places.prepare` is retired (review round 3): its SQL loads
-  recorded no provenance, so it now refuses to run, prints that places load with
+  recorded no provenance, so it now refuses to run, prints to land places with
   `python -m pipeline run overture_refresh` (or `osm_refresh`), exits 2 and writes
   nothing. `check_candidate` stays in that module for the refresh steps.
 - Review round 3 also: `clean_params` strips secret-named query parameters inside url

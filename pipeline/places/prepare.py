@@ -25,7 +25,7 @@ EXIT_RETIRED = 2
 REFRESH_COMMAND = "python -m pipeline run overture_refresh"
 RETIRED_MESSAGE = (
     "error: python -m pipeline.places.prepare is retired (task 78): its loads recorded no"
-    f" provenance. Load places with `{REFRESH_COMMAND}` (or `python -m pipeline run"
+    f" provenance. Land places with `{REFRESH_COMMAND}` (or `python -m pipeline run"
     " osm_refresh`), which records a harvest_requests row and lands the places; cafes"
     " change only through places_build and places_publish. Nothing was written."
 )
