@@ -9,14 +9,13 @@
 //
 // Real data and writes: none, the sheet reads and stores nothing.
 import { cleanup, render } from "@testing-library/react";
-import postcss from "postcss";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrastRatio, isHex6 } from "./helpers/contrast";
 import {
   declarationsFor,
+  inTheme,
   radiusPx,
   rootVariables,
-  type Theme,
   THEMES,
 } from "./helpers/design-css";
 import { readWeb } from "./helpers/repo";
@@ -37,20 +36,6 @@ afterEach(() => {
   cleanup();
   removeDevice();
 });
-
-/** The stylesheet as a device in this theme applies it, `dark:` included. */
-function inTheme(css: string, theme: Theme): string {
-  const root = postcss.parse(css);
-  root.walkAtRules("media", (rule) => {
-    const scheme = /^\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/.exec(
-      rule.params,
-    )?.[1];
-    if (scheme === undefined) return;
-    if (scheme === theme) rule.replaceWith(rule.nodes ?? []);
-    else rule.remove();
-  });
-  return root.toString();
-}
 
 /** What an element is painted with, or "" when it lets the one behind show. */
 function paint(css: string, element: Element): string {
