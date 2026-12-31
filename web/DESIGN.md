@@ -200,7 +200,8 @@ are images painted from the tokens (no image file); where that fails they are
 plain circles. A cluster is a `--primary` disc with its count in
 `--primary-foreground`. A lone pin is tappable over 44px; where tap areas
 overlap, the pin under the finger wins. MapLibre's own CSS is light only, so
-the credit and the "use Ctrl + scroll" hint take the tokens.
+the credit and the "use Ctrl + scroll" hint take the tokens. The canvas
+shows the keyboard's focus with a 2px `--ring` line inside its own edge.
 
 With `focusSelected` (the home passes it, `/map` does not) an open cafe stands
 out, as in b-cafe. A see-through `--primary` ring (68px, 20% opacity) lies under
@@ -325,6 +326,9 @@ In dark, the sheet with the `background` surface has a 1px `--input` ring around
 it, at both widths: the dark map and page are about its own colour, and no shadow
 is dark enough to show its edge. It is a ring, not a border, so it takes no room.
 Light has the shadow only. The `card` surface has no ring.
+
+The cafe's sheet was last checked in a browser on 2026-12-31:
+[design/v2-cafe/](design/v2-cafe/README.md).
 
 ## Shell and widths
 
