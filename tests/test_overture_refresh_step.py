@@ -1,21 +1,13 @@
-"""Acceptance tests for task 28: the ``overture_refresh`` pipeline step.
+"""Tests of the ``overture_refresh`` step on a real parquet file (task 28; task 475).
 
-Public interface assumed (from the task spec):
+Task 475 made the step land-only: it upserts ``overture_places`` and one ``harvest_requests``
+row. What it must land is pinned in ``tests/test_task475_refresh_land_only.py``; this file
+keeps the release setting, the DuckDB read, the command line and the dependency.
 
-- ``pipeline.steps.overture_refresh`` registers step ``overture_refresh``
-  (``pipeline.cli`` imports it). The step reads ``OVERTURE_RELEASE`` from the
-  environment (default ``pipeline.places.overture_parquet.DEFAULT_RELEASE``), turns
-  it into a source glob with ``release_url``, reads places with ``query_places``,
-  reads existing ``cafes`` and ``cafe_sources`` rows through ``ctx.client``, builds
-  the plan with ``build_plan``, writes it with ``apply_plan`` and returns
-  ``StepResult`` with ``data`` holding ``release``, ``stats`` and ``written``.
-
-To stay offline, ``release_url`` is replaced (in ``overture_parquet`` and, if the
-step imported the name, in the step module) by a function that records the release
-and returns a glob over a local parquet fixture in ``tmp_path``; ``query_places`` is
-wrapped by a spy that records the glob it receives and delegates to the real one.
-The client is the stateful ``tests.overture_support.FakeDB``. Sockets are blocked
-and DuckDB cannot install or load extensions.
+To stay offline, ``release_url`` is replaced (in ``overture_parquet`` and in the step module)
+by a function that records the release and returns a glob over a local parquet fixture in
+``tmp_path``; ``query_places`` is wrapped by a spy that records the glob it receives and
+delegates to the real one. Sockets are blocked and DuckDB cannot install or load extensions.
 """
 
 from __future__ import annotations
@@ -35,16 +27,9 @@ from typing import Any
 import pytest
 
 from pipeline.settings import Settings
-from tests.overture_support import (
-    IN_BBOX_CAFE_IDS,
-    NEW_CAFE_IDS,
-    REVIEW_ID,
-    FakeDB,
-    existing_cafe_row,
-    fail_reviews_with,
-    offline_duckdb,
-    write_places_parquet,
-)
+from tests.overture_support import IN_BBOX_CAFE_IDS, offline_duckdb, write_places_parquet
+from tests.task470_support import REQUESTS, FakeClient
+from tests.task475_support import OVERTURE, landed, memory
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STEP = "overture_refresh"
@@ -105,98 +90,39 @@ def local_source(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Lo
     yield source
 
 
-def _ctx(client: Any) -> Any:
-    from pipeline.steps import StepContext
-
-    settings = Settings(supabase_url=URL, supabase_service_key=SECRET)
-    return StepContext(settings=settings, client=client)
-
-
 def _run(client: Any) -> Any:
-    from pipeline.steps import STEPS, StepResult
+    from pipeline.steps import STEPS, StepContext, StepResult
 
     _step_module()
     assert STEP in STEPS, f"step {STEP!r} is not registered"
-    result = STEPS[STEP](_ctx(client))
+    settings = Settings(supabase_url=URL, supabase_service_key=SECRET)
+    result = STEPS[STEP](StepContext(settings=settings, client=client))
     assert isinstance(result, StepResult)
     json.dumps(result.data, allow_nan=False)  # the CLI must be able to print it
     return result
 
 
-# Step behaviour: local glob only, plan from existing rows, data shape.
+def _client() -> Any:
+    return FakeClient(memory(OVERTURE))
 
 
 def test_spec_step_reads_only_the_local_glob(local_source: LocalSource) -> None:
-    _run(FakeDB())
+    _run(_client())
     assert local_source.globs, "the step never called query_places"
     for glob in local_source.globs:
         assert glob == local_source.glob, glob
         assert not glob.startswith("s3://")
 
 
-def test_spec_step_loads_fixture_into_empty_db(local_source: LocalSource) -> None:
-    db = FakeDB()
-    result = _run(db)
+def test_task475_criterion_2_the_parquet_cafes_land(local_source: LocalSource) -> None:
+    """Not the place outside the box, nor the two that are no cafes."""
+    db = memory(OVERTURE)
+    result = _run(FakeClient(db))
     assert result.ok, result.summary
-    assert {"release", "stats", "written"} <= set(result.data)
-    assert {r["name"] for r in db.rows("cafes")} == {
-        "Abraco",
-        "Sunset Park Cafe",
-        "Harlem Tea Room",
-        "Flushing Boba",
-    }
-    sources = {r["source_id"]: r for r in db.rows("cafe_sources")}
-    assert set(sources) == IN_BBOX_CAFE_IDS
-    assert all(sources[i]["cafe_id"] is not None for i in NEW_CAFE_IDS)
-    assert sources[REVIEW_ID].get("cafe_id") is None
-    assert [r["source_id"] for r in db.rows("cafe_match_reviews")] == [REVIEW_ID]
-    stats = result.data["stats"]
-    assert isinstance(stats, dict)
-    assert stats["new_cafes"] == 4
-    assert stats["review_queue"] == 1
-
-
-def test_spec_step_builds_plan_with_existing_cafes_and_links(local_source: LocalSource) -> None:
-    db = FakeDB()
-    # 1500 far-away cafes first: the matching cafe sits past the first 1000 rows,
-    # so the step must page through ``cafes`` (PostgREST caps a response at 1000).
-    db.seed(
-        "cafes",
-        [
-            existing_cafe_row(i, f"Filler Deli {i}", 40.50 + i * 1e-5, -74.25)
-            for i in range(1, 1501)
-        ],
-    )
-    db.seed("cafes", [existing_cafe_row(1600, "Abraco", 40.7270, -73.9862)])
-    db.seed("cafes", [existing_cafe_row(1700, "Harlem Tea Room", 40.8110, -73.9460)])
-    db.seed(
-        "cafe_sources",
-        [
-            {
-                "id": 1,
-                "source": "overture",
-                "source_id": "ov-tea",
-                "cafe_id": 1700,
-                "name": "Harlem Tea Room",
-                "confidence": 0.9,
-                "raw": {},
-            }
-        ],
-    )
-    db.next_ids["cafe_sources"] = 2
-
-    result = _run(db)
-    assert result.ok, result.summary
-    linked = {r["source_id"]: r.get("cafe_id") for r in db.rows("cafe_sources")}
-    assert linked["ov-abraco"] == 1600
-    assert linked["ov-tea"] == 1700
-    names = [r["name"] for r in db.rows("cafes") if r["id"] > 1700]
-    assert sorted(names) == ["Flushing Boba", "Sunset Park Cafe"]
-    stats = result.data["stats"]
-    assert isinstance(stats, dict)
-    assert stats["accept"] == 1
-    assert stats["linked_refresh"] == 1
-    assert stats["new_cafes"] == 2
+    rows = landed(db, OVERTURE)
+    assert set(rows) == IN_BBOX_CAFE_IDS
+    assert rows["ov-abraco"]["name"] == "Abraco"
+    assert rows["ov-abraco"]["raw"]["websites"] == ["https://abraconyc.com/"]
 
 
 # Criterion 2: OVERTURE_RELEASE unset -> pinned default, reported in data.release.
@@ -204,9 +130,12 @@ def test_spec_step_builds_plan_with_existing_cafes_and_links(local_source: Local
 
 def test_criterion_2_default_release_is_used_and_reported(local_source: LocalSource) -> None:
     assert "OVERTURE_RELEASE" not in os.environ
-    result = _run(FakeDB())
+    db = memory(OVERTURE)
+    result = _run(FakeClient(db))
     default = _parquet().DEFAULT_RELEASE
     assert result.data["release"] == default
+    (request,) = db.tables[REQUESTS]
+    assert default in json.dumps(request["query_or_params"])
     assert local_source.releases and set(local_source.releases) == {default}
 
 
@@ -214,51 +143,9 @@ def test_criterion_2_overture_release_env_overrides_the_default(
     local_source: LocalSource, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("OVERTURE_RELEASE", "2026-10-22.0")
-    result = _run(FakeDB())
+    result = _run(_client())
     assert result.data["release"] == "2026-10-22.0"
     assert set(local_source.releases) == {"2026-10-22.0"}
-
-
-# Criterion 4: one failing batch -> ok=false, exception type only, others applied.
-
-
-def test_criterion_4_failing_batch_reports_type_only_and_applies_others(
-    local_source: LocalSource,
-) -> None:
-    db = FakeDB()
-    db.fail_rules.append(fail_reviews_with("server said: secret-response-text " + SECRET))
-    result = _run(db)
-    assert result.ok is False
-    reported = result.summary + json.dumps(result.data, default=str)
-    assert "FakeWriteError" in reported
-    assert "secret-response-text" not in reported
-    assert SECRET not in reported
-    assert len(db.rows("cafes")) == 4
-    assert {r["source_id"] for r in db.rows("cafe_sources")} == IN_BBOX_CAFE_IDS
-
-
-# Criterion 5: a second run against the persisted state adds nothing.
-
-
-def test_criterion_5_second_run_creates_no_cafes_and_no_reviews(local_source: LocalSource) -> None:
-    db = FakeDB()
-    first = _run(db)
-    assert first.ok, first.summary
-    cafes, sources, reviews = (
-        len(db.rows(t)) for t in ("cafes", "cafe_sources", "cafe_match_reviews")
-    )
-    assert (cafes, sources, reviews) == (4, 5, 1)
-
-    second = _run(db)
-    assert second.ok, second.summary
-    assert len(db.rows("cafes")) == cafes
-    assert len(db.rows("cafe_match_reviews")) == reviews
-    assert len(db.rows("cafe_sources")) == sources
-    stats = second.data["stats"]
-    assert isinstance(stats, dict)
-    assert stats["new_cafes"] == 0
-    assert stats["review_queue"] == 0
-    assert stats["linked_refresh"] == 5
 
 
 # Criterion 6: registered and listed; run without settings exits 3.
@@ -291,7 +178,7 @@ def test_criterion_6_run_without_settings_exits_3(capsys: pytest.CaptureFixture[
 
     def factory(settings: Any) -> Any:
         calls.append(settings)
-        return FakeDB()
+        return _client()
 
     assert main(["run", STEP], env={}, client_factory=factory) == 3
     assert calls == []
@@ -310,12 +197,15 @@ def test_spec_key_never_appears_in_cli_output(
 ) -> None:
     from pipeline.cli import main
 
-    db = FakeDB()
+    client = _client()
     if failing:
-        db.fail_rules.append(fail_reviews_with("denied for key " + SECRET))
+
+        def denied(_call: Any) -> bool:
+            raise RuntimeError("denied for key " + SECRET)
+
+        client.fail = denied
     summary = tmp_path / "summary.md"
     env = {"SUPABASE_URL": URL, "SUPABASE_SERVICE_KEY": SECRET, "GITHUB_STEP_SUMMARY": str(summary)}
-    client: Any = db
     code = main(["run", STEP], env=env, client_factory=lambda _s: client)
     out, err = capsys.readouterr()
     assert code == (1 if failing else 0), out + err

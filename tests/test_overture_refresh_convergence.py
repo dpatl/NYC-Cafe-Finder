@@ -1,22 +1,18 @@
-"""Acceptance tests for task 43: the Overture refresh converges after partial failures.
+"""The places load converges after partial failures (task 43; task 475).
 
-Criteria covered:
+Task 43 asked this of the old ``overture_refresh``, which planned and wrote the cafes itself.
+Since task 475 the step only lands places, so the same guarantees are checked on
+``overture_refresh`` followed by ``places_build``:
 
-1. After a whole-run fill failure, the next run fills every website the no-failure
-   run fills.
-2. After a whole-run review outage, the next run writes reviews with the real
-   candidate ids (no ``review_missing_healed`` for keys the plan can match); an
-   unlinked key with no review that now comes out new links its existing row.
-3. Two consecutive no-failure runs on the same input: the second adds 0 cafes,
-   0 cafe_sources and 0 reviews (permanently closed places are matched against the
-   plan's own new cafes in the same run).
-4. The partial-failure test covers every write stage: a failure is injected at each
-   stage of ``tests.refresh_harness.WRITE_STAGES`` (once, every other call, whole
-   run) on the recorded East Village input, then one clean run must reach the
-   no-failure state, and a further run must add nothing.
+1. and 2. after a failed run, one clean run gives every website and every review with its real
+   candidate, none lost and none a placeholder;
+3. two clean runs give the same build, with no key reviewed twice against one cafe, and a
+   closed place is settled against the cafes of its own build;
+4. a failure at each write of the refresh (once, every other, all) converges to the state of a
+   run without failures.
 
-The step reads the recorded records through a replaced ``query_places``; the client
-is the stateful ``FakeDB``. No network.
+The build decides from the landed rows alone, so what an outage of the live tables does is
+``places_publish``'s side: ``tests/test_task475_places_flow_postgres.py``. No network.
 """
 
 from __future__ import annotations
@@ -26,334 +22,174 @@ from typing import Any
 
 import pytest
 
-from pipeline.places import writer
 from pipeline.places.writer import HEAL_RULE
 from tests import refresh_harness as h
-from tests.overture_support import FakeDB, existing_cafe_row
-from tests.test_overture_refresh_step import _offline  # noqa: F401 - autouse fixture
+from tests.osm_support import block_network
+from tests.task470_support import REQUESTS, Call, FakeClient, Memory, run_step
+from tests.task475_support import (
+    OVERTURE,
+    Row,
+    build_landed,
+    cafes,
+    dohmh_inputs,
+    feed,
+    landed,
+    links,
+    many,
+    memory,
+    recorded,
+    refresh,
+    reviews,
+    same_build,
+)
+
+EXISTING = {cafe["id"] for cafe in h.recorded_cafe_rows()}
 
 
-@pytest.fixture
-def recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture(autouse=True)
+def _offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    block_network(monkeypatch)
+
+
+def _build(monkeypatch: pytest.MonkeyPatch, db: Memory) -> dict[str, list[Row]]:
+    return build_landed(monkeypatch, (db, OVERTURE), **dohmh_inputs())
+
+
+def _clean(monkeypatch: pytest.MonkeyPatch) -> dict[str, list[Row]]:
+    """The build after one run without failures."""
+    db = memory(OVERTURE)
+    refresh(db, OVERTURE)
+    return _build(monkeypatch, db)
+
+
+# --- criteria 1 and 2: what a clean run makes of the recorded places ----------------------
+
+
+def test_task43_criterion_1_and_2_a_clean_run_fills_and_reviews(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     h.use_recorded_places(monkeypatch)
-    monkeypatch.setattr(writer, "BATCH_SIZE", h.SMALL_BATCH)
+    shadow = _clean(monkeypatch)
+    built = cafes(shadow)
+    assert sum(1 for i in EXISTING if built[i]["website"]) > 5, "no website was filled"
+    assert set(built) > EXISTING, "no new cafe"
+    found = reviews(shadow)
+    assert any(candidate in EXISTING for _, _, candidate in found), "no real candidate"
+    assert all(r["reasons"].get("rule") != HEAL_RULE for r in shadow["places_build_reviews"])
+    reviewed = {source_id for _, source_id, _ in found}
+    unlinked = {k for k, cafe_id in links(shadow, "overture").items() if cafe_id is None}
+    assert unlinked and unlinked <= reviewed, "an unlinked place without a review"
 
 
-@pytest.fixture(scope="module")
-def baseline_state() -> h.Snapshot:
-    """The state after one no-failure run of the recorded input (computed once)."""
-    mp = pytest.MonkeyPatch()
-    try:
-        h.use_recorded_places(mp)
-        mp.setattr(writer, "BATCH_SIZE", h.SMALL_BATCH)
-        db = h.seed_recorded_db()
-        result = h.run_step(db)
-        assert result.ok, result.summary
-        return h.snapshot(db)
-    finally:
-        mp.undo()
-
-
-def _websites(db: FakeDB) -> dict[int, str | None]:
-    """Website per recorded (pre-existing) cafe id."""
-    existing = {r["id"] for r in h.recorded_cafe_rows()}
-    return {int(c["id"]): c.get("website") for c in db.rows("cafes") if c["id"] in existing}
-
-
-# Synthetic records in the recorded shape, for focused cases.
-
-_TEMPLATE: dict[str, Any] = {
-    "brand": None,
-    "phones": None,
-    "websites": None,
-    "taxonomy": {
-        "primary": "coffee_shop",
-        "hierarchy": ["food_and_drink", "non_alcoholic_beverage_venue", "coffee_shop"],
-        "alternates": None,
-    },
-    "basic_category": "coffee_shop",
-}
-
-
-def _record(
-    place_id: str,
-    name: str,
-    lat: float,
-    lon: float,
-    status: str | None = "open",
-    confidence: float = 0.97,
-    address: str = "200 E 10th St",
-) -> dict[str, Any]:
-    rec = copy.deepcopy(_TEMPLATE)
-    rec.update(
-        id=place_id,
-        names={"primary": name},
-        confidence=confidence,
-        operating_status=status,
-        latitude=lat,
-        longitude=lon,
-        addresses=[
-            {
-                "freeform": address,
-                "locality": "New York",
-                "postcode": "10003",
-                "region": "US-NY",
-                "country": "US",
-            }
-        ],
-    )
-    return rec
-
-
-# ---------------------------------------------------------------------------
-# Criterion 1: fills are retried after a whole-run fill failure
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.usefixtures("recorded")
-def test_task43_criterion_1_next_run_fills_every_website_after_whole_run_fill_failure() -> None:
-    clean = h.seed_recorded_db()
-    assert h.run_step(clean).ok
-    want = _websites(clean)
-    assert sum(1 for w in want.values() if w), "the recorded input must fill some websites"
-
-    db = h.seed_recorded_db()
-    rule, hits = h.fail_stage("fills", "whole_run")
-    db.fail_rules.append(rule)
-    first = h.run_step(db)
-    assert first.ok is False
-    assert hits["failed"] > 0
-    assert not any(_websites(db).values())
-
-    db.fail_rules.clear()
-    second = h.run_step(db)
-    assert second.ok, second.summary
-    missing = sorted(i for i, w in want.items() if w and _websites(db)[i] != w)
-    assert missing == [], f"websites not filled on the retry run for cafe ids {missing}"
-
-
-@pytest.mark.usefixtures("recorded")
-def test_task43_criterion_1_fill_retry_never_overwrites_a_value() -> None:
-    db = h.seed_recorded_db()
-    rule, _ = h.fail_stage("fills", "whole_run")
-    db.fail_rules.append(rule)
-    h.run_step(db)
-    db.fail_rules.clear()
-    target = next(c for c in db.rows("cafes") if c["name"] == "ABRACO")
-    target["website"] = "https://owner-set.example/"
-    assert h.run_step(db).ok
-    assert target["website"] == "https://owner-set.example/"
-
-
-# ---------------------------------------------------------------------------
-# Criterion 2: real candidates after a review outage
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.usefixtures("recorded")
-def test_task43_criterion_2_review_outage_next_run_writes_real_candidate_ids(
-    baseline_state: h.Snapshot,
-) -> None:
-    db = h.seed_recorded_db()
-    rule, hits = h.fail_stage("reviews", "whole_run")
-    db.fail_rules.append(rule)
-    first = h.run_step(db)
-    assert first.ok is False and hits["failed"] > 0
-    assert db.rows("cafe_match_reviews") == []
-
-    db.fail_rules.clear()
-    second = h.run_step(db)
-    assert second.ok, second.summary
-    got = h.snapshot(db)
-    assert got.healed_keys == frozenset(), (
-        f"{len(got.healed_keys)} key(s) got {HEAL_RULE} though the plan can match them"
-    )
-    lost = sorted(
-        k
-        for k, cands in baseline_state.review_candidates.items()
-        if not (cands - {None}) <= got.review_candidates.get(k, set())
-    )
-    assert lost == [], f"{len(lost)} key(s) lost their real candidate, e.g. {lost[:3]}"
-    assert got.unreviewed_unlinked == frozenset()
-
-
-def test_task43_criterion_2_unreviewed_key_that_comes_out_new_links_its_existing_row(
+def test_task78_criterion_1_field_sources_name_the_refresh_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    h.use_places(monkeypatch, [_record("ov-corner", "Corner Coffee", 40.7300, -73.9900)])
-    db = FakeDB()
-    db.seed(
-        "cafe_sources",
-        [
-            {
-                "id": 1,
-                "source": "overture",
-                "source_id": "ov-corner",
-                "cafe_id": None,
-                "name": "Corner Coffee",
-                "confidence": 0.97,
-                "raw": {},
-            }
-        ],
-    )
-    db.next_ids["cafe_sources"] = 2
-    result = h.run_step(db)
-    assert result.ok, result.summary
-    cafes = [c for c in db.rows("cafes") if c["name"] == "Corner Coffee"]
-    assert len(cafes) == 1, "the key re-matched as new must create its cafe"
-    (row,) = [r for r in db.rows("cafe_sources") if r["source_id"] == "ov-corner"]
-    assert row["cafe_id"] == cafes[0]["id"], "the existing unlinked row must be linked"
-    assert [r for r in db.rows("cafe_match_reviews") if r["reasons"].get("rule") == HEAL_RULE] == []
+    """Every field a landed place supplies names its record and the run that fetched it."""
+    h.use_recorded_places(monkeypatch)
+    db = memory(OVERTURE)
+    refresh(db, OVERTURE)
+    shadow = _build(monkeypatch, db)
+    (request,) = db.tables[REQUESTS]
+    linked = links(shadow, "overture")
+    rows = [r for r in shadow["places_build_field_sources"] if r["source"] == "overture"]
+    assert rows
+    for row in rows:
+        assert row["harvest_request_id"] == request["id"]
+        assert linked[row["source_record_id"]] == row["cafe_id"]
+    supplied = {(r["cafe_id"], r["field"]): r["value"] for r in rows}
+    for cafe_id, cafe in cafes(shadow).items():
+        if cafe_id in EXISTING or cafe["source"] != "overture":
+            continue
+        for field in ("name", "address", "phone", "website", "opening_hours"):
+            if cafe[field] is not None:
+                assert supplied[cafe_id, field] == cafe[field]
 
 
-def test_task43_criterion_2_unreviewed_key_matching_an_existing_cafe_gets_its_candidate(
+# --- criterion 3: a second run adds nothing -----------------------------------------------
+
+
+def test_task43_criterion_3_second_clean_run_builds_the_same(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    h.use_places(
-        monkeypatch, [_record("ov-abraco", "Abraco", 40.72726, -73.98641, address="81 E 7th St")]
-    )
-    db = FakeDB()
-    db.seed(
-        "cafes",
-        [existing_cafe_row(41, "ABRACO", 40.72725795, -73.98640889, address="81 EAST 7 STREET")],
-    )
-    db.seed(
-        "cafe_sources",
-        [
-            {
-                "id": 1,
-                "source": "overture",
-                "source_id": "ov-abraco",
-                "cafe_id": None,
-                "name": "Abraco",
-                "confidence": 0.97,
-                "raw": {},
-            }
-        ],
-    )
-    db.next_ids["cafe_sources"] = 2
-    result = h.run_step(db)
-    assert result.ok, result.summary
-    (row,) = [r for r in db.rows("cafe_sources") if r["source_id"] == "ov-abraco"]
-    reviews = db.rows("cafe_match_reviews")
-    # Re-matched: same name, same address, 0.3 m apart is an accept, so the existing
-    # unlinked row is linked to cafe 41 and no review (healed or other) is queued.
-    assert row["cafe_id"] == 41
-    assert reviews == []
-    assert result.data["stats"]["accept"] == 1
-    assert result.data["unreviewed_healed"] == 0
-    assert len(db.rows("cafes")) == 1
+    h.use_recorded_places(monkeypatch)
+    db = memory(OVERTURE)
+    refresh(db, OVERTURE)
+    first = _build(monkeypatch, db)
+    refresh(db, OVERTURE)
+    second = _build(monkeypatch, db)
+    assert same_build(second) == same_build(first)
+    assert max(reviews(second).values()) == 1, "a key is reviewed twice against one cafe"
 
 
-# ---------------------------------------------------------------------------
-# Criterion 3: a second no-failure run adds nothing
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.usefixtures("recorded")
-def test_task43_criterion_3_second_clean_run_adds_no_cafes_sources_or_reviews() -> None:
-    db = h.seed_recorded_db()
-    first = h.run_step(db)
-    assert first.ok, first.summary
-    before = h.row_counts(db)
-    second = h.run_step(db)
-    assert second.ok, second.summary
-    assert h.row_counts(db) == before
-    assert second.data["written"]["new_cafes"] == 0
-    assert second.data["written"]["reviews"] == 0
-
-
-def test_task43_criterion_3_closed_place_is_matched_against_the_plans_new_cafes(
+def test_task43_criterion_3_closed_place_is_matched_against_the_builds_new_cafes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    records = [
-        _record("ov-open", "Corner Coffee", 40.73000, -73.99000),
-        _record("ov-closed", "Corner Coffee", 40.73001, -73.99001, "permanently_closed", 0.90),
-    ]
-    h.use_places(monkeypatch, records)
-    db = FakeDB()
-    first = h.run_step(db)
-    assert first.ok, first.summary
-    assert [c["name"] for c in db.rows("cafes")] == ["Corner Coffee"]
-    before = h.row_counts(db)
-    second = h.run_step(db)
-    assert second.ok, second.summary
-    assert h.row_counts(db) == before, "the closed twin must be settled in the first run"
+    (template,) = many(OVERTURE, 1)
+    twin: dict[str, Any] = {**template, "names": {"primary": "Corner Coffee"}}
+    closed = {**twin, "id": "t475-closed", "operating_status": "permanently_closed"}
+    feed(monkeypatch, OVERTURE, [closed, {**twin, "confidence": 0.97}])
+    db = memory(OVERTURE)
+    refresh(db, OVERTURE)
+    shadow = build_landed(monkeypatch, (db, OVERTURE))
+    ((cafe_id, cafe),) = cafes(shadow).items()
+    assert cafe["name"] == "Corner Coffee"
+    assert links(shadow, "overture") == {twin["id"]: cafe_id, "t475-closed": cafe_id}
+    assert not reviews(shadow)
 
 
-# ---------------------------------------------------------------------------
-# Criterion 4: partial-failure harness over every write stage
-# ---------------------------------------------------------------------------
+# --- criterion 4: a failure at every write -------------------------------------------------
 
 
-@pytest.mark.usefixtures("recorded")
-def test_task43_criterion_4_harness_stages_cover_every_write_call() -> None:
-    db = h.seed_recorded_db()
-    assert h.run_step(db).ok
-    db.fail_rules.clear()
-    h.run_step(db)  # a re-run exercises the linked-refresh path too
-    writes = [c for c in db.calls if c.method != "select"]
-    unclassified = [(c.table, c.method, c.kwargs) for c in writes if len(h.stages_of(c)) != 1]
-    assert unclassified == [], "every write must belong to exactly one harness stage"
-    hit = {s for c in writes for s in h.stages_of(c)}
-    required = {s.name for s in h.WRITE_STAGES if s.required}
-    assert required <= hit, f"stages never exercised by the recorded input: {required - hit}"
+def _failing(table: str, mode: str) -> tuple[Any, list[int]]:
+    """Fail the writes of ``table``: the first, every other one, or all."""
+    seen = [0]
+
+    def rule(call: Call) -> bool:
+        if call.table != table:
+            return False
+        seen[0] += 1
+        return mode == "all" or (seen[0] == 1 if mode == "once" else seen[0] % 2 == 1)
+
+    return rule, seen
 
 
-@pytest.mark.usefixtures("recorded")
-@pytest.mark.parametrize("mode", h.FAIL_MODES)
-@pytest.mark.parametrize("stage", [s.name for s in h.WRITE_STAGES])
-def test_task43_criterion_4_partial_failure_at_each_stage_converges(
-    stage: str, mode: str, baseline_state: h.Snapshot
+@pytest.mark.parametrize("mode", ["once", "every-other", "all"])
+@pytest.mark.parametrize("table", [REQUESTS, OVERTURE.table])
+def test_task43_criterion_4_a_failure_at_each_write_converges(
+    monkeypatch: pytest.MonkeyPatch, table: str, mode: str
 ) -> None:
-    db = h.seed_recorded_db()
-    rule, hits = h.fail_stage(stage, mode)
-    db.fail_rules.append(rule)
-    first = h.run_step(db)
-    if not h.STAGES_BY_NAME[stage].required and hits["seen"] == 0:
-        pytest.skip(f"stage {stage} is not used by this implementation")
-    assert hits["failed"] > 0, f"no {stage} write was attempted"
-    assert first.ok is False, "an injected failure must be reported"
+    # The recorded places and enough others for several batches.
+    feed(monkeypatch, OVERTURE, [*recorded(OVERTURE), *many(OVERTURE, 700)])
+    want = memory(OVERTURE)
+    refresh(want, OVERTURE)
 
-    db.fail_rules.clear()
-    second = h.run_step(db)
-    assert second.ok, second.summary
-    problems = h.compare(h.snapshot(db), baseline_state)
-    assert problems == [], f"{stage}/{mode}: " + " | ".join(problems)
+    db = memory(OVERTURE)
+    rule, seen = _failing(table, mode)
+    result = run_step(FakeClient(db, fail=rule), OVERTURE.step)
+    assert seen[0] > 0, f"no write to {table}"
+    assert result.ok is False, "an injected failure must be reported"
+    half = copy.deepcopy(landed(db, OVERTURE))
+    assert len(half) < len(landed(want, OVERTURE))
 
-    before = h.row_counts(db)
-    third = h.run_step(db)
-    assert third.ok, third.summary
-    assert h.row_counts(db) == before, f"{stage}/{mode}: a converged run still adds rows"
-
-
-class _BadInsertResponseDB(FakeDB):
-    """Returns the first ``cafes`` insert's rows reversed, as a misbehaving server might."""
-
-    bad_left = 1
-
-    def do_insert(self, name: str, rows: Any) -> list[dict[str, Any]]:
-        written = super().do_insert(name, rows)
-        if name == "cafes" and self.bad_left and len(written) > 1:
-            self.bad_left -= 1
-            return list(reversed(written))
-        return written
+    refresh(db, OVERTURE)
+    got, wanted = landed(db, OVERTURE), landed(want, OVERTURE)
+    assert {k: (r["name"], r["raw"]) for k, r in got.items()} == {
+        k: (r["name"], r["raw"]) for k, r in wanted.items()
+    }
+    assert {k: got[k]["first_seen_at"] for k in half} == {
+        k: r["first_seen_at"] for k, r in half.items()
+    }
 
 
-@pytest.mark.usefixtures("recorded")
-def test_task43_criterion_4_unexpected_insert_response_converges(
-    baseline_state: h.Snapshot,
+def test_task43_criterion_4_the_build_after_a_failed_run_and_a_retry_is_the_clean_one(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    db = _BadInsertResponseDB()
-    db.seed("cafes", h.recorded_cafe_rows())
-    db.next_ids["cafes"] = 10000
-    first = h.run_step(db)
-    assert first.ok is False
-    assert "cafes: UnexpectedInsertResponse" in first.data["errors"]
-    second = h.run_step(db)
-    assert second.ok, second.summary
-    problems = h.compare(h.snapshot(db), baseline_state)
-    assert problems == [], " | ".join(problems)
-    before = h.row_counts(db)
-    assert h.run_step(db).ok
-    assert h.row_counts(db) == before
+    h.use_recorded_places(monkeypatch)
+    clean = _clean(monkeypatch)
+    db = memory(OVERTURE)
+    # Half the places landed, as a failed batch leaves them; the build of that half differs.
+    refresh(db, OVERTURE)
+    db.tables[OVERTURE.table] = db.tables[OVERTURE.table][::2]
+    assert same_build(_build(monkeypatch, db)) != same_build(clean)
+    refresh(db, OVERTURE)
+    assert same_build(_build(monkeypatch, db)) == same_build(clean)

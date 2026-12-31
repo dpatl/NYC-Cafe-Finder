@@ -15,11 +15,23 @@ def _module(tmp_path: Path, source: str) -> Path:
     return path
 
 
-def test_only_the_imported_helpers_are_followed(tmp_path: Path) -> None:
-    # The same module also holds the heal passes, which read the live tables.
+def test_only_the_imported_helpers_are_followed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The helper module also holds a function that writes a live table, which is not used.
+    steps = tmp_path / "pipeline" / "steps"
+    steps.mkdir(parents=True)
+    (steps / "_helpers.py").write_text(
+        "def fetch_all(client, table, columns):\n"
+        "    return client.table(table).select(columns).execute()\n"
+        "def heal(client):\n"
+        "    client.table('cafes').update({}).execute()\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("pipeline.lineage._ROOT", tmp_path)
     path = _module(
         tmp_path,
-        "from pipeline.steps._places_refresh import fetch_all\n"
+        "from pipeline.steps._helpers import fetch_all\n"
         'T = "landed"\n'
         "def run(client):\n"
         "    return fetch_all(client, T, 'id')\n",

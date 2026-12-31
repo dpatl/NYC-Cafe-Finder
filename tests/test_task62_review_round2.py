@@ -17,8 +17,10 @@
 5. ``_zip5`` reads a hyphenless ZIP+4 ("100091234" -> "10009"); a run of six to eight
    digits ("123456") is not a ZIP.
 
-Offline: sockets and DNS are blocked (``tests.osm_support``), Overpass is a fake and
-the database is ``tests.overture_support.FakeDB``.
+Since task 475 the step only lands places, so 2 is checked on its landing table and 3 also
+on the build of the landed rows.
+
+Offline: sockets and DNS are blocked (``tests.osm_support``) and Overpass is a fake.
 """
 
 from __future__ import annotations
@@ -32,15 +34,19 @@ import pytest
 
 from pipeline.matching.cafe_match import ExistingCafe
 from pipeline.places.candidate import CafeCandidate
-from tests.osm_support import (
-    FakePost,
-    FakeUrlopen,
-    install_urlopen,
-    load_overpass_fixture,
-    osm_module,
-    overpass_module,
+from tests.osm_support import FakePost, load_overpass_fixture, osm_module, overpass_module
+from tests.task470_support import FakeClient, run_step
+from tests.task475_support import (
+    OSM,
+    build_landed,
+    cafes,
+    landed,
+    memory,
+    refresh,
+    reviews,
+    serve,
 )
-from tests.test_osm_refresh_step import _offline, _run, _seeded_db  # noqa: F401
+from tests.test_osm_refresh_step import _offline  # noqa: F401 - autouse fixture
 
 TIMEOUT_REMARK = 'runtime error: Query timed out in "query" at line 1 after 55 seconds.'
 
@@ -143,11 +149,11 @@ def test_round2_2_non_error_remark_returns_normally() -> None:
 def test_round2_2_step_with_timeout_remark_fails_and_writes_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    install_urlopen(monkeypatch, FakeUrlopen([(200, _body(TIMEOUT_REMARK))]))
-    db = _seeded_db()
-    result = _run(db)
+    serve(monkeypatch, [(200, _body(TIMEOUT_REMARK))])
+    client = FakeClient(memory(OSM))
+    result = run_step(client, OSM.step)
     assert result.ok is False
-    assert not db.writes(), "nothing is written when Overpass reports a runtime error"
+    assert not client.calls, "nothing is written when Overpass reports a runtime error"
     reported = result.summary + json.dumps(result.data, default=str)
     for fragment in ("timed out", "55 seconds", "Tompkins Corner Coffee", "Fifth Avenue Beans"):
         assert fragment not in reported, fragment
@@ -250,15 +256,13 @@ def test_round2_3_step_closed_osm_place_creates_no_cafe_or_review(
     for e in data["elements"]:
         if (e["type"], e["id"]) == ("way", 456):
             e["tags"]["opening_hours"] = "closed"
-    install_urlopen(monkeypatch, FakeUrlopen([(200, json.dumps(data).encode("utf-8"))]))
-    db = _seeded_db()
-    result = _run(db)
-    assert result.ok, result.summary
-    assert not any(r["name"] == "Fifth Avenue Beans" for r in db.rows("cafes"))
-    assert ("osm", "way/456") not in {
-        (r["source"], r["source_id"]) for r in db.rows("cafe_match_reviews")
-    }
-    assert result.data["stats"]["skipped_closed"] == 1
+    serve(monkeypatch, [(200, json.dumps(data).encode("utf-8"))])
+    db = memory(OSM)
+    refresh(db, OSM)
+    assert "way/456" in landed(db, OSM), "landing keeps a closed place"
+    shadow = build_landed(monkeypatch, (db, OSM))
+    assert "Fifth Avenue Beans" not in {c["name"] for c in cafes(shadow).values()}
+    assert "way/456" not in {source_id for _, source_id, _ in reviews(shadow)}
 
 
 # 4. An out-of-state ZIP gives no borough.

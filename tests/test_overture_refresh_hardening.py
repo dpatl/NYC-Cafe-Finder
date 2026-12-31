@@ -1,18 +1,15 @@
-"""Task 28 review fixes: link safety in ``apply_plan`` and review healing in the step.
+"""Task 28 review fixes: link safety in ``apply_plan``.
 
 - An unlinked ``SourceRow`` or a new cafe's link row never changes an existing
   ``cafe_sources.cafe_id`` (the SQL path's ``coalesce`` / ``do nothing``).
 - A returned insert row that does not match what was sent leaves the batch unlinked.
 - Upserts ask for ``returning=minimal``.
-- The step heals unlinked keys that have no review, reports ``unreviewed_healed``
-  (since task 43 such a key is first matched again and gets the plan's own review),
-  leaves resolved decisions alone, and a failed link batch heals on the next run
-  without extra cafes.
-- ``_fetch_all`` pages until an empty page, so a server cap below ``PAGE_SIZE``
-  still reads everything.
+- A failed source batch skips only its own keys' reviews.
 
-Uses the stateful ``FakeDB`` and the local parquet fixture of
-``tests/test_overture_refresh_step.py``; no network.
+Since task 475 no step calls ``apply_plan``; these tests hold the function while it exists. The
+tests of the step's review healing went with the healing: ``places_build`` gives every unlinked
+key its review, and ``places_publish`` adds missing ones
+(``tests/test_task475_places_flow_postgres.py``). No network.
 """
 
 from __future__ import annotations
@@ -22,25 +19,15 @@ from typing import Any
 import pytest
 from postgrest.types import ReturnMethod
 
-import tests.overture_support as support
 from pipeline.places import writer
 from pipeline.places.plan import LoadPlan, NewCafe, Review, SourceRow
-from pipeline.places.writer import HEAL_RULE, apply_plan
-from pipeline.steps import overture_refresh
+from pipeline.places.writer import apply_plan, queue_missing_reviews
 from tests.overture_support import (
-    IN_BBOX_CAFE_IDS,
-    NEW_CAFE_IDS,
-    REVIEW_ID,
     Call,
     FakeDB,
     FakeForeignKeyError,
     FakeWriteError,
     existing_cafe_row,
-)
-from tests.test_overture_refresh_step import (  # noqa: F401 - fixtures
-    _offline,
-    _run,
-    local_source,
 )
 
 
@@ -172,155 +159,21 @@ def test_task28_mismatched_insert_response_is_recorded_and_not_linked() -> None:
     assert db.rows("cafe_sources") == []
 
 
-# Review healing in the step.
+# Second review: a failed source batch only skips its own keys' reviews; the fake enforces
+# the real foreign keys.
 
 
-@pytest.mark.usefixtures("local_source")
-def test_task43_failed_review_batch_is_rematched_on_the_next_run() -> None:
-    db = FakeDB()
-
-    def fail_reviews(call: Call) -> Exception | None:
-        if call.table == "cafe_match_reviews" and call.method != "select":
-            return FakeWriteError("nope")
-        return None
-
-    db.fail_rules.append(fail_reviews)
-    first = _run(db)
-    assert first.ok is False
-    assert first.data["unreviewed_remaining"] == 1
-    assert db.rows("cafe_match_reviews") == []
-
-    # Task 43: the unreviewed key is matched again and gets the plan's own review
-    # (real reasons), not a review_missing_healed placeholder.
-    db.fail_rules.clear()
-    second = _run(db)
-    assert second.ok, second.summary
-    assert second.data["unreviewed_healed"] == 0
-    assert second.data["unreviewed_remaining"] == 0
-    reviews = db.rows("cafe_match_reviews")
-    assert [(r["source_id"], r["candidate_cafe_id"], r["status"]) for r in reviews] == [
-        (REVIEW_ID, None, "pending")
-    ]
-    assert reviews[0]["reasons"].get("rule") == "review_low_confidence"
-    assert reviews[0]["reasons"].get("rule") != HEAL_RULE
-
-    third = _run(db)
-    assert third.ok and third.data["unreviewed_healed"] == 0
-    assert len(db.rows("cafe_match_reviews")) == 1
-
-
-@pytest.mark.usefixtures("local_source")
-def test_task28_clean_run_heals_nothing() -> None:
-    result = _run(FakeDB())
-    assert result.ok, result.summary
-    assert result.data["unreviewed_healed"] == 0
-    assert result.data["unreviewed_remaining"] == 0
-
-
-@pytest.mark.usefixtures("local_source")
-def test_task28_resolved_review_is_not_requeued() -> None:
-    db = FakeDB()
-    assert _run(db).ok
-    for review in db.rows("cafe_match_reviews"):
-        review["status"] = "rejected"
-    result = _run(db)
-    assert result.ok, result.summary
-    assert result.data["unreviewed_healed"] == 0
-    assert [r["status"] for r in db.rows("cafe_match_reviews")] == ["rejected"]
-
-
-@pytest.mark.usefixtures("local_source")
-def test_task28_failed_link_batch_heals_without_extra_cafes() -> None:
-    db = FakeDB()
-
-    def fail_links(call: Call) -> Exception | None:
-        if call.table == "cafe_sources" and call.source_ids() & NEW_CAFE_IDS:
-            return FakeWriteError("link failed")
-        return None
-
-    db.fail_rules.append(fail_links)
-    first = _run(db)
-    assert first.ok is False
-    assert len(db.rows("cafes")) == 4
-    assert not {r["source_id"] for r in db.rows("cafe_sources")} & NEW_CAFE_IDS
-
-    db.fail_rules.clear()
-    second = _run(db)
-    assert second.ok, second.summary
-    assert len(db.rows("cafes")) == 4, "the re-run must link, not create"
-    assert second.data["stats"]["new_cafes"] == 0
-    linked = {r["source_id"]: r["cafe_id"] for r in db.rows("cafe_sources")}
-    assert set(linked) == IN_BBOX_CAFE_IDS
-    assert {linked[i] for i in NEW_CAFE_IDS} == {r["id"] for r in db.rows("cafes")}
-
-
-@pytest.mark.usefixtures("local_source")
-def test_task28_fetch_pages_until_empty_under_a_lower_server_cap(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(support, "MAX_ROWS_PER_RESPONSE", 300)
-    db = FakeDB()
-    db.seed(
-        "cafes",
-        [existing_cafe_row(i, f"Filler Deli {i}", 40.50 + i * 1e-5, -74.25) for i in range(1, 701)],
-    )
-    db.seed("cafes", [existing_cafe_row(800, "Abraco", 40.7270, -73.9862)])
-    result = _run(db)
-    assert result.ok, result.summary
-    assert _row(db, "ov-abraco")["cafe_id"] == 800
-
-
-# Second review: plan reviews survive a failed batch; a failed source batch only
-# skips its own keys' reviews; the fake enforces the real foreign keys.
-
-
-def _fail_first(table: str) -> Any:
-    """A fail rule that fails only the first write to ``table``."""
-    state = {"failed": False}
-
-    def rule(call: Call) -> Exception | None:
-        if call.table == table and call.method != "select" and not state["failed"]:
-            state["failed"] = True
-            return FakeWriteError("once")
-        return None
-
-    return rule
-
-
-def test_task28_same_run_heal_keeps_the_plan_candidate_and_reasons() -> None:
+def test_task28_missing_reviews_are_queued_with_the_plan_candidate_and_reasons() -> None:
     db = _linked_db()
-    plan = LoadPlan(
-        source_rows=(_source_row("ov-r", None),),
-        new_cafes=(),
-        reviews=(Review("overture", "ov-r", 7, 0.8, {"rule": "review", "name": 0.9}),),
-        cafe_updates=(),
-        stats={},
-    )
-    db.fail_rules.append(_fail_first("cafe_match_reviews"))
     errors: list[str] = []
-    counts = apply_plan(db, plan, errors)
-    assert counts["reviews"] == 0
-    assert db.rows("cafe_match_reviews") == []
-
-    healed, remaining = overture_refresh._heal_unreviewed(db, plan.reviews, errors)
-    assert (healed, remaining) == (1, 0)
+    apply_plan(db, _plan(source_rows=(_source_row("ov-r", None),)), errors)
+    reviews = (Review("overture", "ov-r", 7, 0.8, {"rule": "review", "name": 0.9}),)
+    assert queue_missing_reviews(db, [("overture", "ov-r")], reviews, errors) == 1
+    assert errors == []
     (review,) = db.rows("cafe_match_reviews")
     assert review["candidate_cafe_id"] == 7
     assert review["score"] == pytest.approx(0.8)
     assert review["reasons"] == {"rule": "review", "name": 0.9}
-
-
-@pytest.mark.usefixtures("local_source")
-def test_task28_step_heals_a_failed_review_batch_with_the_plan_reviews() -> None:
-    db = FakeDB()
-    db.fail_rules.append(_fail_first("cafe_match_reviews"))
-    result = _run(db)
-    assert result.ok is False  # the failed batch is still reported
-    assert result.data["unreviewed_healed"] == 1
-    assert result.data["unreviewed_remaining"] == 0
-    (review,) = db.rows("cafe_match_reviews")
-    assert review["source_id"] == REVIEW_ID
-    assert review["reasons"].get("rule") != HEAL_RULE
 
 
 def test_task28_failed_source_batch_skips_only_its_own_reviews(

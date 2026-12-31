@@ -13,12 +13,11 @@ as ``skipped_no_borough`` when its point is inside a borough polygon but the
 candidate still carries no borough (a source that did not set one). Neither is
 planned. The two counts never overlap.
 
-Shared helpers: ``pipeline/steps/_places_refresh.py`` holds the fetch-all,
-existing, linked, keys and heal-unreviewed helpers (with or without a leading
-underscore); ``osm_refresh`` imports no private name from ``overture_refresh``.
+Since task 475 ``osm_refresh`` only lands places, so the end to end cases build what it
+landed (``places_build``) and the step reports no plan ``stats``. ``osm_refresh`` imports no
+private name from ``overture_refresh``.
 
-Offline: sockets and DNS are blocked; Overpass is ``tests.osm_support.FakeUrlopen``
-and the database is ``tests.overture_support.FakeDB``.
+Offline: sockets and DNS are blocked; Overpass is ``tests.osm_support.FakeUrlopen``.
 """
 
 from __future__ import annotations
@@ -36,18 +35,26 @@ import pytest
 
 from pipeline.places.candidate import CafeCandidate
 from tests.osm_support import (
-    DOHMH_CAFE_ID,
     NODE_KEY,
     OUTSIDE_KEY,
     WAY_KEY,
     FakePost,
-    FakeUrlopen,
-    install_urlopen,
     load_overpass_fixture,
     osm_module,
     overpass_module,
 )
-from tests.test_osm_refresh_step import _offline, _osm_sources, _run, _seeded_db  # noqa: F401
+from tests.task475_support import (
+    OSM,
+    TOMPKINS_ID,
+    build_landed,
+    cafes,
+    dohmh_inputs,
+    links,
+    memory,
+    refresh,
+    serve,
+)
+from tests.test_osm_refresh_step import _offline  # noqa: F401 - autouse fixture
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OSM_STEP_FILE = REPO_ROOT / "pipeline" / "steps" / "osm_refresh.py"
@@ -65,10 +72,12 @@ def _response(edit: dict[str, dict[str, Any]], drop_tags: dict[str, list[str]]) 
     return json.dumps(data).encode("utf-8")
 
 
-def _serve(monkeypatch: pytest.MonkeyPatch, body: bytes) -> FakeUrlopen:
-    fake = FakeUrlopen([(200, body)])
-    install_urlopen(monkeypatch, fake)
-    return fake
+def _land_and_build(monkeypatch: pytest.MonkeyPatch, body: bytes) -> dict[str, Any]:
+    """The build of what ``osm_refresh`` lands from ``body``, next to the DOHMH cafes."""
+    serve(monkeypatch, [(200, body)])
+    db = memory(OSM)
+    refresh(db, OSM)
+    return build_landed(monkeypatch, (db, OSM), **dohmh_inputs())
 
 
 def _element(kind: str, osm_id: int, **tags: Any) -> dict[str, Any]:
@@ -154,19 +163,12 @@ def test_criterion_1_every_source_gets_borough_from_coordinates() -> None:
 def test_criterion_1_step_links_no_postcode_node_and_drops_hoboken(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    body = _response({}, {"node/123": ["addr:postcode"], "node/999": ["addr:postcode"]})
-    _serve(monkeypatch, body)
-    db = _seeded_db()
-    result = _run(db)
-    assert result.ok, result.summary
-    sources = _osm_sources(db)
-    assert sources[NODE_KEY] == DOHMH_CAFE_ID
-    assert OUTSIDE_KEY not in sources
-    assert not any(r["name"] == "Hudson Riverside Cafe" for r in db.rows("cafes"))
-    stats = result.data["stats"]
-    assert stats["accept"] == 1
-    assert stats["skipped_outside_nyc"] == 1
-    assert stats["skipped_no_borough"] == 0
+    drop = {"node/123": ["addr:postcode"], "node/999": ["addr:postcode"]}
+    shadow = _land_and_build(monkeypatch, _response({}, drop))
+    found = links(shadow, "osm")
+    assert found[NODE_KEY[1]] == TOMPKINS_ID
+    assert OUTSIDE_KEY[1] not in found
+    assert "Hudson Riverside Cafe" not in {c["name"] for c in cafes(shadow).values()}
 
 
 # Criterion 2: skipped_no_borough.
@@ -216,18 +218,6 @@ def test_criterion_2_counts_add_up_over_a_mixed_batch() -> None:
     assert stats["skipped_no_borough"] == 2
     assert stats["skipped_outside_nyc"] == 1
     assert stats["new_cafes"] == 1
-
-
-def test_criterion_2_step_reports_skipped_no_borough(monkeypatch: pytest.MonkeyPatch) -> None:
-    from tests.osm_support import fixture_bytes
-
-    _serve(monkeypatch, fixture_bytes())
-    result = _run(_seeded_db())
-    assert result.ok, result.summary
-    stats = result.data["stats"]
-    assert isinstance(stats["skipped_no_borough"], int)
-    assert stats["skipped_no_borough"] == 0
-    assert stats["skipped_outside_nyc"] == 1
 
 
 # Criterion 3: the Overpass server timeout is within the client timeout.
@@ -302,22 +292,14 @@ def test_criterion_4_plan_creates_no_cafe_for_closed_osm_place() -> None:
 def test_criterion_4_step_creates_no_cafe_for_closed_osm_place(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _serve(monkeypatch, _response({"way/456": {"opening_hours": "closed"}}, {}))
-    db = _seeded_db()
-    result = _run(db)
-    assert result.ok, result.summary
-    assert not any(r["name"] == "Fifth Avenue Beans" for r in db.rows("cafes"))
-    assert _osm_sources(db).get(WAY_KEY) is None
-    assert result.data["stats"]["new_cafes"] == 0
+    body = _response({"way/456": {"opening_hours": "closed"}}, {})
+    shadow = _land_and_build(monkeypatch, body)
+    assert "Fifth Avenue Beans" not in {c["name"] for c in cafes(shadow).values()}
+    assert links(shadow, "osm").get(WAY_KEY[1]) is None
+    assert set(cafes(shadow)) == {r["cafe_id"] for r in dohmh_inputs()["cafe_identity"]}
 
 
-# Criterion 6: shared helpers; Overture behaviour unchanged (its own tests guard it).
-
-
-def test_criterion_6_shared_helpers_module_exists() -> None:
-    shared = importlib.import_module("pipeline.steps._places_refresh")
-    for name in ("fetch_all", "existing", "linked", "keys", "heal_unreviewed"):
-        assert hasattr(shared, f"_{name}") or hasattr(shared, name), name
+# Criterion 6: Overture behaviour unchanged (its own tests guard it).
 
 
 def test_criterion_6_osm_refresh_imports_no_private_name_from_overture_refresh() -> None:
