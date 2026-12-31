@@ -270,9 +270,9 @@ area (within 0.007 degrees of latitude and 0.011 of longitude). "Show 30 more"
 needs scripts.
 
 A cafe opens over the same map (see below), so Close and Back return to the
-list with the search, the chips, the sheet position and the map as they are.
-The map stays where the cafe is, and the list then shows what is there. The
-view is also kept in the tab's memory, never in the address or any storage, so
+list as it was left: the search, the chips, the sheet position, the rows and
+their scroll, and the map where it stood, also after panning at the cafe. All
+of that is kept in the tab's memory, never in the address or any storage, so
 a reload opens the default area.
 
 | You type                                                  | It means                      |
@@ -331,6 +331,24 @@ A cafe with a row in the dataset's `photos` section (two absolute `http` or
 linking to its source. The browser loads it straight from its address, without a
 referrer; the app never downloads or stores it. A photo that fails to load is
 removed (this needs scripts). No real cafe has hours or a photo yet.
+
+**History.** Opening a cafe from the list adds a history entry. Going from one
+open cafe to another (by a pin) replaces it, so one Back from any cafe leads to
+the list; Back does not step through cafes. Close goes back in history when the
+entry before is the list, so Forward opens the cafe again. Otherwise (an address
+opened directly, a reload, a link from an owner page) Close replaces the address
+with `/`: the map stays around the cafe and the list shows the cafes in view
+there, without leaving the site or loading the page again. After a direct link,
+Back leaves the site. Back and Close restore the list, its scroll, the sheet
+position and the map as they were before the cafe was opened.
+
+**Keyboard and focus.** Escape closes the cafe when the focus is in the sheet or
+on the map, not while a menu or a text field uses Escape. Opening a cafe moves
+the focus to its name, the `h1`; a direct link does not move it. After Close or
+Back the focus is on the cafe's row, or on the list's heading when that row is
+not drawn (or the sheet is at peek). The list takes no focus and is not read
+while a cafe is open. From one cafe to another the sheet keeps its height (peek
+becomes half) and starts at the top.
 
 An unknown, match-excluded or badly written id is "not found". Query parameters
 are ignored. The title is "<name> | NYC Cafe Finder", and the description is
