@@ -9,6 +9,11 @@
 // never hides it. A click is matched to one thing: the selected pin, else the
 // pin under it, else the cluster under it, else the nearest pin within 22px.
 //
+// With `focusSelected` (task 465) a chosen cafe also has a see-through ring
+// under its pin and its name below it, and the other single cafes are small
+// dots. The name has a source of its own: a source's icons wait for its font,
+// and the pin must show also if the font never comes. It changes no camera.
+//
 // With `fit` (task 333) it shows the bounds of the features, at the start and
 // again when their places change, and the map credit sits under the map instead
 // of over it, where it would cover the southernmost pins of a narrow map. With
@@ -39,7 +44,7 @@
 //   (task 462).
 // - `here` (`[lng, lat]`, task 458) draws the "you are here" dot: an HTML marker,
 //   so it is no part of the style and stays through a change of theme.
-// `fullScreen` and `opening` are read when the map is made.
+// `fullScreen`, `opening` and `focusSelected` are read when the map is made.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId`, `onSelectHref`, `onSelect`,
@@ -95,6 +100,8 @@ export interface PublicMapProps {
   camera?: MapCamera;
   /** Where the visitor is. */
   here?: [number, number];
+  /** Make the chosen cafe stand out; read when the map is made. */
+  focusSelected?: boolean;
 }
 
 export interface MapBox {
@@ -291,6 +298,10 @@ const SELECTED = "public-cafes-selected";
 const CHOSEN = "public-cafes-chosen";
 const PIN = "public-cafes-pin";
 const SELECTED_PIN = "public-cafes-selected-pin";
+/** `focusSelected`: the other cafes' image, the ring, and the name's source. */
+const DOT = "public-cafes-dot";
+const RING = "public-cafes-ring";
+const NAME = "public-cafes-name";
 
 /** How far from a pin's middle a tap still opens it: 44px across. */
 const TAP_REACH = 22;
@@ -304,6 +315,7 @@ interface PinStyle {
   size: number;
   radius: number;
   line: number;
+  /** 0: a centre dot instead of the cup. */
   cupScale: number;
   fill: string;
   ring: string;
@@ -330,6 +342,14 @@ const CHOSEN_PIN: PinStyle = {
   fill: "--primary",
   ring: "--card",
   cup: "--primary-foreground",
+};
+
+/** 18.5px across, as the other cafes of the b-cafe mockup. */
+const DOT_PIN: PinStyle = {
+  ...CAFE_PIN,
+  size: 20,
+  radius: 8,
+  cupScale: 0,
 };
 
 type Filter = NonNullable<Parameters<MapLibreMap["setFilter"]>[1]>;
@@ -425,12 +445,19 @@ function paintPin(style: PinStyle, ratio: number): ImageData {
   context.lineWidth = style.line;
   context.strokeStyle = ring!;
   context.stroke();
-  context.scale(style.cupScale, style.cupScale);
-  context.lineWidth = 1.9;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  context.strokeStyle = cup!;
-  context.stroke(new Path2D(CUP));
+  if (style.cupScale === 0) {
+    context.beginPath();
+    context.arc(0, 0, 3, 0, 2 * Math.PI);
+    context.fillStyle = cup!;
+    context.fill();
+  } else {
+    context.scale(style.cupScale, style.cupScale);
+    context.lineWidth = 1.9;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.strokeStyle = cup!;
+    context.stroke(new Path2D(CUP));
+  }
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
@@ -572,6 +599,71 @@ function addChosenLayer(map: MapLibreMap, data: PublicMapGeoJson): void {
   }
 }
 
+/**
+ * `focusSelected`: a ring under all of our cafes' layers, and the name over
+ * them; a count is never dropped for it. Also the dot image.
+ */
+function addFocusLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
+  addPin(map, DOT, DOT_PIN);
+  // Else the name would push out the count of a cluster.
+  map.setLayoutProperty(CLUSTER_COUNT, "text-allow-overlap", true);
+  map.addLayer(
+    {
+      id: RING,
+      type: "circle",
+      source: CHOSEN,
+      paint: {
+        ...colour("circle-color", "--primary"),
+        "circle-opacity": 0.2,
+        "circle-radius": 34,
+      },
+    },
+    CLUSTERS,
+  );
+  map.addSource(NAME, { type: "geojson", data });
+  map.addLayer({
+    id: NAME,
+    type: "symbol",
+    source: NAME,
+    layout: {
+      "text-field": ["get", "name"],
+      "text-font": GLYPH_FONT,
+      "text-size": 14,
+      "text-anchor": "top",
+      // In ems: just under the pin.
+      "text-offset": [0, 1.6],
+      "text-max-width": 12,
+      // Placed first, so a label of the map under it gives way.
+      "text-allow-overlap": true,
+    },
+    paint: {
+      ...colour("text-color", "--foreground"),
+      ...colour("text-halo-color", "--card"),
+      "text-halo-width": 2,
+    },
+  });
+}
+
+/**
+ * Puts the chosen cafe in its source. With `focusSelected` (there is a name
+ * source) also its name, and the other cafes turn into dots while it is shown.
+ * The plain circles, where no image can be made, are small already.
+ */
+function showChosen(
+  map: MapLibreMap,
+  data: PublicMapGeoJson,
+  id: number | null,
+): void {
+  const chosen = chosenData(data, id);
+  map.getSource<GeoJSONSource>(CHOSEN)?.setData(chosen);
+  const name = map.getSource<GeoJSONSource>(NAME);
+  if (name === undefined) return;
+  name.setData(chosen);
+  if (map.getLayer(POINTS)?.type !== "symbol" || !map.hasImage(DOT)) return;
+  const image = chosen.features.length > 0 ? DOT : PIN;
+  map.setLayoutProperty(POINTS, "icon-image", image);
+}
+
 export function PublicMap({
   geojson,
   selectedId,
@@ -584,6 +676,7 @@ export function PublicMap({
   onView,
   camera,
   here,
+  focusSelected = false,
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -598,6 +691,7 @@ export function PublicMap({
   const onSelectRef = useRef(onSelect);
   const [noWebGl, setNoWebGl] = useState(false);
   const [full] = useState(fullScreen);
+  const [focus] = useState(focusSelected);
   const openingRef = useRef(opening);
   const { top, right, bottom, left } = padding;
   const paddingRef = useRef<MapPadding>({ top, right, bottom, left });
@@ -669,10 +763,13 @@ export function PublicMap({
       map.on("style.load", () => {
         if (map.getSource(SOURCE) !== undefined) return;
         addCafeLayers(map, geojsonRef.current);
-        addChosenLayer(
-          map,
-          chosenData(geojsonRef.current, selectedRef.current),
-        );
+        const data = geojsonRef.current;
+        const chosen = chosenData(data, selectedRef.current);
+        addChosenLayer(map, chosen);
+        if (focus) {
+          addFocusLayers(map, chosen);
+          showChosen(map, data, selectedRef.current);
+        }
         loadedRef.current = true;
       });
       map.on("load", () => {
@@ -756,7 +853,7 @@ export function PublicMap({
         map.remove();
       };
     },
-    [full, reportView],
+    [full, focus, reportView],
   );
 
   // Before the effects that move the map, so they use the padding of now.
@@ -803,9 +900,7 @@ export function PublicMap({
     }
     if (!loadedRef.current) return;
     map.getSource<GeoJSONSource>(SOURCE)?.setData(geojson);
-    map
-      .getSource<GeoJSONSource>(CHOSEN)
-      ?.setData(chosenData(geojson, selectedRef.current));
+    showChosen(map, geojson, selectedRef.current);
   }, [geojson]);
 
   // Move the highlight to the selected cafe.
@@ -813,9 +908,7 @@ export function PublicMap({
     selectedRef.current = selectedId;
     const map = mapRef.current;
     if (map === null || !loadedRef.current) return;
-    map
-      .getSource<GeoJSONSource>(CHOSEN)
-      ?.setData(chosenData(geojsonRef.current, selectedId));
+    showChosen(map, geojsonRef.current, selectedId);
   }, [selectedId]);
 
   // One move for each new key, on each map (StrictMode makes a second one).

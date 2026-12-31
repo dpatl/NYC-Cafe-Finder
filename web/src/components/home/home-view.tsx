@@ -1059,6 +1059,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
             selectedId={selectedId}
             onSelectHref={cafeHref}
             onSelect={openPin}
+            focusSelected
           />
         )}
       </div>

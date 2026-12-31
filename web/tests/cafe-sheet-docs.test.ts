@@ -268,6 +268,38 @@ describe("criterion 13: screenshots in web/design/v2-cafe/screenshots/", () => {
     expect(old).toEqual([]);
   });
 
+  // Task 465, criterion 9: every one shows the map, so all are taken again with
+  // the open cafe's name and ring and the other cafes as dots. These are the
+  // files of tasks 463 and 464.
+  it("none is from before the name under the pin (task 465)", () => {
+    const OLD = new Set([
+      "b77d9d202c0f29e0934cdb3dacbcb9792c9828037ad54a83c869de73126e9804",
+      "3d43f057870eb03ddcf254c781c8493f1cc29e821840f6f389692bab9c82e0af",
+      "1d8a42d2e5e55ae4e0c865d52ef9203997192245c101c7b1fdf3c21d0c782c6b",
+      "3c9f3aa8fca00e50ec15ca0d97225f0b3d3e9c3027791f7a52814d2e7907a894",
+      "f1092c90a780543e4ae2f24e5b8e201a9bf679d058a452a18dddee9bbee78332",
+      "7a168b1bc1afce0136f49bdd831b04ddaaba3b79af0eb626a201c5b756fe8945",
+      "38f580e5c7568395f80715d92ffee5b345a87682456a5b5c972212e75527852f",
+      "aa305e3783f971aa6c83b99015c90ad83a0890df8002ff784f86e69173d5c1a1",
+      "a34acf01abfb73cc0b8759e1c68f0e4b58d5728b155b947a2a77ae21cc7cc451",
+      "c0c557010d4b002e595926476482306b64d79965a4ef93dfd3f9c4f6458c8e48",
+      "fffe42fd3d01232efa95060cc25dd591574311eb475ce77183abcf8a429f3d84",
+      "6324872086f3794d4c409ba4c28a6a98ad063944bbea803385f36133a94d6fc6",
+      "0a741c9b49e2ec3234a65076becc38c63bffc33d7db2936429cb5f365db85600",
+      "c4c1e2d33e6a827cea8dea4d04f4a6bbc0237240607905160f57a78ef5d00abc",
+      "371c4ca94d12d3346707910e22d2d5c7458d16bfbd9cda069e72fc0afcafa267",
+      "335482199ab54be84cd5aa5c9624c8e9e6a4768a386a33ba9a53980ca9d21364",
+    ]);
+    const old = walkWeb(...FOLDER).filter((file) =>
+      OLD.has(
+        createHash("sha256")
+          .update(readFileSync(webPath(file)))
+          .digest("hex"),
+      ),
+    );
+    expect(old).toEqual([]);
+  });
+
   it("they are sixteen different pictures", () => {
     const bytes = walkWeb(...FOLDER).map((file) =>
       readFileSync(webPath(file)).toString("base64"),
