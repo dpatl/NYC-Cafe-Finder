@@ -35,6 +35,11 @@
 // - A zoom fires both `zoomend` and `moveend`.
 // Pitch, terrain, limits of the world and `around` are not modelled.
 //
+// What a hand can do (task 505): the handlers of 6.22.0 that turn, tilt, pan or
+// zoom are there, switched on or off by the map's options and by their own
+// methods; `byHand` says which gestures then work. It turns nothing itself: see
+// `real-maplibre.ts` for the real handlers.
+//
 // Images (task 456) belong to the style and go with it. As in 6.22.0, a second
 // image of one name and a value that is no image are `error` events, and data
 // of the wrong length throws.
@@ -219,6 +224,38 @@ function reducedMotion(): boolean {
   );
 }
 
+/** One of MapLibre's interaction handlers, on unless the option is `false`. */
+class FakeHandler {
+  #on: boolean;
+  #rotates = true;
+  constructor(option: unknown) {
+    this.#on = option === undefined || Boolean(option);
+  }
+  enable(): void {
+    this.#on = true;
+  }
+  disable(): void {
+    this.#on = false;
+  }
+  isEnabled(): boolean {
+    return this.#on;
+  }
+  isActive(): boolean {
+    return false;
+  }
+  /** Only `keyboard` and `touchZoomRotate` have these two. */
+  disableRotation(): void {
+    this.#rotates = false;
+  }
+  enableRotation(): void {
+    this.#rotates = true;
+  }
+  /** For tests. */
+  canRotate(): boolean {
+    return this.#on && this.#rotates;
+  }
+}
+
 /** Keys the Proxy must not invent: they would make the map look like a promise or a React element. */
 const NOT_METHODS = new Set(["then", "catch", "finally", "toJSON", "$$typeof"]);
 
@@ -257,6 +294,12 @@ export class FakeMap {
   glide: { from: CameraState; to: CameraState; zooming: boolean } | null = null;
   /** The user's hand is on the map. */
   gesture: { zooming: boolean } | null = null;
+  dragPan: FakeHandler;
+  dragRotate: FakeHandler;
+  keyboard: FakeHandler;
+  touchPitch: FakeHandler;
+  touchZoomRotate: FakeHandler;
+  private maxPitch: number;
   private waiting: string[] = [];
   private delivering = false;
 
@@ -271,6 +314,15 @@ export class FakeMap {
             document.createElement("div"))
           : document.createElement("div");
     this.canvas = document.createElement("canvas");
+    const { interactive } = this.options;
+    const handler = (name: string) =>
+      new FakeHandler(interactive === false ? false : this.options[name]);
+    this.dragPan = handler("dragPan");
+    this.dragRotate = handler("dragRotate");
+    this.keyboard = handler("keyboard");
+    this.touchPitch = handler("touchPitch");
+    this.touchZoomRotate = handler("touchZoomRotate");
+    this.maxPitch = Number(this.options.maxPitch ?? 60);
     fake.MapCtor(options);
     if (fake.constructorError !== null) throw fake.constructorError;
     const proxy = new Proxy(this, {
@@ -698,6 +750,41 @@ export class FakeMap {
 
   getPitch(): number {
     return 0;
+  }
+
+  getMaxPitch(): number {
+    return this.maxPitch;
+  }
+
+  setMaxPitch(degrees?: number | null): this {
+    this.record("setMaxPitch", [degrees]);
+    this.maxPitch = degrees ?? 60;
+    return this;
+  }
+
+  /** For tests: the gestures that now turn, tilt, zoom or pan the map. */
+  byHand() {
+    const tilts = this.maxPitch > 0;
+    const keys = this.keyboard.canRotate();
+    const drag = this.dragRotate.isEnabled();
+    return {
+      turn: {
+        "two-finger twist": this.touchZoomRotate.canRotate(),
+        "right-drag": drag,
+        "shift+left or right": keys,
+      },
+      tilt: {
+        "two-finger push": this.touchPitch.isEnabled() && tilts,
+        "right-drag up or down":
+          drag && this.options.pitchWithRotate !== false && tilts,
+        "shift+up or down": keys && tilts,
+      },
+      move: {
+        pinch: this.touchZoomRotate.isEnabled(),
+        drag: this.dragPan.isEnabled(),
+        arrows: this.keyboard.isEnabled(),
+      },
+    };
   }
 
   getCenter(): FakeLngLat {
