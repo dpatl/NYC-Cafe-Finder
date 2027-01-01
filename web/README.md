@@ -229,7 +229,9 @@ East Village (`OPENING` in `src/lib/home/opening.ts`, zoom 15) and does not ask
 for the location on load. Every matching cafe with coordinates is a pin, and a pin tap
 opens `/cafes/<id>`. A search that names a place or a cafe moves the map to fit
 its matches; any other leaves the map where it is. Without WebGL the map says so
-and the list still works. The map needs scripts.
+and the list still works. The map needs scripts. It pans and zooms but cannot be
+turned or tilted by hand (touch, mouse or keys), so that the list holds no cafe
+that is off screen.
 
 **The list follows the map.** Every matching cafe with coordinates is in the
 list while it is in the uncovered part of the map, best first (not by distance),

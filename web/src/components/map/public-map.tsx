@@ -27,6 +27,8 @@
 // For a map-first page (task 451), all optional:
 // - `fullScreen` fills the container: no border, corners, minimum height or
 //   count note, and the credit lies on the map just above the covered part.
+//   No gesture turns or tilts it (task 505): `onView` answers a box, which on a
+//   turned or tilted map would hold places that are off screen.
 // - `opening` (`{ center, zoom }`) is where the map starts; it then never fits
 //   the features. `center` is the middle of the whole map, not of the uncovered
 //   part, so a caller with padding should send a first `camera` request.
@@ -742,6 +744,9 @@ export function PublicMap({
               : { bounds: NYC_BOUNDS }),
           // With `fit` or `fullScreen` the effect below places the credit.
           attributionControl: fitRef.current || full ? false : CREDIT_OPTIONS,
+          // A turned or tilted map puts places that are off screen inside the
+          // box of the uncovered part (task 505).
+          ...(full ? { dragRotate: false, touchPitch: false } : {}),
         });
       } catch {
         // No WebGL (MapLibre throws while creating its context): show a note
@@ -750,6 +755,11 @@ export function PublicMap({
         return;
       }
       mapRef.current = map;
+      if (full) {
+        // Pinch zoom and the arrow keys stay.
+        map.touchZoomRotate.disableRotation();
+        map.keyboard.disableRotation();
+      }
 
       // Not the default diff: MapLibre can then lose track of an aborted style
       // request, and an earlier theme's style could arrive last. A rebuild drops
