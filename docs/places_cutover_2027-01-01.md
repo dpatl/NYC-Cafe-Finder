@@ -60,6 +60,10 @@ changed review, missing field source, changed field-source request, moved mentio
 value. So there is no `value` row to explain. The four live tables still hold 50,340 rows in
 total, as before.
 
+The build has 30,505 field sources against 30,508 live: the 3 it lacks (ids 1599 and 3781, the
+websites of cafes 267 and 642, and 20712, cafe 3474's name, all on request 114) are the fields
+pinned in `cafe_overrides`. `places_publish` never deletes, so live keeps those 3 rows.
+
 The task 474 report lists one accepted difference between the build and live: 13,165 DOHMH field
 sources, where the build carries request 735 and live keeps 113. It does not appear here, because
 `places_publish` never updates an existing field source, so live keeps request 113.
