@@ -36,6 +36,9 @@ All from the repo root; the three checks are also `checks` in `factory/config.js
     with `SUPABASE_URL` fixed and `SUPABASE_SERVICE_KEY` from the one Actions
     secret; concurrency group `pipeline`, no cancelling; never add
     `pull_request`/`push` triggers. Exit 3 until the owner adds the secret.
+    The boolean `dry_run` input of `workflow_dispatch` (default false, task 476) sets
+    `PLACES_BUILD_DRY_RUN` and `PLACES_PUBLISH_DRY_RUN` on the run step (`1` when ticked,
+    else empty). Only `places_build` and `places_publish` read them; other steps run for real.
 
 ## 3. Layout
 
@@ -157,11 +160,8 @@ needs to import `pipeline`.
 - `pipeline/steps/overture_refresh.py`: step `overture_refresh`. **Land-only since task
   475**: reads the release (DuckDB) and upserts `overture_places` through
   `_places_refresh.land`; it reads no table and writes no live one. Live cafes change only
-  through `places_build` and `places_publish`, which are not scheduled until the cutover
-  (task 476), so a refresh alone changes nothing users see. Do not run a refresh
-  (`overture_refresh`, `osm_refresh`, `dohmh_land`) before that cutover: new records
-  would mix with the differences being checked. `data` holds `release`,
-  `landed`, `skipped`, `harvest_request_id`. `apply_plan`, `build_plan`'s writer path and
+  through `places_build` and `places_publish`, so a refresh alone changes nothing users
+  see. `data` holds `release`, `landed`, `skipped`, `harvest_request_id`. `apply_plan`, `build_plan`'s writer path and
   the field-source heal have no step caller (`pipeline/places/writer.py`,
   `pipeline/places/provenance.py`; tests still cover them).
 - `tests/refresh_harness.py` (not a test module): recorded East Village input
@@ -205,10 +205,10 @@ needs to import `pipeline`.
   with one id the first lands. A failed batch stops the run; earlier batches stay.
 - `pipeline/steps/osm_refresh.py`: step `osm_refresh`, the same for source `osm` into
   `osm_places`. `data`: `landed`, `skipped`, `harvest_request_id`. A failed fetch is
-  `ok=False` and writes nothing. Not scheduled in `pipeline.yml` yet (run by
-  `workflow_dispatch` with `step=osm_refresh`). Overpass from Actions is still unverified.
-  As for `overture_refresh`, do not run it before the task 476 cutover: new records
-  would mix with the differences being checked.
+  `ok=False` and writes nothing. No cron (run by `workflow_dispatch` with
+  `step=osm_refresh`). Overpass from Actions is still unverified. As for
+  `overture_refresh`, what it lands reaches users only through `places_build` and
+  `places_publish`.
 - Tests: `tests/test_places_osm.py`, `tests/test_places_overpass.py`,
   `tests/test_osm_refresh_step.py`, helpers `tests/osm_support.py` (socket blocking,
   `FakePost`, `FakeUrlopen`), invented fixture `tests/fixtures/osm_overpass.json`.
@@ -262,13 +262,35 @@ needs to import `pipeline`.
   `c.from_("cafes")`). Write direct calls with literals or module constants.
 - `tests/test_places_lineage.py` holds code to `STEP_IO`; every step must match it.
 
+### Places flow and order (tasks 467 to 476)
+
+Flow: sources -> landing tables -> `places_build` -> shadow tables -> `places_publish` -> `cafes`.
+
+- Landing (`dohmh_places`, `overture_places`, `osm_places`) is written by `dohmh_land`,
+  `overture_refresh` and `osm_refresh`. The state tables (`cafe_identity`, `match_decisions`,
+  `cafe_overrides`, `cafe_match_holds`) are inputs the build never writes.
+- Shadow (`places_build_cafes`, `places_build_sources`, `places_build_field_sources`,
+  `places_build_reviews`) is the build's output; `places_publish` alone merges it into `cafes`,
+  `cafe_sources`, `cafe_field_sources` and `cafe_match_reviews`.
+- Run by `workflow_dispatch` in the order land/refresh, `places_build`, `places_publish`,
+  with a dry run first. No cron for these steps (opportunity 10 owns scheduling).
+- The old path, refresh steps writing the live tables through `apply_plan`, is removed
+  (task 475).
+- Cut-over snapshot (task 476): `places_cutover_cafes`, `places_cutover_cafe_sources`,
+  `places_cutover_match_reviews`, `places_cutover_field_sources` and
+  `places_cutover_mentions` (service only), filled once by
+  `supabase/loads/2027-01-01_task476_cutover_snapshot.sql` (a second run fails and changes
+  nothing). `supabase/checks/places_cutover_compare_live_check.sql` (read-only) gives one
+  summary row per measure and one row per difference between the snapshot and live.
+  Dropping the snapshot tables is left for later.
+
 ### Places build step (task 469)
 
 - `pipeline/steps/places_build.py`: step `places_build`, `build_cafes` over the three
   landing and four state tables (own pager, ordered by each table's unique key; these
   tables have no `id`), replacing the four `places_build_*` shadow tables under one new
   `build_id`. `PLACES_BUILD_DRY_RUN=1` writes nothing. Maps `dohmh_places.raw` to
-  `DohmhRecord` itself. Not in `pipeline.yml` yet. Cafes without a name are left out of
+  `DohmhRecord` itself. No cron; run by `workflow_dispatch` (`step=places_build`). Cafes without a name are left out of
   `places_build_cafes` (ids in `data.unnamed_cafes`) but keep their source rows. No
   transaction: publishing must refuse more than one `build_id` in `places_build_cafes`.
   A single `build_id` does not prove a whole build (a failed first build whose cleanup
@@ -306,8 +328,8 @@ needs to import `pipeline`.
   first `camis` silently when a later build prefers the other.
 - `pipeline/steps/places_publish.py`: step `places_publish`, publishes the single
   `build_id` of `places_build_cafes` (refuses two). `PLACES_PUBLISH_DRY_RUN=1` for a dry
-  run; `ok` is false on a conflict or error. Not in `pipeline.yml`; never run live yet
-  (the cutover task does that).
+  run; `ok` is false on a conflict or error. No cron; run by `workflow_dispatch`
+  (`step=places_publish`) after `places_build`.
 - Tests: `tests/test_task473_*.py` (the `postgres` one runs the step on the real function).
 
 ### Places state backfill (task 471)
@@ -826,6 +848,9 @@ Extensions: `pgcrypto`, `uuid-ossp`, `http`, `pg_stat_statements`,
 | `creator_candidates` | 622 | loaded and promoted by the SQL from `pipeline.creators.discover` | Scored creator candidates (loaded by task 377), unique (`platform`, `handle`); service only (RLS, no policy). See "Creator candidates" below |
 | `harvest_requests` | 611 | written by load SQL and the places refresh steps; read by `trace` | One row per provider request (`request_key`), see "Provenance going forward"; service only |
 | `factory_*` | not listed | agents via MCP | Factory state and tracing, see `factory/TRACING.md`; views `factory_run_facts`, `factory_tag_metrics` |
+
+The places tables are service only (RLS, no policy): the landing, state and shadow tables
+and the five `places_cutover_*` snapshot tables listed under "Places flow and order".
 
 RLS is on for every table. Policies are select-only, for `anon` and
 `authenticated`: `<table>_viewer_select` (all rows) on `cafes`, `cafe_mentions`,
