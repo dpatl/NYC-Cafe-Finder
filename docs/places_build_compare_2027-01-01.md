@@ -16,8 +16,10 @@ read-only selects, saved to local files and passed to `pipeline.places.compare.c
 function `python -m pipeline places-compare --json` runs. `reason` and `not_compared_by_tool` were
 added and the field source items were cut to five.
 
-The tool compares review status, not scores. A separate read-only query found the score (as `real`)
-and the reasons of all 4,868 build reviews equal to the live ones.
+The tool compares review status, not scores. A separate read-only query joined
+`places_build_reviews` to `cafe_match_reviews` on (source, source_id, candidate_cafe_id), with
+`is not distinct from` for the candidate, and compared `score::real` and `reasons` as jsonb: all
+4,868 build reviews equal the live ones.
 
 ## Totals
 
