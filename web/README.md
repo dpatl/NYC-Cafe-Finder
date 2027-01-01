@@ -29,7 +29,7 @@ the live database).
 | ------------------- | -------------------------------------------------------------- |
 | `/`                 | Which cafes can I work from, given what I need and where?      |
 | `/cafes`            | What is each cafe marked as, and which cafes match a filter?   |
-| `/cafes/<id>`       | Can I work at this cafe, and how do I find it?                 |
+| `/cafes/<id>`       | Can I work at this cafe, and how do I get there?               |
 | `/admin/cafes/<id>` | Why is this cafe marked the way it is: which quotes, which     |
 |                     | sources, which mentions?                                       |
 | `/conflicts`        | Where does the evidence disagree, doubt a match, or contradict |
@@ -97,8 +97,8 @@ and one expected text:
 | `/?with=wifi`                                         | be 200 and contain "Devocion"                 |
 | `/?view=map&page=2`                                   | be 200 and contain the home heading           |
 | `/cafes`                                              | be 200 and contain "cafes"                    |
-| `/cafes/739`                                          | be 200 and contain the cafe's name and        |
-|                                                       | "Reports vary on outlets"                     |
+| `/cafes/739`                                          | be 200 and contain the cafe's name,           |
+|                                                       | "Directions" and "Reports vary on outlets"    |
 | `/cafes/999999`                                       | be 404 and contain the not-found heading      |
 | `/admin/cafes/739`                                    | be 200 and contain the cafe's name, "outlets" |
 | `/admin/cafes/999999`                                 | be 404 and contain the not-found heading      |
@@ -269,9 +269,11 @@ list is all matches of the search, or with no search the cafes of the opening
 area (within 0.007 degrees of latitude and 0.011 of longitude). "Show 30 more"
 needs scripts.
 
-Going to a cafe's page and Back to the same search shows the same map area,
-sheet position and list scroll. They are kept in the tab's memory only, never in
-the address or any storage, so a reload opens the default area.
+A cafe opens over the same map (see below), so Close and Back return to the
+list as it was left: the search, the chips, the sheet position, the rows and
+their scroll, and the map where it stood, also after panning at the cafe. All
+of that is kept in the tab's memory, never in the address or any storage, so
+a reload opens the default area.
 
 | You type                                                  | It means                      |
 | --------------------------------------------------------- | ----------------------------- |
@@ -286,7 +288,7 @@ the address or any storage, so a reload opens the default area.
 | "no", "not" or "without" before a wish                    | ignored, and the page says so |
 | any other word                                            | part of a name or address     |
 
-Each row is one link to the cafe's page, with its name, neighborhood (else
+Each row is one link to the cafe's sheet, with its name, neighborhood (else
 borough), a summary line when there is one and an icon for each of Wi-Fi,
 outlets and quiet that is confirmed. What is not known is left out. A word such
 as "cafe", "with" or "good" says nothing. Name words that match no cafe are left
@@ -300,33 +302,76 @@ friendly come first, then cafes with only unconfirmed mentions, then the rest;
 within each group ties go to work friendly, then more things confirmed, more
 confirmed mentions, then the name.
 
-## The public cafe page (`/cafes/<id>`)
+## The public cafe sheet (`/cafes/<id>`)
 
-What a visitor sees for one cafe (task 311): verdicts and where it is, never a
-quote, source, count or conflict. It reads the owner dataset cut to the public
-columns, as `/` and `/map` do, and `publicCafePage`
-(`src/lib/public/cafe-page.ts`) decides what is said. Only that page model
-reaches the components, in `src/components/cafe/`.
+What a visitor sees for one cafe (task 461): a sheet over the map that `/`
+shows, never a quote, source, count or conflict. `/` and `/cafes/<id>` share the
+layout `src/app/(map)/layout.tsx`, so a row or a pin opens the cafe without
+loading the map again, and the address also works when opened directly, with no
+site header or footer. `cafeSheet` (see "Cafe sheet" below) decides what is said.
 
-Top to bottom: "Back to the search"; the name, with a line under it giving the
-borough and zip code (the address when there is no borough); "Working here",
-with one badge per known fact and one line naming the subjects with no
-information, or one sentence when nothing is known; "Hours", when opening hours
-are stored (one line per stored part, worded as stored); "Find it", with the address,
-the website (shown as its host, opened in a new tab) and a small map. A cafe
-without a website or usable coordinates has no such part, and with none of the
-three the section is left out. Everything but the map works without scripts.
+The sheet takes the list's place: below 900px at half, only as high as its
+content needs (at most 602px), and from 900px the 408px side panel. The search
+bar and chips are hidden while a cafe is open. The map moves so that the cafe is
+in the middle of the part the sheet leaves uncovered, at its present zoom but at
+least 15, and marks its pin, also when a filter leaves the cafe out. A cafe
+without coordinates has no pin and the map does not move.
+
+Top to bottom (task 463), a part with nothing to show being left out with its
+heading:
+
+- A photo, when there is one, with its credit, and Close on top of it.
+- The name (the page's one `h1`) and area. No score is shown: none is approved.
+- The summary, one to three sentences in one paragraph.
+- "Directions" (Google Maps) and "Website", or Directions alone at full width.
+- "What people like" and "What people complain about", one row per point. A like
+  about Wi-Fi, outlets or quiet has its icon, any other a check; a complaint has
+  a dash.
+- "Good to know", what is left, so nothing is said twice.
+- One quiet line: "Not enough info yet for a summary." when there are facts but
+  too little for a summary (see "Cafe summary"), or "Not enough info yet to say
+  what it is like to work here." when nothing is known.
+- "Hours", when opening hours are stored: one line per stored part, worded as
+  stored.
+- "Work-friendly cafes nearby", only for a cafe with no work facts: up to three
+  rows, each with name, area, distance and the confirmed Wi-Fi, outlets and quiet
+  icons. A row opens that cafe in the same sheet, replacing the history entry
+  (which cafes: "Cafe sheet", below).
+- "Address", with an "Open in Apple Maps" link.
+
+At peek only the name and area show. Links to other sites open in a new tab.
+Close is a link to the list with its search, so it works without scripts; the map
+itself needs them.
 
 A cafe with a row in the dataset's `photos` section (two absolute `http` or
-`https` addresses and a credit) has that photo above the name, cropped to 3:2,
-with the credit linking to its source. The browser loads it straight from its
-address, without a referrer; the app never downloads or stores it. A photo that
-fails to load is removed (this needs scripts). No real cafe has hours or a photo
-yet.
+`https` addresses and a credit) has that photo at the top of the sheet, 150px
+high on a phone and 212px in the side panel, filled and cropped around its
+middle, with the credit under it linking to its source. The browser loads it
+straight from its address, without a referrer; the app never downloads or stores
+it. A photo that fails to load is removed with its credit (this needs scripts).
+No real cafe has hours or a photo yet.
+
+**History.** Opening a cafe from the list adds a history entry. Going from one
+open cafe to another (by a pin) replaces it, so one Back from any cafe leads to
+the list; Back does not step through cafes. Close goes back in history when the
+entry before is the list, so Forward opens the cafe again. Otherwise (an address
+opened directly, a reload, a link from an owner page) Close replaces the address
+with `/`: the map stays around the cafe and the list shows the cafes in view
+there, without leaving the site or loading the page again. After a direct link,
+Back leaves the site. Back and Close restore the list, its scroll, the sheet
+position and the map as they were before the cafe was opened.
+
+**Keyboard and focus.** Escape closes the cafe when the focus is in the sheet or
+on the map, not while a menu or a text field uses Escape. Opening a cafe moves
+the focus to its name, the `h1`; a direct link does not move it. After Close or
+Back the focus is on the cafe's row, or on the list's heading when that row is
+not drawn (or the sheet is at peek). The list takes no focus and is not read
+while a cafe is open. From one cafe to another the sheet keeps its height (peek
+becomes half) and starts at the top.
 
 An unknown, match-excluded or badly written id is "not found". Query parameters
 are ignored. The title is "<name> | NYC Cafe Finder", and the description is
-made of the name, the place and the facts.
+made of the name, the address and the facts.
 
 ## The cafe list (`/cafes`)
 
@@ -595,11 +640,11 @@ loaded in the browser only by `src/components/map/map-view.tsx`.
 | Path                        | What                                                     |
 | --------------------------- | -------------------------------------------------------- |
 | `src/app/layout.tsx`        | App shell: header, page frame and footer                 |
-| `src/app/page.tsx`          | The home search, `/`                                     |
+| `src/app/(map)/`            | `/` and the public cafe, `/cafes/<id>`, and the layout   |
+|                             | with the map that they share                             |
 | `src/app/*/page.tsx`        | One page per route: `/cafes`, `/conflicts`, `/explore`,  |
 |                             | `/map`                                                   |
 | `src/app/admin/cafes/[id]/` | The cafe detail page, `/admin/cafes/<id>`                |
-| `src/app/cafes/[id]/`       | The public cafe page, `/cafes/<id>`                      |
 | `src/app/globals.css`       | Design tokens (CSS variables) wired into Tailwind        |
 | `src/app/error.tsx`         | Shown when a page fails, such as a data source problem   |
 | `src/app/not-found.tsx`     | Shown for an unknown address or cafe                     |
@@ -775,8 +820,8 @@ no share that is good enough, as there is for the lines.
 
 ## Cafe sheet
 
-`src/lib/public/cafe-sheet.ts` (task 460) is pure and client safe. No page shows
-it yet. `cafeSheet(data, id)` puts what the public cafe page and the cafe summary
+`src/lib/public/cafe-sheet.ts` (task 460) is pure and client safe; the sheet at
+`/cafes/<id>` shows it. `cafeSheet(data, id)` puts what the public cafe facts and the cafe summary
 say about one cafe into one model, and is null in the same cases as the page.
 
 - `name` is the display name, `area` the neighborhood, else the borough.
@@ -794,6 +839,15 @@ say about one cafe into one model, and is null in the same cases as the page.
   as "Often packed", so "neutral" must not be styled as positive.
 
 No quote, source, count or mention id is in the result.
+
+`nearbyWorkCafes(data, id)` (`src/lib/public/nearby.ts`, task 464, pure and
+client safe) gives the suggestions of the sheet. It is empty unless the viewed
+cafe is eligible, has coordinates and has no work facts (`publicCafePage`'s
+`facts`). Candidates are the other eligible cafes with `work_friendly` true and
+coordinates, at most 1,600 m away in a straight line (`distanceMeters`,
+`src/lib/geo.ts`); the nearest three, ties by id. Each has the sheet's name and
+area, the icons of a confirmed "yes" and a distance rounded to 0.1 mile ("about
+0.3 miles away"). No walking time is given: the line can cross water.
 
 ## At a glance
 

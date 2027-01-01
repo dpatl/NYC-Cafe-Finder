@@ -28,8 +28,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DataSourceError } from "@/lib/data/source";
 import type { Dataset } from "@/lib/data/types";
-import { ask, ODD_LIVE_CAFES } from "./helpers/cafe-page";
+import { ODD_LIVE_CAFES } from "./helpers/cafe-page";
+import { arrivedAt } from "./helpers/home-navigation";
 import { homeElement, textOf } from "./helpers/home-page";
+import { pageElement } from "./helpers/map-app";
 import { readWeb } from "./helpers/repo";
 import { deepFreeze, loadFixture } from "./helpers/rows";
 import { minHeightOf } from "./helpers/search-items";
@@ -49,6 +51,8 @@ const state = vi.hoisted(() => ({
 
 function goTo(path: string | null): void {
   state.path = path;
+  // The page's own parts read the same address.
+  if (path !== null) arrivedAt(path);
   state.listeners.forEach((listener) => listener());
 }
 
@@ -98,9 +102,9 @@ vi.mock("@/components/map/map-view", () => ({
 
 const fixture: Dataset = deepFreeze(loadFixture());
 const NAV = ["/cafes", "/conflicts", "/explore", "/map"];
+// Task 461: a cafe's page has no shell any more, as "/".
 const PUBLIC_PATHS = [
-  "/cafes/739",
-  "/cafes/999999",
+  "/cafes/739/extra",
   "/nothing-here",
   "/mapping",
   "/_not-found",
@@ -128,6 +132,7 @@ async function serve(
   children: ReactNode = "page",
 ): Promise<HTMLElement> {
   state.path = path;
+  if (path !== null) arrivedAt(path);
   const markup = renderToStaticMarkup(await layoutOf(children));
   document.body.innerHTML = new DOMParser().parseFromString(
     markup,
@@ -140,11 +145,9 @@ async function notFoundPage(): Promise<ReactElement> {
   return createElement((await import("@/app/not-found")).default);
 }
 
-/** What `/cafes/<id>` answers: its page, or the not-found page. */
-async function cafePage(id: string): Promise<ReactElement> {
-  const answer = await ask("cafes", id);
-  return answer.kind === "page" ? answer.element : await notFoundPage();
-}
+/** What `/cafes/<id>` answers, in its layouts: its page, or not found. */
+const cafePage = (id: string): Promise<ReactElement> =>
+  pageElement(`/cafes/${id}`);
 
 const banner = (body: HTMLElement) => within(body).getByRole("banner");
 const footer = (body: HTMLElement) => within(body).getByRole("contentinfo");
@@ -222,7 +225,7 @@ describe("criterion 2: the header and footer of a public page", () => {
   );
 
   it("the footer has the product name and one line in visitor words", async () => {
-    const foot = footer(await serve("/cafes/739"));
+    const foot = footer(await serve("/nothing-here"));
     const lines = [...foot.querySelectorAll("p")].map(textOf);
     expect(lines).toContain("NYC Cafe Finder");
     const others = lines.filter(
@@ -239,7 +242,7 @@ describe("criterion 2: the header and footer of a public page", () => {
         mode === "failed"
           ? Promise.reject(new DataSourceError("a private detail"))
           : Promise.resolve({ meta: { ...fixture.meta, origin: "supabase" } });
-      const body = await serve("/cafes/739");
+      const body = await serve("/nothing-here");
       expectPublicShell(body);
       expect(textOf(footer(body))).not.toMatch(/\blive\b|\bloaded\b/i);
       expect(body.innerHTML).not.toContain("a private detail");
@@ -299,6 +302,60 @@ describe("task 452, criterion 1: the home page has no shell", () => {
   );
 });
 
+describe("task 461: an open cafe has no shell either", () => {
+  it.each(["739", "2210", "163"])("/cafes/%s: the page alone", async (id) => {
+    const body = await serve(`/cafes/${id}`, await cafePage(id));
+    expectNoShell(body);
+    const headings = within(body).getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(within(body).getByRole("main").contains(headings[0]!)).toBe(true);
+  });
+
+  /** The elements around the not-found page that give it room at the sides. */
+  function sidePadding(body: HTMLElement): number {
+    let count = 0;
+    let at = within(body).getByRole("heading", { level: 1 }).parentElement;
+    for (; at !== null; at = at.parentElement) {
+      if ([...at.classList].some((name) => /^p[xl]?-(?!0$)/.test(name))) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  it.each(["999999", "abc"])(
+    "not found at /cafes/%s: with the normal page padding and a link home",
+    async (id) => {
+      const body = await serve(`/cafes/${id}`, await cafePage(id));
+      expect(textOf(within(body).getByRole("heading", { level: 1 }))).toBe(
+        "Nothing at this address",
+      );
+      expect(sidePadding(body)).toBe(1);
+      expect(linkList(within(body).getByRole("main"))).toEqual([
+        ["Back to the search", "/"],
+      ]);
+    },
+  );
+
+  it("not found elsewhere has that padding once, as before", async () => {
+    expect(
+      sidePadding(await serve("/nothing-here", await notFoundPage())),
+    ).toBe(1);
+  });
+
+  it("the owner's list at /cafes keeps its header", async () => {
+    const page = (await import("@/app/cafes/page")).default as unknown as (
+      props: object,
+    ) => Promise<ReactElement>;
+    const body = await serve(
+      "/cafes",
+      await page({ searchParams: Promise.resolve({}) }),
+    );
+    expectOwnerShell(body, "/cafes");
+    expect(body.querySelector('[data-slot="sheet"]')).toBeNull();
+  });
+});
+
 describe("criterion 3: no owner words on public pages", () => {
   it.each([
     {},
@@ -350,7 +407,9 @@ describe("criterion 3: no owner words on public pages", () => {
     const found: string[] = [];
     for (const { id } of cafes) {
       const body = await serve(`/cafes/${id}`, await cafePage(String(id)));
-      expect(within(body).getAllByRole("heading").length).toBeGreaterThan(1);
+      expect(within(body).getAllByRole("heading", { level: 1 })).toHaveLength(
+        1,
+      );
       found.push(...ownerWordsIn(visibleText(body)).map((w) => `${id}: ${w}`));
     }
     expect(found).toEqual([]);
@@ -427,8 +486,7 @@ describe("criterion 5: a data source problem on a public page", () => {
       const log = watchConsole();
       state.load = () => Promise.reject(new DataSourceError(detail));
       const body = await serve(address.split("?")[0]!, await open());
-      if (address.startsWith("/cafes/")) expectPublicShell(body);
-      else expectNoShell(body);
+      expectNoShell(body);
       const main = within(body).getByRole("main");
       expect(textOf(within(main).getByRole("alert"))).toContain(PLAIN_PROBLEM);
       expect(within(body).getAllByRole("heading", { level: 1 })).toHaveLength(
@@ -492,8 +550,8 @@ describe("criterion 7: the shell follows the path without a reload", () => {
     return render(<>{inside}</>).container;
   }
 
-  it("a cafe page to /cafes through Owner, and to / through the name", async () => {
-    const body = await openInBrowser("/cafes/739");
+  it("a public page to /cafes through Owner, and to / through the name", async () => {
+    const body = await openInBrowser("/nothing-here");
     expectPublicShell(body);
     const load = vi.fn(() => Promise.resolve(fixture));
     state.load = load;
@@ -510,14 +568,14 @@ describe("criterion 7: the shell follows the path without a reload", () => {
     act(() => goTo("/cafes"));
     expectOwnerShell(body, "/cafes");
     act(() => goTo("/cafes/739"));
-    expectPublicShell(body);
+    expectNoShell(body);
     // The layout was not asked for again.
     expect(load).not.toHaveBeenCalled();
   });
 
   it("a cafe page opened first, then each owner page, then not found", async () => {
     const body = await openInBrowser("/cafes/739");
-    expectPublicShell(body);
+    expectNoShell(body);
     for (const [path, marked] of OWNER_PAGES) {
       act(() => goTo(path));
       expectOwnerShell(body, marked);

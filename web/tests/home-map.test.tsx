@@ -2,29 +2,23 @@
 //
 // Task 452: the map of the home page and what it shares with the search bar and
 // the sheet. Criterion 2 (pins), the map half of 7 (no WebGL), and the spec's
-// opening place, fits, pin tap, padding and seam for the cafe sheet (127).
+// opening place, fits, pin tap and padding.
 //
 // The map is the fake MapLibre (helpers/fake-maplibre.ts), which has a camera:
 // these tests ask where a place lands on the screen, never which call put it
 // there. What is drawn, gestures and overlap (criteria 8 and 9) need a real
 // browser.
 //
-// Fixed here because the spec leaves it open: `HomeView` is a named export of
-// `components/home/home-view.tsx`, and its selected cafe is the prop
-// `selectedId` (null for now). Its other props are free.
-//
 // Writes: none (the page only reads).
 import {
   act,
   cleanup,
   fireEvent,
-  render,
   waitFor,
   within,
 } from "@testing-library/react";
 // Loads the fake link once, before `vi.resetModules()` gives the page new modules.
 import "next/link";
-import { cloneElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -47,7 +41,6 @@ import {
   expectedMatches,
   homeElement,
   homeMap,
-  homeViewOf,
   listSheet,
   OPENING,
   openHome,
@@ -479,28 +472,14 @@ describe("criterion 7: the list works without the map", () => {
   });
 });
 
-describe("the seam for the cafe sheet (127)", () => {
-  it("the page selects no cafe", async () => {
-    const view = await homeViewOf(await homeElement({}));
-    expect(view.props.selectedId).toBeNull();
+// Task 461 took the rest of this block away: the selected cafe comes from the
+// address now (cafe-sheet-map.test.tsx), not from the prop `selectedId`.
+describe("no cafe is open on the home page", () => {
+  it("no row and no pin is marked", async () => {
     const root = await openHome();
     const map = await homeMap();
     expect(root.querySelector("[aria-current]")).toBeNull();
     expect(DEVOCION.filter((id) => isHighlighted(id, map))).toEqual([]);
-  });
-
-  it("selectedId marks the cafe's row and its pin, and no other", async () => {
-    const view = await homeViewOf(await homeElement({ q: "devocion" }));
-    const { container } = render(cloneElement(view, { selectedId: 608 }));
-    const map = await homeMap();
-    const marked = rowLinks(container).filter(
-      (link) => link.getAttribute("aria-current") === "true",
-    );
-    expect(marked.map((link) => link.getAttribute("href"))).toEqual([
-      "/cafes/608",
-    ]);
-    expect(isHighlighted(608, map)).toBe(true);
-    expect(isHighlighted(611, map)).toBe(false);
   });
 });
 

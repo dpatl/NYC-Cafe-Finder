@@ -9,6 +9,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { MapPagePadding } from "@/components/shell/map-page-padding";
 import { isOwnerPath, PLAIN_PROBLEM } from "@/lib/site";
 
 interface ErrorPageProps {
@@ -51,23 +52,25 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }
 
   return (
-    <Card role="alert" className="max-w-3xl">
-      <CardHeader>
-        <h1 className="text-2xl">{heading}</h1>
-      </CardHeader>
-      <CardContent>
-        <p className="text-base whitespace-pre-line">{detail}</p>
-        {isOwnerDataProblem ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Fix the setting, restart the viewer, then try again.
-          </p>
-        ) : null}
-      </CardContent>
-      <CardFooter>
-        <Button type="button" onClick={reset}>
-          Try again
-        </Button>
-      </CardFooter>
-    </Card>
+    <MapPagePadding>
+      <Card role="alert" className="max-w-3xl">
+        <CardHeader>
+          <h1 className="text-2xl">{heading}</h1>
+        </CardHeader>
+        <CardContent>
+          <p className="text-base whitespace-pre-line">{detail}</p>
+          {isOwnerDataProblem ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Fix the setting, restart the viewer, then try again.
+            </p>
+          ) : null}
+        </CardContent>
+        <CardFooter>
+          <Button type="button" onClick={reset}>
+            Try again
+          </Button>
+        </CardFooter>
+      </Card>
+    </MapPagePadding>
   );
 }

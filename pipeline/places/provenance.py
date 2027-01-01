@@ -1,5 +1,6 @@
-"""Provenance of a places refresh (task 78): its ``harvest_requests`` row and the
-``cafe_field_sources`` rows of every base field it writes on a cafe.
+"""Provenance of a places refresh (task 78): its ``harvest_requests`` row, and helpers
+for the ``cafe_field_sources`` rows of base fields written on a cafe. Since task 475
+the refresh steps only land records, so only ``record_request`` has a step caller.
 
 Written through the supabase-py client, like ``pipeline.places.writer``:
 
@@ -17,8 +18,8 @@ Written through the supabase-py client, like ``pipeline.places.writer``:
 - ``record_field_sources`` upserts them on ``(cafe_id, field, source)`` with
   ``ignore_duplicates``, so a re-run adds nothing and the first recorded source is
   kept. Failures are recorded by exception type only, as the writer does.
-- ``heal_field_source_rows`` (task 79) lists the rows a refresh writes for cafes of its
-  own source that have no ``cafe_field_sources`` row from an earlier run (a cafe created
+- ``heal_field_source_rows`` (task 79) lists rows for cafes of a given
+  source that have no ``cafe_field_sources`` row from an earlier run (a cafe created
   by a run whose field-source upsert failed): one row per non-null base field the cafe
   does not have yet, the value its column as text, ``source_record_id`` a linked record
   of that source (the representative one, the record named like the cafe, for name,

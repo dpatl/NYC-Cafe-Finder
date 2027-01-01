@@ -189,7 +189,6 @@ async function pageCss(): Promise<{ app: string; all: string }> {
 describe("criterion 10: the map credit can be read in both themes", () => {
   it.each<[string, Partial<ComponentProps<typeof PublicMap>>]>([
     ["/map", {}],
-    ["the cafe page's small map (focus)", { focus: [-73.9857, 40.7484] }],
     ["the search map (fit)", { fit: true }],
   ])("%s", async (_name, props) => {
     const credit = await creditOf(props);
@@ -220,81 +219,11 @@ describe("criterion 10: the map credit can be read in both themes", () => {
   });
 });
 
-/** A surface as painted over a tile: `#rrggbb`, with alpha, or a `/90` class. */
-function overTile(surface: string, tile: string): string {
-  const mix =
-    /^color-mix\(in \w+, (#[0-9a-f]{6}) ([\d.]+)%, transparent\)$/i.exec(
-      surface,
-    );
-  const short = /^#[0-9a-f]{3,4}$/i.test(surface);
-  const hex =
-    mix?.[1] ?? (short ? surface.replace(/[0-9a-f]/gi, "$&$&") : surface);
-  if (!/^#(?:[0-9a-f]{2}){3,4}$/i.test(hex)) {
-    throw new Error(`Cannot read the surface "${surface}"`);
-  }
-  const byte = (from: string, at: number): number =>
-    Number.parseInt(from.slice(1 + at * 2, 3 + at * 2), 16);
-  const alpha =
-    mix !== null
-      ? Number(mix[2]) / 100
-      : hex.length === 9
-        ? byte(hex, 3) / 255
-        : 1;
-  const mixed = [0, 1, 2].map((at) =>
-    Math.round(byte(hex, at) * alpha + byte(tile, at) * (1 - alpha))
-      .toString(16)
-      .padStart(2, "0"),
-  );
-  return `#${mixed.join("")}`;
-}
-
+// Task 461 took the one-cafe map away, and with it the "use Ctrl + scroll" hint
+// that only it could show; its contrast test went too.
 describe("task 411, criterion 8: what MapLibre writes on the map", () => {
-  it.each([
-    ["#ffffff", "#000000", "#ffffff"],
-    ["#0006", "#ffffff", "#999999"],
-    ["#00000099", "#ffffff", "#666666"],
-    ["color-mix(in oklab, #000000 60%, transparent)", "#ffffff", "#666666"],
-  ])("the test's own sum: %s over %s is %s", (surface, tile, result) => {
-    expect(overTile(surface, tile)).toBe(result);
-  });
-
-  // The tiles are read at their palest in light and their darkest in dark.
-  it.each([
-    ["light", "#ffffff"],
-    ["dark", "#000000"],
-  ] as const)(
-    "the scroll hint is at least 4.5:1 in %s",
-    async (theme, tile) => {
-      await creditOf({ focus: [-73.9857, 40.7484] });
-      const area = theMap().options.container as HTMLElement;
-      area.classList.add("maplibregl-map");
-      area.insertAdjacentHTML(
-        "beforeend",
-        '<div class="maplibregl-canvas-container maplibregl-interactive maplibregl-cooperative-gestures"><div class="maplibregl-cooperative-gesture-screen maplibregl-show"><div class="maplibregl-desktop-message">Use Ctrl + scroll to zoom the map</div><div class="maplibregl-mobile-message">Use two fingers to move the map</div></div></div>',
-      );
-      const { app, all } = await pageCss();
-      const rules = colourRules(all, theme);
-      const variables = rootVariables(app, theme);
-      const messages = area.querySelectorAll(
-        ".maplibregl-cooperative-gesture-screen > div",
-      );
-      expect(messages).toHaveLength(2);
-      for (const message of messages) {
-        const [text, surface] = (["color", "background"] as const).map((prop) =>
-          resolveVars(drawn(rules, message, prop, false), variables),
-        ) as [string, string];
-        const ground = overTile(surface, tile);
-        expect(
-          contrastRatio(overTile(text, ground), ground),
-          `${text} on ${surface} over ${tile}`,
-        ).toBeGreaterThanOrEqual(4.5);
-      }
-    },
-  );
-
   it.each<[string, Partial<ComponentProps<typeof PublicMap>>]>([
     ["/map", {}],
-    ["the cafe page's small map (focus)", { focus: [-73.9857, 40.7484] }],
     ["the search map (fit)", { fit: true }],
   ])(
     "%s keeps both credit links when the theme changes",

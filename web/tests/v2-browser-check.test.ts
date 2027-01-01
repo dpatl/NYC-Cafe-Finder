@@ -22,6 +22,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rootVariables, THEMES, type Theme } from "./helpers/design-css";
+import { isReason, tableRows } from "./helpers/markdown-table";
 import {
   markdownImages,
   markdownLinks,
@@ -53,44 +54,6 @@ const MAX_BYTES = 4_000_000;
 
 // ---------- Reading the README ----------
 
-/** One table row: cell text by lower-case column name. */
-type Row = Record<string, string>;
-
-/** A cell without code marks, bold, or the address of a link. */
-const cellText = (cell: string): string =>
-  plain(
-    cell
-      .replace(/\\\|/g, "|")
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/[`*]/g, ""),
-  );
-
-const cellsOf = (line: string): string[] =>
-  line
-    .trim()
-    .replace(/^\||(?<!\\)\|$/g, "")
-    .split(/(?<!\\)\|/)
-    .map(cellText);
-
-/** The rows of every table that has all these columns, in order. */
-function tableRows(markdown: string, columns: readonly string[]): Row[] {
-  const rows = shownMarkdown(markdown).split("\n");
-  const found: Row[] = [];
-  rows.forEach((line, at) => {
-    if (!/^\s*\|?(\s*:?-+:?\s*\|)+\s*(:?-+:?\s*)?$/.test(line)) return;
-    const names = cellsOf(rows[at - 1] ?? "").map((name) => name.toLowerCase());
-    if (!columns.every((column) => names.includes(column))) return;
-    for (const row of rows.slice(at + 1)) {
-      if (!row.includes("|")) break;
-      const cells = cellsOf(row);
-      found.push(
-        Object.fromEntries(names.map((name, i) => [name, cells[i] ?? ""])),
-      );
-    }
-  });
-  return found;
-}
-
 const NUMBER = /^(\d+(?:\.\d+)?)\s*(?:px|:\s*1)?(?:\s*\(.*\))?$/i;
 const number = (cell = ""): number =>
   Number.parseFloat(NUMBER.exec(cell)?.[1] ?? "NaN");
@@ -109,11 +72,6 @@ function hex(cell = ""): string | null {
   if (parts.some((part) => part > 255)) return null;
   return `#${parts.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
 }
-
-/** Three words or more, and not a note to come back later. */
-const isReason = (text = ""): boolean =>
-  (text.match(/[\p{L}\p{N}]{2,}/gu) ?? []).length >= 3 &&
-  !/\b(tbd|todo|to do|fill in)\b/i.test(text);
 
 // ---------- The checks: each returns what is wrong ----------
 

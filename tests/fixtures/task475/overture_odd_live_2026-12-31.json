@@ -1,0 +1,461 @@
+{
+ "note": "Odd rows of live overture_places (8,107 rows), read with read-only selects on 2026-12-31. Business records only. Phones are replaced by invented 212 555 01xx numbers; websites are removed, except that the row with the biggest raw has an invented one of the same length and shape. Source: Overture Maps Foundation, Places theme (CDLA-Permissive-2.0).",
+ "rows": [
+  {
+   "why": "name ends with a space",
+   "raw": {
+    "id": "b2eebc61-379f-4bcc-8314-25e85c7e2e56",
+    "names": {
+     "primary": "Aleksei's Desire "
+    },
+    "confidence": 0.24125349521636963,
+    "websites": null,
+    "phones": [
+     "+12125550101"
+    ],
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": "1230 71st St",
+      "locality": "Brooklyn",
+      "postcode": "11228-1503",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": null,
+    "latitude": 40.62333869934082,
+    "longitude": -74.00658416748047,
+    "taxonomy": {
+     "primary": "bakery",
+     "hierarchy": [
+      "food_and_drink",
+      "casual_eatery",
+      "bakery"
+     ],
+     "alternates": null
+    },
+    "basic_category": "casual_eatery"
+   }
+  },
+  {
+   "why": "name ends with a space, ampersand",
+   "raw": {
+    "id": "3306cf84-71b2-4546-8260-06f1fe5fae28",
+    "names": {
+     "primary": "Oxa House Coffee & Tea "
+    },
+    "confidence": 0.25,
+    "websites": null,
+    "phones": [
+     "+12125550102"
+    ],
+    "brand": null,
+    "addresses": [
+     {
+      "freeform": "102 Broadway",
+      "locality": "Brooklyn",
+      "postcode": "11249-6031",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "open",
+    "latitude": 40.71029281616211,
+    "longitude": -73.96513366699219,
+    "taxonomy": {
+     "primary": "coffee_shop",
+     "hierarchy": [
+      "food_and_drink",
+      "non_alcoholic_beverage_venue",
+      "coffee_shop"
+     ],
+     "alternates": null
+    },
+    "basic_category": "coffee_shop"
+   }
+  },
+  {
+   "why": "no phone, no website",
+   "raw": {
+    "id": "09317ee3-5078-4378-9ec8-efebe8ba96a7",
+    "names": {
+     "primary": "Glazory Dessert Bar "
+    },
+    "confidence": 0.24301186203956604,
+    "websites": null,
+    "phones": null,
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": "564 Kappock St",
+      "locality": "Bronx",
+      "postcode": "10463",
+      "region": "NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": null,
+    "latitude": 40.87872123718262,
+    "longitude": -73.91701126098633,
+    "taxonomy": {
+     "primary": "dessert_shop",
+     "hierarchy": [
+      "food_and_drink",
+      "casual_eatery",
+      "dessert_shop"
+     ],
+     "alternates": null
+    },
+    "basic_category": "casual_eatery"
+   }
+  },
+  {
+   "why": "longest name",
+   "raw": {
+    "id": "26dddd7e-bf62-4627-bb22-9d2417366848",
+    "names": {
+     "primary": "Cheesecake Diva Dessert l Delicious Pastries, Freshly Made Coffee & Catering"
+    },
+    "confidence": 0.9199122190475464,
+    "websites": null,
+    "phones": [
+     "+12125550105"
+    ],
+    "brand": null,
+    "addresses": [
+     {
+      "freeform": "7309 3rd Ave",
+      "locality": "Brooklyn",
+      "postcode": "11209",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "open",
+    "latitude": 40.632511138916016,
+    "longitude": -74.02720260620117,
+    "taxonomy": {
+     "primary": "coffee_shop",
+     "hierarchy": [
+      "food_and_drink",
+      "non_alcoholic_beverage_venue",
+      "coffee_shop"
+     ],
+     "alternates": null
+    },
+    "basic_category": "coffee_shop"
+   }
+  },
+  {
+   "why": "shortest name, digits only",
+   "raw": {
+    "id": "405a7b5c-088f-4739-847a-8f28337b807e",
+    "names": {
+     "primary": "46"
+    },
+    "confidence": 0.9596138000488281,
+    "websites": null,
+    "phones": [
+     "+12125550106"
+    ],
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": "46 Mott St",
+      "locality": "New York",
+      "postcode": "10013-5011",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "open",
+    "latitude": 40.71533203125,
+    "longitude": -73.99849319458008,
+    "taxonomy": {
+     "primary": "bakery",
+     "hierarchy": [
+      "food_and_drink",
+      "casual_eatery",
+      "bakery"
+     ],
+     "alternates": null
+    },
+    "basic_category": "casual_eatery"
+   }
+  },
+  {
+   "why": "emoji",
+   "raw": {
+    "id": "0b90a3ad-fd1a-44e3-a5d9-c98d078ba66d",
+    "names": {
+     "primary": "Gross Bakery 🍞"
+    },
+    "confidence": 0.9199122190475464,
+    "websites": null,
+    "phones": [
+     "+12125550107"
+    ],
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": "5406 16th Ave",
+      "locality": "New York",
+      "postcode": "11204",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "open",
+    "latitude": 40.628225326538086,
+    "longitude": -73.98858642578125,
+    "taxonomy": {
+     "primary": "bakery",
+     "hierarchy": [
+      "food_and_drink",
+      "casual_eatery",
+      "bakery"
+     ],
+     "alternates": null
+    },
+    "basic_category": "casual_eatery"
+   }
+  },
+  {
+   "why": "accent and CJK",
+   "raw": {
+    "id": "fa42c87b-8902-4374-ac74-164391ccbc3b",
+    "names": {
+     "primary": "Möge Tee 愿茶"
+    },
+    "confidence": 0.9199122190475464,
+    "websites": null,
+    "phones": [
+     "+12125550108"
+    ],
+    "brand": null,
+    "addresses": [
+     {
+      "freeform": "140 Lawrence St",
+      "locality": "New York",
+      "postcode": "11201",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "open",
+    "latitude": 40.69196128845215,
+    "longitude": -73.98626708984375,
+    "taxonomy": {
+     "primary": "bubble_tea_shop",
+     "hierarchy": [
+      "food_and_drink",
+      "non_alcoholic_beverage_venue",
+      "bubble_tea_shop"
+     ],
+     "alternates": null
+    },
+    "basic_category": "non_alcoholic_beverage_venue"
+   }
+  },
+  {
+   "why": "null street address",
+   "raw": {
+    "id": "19e119fc-91df-415d-860a-00ea33745a97",
+    "names": {
+     "primary": "Sweetums Nyc"
+    },
+    "confidence": 0.1729697287082672,
+    "websites": null,
+    "phones": [
+     "+12125550109"
+    ],
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": null,
+      "locality": "Brooklyn",
+      "postcode": "11233",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": null,
+    "latitude": 40.67830467224121,
+    "longitude": -73.9222526550293,
+    "taxonomy": {
+     "primary": "bakery",
+     "hierarchy": [
+      "food_and_drink",
+      "casual_eatery",
+      "bakery"
+     ],
+     "alternates": null
+    },
+    "basic_category": "casual_eatery"
+   }
+  },
+  {
+   "why": "biggest raw (long website)",
+   "raw": {
+    "id": "2bcb35fe-9995-4a63-a4b0-306fade4e38e",
+    "names": {
+     "primary": "Kiddie Cakes"
+    },
+    "confidence": 0.9583381414413452,
+    "websites": [
+     "https://l.example.com/?u=http%3A%2F%2Fexample.org%2Fshop&e=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    "phones": [
+     "+12125550110"
+    ],
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": "6378 Amboy Rd",
+      "locality": "New York",
+      "postcode": "10309",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "open",
+    "latitude": 40.522335052490234,
+    "longitude": -74.21658325195312,
+    "taxonomy": {
+     "primary": "bakery",
+     "hierarchy": [
+      "food_and_drink",
+      "casual_eatery",
+      "bakery"
+     ],
+     "alternates": null
+    },
+    "basic_category": "casual_eatery"
+   }
+  },
+  {
+   "why": "permanently closed",
+   "raw": {
+    "id": "b5081c79-ae83-46e4-afc4-f905de888c71",
+    "names": {
+     "primary": "Bandit"
+    },
+    "confidence": 0.9199122190475464,
+    "websites": null,
+    "phones": [
+     "+12125550111"
+    ],
+    "brand": null,
+    "addresses": [
+     {
+      "freeform": "466 Lexington Ave",
+      "locality": "New York",
+      "postcode": "10017",
+      "region": "US-NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": "permanently_closed",
+    "latitude": 40.75372886657715,
+    "longitude": -73.97465515136719,
+    "taxonomy": {
+     "primary": "coffee_shop",
+     "hierarchy": [
+      "food_and_drink",
+      "non_alcoholic_beverage_venue",
+      "coffee_shop"
+     ],
+     "alternates": null
+    },
+    "basic_category": "coffee_shop"
+   }
+  },
+  {
+   "why": "lowest confidence",
+   "raw": {
+    "id": "c28a75ec-8155-44b9-9b66-5c504b1d8e73",
+    "names": {
+     "primary": "Yaaas Tea (Astoria) Coming Soon"
+    },
+    "confidence": 0.025660930201411247,
+    "websites": null,
+    "phones": [
+     "+12125550112"
+    ],
+    "brand": {
+     "names": {
+      "rules": null,
+      "common": null,
+      "primary": null
+     },
+     "wikidata": null
+    },
+    "addresses": [
+     {
+      "freeform": "30-61 Steinway St",
+      "locality": "Astoria",
+      "postcode": "11103",
+      "region": "NY",
+      "country": "US"
+     }
+    ],
+    "operating_status": null,
+    "latitude": 40.762325286865234,
+    "longitude": -73.91593170166016,
+    "taxonomy": {
+     "primary": "bubble_tea_shop",
+     "hierarchy": [
+      "food_and_drink",
+      "non_alcoholic_beverage_venue",
+      "bubble_tea_shop"
+     ],
+     "alternates": null
+    },
+    "basic_category": "non_alcoholic_beverage_venue"
+   }
+  }
+ ]
+}

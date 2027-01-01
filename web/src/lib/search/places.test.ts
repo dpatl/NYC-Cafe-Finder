@@ -813,14 +813,20 @@ describe("criterion 9: pure and client safe", () => {
     expect(names("Williamsburg")).toEqual(["Williamsburg"]);
   });
 
-  it("the module has only type imports, no network and no file reads", () => {
+  // Amended by task 464: the shared distance helper is the one import allowed
+  // (was: only type imports). `src/lib/geo.test.ts` checks that it is client safe.
+  it("the module imports only types and the distance helper, no network and no file reads", () => {
     const source = existsSync(PLACES_FILE)
       ? readFileSync(PLACES_FILE, "utf8")
       : "";
     expect(source, "web/src/lib/search/places.ts exists").not.toBe("");
     const code = source
       .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/^\s*\/\/.*$/gm, "");
+      .replace(/^\s*\/\/.*$/gm, "")
+      .replace(
+        /^import \{ distanceMeters \} from "(?:\.\.\/geo|@\/lib\/geo)";$/m,
+        "",
+      );
     expect(code).not.toMatch(/^\s*import\s+(?!type\b)/m);
     expect(code).not.toMatch(/\brequire\s*\(|\bimport\s*\(|\bfetch\s*\(/);
     expect(code).not.toMatch(/^\s*export\s+(?!type\b)[^;=(]*\bfrom\s*["']/m);

@@ -9,10 +9,10 @@
 // never hides it. A click is matched to one thing: the selected pin, else the
 // pin under it, else the cluster under it, else the nearest pin within 22px.
 //
-// With `focus` (task 309, the one-cafe map of the public page) it starts at
-// street level on that point, asks for two fingers or a modifier key to move
-// (`cooperativeGestures`), so the page still scrolls, has no count note and
-// takes its height from the caller.
+// With `focusSelected` (task 465) a chosen cafe also has a see-through ring
+// under its pin and its name below it, and the other single cafes are small
+// dots. The name has a source of its own: a source's icons wait for its font,
+// and the pin must show also if the font never comes. It changes no camera.
 //
 // With `fit` (task 333) it shows the bounds of the features, at the start and
 // again when their places change, and the map credit sits under the map instead
@@ -39,10 +39,12 @@
 //   once for each new key, into the uncovered part; `bounds` go no closer than
 //   zoom 15. MapLibre makes the move a jump when the device asks for less
 //   motion. Only the last key is remembered, so use a fresh key per request (a
-//   counter), not a fixed name.
+//   counter), not a fixed name. `onView` says nothing of where a request found
+//   the map: not for a `padding` given with it, nor for a glide that it ends
+//   (task 462).
 // - `here` (`[lng, lat]`, task 458) draws the "you are here" dot: an HTML marker,
 //   so it is no part of the style and stays through a change of theme.
-// `fullScreen` and `opening` are read when the map is made.
+// `fullScreen`, `opening` and `focusSelected` are read when the map is made.
 //
 // Client only: the page loads it with `next/dynamic` and `ssr: false`. The map
 // is created once; `geojson`, `selectedId`, `onSelectHref`, `onSelect`,
@@ -88,11 +90,6 @@ export interface PublicMapProps {
   geojson: PublicMapGeoJson;
   selectedId: number | null;
   onSelectHref: (id: number) => string;
-  /**
-   * `[longitude, latitude]` of the one-cafe map, read when the map is made.
-   * A click then goes nowhere: `onSelectHref` is never called.
-   */
-  focus?: [number, number];
   /** Show the bounds of the features; read when the map is made. */
   fit?: boolean;
   onSelect?: (id: number) => void;
@@ -103,6 +100,8 @@ export interface PublicMapProps {
   camera?: MapCamera;
   /** Where the visitor is. */
   here?: [number, number];
+  /** Make the chosen cafe stand out; read when the map is made. */
+  focusSelected?: boolean;
 }
 
 export interface MapBox {
@@ -156,13 +155,13 @@ const NYC_BOUNDS: LngLatBoundsLike = [
   [NEW_YORK.east, NEW_YORK.north],
 ];
 
-/** Street level, for the one-cafe map and the closest a fit goes. */
-const FOCUS_ZOOM = 15;
+/** Street level: the closest a fit goes. */
+const STREET_ZOOM = 15;
 
 /** The room left around what is fitted, in px. */
 const FIT_MARGIN = 40;
 
-const FIT_OPTIONS = { padding: FIT_MARGIN, maxZoom: FOCUS_ZOOM };
+const FIT_OPTIONS = { padding: FIT_MARGIN, maxZoom: STREET_ZOOM };
 
 const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -186,7 +185,7 @@ function fitOptions(container: HTMLElement, covered: MapPadding) {
     left + right >= container.clientWidth ||
     top + bottom >= container.clientHeight;
   if (none || full) return FIT_OPTIONS;
-  return { padding: fitInsets(container, covered), maxZoom: FOCUS_ZOOM };
+  return { padding: fitInsets(container, covered), maxZoom: STREET_ZOOM };
 }
 
 /**
@@ -221,7 +220,7 @@ function moveCamera(
     ],
     {
       padding: fitInsets(map.getContainer(), covered),
-      maxZoom: FOCUS_ZOOM,
+      maxZoom: STREET_ZOOM,
       bearing: map.getBearing(),
     },
   );
@@ -299,6 +298,10 @@ const SELECTED = "public-cafes-selected";
 const CHOSEN = "public-cafes-chosen";
 const PIN = "public-cafes-pin";
 const SELECTED_PIN = "public-cafes-selected-pin";
+/** `focusSelected`: the other cafes' image, the ring, and the name's source. */
+const DOT = "public-cafes-dot";
+const RING = "public-cafes-ring";
+const NAME = "public-cafes-name";
 
 /** How far from a pin's middle a tap still opens it: 44px across. */
 const TAP_REACH = 22;
@@ -312,6 +315,7 @@ interface PinStyle {
   size: number;
   radius: number;
   line: number;
+  /** 0: a centre dot instead of the cup. */
   cupScale: number;
   fill: string;
   ring: string;
@@ -338,6 +342,14 @@ const CHOSEN_PIN: PinStyle = {
   fill: "--primary",
   ring: "--card",
   cup: "--primary-foreground",
+};
+
+/** 18.5px across, as the other cafes of the b-cafe mockup. */
+const DOT_PIN: PinStyle = {
+  ...CAFE_PIN,
+  size: 20,
+  radius: 8,
+  cupScale: 0,
 };
 
 type Filter = NonNullable<Parameters<MapLibreMap["setFilter"]>[1]>;
@@ -433,12 +445,19 @@ function paintPin(style: PinStyle, ratio: number): ImageData {
   context.lineWidth = style.line;
   context.strokeStyle = ring!;
   context.stroke();
-  context.scale(style.cupScale, style.cupScale);
-  context.lineWidth = 1.9;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  context.strokeStyle = cup!;
-  context.stroke(new Path2D(CUP));
+  if (style.cupScale === 0) {
+    context.beginPath();
+    context.arc(0, 0, 3, 0, 2 * Math.PI);
+    context.fillStyle = cup!;
+    context.fill();
+  } else {
+    context.scale(style.cupScale, style.cupScale);
+    context.lineWidth = 1.9;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.strokeStyle = cup!;
+    context.stroke(new Path2D(CUP));
+  }
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
@@ -580,11 +599,75 @@ function addChosenLayer(map: MapLibreMap, data: PublicMapGeoJson): void {
   }
 }
 
+/**
+ * `focusSelected`: a ring under all of our cafes' layers, and the name over
+ * them; a count is never dropped for it. Also the dot image.
+ */
+function addFocusLayers(map: MapLibreMap, data: PublicMapGeoJson): void {
+  addPin(map, DOT, DOT_PIN);
+  // Else the name would push out the count of a cluster.
+  map.setLayoutProperty(CLUSTER_COUNT, "text-allow-overlap", true);
+  map.addLayer(
+    {
+      id: RING,
+      type: "circle",
+      source: CHOSEN,
+      paint: {
+        ...colour("circle-color", "--primary"),
+        "circle-opacity": 0.2,
+        "circle-radius": 34,
+      },
+    },
+    CLUSTERS,
+  );
+  map.addSource(NAME, { type: "geojson", data });
+  map.addLayer({
+    id: NAME,
+    type: "symbol",
+    source: NAME,
+    layout: {
+      "text-field": ["get", "name"],
+      "text-font": GLYPH_FONT,
+      "text-size": 14,
+      "text-anchor": "top",
+      // In ems: just under the pin.
+      "text-offset": [0, 1.6],
+      "text-max-width": 12,
+      // Placed first, so a label of the map under it gives way.
+      "text-allow-overlap": true,
+    },
+    paint: {
+      ...colour("text-color", "--foreground"),
+      ...colour("text-halo-color", "--card"),
+      "text-halo-width": 2,
+    },
+  });
+}
+
+/**
+ * Puts the chosen cafe in its source. With `focusSelected` (there is a name
+ * source) also its name, and the other cafes turn into dots while it is shown.
+ * The plain circles, where no image can be made, are small already.
+ */
+function showChosen(
+  map: MapLibreMap,
+  data: PublicMapGeoJson,
+  id: number | null,
+): void {
+  const chosen = chosenData(data, id);
+  map.getSource<GeoJSONSource>(CHOSEN)?.setData(chosen);
+  const name = map.getSource<GeoJSONSource>(NAME);
+  if (name === undefined) return;
+  name.setData(chosen);
+  if (map.getLayer(POINTS)?.type !== "symbol" || !map.hasImage(DOT)) return;
+  const image = chosen.features.length > 0 ? DOT : PIN;
+  map.setLayoutProperty(POINTS, "icon-image", image);
+}
+
 export function PublicMap({
   geojson,
   selectedId,
   onSelectHref,
-  focus,
   fit,
   onSelect,
   fullScreen = false,
@@ -593,6 +676,7 @@ export function PublicMap({
   onView,
   camera,
   here,
+  focusSelected = false,
 }: PublicMapProps) {
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -602,22 +686,25 @@ export function PublicMap({
   const selectedRef = useRef(selectedId);
   const hrefRef = useRef(onSelectHref);
   const routerRef = useRef(router);
-  const focusRef = useRef(focus);
   const fitRef = useRef(fit);
   const fittedRef = useRef("");
   const onSelectRef = useRef(onSelect);
   const [noWebGl, setNoWebGl] = useState(false);
   const [full] = useState(fullScreen);
+  const [focus] = useState(focusSelected);
   const openingRef = useRef(opening);
   const { top, right, bottom, left } = padding;
   const paddingRef = useRef<MapPadding>({ top, right, bottom, left });
   const onViewRef = useRef(onView);
   const readyRef = useRef(false);
   const movedRef = useRef<{ map: MapLibreMap; key: MapCamera["key"] }>(null);
+  /** A glide is being ended for the next camera request. */
+  const stoppingRef = useRef(false);
 
   const reportView = useCallback(() => {
     const map = mapRef.current;
     if (map === null || !readyRef.current || map.isMoving()) return;
+    if (stoppingRef.current) return;
     onViewRef.current?.(uncoveredView(map, paddingRef.current));
   }, []);
 
@@ -635,7 +722,6 @@ export function PublicMap({
     (container: HTMLDivElement | null) => {
       if (container === null) return;
       setWorkerUrl(WORKER_URL);
-      const center = focusRef.current;
       const start = openingRef.current;
       // Absent outside a browser (tests): the map is then light and stays so.
       const darkTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -646,16 +732,14 @@ export function PublicMap({
           container,
           style: styleUrl(darkTheme?.matches ?? false),
           // Not both: MapLibre would use `bounds` instead of the center.
-          ...(center !== undefined
-            ? { center, zoom: FOCUS_ZOOM, cooperativeGestures: true }
-            : start !== undefined
-              ? { center: start.center, zoom: start.zoom }
-              : fitRef.current
-                ? {
-                    bounds: featureBounds(geojsonRef.current),
-                    fitBoundsOptions: fitOptions(container, paddingRef.current),
-                  }
-                : { bounds: NYC_BOUNDS }),
+          ...(start !== undefined
+            ? { center: start.center, zoom: start.zoom }
+            : fitRef.current
+              ? {
+                  bounds: featureBounds(geojsonRef.current),
+                  fitBoundsOptions: fitOptions(container, paddingRef.current),
+                }
+              : { bounds: NYC_BOUNDS }),
           // With `fit` or `fullScreen` the effect below places the credit.
           attributionControl: fitRef.current || full ? false : CREDIT_OPTIONS,
         });
@@ -679,10 +763,13 @@ export function PublicMap({
       map.on("style.load", () => {
         if (map.getSource(SOURCE) !== undefined) return;
         addCafeLayers(map, geojsonRef.current);
-        addChosenLayer(
-          map,
-          chosenData(geojsonRef.current, selectedRef.current),
-        );
+        const data = geojsonRef.current;
+        const chosen = chosenData(data, selectedRef.current);
+        addChosenLayer(map, chosen);
+        if (focus) {
+          addFocusLayers(map, chosen);
+          showChosen(map, data, selectedRef.current);
+        }
         loadedRef.current = true;
       });
       map.on("load", () => {
@@ -694,7 +781,7 @@ export function PublicMap({
 
       const openCafe = (feature: MapGeoJSONFeature) => {
         const id = Number(feature.properties?.id);
-        if (center !== undefined || !Number.isInteger(id) || id <= 0) return;
+        if (!Number.isInteger(id) || id <= 0) return;
         if (onSelectRef.current !== undefined) {
           onSelectRef.current(id);
           return;
@@ -749,9 +836,7 @@ export function PublicMap({
         if (near !== undefined) openCafe(near);
       });
 
-      // No pointer cursor where a click does nothing.
-      const clickable = [CLUSTERS, POINTS, SELECTED];
-      for (const layer of center === undefined ? clickable : []) {
+      for (const layer of [CLUSTERS, POINTS, SELECTED]) {
         map.on("mouseenter", layer, () => {
           map.getCanvas().style.cursor = "pointer";
         });
@@ -768,7 +853,7 @@ export function PublicMap({
         map.remove();
       };
     },
-    [full, reportView],
+    [full, focus, reportView],
   );
 
   // Before the effects that move the map, so they use the padding of now.
@@ -783,8 +868,11 @@ export function PublicMap({
       return;
     }
     paddingRef.current = { top, right, bottom, left };
-    reportView();
-  }, [top, right, bottom, left, reportView]);
+    // A move that comes with it says the new box when it has arrived.
+    const moved = movedRef.current;
+    const next = camera !== undefined && moved?.key !== camera.key;
+    if (!next) reportView();
+  }, [top, right, bottom, left, camera, reportView]);
 
   // MapLibre's own control, so it still lists what the style's sources ask for.
   useEffect(() => {
@@ -812,9 +900,7 @@ export function PublicMap({
     }
     if (!loadedRef.current) return;
     map.getSource<GeoJSONSource>(SOURCE)?.setData(geojson);
-    map
-      .getSource<GeoJSONSource>(CHOSEN)
-      ?.setData(chosenData(geojson, selectedRef.current));
+    showChosen(map, geojson, selectedRef.current);
   }, [geojson]);
 
   // Move the highlight to the selected cafe.
@@ -822,9 +908,7 @@ export function PublicMap({
     selectedRef.current = selectedId;
     const map = mapRef.current;
     if (map === null || !loadedRef.current) return;
-    map
-      .getSource<GeoJSONSource>(CHOSEN)
-      ?.setData(chosenData(geojsonRef.current, selectedId));
+    showChosen(map, geojsonRef.current, selectedId);
   }, [selectedId]);
 
   // One move for each new key, on each map (StrictMode makes a second one).
@@ -834,6 +918,11 @@ export function PublicMap({
     const moved = movedRef.current;
     if (moved?.map === map && moved.key === camera.key) return;
     movedRef.current = { map, key: camera.key };
+    if (map.isMoving()) {
+      stoppingRef.current = true;
+      map.stop();
+      stoppingRef.current = false;
+    }
     moveCamera(map, camera, paddingRef.current);
   }, [camera]);
 
@@ -852,17 +941,14 @@ export function PublicMap({
   return (
     <div
       className={
-        full
-          ? "relative h-full w-full"
-          : `flex h-full flex-col gap-2 ${focus ? "" : "min-h-80"}`.trim()
+        full ? "relative h-full w-full" : "flex h-full min-h-80 flex-col gap-2"
       }
     >
       <div
         ref={attachMap}
         // MapLibre's own CSS is light only: it draws the credit half-white with
-        // dark links, and its "use Ctrl + scroll" hint white on a thin shade.
-        // Both take the tokens, so they can be read in either theme.
-        className={`w-full overflow-hidden [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! [&_.maplibregl-cooperative-gesture-screen]:bg-background/85! [&_.maplibregl-cooperative-gesture-screen]:text-foreground! ${full ? "h-full" : `flex-1 rounded-lg border border-border ${focus ? "" : "min-h-80"}`}`.trim()}
+        // dark links. It takes the tokens, so they can be read in either theme.
+        className={`w-full overflow-hidden [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:text-muted-foreground [&_.maplibregl-ctrl-attrib_a]:text-muted-foreground! ${full ? "h-full" : "min-h-80 flex-1 rounded-lg border border-border"}`}
       >
         {noWebGl ? (
           <p
@@ -886,7 +972,7 @@ export function PublicMap({
           }`}
         />
       ) : null}
-      {focus || full ? null : (
+      {full ? null : (
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {cafeCountNote(geojson.features.length)}
         </p>

@@ -7,6 +7,8 @@ The tokens (colours, fonts, type scale, radius, shadows, motion) are in
 `src/app/globals.css`, and `/admin/design` shows them with every shared part.
 What a real browser showed, against the mockups, is recorded in
 [`design/v2/`](design/v2/).
+The same check of the home, with its known gaps, is in
+[`design/v2-home/`](design/v2-home/).
 Page layouts are not v2 yet: the sections below about them describe the app as
 it is until the later steps replace them.
 
@@ -174,7 +176,8 @@ With `prefers-reduced-motion: reduce`, transitions and animations are cut to
   thicker one on a selected row. It shows no mention count, quote or source.
 - The app shell (`src/app/layout.tsx`, `src/components/shell/`) owns the
   header, nav and footer; pages render only their own content, starting with
-  one `h1`. The map home `/` has none of the three (`isMapPath`). Public pages have only the product name in the header, and a footer
+  one `h1`. The map home `/` and an open cafe, `/cafes/<id>`, have none of the
+  three (`isMapPath`). Public pages have only the product name in the header, and a footer
   with one line in visitor words and a quiet "Owner" link to `/cafes`. Owner
   pages (`isOwnerPath` in `src/lib/site.ts`) have the nav and no footer link:
   under `sm` the product name and the nav are two centred rows, from `sm` up one
@@ -197,7 +200,18 @@ are images painted from the tokens (no image file); where that fails they are
 plain circles. A cluster is a `--primary` disc with its count in
 `--primary-foreground`. A lone pin is tappable over 44px; where tap areas
 overlap, the pin under the finger wins. MapLibre's own CSS is light only, so
-the credit and the "use Ctrl + scroll" hint take the tokens.
+the credit and the "use Ctrl + scroll" hint take the tokens. The canvas
+shows the keyboard's focus with a 2px `--ring` line inside its own edge.
+
+With `focusSelected` (the home passes it, `/map` does not) an open cafe stands
+out, as in b-cafe. A see-through `--primary` ring (68px, 20% opacity) lies under
+its pin, and its display name is under the pin in the map's Noto Sans,
+`--foreground` with a `--card` outline, wrapped and always drawn; a label of the
+base map under it gives way.
+The other single cafes become small dots, about 18px, a `--card` disc with a
+`--primary` ring and centre; their tap area stays 44px and clusters do not
+change. Closing brings the normal pins back. The name has a source of its own,
+so the pin shows also if the font does not load.
 
 For a map-first page the component takes, all optional:
 
@@ -246,20 +260,20 @@ For a map-first page the component takes, all optional:
 
 No cafe has a photo yet. When one is added:
 
-- **Crop.** A landscape 3:2 crop that fills its frame (`object-cover`), centred on
-  the cafe itself; never stretched. The 3:2 ratio is a starting value, not taken
-  from the board.
+- **Crop.** The top of the cafe's sheet, 8px in from its edges with 23px
+  corners, 150px high on a phone and 212px in the panel. The photo fills that
+  frame (`object-cover`), centred; never stretched.
 - **Credit.** A visible caption names the photographer and the licence, and links
-  to the source.
+  to the source: a small muted "Photo: <credit>" link under the photo.
 - **Licence.** Only free-licensed images may be committed: public domain, CC0,
   CC BY, CC BY-SA, or the owner's own.
 - **Shown by link.** A cafe's own website share image may be shown by linking to
   it, hotlinked from the cafe's site, only while the app runs locally. Such an
   image is never downloaded, stored or committed. Revisit this rule before the
   site goes public.
-- **No photo.** A cafe with no photo gets a layout that looks finished without
-  one: the name leads in large bold type under a rule. No broken image, no grey box
-  and no "no photo" text.
+- **No photo.** A cafe with no photo, or one whose photo fails to load, gets a
+  layout that looks finished without one: the name leads in large bold type. No
+  broken image, no grey box and no "no photo" text.
 
 ## Floating sheet
 
@@ -267,15 +281,28 @@ No cafe has a photo yet. When one is added:
 It is a region with its own label, not a modal: no backdrop and no focus trap,
 and the rest of the page stays usable. It has a `header` and content, a surface
 (`background` for the list, `card` for a cafe) and, when given `onClose`, a
-round Close button, 32px drawn with a 44px tap area.
+round Close button, 32px drawn with a 44px tap area; given `closeHref` instead,
+Close is a link, which works without scripts. With `fitContent`, `half` is only
+as high as the header and content, at most `halfHeight` (the cafe's: 602px), and
+`onRestReach` says how far the resting sheet reaches, for the map (with
+`reachAtFull`, at full too: the reach of half, which full covers).
 
 Below 900px (the `wide` breakpoint) it floats 8px from the left, right and
 bottom edges, or the phone's safe area where that is more, with 30px corners and
 `shadow-float`. The page keeps its position (`position`, `onPositionChange`):
 
-- **peek**: the grab bar and header only, about 96px; the content takes no focus.
+A part of the header marked `data-slot="sheet-cover"` (the cafe's photo) starts
+at the top of the sheet, with the grab bar (ringed in `--card`) and Close on top
+of it. Focused there, the grab button is filled with `--card`, so that its ring
+shows on any picture. Peek hides the cover and measures its height without it.
+
+- **peek**: the grab bar and header only; the content takes no focus. 96px tall,
+  or as tall as the grab bar and header where those need more, on top of the gap
+  under it, so the safe area cuts nothing off. It has that height from the first
+  paint, without growing into it: CSS gives it until the scripts run, then the
+  sheet measures the header.
 - **half**: the top edge 478px above the bottom (`halfHeight` changes it), never
-  above full.
+  below peek or above full.
 - **full**: up to 10px below the top of the window.
 
 Dragging the grab bar or header follows the finger and settles on the nearest
@@ -294,6 +321,14 @@ there is, and then the content scrolls.
 
 Height changes take 250ms (`--duration-sheet`); with reduced motion it does not
 move but jumps.
+
+In dark, the sheet with the `background` surface has a 1px `--input` ring around
+it, at both widths: the dark map and page are about its own colour, and no shadow
+is dark enough to show its edge. It is a ring, not a border, so it takes no room.
+Light has the shadow only. The `card` surface has no ring.
+
+The cafe's sheet was last checked in a browser on 2026-12-31:
+[design/v2-cafe/](design/v2-cafe/README.md).
 
 ## Shell and widths
 
@@ -337,22 +372,41 @@ centred column (see Spacing).
   too: 116px from the top, less (down to 64px) where the half sheet leaves under
   24px below the chips. When the data fails, the plain message stands alone on
   the page.
-- **Public cafe page (`/cafes/<id>`).** One column (`max-w-3xl`); from `lg`,
-  `max-w-5xl` with "Working here" on the left and "Find it" on the right.
-  Top to bottom: "Back to the search" (44px high, arrow icon); under a thin
-  rule the `h1` (`text-2xl`, `text-3xl` from `sm`) and a muted line with the
-  borough and zip code (the address when there is no borough); "Working here"
-  (`h2`) with the facts as badges in the search's tones (yes `success`, partly
-  and "Reports vary on ..." `outline`, no `secondary`) and one muted line for
-  the unknown subjects, or only one muted sentence when nothing is known; "Find
-  it" (`h2`) with the address, the website as an external link showing its host
-  (44px high) and the small map. With stored opening hours, "Hours" (`h2`) sits
-  just above "Find it", in the same column: a plain list, one line per stored
-  part, worded as stored. With a photo, a figure above the `h1`, at most
-  `max-w-2xl`: a 3:2 crop (`object-cover`), and under it the caption
-  "Photo: <credit>", a muted external link to the source (44px high). A photo
-  that fails to load takes its frame and caption with it. No card or stand-in: a
-  part with nothing to show is left out. Designed for the sparse cafe first.
+- **Public cafe sheet (`/cafes/<id>`).** The home's map stays, and a `Sheet`
+  (`surface="card"`, with Close) takes the place of the list; the search bar and
+  chips are hidden. Below `wide` it opens at half, as high as its content needs
+  and at most 602px reach; from 900px (`wide`) it is the 408px panel, 20px from
+  the top. At the top is a photo when there is one (150px high, 212px from
+  `wide`, `object-cover`), with Close on it and its "Photo: <credit>" link under
+  it. Then the header, the `h1` (`text-2xl`, never cut off) and the muted area;
+  only these show at peek. A `Score` would stand beside the name; none is passed.
+  Under the header, 16px apart and 20px from the sides: the summary as one
+  paragraph without a heading; "Directions" (primary) and "Website"
+  (`secondary`) side by side, `touch` size, Directions at full width without a
+  website; "What people like", "What people complain about" and "Good to know"
+  (`h2`), each rows grouped on `bg-muted`, divided by rules. A liked Wi-Fi,
+  outlets or quiet has its `FactIcon`, another like a `--primary` check, a
+  complaint a muted dash, so they differ by more than colour; a fact under
+  "Good to know" has its `FactIcon` when confirmed and a neutral dot otherwise.
+  Then one muted line when it applies, "Not enough info yet for a summary." with
+  facts, or "Not enough info yet to say what it is like to work here." without;
+  "Hours" (`h2`) as a plain list; for a cafe without work facts,
+  "Work-friendly cafes nearby" (`h2`) over up to three `CafeRow`s with area and
+  distance on the second line, each a card of its own, 8px apart, set off by a
+  `--border` edge and `shadow-float` because the sheet has the card's colour (a
+  row replaces the history entry); "Address" (`h2`) with a pin icon, the line and
+  a small "Open in Apple Maps" link. A part with nothing to show is left out with
+  its heading: no stand-in. The map puts the cafe in the middle of what the sheet
+  leaves uncovered. Designed for the sparse cafe first.
+  Opening a cafe from the list adds a history entry and another cafe opened from
+  it replaces that entry. Back and Close restore the list as it was: rows,
+  scroll, sheet position and map; after a direct link or a reload Close goes to
+  `/` and the map stays. Between cafes the sheet keeps its height (peek becomes
+  half) and starts at the top. Escape closes the cafe from the sheet or the map,
+  unless a menu or text field uses it. Opening moves the focus to the `h1`
+  (not on a direct link); after Close or Back it is on the cafe's row, else on
+  the list's heading, never on the page body. The `h1` shows a focus ring for the
+  keyboard.
 - **Cafe detail (`/admin/cafes/<id>`).** Top to bottom: a link back to the list, the
   `h1` (cafe name) with the address under it, one card with the three marks in
   columns (each mark's note beside or under its badge), then sections headed

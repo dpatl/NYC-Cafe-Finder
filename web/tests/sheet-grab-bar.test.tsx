@@ -9,13 +9,13 @@
 //
 // Real data and writes: none, the sheet reads and stores nothing.
 import { cleanup, render } from "@testing-library/react";
-import postcss from "postcss";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrastRatio, isHex6 } from "./helpers/contrast";
 import {
   declarationsFor,
+  inTheme,
   radiusPx,
-  type Theme,
+  rootVariables,
   THEMES,
 } from "./helpers/design-css";
 import { readWeb } from "./helpers/repo";
@@ -36,20 +36,6 @@ afterEach(() => {
   cleanup();
   removeDevice();
 });
-
-/** The stylesheet as a device in this theme applies it, `dark:` included. */
-function inTheme(css: string, theme: Theme): string {
-  const root = postcss.parse(css);
-  root.walkAtRules("media", (rule) => {
-    const scheme = /^\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/.exec(
-      rule.params,
-    )?.[1];
-    if (scheme === undefined) return;
-    if (scheme === theme) rule.replaceWith(rule.nodes ?? []);
-    else rule.remove();
-  });
-  return root.toString();
-}
 
 /** What an element is painted with, or "" when it lets the one behind show. */
 function paint(css: string, element: Element): string {
@@ -172,5 +158,45 @@ describe("task 437 criterion 2: the grab bar keeps its size", () => {
     const { bar, css } = await show({ surface });
     expect(radiusPx(styleOf(css, bar, "width"))).toBe(36);
     expect(radiusPx(styleOf(css, bar, "height"))).toBe(5);
+  });
+});
+
+describe("task 463: the focus ring of the grab button shows on any picture", () => {
+  const cover = (
+    <>
+      <div data-slot="sheet-cover" />
+      <h2>Eight places</h2>
+    </>
+  );
+  const button = () =>
+    document.querySelector<HTMLElement>('[data-slot="sheet-grab"]')!;
+
+  it.each(
+    THEMES.flatMap((theme) =>
+      (["half", "full"] as const).map((position) => [theme, position] as const),
+    ),
+  )(
+    "%s, %s: focused, it is filled with --card, on which the ring has a contrast of at least 3",
+    async (theme, position) => {
+      const { css: both } = await show({ position, header: cover });
+      const css = inTheme(both, theme);
+      expect(paint(css, button()), "at rest").toBe("");
+      button().focus();
+      const fill = paint(css, button());
+      const { "--card": card, "--ring": ring } = Object.fromEntries(
+        rootVariables(css),
+      );
+      expect(fill).toBe(card);
+      expect(contrastRatio(ring!, fill)).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it.each([
+    ["at peek, which hides the picture", { position: "peek", header: cover }],
+    ["without a picture", {}],
+  ] as const)("%s, focus does not fill it", async (_, props) => {
+    const { css } = await show(props);
+    button().focus();
+    expect(paint(css, button())).toBe("");
   });
 });

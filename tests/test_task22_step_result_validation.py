@@ -29,8 +29,8 @@ import pytest
 
 from pipeline.settings import Settings
 from tests.osm_support import FakeUrlopen, fixture_bytes, install_urlopen, no_sleep
-from tests.overture_support import FakeDB
-from tests.refresh_harness import seed_recorded_db, use_recorded_places
+from tests.refresh_harness import use_recorded_places
+from tests.task470_support import FakeClient, Memory
 from tests.test_healthcheck import REAL_COUNTS, make_client
 
 URL = "https://example.supabase.co"
@@ -278,8 +278,8 @@ def _run_step(name: str, client: Any) -> Any:
     return result
 
 
-class _ReadFailsClient:
-    """A client whose every table read raises, for the database-read failure path."""
+class _DatabaseFailsClient:
+    """A client whose every table call raises, for the database failure path."""
 
     def table(self, _name: str) -> Any:
         raise RuntimeError("database unavailable")
@@ -299,23 +299,27 @@ def test_existing_step_healthcheck_builds_valid_results() -> None:
     assert _run_step("healthcheck", make_client({**REAL_COUNTS, "cafes": 0})).ok is False
 
 
+def _landing(table: str) -> Any:
+    return FakeClient(Memory(landed=table))
+
+
 def test_existing_step_osm_refresh_builds_valid_results(monkeypatch: pytest.MonkeyPatch) -> None:
     install_urlopen(monkeypatch, FakeUrlopen([(200, fixture_bytes())]))
-    assert _run_step("osm_refresh", FakeDB()).ok is True
+    assert _run_step("osm_refresh", _landing("osm_places")).ok is True
 
     install_urlopen(monkeypatch, FakeUrlopen([(429, b"quota"), (429, b"quota")]))
-    assert _run_step("osm_refresh", FakeDB()).ok is False
+    assert _run_step("osm_refresh", _landing("osm_places")).ok is False
 
     install_urlopen(monkeypatch, FakeUrlopen([(200, fixture_bytes())]))
-    assert _run_step("osm_refresh", _ReadFailsClient()).ok is False
+    assert _run_step("osm_refresh", _DatabaseFailsClient()).ok is False
 
 
 def test_existing_step_overture_refresh_builds_valid_results(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     use_recorded_places(monkeypatch)
-    assert _run_step("overture_refresh", seed_recorded_db()).ok is True
-    assert _run_step("overture_refresh", _ReadFailsClient()).ok is False
+    assert _run_step("overture_refresh", _landing("overture_places")).ok is True
+    assert _run_step("overture_refresh", _DatabaseFailsClient()).ok is False
 
     module = importlib.import_module("pipeline.steps.overture_refresh")
 
@@ -323,7 +327,7 @@ def test_existing_step_overture_refresh_builds_valid_results(
         raise RuntimeError("overture read failed")
 
     monkeypatch.setattr(module, "query_places", _read_fails)
-    assert _run_step("overture_refresh", FakeDB()).ok is False
+    assert _run_step("overture_refresh", _landing("overture_places")).ok is False
 
 
 def test_existing_step_places_build_builds_valid_results(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -332,7 +336,7 @@ def test_existing_step_places_build_builds_valid_results(monkeypatch: pytest.Mon
 
     monkeypatch.delenv("PLACES_BUILD_DRY_RUN", raising=False)
     assert _run_step("places_build", FakeClient()).ok is True
-    assert _run_step("places_build", _ReadFailsClient()).ok is False
+    assert _run_step("places_build", _DatabaseFailsClient()).ok is False
 
 
 def test_existing_step_places_publish_builds_valid_results(
@@ -343,7 +347,7 @@ def test_existing_step_places_publish_builds_valid_results(
 
     monkeypatch.delenv("PLACES_PUBLISH_DRY_RUN", raising=False)
     assert _run_step("places_publish", FakeClient()).ok is True
-    assert _run_step("places_publish", _ReadFailsClient()).ok is False
+    assert _run_step("places_publish", _DatabaseFailsClient()).ok is False
 
 
 def test_existing_step_profiles_refresh_builds_valid_results() -> None:

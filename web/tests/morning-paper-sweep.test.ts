@@ -14,6 +14,7 @@ import {
   sweepWords,
 } from "./helpers/morning-paper";
 import { readWeb, walkWeb } from "./helpers/repo";
+import { pageFile } from "./helpers/routes";
 
 const classesIn = (source: string): string[] =>
   findOldClasses(source).map(({ match }) => match);
@@ -23,7 +24,7 @@ describe("criterion 1: no old class in a .tsx file", () => {
     const files = walkWeb("src").filter((file) => file.endsWith(".tsx"));
     expect(files.length).toBeGreaterThan(40);
     expect(files).toContain("src/components/shell/site-header.tsx");
-    expect(files).toContain("src/app/cafes/[id]/page.tsx");
+    expect(files).toContain(pageFile("/cafes/739"));
     const found = files.flatMap((file) =>
       findOldClasses(readWeb(file)).map(
         ({ line, match }) => `${file}:${line} ${match}`,

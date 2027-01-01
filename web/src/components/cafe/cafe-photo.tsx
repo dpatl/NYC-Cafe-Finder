@@ -1,4 +1,5 @@
-// Task 312: the public cafe page's photo: a 3:2 crop with its credit. The
+// Task 312: the public cafe's photo with its credit, and since task 463 the
+// cover of the cafe's sheet: 150px high on a phone, 212px in the panel. The
 // browser loads it straight from its address, without a referrer; the app never
 // downloads or stores it. When it does not load, the whole figure goes away.
 "use client";
@@ -27,7 +28,10 @@ export function CafePhoto({
   };
 
   return (
-    <figure className="flex w-full max-w-2xl flex-col">
+    <figure
+      data-slot="sheet-cover"
+      className="flex flex-col px-2 pt-2 max-wide:in-data-[position=peek]:hidden"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- shown by link: never proxied or resized. */}
       <img
         ref={checkFailed}
@@ -35,14 +39,15 @@ export function CafePhoto({
         alt={`Photo of ${name}`}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="aspect-3/2 w-full rounded-sm object-cover"
+        // The corners sit inside the sheet's own.
+        className="h-37.5 w-full rounded-[1.4375rem] object-cover wide:h-53"
       />
-      <figcaption>
+      <figcaption className="px-2">
         <a
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-sm px-1 text-xs text-muted-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="min-w-0 wrap-anywhere">Photo: {credit}</span>
           <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />

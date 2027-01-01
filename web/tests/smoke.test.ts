@@ -90,6 +90,8 @@ const WIFI_BAR = "/explore?rowSet=mentions&groupBy=attribute&bar=wifi";
 
 // Cafe 739 in web/fixtures/dataset.json (a real row, public inspection data).
 const CAFE_739_NAME = "FELIX ROASTING CO.";
+// Task 461: the name as the sheet shows it.
+const SHEET_739_NAME = "Felix Roasting Co.";
 
 const LABELS = [
   "attribute disagreement",
@@ -143,10 +145,9 @@ const GOOD: Record<string, FakeResponse> = {
   [CAFE]: {
     status: 200,
     url: `${ORIGIN}${CAFE}`,
-    // Amended by task 311 (was: the owner page, through a redirect).
-    body: html(
-      `<h1>${CAFE_739_NAME}</h1><h2>Working here</h2><span>Wi-Fi</span><span>Reports vary on outlets</span>`,
-    ),
+    // Amended by task 311 (was: the owner page, through a redirect) and by task
+    // 461 (was: the page with "Working here" and the stored name).
+    body: `<!DOCTYPE html><html><head><title>${SHEET_739_NAME} | NYC Cafe Finder</title></head><body><main><section aria-label="${SHEET_739_NAME}"><h1>${SHEET_739_NAME}</h1><p>Midtown</p><a href="https://www.google.com/maps/dir/">Directions</a><a href="https://felixroastingco.com">Website</a><h2>Good to know</h2><ul><li>Reports vary on outlets</li></ul><h2>Address</h2><address>450 Park Avenue South, Manhattan, NY 10016</address><a href="https://maps.apple.com/">Open in Apple Maps</a></section></main></body></html>`,
   },
   [ADMIN_CAFE]: {
     status: 200,
@@ -490,6 +491,15 @@ describe("criterion 2: what the smoke run asserts", () => {
     expect(
       smoke.checkPage(CAFE, variant(CAFE, { body: GOOD[ADMIN_CAFE]!.body }))
         .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("task 461: /cafes/739 with the page before the sheet fails", () => {
+    const body = html(
+      `<a href="/">Back to the search</a><h1>${CAFE_739_NAME}</h1><p>Manhattan 10016</p><h2>Working here</h2><span>Wi-Fi</span><span>Reports vary on outlets</span><p>No info yet on noise or seating.</p><h2>Find it</h2><address>450 PARK AVENUE SOUTH</address><a href="https://felixroastingco.com">felixroastingco.com</a>`,
+    );
+    expect(
+      smoke.checkPage(CAFE, variant(CAFE, { body })).length,
     ).toBeGreaterThan(0);
   });
 
@@ -927,7 +937,6 @@ describe.skipIf(existsSync(webPath(".env.local")))(
 
     it.each([
       ["/conflicts", ["/conflicts"]],
-      ["/cafes/739", []], // The public page since task 311.
       ["/admin/cafes/739", ["/cafes"]],
       ["/nope", []],
     ])(
@@ -949,7 +958,8 @@ describe.skipIf(existsSync(webPath(".env.local")))(
     // ------------------------------------------------------------ task 336
 
     // Amended by task 452: "/" has no shell; it is read below.
-    it.each([CAFE, "/nothing-here", "/mapping"])(
+    // Task 461: so has an open cafe; it is read with the tests of task 461.
+    it.each(["/cafes/739/extra", "/nothing-here", "/mapping"])(
       "task 336, criteria 2 and 3: %s is served with the visitors' shell and no owner word",
       async (path) => {
         const { page } = await open(path);
@@ -1219,51 +1229,128 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       return { raw, page, main: part(page, "main"), h1s: h1s.map(plainText) };
     }
 
-    it("task 311, criterion 1: /cafes/611 answers 200 itself, whole without scripts", async () => {
-      const { main, h1s } = await openDirect("/cafes/611");
-      expect(h1s).toEqual(["DEVOCION"]);
-      for (const text of [
-        "148 GRAND STREET",
-        "Work friendly",
-        "Plenty of outlets",
-        "No info yet on Wi-Fi, noise or seating.",
+    // ------------------------------------------------------------ task 461
+    // The sheet over the map took the place of task 311's page, whose tests of
+    // /cafes/611, /cafes/739 and every fixture cafe were here.
+
+    /** The parts of a served cafe: its one sheet, and what is around it. */
+    async function openSheet(path: string) {
+      const served = await openDirect(path);
+      const sheets = served.main.match(/<section\b[^>]*data-slot="sheet"/g);
+      expect(sheets, `${path}: one sheet`).toHaveLength(1);
+      return { ...served, text: plainText(served.main.replace(/</g, " <")) };
+    }
+
+    it("task 461, criterion 2: /cafes/739 is whole without scripts", async () => {
+      const { raw, page, main, h1s, text } = await openSheet(CAFE);
+      expect(h1s).toEqual([SHEET_739_NAME]);
+      for (const part of [
+        "Midtown",
+        "Directions",
+        "Website",
+        "Good to know",
+        "Reports vary on outlets",
+        "450 Park Avenue South, Manhattan, NY 10016",
+        "Open in Apple Maps",
       ]) {
-        expect(plainText(main), text).toContain(text);
+        expect(text, part).toContain(part);
+      }
+      expect(page).not.toMatch(/<footer\b/);
+      expect(part(page, "body").replace(/<[^>]*>/g, " ")).not.toContain(
+        "NYC Cafe Finder",
+      );
+      expect(part(page, "body")).not.toMatch(
+        /mention|evidence|no info on|\/admin/i,
+      );
+      expect(raw).not.toMatch(/no info on/i);
+      for (const host of [
+        "https://www.google.com/maps/dir/",
+        "https://felixroastingco.com",
+        "https://maps.apple.com/",
+      ]) {
+        const link = (main.match(/<a\b[^>]*>/g) ?? []).filter((tag) =>
+          tag.includes(`href="${host}`),
+        );
+        expect(link, host).toHaveLength(1);
+        expect(link[0]).toContain('target="_blank"');
+        expect(link[0]).toContain('rel="noopener noreferrer"');
       }
     }, 30_000);
 
-    it("task 311, criterion 2: /cafes/739 has its facts and its website, a new tab", async () => {
-      const { main } = await openDirect(CAFE);
-      expect(plainText(main)).toContain("Reports vary on outlets");
-      const link =
-        /<a\b[^>]*href="https:\/\/felixroastingco\.com\/?"[^>]*>/.exec(
-          main,
-        )?.[0];
-      expect(link).toContain('target="_blank"');
-      expect(link).toContain('rel="noopener noreferrer"');
+    it("task 461, criterion 3: /cafes/2210 has the quiet line and no heading for facts", async () => {
+      const { text } = await openSheet("/cafes/2210");
+      expect(text).toContain(
+        "Not enough info yet to say what it is like to work here.",
+      );
+      expect(text).not.toContain("Good to know");
     }, 30_000);
 
-    it("task 311, criteria 5 and 7: every eligible fixture cafe is served with its title and no quote, source or owner link", async () => {
+    it("task 463, criteria 1 and 2: 608 is served with its summary, likes and complaints, in order", async () => {
+      const { text } = await openSheet("/cafes/608");
+      const parts = [
+        "Devocion",
+        "Flatiron",
+        "A bright coffee shop with plants and couches.",
+        "Directions",
+        "What people like",
+        "Laptop friendly",
+        "What people complain about",
+        "Limited seating",
+        "Address",
+      ];
+      const places = parts.map((part) => text.indexOf(part));
+      expect(places, text).not.toContain(-1);
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+      expect(text).not.toContain("Not enough info");
+    }, 30_000);
+
+    it.each(["/cafes/287", "/cafes/568"])(
+      "task 463, criterion 2: %s has its facts and one quiet line",
+      async (path) => {
+        const { text } = await openSheet(path);
+        expect(text).toContain("Good to know");
+        expect(text.split("Not enough info")).toHaveLength(2);
+        expect(text).toContain("Not enough info yet for a summary.");
+        expect(text).not.toMatch(/What people/);
+      },
+      30_000,
+    );
+
+    it("task 461, criterion 7: the title and description of /cafes/611", async () => {
+      const { page } = await openSheet("/cafes/611");
+      expect(plainText(part(page, "title"))).toBe("Devocion | NYC Cafe Finder");
+      const description = /<meta name="description" content="([^"]*)"/.exec(
+        page,
+      )?.[1];
+      expect(description).toContain("148 Grand Street");
+    }, 30_000);
+
+    it("task 461, criteria 2 and 7: every eligible fixture cafe is served with its title and no quote, source or owner link", async () => {
       const data = loadFixture();
       const secrets = secretsOf(data);
       expect(secrets.length).toBeGreaterThan(100);
       const cafes = data.cafes.filter((cafe) => cafe.match_exclude === null);
       expect(cafes.length).toBeGreaterThan(40);
       for (const { id, name } of cafes) {
-        const { raw, page, main, h1s } = await openDirect(`/cafes/${id}`);
+        const { raw, page, main, h1s } = await openSheet(`/cafes/${id}`);
         const about = `cafe ${id}`;
-        expect(h1s, about).toEqual([name]);
+        const shown = displayName(name);
+        expect(h1s, about).toEqual([shown]);
         expect(plainText(part(page, "title")), about).toBe(
-          `${name} | NYC Cafe Finder`,
+          `${shown} | NYC Cafe Finder`,
         );
         const description = /<meta name="description" content="([^"]*)"/.exec(
           page,
         )?.[1];
-        expect(decodeEntities(description ?? ""), about).toContain(name);
+        expect(decodeEntities(description ?? ""), about).toContain(shown);
         const everything = everythingServed(raw);
         // The script data was read, not only the HTML.
-        expect(everything.split(name).length, about).toBeGreaterThan(4);
+        expect(everything.split(shown).length, about).toBeGreaterThan(4);
         expect(leakedIn(everything, secrets), about).toEqual([]);
+        // Task 463, criterion 4: the script data too.
+        expect(everything, about).not.toMatch(
+          /no info on|\bclosed\b|\bno (?:score|photos?|hours)\b|\b\d+ of \d+ mentions?\b/i,
+        );
         expect(main, about).not.toMatch(/conflict|mention|evidence/i);
         expect(
           hrefsIn(main).filter((href) => href.includes("/admin")),
@@ -1272,6 +1359,44 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       }
     }, 60_000);
 
+    it.each([MISSING, "/cafes/abc", "/cafes/37"])(
+      "task 461, criterion 6: %s answers 404 with today's page",
+      async (path) => {
+        const response = await fetch(`${origin}${path}`);
+        expect(response.status).toBe(404);
+        expect(everythingServed(await response.text())).toContain(
+          "Nothing at this address",
+        );
+      },
+      30_000,
+    );
+
+    it("task 461, criterion 6: /cafes still has the owner's header and list", async () => {
+      const { page, main } = await openDirect(CAFES);
+      expect(hrefsIn(part(page, "header"))).toContain(CONFLICTS);
+      expect(main).toContain("<table");
+      expect(main).not.toContain('data-slot="sheet"');
+    }, 30_000);
+
+    // Read from the built app at 212bea8, before the route group.
+    it.each([
+      [SEARCH, []],
+      [CHIP_ON, [2562, 417, 608, 3194, 739]],
+      [HOME, [20, 1049, 142, 463, 1987]],
+      [PLACE, [611, 2562, 287, 1172, 1234, 2210]],
+      ["/?q=devocion&with=outlets", [611]],
+    ] as [string, number[]][])(
+      "task 461, criterion 8: %s has the same first rows as before",
+      async (path, ids) => {
+        const { main, h1s } = await openDirect(path);
+        expect(h1s).toEqual([HOME_H1]);
+        expect(
+          hrefsIn(main).filter((href) => /^\/cafes\/\d/.test(href)),
+        ).toEqual(ids.map((id) => `/cafes/${id}`));
+      },
+      30_000,
+    );
+
     it("task 311, criterion 5: the reading above does find quotes on the owner page", async () => {
       const raw = await (await fetch(`${origin}${ADMIN_CAFE}`)).text();
       expect(
@@ -1279,6 +1404,7 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       ).toBeGreaterThan(2);
     }, 30_000);
 
+    // On the sheet: the home's line on opening hours is not part of it.
     it("task 312, criterion 5: no eligible fixture cafe is served an image or a word on photos or hours", async () => {
       for (const { id, match_exclude } of loadFixture().cafes) {
         if (match_exclude !== null) continue;
@@ -1299,11 +1425,11 @@ describe.skipIf(existsSync(webPath(".env.local")))(
         ];
         expect(links.length).toBeGreaterThan(2);
         for (const [, href, name] of links) {
-          // Amended by task 452: a row has the display name, then the area; the
-          // cafe page still has the name as stored.
+          // Amended by tasks 452 and 461: a row has the display name, then the
+          // area; the sheet has the same name.
           const { h1s } = await openDirect(href!);
           expect(h1s, href).toHaveLength(1);
-          const shown = displayName(decodeEntities(h1s[0]!));
+          const shown = decodeEntities(h1s[0]!);
           expect(
             decodeEntities(plainText(name!)).startsWith(shown),
             `${href}: ${plainText(name!)}`,
@@ -1354,11 +1480,10 @@ describe.skipIf(existsSync(webPath(".env.local")))(
       async (path) => {
         const before = app!.log().length;
         const { raw, page, main } = await read(path);
-        // Task 452: the home page has no shell.
-        expect(
-          /<header\b[\s\S]*NYC Cafe Finder[\s\S]*<\/header>/.test(page),
-        ).toBe(path === CAFE);
-        expect(plainText(main)).toContain(PLAIN_PROBLEM);
+        // Task 452: the home page has no shell; task 461: nor has a cafe.
+        expect(page).not.toMatch(/<header\b[\s\S]*NYC Cafe Finder/);
+        // One message, not one of the layout and one of the page (task 461).
+        expect(plainText(main).split(PLAIN_PROBLEM)).toHaveLength(2);
         // Not in the script data either, where a client part's props go.
         const everything = everythingServed(raw);
         expect(everything).toContain(PLAIN_PROBLEM);
