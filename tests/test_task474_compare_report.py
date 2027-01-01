@@ -18,8 +18,12 @@ Pinned for the implementer:
   names as a target, and it inserts ``on conflict ... do nothing``. Run in
   ``tests/test_task474_match_holds_seed_postgres.py``.
 - the load of the first attempt that keeps the websites of cafes 267 and 642. It is the only other
-  ``supabase/loads/*_task474_*.sql`` and only inserts into ``cafe_overrides``, ``on conflict ...
-  do nothing``. Both loads of the first attempt are already applied live and keep their names.
+  ``supabase/loads/*_task474_*.sql`` besides the next one and only inserts into
+  ``cafe_overrides``, ``on conflict ... do nothing``. Both loads of the first attempt are already
+  applied live and keep their names.
+- ``2027-01-01_task474_exact_held_scores.sql``: added after review round 1 by owner decision (the
+  rounded held scores are corrected in place). It is applied live and updates
+  ``cafe_match_holds`` alone.
 
 The report is about live data, so these tests hold the committed file to the criteria; that it is
 what the live tables say needs a live re-run.
@@ -49,6 +53,7 @@ APPLIED = (
     "2026-12-30_task474_overture_harvest_request.sql",
     "2026-12-30_task474_closed_record_websites.sql",
 )
+CORRECTION = "2027-01-01_task474_exact_held_scores.sql"
 COUNTS = {
     "cafes": 4648,
     "cafes_present": 4648,
@@ -315,17 +320,23 @@ def test_task474_spec_the_load_is_one_guarded_update() -> None:
 
 def test_task474_spec_the_task_has_the_two_applied_loads_and_the_seed() -> None:
     found = {path.name for path in LOADS.glob("*_task474_*.sql")}
-    assert found == {*APPLIED, load_path(SEED_GLOB).name}
+    assert found == {*APPLIED, load_path(SEED_GLOB).name, CORRECTION}
 
 
 def test_task474_spec_other_loads_of_this_task_only_add_overrides() -> None:
-    """Passes today: there are none yet."""
     for path in sorted(LOADS.glob("*_task474_*.sql")):
-        if path.match(LOAD_GLOB) or path.match(SEED_GLOB):
+        if path.match(LOAD_GLOB) or path.match(SEED_GLOB) or path.name == CORRECTION:
             continue
         for stmt in _normal(path.read_text(encoding="utf-8")):
             assert stmt.startswith("insert into cafe_overrides"), (path.name, stmt[:80])
             assert re.search(r"\bon conflict\b.*\bdo nothing\b", stmt), (path.name, stmt[:80])
+
+
+def test_task474_the_score_correction_only_updates_the_holds() -> None:
+    found = _normal((LOADS / CORRECTION).read_text(encoding="utf-8"))
+    assert found[0] == "set local extra_float_digits = 1"
+    assert len(found) == 2 and " update cafe_match_holds " in found[1], found
+    assert not re.search(r"\b(insert|delete|merge|truncate)\b", found[1])
 
 
 def seed_problems(sql: str) -> list[str]:

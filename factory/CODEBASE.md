@@ -335,8 +335,12 @@ needs to import `pipeline`.
   `supabase/loads/2026-12-30_task474_match_holds.sql`).
   Live runs with `extra_float_digits = 0`: a `real` put into jsonb or text there is rounded
   to 6 digits, so set it to 1 in the transaction first, and compare scores as `real`.
-- Live result (`docs/places_build_compare_2026-12-30.md`): build and live agree. Only the
-  harvest request of the DOHMH field sources differs (735 in the build, 113 live; accepted).
+- The first seed run had already rounded 3,059 of the held scores. Owner decision: they were
+  corrected in place on 2027-01-01 by `supabase/loads/2027-01-01_task474_exact_held_scores.sql`
+  (all 4,868 held scores and reasons now equal `cafe_match_reviews`).
+- Live result (`docs/places_build_compare_2027-01-01.md`, build
+  `99992883-d2bc-47c5-ab3a-c61943b31df8`, made after that correction): build and live agree. Only
+  the harvest request of the DOHMH field sources differs (735 in the build, 113 live; accepted).
 - `cafe_overrides` also pins the websites of cafes 267 and 642 (closed Overture records).
 
 ### Documents load: never downgrade (tasks 47, 50 and 54)

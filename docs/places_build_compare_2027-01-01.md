@@ -1,17 +1,23 @@
-# Places build compared with live, 2026-12-30 (task 474)
+# Places build compared with live, 2027-01-01 (task 474)
 
 **Result: the build has every live cafe, linked key, review and linked mention, and nothing
 extra.** No value of a build-owned `cafes` column differs. The one difference group left is
 accepted.
 
-Data: `places_build_compare_2026-12-30.json`. Build `9f33a018-7a77-42e9-b850-6c9a41663022`
-(`places_build` on `main` at `001d8a1`, Actions run 52865567556), made after `cafe_match_holds`
-was seeded (4,613 keys, 4,868 reviews). The run reported holds kept 4,613 and ended none.
+Data: `places_build_compare_2027-01-01.json`. Build `99992883-d2bc-47c5-ab3a-c61943b31df8`
+(`places_build` on `main`, Actions run 53206411922), made after the held scores in
+`cafe_match_holds` were corrected in place
+(`supabase/loads/2027-01-01_task474_exact_held_scores.sql`). The run reported holds kept 4,613 and
+ended none. This report replaces the one of 2026-12-30 (build of run 52865567556), which was made
+while 3,059 held scores were rounded to 6 digits.
 
 **How it was made.** The CLI credential exists only in GitHub Actions, so the tables were read with
 read-only selects, saved to local files and passed to `pipeline.places.compare.compare`, the same
 function `python -m pipeline places-compare --json` runs. `reason` and `not_compared_by_tool` were
 added and the field source items were cut to five.
+
+The tool compares review status, not scores. A separate read-only query found the score (as `real`)
+and the reasons of all 4,868 build reviews equal to the live ones.
 
 ## Totals
 
@@ -41,6 +47,6 @@ read-only queries. Publishing only adds field sources, so none of them would cha
 | --- | --- | --- |
 | Rows only the build has | 0 | None (53 in the first attempt's build). |
 | Rows only live has | 3 | Cafe 267 website, cafe 642 website and cafe 3474 name now come from `cafe_overrides`, so the build emits no Overture field source for them. |
-| `value` text of latitude and longitude | 4,321 | The same Overture coordinate written with other digits, at most 5e-14 degrees apart; the build's value equals `cafes`. |
+| `value` text of latitude and longitude | 4,321 | The same Overture coordinate written with other digits, at most 6e-14 degrees apart; the build's value equals `cafes`. |
 | `source_record_id` | 5 | Cafe 3897 has two linked Overture records and the build credits the other one. |
 | `notes` and `fetched_at` | 30,505 | The build leaves them empty; live keeps what the earlier loads wrote. |
