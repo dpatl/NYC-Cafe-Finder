@@ -280,7 +280,13 @@ def test_task374_spec_is_the_newest_migration() -> None:
     # Task 467's ``*_places_build_tables.sql`` (service-only places tables) comes after it.
     # So does task 473's ``*_places_publish.sql`` (service-only function).
     # And task 511's ``*_cafe_match_holds.sql`` (service-only table).
-    later = ("_places_build_tables.sql", "_places_publish.sql", "_cafe_match_holds.sql")
+    # And task 476's ``*_places_cutover_snapshot.sql`` (service-only snapshot tables).
+    later = (
+        "_places_build_tables.sql",
+        "_places_publish.sql",
+        "_cafe_match_holds.sql",
+        "_places_cutover_snapshot.sql",
+    )
     others = [
         p.name
         for p in MIGRATIONS_DIR.glob("*.sql")
