@@ -1,13 +1,10 @@
 # Factory report: NYC Cafe Finder (project `nyc-cafe-finder`)
 
-Dated 2026-12-31, about 02:00 UTC. Since the last report (2026-12-30, about
-20:15 UTC): two more pieces of the places rebuild (152) merged: **waiting match
-reviews are now an input of the build**, and **the two refresh steps only store
-new records**. The comparison build now matches your live cafes, but the task
-that proves it (474) is **blocked and needs your confirmation of one database
-delete**. Cafes, mentions and links did not change. The front end is a separate
-factory project, `nyc-cafe-web`, with its own report in
-`factory/nyc-cafe-web/REPORT.md`.
+Dated 2027-01-01, about 23:40 UTC. Since the last report (2026-12-31, about
+02:00 UTC): **the places rebuild (152) is finished and closed**. The comparison
+(474) and the switch (476) are merged, and the switch changed no live row. No
+task is blocked. The front end is a separate factory project, `nyc-cafe-web`,
+with its own report in `factory/nyc-cafe-web/REPORT.md`.
 
 ## 1. Where the product stands
 
@@ -22,46 +19,42 @@ The viewer and map are built by `nyc-cafe-web`.
 | Mentions (one post about one cafe, with the quote), all rows | 1,994 (1,067 linked) |
 | Cafe source links (health department 2,209; Overture, an open map dataset, 8,107) | 10,316 rows (5,703 linked); 4,868 match reviews pending |
 | Cafes excluded from matching / marked as a chain | 148 / 1,338 |
-| New landing tables: health department / Overture / OpenStreetMap | 2,209 / 8,107 / 0 rows |
-| Pinned source-to-cafe links / hand-edit overrides | 5,703 / 3 |
+| Source notes (which download each cafe value came from) | 30,508 |
+| Landing tables: health department / Overture / OpenStreetMap | 2,209 / 8,107 / 0 rows |
 | Held records (waiting for review, fed to the build) / reviews they hold | 4,613 / 4,868 |
-| Comparison ("shadow") build: cafes / match reviews (not published) | 4,648 / 4,868 |
 
-Carried, not re-counted: 72.0% of mentions in use wait for review (goal 25%);
-independent cafes with a linked mention 485 of 3,156 (goal 1,500); two or more
-source types 141 (goal 600); laptop or wifi fact 213 (goal 1,000).
+Carried from earlier reports, not re-counted: 72.0% of mentions in use wait for
+review (goal 25%); independent cafes with a linked mention 485 of 3,156 (goal
+1,500); two or more source types 141 (goal 600); laptop or wifi fact 213 (goal
+1,000).
 
-**Places rebuild (152).** The pieces exist to land records, "build" cafes into
-four comparison tables (called shadow tables) and publish that build without
-deleting anything. The latest build has all 4,648 cafes, 5,703 links, 4,868
-pending reviews and 1,067 linked mentions, and nothing extra. One difference
-group is accepted: on 13,165 health department source notes the build carries a
-newer download request, and publishing would keep the old one. That comparison
-did not check review scores, and 3,059 of the 4,868 held scores are stored
-rounded to 6 digits (checked today). **The publish step has never been
-called**, so your live cafes are untouched. The refresh steps no longer read or
-rewrite cafes.
+**How places data now flows.** Each source saves what it downloads into its own
+holding ("landing") table. `places_build` turns those into comparison
+("shadow") tables. `places_publish` is now the only step that writes cafes,
+source links, source notes and match reviews, and it does not delete. You run
+these by hand from `pipeline.yml`, in that order, each with a dry run (shows
+the counts, writes nothing) first. Nothing runs them on a schedule yet. A match
+review is resolved by adding a `match_decisions` row, not by editing the review.
 
-**Public database keys** were refused on the holds table (checked in review) and
-on the ten tables before it when created. Older tables were not re-tested; two
+**Public database keys** were refused on the holds table and on the new
+snapshot tables (checked in review). Older tables were not re-tested; two
 smaller gaps remain (items 12 and 14).
 
 ## 2. Needs the owner
 
-**One task is blocked: 474.** The one-time copy of waiting reviews saved 3,059
-of 4,868 match scores with fewer digits than live has. The code is fixed on
-branch `factory/task-474-places-compare-v2`. Correcting the live rows means
-deleting the 4,613 copied rows of the holds table and writing them again in one
-transaction, and the database asks a person to confirm a delete. No cafe,
-mention or review row is touched. **Reply "resume task 474" in a session where
-you are present**, or say that updating the scores in place is acceptable. The
-switch (476) waits on this.
+**No task is blocked.**
 
-Please do **not** run `overture_refresh`, `osm_refresh` or `dohmh_land` until
-the switch is done: new records would mix into the comparison.
+- **Triage the 17 drafts left on 152** (listed below). The opportunity is closed,
+  so approve only what you still want. Suggested first: 554 and 529.
+- **Plan the schedule (10).** Nothing stands in its way now. Reply "plan 10".
+- **Drop the switch snapshot?** Five `places_cutover_*` tables keep the state
+  from just before the switch. Reply "drop the cut-over tables when <date>" or
+  "keep them".
+- **Lineage tool (151, project `dev-tools`).** Tasks 477 to 486 are approved, but
+  they cannot merge until GitHub Actions billing is fixed for `dpatl/dev-tools`.
+  Fix it in GitHub billing settings, then say "billing fixed".
 
-Budget: 152 has spent $34.69 of $40 (list price, not a bill), so $5.31 is left
-for 474 and 476. The cap is not reached.
+Budget: 152 ended at $37.81 of $40 (list price, not a bill).
 
 ### Decisions
 
@@ -69,7 +62,9 @@ for 474 and 476. The cap is not reached.
    Publishing changes a website or phone but never its source note, so the note
    would explain an old value. Reply "529: A" (add a new note, keep the old as
    history), "529: B" (overwrite the note) or "529: C" (accept and document).
-   Needed before the first refresh after the switch is published.
+   The switch is done, so decide before you publish the first new refresh. Until
+   then the health department source notes also keep the older request (13,165
+   notes).
 2. **Which `@handles` may stay readable in blog text? (441)** Today all are
    replaced, and some are cut in half. Recommended: keep a handle only when it
    names a known cafe of two or more words ("@x_coffee" for "X Coffee"). Reply
@@ -82,8 +77,9 @@ for 474 and 476. The cap is not reached.
 4. **Opportunity 15 (match measurement) is over budget:** $20.21 of $15 (list
    price, not a bill), 2 of 6 tasks done. Reply "raise 15 to $30 and approve
    118, 120, 121", "close 15" or "re-plan 15".
-5. **Load OpenStreetMap (13).** Wait until task 476 is done, then run workflow
-   `pipeline.yml` with step `osm_refresh`, or reply "close 13".
+5. **Load OpenStreetMap (13).** The switch is done. In `pipeline.yml` run
+   `osm_refresh`, then `places_build`, then `places_publish` (dry run first for
+   the last two), or reply "close 13".
 6. **The 95 new creators are permanent** (creators are never deleted) and you
    have not read their captions. Reply "spot-check creators: fine" or name any
    that do not belong.
@@ -119,23 +115,26 @@ for 474 and 476. The cap is not reached.
    link, and publishing would not either. Reply "514: update on publish" or "514:
    keep as first loaded".
 20. **Delete merged branches on GitHub** (the factory is not permitted to). This
-    includes `factory/task-` 372 to 379, 398, 399, 440, 449, 467 to 473, 475, 490
-    (with its `-v1`) and 511. Keep both `factory/task-474-places-compare-v1` and
-    `-v2` until 474 merges; the one with no suffix can go.
+    includes `factory/task-` 372 to 379, 398, 399, 440, 449, 467 to 476, 490
+    (with its `-v1`) and 511, including all the 474 branches.
 
-### Draft tasks waiting for approval or triage (52, grouped by opportunity)
+### Draft tasks waiting for approval or triage (56, grouped by opportunity)
 
 Reply "approve <ids>" or "drop <ids>".
 
-- **152 places rebuild (13):** 487 the cycle test can miss some table names; 488
-  refuse a mistyped source name in match decisions; 489 make duplicates fail at
-  build time; 491 one contradictory pair of decisions depends on an unrelated
-  record; 492 a hand-merged second health permit could rename a cafe; 512 publish
-  could give a cafe a permit number linked to another cafe (no such case today);
-  513 stop a half-finished build from publishing; 514 (question 19); 524 and 525
-  tighter tests and checks on held reviews; 529 (question 1); 530 remove the old
-  unused write code; 531 test that a missing phone stays empty. 152 allows 15
-  worked tasks; 11 are worked and 476 makes 12, so only 3 of these 13 fit.
+- **152 places rebuild (17, opportunity closed):**
+  - New: 551 the comparison should also check review scores and reasons; 552 run
+    the comparison as a workflow step; 553 make the score correction safe to run
+    again after reviews are re-scored; 554 refuse to publish a build older than
+    the newest download.
+  - Older: 487 the cycle test can miss some table names; 488 refuse a mistyped
+    source name; 489 make duplicates fail at build time; 491 one contradictory
+    pair of decisions depends on an unrelated record; 492 a hand-merged second
+    health permit could rename a cafe; 512 publish could give a cafe a permit
+    number linked to another cafe (no such case today); 513 stop a half-finished
+    build from publishing; 514 (question 19); 524 and 525 tighter tests and
+    checks on held reviews; 529 (question 1); 530 remove the old unused write
+    code; 531 test that a missing phone stays empty.
 - **60 blog cleanup:** 441, 442 (above; not auto-approved because each has an
   unanswered question), 443, 444, 445.
 - **129 creator discovery (closed; optional):** 390, 391, 393, 400, 417, 418
@@ -149,16 +148,17 @@ Reply "approve <ids>" or "drop <ids>".
 
 ### Ideas
 
-- **New, not scored:** 162, make the test database use the live server's
-  settings (the difference that let the score rounding through). No reply needed.
+- **Accepted, not planned:** 162, make the test database use the live server's
+  settings (the difference that let the score rounding through). Reply "plan 162".
 - **Already scored:** 154 accepted, rank 8 (one shared test for database change
   order). 155 rejected; reopen when 27 or 9 is planned. No reply needed.
-- **Accepted with no full plan:** 95, 134, 154, 90, 50, 91, 131, 79, 10, 19, 5,
-  29, 123, 9, 32, 70, 26, 27, 4, 7, 2, 3. Reply "plan <number>".
+- **Accepted with no full plan:** 95, 134, 154, 162, 90, 50, 91, 131, 79, 10, 19,
+  5, 29, 123, 9, 32, 70, 26, 27, 4, 7, 2, 3. Reply "plan <number>".
 
 ### Waiting in your other projects
 
-- **Front end (`nyc-cafe-web`):** 119 draft, 7 approved, 48 marked failed.
+- **Front end (`nyc-cafe-web`):** 133 draft, 2 approved, 1 in progress, 49 marked
+  failed.
 - **Lineage explorer (`dev-tools`):** 33 draft, 17 approved, 1 blocked, 2 marked
   failed.
 
@@ -167,72 +167,78 @@ Reply "approve <ids>" or "drop <ids>".
 All of the places work serves your 2026-12-30 direction: every source feeds one
 cafes build, and no step reads and rewrites the cafes table.
 
-### Task 475, refreshes only store records ([PR #291](https://github.com/dpatl/NYC-Cafe-Finder/pull/291))
+### Task 476, the switch ([PR #306](https://github.com/dpatl/NYC-Cafe-Finder/pull/306))
 
-- **What changed.** `overture_refresh` and `osm_refresh` now only save what they
-  download into their own holding ("landing") tables. They no longer read or
-  change cafes.
-- **Why.** Your direction: no step reads and rewrites the cafes table.
-- **How it was tested.** Tests: neither step touches cafe tables; running twice
-  changes nothing; a failed fetch writes nothing; the no-loop test now passes.
-  6,912 tests pass offline and the 818 database tests pass locally. One review,
-  passed; it also broke the code five ways on purpose and the tests caught all
-  five.
-- **Effect on data.** None. No live write.
-- **Known gaps.** 529, 530, 531. Until the switch, a refresh changes no cafe.
+- **What changed.** Cafes are now written only by `places_publish`. The workflow
+  has a new "dry run" tick box for build and publish.
+- **Why.** The last step of 152: move the live tables onto the one build.
+- **How it was tested.** A snapshot was taken first. From GitHub Actions: build
+  dry run, build, publish dry run, publish, second publish. Both publishes
+  changed 0 rows. Against the snapshot, all 4,648 cafes, 5,703 links, 4,868
+  reviews, 30,508 source notes and 1,067 linked mentions are present and
+  unchanged, as are names, chain, exclusion and work-friendly marks. 0
+  differences. 8,069 tests passed with a local database, none skipped. One review
+  round, passed; three small nits fixed.
+- **Effect on data.** No live cafe row changed. Five snapshot tables added (4,648
+  cafes, 10,316 links, 4,868 reviews, 30,508 source notes, 1,994 mentions).
+- **Known gaps.** 554 (an old build can still be published), 529. The build has
+  3 fewer source notes than live (hand-pinned values); publishing keeps them.
 
-### Task 511, waiting reviews stay waiting ([PR #289](https://github.com/dpatl/NYC-Cafe-Finder/pull/289))
+### Task 474, comparison with live ([PR #304](https://github.com/dpatl/NYC-Cafe-Finder/pull/304))
 
-- **What changed.** A new table, `cafe_match_holds`, lists records waiting for
-  review. The build keeps them unlinked with their reviews until you decide or
-  the record changes in a way that matters.
-- **Why.** The first comparison (474) lost 372 reviews and invented 424.
-- **How it was tested.** 140 new tests, including a sample of 251 real held
-  records; 6,898 tests pass. One review, passed: the live table was created
-  empty, public keys are refused and live counts did not change.
-- **Effect on data.** The new table only.
-- **Known gaps.** 524, 525.
+- **What changed.** A tool compares the build with the live tables. You chose
+  "update in place", so the rounded held match scores were corrected without
+  deleting rows.
+- **Why.** The switch had to be proved safe first.
+- **How it was tested.** All 4,868 held reviews now equal the live ones, scores
+  included. The latest build has every cafe, link, review and linked mention,
+  with nothing extra. One accepted difference: 13,165 health department source
+  notes carry a newer download request in the build, and live keeps the old one.
+  7,060 tests passed without a local database (850 skipped). Two review rounds:
+  the first found the rounded scores, the second passed.
+- **Effect on data.** 3,059 held scores corrected in `cafe_match_holds` (4,613
+  rows). Earlier in this task: the hold rows were created, 8,107 Overture records
+  were linked to their download, and two websites (cafes 267 and 642) were
+  pinned. Live cafes, links, mentions and reviews unchanged.
+- **Known gaps.** 551, 552, 553. Nobody has checked whether cafes 267 and 642,
+  marked permanently closed by Overture, are still open.
 
-### Task 474, comparison: blocked, nothing merged
+### Opportunity 152, closed as done
 
-- **What happened.** On the second attempt the holds table was filled (4,613
-  records, 4,868 reviews) and the build run again. Cafes, links, reviews and
-  mentions all match. The review then found the rounded scores (one round, sent
-  back). The fix is written and tested; applying it needs you (section 2).
-- **Effect on data.** `cafe_match_holds`: 4,613 rows added. Shadow tables
-  rewritten. Live cafes, links, mentions and reviews: unchanged.
-- **Known gaps.** The comparison report is on the task branch only. Nobody has
-  checked whether cafes 267 and 642, marked permanently closed by Overture, are
-  still open.
+Each source writes only its own landing table, the build reads those, and
+publish is the only writer of the four cafe tables. A test for loops passes (46
+tests). A second publish changes nothing. One part, updating the lineage tool's
+description of the flow, belongs to `dev-tools` task 480 and is not done.
 
-Earlier (2026-12-30): 473, publish without deleting
-([PR #281](https://github.com/dpatl/NYC-Cafe-Finder/pull/281)); 471, today's
-state copied into the new tables
-([PR #279](https://github.com/dpatl/NYC-Cafe-Finder/pull/279)); 490, chains of
-manual merges ([PR #276](https://github.com/dpatl/NYC-Cafe-Finder/pull/276));
-469, the build step
-([PR #274](https://github.com/dpatl/NYC-Cafe-Finder/pull/274)); 470, health
-department records landed
-([PR #271](https://github.com/dpatl/NYC-Cafe-Finder/pull/271)); 472, 467, 468
+Earlier: 475, refreshes only store records
+([PR #291](https://github.com/dpatl/NYC-Cafe-Finder/pull/291)); 511, waiting
+reviews stay waiting
+([PR #289](https://github.com/dpatl/NYC-Cafe-Finder/pull/289)); 473, publish
+without deleting ([PR #281](https://github.com/dpatl/NYC-Cafe-Finder/pull/281));
+471, state copied into the new tables
+([PR #279](https://github.com/dpatl/NYC-Cafe-Finder/pull/279)); 490
+([#276](https://github.com/dpatl/NYC-Cafe-Finder/pull/276)); 469, the build step
+([#274](https://github.com/dpatl/NYC-Cafe-Finder/pull/274)); 470
+([#271](https://github.com/dpatl/NYC-Cafe-Finder/pull/271)); 472, 467, 468
 ([#262](https://github.com/dpatl/NYC-Cafe-Finder/pull/262),
 [#263](https://github.com/dpatl/NYC-Cafe-Finder/pull/263),
-[#264](https://github.com/dpatl/NYC-Cafe-Finder/pull/264)); and 449, which
-stopped YouTube search ([#260](https://github.com/dpatl/NYC-Cafe-Finder/pull/260)).
+[#264](https://github.com/dpatl/NYC-Cafe-Finder/pull/264)); 449, which stopped
+YouTube search ([#260](https://github.com/dpatl/NYC-Cafe-Finder/pull/260)).
 
-The code map `factory/CODEBASE.md` is 1,652 lines against a limit of 200 and
+The code map `factory/CODEBASE.md` is 1,698 lines against a limit of 200 and
 needs condensing; no task exists for that yet.
 
 ## 4. Up next
 
-Nothing approved can start until 474 is unblocked.
+**No task in this project is approved**, so nothing will be built until you
+approve some or plan an opportunity. Most useful next:
 
-1. **474, finish the comparison.** Replace the held rows, compare scores
-   exactly, run the build once, refresh the report, review again.
-2. **476, the switch** (approved, waits on 474). Tests: every one of the 4,648
-   cafes, 5,703 links, 4,868 reviews, 30,508 source notes and 1,067 mention
-   links survives; chain and exclusion marks are unchanged; a second publish
-   changes 0 rows; the build has a dry run from GitHub Actions. The Actions
-   workflow cannot yet pass the dry-run setting, so that has to be wired.
+1. **554, refuse a stale build.** Stops an old build overwriting newer data.
+   Tests: a build older than the newest download is refused, even in dry run; a
+   newer one publishes; an override says so.
+2. **529, source notes after a change** (your A, B or C above). Test: a record
+   changes a website between two builds, and existing notes are still kept.
+3. **Plan 10, scheduled refreshes.** Acceptance criteria come from planning.
 
 ## 5. Cost and effort
 
@@ -242,17 +248,18 @@ coordinator's own tokens are not captured. This report is not included.
 
 | Run since the last report | Wall time | Subagent tokens | Hypothetical cost |
 | --- | --- | --- | --- |
-| Build 511, 475; 474 attempt 2 | about 3.5 hours | 1,909,494 | $9.04 |
+| Finish 474 and 476 | about 1.6 hours | 630,189 | $3.12 |
 
-No Firecrawl credits are recorded for this run.
+The token and cost figures leave out the 476 implementer, whose usage was not
+recorded. No Firecrawl credits are recorded for this run.
 
-All runs of this project to date, this report not included: **71,422,230 tokens,
-$386.63**. One early run also recorded 18,311,206 tokens ($102.44) on its
+All runs of this project to date, this report not included: **72,374,549 tokens,
+$391.19**. One early run also recorded 18,311,206 tokens ($102.44) on its
 top-level entry; that is not in the total.
 
 | Opportunity | Spent | Budget | Tasks done |
 | --- | --- | --- | --- |
-| 152 Places rebuild | $34.69 | $40 | 10 of 25 (1 blocked, 1 approved, 13 draft) |
+| 152 Places rebuild (closed) | $37.81 | $40 | 12 of 29 (17 draft) |
 | 60 Blog cleanup | $3.20 | $25 | 1 of 6 |
 | 13 Coverage | $37.80 | $50 | 12 of 12 |
 | 15 Match measurement | $20.21 | $15 (**over**) | 2 of 6 |
