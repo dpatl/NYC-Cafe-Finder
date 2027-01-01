@@ -219,6 +219,8 @@ def test_task372_spec_is_the_newest_migration() -> None:
         "_places_build_tables.sql",
         "_places_publish.sql",
         "_cafe_match_holds.sql",
+        # Task 476: the service-only places_cutover_* snapshot tables.
+        "_places_cutover_snapshot.sql",
     )
     others = [
         p.name

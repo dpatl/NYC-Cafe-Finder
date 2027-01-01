@@ -68,6 +68,8 @@ def test_criterion_4_migration_committed_and_newest() -> None:
         "_places_publish.sql",
         # Task 511: the service-only cafe_match_holds table.
         "_cafe_match_holds.sql",
+        # Task 476: the service-only places_cutover_* snapshot tables.
+        "_places_cutover_snapshot.sql",
     )
     others = [
         p.name

@@ -1,6 +1,14 @@
 name: pipeline
 
 # Never add pull_request or push triggers: this workflow carries a secret.
+#
+# Places steps are run by hand (workflow_dispatch, input `step`), in this order:
+#   1. dohmh_land / overture_refresh / osm_refresh  (land sources; any or all of them)
+#   2. places_build    (builds the shadow tables from the landing and state tables)
+#   3. places_publish  (merges the build into cafes and the other live tables)
+# For places_build and for places_publish, do a dry run (tick `dry_run`) and then the real one.
+# A places_build dry run writes no shadow tables, so the places_publish dry run must come after
+# a real build.
 on:
   schedule:
     # Daily at 09:17 UTC, off the hour to avoid the busy slot.
@@ -11,6 +19,12 @@ on:
         description: Pipeline step to run
         type: string
         default: healthcheck
+      dry_run:
+        description: >-
+          Dry run, for places_build and places_publish only: count and write nothing.
+          Every other step ignores it and runs for real.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,4 +56,7 @@ jobs:
           SUPABASE_URL: https://uxyvxepuscjnqdboptzg.supabase.co
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           STEP: ${{ inputs.step || 'healthcheck' }}
+          # '1' when ticked, else empty: the steps read any other value, "false" too, as dry.
+          PLACES_BUILD_DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          PLACES_PUBLISH_DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: uv run --no-dev python -m pipeline run "$STEP"

@@ -107,6 +107,8 @@ def test_schema_change_if_any_is_the_provenance_forward_migration() -> None:
         and not p.name.endswith("_places_publish.sql")
         # Task 511 adds the service-only cafe_match_holds table.
         and not p.name.endswith("_cafe_match_holds.sql")
+        # Task 476 adds the service-only places_cutover_* snapshot tables.
+        and not p.name.endswith("_places_cutover_snapshot.sql")
         # Factory-state migrations (factory_* tables) are not pipeline schema.
         and "_factory_" not in p.name
     ]

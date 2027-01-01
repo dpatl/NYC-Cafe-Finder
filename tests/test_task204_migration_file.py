@@ -74,6 +74,8 @@ def test_task204_criterion_9_migration_is_newest_product_migration() -> None:
         "_places_publish.sql",
         # Task 511: the service-only cafe_match_holds table.
         "_cafe_match_holds.sql",
+        # Task 476: the service-only places_cutover_* snapshot tables.
+        "_places_cutover_snapshot.sql",
     )
     others = [
         p.name for p in MIGRATIONS.glob("*.sql") if p.name != name and not p.name.endswith(later)
