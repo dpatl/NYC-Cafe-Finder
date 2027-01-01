@@ -1,0 +1,99 @@
+{
+  "build_id": "99992883-d2bc-47c5-ab3a-c61943b31df8",
+  "counts": {
+    "cafes": 4648,
+    "cafes_present": 4648,
+    "linked_keys": 5703,
+    "linked_keys_same": 5703,
+    "reviews": 4868,
+    "reviews_same": 4868,
+    "linked_mentions": 1067,
+    "linked_mentions_present": 1067,
+    "build_cafes": 4648,
+    "build_reviews": 4868,
+    "extra_cafes": 0,
+    "extra_links": 0,
+    "extra_reviews": 0
+  },
+  "unnamed_cafes": [],
+  "differences": [
+    {
+      "kind": "field_source_request",
+      "cause": "the build's record carries another harvest request",
+      "count": 13165,
+      "items": [
+        {
+          "cafe_id": 1,
+          "field": "address",
+          "source": "dohmh",
+          "live": 113,
+          "build": 735
+        },
+        {
+          "cafe_id": 1,
+          "field": "borough",
+          "source": "dohmh",
+          "live": 113,
+          "build": 735
+        },
+        {
+          "cafe_id": 1,
+          "field": "latitude",
+          "source": "dohmh",
+          "live": 113,
+          "build": 735
+        },
+        {
+          "cafe_id": 1,
+          "field": "longitude",
+          "source": "dohmh",
+          "live": 113,
+          "build": 735
+        },
+        {
+          "cafe_id": 1,
+          "field": "name",
+          "source": "dohmh",
+          "live": 113,
+          "build": 735
+        }
+      ],
+      "by_source": {
+        "dohmh": 13165
+      },
+      "reason": "dohmh_land recorded its own request (735) for the _cafes_raw extract; the live DOHMH field sources keep the seed request (113). Publishing never updates an existing field source, so live keeps 113. Accepted, not fixed. Five example items are kept; the count is complete."
+    }
+  ],
+  "not_compared_by_tool": [
+    {
+      "table": "cafe_field_sources",
+      "what": "rows only live",
+      "count": 3,
+      "reason": "Cafe 267 website, cafe 642 website and cafe 3474 name: the value now comes from cafe_overrides, so the build emits no Overture field source; live keeps its rows."
+    },
+    {
+      "table": "cafe_field_sources",
+      "what": "rows only the build",
+      "count": 0,
+      "reason": "None."
+    },
+    {
+      "table": "cafe_field_sources",
+      "what": "latitude and longitude text",
+      "count": 4321,
+      "reason": "The same Overture coordinate written with other digits (at most 6e-14 degrees apart); the build's value equals cafes. Publishing never updates an existing field source."
+    },
+    {
+      "table": "cafe_field_sources",
+      "what": "source_record_id",
+      "count": 5,
+      "reason": "Cafe 3897 has two linked Overture records and the build credits the other one. Publishing never updates an existing field source."
+    },
+    {
+      "table": "cafe_field_sources",
+      "what": "notes and fetched_at",
+      "count": 30505,
+      "reason": "The build leaves notes and fetched_at empty; live keeps what the earlier loads wrote. Publishing never updates an existing field source."
+    }
+  ]
+}
