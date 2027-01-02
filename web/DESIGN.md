@@ -314,7 +314,10 @@ shows on any picture. Peek hides the cover and measures its height without it.
 Dragging the grab bar or header follows the finger and settles on the nearest
 position; a quick flick goes one position on. Scrolling the content never moves
 the sheet, and a link that Tab scrolls into view stops 6px from the edge, so its
-focus ring is whole. The 36 by 5px grab bar is a button: Enter or Space goes to
+focus ring is whole. The scrolling part starts 4px up, under the header's bottom
+padding (`-mt-1 pt-1`), so that the ring of a button first in it (a cafe without
+a summary) is whole too, and nothing moves. The 36 by 5px grab bar is a button:
+Enter or Space goes to
 the next position (full back to peek), and the Up and Down arrows move one.
 The grab bar is `--input` (`bg-input`), not the mockups' `--border`: it is the
 only sign that the sheet moves, so it needs a contrast of at least 3 with the
