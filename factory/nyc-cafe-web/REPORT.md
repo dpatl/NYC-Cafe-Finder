@@ -1,6 +1,6 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2027-01-02 (about 01:20 UTC). Task, cafe and mention numbers were read live from Supabase.
+Dated 2027-01-02 (about 03:00 UTC). Task, cafe and mention numbers were read live from Supabase.
 
 ## 1. Where the product stands
 
@@ -15,8 +15,9 @@ computer: `npm --prefix web run viewer`. We know of **no public app**.
 - When few or no cafes are in view, jump to the nearest ones, drop a filter or clear all.
 - Open a cafe, read about it, get directions, follow a nearby suggestion, then close it.
 
-**Finished:** idea 125 (the design system, meaning the shared look), idea 127 (the cafe panel)
-and, new in this pass, **idea 126 (the home screen)**. All six of its finish-line items now pass.
+**Finished:** idea 125 (the design system, meaning the shared look), idea 126 (the home screen)
+and idea 127 (the cafe panel). New in this pass is one small fix to the panel: the keyboard
+outline on **Directions** and **Website** now shows whole.
 
 **Not there yet:**
 
@@ -32,9 +33,9 @@ The browser checks used test data in headless Chrome. No real phone, Safari or s
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
-| Tasks merged | 96 | 93 |
-| Tasks approved and waiting | 1 | 0 |
-| Draft tasks | 139 | 138 |
+| Tasks merged | 97 | 96 |
+| Tasks approved and waiting | 0 | 1 |
+| Draft tasks | 140 | 139 |
 | Tasks blocked | 0 | 0 |
 
 Live data (kept by the pipeline project, `nyc-cafe-finder`), same counts as the previous report:
@@ -53,9 +54,10 @@ Live data (kept by the pipeline project, `nyc-cafe-finder`), same counts as the 
 
 ## 2. Needs the owner
 
-No task is blocked. One task is approved (533). This pass approved no planner draft by itself.
+No task is blocked, and **no approved task is left**, so the factory has nothing to build until you
+answer something here. This pass approved no planner draft by itself.
 
-**New from this pass**
+**From recent passes, still unanswered**
 
 - **555: may the map credit start folded on phones?** It now starts as a small "i" button. The
   OpenStreetMap Foundation's guidelines say a credit should be visible first, and may fold after a
@@ -81,6 +83,14 @@ No task is blocked. One task is approved (533). This pass approved no planner dr
 - **371** depends on task 370, which you dropped. We suggest **"reject 371"**, and re-checking 385.
 - **416** deletes unused old font files, so it was not auto-approved. Reply **"approve 416"**.
 
+**New from this pass**
+
+- **Prices for two models.** `claude-opus-5-6` and `claude-sonnet-5-6` ran but have no price in the
+  cost table, so they were priced like the 5-5 models. Reply with their prices, or
+  **"price them as 5-5"**, and have them added to `factory/nyc-cafe-web/config.json`.
+- **561** (optional): on a phone, the bottom 4px of the panel header no longer starts a drag. Very
+  low effect; we suggest leaving it.
+
 **Still waiting from before**
 
 - **"approve 500 550"** (sideways and short phones; faster desktop list).
@@ -103,60 +113,49 @@ No task is blocked. One task is approved (533). This pass approved no planner dr
 - **Ideas in progress with drafts only:** 44, 62, 119, 120, 121, 122. Say which to close, such as
   **"close 44 62"**.
 - **Old branches to delete** (the factory may not): merged `factory/task-*` and `factory/report-*`
-  branches, now including those of 505, 508 and 519.
-- **Recorded at earlier reports, not rechecked now:**
-  [PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207) was open (**"merge 207"**); a "cf"
-  commit (`web/cloudflare.config.ts`) was only on your computer (push or drop it?); nobody is
-  recorded as checking who can open the Cloudflare previews.
+  branches, now including those of 505, 508, 519 and 533.
+- [PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207) is still open (**"merge 207"**).
+- **Recorded at earlier reports, not rechecked now:** a "cf" commit (`web/cloudflare.config.ts`)
+  was only on your computer (push or drop it?); nobody is recorded as checking who can open the
+  Cloudflare previews.
 
 ## 3. Recent changes
 
-All checks (lint, types, tests with a basic page check) passed before each merge. **None changes
-any data.** Each passed review on the first round and a usability check. Tasks 505, 508, 519 and
-533 were approved since the last report, and draft 504 was dropped.
+One task was merged since the previous report. All checks passed before the merge.
 
-### 519: Near me after a failed request ([#309](https://github.com/dpatl/NYC-Cafe-Finder/pull/309))
+### 533: whole keyboard outline on Directions and Website ([#311](https://github.com/dpatl/NYC-Cafe-Finder/pull/311))
 
-- **What:** if a location request fails, the Near me chip stays off until one succeeds.
-- **Why:** it could look on beside "Your location could not be found".
-- **Tested:** 19 new tests; 13 failed before the fix. 9,394 tests passed. Checked by touch and
-  keyboard, light and dark, and after going into a cafe and back.
-- **Review:** two small tidy-ups, applied before merge.
-- **Gaps:** 558, 559, 560; ideas 171 (mark the old dot as last known) and 172 (make "search a
-  neighborhood" a button).
+- **What:** the scrolling part of the cafe panel starts 4px higher, with 4px of space inside, so
+  the outline around a button at its top is no longer cut off. Nothing else moves.
+- **Why:** the usability check of task 461 found the top edge of the outline cut off. This task
+  belongs to idea 127, which was already finished and stays finished.
+- **Tested:** 21 new tests; 12 failed before the fix. 9,415 tests passed, and the 15-page basic
+  check. In headless Chrome on test data, both buttons were reached with the Tab key on cafes
+  739, 2210 and 163, at phone and desktop width, light and dark: the outline is whole.
+- **Note:** cafe 739 (Felix Roasting Co.), named in the task, no longer showed the fault, because
+  a summary now sits above its buttons. Cafes without a summary (such as 2210, Puerh Brooklyn
+  teashop) did, so both were checked.
+- **Review:** passed on the first round with no findings. The usability check passed too.
+- **Effect on data:** none.
+- **Gaps:** 561 (the 4px drag strip). Not tried on a real phone.
 
-### 508: map credit no longer hides pins on phones ([#308](https://github.com/dpatl/NYC-Cafe-Finder/pull/308))
+Also decided this pass: ideas 171 (mark the old location dot as "last known") and 172 (make
+"search a neighborhood" a button) were scored and **rejected**. Both are small cues shown only
+after **Near me** fails, and for 172 the search box is already one tap away.
 
-- **What:** on screens narrower than 900px the map credit is folded into an "i" button. A pin
-  under the button is not counted as in view.
-- **Why:** the only opening pin on test data was hidden under the credit. This was the last thing
-  keeping idea 126 open.
-- **Tested:** 46 new tests; 9,375 tests passed. In a real browser at 390 and 320 wide, the opening
-  pin is whole and opens its cafe, and the credit opens and closes.
-- **Review:** passed, and raised the credit guideline question (555).
-- **Gaps:** 555, 556, 557.
-
-### 505: the home map no longer turns or tilts ([#305](https://github.com/dpatl/NYC-Cafe-Finder/pull/305))
-
-- **What:** twisting, tilting, right-drag and shift+arrow keys do nothing on the home map. Pinch
-  zoom and drag still work.
-- **Why:** on a turned map the list held cafes that were off screen.
-- **Tested:** 40 new tests; real touch, mouse and keys in a real browser at phone and desktop width.
-- **Review:** no findings. The separate `/map` page is unchanged.
-- **Gaps:** none from this task.
-
-Earlier passes, 2026-12-31: 459 ([#302](https://github.com/dpatl/NYC-Cafe-Finder/pull/302)), 466
-([#301](https://github.com/dpatl/NYC-Cafe-Finder/pull/301)) and 439
-([#300](https://github.com/dpatl/NYC-Cafe-Finder/pull/300)).
+Earlier, on 2027-01-02: 505 ([#305](https://github.com/dpatl/NYC-Cafe-Finder/pull/305), home map
+no longer turns or tilts), 508 ([#308](https://github.com/dpatl/NYC-Cafe-Finder/pull/308), map
+credit no longer hides pins on phones) and 519
+([#309](https://github.com/dpatl/NYC-Cafe-Finder/pull/309), Near me stays off after a failed
+request).
 
 ## 4. Up next
 
-**533: show the whole keyboard outline on Directions and Website** (cafe panel). Its top edge is
-cut off today. Passes when the whole outline shows at phone and desktop width, light and dark, and
-the panel is otherwise unchanged.
+**Nothing is approved, and no idea waits to be scored.** If you approve drafts, these matter most:
 
-Nothing else is approved. Two new ideas (171, 172) wait to be scored. If you approve drafts, 555,
-548 and 500 matter most.
+- **555** (map credit on phones): your decision on the guideline question.
+- **548** (open a cafe from its pin by keyboard): today only the list rows can.
+- **500** (sideways phones): the list covers the whole screen and reads empty.
 
 ## 5. Cost and effort
 
@@ -165,16 +164,15 @@ the factory runs on a subscription, and the figure ignores caching discounts, so
 
 | This pass (this report not included) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| Task 505 | about 40 min | 450,319 | $2.27 |
-| Task 508 | about 65 min | 629,691 | $3.05 |
-| Task 519 | about 35 min | 352,852 | $1.77 |
-| **Pass in total** | about 2 h 25 | **1,432,862** | **$7.09** |
+| Scoring ideas 171 and 172 | about 2 min | 205,970 | $1.15 |
+| Task 533 (tests, code, review, usability check, merge) | about 60 min | 448,319 | $2.27 |
+| **Pass in total** | about 61 min | **654,289** | **$3.42** |
 
 The coordinating step's own tokens are not recorded.
 
 - **Idea 125:** 7,540,441 tokens, $37.26 of its $40 cap.
 - **Idea 126 (finished):** 9,222,031 tokens, **$45.13 of its $50 cap**, 13 of 15 tasks.
-- **Idea 127:** 6,177,000 tokens, $30.01 of its $40 cap.
+- **Idea 127:** 6,625,319 tokens, $32.28 of its $40 cap.
 
-**All recorded front end work:** 68,864,095 tokens, **$379.03**. The total is incomplete: 287
+**All recorded front end work:** 69,622,249 tokens, **$382.74**. The total is incomplete: 289
 steps, the coordinating ones among them, recorded no tokens.
