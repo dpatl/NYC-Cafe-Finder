@@ -9,18 +9,29 @@ export interface ViewBox {
   north: number;
 }
 
-/** In the order given; a cafe on an edge is in, one without a place never is. */
+const isIn = (
+  latitude: number,
+  longitude: number,
+  { west, south, east, north }: ViewBox,
+): boolean =>
+  latitude >= south &&
+  latitude <= north &&
+  longitude >= west &&
+  longitude <= east;
+
+/**
+ * In the order given; a cafe on an edge is in, one without a place never is.
+ * Nor is one in `hidden`, a part of the box that something lies over.
+ */
 export function cafesInView<
   T extends { latitude: number | null; longitude: number | null },
->(cafes: readonly T[], { west, south, east, north }: ViewBox): T[] {
+>(cafes: readonly T[], box: ViewBox, hidden?: ViewBox): T[] {
   return cafes.filter(
     ({ latitude, longitude }) =>
       latitude !== null &&
       longitude !== null &&
-      latitude >= south &&
-      latitude <= north &&
-      longitude >= west &&
-      longitude <= east,
+      isIn(latitude, longitude, box) &&
+      !(hidden && isIn(latitude, longitude, hidden)),
   );
 }
 

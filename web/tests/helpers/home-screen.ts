@@ -83,6 +83,32 @@ export const CHIPS_END = 116;
 export const LEAST_ROOM = 24;
 
 /**
+ * Task 508: the box of the map credit, in case the page measures it. At first as
+ * the browser draws it on the map just above the sheet, all of it or folded into
+ * its button; `map-credit.ts` puts one here that reads the CSS.
+ */
+export const creditBoxes = { of: plainCreditBox };
+
+function plainCreditBox(credit: Element): DOMRect {
+  const { width, height } = screenSize;
+  const wide = width >= 900;
+  const sheet = document.querySelector<HTMLElement>('[data-slot="sheet"]');
+  const reach =
+    wide || sheet === null ? 0 : REACH[sheet.dataset.position ?? "half"]!;
+  const { classList } = credit;
+  const folded =
+    classList.contains("maplibregl-compact") &&
+    !classList.contains("maplibregl-compact-show");
+  if (folded) return new DOMRect(width - 34, height - reach - 34, 24, 24);
+  const room = wide ? width - 428 : width;
+  // 651px of words in lines of 16px, with 8px beside and 2px above and below.
+  const wordsIn = Math.min(651, room - 16);
+  const tall = Math.ceil(651 / wordsIn) * 16 + 4;
+  const across = wordsIn + 16;
+  return new DOMRect(width - across, height - reach - tall, across, tall);
+}
+
+/**
  * jsdom lays nothing out. The sheet, the search bar and the chips get the boxes the design
  * gives them, in case the padding is measured; anything else is as big as the
  * window.
@@ -90,6 +116,8 @@ export const LEAST_ROOM = 24;
 function boxOf(element: Element): DOMRect {
   const { width, height } = screenSize;
   const wide = width >= 900;
+  const credit = element.closest(".maplibregl-ctrl-attrib");
+  if (credit !== null) return creditBoxes.of(credit);
   const sheet = element.closest<HTMLElement>('[data-slot="sheet"]');
   const cafe = cafeSheetAround(element);
   if (cafe !== null) {
@@ -136,6 +164,7 @@ export async function changeScreen(map: FakeMap, size: Size): Promise<void> {
 /** Call before each test; undone by `vi.restoreAllMocks()` and `unstubAllGlobals()`. */
 export function installScreen(size: Size = PHONE): void {
   const proto = HTMLElement.prototype;
+  creditBoxes.of = plainCreditBox;
   for (const side of ["width", "height"] as const) {
     const name = side === "width" ? "Width" : "Height";
     for (const kind of ["client", "offset"] as const) {

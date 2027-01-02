@@ -216,8 +216,13 @@ so the pin shows also if the font does not load.
 For a map-first page the component takes, all optional:
 
 - `fullScreen`: the map fills its container, with no border, corners, minimum
-  height or count note. The credit is a `--background` strip on the map, at the
-  bottom right of the uncovered part.
+  height or count note. The credit lies on the map at the bottom right of the
+  uncovered part. From 900px it is a `--background` strip. Below that it is
+  folded into MapLibre's 24px "i" button ("Toggle attribution"), 10px from the
+  corner, so that it hides no pins: a tap shows at most two lines of it over the
+  map (ours first, the rest scrolls), another closes it, as does a drag. `onView`
+  gives the box under the button as `hidden`, and the home counts no cafe there
+  as in view.
 - `opening`: the centre and zoom the map starts at, instead of fitting the
   cafes.
 - `padding`: the px covered on each side by a search bar, sheet or panel.

@@ -1207,17 +1207,56 @@ export class FakeAttributionControl {
     this.options = options;
     fake.AttributionControlCtor(options);
   }
-  /** The credit element, with the custom credit as MapLibre draws it. */
-  onAdd(): HTMLElement {
-    const element = document.createElement("div");
-    element.className = "maplibregl-ctrl-attrib";
-    const { customAttribution } = (this.options ?? {}) as {
+  /**
+   * The credit element, with the custom credit as MapLibre draws it. Task 508:
+   * in MapLibre's own parts, and folding as in 6.22.0. Up to 640px, or with
+   * `compact: true`, it starts open and has a button that folds it; a drag of
+   * the map folds it too. `compact: false` keeps all of it.
+   */
+  onAdd(map?: FakeMap): HTMLElement {
+    const { customAttribution, compact } = (this.options ?? {}) as {
       customAttribution?: string;
+      compact?: boolean;
     };
-    element.innerHTML = customAttribution ?? "";
+    const element = document.createElement("details");
+    element.className = "maplibregl-ctrl maplibregl-ctrl-attrib";
+    element.open = true;
+    const button = document.createElement("summary");
+    button.className = "maplibregl-ctrl-attrib-button";
+    button.setAttribute("aria-label", "Toggle attribution");
+    const words = document.createElement("div");
+    words.className = "maplibregl-ctrl-attrib-inner";
+    words.innerHTML = customAttribution ?? "";
+    element.append(button, words);
+    const { classList } = element;
+    button.addEventListener("click", () => {
+      if (!classList.contains("maplibregl-compact")) return;
+      classList.toggle("maplibregl-compact-show");
+    });
+    const update = () => {
+      const narrow = window.innerWidth <= 640;
+      if (compact === false) return;
+      if (!narrow && !compact) {
+        classList.remove("maplibregl-compact", "maplibregl-compact-show");
+      } else if (!classList.contains("maplibregl-compact")) {
+        classList.add("maplibregl-compact", "maplibregl-compact-show");
+      }
+    };
+    const fold = () => classList.remove("maplibregl-compact-show");
+    update();
+    map?.on("resize", update);
+    map?.on("drag", fold);
+    this.#remove = () => {
+      element.remove();
+      map?.off("resize", update);
+      map?.off("drag", fold);
+    };
     return element;
   }
-  onRemove(): void {}
+  #remove = () => {};
+  onRemove(): void {
+    this.#remove();
+  }
 }
 
 class FakeControl {
