@@ -429,6 +429,10 @@ export function Sheet({
           // The scroll padding keeps the focus ring of a link whole when the Tab
           // key scrolls that link into view.
           "min-h-0 flex-auto scroll-py-1.5 overflow-y-auto overscroll-contain",
+          // It cuts off what is outside it, so it starts 4px up, under the
+          // header's bottom padding: room for the ring of a first button, with
+          // nothing moved (task 533).
+          "-mt-1 pt-1",
           // Gone once the sheet has come down to peek, back at once.
           hidden &&
             "max-wide:invisible max-wide:transition-[visibility] max-wide:duration-(--duration-sheet)",
