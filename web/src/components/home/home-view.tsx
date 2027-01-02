@@ -25,7 +25,8 @@
 //
 // Task 458: "Near me" (the chip, or a search that says so) asks for the
 // visitor's location, moves the map there and draws a dot. The chip is on while
-// the map's uncovered part is centered on it. The location is only in memory.
+// the map's uncovered part is centered on it, but not after a failed request
+// (task 519). The location is only in memory.
 //
 // A client component; its rows are in the server's HTML. The map is added once
 // the browser knows the width.
@@ -500,7 +501,12 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     }));
   }, []);
   const location = useLocation(goHere);
-  const near = here !== null && view !== null && isCentredOn(view, here);
+  // Off after a failed request, until one succeeds: never on beside its line.
+  const near =
+    !location.failed &&
+    here !== null &&
+    view !== null &&
+    isCentredOn(view, here);
   // A location that arrives late must not take the map from an open cafe.
   const { stop: stopLocating } = location;
   useEffect(() => {

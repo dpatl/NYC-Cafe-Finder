@@ -16,6 +16,8 @@ const GIVE_UP_AFTER = 10_000;
 
 export function useLocation(onFound: (place: [number, number]) => void) {
   const [status, setStatus] = useState<LocationStatus>("idle");
+  /** The last request that ended failed; only a success clears it. */
+  const [failed, setFailed] = useState(false);
   /** The request waited for; an answer to any other changes nothing. */
   const waiting = useRef<{ timer: number } | null>(null);
   const found = useRef(onFound);
@@ -37,6 +39,7 @@ export function useLocation(onFound: (place: [number, number]) => void) {
     if (waiting.current !== null) return;
     if (window.isSecureContext === false || !navigator.geolocation) {
       setStatus("unsupported");
+      setFailed(true);
       return;
     }
     const request = { timer: 0 };
@@ -44,6 +47,7 @@ export function useLocation(onFound: (place: [number, number]) => void) {
       if (waiting.current !== request) return false;
       drop();
       setStatus(next);
+      setFailed(next !== "idle");
       return true;
     };
     request.timer = window.setTimeout(() => answer("timeout"), GIVE_UP_AFTER);
@@ -79,5 +83,5 @@ export function useLocation(onFound: (place: [number, number]) => void) {
     if (waiting.current === null) setStatus("idle");
   }, []);
 
-  return { status, locate, stop, dismiss };
+  return { status, failed, locate, stop, dismiss };
 }
