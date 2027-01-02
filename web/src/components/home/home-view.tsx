@@ -90,6 +90,7 @@ import {
   rememberView,
 } from "@/lib/home/memory";
 import { isCentredOn, NEAR_ZOOM } from "@/lib/home/near";
+import { WIDE } from "@/lib/home/wide";
 import { inOpeningArea, OPENING } from "@/lib/home/opening";
 import { parseSearch, type Wish } from "@/lib/search/parse";
 import { cafeIdOf } from "@/lib/site";
@@ -133,9 +134,6 @@ const OFFER =
 
 const LINK =
   "inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-// The same width as `--breakpoint-wide` in globals.css.
-const WIDE = "(min-width: 56.25rem)";
 
 function watchWidth(changed: () => void): () => void {
   const query = window.matchMedia(WIDE);
@@ -401,7 +399,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     [found],
   );
   const listed = useMemo(() => {
-    if (view !== null) return cafesInView(pins, view.bounds);
+    if (view !== null) return cafesInView(pins, view.bounds, view.hidden);
     // Until the map says: all matches, or with nothing asked the opening area.
     return q === "" && !filtering ? found.filter(inOpeningArea) : found;
   }, [view, pins, found, q, filtering]);
@@ -432,7 +430,7 @@ export function HomeView({ children, cafes }: HomeViewProps) {
     return filters
       .map(([key, label]) => {
         const without = matches(cafes, turnOff(state, key)).filter(isMapped);
-        const count = cafesInView(without, view.bounds).length;
+        const count = cafesInView(without, view.bounds, view.hidden).length;
         return { key, label, count };
       })
       .filter(({ count }) => count > listed.length)

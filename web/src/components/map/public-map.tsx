@@ -27,6 +27,8 @@
 // For a map-first page (task 451), all optional:
 // - `fullScreen` fills the container: no border, corners, minimum height or
 //   count note, and the credit lies on the map just above the covered part.
+//   Below the desktop width it is folded into MapLibre's "i" button (task 508),
+//   and `onView` says what lies under that button.
 //   No gesture turns or tilts it (task 505): `onView` answers a box, which on a
 //   turned or tilted map would hold places that are off screen.
 // - `opening` (`{ center, zoom }`) is where the map starts; it then never fits
@@ -71,8 +73,15 @@ import type {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { NEW_YORK } from "@/lib/home/near";
+import { WIDE } from "@/lib/home/wide";
 
 /**
  * The shape of `MapFeatureCollection` (`@/lib/map/map`), restated here: that
@@ -125,6 +134,8 @@ export interface MapPadding {
 export interface MapView {
   bounds: MapBox;
   zoom: number;
+  /** The part of `bounds` under the folded credit's button, if it is folded. */
+  hidden?: MapBox;
 }
 
 export type MapCamera = { key: string | number } & (
@@ -229,13 +240,12 @@ function moveCamera(
   if (fit !== undefined) map.easeTo({ center: fit.center, zoom: fit.zoom });
 }
 
-/** The box around the four corners of the uncovered part, and the zoom. */
-function uncoveredView(map: MapLibreMap, covered: MapPadding): MapView {
-  const { clientWidth, clientHeight } = map.getContainer();
-  const left = Math.min(covered.left, clientWidth);
-  const top = Math.min(covered.top, clientHeight);
-  const right = Math.max(left, clientWidth - covered.right);
-  const bottom = Math.max(top, clientHeight - covered.bottom);
+/** The box around the four corners of a rectangle of the screen. */
+function boxBetween(
+  map: MapLibreMap,
+  [left, top]: [number, number],
+  [right, bottom]: [number, number],
+): MapBox {
   const corners = [
     map.unproject([left, top]),
     map.unproject([right, top]),
@@ -245,14 +255,41 @@ function uncoveredView(map: MapLibreMap, covered: MapPadding): MapView {
   const lngs = corners.map(({ lng }) => lng);
   const lats = corners.map(({ lat }) => lat);
   return {
-    bounds: {
-      west: Math.min(...lngs),
-      south: Math.min(...lats),
-      east: Math.max(...lngs),
-      north: Math.max(...lats),
-    },
+    west: Math.min(...lngs),
+    south: Math.min(...lats),
+    east: Math.max(...lngs),
+    north: Math.max(...lats),
+  };
+}
+
+/**
+ * The box of the uncovered part, the zoom, and with a folded credit the box
+ * under its button.
+ */
+function uncoveredView(
+  map: MapLibreMap,
+  covered: MapPadding,
+  folded: boolean,
+): MapView {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const left = Math.min(covered.left, clientWidth);
+  const top = Math.min(covered.top, clientHeight);
+  const right = Math.max(left, clientWidth - covered.right);
+  const bottom = Math.max(top, clientHeight - covered.bottom);
+  const view: MapView = {
+    bounds: boxBetween(map, [left, top], [right, bottom]),
     zoom: map.getZoom(),
   };
+  if (folded) {
+    const x = clientWidth - covered.right - CREDIT_GAP;
+    const y = clientHeight - covered.bottom - CREDIT_GAP;
+    view.hidden = boxBetween(
+      map,
+      [x - CREDIT_BUTTON, y - CREDIT_BUTTON],
+      [x, y],
+    );
+  }
+  return view;
 }
 
 /** The box around the features, or all of NYC when there are none. */
@@ -290,6 +327,20 @@ const ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>';
 
 const CREDIT_OPTIONS = { compact: false, customAttribution: ATTRIBUTION };
+
+// The folded credit, from MapLibre's CSS: a button this size, this far from the
+// bottom right of the uncovered part.
+const CREDIT_BUTTON = 24;
+const CREDIT_GAP = 10;
+
+/** Below the desktop width the full screen map's credit is folded. */
+function watchWidth(changed: () => void): () => void {
+  const query = window.matchMedia?.(WIDE);
+  query?.addEventListener("change", changed);
+  return () => query?.removeEventListener("change", changed);
+}
+// Absent outside a browser (tests): the credit is then shown in full.
+const isNarrow = () => window.matchMedia?.(WIDE).matches === false;
 
 const SOURCE = "public-cafes";
 const CLUSTERS = "public-cafes-clusters";
@@ -694,6 +745,9 @@ export function PublicMap({
   const [noWebGl, setNoWebGl] = useState(false);
   const [full] = useState(fullScreen);
   const [focus] = useState(focusSelected);
+  const narrow = useSyncExternalStore(watchWidth, isNarrow, () => false);
+  const folded = full && narrow;
+  const foldedRef = useRef(folded);
   const openingRef = useRef(opening);
   const { top, right, bottom, left } = padding;
   const paddingRef = useRef<MapPadding>({ top, right, bottom, left });
@@ -707,7 +761,9 @@ export function PublicMap({
     const map = mapRef.current;
     if (map === null || !readyRef.current || map.isMoving()) return;
     if (stoppingRef.current) return;
-    onViewRef.current?.(uncoveredView(map, paddingRef.current));
+    onViewRef.current?.(
+      uncoveredView(map, paddingRef.current, foldedRef.current),
+    );
   }, []);
 
   useEffect(() => {
@@ -888,10 +944,21 @@ export function PublicMap({
   useEffect(() => {
     const map = mapRef.current;
     if (map === null || creditRef.current === null) return;
-    const credit = new AttributionControl(CREDIT_OPTIONS);
-    creditRef.current.append(credit.onAdd(map));
+    const credit = new AttributionControl({
+      ...CREDIT_OPTIONS,
+      compact: folded,
+    });
+    const element = credit.onAdd(map);
+    creditRef.current.append(element);
+    // MapLibre starts a compact credit open.
+    if (folded) {
+      element.classList.remove("maplibregl-compact-show");
+      element.removeAttribute("open");
+    }
+    foldedRef.current = folded;
+    reportView();
     return () => credit.onRemove();
-  }, []);
+  }, [folded, reportView]);
 
   // New features (e.g. the show-all toggle) replace the source's data.
   useEffect(() => {
@@ -977,7 +1044,15 @@ export function PublicMap({
           style={full ? { bottom, left, right } : undefined}
           className={`text-xs text-muted-foreground [&_a]:text-muted-foreground! ${
             full
-              ? "pointer-events-none absolute flex justify-end [&_.maplibregl-ctrl-attrib]:pointer-events-auto [&_.maplibregl-ctrl-attrib]:bg-background! [&_.maplibregl-ctrl-attrib]:px-2! [&_.maplibregl-ctrl-attrib]:py-0.5!"
+              ? `pointer-events-none absolute flex justify-end [&_.maplibregl-ctrl-attrib]:pointer-events-auto [&_.maplibregl-ctrl-attrib]:bg-background! ${
+                  folded
+                    ? // Opened, it is at most two lines, ours first, so that it
+                      // stays under the chips on a short phone; the rest
+                      // scrolls. The button stays put, and its black "i" shows
+                      // in the dark theme.
+                      "[&_.maplibregl-ctrl-attrib]:text-muted-foreground! [&_.maplibregl-ctrl-attrib-inner]:max-h-8 [&_.maplibregl-ctrl-attrib-inner]:overflow-y-auto [&_.maplibregl-ctrl-attrib-button]:top-auto! [&_.maplibregl-ctrl-attrib-button]:bottom-0! dark:[&_.maplibregl-ctrl-attrib-button]:invert"
+                    : "[&_.maplibregl-ctrl-attrib]:px-2! [&_.maplibregl-ctrl-attrib]:py-0.5!"
+                }`
               : "[&_.maplibregl-ctrl-attrib]:bg-transparent! [&_.maplibregl-ctrl-attrib]:p-0!"
           }`}
         />
