@@ -250,8 +250,9 @@ For a map-first page the component takes, all optional:
   search come first, pressed, named "<label>, remove". Hidden without scripts
   (`scripting: none`).
 - **Near me** is the fifth and last chip. It is on while the map is centered on
-  the visitor. While it waits it reads "Locating…" with `aria-busy` and
-  `aria-disabled` (not `disabled`, so it keeps the focus).
+  the visitor, but off after a failed request until one succeeds. While it waits
+  it reads "Locating…" with `aria-busy` and `aria-disabled` (not `disabled`, so
+  it keeps the focus).
 - **You are here dot.** An HTML marker: a 20px `--foreground` disc with a 3px
   `--card` edge and an 8px halo. It has no cup and no number, so its shape tells it
   from a pin and a cluster. Named "Your location"; taps go through to the map.

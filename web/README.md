@@ -202,7 +202,8 @@ home; both are ignored. No AI reads the search: it looks for these words.
 when you press it or send a search that says "near me" (an address with "near
 me" in it asks nothing on load). The map moves there at zoom 15 and draws a "you
 are here" dot; the list follows as with any move. The chip is on while the map is
-centered there, and a press after you have moved centers it again. It waits at
+centered there, and a press after you have moved centers it again. After a
+request that fails, the chip stays off until one succeeds. It waits at
 most 10 seconds. When the location is refused, not found, too slow, not available
 (a page that is not https or localhost) or outside New York, the map stays and one
 line says so and that you can search a neighborhood instead. The location is kept
