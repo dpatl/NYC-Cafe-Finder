@@ -9,6 +9,7 @@
 //   B. the chip stays on, and no failure line is shown.
 // Both pass here, but it must be the same one for every failure. Where the map
 // has been moved away there is only one: off, with the failure line.
+// The app was built with A (see "Near me" in README.md and DESIGN.md).
 // With A, "until the next success" is taken at its word: no other chip, pan or
 // wait turns it on again.
 //
