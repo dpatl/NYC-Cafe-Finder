@@ -1,12 +1,12 @@
 # Factory report: NYC Cafe Finder front end (`nyc-cafe-web`)
 
-Dated 2026-12-31 (about 11:20 UTC). Task, cafe and mention numbers were read live from Supabase.
+Dated 2027-01-02 (about 01:20 UTC). Task, cafe and mention numbers were read live from Supabase.
 
 ## 1. Where the product stands
 
-**The new home screen and cafe panel are built and have had their final browser checks.** The app
-opens on a map with a list. Press a row or a pin and a panel opens with what we know about the
-cafe. It runs on your computer: `npm --prefix web run viewer`. We know of **no public app**.
+**The redesigned home screen and cafe panel are finished.** The app opens on a map with a list.
+Press a row or a pin and a panel opens with what we know about the cafe. It runs on your
+computer: `npm --prefix web run viewer`. We know of **no public app**.
 
 **What you can do today:**
 
@@ -15,10 +15,8 @@ cafe. It runs on your computer: `npm --prefix web run viewer`. We know of **no p
 - When few or no cafes are in view, jump to the nearest ones, drop a filter or clear all.
 - Open a cafe, read about it, get directions, follow a nearby suggestion, then close it.
 
-**Finished:** idea 125 (the design system, meaning the shared look) and idea 127 (the cafe panel).
-**Not quite finished:** idea 126 (the home screen). One finish-line item fails on phones: on the
-made-up test data, the only pin on the opening screen is hidden under the map credit strip, so no
-pin is seen (draft 508).
+**Finished:** idea 125 (the design system, meaning the shared look), idea 127 (the cafe panel)
+and, new in this pass, **idea 126 (the home screen)**. All six of its finish-line items now pass.
 
 **Not there yet:**
 
@@ -34,9 +32,9 @@ The browser checks used test data in headless Chrome. No real phone, Safari or s
 
 | Front end work | Now | Previous report |
 | --- | --- | --- |
-| Tasks merged | 93 | 90 |
-| Tasks approved and waiting | 0 | 3 |
-| Draft tasks | 138 | 134 |
+| Tasks merged | 96 | 93 |
+| Tasks approved and waiting | 1 | 0 |
+| Draft tasks | 139 | 138 |
 | Tasks blocked | 0 | 0 |
 
 Live data (kept by the pipeline project, `nyc-cafe-finder`), same counts as the previous report:
@@ -55,63 +53,57 @@ Live data (kept by the pipeline project, `nyc-cafe-finder`), same counts as the 
 
 ## 2. Needs the owner
 
-No task is blocked, but **nothing is approved, so no building can start**. The next pass would
-plan new work (idea 141, map label crowding, is top of the accepted list) unless you approve
-drafts. This pass approved nothing by itself.
+No task is blocked. One task is approved (533). This pass approved no planner draft by itself.
 
-**To finish the home screen**
+**New from this pass**
 
-- **508:** stop the map credit hiding pins. This is what keeps idea 126 open. Reply **"approve 508"**.
-- **500:** sideways and short phones. **550:** faster desktop list. Reply **"approve 500 550"**.
+- **555: may the map credit start folded on phones?** It now starts as a small "i" button. The
+  OpenStreetMap Foundation's guidelines say a credit should be visible first, and may fold after a
+  tap, a map move or five seconds. We are outside that. We suggest **"555: a"** (start open, then
+  fold). Other answers: **"555: b"** (short credit always shown) or **"555: c"** (keep as is).
+- **556, 557:** bigger tap area, plain name and correct state for that "i" button. **558 to 560:**
+  Near me tests, chip behaviour and wording. Reply **"approve 556 557 560"**; 558, 559 optional.
 
 **Questions that shape the screens**
 
 - **Cafe score (task 358).** Read [web/docs/cafe-score.md](../../web/docs/cafe-score.md)
-  (three questions in section 8). Tasks 359, 360, 361 and 385 wait on it. Reply **"358: approve as
+  (three questions in section 8). Tasks 359, 360 and 385 wait on it. Reply **"358: approve as
   written, floor A, means good place to work"**, or give your changes.
-- **Search while a cafe is open, on desktop (idea 140).** Keep it visible? Reply **"140: yes"** or
-  **"140: no"**.
+- **Search while a cafe is open, on desktop (idea 140).** Keep it visible? **"140: yes"** or **"140: no"**.
 - **Close after a page reload (task 537).** It drops your search; Back keeps it. We suggest
   keeping it. Reply **"537: keep"** or **"537: as is"**.
-- **Rows with no facts (idea 136).** Reply **"/factory-plan nyc-cafe-web 136"** to see 2 or 3
-  versions of such a row.
+- **Rows with no facts (idea 136).** **"/factory-plan nyc-cafe-web 136"** shows 2 or 3 versions.
 
-**New drafts from this pass**
+**Keys and blocked chains**
 
-- **548:** open a cafe from its pin with the keyboard. **549:** a search can leave a matching pin
-  under the search bar. **547:** a visible edge on the cafe panel in dark mode. We suggest
-  **"approve 548 549"**; 547 is optional.
+- **361, 365, 384** need `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `web/.env.local` (the anon key
+  can only read). Add them, then reply **"approve 361 365 384"**.
+- **371** depends on task 370, which you dropped. We suggest **"reject 371"**, and re-checking 385.
+- **416** deletes unused old font files, so it was not auto-approved. Reply **"approve 416"**.
 
 **Still waiting from before**
 
-- **We suggest "approve 538 540 542"** (more below at half height; photo pops in late; focus off
-  screen after Back). **539, 541, 543 to 546** are optional.
-- **We suggest "approve 532 533 535 536"** (cafe panel: slow-feeling tap, cut-off keyboard outline,
-  Escape, highlighted row out of sight). **534:** short phones.
-- **We suggest "approve 506 509 510 519 520"** (home screen faults).
-- **526 to 528** (list at large text), **495, 496** (map credit), **505, 507, 515 to 518, 521 to 523**
-  (optional), **497 to 504** (chips, wording, short phones, focus), **493, 494** (capitals in names).
-- **Keys for live checks (361, 365, 384).** Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in
-  `web/.env.local`, then reply **"approve 361 365 384"**.
-- **416:** deletes unused old font files. Reply **"approve 416"**.
-- **371** depends on task 370, which you rejected. We suggest **"reject 371"**, and re-checking 385.
+- **"approve 500 550"** (sideways and short phones; faster desktop list).
+- **"approve 548 549"** (open a cafe from its pin by keyboard; pin under the search bar). 547 optional.
+- **"approve 538 540 542"**. 539, 541, 543 to 546 are optional.
+- **"approve 532 535 536"** (cafe panel: slow-feeling tap, Escape, highlighted row out of sight).
+  534: short phones.
+- **"approve 506 509 510 520"** (home screen faults).
+- **526 to 528** (list at large text), **495, 496** (desktop map credit), **507, 515 to 518,
+  521 to 523** (optional), **497 to 503** (chips, wording, short phones, focus), **493, 494**
+  (capitals in names).
 - **446, 447:** "Show on map" links and voice control; desktop rows 2px taller than your mockup.
-- **Small look fixes:** **"approve 419 420 421 425 426 427 429 430 431 433"**, or name some.
-- **Small text and privacy fixes:** **"approve 394 395 396 387 388 397"** (includes never showing
-  or linking a Reddit person's page).
+- **Small look fixes:** "approve 419 420 421 425 426 427 429 430 431 433", or name some.
+- **Small text and privacy fixes:** "approve 394 395 396 387 388 397" (includes never showing or
+  linking a Reddit person's page).
 - The other draft tasks are not listed one by one here.
 
 **Other open items**
 
-- **Ideas scored this pass:** **168** (show suggested cafes on the map) and **169** (a link back to
-  the first cafe) were accepted. **166**, **167** and **170** were rejected: they help too few
-  cafes, or are already covered.
-- **In progress with drafts only and not finished:** 44, 62, 119, 120, 121, 122. Say which to
-  close, such as **"close 44 62"**.
-- **Add prices:** `claude-opus-5-6` and `claude-sonnet-5-6` have no row in the cost table. Reply
-  **"add 5-6 prices"**.
+- **Ideas in progress with drafts only:** 44, 62, 119, 120, 121, 122. Say which to close, such as
+  **"close 44 62"**.
 - **Old branches to delete** (the factory may not): merged `factory/task-*` and `factory/report-*`
-  branches.
+  branches, now including those of 505, 508 and 519.
 - **Recorded at earlier reports, not rechecked now:**
   [PR #207](https://github.com/dpatl/NYC-Cafe-Finder/pull/207) was open (**"merge 207"**); a "cf"
   commit (`web/cloudflare.config.ts`) was only on your computer (push or drop it?); nobody is
@@ -120,71 +112,69 @@ drafts. This pass approved nothing by itself.
 ## 3. Recent changes
 
 All checks (lint, types, tests with a basic page check) passed before each merge. **None changes
-any data.** Each passed review on the first round and a usability check.
+any data.** Each passed review on the first round and a usability check. Tasks 505, 508, 519 and
+533 were approved since the last report, and draft 504 was dropped.
 
-### 459: final home screen check ([#302](https://github.com/dpatl/NYC-Cafe-Finder/pull/302))
+### 519: Near me after a failed request ([#309](https://github.com/dpatl/NYC-Cafe-Finder/pull/309))
 
-- **What:** a written [record](../../web/design/v2-home/README.md) of the home screen in a real
-  browser, and one small fix (a round face behind the search box's clear cross).
-- **Why:** to prove idea 126 meets its finish line.
-- **Tested:** 9,291 tests passed. Phone and desktop width, light and dark, touch, mouse and
-  keyboard. List and pins matched at every step; no accessibility findings. With 4,500 cafes pins
-  appear in under 2 seconds.
-- **Review:** four wording fixes to the record. It confirmed the slow desktop list is usual.
-- **Gaps:** opening pin hidden on phones (508), sideways phone (500), slow desktop list (550).
+- **What:** if a location request fails, the Near me chip stays off until one succeeds.
+- **Why:** it could look on beside "Your location could not be found".
+- **Tested:** 19 new tests; 13 failed before the fix. 9,394 tests passed. Checked by touch and
+  keyboard, light and dark, and after going into a cafe and back.
+- **Review:** two small tidy-ups, applied before merge.
+- **Gaps:** 558, 559, 560; ideas 171 (mark the old dot as last known) and 172 (make "search a
+  neighborhood" a button).
 
-### 466: final cafe panel check ([#301](https://github.com/dpatl/NYC-Cafe-Finder/pull/301))
+### 508: map credit no longer hides pins on phones ([#308](https://github.com/dpatl/NYC-Cafe-Finder/pull/308))
 
-- **What:** a written [record](../../web/design/v2-cafe/README.md), and one fix: the map now shows
-  a clear outline when reached by keyboard.
-- **Why:** to prove idea 127 meets its finish line. It does; 127 is closed.
-- **Tested:** 9,229 tests passed. Rows, pins, direct links, Back and Close in a real browser; Back
-  brought the map back exactly; no serious accessibility findings. With 4,500 cafes a direct link
-  shows the panel in under 2 seconds.
-- **Review:** the record was spot-checked and found true; three wording fixes.
-- **Gaps:** pins by keyboard (548), pin hidden under the search bar (549), short phones (534).
+- **What:** on screens narrower than 900px the map credit is folded into an "i" button. A pin
+  under the button is not counted as in view.
+- **Why:** the only opening pin on test data was hidden under the credit. This was the last thing
+  keeping idea 126 open.
+- **Tested:** 46 new tests; 9,375 tests passed. In a real browser at 390 and 320 wide, the opening
+  pin is whole and opens its cafe, and the credit opens and closes.
+- **Review:** passed, and raised the credit guideline question (555).
+- **Gaps:** 555, 556, 557.
 
-### 439: edge of the home list in dark mode ([#300](https://github.com/dpatl/NYC-Cafe-Finder/pull/300))
+### 505: the home map no longer turns or tilts ([#305](https://github.com/dpatl/NYC-Cafe-Finder/pull/305))
 
-- **What:** a thin outline around the floating list in dark mode.
-- **Why:** it could blend into the dark map.
-- **Tested:** 9,163 tests passed. Measured in a real browser: the edge went from nearly invisible
-  (contrast about 1.0) to about 4.5 (higher is clearer). Light mode is pixel-identical.
-- **Gaps:** the cafe panel still has no such edge (547).
+- **What:** twisting, tilting, right-drag and shift+arrow keys do nothing on the home map. Pinch
+  zoom and drag still work.
+- **Why:** on a turned map the list held cafes that were off screen.
+- **Tested:** 40 new tests; real touch, mouse and keys in a real browser at phone and desktop width.
+- **Review:** no findings. The separate `/map` page is unchanged.
+- **Gaps:** none from this task.
 
-Earlier today: 463 ([#296](https://github.com/dpatl/NYC-Cafe-Finder/pull/296), panel content), 464
-([#297](https://github.com/dpatl/NYC-Cafe-Finder/pull/297), nearby cafes) and 465
-([#298](https://github.com/dpatl/NYC-Cafe-Finder/pull/298), name of the open cafe on the map).
+Earlier passes, 2026-12-31: 459 ([#302](https://github.com/dpatl/NYC-Cafe-Finder/pull/302)), 466
+([#301](https://github.com/dpatl/NYC-Cafe-Finder/pull/301)) and 439
+([#300](https://github.com/dpatl/NYC-Cafe-Finder/pull/300)).
 
 ## 4. Up next
 
-**No task is approved.** If you approve them, these matter most:
+**533: show the whole keyboard outline on Directions and Website** (cafe panel). Its top edge is
+cut off today. Passes when the whole outline shows at phone and desktop width, light and dark, and
+the panel is otherwise unchanged.
 
-| Draft | Why it matters | How it should be judged |
-| --- | --- | --- |
-| 508: map credit hides pins | Closes idea 126 | The opening pin is visible on a phone and can be tapped |
-| 548: pins by keyboard | Keyboard users cannot use pins | A pin opens its cafe by keyboard |
-| 500: sideways phone | The screen looks empty there | Map, pins and search stay usable |
+Nothing else is approved. Two new ideas (171, 172) wait to be scored. If you approve drafts, 555,
+548 and 500 matter most.
 
 ## 5. Cost and effort
 
 Costs are list prices worked out from token counts, to compare features. **They are not a bill**:
 the factory runs on a subscription, and the figure ignores caching discounts, so it reads high.
 
-| This pass (2026-12-31, this report not included) | Time | Tokens | Cost (list price) |
+| This pass (this report not included) | Time | Tokens | Cost (list price) |
 | --- | --- | --- | --- |
-| Idea scoring (five ideas) | about 7 min | 641,458 | $3.59 |
-| Task 439 | about 40 min | 422,453 | $2.09 |
-| Task 466 | about 1 h 50 | 639,845 | $2.86 |
-| Task 459 | about 1 h 35 | 606,298 | $2.70 |
-| **Pass in total** | about 2 h 25 | **2,310,054** | **$11.24** |
+| Task 505 | about 40 min | 450,319 | $2.27 |
+| Task 508 | about 65 min | 629,691 | $3.05 |
+| Task 519 | about 35 min | 352,852 | $1.77 |
+| **Pass in total** | about 2 h 25 | **1,432,862** | **$7.09** |
 
-Tasks ran side by side, so their times add up to more than the total. The 5.6 models are priced
-with the 5.5 rows.
+The coordinating step's own tokens are not recorded.
 
-- **Idea 125:** 7,540,441 tokens, **$37.26 of its $40 cap**.
-- **Idea 126:** 7,789,169 tokens, **$38.04 of its $50 cap**.
-- **Idea 127:** 6,177,000 tokens, **$30.01 of its $40 cap**.
+- **Idea 125:** 7,540,441 tokens, $37.26 of its $40 cap.
+- **Idea 126 (finished):** 9,222,031 tokens, **$45.13 of its $50 cap**, 13 of 15 tasks.
+- **Idea 127:** 6,177,000 tokens, $30.01 of its $40 cap.
 
-**All recorded front end work:** 67,302,042 tokens, **$371.58**. The total is incomplete: 279
-finished steps, the coordinating ones among them, recorded no tokens.
+**All recorded front end work:** 68,864,095 tokens, **$379.03**. The total is incomplete: 287
+steps, the coordinating ones among them, recorded no tokens.
