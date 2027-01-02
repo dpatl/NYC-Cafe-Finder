@@ -22,6 +22,16 @@ The walk ran on `80cb407`. One small fix was made after it (`511e27e`, the face
 behind the search box's clear cross); the axe runs and the screenshots were done
 again on that commit.
 
+**Re-check of the map credit (task 508), 2027-01-02, commit 5a74be3.** On phones
+the credit is now folded into an "i" button, whose square is not counted as in
+view. Checked on the fixture, production build, headless Chromium by emulated
+touch: the opening screen and a pin tap at 390 x 844 (light and dark), a search
+("bright side") with its pin tap and the opened credit at 320 x 640 (light and
+dark), the opening screen at 768 x 1024 (light), the opening pin dragged under
+the button (390, light: "0 in view"), and axe at 390 x 844 and 320 x 640 with
+the credit closed and open (no violation). The rest of this record, the
+screenshots included, is from the walk above and was not done again.
+
 ## Results
 
 D1: opening `/` shows the map with nearby pins and the list. D2: chips and typed
@@ -29,32 +39,32 @@ search filter both. D3: panning updates the list. D4: works by touch at 390px an
 with mouse and keyboard at 1440px. D5: no "No info on" text. D6: axe finds no
 serious issue.
 
-| Check | Width | Theme | Result | Note                                                                                                             |
-| ----- | ----- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------- |
-| D1    | 390   | light | Open   | The list has one cafe in view, but its pin is under the map credit strip, so no pin is seen. Follow-up: task 508 |
-| D1    | 390   | dark  | Open   | Same as light: the only opening pin lies under the credit strip. Follow-up: task 508                             |
-| D1    | 1440  | light | Pass   | Five pins and the same five cafes in the panel                                                                   |
-| D1    | 1440  | dark  | Pass   | Five pins and the same five cafes in the panel                                                                   |
-| D2    | 390   | light | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows                                       |
-| D2    | 390   | dark  | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows                                       |
-| D2    | 1440  | light | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows                                       |
-| D2    | 1440  | dark  | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows                                       |
-| D3    | 390   | light | Pass   | After finger drags and pinches the list held exactly the pins in the uncovered map                               |
-| D3    | 390   | dark  | Pass   | After finger drags and pinches the list held exactly the pins in the uncovered map                               |
-| D3    | 1440  | light | Pass   | After mouse drags, wheel and arrow keys the list held exactly the uncovered pins                                 |
-| D3    | 1440  | dark  | Pass   | After mouse drags, wheel and arrow keys the list held exactly the uncovered pins                                 |
-| D4    | 390   | light | Pass   | Every step of the walk worked by touch, the grab bar by drag and by tap                                          |
-| D4    | 390   | dark  | Pass   | Every step of the walk worked by touch, the grab bar by drag and by tap                                          |
-| D4    | 1440  | light | Pass   | Mouse steps worked; by keyboard every step worked, focus stayed visible and off the body                         |
-| D4    | 1440  | dark  | Pass   | Mouse steps worked; by keyboard every step worked, focus stayed visible and off the body                         |
-| D5    | 390   | light | Pass   | No "No info on", no "closed" and no name in capitals in any state                                                |
-| D5    | 390   | dark  | Pass   | No "No info on", no "closed" and no name in capitals in any state                                                |
-| D5    | 1440  | light | Pass   | No "No info on", no "closed" and no name in capitals in any state                                                |
-| D5    | 1440  | dark  | Pass   | No "No info on", no "closed" and no name in capitals in any state                                                |
-| D6    | 390   | light | Pass   | axe found no violation of any level in the six states below                                                      |
-| D6    | 390   | dark  | Pass   | axe found no violation of any level in the six states below                                                      |
-| D6    | 1440  | light | Pass   | axe found no violation of any level in the four states below                                                     |
-| D6    | 1440  | dark  | Pass   | axe found no violation of any level in the four states below                                                     |
+| Check | Width | Theme | Result | Note                                                                                     |
+| ----- | ----- | ----- | ------ | ---------------------------------------------------------------------------------------- |
+| D1    | 390   | light | Pass   | The one cafe in view has its whole pin above the sheet, and a tap opens it (task 508)    |
+| D1    | 390   | dark  | Pass   | The one cafe in view has its whole pin above the sheet, and a tap opens it (task 508)    |
+| D1    | 1440  | light | Pass   | Five pins and the same five cafes in the panel                                           |
+| D1    | 1440  | dark  | Pass   | Five pins and the same five cafes in the panel                                           |
+| D2    | 390   | light | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows               |
+| D2    | 390   | dark  | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows               |
+| D2    | 1440  | light | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows               |
+| D2    | 1440  | dark  | Pass   | Each chip, Wi-Fi with Outlets and the searches gave the same pins and rows               |
+| D3    | 390   | light | Pass   | After finger drags and pinches the list held exactly the pins in the uncovered map       |
+| D3    | 390   | dark  | Pass   | After finger drags and pinches the list held exactly the pins in the uncovered map       |
+| D3    | 1440  | light | Pass   | After mouse drags, wheel and arrow keys the list held exactly the uncovered pins         |
+| D3    | 1440  | dark  | Pass   | After mouse drags, wheel and arrow keys the list held exactly the uncovered pins         |
+| D4    | 390   | light | Pass   | Every step of the walk worked by touch, the grab bar by drag and by tap                  |
+| D4    | 390   | dark  | Pass   | Every step of the walk worked by touch, the grab bar by drag and by tap                  |
+| D4    | 1440  | light | Pass   | Mouse steps worked; by keyboard every step worked, focus stayed visible and off the body |
+| D4    | 1440  | dark  | Pass   | Mouse steps worked; by keyboard every step worked, focus stayed visible and off the body |
+| D5    | 390   | light | Pass   | No "No info on", no "closed" and no name in capitals in any state                        |
+| D5    | 390   | dark  | Pass   | No "No info on", no "closed" and no name in capitals in any state                        |
+| D5    | 1440  | light | Pass   | No "No info on", no "closed" and no name in capitals in any state                        |
+| D5    | 1440  | dark  | Pass   | No "No info on", no "closed" and no name in capitals in any state                        |
+| D6    | 390   | light | Pass   | axe found no violation of any level in the six states below                              |
+| D6    | 390   | dark  | Pass   | axe found no violation of any level in the six states below                              |
+| D6    | 1440  | light | Pass   | axe found no violation of any level in the four states below                             |
+| D6    | 1440  | dark  | Pass   | axe found no violation of any level in the four states below                             |
 
 ### Fixed in this check
 
@@ -79,9 +89,9 @@ Pins and list (criterion 2): the ids of the pins inside the part of the screen n
 covered by the bar, chips, sheet or panel were compared with the ids of the rows
 (all pages of them) after 8 or 9 pans and zooms, each of the four chips, Wi-Fi
 with Outlets, and three or more searches, at both widths, in light and dark. No
-step differed. The map credit strip was counted as uncovered map, which is why
-D3 passes at 390 while D1's only pin lies under the strip. ("Open now" filters
-nothing, as there are no hours.)
+step differed. At the time of this walk the map credit strip was counted as uncovered
+map; since task 508 there is no strip on a phone, and the square under the credit
+button is not counted. ("Open now" filters nothing, as there are no hours.)
 
 ## axe
 
@@ -118,9 +128,9 @@ No sideways page scroll (`scrollWidth` equal to the window) at 320, 390, 768,
 
 | Window     | What was seen                                                                                                                            | Follow-up |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 320 x 640  | The half sheet leaves only the credit strip under the chips: no map to see, "No cafes here."                                             | 500, 508  |
+| 320 x 640  | Some map and the credit button show under the chips, and a searched pin can be tapped; the opening view still says "No cafes here."      | 500       |
 | 320 x 568  | The half sheet cuts through the chips                                                                                                    | 500       |
-| 768 x 1024 | Search, chips and rows fine; the lowest pin is partly under the credit                                                                   | 508       |
+| 768 x 1024 | Search, chips and rows fine; the lowest pin is clear of the credit button                                                                |           |
 | 899 x 900  | Bottom sheet, fine                                                                                                                       |           |
 | 900 x 900  | Side panel, fine                                                                                                                         |           |
 | 844 x 390  | Opens with the half sheet over the whole window: no search bar, and "No cafes here." A shared search link says "0 matches" the same way. | 500       |
@@ -171,18 +181,18 @@ For opportunity 141, with the large set:
 
 ## Differences from b-home and b-search
 
-| Difference                                                             | Outcome | Reason                                              |
-| ---------------------------------------------------------------------- | ------- | --------------------------------------------------- |
-| The clear cross of the search box had no round face                    | Fixed   |                                                     |
-| A wide, repeated map credit lies over the map, two lines on a phone    | Open    | It hides pins; follow-up tasks 495, 496 and 508     |
-| No cafe names beside the pins                                          | Left    | Opportunity 141 decides how names and crowding work |
-| Rows have no thumbnail pictures                                        | Left    | No cafe has a photo in the data yet                 |
-| Most rows have only a name and area, few fact icons                    | Left    | Data is thin; task 136 is about it                  |
-| Rows are 84px high on desktop, not 82px                                | Open    | Task 447 is about it                                |
-| Real street map with transit and place labels, not the drawn sample    | Left    | These are the free OpenFreeMap styles               |
-| The grab bar is darker than in the mockup                              | Left    | Made easier to see on purpose by task 437           |
-| A filtered list adds "Showing only cafes where this is confirmed."     | Left    | Unknown must not read as "no" with thin data        |
-| The words "laptop work" make a "Laptop friendly" chip, not Wi-Fi chips | Left    | The search only claims what the typed words say     |
+| Difference                                                             | Outcome | Reason                                                      |
+| ---------------------------------------------------------------------- | ------- | ----------------------------------------------------------- |
+| The clear cross of the search box had no round face                    | Fixed   |                                                             |
+| A wide, repeated map credit lies over the map                          | Open    | Fixed below 900px (task 508); on desktop: tasks 495 and 496 |
+| No cafe names beside the pins                                          | Left    | Opportunity 141 decides how names and crowding work         |
+| Rows have no thumbnail pictures                                        | Left    | No cafe has a photo in the data yet                         |
+| Most rows have only a name and area, few fact icons                    | Left    | Data is thin; task 136 is about it                          |
+| Rows are 84px high on desktop, not 82px                                | Open    | Task 447 is about it                                        |
+| Real street map with transit and place labels, not the drawn sample    | Left    | These are the free OpenFreeMap styles                       |
+| The grab bar is darker than in the mockup                              | Left    | Made easier to see on purpose by task 437                   |
+| A filtered list adds "Showing only cafes where this is confirmed."     | Left    | Unknown must not read as "no" with thin data                |
+| The words "laptop work" make a "Laptop friendly" chip, not Wi-Fi chips | Left    | The search only claims what the typed words say             |
 
 ## Open
 
@@ -198,7 +208,7 @@ Known before this check, and not waited for:
 Seen in this check:
 
 - 500: the half sheet does not follow a short or sideways window (above).
-- 508, 495, 496: the map credit hides pins and takes a lot of room.
+- 495, 496: on desktop the map credit hides pins and takes a lot of room.
 - 509: a "Name: ..." chip looks on when its words were left out.
 - 516 and 517: an empty filtered list says much the same in three lines, and at
   peek shows no way on.
